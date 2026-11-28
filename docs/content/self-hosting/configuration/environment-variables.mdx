@@ -212,7 +212,7 @@ These variables only take effect on Enterprise builds, which include the `ee/` c
 | Variable | Description | Type | Default / required | Used by |
 | --- | --- | --- | --- | --- |
 | `LEARNHOUSE_LICENSE_KEY` | Enterprise license key. The API checks it with the license server at startup and on a periodic heartbeat. The CLI also uses it as the password for the Enterprise image registry. | secret string | required for Enterprise | EE backend, EE CLI |
-| `LEARNHOUSE_LICENSE_SERVER_URL` | License server URL. | URL | `https://partners.learnhouse.app` | EE backend |
+| `LEARNHOUSE_LICENSE_SERVER_URL` | License server URL. | URL | `https://enterprise.learnhouse.app` | EE backend |
 | `LEARNHOUSE_LICENSE_GRACE_HOURS` | How long, in hours since the license server last answered, Enterprise features keep working while the server can't be reached. Clamped to 1 to 168. A revoked or expired license is deactivated at once. | integer | `25` | EE backend |
 | `LEARNHOUSE_DATA_DIR` | Directory where the API stores the cached license token, the instance ID and the time of the last successful license check. Mount it on a volume so they survive container recreation. | path | `/app/data` | EE backend |
 | `LEARNHOUSE_DEPLOYMENT_ID` | Deployment identifier reported to the license server. | string | the instance ID | EE backend |
