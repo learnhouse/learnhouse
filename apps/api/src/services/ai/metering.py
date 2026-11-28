@@ -38,7 +38,7 @@ import uuid
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, AsyncIterator, Optional
+from typing import Any, AsyncIterator, Callable, Optional
 
 from fastapi import HTTPException
 
@@ -299,6 +299,23 @@ def usage_from_genai_response(model: str, response: Any) -> Usage:
 # ── metered pydantic-ai model ──────────────────────────────────────────────
 
 
+# Called with each billed ``Usage``, the response's provider name and its
+# provider details, before the usage is recorded. Set by the Enterprise
+# Edition; None in the community build.
+UsageHook = Callable[[Usage, Optional[str], Any], None]
+_usage_hook: Optional[UsageHook] = None
+
+
+def set_usage_hook(hook: Optional[UsageHook]) -> None:
+    """Install (or remove with ``None``) the process-wide usage hook."""
+    global _usage_hook
+    _usage_hook = hook
+
+
+def get_usage_hook() -> Optional[UsageHook]:
+    return _usage_hook
+
+
 def _make_metered_model_class():
     from pydantic_ai.models.wrapper import WrapperModel
 
@@ -309,17 +326,32 @@ def _make_metered_model_class():
             super().__init__(wrapped)
             self.price_name = price_name
 
-        def _record(self, model_name: Optional[str], usage: Any) -> None:
+        def _record(
+            self, model_name: Optional[str], usage: Any, details: Any = None, provider_name: Optional[str] = None
+        ) -> None:
             name = self.price_name
             # The response names the model that actually answered (an alias can be
-            # served by a newer model): bill that one. Local models keep their prefix.
+            # served by a newer model, a gateway fallback can answer): bill that
+            # one. Local models keep their prefix.
             if model_name and not name.startswith("ollama:"):
                 name = model_name
-            record_usage(usage_from_request_usage(name, usage))
+            billed = usage_from_request_usage(name, usage)
+            # A usage hook (the Enterprise Edition's gateway routing) can set
+            # what the call really cost (``cost_usd_override``).
+            hook = _usage_hook
+            if hook is not None:
+                try:
+                    hook(billed, provider_name, details)
+                except Exception:
+                    logger.warning("ai metering: usage hook failed for %s", name, exc_info=True)
+            record_usage(billed)
 
         async def request(self, messages, model_settings, model_request_parameters):  # type: ignore[override]
             response = await self.wrapped.request(messages, model_settings, model_request_parameters)
-            self._record(getattr(response, "model_name", None), response.usage)
+            self._record(
+                getattr(response, "model_name", None), response.usage, getattr(response, "provider_details", None),
+                getattr(response, "provider_name", None),
+            )
             return response
 
         @contextlib.asynccontextmanager
@@ -332,7 +364,10 @@ def _make_metered_model_class():
                 finally:
                     # ``usage`` is a property on StreamedResponse (a snapshot of
                     # what the provider reported so far).
-                    self._record(getattr(stream, "model_name", None), stream.usage)
+                    self._record(
+                        getattr(stream, "model_name", None), stream.usage, getattr(stream, "provider_details", None),
+                        getattr(stream, "provider_name", None),
+                    )
 
     return _MeteredModel
 

@@ -156,13 +156,15 @@ async def generate(
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
     timeout: float = DEFAULT_TIMEOUT,
+    feature: Optional[str] = None,
 ) -> Any:
     """Run a single (non-streaming) generation.
 
     Returns plain text when ``output_type`` is ``str``, or a validated instance of
-    ``output_type`` (a Pydantic model) for structured output.
+    ``output_type`` (a Pydantic model) for structured output. ``feature`` names the
+    sub-task for model routing when it differs from the active charge's feature.
     """
-    model = build_model(model_name)
+    model = build_model(model_name, feature=feature)
     agent = _agent(model, system_prompt, output_type)
     result = await agent.run(
         user_prompt,
@@ -181,9 +183,10 @@ async def generate_stream(
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
     timeout: float = STREAM_TIMEOUT,
+    feature: Optional[str] = None,
 ) -> AsyncGenerator[str, None]:
     """Stream text deltas for a single generation, yielding chunks as they arrive."""
-    model = build_model(model_name)
+    model = build_model(model_name, feature=feature)
     agent = _agent(model, system_prompt, str)
     async with agent.run_stream(
         user_prompt,
