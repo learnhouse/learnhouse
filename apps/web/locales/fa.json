@@ -2948,7 +2948,16 @@
       "unpin": "برداشتن از تخته",
       "full": "نمای کامل",
       "exit_full": "نمای کوچک‌تر",
-      "minimize": "جمع کردن"
+      "minimize": "جمع کردن",
+      "open": "باز کردن صفحه {{name}}",
+      "open_yours": "باز کردن صفحه شما",
+      "close": "بستن صفحه",
+      "your_screen": "صفحه شما",
+      "watching_one": "{{count}} نفر در حال تماشا",
+      "watching_other": "{{count}} نفر در حال تماشا",
+      "nobody_watching": "هنوز کسی آن را باز نکرده است",
+      "moves_for_everyone": "برای جابه‌جایی برای همه در تماس بکشید",
+      "resizes_for_everyone": "برای تغییر اندازه برای همه در تماس بکشید"
     },
     "class": {
       "title": "کلاس",

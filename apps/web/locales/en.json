@@ -2946,7 +2946,16 @@
       "unpin": "Unpin from the board",
       "full": "Full view",
       "exit_full": "Smaller view",
-      "minimize": "Tuck away"
+      "minimize": "Tuck away",
+      "open": "Open {{name}}'s screen",
+      "open_yours": "Open your screen",
+      "close": "Close the screen",
+      "your_screen": "Your screen",
+      "watching_one": "{{count}} watching",
+      "watching_other": "{{count}} watching",
+      "nobody_watching": "Nobody has it open yet",
+      "moves_for_everyone": "Drag to move it for everyone in the call",
+      "resizes_for_everyone": "Drag to resize it for everyone in the call"
     },
     "class": {
       "title": "Class",

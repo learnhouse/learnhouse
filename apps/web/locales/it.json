@@ -2994,7 +2994,17 @@
       "unpin": "Stacca dalla lavagna",
       "full": "Vista intera",
       "exit_full": "Vista ridotta",
-      "minimize": "Riduci"
+      "minimize": "Riduci",
+      "open": "Apri lo schermo di {{name}}",
+      "open_yours": "Apri il tuo schermo",
+      "close": "Chiudi lo schermo",
+      "your_screen": "Il tuo schermo",
+      "watching_one": "{{count}} sta guardando",
+      "watching_many": "{{count}} stanno guardando",
+      "watching_other": "{{count}} stanno guardando",
+      "nobody_watching": "Nessuno l'ha ancora aperto",
+      "moves_for_everyone": "Trascina per spostarlo per tutti nella chiamata",
+      "resizes_for_everyone": "Trascina per ridimensionarlo per tutti nella chiamata"
     },
     "class": {
       "title": "Classe",

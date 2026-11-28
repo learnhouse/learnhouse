@@ -2994,7 +2994,17 @@
       "unpin": "Quitar del tablero",
       "full": "Vista completa",
       "exit_full": "Vista más pequeña",
-      "minimize": "Recoger"
+      "minimize": "Recoger",
+      "open": "Abrir la pantalla de {{name}}",
+      "open_yours": "Abrir tu pantalla",
+      "close": "Cerrar la pantalla",
+      "your_screen": "Tu pantalla",
+      "watching_one": "{{count}} mirando",
+      "watching_many": "{{count}} mirando",
+      "watching_other": "{{count}} mirando",
+      "nobody_watching": "Nadie la ha abierto todavía",
+      "moves_for_everyone": "Arrastra para moverla para todos en la llamada",
+      "resizes_for_everyone": "Arrastra para cambiar su tamaño para todos en la llamada"
     },
     "class": {
       "title": "Clase",

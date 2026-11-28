@@ -2994,7 +2994,17 @@
       "unpin": "Détacher du tableau",
       "full": "Plein écran",
       "exit_full": "Vue réduite",
-      "minimize": "Ranger"
+      "minimize": "Ranger",
+      "open": "Ouvrir l'écran de {{name}}",
+      "open_yours": "Ouvrir votre écran",
+      "close": "Fermer l'écran",
+      "your_screen": "Votre écran",
+      "watching_one": "{{count}} regarde",
+      "watching_many": "{{count}} regardent",
+      "watching_other": "{{count}} regardent",
+      "nobody_watching": "Personne ne l'a encore ouvert",
+      "moves_for_everyone": "Faites glisser pour le déplacer pour tout l'appel",
+      "resizes_for_everyone": "Faites glisser pour le redimensionner pour tout l'appel"
     },
     "class": {
       "title": "Classe",

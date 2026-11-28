@@ -2935,7 +2935,15 @@
       "unpin": "Lepas dari papan",
       "full": "Tampilan penuh",
       "exit_full": "Tampilan lebih kecil",
-      "minimize": "Sembunyikan"
+      "minimize": "Sembunyikan",
+      "open": "Buka layar {{name}}",
+      "open_yours": "Buka layar Anda",
+      "close": "Tutup layar",
+      "your_screen": "Layar Anda",
+      "watching_other": "{{count}} menonton",
+      "nobody_watching": "Belum ada yang membukanya",
+      "moves_for_everyone": "Seret untuk memindahkannya bagi semua orang di panggilan",
+      "resizes_for_everyone": "Seret untuk mengubah ukurannya bagi semua orang di panggilan"
     },
     "class": {
       "title": "Kelas",

@@ -2948,7 +2948,16 @@
       "unpin": "Vom Board lösen",
       "full": "Vollbild",
       "exit_full": "Kleinere Ansicht",
-      "minimize": "Einklappen"
+      "minimize": "Einklappen",
+      "open": "Bildschirm von {{name}} öffnen",
+      "open_yours": "Deinen Bildschirm öffnen",
+      "close": "Bildschirm schließen",
+      "your_screen": "Dein Bildschirm",
+      "watching_one": "{{count}} schaut zu",
+      "watching_other": "{{count}} schauen zu",
+      "nobody_watching": "Noch hat ihn niemand geöffnet",
+      "moves_for_everyone": "Ziehen, um ihn für alle im Anruf zu verschieben",
+      "resizes_for_everyone": "Ziehen, um die Größe für alle im Anruf zu ändern"
     },
     "class": {
       "title": "Klasse",

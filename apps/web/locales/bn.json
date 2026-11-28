@@ -2948,7 +2948,16 @@
       "unpin": "বোর্ড থেকে আনপিন করুন",
       "full": "পূর্ণ ভিউ",
       "exit_full": "ছোট ভিউ",
-      "minimize": "গুটিয়ে রাখুন"
+      "minimize": "গুটিয়ে রাখুন",
+      "open": "{{name}}-এর স্ক্রিন খুলুন",
+      "open_yours": "আপনার স্ক্রিন খুলুন",
+      "close": "স্ক্রিন বন্ধ করুন",
+      "your_screen": "আপনার স্ক্রিন",
+      "watching_one": "{{count}} জন দেখছেন",
+      "watching_other": "{{count}} জন দেখছেন",
+      "nobody_watching": "এখনও কেউ খোলেননি",
+      "moves_for_everyone": "কলের সবার জন্য সরাতে টেনে আনুন",
+      "resizes_for_everyone": "কলের সবার জন্য আকার বদলাতে টেনে আনুন"
     },
     "class": {
       "title": "ক্লাস",

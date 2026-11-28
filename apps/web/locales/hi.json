@@ -2948,7 +2948,16 @@
       "unpin": "बोर्ड से अनपिन करें",
       "full": "पूरा व्यू",
       "exit_full": "छोटा व्यू",
-      "minimize": "समेटें"
+      "minimize": "समेटें",
+      "open": "{{name}} की स्क्रीन खोलें",
+      "open_yours": "अपनी स्क्रीन खोलें",
+      "close": "स्क्रीन बंद करें",
+      "your_screen": "आपकी स्क्रीन",
+      "watching_one": "{{count}} देख रहा है",
+      "watching_other": "{{count}} देख रहे हैं",
+      "nobody_watching": "अभी तक किसी ने इसे नहीं खोला",
+      "moves_for_everyone": "कॉल में सभी के लिए खिसकाने के लिए खींचें",
+      "resizes_for_everyone": "कॉल में सभी के लिए आकार बदलने के लिए खींचें"
     },
     "class": {
       "title": "क्लास",

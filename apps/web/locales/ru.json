@@ -3058,7 +3058,18 @@
       "unpin": "Открепить от доски",
       "full": "Во весь экран",
       "exit_full": "Уменьшить",
-      "minimize": "Свернуть"
+      "minimize": "Свернуть",
+      "open": "Открыть экран {{name}}",
+      "open_yours": "Открыть свой экран",
+      "close": "Закрыть экран",
+      "your_screen": "Ваш экран",
+      "watching_one": "{{count}} смотрит",
+      "watching_few": "{{count}} смотрят",
+      "watching_many": "{{count}} смотрят",
+      "watching_other": "{{count}} смотрят",
+      "nobody_watching": "Пока никто не открыл",
+      "moves_for_everyone": "Перетащите, чтобы переместить для всех в звонке",
+      "resizes_for_everyone": "Перетащите, чтобы изменить размер для всех в звонке"
     },
     "class": {
       "title": "Класс",

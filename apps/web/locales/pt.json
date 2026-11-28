@@ -2994,7 +2994,17 @@
       "unpin": "Desafixar do quadro",
       "full": "Tela cheia",
       "exit_full": "Visualização menor",
-      "minimize": "Recolher"
+      "minimize": "Recolher",
+      "open": "Abrir a tela de {{name}}",
+      "open_yours": "Abrir sua tela",
+      "close": "Fechar a tela",
+      "your_screen": "Sua tela",
+      "watching_one": "{{count}} assistindo",
+      "watching_many": "{{count}} assistindo",
+      "watching_other": "{{count}} assistindo",
+      "nobody_watching": "Ninguém abriu ainda",
+      "moves_for_everyone": "Arraste para movê-la para todos na chamada",
+      "resizes_for_everyone": "Arraste para redimensioná-la para todos na chamada"
     },
     "class": {
       "title": "Turma",

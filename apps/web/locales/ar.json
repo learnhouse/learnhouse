@@ -3168,7 +3168,20 @@
       "unpin": "إلغاء التثبيت من اللوحة",
       "full": "عرض كامل",
       "exit_full": "عرض أصغر",
-      "minimize": "طيّ"
+      "minimize": "طيّ",
+      "open": "فتح شاشة {{name}}",
+      "open_yours": "فتح شاشتك",
+      "close": "إغلاق الشاشة",
+      "your_screen": "شاشتك",
+      "watching_zero": "لا أحد يشاهد",
+      "watching_one": "{{count}} يشاهد",
+      "watching_two": "{{count}} يشاهدان",
+      "watching_few": "{{count}} يشاهدون",
+      "watching_many": "{{count}} يشاهدون",
+      "watching_other": "{{count}} يشاهدون",
+      "nobody_watching": "لم يفتحها أحد بعد",
+      "moves_for_everyone": "اسحب لنقلها للجميع في المكالمة",
+      "resizes_for_everyone": "اسحب لتغيير حجمها للجميع في المكالمة"
     },
     "class": {
       "title": "الفصل",
