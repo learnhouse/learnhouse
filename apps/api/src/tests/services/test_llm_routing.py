@@ -170,3 +170,16 @@ async def test_metered_model_passes_provider_name_and_details_on_both_paths():
                 pass
     # TestModel names its provider "test".
     assert seen == ["test", "test"]
+
+
+def test_gemini_tool_calls_use_auto_not_validated(monkeypatch):
+    # VALIDATED mode made every Gemini request with a big tool menu take 20-60 s.
+    from pydantic_ai.tools import ToolDefinition
+
+    _cfg(monkeypatch)
+    raw = provider_mod.build_native_model("gemini-3.5-flash")
+    assert raw.profile.get("google_supports_strict_tool_definition") is False
+    tool = ToolDefinition(name="list_members", parameters_json_schema={"type": "object", "properties": {}})
+    config = raw._function_calling_config({"list_members": tool}, "auto", [])
+    assert str(config["mode"]).endswith("AUTO")
+    assert provider_mod._google_profile("not-a-gemini-model")["google_supports_strict_tool_definition"] is False

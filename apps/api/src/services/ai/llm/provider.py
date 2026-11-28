@@ -58,6 +58,20 @@ def build_native_model(model_name: str) -> Model:
     return _build_raw_model(model_name)
 
 
+def _google_profile(model_name: str) -> dict:
+    """Gemini's model profile with schema-validated tool calling off.
+
+    pydantic-ai sends Gemini tool calls in ``VALIDATED`` mode by default, which
+    makes the API enforce every tool schema before answering. With a large tool
+    menu (Atlas sends dozens of tools) that adds 20-60 s to every request;
+    ``AUTO`` answers the same request in about 2 s, and tool arguments are
+    still validated by pydantic-ai on our side.
+    """
+    from pydantic_ai.profiles.google import google_model_profile
+
+    return {**(google_model_profile(model_name) or {}), "google_supports_strict_tool_definition": False}
+
+
 def _build_raw_model(model_name: str) -> Model:
     """Build a Pydantic AI ``Model`` for ``model_name`` using the global AI config.
 
@@ -106,7 +120,7 @@ def _build_raw_model(model_name: str) -> Model:
         from pydantic_ai.models.google import GoogleModel
         from pydantic_ai.providers.google import GoogleProvider
 
-        return GoogleModel(model_name, provider=GoogleProvider(api_key=api_key))
+        return GoogleModel(model_name, provider=GoogleProvider(api_key=api_key), profile=_google_profile(model_name))
 
     # OpenRouter: an OpenAI-compatible gateway to many models. Its provider auto-configures
     # the base URL, so users only set provider + api_key + a model slug (e.g.
