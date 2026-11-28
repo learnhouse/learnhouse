@@ -664,6 +664,27 @@ async def get_live_api_token(token_id: int, db_session: AsyncSession) -> Optiona
     return await _with_creator_capped_rights(api_token, db_session)
 
 
+# How often a busy token's last_used_at is written. Every request used to
+# write it, so an integration calling the API in a loop updated the same row
+# many times a second.
+LAST_USED_WRITE_INTERVAL_SECONDS = 300
+
+
+def last_used_is_stale(last_used_at: Optional[str], now: Optional[datetime] = None) -> bool:
+    """Whether ``last_used_at`` is old enough (or missing or unreadable) to write again."""
+    if not last_used_at:
+        return True
+    try:
+        last = datetime.fromisoformat(str(last_used_at))
+    except ValueError:
+        return True
+    now = now or datetime.now()
+    if last.tzinfo is not None:
+        # A naive ``now`` is local time, which astimezone() understands.
+        now = now.astimezone(last.tzinfo)
+    return (now - last).total_seconds() >= LAST_USED_WRITE_INTERVAL_SECONDS
+
+
 async def validate_api_token_for_auth(
     token: str,
     db_session: AsyncSession,
@@ -698,14 +719,17 @@ async def validate_api_token_for_auth(
     if not await _api_token_is_live(api_token, db_session):
         return None
 
-    # Update last_used_at and opportunistically upgrade legacy hashes.
+    # Update last_used_at (at most every few minutes) and opportunistically
+    # upgrade legacy hashes.
     try:
-        api_token.last_used_at = str(datetime.now())
-        if security_token_needs_rehash(api_token.token_hash):
-            api_token.token_hash = security_hash_token(token)
-        db_session.add(api_token)
-        await db_session.commit()
-        await db_session.refresh(api_token)
+        rehash = security_token_needs_rehash(api_token.token_hash)
+        if rehash or last_used_is_stale(api_token.last_used_at):
+            api_token.last_used_at = str(datetime.now())
+            if rehash:
+                api_token.token_hash = security_hash_token(token)
+            db_session.add(api_token)
+            await db_session.commit()
+            await db_session.refresh(api_token)
     except Exception:
         # Don't fail validation just because we couldn't update last_used_at
         pass
