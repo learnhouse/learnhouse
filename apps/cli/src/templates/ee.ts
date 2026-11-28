@@ -10,7 +10,7 @@ import {
 
 // Enterprise Edition deploy templates. These mirror the production-grade
 // partner templates (single / agency) that ship at
-// partners.learnhouse.app/templates, ported to the CLI so the one tool can
+// enterprise.learnhouse.app/templates, ported to the CLI so the one tool can
 // deploy both Community and Enterprise editions.
 //
 // The EE stack is six services: db (pgvector), redis, caddy (auto-TLS),
