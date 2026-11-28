@@ -30,19 +30,32 @@ class AINotConfiguredError(Exception):
     """Raised when the configured AI provider is missing its API key."""
 
 
-def build_model(model_name: str) -> Model:
+def build_model(model_name: str, *, feature: str | None = None) -> Model:
     """Build a Pydantic AI ``Model`` for ``model_name``, metered for AI credits.
 
     Every request the model makes records its provider usage on the active AI
-    charge (see ``src.services.ai.metering``).
+    charge (see ``src.services.ai.metering``). When a model builder is installed
+    (``routing.set_model_builder``), the feature (``feature`` or the active
+    charge's) may run on another model instead; see ``routing.py``.
     """
+    from src.services.ai.llm.routing import build_routed_model
     from src.services.ai.metering import MeteredModel
+
+    routed = build_routed_model(model_name, feature)
+    if routed is not None:
+        return MeteredModel(routed.model, price_name=routed.price_name)
 
     raw = _build_raw_model(model_name)
     provider_id = (getattr(get_learnhouse_config().ai_config, "provider", None) or "").strip().lower()
     # Local models cost nothing per token.
     price_name = f"ollama:{model_name}" if provider_id == "ollama" else model_name
     return MeteredModel(raw, price_name=price_name)
+
+
+def build_native_model(model_name: str) -> Model:
+    """The configured provider's model for ``model_name``, unmetered. For model
+    builders that keep the configured provider as a backup."""
+    return _build_raw_model(model_name)
 
 
 def _build_raw_model(model_name: str) -> Model:

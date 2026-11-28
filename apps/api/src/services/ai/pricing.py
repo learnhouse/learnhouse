@@ -124,6 +124,13 @@ MODEL_PRICES: dict[str, ModelPrice | DatedPrice] = {
     ),
 }
 
+def register_model_prices(prices: dict[str, "ModelPrice | DatedPrice"]) -> None:
+    """Add or replace price rows (the Enterprise Edition registers the models
+    its routing can send calls to, keyed by their gateway slug)."""
+    for name, row in prices.items():
+        MODEL_PRICES[_base_name(name)] = row
+
+
 # Unknown models (an operator override, another provider) are priced like the most
 # expensive text model we know, so a new model can never sell below the floor.
 FALLBACK_PRICE = ModelPrice(
@@ -185,10 +192,15 @@ class Usage:
     image_output_tokens: int = 0
     audio_output_tokens: int = 0
     requests: int = 1
+    # What this call cost, when something knows better than the price table
+    # (the Enterprise Edition sets it for calls a gateway served). Billed
+    # instead of the table, except for planning prices.
+    cost_usd_override: Optional[float] = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "model": self.model,
+            "cost_usd_override": self.cost_usd_override,
             "input_tokens": self.input_tokens,
             "output_tokens": self.output_tokens,
             "cached_input_tokens": self.cached_input_tokens,
@@ -200,7 +212,12 @@ class Usage:
 
 
 def cost_usd(usage: Usage, *, on: Optional[date] = None, planning: bool = False) -> float:
-    """What ``usage`` costs at the provider's list price (USD)."""
+    """What ``usage`` costs at the provider's list price (USD).
+
+    ``usage.cost_usd_override`` wins when set, except for ``planning`` (the
+    highest announced price is a price-table question)."""
+    if usage.cost_usd_override is not None and not planning:
+        return max(float(usage.cost_usd_override), 0.0)
     p = price_for(usage.model, on=on, planning=planning)
     long_ctx = bool(p.long_context_threshold and usage.input_tokens > p.long_context_threshold)
     in_rate = (p.input_long if long_ctx and p.input_long is not None else p.input)
