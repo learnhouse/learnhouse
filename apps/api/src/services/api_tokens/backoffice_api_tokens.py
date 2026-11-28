@@ -13,6 +13,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.backoffice_api_tokens import BackofficeAPIToken
+from src.services.api_tokens.api_tokens import last_used_is_stale
 from src.security.security import (
     security_hash_token,
     security_token_needs_rehash,
@@ -73,12 +74,14 @@ async def validate_backoffice_token_for_auth(
             return None
 
     try:
-        api_token.last_used_at = str(datetime.now())
-        if security_token_needs_rehash(api_token.token_hash):
-            api_token.token_hash = security_hash_token(token)
-        db_session.add(api_token)
-        await db_session.commit()
-        await db_session.refresh(api_token)
+        rehash = security_token_needs_rehash(api_token.token_hash)
+        if rehash or last_used_is_stale(api_token.last_used_at):
+            api_token.last_used_at = str(datetime.now())
+            if rehash:
+                api_token.token_hash = security_hash_token(token)
+            db_session.add(api_token)
+            await db_session.commit()
+            await db_session.refresh(api_token)
     except Exception:
         # Don't fail auth just because last_used_at didn't update
         pass
