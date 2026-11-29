@@ -1197,7 +1197,8 @@ async def test_objective_answers_hidden_from_reviewer_not_instructor(db, world, 
         for uuid in ("assignmenttask_quiz", "assignmenttask_number", "assignmenttask_code"):
             assert by_uuid[uuid]["task_submission"] is None and by_uuid[uuid]["answer_hidden"] is True
             assert by_uuid[uuid]["file_url"] is None
-        assert "print(42)" not in str(out) and "42'" not in str(out)
+        # Quoted on both sides: a timestamp ending in ...42 must not trip it.
+        assert "print(42)" not in str(out) and "'42'" not in str(out)
         assert "assigned_right_answer" not in str(by_uuid["assignmenttask_quiz"]["contents"])
 
         # The reviewer can't pull the hidden task's file either; an instructor can.
