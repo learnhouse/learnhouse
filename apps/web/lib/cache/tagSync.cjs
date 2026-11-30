@@ -109,4 +109,25 @@ function createTagSync({ connect, apply, now = Date.now, warn = (m, e) => consol
   return { start, publish, receive, catchUp, origin }
 }
 
-module.exports = { createTagSync, CHANNEL, HASH }
+/**
+ * The Redis URL as the API's client reads it. Self-host installs set
+ * redis://redis:6379/learnhouse; the Python client ignores a database path
+ * that isn't a number and uses database 0, while ioredis would send SELECT NaN
+ * and fail. Drop such a path so both sides use the same database.
+ */
+function normalizeRedisUrl(url) {
+  if (!url) return url
+  try {
+    const u = new URL(url)
+    const db = u.pathname.replace(/^\/+/, '')
+    if (db && !/^\d+$/.test(db)) {
+      u.pathname = ''
+      return u.toString()
+    }
+    return url
+  } catch {
+    return url
+  }
+}
+
+module.exports = { createTagSync, normalizeRedisUrl, CHANNEL, HASH }
