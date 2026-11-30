@@ -123,6 +123,11 @@ async def api_generate_scenario(
     enforce_ai_rate_limit(current_user.id, org.id)
     async with metering.charge("scenario_generation", org_id=org.id, db=db_session, user_id=current_user.id):
         model_name = await resolve_model_for_org(org.id, db_session, purpose="planning")
+        # Hand the pooled connection back for the model call: nothing is
+        # pending, and holding it idle in a transaction for the whole
+        # generation starved the pool when several ran at once. The
+        # session checks a connection out again when it next needs one.
+        await db_session.commit()
 
         try:
             block, session_uuid = await generate_scenario(

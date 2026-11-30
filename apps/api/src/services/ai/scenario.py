@@ -8,7 +8,6 @@ durable history).
 
 from __future__ import annotations
 
-import json
 import logging
 from uuid import uuid4
 
@@ -53,14 +52,19 @@ def _to_block_scenario(generated: GeneratedScenarioSet) -> dict:
     if not nodes:
         return {"title": generated.title or "Interactive Scenario", "scenarios": [], "currentScenarioId": ""}
 
+    # A repeated ref keeps pointing at its first node (the one written first,
+    # usually "start"); letting a later duplicate win silently re-routed
+    # every option that led to it.
     ref_to_id: dict[str, str] = {}
     for idx, node in enumerate(nodes, start=1):
-        ref_to_id[node.ref] = str(idx)
+        ref_to_id.setdefault(node.ref, str(idx))
 
     scenarios = []
     for idx, node in enumerate(nodes, start=1):
         options = []
         for opt in node.options:
+            if not (opt.text or "").strip():
+                continue
             next_id = ref_to_id.get(opt.next_ref) if opt.next_ref else None
             options.append(
                 {
@@ -121,10 +125,12 @@ async def generate_scenario(
 
     block = _to_block_scenario(generated)
 
-    # Persist the actual generated scenario so a refine turn can amend it.
+    # Persist the generated scenario so a refine turn can amend it, in the
+    # ref form the model writes (not the stamped block), so it edits its own
+    # output instead of translating ids back to refs.
     try:
         save_message_to_history(
-            resolved_session_uuid, prompt.strip(), json.dumps(block),
+            resolved_session_uuid, prompt.strip(), generated.model_dump_json(),
             user_id=user_id, org_id=org_id, listed=False,
         )
     except Exception:

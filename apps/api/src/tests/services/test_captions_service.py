@@ -153,3 +153,57 @@ def test_run_reports_missing_binary_instead_of_crashing():
 async def test_extract_audio_chunks_returns_empty_when_ffmpeg_missing(monkeypatch, tmp_path):
     monkeypatch.setenv("LEARNHOUSE_FFMPEG_PATH", "/nonexistent/ffmpeg-lh-test")
     assert await cap.extract_audio_chunks(str(tmp_path / "in.mp4"), str(tmp_path)) == []
+
+
+async def test_transcribe_runs_chunks_concurrently_and_keeps_their_order(monkeypatch, tmp_path):
+    import asyncio
+
+    state = {"running": 0, "peak": 0}
+    paths = []
+    for i in range(5):
+        p = tmp_path / f"c{i}.mp3"
+        p.write_bytes(b"x")
+        paths.append(str(p))
+
+    async def fake_chunk(path, model_name, source_language):
+        state["running"] += 1
+        state["peak"] = max(state["peak"], state["running"])
+        idx = paths.index(path)
+        # Later chunks finish first: the merge must still follow chunk order.
+        await asyncio.sleep(0.01 * (5 - idx))
+        state["running"] -= 1
+        return f"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nchunk{idx}\n"
+
+    monkeypatch.setattr(cap, "_transcribe_chunk", fake_chunk)
+    out = await cap.transcribe_to_vtt(paths, "gemini-x")
+    assert state["peak"] == cap.TRANSCRIBE_CONCURRENCY
+    assert [out.index(f"chunk{i}") for i in range(5)] == sorted(out.index(f"chunk{i}") for i in range(5))
+    # Chunk 3 is offset by 3 x CHUNK_SECONDS.
+    assert "00:30:01.000" in out
+
+
+async def test_transcribe_failure_cancels_the_other_chunks(monkeypatch, tmp_path):
+    import asyncio
+
+    import pytest
+
+    cancelled, started = [], []
+
+    async def fake_chunk(path, model_name, source_language):
+        started.append(path)
+        if path.endswith("bad"):
+            raise ValueError("provider said no")
+        try:
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            cancelled.append(path)
+            raise
+        return "WEBVTT\n"
+
+    monkeypatch.setattr(cap, "_transcribe_chunk", fake_chunk)
+    with pytest.raises(ValueError, match="provider said no"):
+        await cap.transcribe_to_vtt(["a", "bad", "c", "d"], "gemini-x")
+    # The chunk running alongside the failure was cancelled, and the ones
+    # still waiting for a slot never called the model.
+    assert cancelled == ["a"]
+    assert started == ["a", "bad"]

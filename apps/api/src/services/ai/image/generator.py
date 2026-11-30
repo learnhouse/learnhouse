@@ -44,6 +44,9 @@ MAX_PROMPT_CHARS = 4000
 _MAX_ATTEMPTS = 3
 _RETRY_BACKOFF_SECONDS = 1.5
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+# Per attempt. The GenAI SDK sets no client timeout by default, so a call the
+# provider never answers held the request (and its credit) open forever.
+REQUEST_TIMEOUT_SECONDS = 120
 
 
 def _sniff_mime(data: bytes) -> str:
@@ -153,7 +156,10 @@ async def generate_image(
     # above, not this, is what makes the input image be used.)
     config = types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"])
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_SECONDS * 1000),
+    )
     response = None
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         try:

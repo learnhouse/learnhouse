@@ -78,6 +78,15 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+# Target languages translated at the same time in one caption job.
+TRANSLATE_CONCURRENCY = 3
+
+
+def _write_text(path: str, text: str) -> None:
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
 # --------------------------------------------------------------------------
 # Status writes (activity.extra_metadata['captions'])
 # --------------------------------------------------------------------------
@@ -316,23 +325,34 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
                 # 4. Produce a VTT per target language (translate unless it IS the source).
                 out_dir = os.path.join(td, "captions")
                 os.makedirs(out_dir, exist_ok=True)
-                done = 0
-                for t in targets:
+                # Languages are translated a few at a time (each is one long
+                # model call). Status writes rewrite the whole captions
+                # entry, so they go one at a time.
+                status_lock = asyncio.Lock()
+                sem = asyncio.Semaphore(TRANSLATE_CONCURRENCY)
+
+                async def set_status(code: str, status: str) -> None:
+                    async with status_lock:
+                        await _set_lang_status(activity_uuid, code, status)
+
+                async def produce(t: dict) -> bool:
                     code = t["code"]
-                    await _set_lang_status(activity_uuid, code, "processing")
-                    try:
-                        if source_language != "auto" and code == source_language:
-                            vtt = source_vtt
-                        else:
-                            vtt = await cap.translate_vtt(source_vtt, t.get("label") or code, model_name)
-                        vtt_path = _vtt_path(out_dir, code)
-                        with open(vtt_path, "w", encoding="utf-8") as f:
-                            f.write(vtt)
-                        await _set_lang_status(activity_uuid, code, "ready")
-                        done += 1
-                    except Exception as e:  # one language failing must not sink the rest
-                        logger.error("Captions: %s lang %s failed: %s", activity_uuid, code, e)
-                        await _set_lang_status(activity_uuid, code, "failed")
+                    async with sem:
+                        await set_status(code, "processing")
+                        try:
+                            if source_language != "auto" and code == source_language:
+                                vtt = source_vtt
+                            else:
+                                vtt = await cap.translate_vtt(source_vtt, t.get("label") or code, model_name)
+                            await asyncio.to_thread(_write_text, _vtt_path(out_dir, code), vtt)
+                            await set_status(code, "ready")
+                            return True
+                        except Exception as e:  # one language failing must not sink the rest
+                            logger.error("Captions: %s lang %s failed: %s", activity_uuid, code, e)
+                            await set_status(code, "failed")
+                            return False
+
+                done = sum(await asyncio.gather(*(produce(t) for t in targets)))
 
             if done == 0:
                 await _patch_captions(activity_uuid, status="failed", error="all_languages_failed")

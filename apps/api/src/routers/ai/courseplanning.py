@@ -425,43 +425,38 @@ async def finalize_course_plan(
     db_session.add(resource_author)
     await db_session.commit()
 
-    created_chapters = []
-
-    # Create chapters and activities
-    for chapter_index, chapter_plan in enumerate(plan.chapters):
-        # Create chapter
-        chapter = Chapter(
+    # Create chapters and activities. Rows are flushed in three batches (to
+    # get their ids) and committed once: a commit and a refresh per row made
+    # a 5x4 plan about 75 database round trips, and a failure half way left a
+    # half-built course behind.
+    now = str(datetime.now())
+    chapters = [
+        Chapter(
             chapter_uuid=f"chapter_{uuid4()}",
             name=chapter_plan.name,
             description=chapter_plan.description,
             course_id=course.id,
             org_id=org.id,
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
+            creation_date=now,
+            update_date=now,
         )
+        for chapter_plan in plan.chapters
+    ]
+    db_session.add_all(chapters)
+    await db_session.flush()
 
-        db_session.add(chapter)
-        await db_session.commit()
-        await db_session.refresh(chapter)
-
-        # Create course-chapter link
-        course_chapter = CourseChapter(
+    activities: list[list[Activity]] = []
+    for chapter_index, (chapter, chapter_plan) in enumerate(zip(chapters, plan.chapters)):
+        db_session.add(CourseChapter(
             course_id=course.id,
             chapter_id=chapter.id,
             org_id=org.id,
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
+            creation_date=now,
+            update_date=now,
             order=chapter_index,
-        )
-
-        db_session.add(course_chapter)
-        await db_session.commit()
-
-        created_activities = []
-
-        # Create activities
-        for activity_index, activity_plan in enumerate(chapter_plan.activities):
-            activity = Activity(
+        ))
+        chapter_activities = [
+            Activity(
                 activity_uuid=f"activity_{uuid4()}",
                 name=activity_plan.name,
                 activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
@@ -471,28 +466,28 @@ async def finalize_course_plan(
                 published=False,
                 course_id=course.id,
                 org_id=org.id,
-                creation_date=str(datetime.now()),
-                update_date=str(datetime.now()),
+                creation_date=now,
+                update_date=now,
             )
+            for activity_plan in chapter_plan.activities
+        ]
+        db_session.add_all(chapter_activities)
+        activities.append(chapter_activities)
+    await db_session.flush()
 
-            db_session.add(activity)
-            await db_session.commit()
-            await db_session.refresh(activity)
-
-            # Create chapter-activity link
-            chapter_activity = ChapterActivity(
+    created_chapters = []
+    for chapter, chapter_plan, chapter_activities in zip(chapters, plan.chapters, activities):
+        created_activities = []
+        for activity_index, (activity, activity_plan) in enumerate(zip(chapter_activities, chapter_plan.activities)):
+            db_session.add(ChapterActivity(
                 chapter_id=chapter.id,
                 activity_id=activity.id,
                 course_id=course.id,
                 org_id=org.id,
-                creation_date=str(datetime.now()),
-                update_date=str(datetime.now()),
+                creation_date=now,
+                update_date=now,
                 order=activity_index,
-            )
-
-            db_session.add(chapter_activity)
-            await db_session.commit()
-
+            ))
             created_activities.append({
                 "activity_uuid": activity.activity_uuid,
                 "activity_id": activity.id,
@@ -500,13 +495,13 @@ async def finalize_course_plan(
                 "description": activity_plan.description,
                 "suggested_blocks": activity_plan.suggested_blocks,
             })
-
         created_chapters.append({
             "chapter_uuid": chapter.chapter_uuid,
             "chapter_id": chapter.id,
             "name": chapter.name,
             "activities": created_activities,
         })
+    await db_session.commit()
 
     # Update session with course_id
     session.course_id = course.id

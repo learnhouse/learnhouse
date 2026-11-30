@@ -1,11 +1,10 @@
 from typing import Optional, AsyncGenerator
 from uuid import uuid4
 import logging
-import redis
 import json
 import time
 
-from config.config import get_learnhouse_config
+from src.core.redis import get_redis_client
 from src.services.ai.llm import generate_stream, model_for_tier
 from src.services.ai.llm.errors import log_ai_failure
 from src.services.ai.schemas.magicblocks import (
@@ -17,8 +16,6 @@ from src.services.ai.schemas.magicblocks import (
 
 logger = logging.getLogger(__name__)
 
-LH_CONFIG = get_learnhouse_config()
-
 # Redis key pattern for MagicBlock sessions
 MAGICBLOCK_SESSION_KEY = "magicblock_session:{session_uuid}"
 # TTL: 25 days in seconds
@@ -29,15 +26,31 @@ MAX_ITERATIONS = 6
 MAX_REVISIONS = 20
 
 
+# Stands in for an earlier generated document in the history sent to the
+# model when the current HTML rides on the new turn: the old versions are
+# superseded by it and were the bulk of every iteration's input.
+EARLIER_OUTPUT_PLACEHOLDER = "[Earlier version of the HTML, superseded by the CURRENT HTML CODE below.]"
+
+
 def get_redis_connection():
-    """Get Redis connection if available"""
-    redis_conn_string = LH_CONFIG.redis_config.redis_connection_string
-    if redis_conn_string:
-        try:
-            return redis.from_url(redis_conn_string)
-        except Exception as e:
-            logger.error("Failed to connect to Redis: %s", e, exc_info=True)
-    return None
+    """The shared Redis client, or None when Redis isn't configured. (A client
+    built per call opened a new pool and connection for every session read
+    and write.)"""
+    return get_redis_client()
+
+
+def history_for_model(messages, *, drop_outputs: bool) -> list[dict]:
+    """The session's turns as model history. With ``drop_outputs`` (the
+    current HTML is sent in full on the new turn), each earlier generated
+    document is replaced by a one-line placeholder: the requests stay, so the
+    model still knows what was asked before."""
+    return [
+        {
+            "role": m.role,
+            "content": EARLIER_OUTPUT_PLACEHOLDER if drop_outputs and m.role == "model" else m.content,
+        }
+        for m in messages
+    ]
 
 
 def get_magicblock_session(session_uuid: str) -> Optional[MagicBlockSessionData]:
@@ -104,13 +117,18 @@ def save_magicblock_session(session: MagicBlockSessionData) -> bool:
 
 def build_magicblock_system_prompt(context: MagicBlockContext) -> str:
     """Build the system prompt for MagicBlock generation"""
-    return f"""You are an expert interactive content creator for educational purposes. Your task is to generate self-contained HTML with embedded CSS and JavaScript that creates interactive learning experiences.
+    # The brief is the same for every block; the lesson context goes last so
+    # providers that cache prompt prefixes can reuse the brief across lessons.
+    return MAGICBLOCK_BRIEF + f"""
 
 CONTEXT:
 - Course: {context.course_title}
 - Course Description: {context.course_description}
 - Current Lesson: {context.activity_name}
-- Lesson Content Summary: {context.activity_content_summary}
+- Lesson Content Summary: {context.activity_content_summary}"""
+
+
+MAGICBLOCK_BRIEF = """You are an expert interactive content creator for educational purposes. Your task is to generate self-contained HTML with embedded CSS and JavaScript that creates interactive learning experiences.
 
 WHAT YOU ARE BUILDING — AN INTERACTIVE EXPERIENCE:
 You are creating a self-contained INTERACTIVE EXPERIENCE that lives inside an embedded content box. Think of it as a playable widget, a manipulable diagram, a mini-simulation, a hands-on exercise — something the learner DOES, not something they read.
@@ -128,7 +146,7 @@ Keep it focused on ONE interactive idea, executed well.
 REQUIREMENTS:
 1. Generate a COMPLETE, self-contained HTML document
 2. Interactivity is the point — the learner should manipulate, drag, click, drag sliders, play, experiment, or otherwise DO something. Passive read-only content fails this brief.
-3. Educationally relevant to the course context above
+3. Educationally relevant to the course context below
 4. Responsive — fits well inside a container of variable width
 5. Include short, clear instructions for how to interact (one line, not a tutorial)
 6. The visual design should match the SUBJECT, not a default template. A physics simulation can be dark with neon trails. A chemistry titration can have lab-style precision. A music exercise can be playful and colorful. A data visualization can be minimal and analytic. Let the topic drive the palette, typography, and motion.
@@ -266,13 +284,11 @@ Acknowledge the style and wait for the user's actual request."""
             history.append({"role": "user", "content": style_prompt})
             history.append({"role": "model", "content": "Understood. I'll match the design language of the reference block — palette, typography, spacing, component shapes, and library choices — while generating entirely new content for the user's request."})
 
-        history.extend(
-            {"role": msg.role, "content": msg.content}
-            for msg in session.message_history
-        )
+        iterating = bool(current_html and session.iteration_count > 0)
+        history.extend(history_for_model(session.message_history, drop_outputs=iterating))
 
         # Build the iteration prompt with current HTML context
-        if current_html and session.iteration_count > 0:
+        if iterating:
             user_prompt = f"""You are editing an existing interactive element. The user wants a SURGICAL CHANGE, not a redesign.
 
 CURRENT HTML CODE:

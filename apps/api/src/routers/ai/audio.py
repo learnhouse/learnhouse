@@ -138,6 +138,11 @@ async def _generate_audio_block(request, body, current_user, db_session, meter) 
     if body.mode == "podcast" and body.speakers:
         speakers = [Speaker(name=s.name, voice=s.voice) for s in body.speakers if s.name.strip()]
 
+    # Hand the pooled connection back for the model call: nothing is
+    # pending, and holding it idle in a transaction for the whole
+    # generation starved the pool when several ran at once. The
+    # session checks a connection out again when it next needs one.
+    await db_session.commit()
     try:
         wav_bytes = await generate_speech(
             body.text,
@@ -212,6 +217,11 @@ async def api_generate_script(
     kind = "monologue" if body.mode == "speak" else "podcast"
     names = [s.name for s in (body.speakers or []) if s.name.strip()] or None
     async with metering.charge("podcast_script", org_id=org_id, db=db_session, user_id=current_user.id):
+        # Hand the pooled connection back for the model call: nothing is
+        # pending, and holding it idle in a transaction for the whole
+        # generation starved the pool when several ran at once. The
+        # session checks a connection out again when it next needs one.
+        await db_session.commit()
         try:
             transcript = await generate_spoken_script(
                 body.text,

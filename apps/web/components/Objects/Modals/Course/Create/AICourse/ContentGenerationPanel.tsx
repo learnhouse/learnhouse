@@ -21,6 +21,9 @@ interface ContentGenerationPanelProps {
   courseDescription: string
 }
 
+// Activities written at the same time by "Generate all".
+const GENERATE_ALL_CONCURRENCY = 3
+
 interface ActivityGenerationState {
   isGenerating: boolean
   isGenerated: boolean
@@ -189,22 +192,30 @@ function ContentGenerationPanel({
     }
   }
 
+  // A few activities at a time, in course order: one after the other (with a
+  // pause between) made a 20-lesson course wait for 20 generations back to back.
   const handleGenerateAllContent = async () => {
-    for (const chapter of chapters) {
-      for (const activity of chapter.activities) {
-        const state = activityStates[activity.activity_uuid]
-        if (!state?.isGenerated && !state?.isGenerating) {
-          await handleGenerateContent(
-            activity.activity_uuid,
-            activity.name,
-            activity.description,
-            chapter.name
-          )
-          // Small delay between generations to avoid rate limits
-          await new Promise((resolve) => setTimeout(resolve, 1000))
-        }
+    const queue = chapters.flatMap((chapter) =>
+      chapter.activities
+        .filter((activity) => {
+          const state = activityStates[activity.activity_uuid]
+          return !state?.isGenerated && !state?.isGenerating
+        })
+        .map((activity) => ({ chapter, activity }))
+    )
+    const worker = async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        await handleGenerateContent(
+          job.activity.activity_uuid,
+          job.activity.name,
+          job.activity.description,
+          job.chapter.name
+        )
       }
     }
+    await Promise.all(
+      Array.from({ length: Math.min(GENERATE_ALL_CONCURRENCY, queue.length) }, worker)
+    )
   }
 
   const totalActivities = chapters.reduce((sum, ch) => sum + ch.activities.length, 0)
