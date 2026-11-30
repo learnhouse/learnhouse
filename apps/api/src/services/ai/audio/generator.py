@@ -38,6 +38,7 @@ from typing import Optional
 
 from config.config import get_learnhouse_config
 from src.services.ai.llm import AINotConfiguredError
+from src.services.ai.llm.errors import is_spend_cap_error
 from src.services.ai.llm.provider import _GOOGLE_ALIASES
 
 logger = logging.getLogger(__name__)
@@ -104,6 +105,10 @@ DEFAULT_VOICE = "Kore"
 _MAX_ATTEMPTS = 3
 _RETRY_BACKOFF_SECONDS = 1.5
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+# Per attempt. The GenAI SDK sets no client timeout by default, so a call the
+# provider never answers held the request (and its credit) open forever. A
+# 10-minute podcast takes well under this.
+REQUEST_TIMEOUT_SECONDS = 240
 
 
 @dataclass
@@ -469,7 +474,12 @@ async def generate_speech(
         speech_config=speech_config,
     )
 
-    client = genai.Client(api_key=api_key, http_options={"api_version": _GENAI_API_VERSION})
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            api_version=_GENAI_API_VERSION, timeout=REQUEST_TIMEOUT_SECONDS * 1000
+        ),
+    )
     response = None
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         try:
@@ -482,7 +492,9 @@ async def generate_speech(
         except Exception as e:  # noqa: BLE001 (surface a clean error to the router)
             # Log only the exception type: the underlying SDK error can embed the
             # API key (request URL/headers), so never log the message or traceback.
-            if _is_retryable(e) and attempt < _MAX_ATTEMPTS:
+            # A spent budget is a 429 too, but it fails the same way until
+            # topped up: retrying only delays the error.
+            if _is_retryable(e) and not is_spend_cap_error(e) and attempt < _MAX_ATTEMPTS:
                 logger.warning(
                     "Audio generation transient error (%s), retry %d/%d",
                     type(e).__name__, attempt, _MAX_ATTEMPTS,

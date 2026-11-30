@@ -103,3 +103,54 @@ async def test_generate_quiz_save_failure_is_swallowed():
          patch.object(quizsvc, "save_message_to_history", side_effect=Exception("redis down")):
         block_quiz, _ = await quizsvc.generate_quiz(org_id=1, prompt="p", model_name="m")
     assert block_quiz["questions"]
+
+
+def _q(question, *answers, response_type="single"):
+    return GenQuizQuestion(
+        question=question, response_type=response_type,
+        answers=[GenQuizAnswer(answer=a, correct=c) for a, c in answers],
+    )
+
+
+def test_to_block_quiz_drops_questions_a_learner_cannot_answer():
+    generated = GeneratedQuiz(questions=[
+        _q("No right answer?", ("a", False), ("b", False)),
+        _q("Only one option?", ("a", True)),
+        _q("   ", ("a", True), ("b", False)),
+        _q("Good one?", ("yes", True), ("no", False)),
+    ])
+    questions = quizsvc._to_block_quiz(generated)["questions"]
+    assert [q["question"] for q in questions] == ["Good one?"]
+
+
+def test_to_block_quiz_drops_repeated_questions_and_options():
+    generated = GeneratedQuiz(questions=[
+        _q("What is 2+2?", ("4", True), ("5", False), (" 4 ", False)),
+        _q("what is  2+2?", ("4", True), ("3", False)),
+        _q("What is 3+3?", ("6", True), ("7", False)),
+    ])
+    questions = quizsvc._to_block_quiz(generated)["questions"]
+    assert [q["question"] for q in questions] == ["What is 2+2?", "What is 3+3?"]
+    # The duplicate "4" option is gone; the first one (correct) stays.
+    assert [(a["answer"], a["correct"]) for a in questions[0]["answers"]] == [("4", True), ("5", False)]
+
+
+def test_to_block_quiz_keeps_at_most_the_requested_count():
+    generated = GeneratedQuiz(questions=[_q(f"Q{i}?", ("a", True), ("b", False)) for i in range(8)])
+    assert len(quizsvc._to_block_quiz(generated, limit=3)["questions"]) == 3
+
+
+async def test_generate_quiz_caps_to_num_questions_and_saves_the_model_shape():
+    generated = GeneratedQuiz(questions=[_q(f"Q{i}?", ("a", True), ("b", False)) for i in range(6)])
+    with patch.object(quizsvc, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
+         patch.object(quizsvc, "generate", new=AsyncMock(return_value=generated)), \
+         patch.object(quizsvc, "save_message_to_history") as save:
+        block, _ = await quizsvc.generate_quiz(org_id=1, prompt="p", model_name="m", num_questions=2)
+    assert len(block["questions"]) == 2
+    import json as _json
+    turn = _json.loads(save.call_args.args[2])
+    # The refine history holds what the model writes, without the stamped ids.
+    assert turn == {"questions": [
+        {"question": "Q0?", "response_type": "single", "answers": [{"answer": "a", "correct": True}, {"answer": "b", "correct": False}]},
+        {"question": "Q1?", "response_type": "single", "answers": [{"answer": "a", "correct": True}, {"answer": "b", "correct": False}]},
+    ]}

@@ -143,6 +143,11 @@ async def api_generate_image(
             except Exception:
                 logger.warning("Ignoring invalid source_image_base64 on image refine")
 
+        # Hand the pooled connection back for the model call: nothing is
+        # pending, and holding it idle in a transaction for the whole
+        # generation starved the pool when several ran at once. The
+        # session checks a connection out again when it next needs one.
+        await db_session.commit()
         try:
             image_bytes = await generate_image(body.prompt, input_images=input_images or None)
         except AINotConfiguredError as e:

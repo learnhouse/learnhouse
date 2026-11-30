@@ -291,3 +291,36 @@ async def test_script_generation_failure_refunds_and_502():
 def _ai_credit_store(ai_credit_spy):
     """Fake credit store + usage ledger for metered AI charges (conftest)."""
     yield ai_credit_spy
+
+
+async def test_audio_releases_the_db_connection_before_the_model_call():
+    db = _db_returning(_activity())
+    seen = {}
+
+    async def fake_speech(text, **kwargs):
+        seen["commits"] = db.commit.await_count
+        return b"RIFFxxxxWAVE"
+
+    with patch.object(aud, "is_org_member", new=AsyncMock(return_value=True)), \
+         patch.object(aud, "enforce_ai_rate_limit"), \
+         patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
+         patch.object(aud, "generate_speech", new=fake_speech), \
+         patch.object(aud, "create_audio_block", new=AsyncMock(return_value=SimpleNamespace(block_uuid="b"))):
+        await aud.api_generate_audio(MagicMock(), _body(), _user(), db)
+    assert seen["commits"] >= 1
+
+
+async def test_script_releases_the_db_connection_before_the_model_call():
+    db = _db_returning(_activity())
+    seen = {}
+
+    async def fake_script(text, **kwargs):
+        seen["commits"] = db.commit.await_count
+        return "Host: hi"
+
+    with patch.object(aud, "is_org_member", new=AsyncMock(return_value=True)), \
+         patch.object(aud, "enforce_ai_rate_limit"), \
+         patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
+         patch.object(aud, "generate_spoken_script", new=fake_script):
+        await aud.api_generate_script(MagicMock(), _script_body(), _user(), db)
+    assert seen["commits"] >= 1

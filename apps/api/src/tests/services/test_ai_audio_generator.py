@@ -216,7 +216,27 @@ async def test_generate_speech_uses_v1beta_and_returns_ga_wav_unchanged():
          patch("google.genai.Client", return_value=client) as client_cls:
         out = await gen.generate_speech("Hello world")
     assert out == wav
-    assert client_cls.call_args.kwargs["http_options"] == {"api_version": "v1beta"}
+    options = client_cls.call_args.kwargs["http_options"]
+    assert options.api_version == "v1beta"
+    # A client timeout (ms): the SDK has none by default.
+    assert options.timeout == gen.REQUEST_TIMEOUT_SECONDS * 1000
+
+
+async def test_generate_speech_does_not_retry_a_spent_budget():
+    """A spend cap is a 429 that fails the same way until topped up."""
+    class SpendCap(Exception):
+        code = 429
+
+    client = _fake_client(_fake_response())
+    client.aio.models.generate_content = AsyncMock(side_effect=SpendCap("spend cap reached"))
+    with patch.object(gen, "get_learnhouse_config", return_value=_cfg()), \
+         patch.object(gen, "is_spend_cap_error", return_value=True), \
+         patch("google.genai.Client", return_value=client), \
+         patch.object(gen.asyncio, "sleep", new=AsyncMock()) as slept:
+        with pytest.raises(RuntimeError):
+            await gen.generate_speech("Hello world")
+    assert client.aio.models.generate_content.await_count == 1
+    slept.assert_not_awaited()
 
 
 async def test_generate_speech_multi_speaker():

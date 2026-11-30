@@ -202,3 +202,23 @@ def _skip_org_mfa_policy():
 def _ai_credit_store(ai_credit_spy):
     """Fake credit store + usage ledger for metered AI charges (conftest)."""
     yield ai_credit_spy
+
+
+async def test_db_connection_is_released_before_the_model_call():
+    """The generation can take tens of seconds: the session commits (handing
+    its pooled connection back) before it starts, not after."""
+    db = _db_returning(_org())
+    seen = {}
+
+    async def fake_generate(**kwargs):
+        seen["commits"] = db.commit.await_count
+        return _QUIZ, "s1"
+
+    with patch.object(qz, "is_org_member", new=AsyncMock(return_value=True)), \
+         patch.object(qz, "enforce_ai_rate_limit"), \
+         patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
+         patch.object(qz, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
+         patch.object(qz, "generate_quiz", new=fake_generate), \
+         patch.object(qz, "record_generation", new=AsyncMock(return_value=SimpleNamespace(ai_generation_uuid="g"))):
+        await qz.api_generate_quiz(GenerateQuizRequest(org_id=5, prompt="p"), _http_req(), _user(), db)
+    assert seen["commits"] >= 1

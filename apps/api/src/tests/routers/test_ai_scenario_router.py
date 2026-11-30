@@ -126,3 +126,21 @@ async def test_history_and_delete():
 def _ai_credit_store(ai_credit_spy):
     """Fake credit store + usage ledger for metered AI charges (conftest)."""
     yield ai_credit_spy
+
+
+async def test_db_connection_is_released_before_the_model_call():
+    db = _db_returning(_org())
+    seen = {}
+
+    async def fake_generate(**kwargs):
+        seen["commits"] = db.commit.await_count
+        return _BLOCK, "s1"
+
+    with patch.object(sc, "is_org_member", new=AsyncMock(return_value=True)), \
+         patch.object(sc, "enforce_ai_rate_limit"), \
+         patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
+         patch.object(sc, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
+         patch.object(sc, "generate_scenario", new=fake_generate), \
+         patch.object(sc, "record_generation", new=AsyncMock(return_value=SimpleNamespace(ai_generation_uuid="g"))):
+        await sc.api_generate_scenario(SimpleNamespace(), GenerateScenarioRequest(org_id=5, prompt="p"), _user(), db)
+    assert seen["commits"] >= 1

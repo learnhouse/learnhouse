@@ -109,6 +109,72 @@ async def test_extract_all_course_content_is_scoped_to_the_org(db, org, other_or
     assert await ce.extract_all_course_content(course.id, other_org.id, db) == []
 
 
+async def test_course_content_comes_in_reading_order(db, org, course, chapter):
+    """Chapter order, then order in the chapter; unlinked activities last."""
+    from sqlmodel import select
+    from src.db.courses.chapter_activities import ChapterActivity
+
+    for activity_id, name in ((90, "Second"), (91, "First")):
+        await add_activity(
+            db, org, course, chapter, activity_id,
+            activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+            sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, name=name,
+        )
+    await add_activity(
+        db, org, course, None, 89,
+        activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+        sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, name="Loose",
+    )
+    link = (await db.execute(select(ChapterActivity).where(ChapterActivity.activity_id == 91))).scalars().one()
+    link.order = 0
+    db.add(link)
+    await db.commit()
+
+    items = await ce.extract_all_course_content(course.id, org.id, db)
+    assert [i["activity_name"] for i in items] == ["First", "Second", "Loose"]
+
+
+async def test_course_content_can_leave_out_translations(monkeypatch, db, org, course, chapter):
+    from src.services.ai.rag.types import Segment, SourceType
+
+    await add_activity(
+        db, org, course, chapter, 92,
+        activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+        sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, name="Page",
+    )
+
+    class _Extraction:
+        activity_id, activity_uuid, activity_name = 92, "activity_92", "Page"
+        chapter_name, course_name = "Test Chapter", "Test Course"
+        segments = [
+            Segment(text="Original", source_type=SourceType.ACTIVITY),
+            Segment(text="Traduction", source_type=SourceType.ACTIVITY, locator={"locale": "fr"}),
+        ]
+
+    async def fake_extract(ref, db_session):
+        return _Extraction()
+
+    monkeypatch.setattr(ce, "extract", fake_extract)
+    with_all = [i async for i in ce.iter_course_content(course.id, org.id, db)]
+    without = [i async for i in ce.iter_course_content(course.id, org.id, db, translations=False)]
+    assert with_all[0]["text"] == "Original\n\nTraduction"
+    assert without[0]["text"] == "Original"
+
+
+async def test_course_content_skips_activities_that_vanish(monkeypatch, db, org, course, chapter):
+    await add_activity(
+        db, org, course, chapter, 93,
+        activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+        sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
+    )
+
+    async def gone(ref, db_session):
+        return None
+
+    monkeypatch.setattr(ce, "extract", gone)
+    assert await ce.extract_all_course_content(course.id, org.id, db) == []
+
+
 # --- blockH5P extraction --------------------------------------------------
 # The H5P block is embed-only: the interactive content lives on the author's
 # own host, so the author-supplied title is the only text the indexer has.

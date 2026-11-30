@@ -103,20 +103,61 @@ def test_builders_default_when_subobject_missing():
 
 # --- _course_context ---
 
+def _iter(items, fail_after=None):
+    """A fake ``iter_course_content``: yields ``items`` and records what it
+    was asked for (and how far it was read)."""
+    calls = {"yielded": 0}
+
+    async def gen(course_id, org_id, db, *, translations=True):
+        calls["translations"] = translations
+        for i, item in enumerate(items):
+            if fail_after is not None and i >= fail_after:
+                raise RuntimeError("boom")
+            calls["yielded"] += 1
+            yield item
+
+    return gen, calls
+
+
 async def test_course_context_joins_chunks():
     chunks = [
         {"text": "content one", "chapter_name": "Ch1", "activity_name": "A1"},
         {"text": "", "chapter_name": "Ch1", "activity_name": "A2"},  # skipped
     ]
-    with patch.object(ag, "extract_all_course_content", new=AsyncMock(return_value=chunks)):
+    gen, calls = _iter(chunks)
+    with patch.object(ag, "iter_course_content", new=gen):
         ctx = await ag._course_context(1, 1, AsyncMock())
     assert "content one" in ctx and "A1" in ctx
+    # Translated copies of pages are not context.
+    assert calls["translations"] is False
 
 
 async def test_course_context_extraction_failure_returns_empty():
-    with patch.object(ag, "extract_all_course_content", new=AsyncMock(side_effect=Exception("boom"))):
+    gen, _ = _iter([{"text": "x"}], fail_after=0)
+    with patch.object(ag, "iter_course_content", new=gen):
         ctx = await ag._course_context(1, 1, AsyncMock())
     assert ctx == ""
+
+
+async def test_course_context_keeps_what_it_read_before_a_failure():
+    gen, _ = _iter([{"text": "first lesson", "chapter_name": "C", "activity_name": "A"}, {"text": "x"}], fail_after=1)
+    with patch.object(ag, "iter_course_content", new=gen):
+        ctx = await ag._course_context(1, 1, AsyncMock())
+    assert "first lesson" in ctx
+
+
+async def test_course_context_stops_extracting_once_the_budget_is_full():
+    """Lessons are extracted lazily: once MAX_CONTEXT_CHARS is reached the
+    rest of the course is never read."""
+    big = [{"text": "w" * 5000, "chapter_name": "C", "activity_name": f"A{i}"} for i in range(40)]
+    gen, calls = _iter(big)
+    with patch.object(ag, "iter_course_content", new=gen):
+        ctx = await ag._course_context(1, 1, AsyncMock())
+    assert len(ctx) == ag.MAX_CONTEXT_CHARS
+    # Each lesson is capped, so several lessons share the budget...
+    assert ctx.count("# C / A") == 4
+    # ...and extraction stopped there instead of reading all 40.
+    assert calls["yielded"] == 4
 
 
 # --- generate_assignment_plan ---
@@ -148,6 +189,24 @@ async def test_generate_assignment_plan_filters_disallowed_types():
     assert [t.assignment_type for t in plan.tasks] == ["SHORT_ANSWER"]
     assert plan.title == "Quiz Assignment"
     save.assert_called_once()
+
+
+async def test_generate_assignment_plan_releases_the_db_before_the_model_call():
+    """Course context is read first; the connection goes back to the pool
+    before the (long) model call."""
+    db = AsyncMock()
+    seen = {}
+
+    async def fake_generate(**kwargs):
+        seen["commits"] = db.commit.await_count
+        return _plan()
+
+    with patch.object(ag, "_course_context", new=AsyncMock(return_value="ctx")), \
+         patch.object(ag, "get_chat_session_history", return_value={"aichat_uuid": "s1", "message_history": []}), \
+         patch.object(ag, "generate", new=fake_generate), \
+         patch.object(ag, "save_message_to_history"):
+        await ag.generate_assignment_plan(org_id=1, course_id=2, prompt="p", model_name="m", db_session=db)
+    assert seen["commits"] == 1
 
 
 async def test_generate_assignment_plan_caps_tasks_to_requested_count():

@@ -29,6 +29,10 @@ TRANSCRIBE_TIMEOUT_S = 8 * 60
 TRANSLATE_TIMEOUT_S = 5 * 60
 # Guard rails so a single job can't consume unbounded provider quota/time.
 MAX_CHUNKS = 60  # up to 10h of audio
+# Chunks of one recording transcribed at the same time. Each is an
+# independent model call; one at a time made a 2-hour lecture (12 chunks)
+# wait for 12 calls back to back.
+TRANSCRIBE_CONCURRENCY = 3
 
 # WebVTT timestamps: the hours field is OPTIONAL. Models (Gemini) commonly emit
 # MM:SS.mmm (e.g. "00:01.800"); the spec also allows HH:MM:SS.mmm. Accept both, since
@@ -200,13 +204,45 @@ _TRANSCRIBE_SYSTEM = (
 )
 
 
+def _read_bytes(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+async def _bounded_in_order(factories, limit: int) -> list:
+    """Run the coroutine factories at most ``limit`` at a time and return
+    their results in order. The first failure cancels the rest and is
+    raised as it is (no exception group), like the sequential loop it
+    replaces."""
+    sem = asyncio.Semaphore(limit)
+    failed = asyncio.Event()
+
+    async def run(factory):
+        async with sem:
+            if failed.is_set():  # a sibling failed while this one waited
+                raise asyncio.CancelledError
+            try:
+                return await factory()
+            except BaseException:
+                failed.set()
+                raise
+
+    tasks = [asyncio.ensure_future(run(f)) for f in factories]
+    try:
+        return list(await asyncio.gather(*tasks))
+    finally:
+        for task in tasks:
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
 async def _transcribe_chunk(audio_path: str, model_name: str, source_language: Optional[str]) -> str:
     from pydantic_ai import BinaryContent  # local import: heavy dep, keeps module import cheap
 
     from src.services.ai.llm import generate
 
-    with open(audio_path, "rb") as f:
-        audio = f.read()
+    audio = await asyncio.to_thread(_read_bytes, audio_path)
     lang_hint = (
         f"The spoken language is '{source_language}'. " if source_language and source_language != "auto" else ""
     )
@@ -235,10 +271,14 @@ async def transcribe_to_vtt(
     """
     if not audio_chunks:
         raise ValueError("no audio to transcribe")
-    pieces: list[str] = []
-    for i, path in enumerate(audio_chunks):
-        vtt = await _transcribe_chunk(path, model_name, source_language)
-        pieces.append(shift_vtt(vtt, i * CHUNK_SECONDS))
+    vtts = await _bounded_in_order(
+        [
+            (lambda path=path: _transcribe_chunk(path, model_name, source_language))
+            for path in audio_chunks
+        ],
+        TRANSCRIBE_CONCURRENCY,
+    )
+    pieces = [shift_vtt(vtt, i * CHUNK_SECONDS) for i, vtt in enumerate(vtts)]
     merged = merge_vtt_chunks(pieces)
     if not has_cues(merged):
         raise ValueError("transcription produced no cues")

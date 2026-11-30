@@ -291,3 +291,21 @@ async def test_delete_history_ok_and_404():
 def _ai_credit_store(ai_credit_spy):
     """Fake credit store + usage ledger for metered AI charges (conftest)."""
     yield ai_credit_spy
+
+
+async def test_db_connection_is_released_before_the_model_call():
+    db = _db_returning(_org())
+    seen = {}
+
+    async def fake_generate(prompt, input_images=None):
+        seen["commits"] = db.commit.await_count
+        return b"IMG"
+
+    with patch.object(img, "is_org_member", new=AsyncMock(return_value=True)), \
+         patch.object(img, "enforce_ai_rate_limit"), \
+         patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
+         patch.object(img, "generate_image", new=fake_generate), \
+         patch.object(img, "upload_content", new=AsyncMock()), \
+         patch.object(img, "record_generation", new=AsyncMock(return_value=SimpleNamespace(ai_generation_uuid="g"))):
+        await img.api_generate_image(GenerateImageRequest(org_id=5, prompt="a cat"), _user(), db)
+    assert seen["commits"] >= 1
