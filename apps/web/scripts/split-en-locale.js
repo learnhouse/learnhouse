@@ -26,7 +26,6 @@ const ADMIN_ROUTE_DIRS = [
 const ROUTE_FILE = /^(page|layout|template|loading|error|global-error|not-found|default|route)\.(t|j)sx?$/
 const SOURCE_EXT = ['.tsx', '.ts', '.jsx', '.js', '.mjs']
 const SOURCE_DIRS = ['app', 'components', 'hooks', 'lib', 'services']
-const PLURAL_SUFFIXES = ['_zero', '_one', '_two', '_few', '_many', '_other']
 
 function walk(dir, out = []) {
   let entries
@@ -204,10 +203,8 @@ function splitEnLocale({ webDir, write = true, outDir } = {}) {
   // key_one, key_other, key_male: siblings that only add a suffix
   const variantsOf = new Map()
   for (const k of leafKeys) {
+    // The base need not exist as its own key (plural-only keys).
     const m = k.match(/^(.*?)_[A-Za-z0-9]+$/)
-    if (m && leaves.has(m[1]) === false && !m[1].endsWith('.')) {
-      // base may not exist as its own key (plural-only keys)
-    }
     if (m) {
       if (!variantsOf.has(m[1])) variantsOf.set(m[1], [])
       variantsOf.get(m[1]).push(k)
@@ -281,7 +278,9 @@ function splitEnLocale({ webDir, write = true, outDir } = {}) {
       const text = JSON.stringify(data)
       try {
         if (fs.readFileSync(file, 'utf8') === text) return
-      } catch {}
+      } catch {
+        // Not written yet
+      }
       fs.writeFileSync(file, text)
     }
     writeIfChanged(path.join(outDir, 'en.core.json'), core)

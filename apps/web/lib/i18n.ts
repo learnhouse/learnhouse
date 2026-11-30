@@ -39,8 +39,7 @@ const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
 // constant per bundle, so this require is dropped from client code.
 const enStrings: Record<string, unknown> =
   typeof window === 'undefined'
-    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
-      require('../locales/en.json')
+    ? require('../locales/en.json')
     : enCore
 
 // Only bundle English; lazy-load all other locales on demand
