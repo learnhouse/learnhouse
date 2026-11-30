@@ -14,12 +14,25 @@ type PageData = { route: RouteInfo };
 type Mod = Record<string, unknown>;
 
 const modCache = new Map<string, Promise<Mod>>();
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Load an island's module, retrying a failed chunk request (flaky networks). */
 function loadModule(id: string): Promise<Mod> {
   let p = modCache.get(id);
   if (!p) {
     const loader = (islandModules as Record<string, () => Promise<Mod>>)[id];
     if (!loader) return Promise.reject(new Error(`Unknown island module ${id}`));
-    p = loader();
+    p = (async () => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await loader();
+        } catch (err) {
+          if (attempt >= 2) throw err;
+          await wait(400 * (attempt + 1));
+        }
+      }
+    })();
+    p.catch(() => modCache.delete(id));
     modCache.set(id, p);
   }
   return p;

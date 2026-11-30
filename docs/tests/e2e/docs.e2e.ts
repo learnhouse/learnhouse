@@ -13,7 +13,7 @@ async function open(page: Page, path: string) {
 
 async function expectIslandsLive(page: Page) {
   await expect
-    .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('lh-island')].filter((e) => e.dataset.lhState !== 'live').map((e) => e.dataset.c)), { timeout: 15_000 })
+    .poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('lh-island')].filter((e) => e.dataset.lhState !== 'live').map((e) => `${e.dataset.c}:${e.dataset.lhState ?? 'pending'}`)), { timeout: 15_000 })
     .toEqual([]);
 }
 
