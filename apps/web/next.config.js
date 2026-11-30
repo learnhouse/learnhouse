@@ -48,6 +48,23 @@ const turbopackRoot =
     ? commonAncestor(fs.realpathSync(__dirname), eeRealDir)
     : undefined
 
+// Split English into the strings every page ships and the admin-only ones
+// (scripts/split-en-locale.js). Runs on each dev start and build so the split
+// always matches locales/en.json. If the analysis ever fails, ship everything
+// in the core file: bigger pages, but never a missing label.
+{
+  const { splitEnLocale } = require('./scripts/split-en-locale')
+  try {
+    splitEnLocale({ webDir: __dirname })
+  } catch (err) {
+    console.warn('[i18n] English split failed; bundling all strings', err)
+    const out = path.join(__dirname, 'locales', 'generated')
+    fs.mkdirSync(out, { recursive: true })
+    fs.copyFileSync(path.join(__dirname, 'locales', 'en.json'), path.join(out, 'en.core.json'))
+    fs.writeFileSync(path.join(out, 'en.admin.json'), '{}')
+  }
+}
+
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
   // Shown at the bottom of the dashboard sidebar (lib/version.ts). Inlined at
