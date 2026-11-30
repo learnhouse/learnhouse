@@ -1180,8 +1180,12 @@ async def _enforce_demo_visitor_ai_cap(org_id: int, db_session: AsyncSession) ->
 
 
 async def _load_org_config_for_ai(org_id: int, db_session: AsyncSession):
-    stmt = select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
-    return (await db_session.execute(stmt)).scalars().first()
+    # Every metered AI call reads this row three times (the feature gate, the
+    # reservation, the settlement limits), and Atlas again before each model
+    # step: reuse the row the request already loaded instead of a SELECT each.
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    return await get_session_org_config(db_session, org_id)
 
 
 async def reserve_ai_credit(

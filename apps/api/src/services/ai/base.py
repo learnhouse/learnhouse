@@ -2,10 +2,10 @@ from typing import Optional, Dict, Any, AsyncGenerator
 from uuid import uuid4
 from datetime import datetime, timezone
 import logging
-import redis
 import json
 
 from config.config import get_learnhouse_config
+from src.core.redis import get_redis_client
 from src.services.ai.llm import generate, generate_stream, model_for_tier
 from src.services.ai.llm.errors import log_ai_failure
 
@@ -45,16 +45,12 @@ async def ask_ai(
 def get_chat_session_history(aichat_uuid: Optional[str] = None) -> Dict[str, Any]:
     """Get or create a new chat session history using Redis"""
     session_id = aichat_uuid if aichat_uuid else f"aichat_{uuid4()}"
-    
-    LH_CONFIG = get_learnhouse_config()
-    redis_conn_string = LH_CONFIG.redis_config.redis_connection_string
 
     message_history = []
-    
-    if redis_conn_string:
+
+    r = _get_redis()
+    if r is not None:
         try:
-            # Connect to Redis and get message history
-            r = redis.from_url(redis_conn_string, socket_connect_timeout=5, socket_timeout=5)
             history_data = r.get(f"chat_history:{session_id}")
             if history_data:
                 if isinstance(history_data, bytes):
@@ -84,15 +80,11 @@ def save_message_to_history(aichat_uuid: str, user_message: str, ai_response: st
     without adding the session to the user's chat sidebar (refine sessions for
     quiz/scenario/assignment/editor generation).
     """
-    LH_CONFIG = get_learnhouse_config()
-    redis_conn_string = LH_CONFIG.redis_config.redis_connection_string
-
-    if not redis_conn_string:
+    r = _get_redis()
+    if r is None:
         return
 
     try:
-        r = redis.from_url(redis_conn_string, socket_connect_timeout=5, socket_timeout=5)
-
         # Get existing history
         history_key = f"chat_history:{aichat_uuid}"
         history_data = r.get(history_key)
@@ -138,12 +130,11 @@ CHAT_TTL = 2160000  # 25 days in seconds
 
 
 def _get_redis():
-    """Get a Redis connection."""
-    LH_CONFIG = get_learnhouse_config()
-    conn = LH_CONFIG.redis_config.redis_connection_string
-    if not conn:
-        return None
-    return redis.from_url(conn, socket_connect_timeout=5, socket_timeout=5)
+    """The shared Redis client, or None when Redis isn't configured.
+
+    Every chat turn reads and writes its history and metadata here; a client
+    built per call opened a new connection (and pool) each time."""
+    return get_redis_client()
 
 
 def save_chat_session_meta(aichat_uuid: str, user_id: int, title: str, course_uuid: Optional[str] = None, mode: str = "course_only", org_id: Optional[int] = None, listed: bool = True):

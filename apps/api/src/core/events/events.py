@@ -154,6 +154,13 @@ def startup_app(app: FastAPI) -> Callable:
         # Start Enterprise Edition Startup tasks if available
         run_ee_startup(app)
 
+        # Load the AI provider clients off the event loop, after EE has set up
+        # its model routing, so a new worker's first AI request doesn't wait
+        # for them.
+        from src.services.ai.llm.provider import warm_up as warm_ai
+
+        asyncio.get_running_loop().run_in_executor(None, warm_ai)
+
     return start_app
 
 
