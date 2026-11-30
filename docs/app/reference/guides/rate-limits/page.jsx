@@ -8,7 +8,6 @@ import GuidePage, { GuideSection } from '../../../../components/reference/GuideP
 import CodePanel from '../../../../components/reference/CodePanel'
 import MethodBadge from '../../../../components/reference/MethodBadge'
 
-export const revalidate = 3600
 
 const TITLE = 'Rate limits & pagination'
 const LEDE =

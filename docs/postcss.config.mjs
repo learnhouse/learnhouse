@@ -1,5 +1,5 @@
+import islandsSiblings from './src/lh/postcss/islands-siblings.cjs'
+
 export default {
-  plugins: {
-    '@tailwindcss/postcss': {},
-  },
+  plugins: [(await import('@tailwindcss/postcss')).default(), islandsSiblings()],
 }

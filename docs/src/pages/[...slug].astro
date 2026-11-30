@@ -1,0 +1,15 @@
+---
+// Every docs page from content/ (app/[[...slug]]/page.jsx).
+import Document from '../layouts/Document.astro';
+import { renderPage } from '../lh/render';
+import * as page from '@/app/[[...slug]]/page.jsx';
+
+export async function getStaticPaths() {
+  const params = await page.generateStaticParams();
+  return params.map(({ slug }) => ({ params: { slug: slug?.length ? slug.join('/') : undefined }, props: { slug: slug ?? [] } }));
+}
+
+const { slug } = Astro.props as { slug: string[] };
+const rendered = await renderPage({ page, params: { slug }, pathname: slug.length ? `/${slug.join('/')}` : '/' });
+---
+<Document page={rendered} />

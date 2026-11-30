@@ -2,34 +2,44 @@
   "name": "learnhouse-docs",
   "version": "0.1.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "node scripts/generate-llms-full.mjs && next build",
-    "postbuild": "node scripts/pagefind.mjs && next-sitemap",
-    "start": "next start",
-    "lint": "next lint"
+    "dev": "astro dev",
+    "build": "node scripts/generate-llms-full.mjs && astro build",
+    "preview": "wrangler pages dev dist",
+    "check": "tsc --noEmit",
+    "test": "bun test",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.9",
+    "@fontsource-variable/wix-madefor-text": "^5.3.0",
+    "@fontsource/noto-sans": "^5.3.0",
     "@icons-pack/react-simple-icons": "^13.15.1",
+    "@mdx-js/rollup": "^3.1.1",
     "@phosphor-icons/react": "^2.1.10",
+    "@resvg/resvg-wasm": "2.4.1",
     "@types/mdx": "^2.0.14",
     "@xyflow/react": "^13.0.2",
+    "astro": "^7.4.13",
+    "estree-util-value-to-estree": "^3.4.0",
     "fumadocs-core": "16.19.4",
     "fumadocs-mdx": "15.6.3",
-    "next": "16.4.6",
-    "next-sitemap": "^4.2.3",
     "posthog-js": "^1.451.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "satori": "0.33.5",
     "shiki": "^4.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",
     "pagefind": "^1.6.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "wrangler": "^4.169.1"
   },
   "overrides": {
     "@xmldom/xmldom": "^0.9.12",
@@ -39,5 +49,6 @@
     "dompurify": ">=3.4.18",
     "katex": "^0.19.1",
     "sharp": ">=0.35.5"
-  }
+  },
+  "type": "module"
 }

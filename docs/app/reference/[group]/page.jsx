@@ -8,8 +8,6 @@ import OperationArticle from '../../../components/reference/OperationArticle'
 import PageHeader from '../../../components/reference/PageHeader'
 import JsonLd from '../../../components/reference/JsonLd'
 
-export const revalidate = 3600
-export const dynamicParams = false
 
 export function generateStaticParams() {
   return API_GROUPS.map((g) => ({ group: g.slug }))

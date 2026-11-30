@@ -12,7 +12,6 @@ import { API_BASE_URL } from '../../../lib/reference/config'
  * - No CORS headers are added, so third-party origins cannot ride it.
  */
 
-export const dynamic = 'force-dynamic'
 
 const ALLOWED_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
 const ALLOWED_CONTENT_TYPES = new Set([

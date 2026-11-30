@@ -1,0 +1,9 @@
+---
+import Document from '../../layouts/Document.astro';
+import { renderPage } from '../../lh/render';
+import Layout from '@/app/releases/layout.jsx';
+import * as page from '@/app/releases/page.jsx';
+
+const rendered = await renderPage({ page, layouts: [Layout], pathname: '/releases' });
+---
+<Document page={rendered} />

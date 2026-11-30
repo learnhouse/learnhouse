@@ -1,0 +1,11 @@
+# Cloudflare Pages project for docs.learnhouse.app (root directory: docs/).
+# Static site in dist/ (Astro); functions/ holds the API Reference proxy.
+name = "learnhouse-docs"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Build and runtime variables (not secrets). Cloudflare Pages reads them from
+# here when this file exists.
+[vars]
+NODE_VERSION = "24"

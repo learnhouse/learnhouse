@@ -3,7 +3,7 @@ import { ArrowRight } from '@phosphor-icons/react/dist/ssr'
 import { DemoGallery } from '@/components/headless/Headless'
 import { demos } from '@/lib/demos'
 import './demos.css'
-import { socialMetadata } from '../../lib/seo'
+import { ogImagePath, socialMetadata } from '../../lib/seo'
 
 const DESCRIPTION = `${demos.length} open-source apps built on the LearnHouse API: course sites, themes, embeds, AI tools and industry portals. Try them and start from their code.`
 
@@ -11,7 +11,7 @@ export const metadata = {
   title: 'Demos',
   description: DESCRIPTION,
   alternates: { canonical: 'https://docs.learnhouse.app/demos' },
-  ...socialMetadata({ title: 'LearnHouse Headless demos', description: DESCRIPTION, path: '/demos', image: '/og/demos' }),
+  ...socialMetadata({ title: 'LearnHouse Headless demos', description: DESCRIPTION, path: '/demos', image: ogImagePath('/demos') }),
 }
 
 export default function DemosPage() {

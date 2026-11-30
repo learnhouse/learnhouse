@@ -7,7 +7,6 @@ import GuidePage, { GuideSection } from '../../../../components/reference/GuideP
 import CodePanel from '../../../../components/reference/CodePanel'
 import SchemaFields from '../../../../components/reference/SchemaFields'
 
-export const revalidate = 3600
 
 const TITLE = 'Errors'
 const LEDE =

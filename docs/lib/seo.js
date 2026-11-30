@@ -13,8 +13,13 @@ export function clampDescription(text, max = 158) {
 
 const SITE_URL = 'https://docs.learnhouse.app'
 
+/** Path of a page's generated share image (built by src/pages/og). */
+export function ogImagePath(route = '/') {
+  return `/og${route === '/' ? '/index' : route}.png`
+}
+
 /** Open Graph and Twitter tags for a page. Without them a page inherits the home page's. */
-export function socialMetadata({ title, description, path, image = '/og' }) {
+export function socialMetadata({ title, description, path, image = ogImagePath('/') }) {
   // Generated /og cards are 1200x630; other images keep their own size.
   const size = image.startsWith('/og') ? { width: 1200, height: 630 } : {}
   const images = [{ url: `${SITE_URL}${image}`, ...size, alt: title }]
