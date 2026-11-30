@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import React from 'react'
 import ClientAdminLayout from './ClientAdminLayout'
+import AdminStrings from '@components/Contexts/AdminStrings'
 
 export const metadata: Metadata = {
   title: 'LearnHouse Dashboard',
@@ -21,10 +22,12 @@ async function DashboardLayout(
 
   return (
     <>
-      <ClientAdminLayout
-        params={params}>
-        {children}
-      </ClientAdminLayout>
+      <AdminStrings>
+        <ClientAdminLayout
+          params={params}>
+          {children}
+        </ClientAdminLayout>
+      </AdminStrings>
     </>
   )
 }
