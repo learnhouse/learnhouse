@@ -24,6 +24,11 @@ def _check_editor_content_size(value: Any) -> Any:
     return value
 
 
+# Where an answer's editor content starts and ends (parsed by the stream).
+CONTENT_START_MARKER = "<<<CONTENT>>>"
+CONTENT_END_MARKER = "<<<END_CONTENT>>>"
+
+
 class StartEditorAIChatSession(BaseModel):
     """Request to start a new AI editor chat session"""
     activity_uuid: str

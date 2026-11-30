@@ -322,8 +322,7 @@ async def api_ai_send_activity_chat_message_stream(
 # ============================================================================
 
 # Content modification markers
-CONTENT_START_MARKER = "<<<CONTENT>>>"
-CONTENT_END_MARKER = "<<<END_CONTENT>>>"
+from src.services.ai.schemas.editor import CONTENT_END_MARKER, CONTENT_START_MARKER  # noqa: E402
 
 import asyncio  # noqa: E402
 
@@ -464,17 +463,9 @@ async def _editor_chat_frames(
         # Send done event
         yield f"data: {json.dumps({'type': 'done', 'aichat_uuid': aichat_uuid, 'activity_uuid': activity_uuid})}\n\n"
 
-        # Generate follow-up suggestions
-        follow_ups = await generate_follow_up_suggestions(
-            full_response,
-            ai_friendly_text[:1000],
-            ai_model,
-            user_message
-        )
-
-        if follow_ups:
-            yield f"data: {json.dumps({'type': 'follow_ups', 'follow_up_suggestions': follow_ups})}\n\n"
-
+        # No follow-up suggestions here: they are learner questions ("what a
+        # student might ask"), the editor never shows them, and the extra model
+        # call was billed to the author. The event was always optional.
         if meter is not None:
             credits = await meter.settle(failed=not full_response)
             yield f"data: {json.dumps({'type': 'credits', 'credits': credits})}\n\n"

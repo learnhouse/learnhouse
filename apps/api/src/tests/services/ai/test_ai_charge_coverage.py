@@ -74,7 +74,6 @@ COVERED = {
     # Endpoints (the charge is opened here).
     ("services/ai/ai.py", "_answer_activity_chat"): "ask_ai",
     ("routers/ai/ai.py", "_activity_chat_frames"): "ask_ai",
-    ("routers/ai/ai.py", "_editor_chat_frames"): "editor_ai",
     ("routers/ai/ai.py", "api_ai_start_activity_chat_session_stream"): "ask_ai",
     ("routers/ai/ai.py", "api_ai_send_activity_chat_message_stream"): "ask_ai",
     ("routers/ai/ai.py", "api_editor_ai_start_chat_session_stream"): "editor_ai",
@@ -305,8 +304,9 @@ async def test_streams_charge(strict_models):
             stream = ask_ai_stream("q", [], "context", "system", "gemini-3.1-flash-lite")
             frames = await _drain(gen(stream, "chat", "act", "q", "context", "gemini-3.1-flash-lite", org_id=5, meter=meter))
             assert any('"credits"' in f for f in frames), feature
-            # The follow-up suggestions ran on the same charge.
-            assert len(meter.usages) == 2, feature
+            # Ask AI's follow-up suggestions run on the same charge; the editor
+            # has none (one model call per message).
+            assert len(meter.usages) == (2 if feature == "ask_ai" else 1), feature
 
 
 async def test_embedding_paths_charge(strict_models, monkeypatch):
