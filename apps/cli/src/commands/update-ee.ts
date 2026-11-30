@@ -286,6 +286,19 @@ export interface EeUpdateOptions {
   interactive: boolean
 }
 
+/**
+ * Registry hosts the install's compose file pulls EE images from. Installs made
+ * before the registry moved still reference the old host, so log in to the
+ * hosts actually in use rather than only the current default.
+ */
+export function eeRegistriesInUse(dir: string): string[] {
+  let compose = ''
+  try { compose = fs.readFileSync(path.join(dir, 'docker-compose.yml'), 'utf8') } catch { return [EE_REGISTRY] }
+  const hosts = new Set<string>()
+  for (const m of compose.matchAll(/^\s*image:\s*["']?([^/\s"']+)\/enterprise-(?:backend|frontend|collab)\b/gm)) hosts.add(m[1])
+  return hosts.size ? [...hosts] : [EE_REGISTRY]
+}
+
 export async function updateEnterprise(config: LearnHouseConfigJson, options: EeUpdateOptions): Promise<void> {
   const dir = config.installDir
   const ui: UpdateLog = {
@@ -314,14 +327,16 @@ export async function updateEnterprise(config: LearnHouseConfigJson, options: Ee
 
   const license = readEnvVar(dir, 'LEARNHOUSE_LICENSE_KEY')
   if (!license) die('LEARNHOUSE_LICENSE_KEY not found in .env; cannot pull EE images.')
-  try { dockerLogin(EE_REGISTRY, EE_REGISTRY_USERNAME, license!); ui.ok('Authenticated to the EE registry') }
+  const registries = eeRegistriesInUse(dir)
+  const logoutAll = () => { for (const r of registries) dockerLogout(r) }
+  try { for (const r of registries) dockerLogin(r, EE_REGISTRY_USERNAME, license!); ui.ok('Authenticated to the EE registry') }
   catch (err) { die(`registry login failed (license expired?): ${(err as { stderr?: string })?.stderr ?? err}`) }
 
   setEnvVar(dir, 'EE_IMAGE_TAG', targetTag)
   // die() exits on the spot (no finally runs), so log out before it.
-  try { dockerComposePull(dir); dockerLogout(EE_REGISTRY); ui.ok(`Images pulled (${targetTag})`) }
+  try { dockerComposePull(dir); logoutAll(); ui.ok(`Images pulled (${targetTag})`) }
   catch (err) {
-    dockerLogout(EE_REGISTRY)
+    logoutAll()
     setEnvVar(dir, 'EE_IMAGE_TAG', currentTag)
     die(`image pull failed (tag reverted to ${currentTag}): ${(err as Error)?.message ?? err}`)
   }
