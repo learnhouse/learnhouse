@@ -23,6 +23,7 @@ from src.services.ai.llm.provider import (
     AINotConfiguredError,
     _GOOGLE_ALIASES,
     _OPENAI_ALIASES,
+    shared_provider,
 )
 
 logger = logging.getLogger(__name__)
@@ -93,7 +94,7 @@ def build_embedding_model() -> EmbeddingModel:
             )
         return GoogleEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["google"],
-            provider=GoogleProvider(api_key=key),
+            provider=shared_provider(GoogleProvider, api_key=key),
             settings=settings,
         )
 
@@ -103,7 +104,7 @@ def build_embedding_model() -> EmbeddingModel:
 
         return OpenAIEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["ollama"],
-            provider=OllamaProvider(base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
+            provider=shared_provider(OllamaProvider, base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
             settings=settings,
         )
 
@@ -117,7 +118,7 @@ def build_embedding_model() -> EmbeddingModel:
             )
         return OpenAIEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["openai"],
-            provider=OpenAIProvider(api_key=api_key, base_url=base_url),
+            provider=shared_provider(OpenAIProvider, api_key=api_key, base_url=base_url),
             settings=settings,
         )
 
@@ -133,7 +134,7 @@ def build_embedding_model() -> EmbeddingModel:
         )
         return GoogleEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["google"],
-            provider=GoogleProvider(api_key=gemini_key),
+            provider=shared_provider(GoogleProvider, api_key=gemini_key),
             settings=settings,
         )
 

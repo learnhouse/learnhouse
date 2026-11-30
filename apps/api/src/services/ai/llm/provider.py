@@ -7,13 +7,46 @@ logic touches a vendor SDK. Embeddings are handled provider-agnostically in ``em
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import weakref
+from typing import Any, Callable, TypeVar
 
 from pydantic_ai.models import Model
 
 from config.config import get_learnhouse_config
 
 logger = logging.getLogger(__name__)
+
+P = TypeVar("P")
+
+# Provider clients shared per event loop, keyed by what they were built from.
+# A provider owns an HTTP connection pool (Google's also builds two TLS
+# contexts, ~6 ms of CPU on the event loop). Built per call, every model and
+# embedding request opened a new TCP + TLS connection to the provider and left
+# the old pool for the garbage collector. Shared, requests reuse warm
+# connections. Keyed by loop because a pool belongs to the loop it runs on.
+_shared: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, dict[tuple, Any]]" = weakref.WeakKeyDictionary()
+# Distinct providers kept per loop (credentials rarely change; a rotated key
+# must not grow the cache without bound).
+_SHARED_PER_LOOP = 16
+
+
+def shared_provider(factory: Callable[..., P], **kwargs: Any) -> P:
+    """``factory(**kwargs)``, reused for the same arguments on the running event
+    loop. Outside a running loop (sync code, scripts) it builds a new one."""
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        return factory(**kwargs)
+    key = (factory, tuple(sorted(kwargs.items())))
+    per_loop = _shared.setdefault(loop, {})
+    provider = per_loop.get(key)
+    if provider is None:
+        if len(per_loop) >= _SHARED_PER_LOOP:
+            per_loop.clear()
+        provider = per_loop[key] = factory(**kwargs)
+    return provider
 
 # When no provider is configured we default to Google so existing Gemini-only
 # deployments keep working with no config change.
@@ -91,7 +124,7 @@ def _build_raw_model(model_name: str) -> Model:
 
         return OpenAIChatModel(
             model_name,
-            provider=OllamaProvider(base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
+            provider=shared_provider(OllamaProvider, base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
         )
 
     # AWS Bedrock: credentials come from the standard AWS chain (env vars, IAM role, or
@@ -105,7 +138,7 @@ def _build_raw_model(model_name: str) -> Model:
         provider_kwargs = {}
         if api_key:
             provider_kwargs["api_key"] = api_key
-        return BedrockConverseModel(model_name, provider=BedrockProvider(**provider_kwargs))
+        return BedrockConverseModel(model_name, provider=shared_provider(BedrockProvider, **provider_kwargs))
 
     # The google provider falls back to the legacy gemini_api_key so upgrades are seamless.
     if provider_id in _GOOGLE_ALIASES and not api_key:
@@ -120,7 +153,9 @@ def _build_raw_model(model_name: str) -> Model:
         from pydantic_ai.models.google import GoogleModel
         from pydantic_ai.providers.google import GoogleProvider
 
-        return GoogleModel(model_name, provider=GoogleProvider(api_key=api_key), profile=_google_profile(model_name))
+        return GoogleModel(
+            model_name, provider=shared_provider(GoogleProvider, api_key=api_key), profile=_google_profile(model_name)
+        )
 
     # OpenRouter: an OpenAI-compatible gateway to many models. Its provider auto-configures
     # the base URL, so users only set provider + api_key + a model slug (e.g.
@@ -131,7 +166,8 @@ def _build_raw_model(model_name: str) -> Model:
 
         return OpenAIChatModel(
             model_name,
-            provider=OpenRouterProvider(
+            provider=shared_provider(
+                OpenRouterProvider,
                 api_key=api_key,
                 app_title=getattr(lh_config, "site_name", None) or "LearnHouse",
             ),
@@ -142,33 +178,48 @@ def _build_raw_model(model_name: str) -> Model:
         from pydantic_ai.providers.openai import OpenAIProvider
 
         return OpenAIChatModel(
-            model_name, provider=OpenAIProvider(api_key=api_key, base_url=base_url)
+            model_name, provider=shared_provider(OpenAIProvider, api_key=api_key, base_url=base_url)
         )
 
     if provider_id == "anthropic":
         from pydantic_ai.models.anthropic import AnthropicModel
         from pydantic_ai.providers.anthropic import AnthropicProvider
 
-        return AnthropicModel(model_name, provider=AnthropicProvider(api_key=api_key))
+        return AnthropicModel(model_name, provider=shared_provider(AnthropicProvider, api_key=api_key))
 
     # DeepSeek (Chinese): OpenAI-compatible; provider auto-configures api.deepseek.com.
     if provider_id == "deepseek":
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.deepseek import DeepSeekProvider
 
-        return OpenAIChatModel(model_name, provider=DeepSeekProvider(api_key=api_key))
+        return OpenAIChatModel(model_name, provider=shared_provider(DeepSeekProvider, api_key=api_key))
 
     # Moonshot AI / Kimi (Chinese): OpenAI-compatible; auto-configures api.moonshot.ai.
     if provider_id in ("moonshot", "moonshotai", "kimi"):
         from pydantic_ai.models.openai import OpenAIChatModel
         from pydantic_ai.providers.moonshotai import MoonshotAIProvider
 
-        return OpenAIChatModel(model_name, provider=MoonshotAIProvider(api_key=api_key))
+        return OpenAIChatModel(model_name, provider=shared_provider(MoonshotAIProvider, api_key=api_key))
 
     if provider_id == "mistral":
         from pydantic_ai.models.mistral import MistralModel
         from pydantic_ai.providers.mistral import MistralProvider
 
-        return MistralModel(model_name, provider=MistralProvider(api_key=api_key))
+        return MistralModel(model_name, provider=shared_provider(MistralProvider, api_key=api_key))
 
     raise AINotConfiguredError(f"Unsupported AI provider '{provider_id}'")
+
+
+def warm_up() -> None:
+    """Build the configured text and embedding models once when a worker
+    starts, off the event loop. Importing the provider SDKs and model modules
+    takes ~0.6 s per provider (OpenRouter and Google each), which the first AI
+    request a new worker served used to wait for. Never raises."""
+    from src.services.ai.llm.embeddings import build_embedding_model
+    from src.services.ai.llm.tiers import model_for_tier
+
+    for build in (lambda: build_model(model_for_tier("standard")), build_embedding_model):
+        try:
+            build()
+        except Exception:
+            logger.debug("ai: warm-up skipped a model", exc_info=True)

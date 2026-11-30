@@ -101,6 +101,24 @@ class TestClassification:
         assert not is_quota_error(ModelHTTPError(500, "gemini", "oops"))
         assert not is_spend_cap_error(ValueError("exceeded its monthly spending cap"))
 
+    def test_every_model_of_a_fallback_hitting_its_limit_is_a_quota_error(self):
+        # A gateway with the configured provider as backup raises one group of
+        # both errors when both fail.
+        from pydantic_ai.exceptions import FallbackExceptionGroup
+
+        both_limited = FallbackExceptionGroup("All models failed", [ModelQuotaExceededError("or", "credits"), _rate_limited()])
+        assert is_quota_error(both_limited)
+        assert is_quota_error(_wrapped(both_limited))
+        assert ai_error_message(both_limited, "default") == AI_QUOTA_MESSAGE
+        # Waiting may still help the backup.
+        assert not is_spend_cap_error(both_limited)
+        both_capped = FallbackExceptionGroup("All models failed", [ModelQuotaExceededError("or", "credits"), _spend_cap()])
+        assert is_spend_cap_error(both_capped)
+        # A limit on one and an outage on the other is a real failure.
+        mixed = FallbackExceptionGroup("All models failed", [_rate_limited(), ModelHTTPError(500, "gemini", "oops")])
+        assert not is_quota_error(mixed)
+        assert not is_spend_cap_error(mixed)
+
     def test_cyclic_chain_terminates(self):
         exc = ValueError("loop")
         exc.__cause__ = exc

@@ -7,9 +7,10 @@ underlying provider is a config concern, not a code concern. These wrap Pydantic
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
-from typing import Any, AsyncGenerator, Optional, Sequence, Type, Union
+from typing import Any, AsyncGenerator, AsyncIterator, Optional, Sequence, Type, Union
 
 from pydantic_ai import Agent
 from pydantic_ai.messages import (
@@ -34,6 +35,11 @@ logger = logging.getLogger(__name__)
 # Per-request timeouts (seconds). Mirrors the previous hand-rolled asyncio timeouts.
 DEFAULT_TIMEOUT = 60.0
 STREAM_TIMEOUT = 90.0
+
+# Streamed text goes out in chunks of up to this many seconds of deltas, so a
+# fast model sends a few frames per second instead of one per token (each
+# frame re-renders the reader's message). The first delta is never held back.
+STREAM_BATCH_SECONDS = 0.1
 
 # A single user turn: a prompt string plus optional multimodal parts (images/docs/video).
 UserPrompt = Union[str, Sequence[Any]]
@@ -193,5 +199,51 @@ async def generate_stream(
         message_history=_history_with_system(history, system_prompt),
         model_settings=_settings(model, max_tokens, temperature, timeout),
     ) as result:
-        async for chunk in result.stream_text(delta=True):
+        async for chunk in first_then_batched(result.stream_text(delta=True, debounce_by=None), STREAM_BATCH_SECONDS):
             yield chunk
+
+
+async def first_then_batched(deltas: AsyncIterator[str], window: float) -> AsyncGenerator[str, None]:
+    """``deltas`` with the first one passed through as soon as it arrives and the
+    rest joined into one chunk per ``window`` seconds.
+
+    pydantic-ai's own grouping (``stream_text(debounce_by=...)``) holds the first
+    delta until its window closes too, which put 100 ms between the model's
+    first token and the reader's first word on every streamed reply.
+    """
+    stream = aiter(deltas)
+    try:
+        first = await anext(stream)
+    except StopAsyncIteration:
+        return
+    yield first
+    loop = asyncio.get_running_loop()
+    pending: Optional[asyncio.Future] = None
+    buffer: list[str] = []
+    deadline: Optional[float] = None
+    try:
+        while True:
+            if pending is None:
+                pending = asyncio.ensure_future(anext(stream))
+            timeout = None if deadline is None else max(0.0, deadline - loop.time())
+            done, _ = await asyncio.wait({pending}, timeout=timeout)
+            if done:
+                finished, pending = pending, None
+                try:
+                    buffer.append(finished.result())
+                except StopAsyncIteration:
+                    break
+                if deadline is None:
+                    deadline = loop.time() + window
+            if buffer and (not done or loop.time() >= deadline):
+                yield "".join(buffer)
+                buffer, deadline = [], None
+        if buffer:
+            yield "".join(buffer)
+    finally:
+        if pending is not None:
+            pending.cancel()
+            try:
+                await pending
+            except BaseException:  # its cancellation, or the error it ended with
+                pass

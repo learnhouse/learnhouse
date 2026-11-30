@@ -480,3 +480,41 @@ async def test_ai_credit_limits(monkeypatch):
     assert (await credit_store.ai_credit_limits(1, None))["unlimited"] is True
     monkeypatch.setattr(credit_store, "_load_org_config_for_ai", AsyncMock(return_value=None))
     assert (await credit_store.ai_credit_limits(1, None))["unlimited"] is True
+
+
+# ── database round trips ───────────────────────────────────────────────────
+
+
+async def test_a_metered_call_reads_the_org_config_once(db, org, engine, redis, monkeypatch):
+    """The gate, the reservation and the settlement limits used to SELECT the
+    same config row three times per call, and every Atlas top-up once more."""
+    from datetime import datetime
+
+    from sqlalchemy import event
+
+    from src.db.organization_config import OrganizationConfig
+
+    db.add(OrganizationConfig(
+        org_id=org.id, config={"config_version": "2.0", "plan": "standard", "admin_toggles": {}, "customization": {}},
+        creation_date=str(datetime.now()), update_date=str(datetime.now()),
+    ))
+    await db.commit()
+    db.expunge_all()
+    monkeypatch.setattr(credit_store, "_is_non_saas", lambda: False)
+    selects: list[str] = []
+
+    def count(conn, cursor, statement, params, context, executemany):
+        if "organizationconfig" in statement.lower():
+            selects.append(statement)
+
+    event.listen(engine.sync_engine, "before_cursor_execute", count)
+    try:
+        meter = await metering.start("ask_ai", org_id=org.id, db=db)
+        assert meter.reserved == pricing.FEATURES["ask_ai"].credits
+        assert len(selects) == 1
+        meter.add(BIG)
+        await meter.top_up(db, headroom=5)
+        assert meter.reserved > pricing.FEATURES["ask_ai"].credits
+        assert len(selects) == 1
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", count)

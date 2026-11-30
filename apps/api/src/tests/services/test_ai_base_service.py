@@ -73,3 +73,61 @@ def test_returns_false_when_redis_raises(monkeypatch):
 
     monkeypatch.setattr(base, "_get_redis", lambda: _Boom())
     assert base.chat_session_belongs_to_user("abc-uuid", 7) is False
+
+
+# ── chat history goes through the shared Redis client ──────────────────────
+
+
+class _History:
+    def __init__(self, stored=None, fail=False):
+        self.kv = dict(stored or {})
+        self.fail = fail
+
+    def get(self, key):
+        if self.fail:
+            raise ConnectionError("redis down")
+        return self.kv.get(key)
+
+    def setex(self, key, ttl, value):
+        self.kv[key] = value
+
+    def zadd(self, key, mapping):
+        self.kv[key] = mapping
+
+    def expire(self, key, ttl):
+        pass
+
+
+def test_redis_is_the_shared_pool_client(monkeypatch):
+    shared = object()
+    monkeypatch.setattr(base, "get_redis_client", lambda: shared)
+    assert base._get_redis() is shared
+
+
+def test_history_reads_bytes_and_text(monkeypatch):
+    turns = [{"role": "user", "content": "hi"}]
+    for raw in (json.dumps(turns).encode(), json.dumps(turns)):
+        monkeypatch.setattr(base, "_get_redis", lambda raw=raw: _History({"chat_history:s1": raw}))
+        assert base.get_chat_session_history("s1") == {"message_history": turns, "aichat_uuid": "s1"}
+
+
+def test_history_is_empty_without_redis_or_when_it_fails(monkeypatch):
+    monkeypatch.setattr(base, "_get_redis", lambda: None)
+    fresh = base.get_chat_session_history()
+    assert fresh["message_history"] == [] and fresh["aichat_uuid"].startswith("aichat_")
+    monkeypatch.setattr(base, "_get_redis", lambda: _History(fail=True))
+    assert base.get_chat_session_history("s1")["message_history"] == []
+    monkeypatch.setattr(base, "_get_redis", lambda: _History({"chat_history:s1": 12}))
+    assert base.get_chat_session_history("s1")["message_history"] == []
+
+
+def test_save_appends_to_history_and_skips_without_redis(monkeypatch):
+    monkeypatch.setattr(base, "_get_redis", lambda: None)
+    base.save_message_to_history("s1", "q", "a", user_id=1)  # nothing to write to: no error
+    r = _History({"chat_history:s1": json.dumps([{"role": "user", "content": "q0"}, {"role": "model", "content": "a0"}])})
+    monkeypatch.setattr(base, "_get_redis", lambda: r)
+    base.save_message_to_history("s1", "q1", "a1", user_id=1, sources=[{"id": 1}])
+    history = json.loads(r.kv["chat_history:s1"])
+    assert [m["content"] for m in history] == ["q0", "a0", "q1", "a1"]
+    assert history[-1]["sources"] == [{"id": 1}]
+    assert "chat_meta:s1" not in r.kv  # not the first exchange: metadata already exists
