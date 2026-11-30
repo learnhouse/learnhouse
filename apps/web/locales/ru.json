@@ -4959,6 +4959,7 @@
   "ai": {
     "ask_ai": "Спросить ИИ",
     "ask_ai_placeholder": "Спросите ИИ об этой лекции",
+    "stop_generating": "Остановить ответ",
     "experimental": "Экспериментально",
     "how_can_we_help": "Чем мы можем помочь сегодня?",
     "about_question": "О чем это занятие?",

@@ -4959,6 +4959,7 @@
   "ai": {
     "ask_ai": "Opýtať sa AI",
     "ask_ai_placeholder": "Opýtajte sa AI o tejto lekcii",
+    "stop_generating": "Zastaviť odpoveď",
     "experimental": "Experimentálne",
     "how_can_we_help": "ako vám dnes môžeme pomôcť?",
     "about_question": "O čom je táto aktivita?",

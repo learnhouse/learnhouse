@@ -72,8 +72,7 @@ COVERED = {
     ("services/messaging/agents.py", "_standalone_question"): "messaging_agent",
     ("services/messaging/agents.py", "_stream_reply"): "messaging_agent",
     # Endpoints (the charge is opened here).
-    ("services/ai/ai.py", "ai_start_activity_chat_session"): "ask_ai",
-    ("services/ai/ai.py", "ai_send_activity_chat_message"): "ask_ai",
+    ("services/ai/ai.py", "_answer_activity_chat"): "ask_ai",
     ("routers/ai/ai.py", "_activity_chat_frames"): "ask_ai",
     ("routers/ai/ai.py", "_editor_chat_frames"): "editor_ai",
     ("routers/ai/ai.py", "api_ai_start_activity_chat_session_stream"): "ask_ai",

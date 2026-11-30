@@ -182,33 +182,24 @@ class TestActivityChatAuthorization:
     ):
         with patch.object(
             ai_service, "can_read_activity", new_callable=AsyncMock
-        ) as rbac, patch.object(
-            ai_service, "model_for_tier", return_value="test-model"
-        ), patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
-            ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
-            return_value="course context",
-        ):
-            (
-                got_activity,
-                got_course,
-                got_org,
-                ai_model,
-                ai_friendly_text,
-            ) = await ai_service._get_activity_and_course_info(
+        ) as rbac:
+            got_activity, got_course, got_org_id = await ai_service._get_activity_and_course_info(
                 "activity_test", db, mock_request, regular_user
             )
 
         assert got_activity.activity_uuid == "activity_test"
         assert got_course.course_uuid == "course_test"
-        assert got_org.id == org.id
-        assert ai_model == "test-model"
-        assert ai_friendly_text == "course context"
+        assert got_org_id == org.id
         # Checked against the owning course and the specific activity.
         assert rbac.await_args.args[2].course_uuid == "course_test"
         assert rbac.await_args.args[3] == activity.id
+
+    async def test_unknown_activity_is_404(self, db, org, mock_request, regular_user):
+        with pytest.raises(HTTPException) as exc:
+            await ai_service._get_activity_and_course_info(
+                "no_such_activity", db, mock_request, regular_user
+            )
+        assert exc.value.status_code == 404
 
     async def test_member_non_streaming_start_succeeds(
         self, db, org, course, activity, org_config, mock_request, regular_user
@@ -223,11 +214,7 @@ class TestActivityChatAuthorization:
             RATE_LIMIT_PATH
         ) as rate_limit, patch("src.security.features_utils.usage.reserve_ai_credit", new_callable=AsyncMock
         ) as reserve, patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
-            ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
-            return_value="course context",
+            ai_service, "lesson_text", new_callable=AsyncMock, return_value="course context",
         ), patch.object(
             ai_service, "model_for_tier", return_value="test-model"
         ), patch.object(
@@ -266,11 +253,7 @@ class TestActivityChatAuthorization:
             RATE_LIMIT_PATH
         ), patch("src.security.features_utils.usage.reserve_ai_credit", new_callable=AsyncMock
         ) as reserve, patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
-            ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
-            return_value="course context",
+            ai_service, "lesson_text", new_callable=AsyncMock, return_value="course context",
         ), patch.object(
             ai_service, "model_for_tier", return_value="test-model"
         ), patch.object(
@@ -320,11 +303,7 @@ class TestActivityChatAuthorization:
         ), patch("src.security.features_utils.usage.reserve_ai_credit", new_callable=AsyncMock
         ), patch("src.security.features_utils.usage.refund_ai_credit"
         ) as refund, patch.object(
-            ai_service, "structure_activity_content_by_type", return_value=[]
-        ), patch.object(
-            ai_service,
-            "serialize_activity_text_to_ai_comprehensible_text",
-            return_value="course context",
+            ai_service, "lesson_text", new_callable=AsyncMock, return_value="course context",
         ), patch.object(
             ai_service, "model_for_tier", return_value="test-model"
         ), patch.object(

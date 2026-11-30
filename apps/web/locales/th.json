@@ -4779,6 +4779,7 @@
   "ai": {
     "ask_ai": "ถาม AI",
     "ask_ai_placeholder": "ถาม AI เกี่ยวกับบทเรียนนี้",
+    "stop_generating": "หยุดคำตอบ",
     "experimental": "รุ่นทดลอง",
     "how_can_we_help": "วันนี้ให้เราช่วยอะไรดี?",
     "about_question": "กิจกรรมนี้เกี่ยวกับอะไร?",

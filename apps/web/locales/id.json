@@ -4779,6 +4779,7 @@
   "ai": {
     "ask_ai": "Tanya AI",
     "ask_ai_placeholder": "Tanya AI tentang kuliah ini",
+    "stop_generating": "Hentikan jawaban",
     "experimental": "Eksperimental",
     "how_can_we_help": "Bagaimana kami bisa membantu hari ini?",
     "about_question": "Tentang apakah Aktivitas ini?",

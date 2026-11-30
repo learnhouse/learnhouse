@@ -4795,6 +4795,7 @@
   "ai": {
     "ask_ai": "Ask AI",
     "ask_ai_placeholder": "Ask AI About this Lecture",
+    "stop_generating": "Stop generating",
     "experimental": "Experimental",
     "how_can_we_help": "how can we help today?",
     "about_question": "What is this Activity about ?",

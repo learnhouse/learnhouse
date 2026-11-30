@@ -4871,6 +4871,7 @@
   "ai": {
     "ask_ai": "Perguntar à IA",
     "ask_ai_placeholder": "Pergunte à IA sobre esta aula",
+    "stop_generating": "Parar resposta",
     "experimental": "Experimental",
     "how_can_we_help": "Como podemos ajudar hoje?",
     "about_question": "Sobre o que é esta Atividade?",

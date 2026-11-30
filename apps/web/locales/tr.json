@@ -4801,6 +4801,7 @@
   "ai": {
     "ask_ai": "AI'ya Sor",
     "ask_ai_placeholder": "AI'ya bu ders hakkında soru sor",
+    "stop_generating": "Yanıtı durdur",
     "experimental": "Deneysel",
     "how_can_we_help": "Bugün nasıl yardımcı olabiliriz?",
     "about_question": "Bu aktivite ne hakkında?",

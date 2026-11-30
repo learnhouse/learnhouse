@@ -4,7 +4,7 @@ import {
   startActivityAIChatSessionStream,
   StreamCallbacks,
 } from '@services/ai/ai'
-import { AlertTriangle, BadgeInfo, NotebookTabs, Maximize2, Minimize2, PanelRightOpen, PanelRightClose, PanelTop } from 'lucide-react'
+import { AlertTriangle, BadgeInfo, NotebookTabs, Maximize2, Minimize2, PanelRightOpen, PanelRightClose, PanelTop, RotateCcw, Square } from 'lucide-react'
 import { motion, AnimatePresence } from 'motion/react'
 import { FlaskConical, MessageCircle, X } from 'lucide-react'
 import Image from 'next/image'
@@ -13,6 +13,7 @@ import React, { useEffect, useRef } from 'react'
 import {
   AIChatBotStateTypes,
   useAIChatBot,
+  useAIChatBotAbort,
   useAIChatBotDispatch,
 } from '@components/Contexts/AI/AIChatBotContext'
 import useGetAIFeatures from '../../../Hooks/useGetAIFeatures'
@@ -80,17 +81,159 @@ export type AIMessage = {
   type: 'ai' | 'user'
 }
 
+/**
+ * Sends a question about the lesson and streams the answer into the shared
+ * chat state. Used by both the hover and the side panel. A new question, Stop,
+ * or leaving the lesson aborts the answer in flight, so the server stops
+ * generating it too.
+ */
+function useActivityChat(activity: any) {
+  const session = useLHSession() as any
+  const access_token = session?.data?.tokens?.access_token
+  const aiChatBotState = useAIChatBot() as AIChatBotStateTypes
+  const dispatchAIChatBot = useAIChatBotDispatch() as any
+  const abortRef = useAIChatBotAbort()
+  // Accumulated answer text (avoids stale closures in the stream callbacks).
+  const accumulatedContentRef = useRef('')
+
+  const sendMessage = async (message: string, { retry = false }: { retry?: boolean } = {}) => {
+    if (!message.trim()) return
+
+    abortRef?.current?.abort()
+    const controller = new AbortController()
+    if (abortRef) abortRef.current = controller
+    let completed = false
+
+    dispatchAIChatBot({ type: 'clearError' })
+    dispatchAIChatBot({ type: 'clearFollowUpSuggestions' })
+    accumulatedContentRef.current = ''
+    // A retry asks the last question again; it is already in the thread.
+    if (!retry) {
+      dispatchAIChatBot({
+        type: 'addMessage',
+        payload: { sender: 'user', message: message, type: 'user' },
+      })
+    }
+    dispatchAIChatBot({ type: 'setIsWaitingForResponse' })
+    dispatchAIChatBot({ type: 'setIsStreaming' })
+    dispatchAIChatBot({ type: 'setChatInputValue', payload: '' })
+
+    const callbacks: StreamCallbacks = {
+      onStart: (data) => {
+        // Set the chat UUID immediately when we get the start event
+        if (data.aichat_uuid) {
+          dispatchAIChatBot({ type: 'setAichat_uuid', payload: data.aichat_uuid })
+        }
+      },
+      onChunk: (chunk) => {
+        accumulatedContentRef.current += chunk
+        dispatchAIChatBot({ type: 'appendStreamingContent', payload: chunk })
+      },
+      onComplete: (data) => {
+        completed = true
+        dispatchAIChatBot({
+          type: 'addMessage',
+          payload: { sender: 'ai', message: accumulatedContentRef.current, type: 'ai' },
+        })
+        dispatchAIChatBot({ type: 'setStreamingComplete' })
+        dispatchAIChatBot({ type: 'clearStreamingContent' })
+        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
+        if (data.aichat_uuid) {
+          dispatchAIChatBot({ type: 'setAichat_uuid', payload: data.aichat_uuid })
+        }
+        // Follow-up suggestions arrive next, on the same stream.
+        dispatchAIChatBot({ type: 'setIsLoadingFollowUps' })
+        accumulatedContentRef.current = ''
+      },
+      onFollowUps: (data) => {
+        if (data.follow_up_suggestions && data.follow_up_suggestions.length > 0) {
+          dispatchAIChatBot({
+            type: 'setFollowUpSuggestions',
+            payload: data.follow_up_suggestions,
+          })
+        } else {
+          dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
+        }
+      },
+      onAbort: () => {
+        // Superseded by a newer question, or the answer had already finished
+        // (only its follow-ups were cut): nothing to tidy up here.
+        if (completed || (abortRef?.current && abortRef.current !== controller)) return
+        // Stopped by the learner: keep what was written so far.
+        const partial = accumulatedContentRef.current
+        if (partial.trim()) {
+          dispatchAIChatBot({
+            type: 'addMessage',
+            payload: { sender: 'ai', message: partial, type: 'ai' },
+          })
+        }
+        dispatchAIChatBot({ type: 'setStreamingComplete' })
+        dispatchAIChatBot({ type: 'clearStreamingContent' })
+        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
+        dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
+        accumulatedContentRef.current = ''
+      },
+      onError: (error) => {
+        dispatchAIChatBot({ type: 'setStreamingComplete' })
+        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
+        dispatchAIChatBot({ type: 'clearStreamingContent' })
+        dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
+        accumulatedContentRef.current = ''
+        dispatchAIChatBot({
+          type: 'setError',
+          payload: {
+            isError: true,
+            status: 500,
+            error_message: error,
+          },
+        })
+      },
+    }
+
+    try {
+      if (aiChatBotState.aichat_uuid) {
+        await sendActivityAIChatMessageStream(
+          message,
+          aiChatBotState.aichat_uuid,
+          activity.activity_uuid,
+          access_token,
+          callbacks,
+          controller.signal
+        )
+      } else {
+        await startActivityAIChatSessionStream(
+          message,
+          activity.activity_uuid,
+          access_token,
+          callbacks,
+          controller.signal
+        )
+      }
+    } finally {
+      if (abortRef?.current === controller) abortRef.current = null
+    }
+  }
+
+  const stop = () => abortRef?.current?.abort()
+
+  const retry = () => {
+    const lastQuestion = [...aiChatBotState.messages].reverse().find((m) => m.type === 'user')
+    if (lastQuestion) sendMessage(lastQuestion.message, { retry: true })
+  }
+
+  return { sendMessage, stop, retry }
+}
+
 type ActivityChatMessageBoxProps = {
   activity: any
 }
 
 function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
   const { t } = useTranslation()
-  const session = useLHSession() as any
-  const access_token = session?.data?.tokens?.access_token;
   const aiChatBotState = useAIChatBot() as AIChatBotStateTypes
   const dispatchAIChatBot = useAIChatBotDispatch() as any
   const { mode, setMode } = useAIPanelMode()
+  const { sendMessage, stop, retry } = useActivityChat(props.activity)
 
   const isInputDisabled = aiChatBotState.isWaitingForResponse || aiChatBotState.isStreaming
   // Composer field: a soft pill on the dark panel, violet focus ring.
@@ -116,109 +259,6 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
       type: 'setChatInputValue',
       payload: event.currentTarget.value,
     })
-  }
-
-  // Ref to track accumulated content during streaming (avoids closure issues)
-  const accumulatedContentRef = useRef('')
-
-  const sendMessage = async (message: string) => {
-    if (!message.trim()) return
-
-    // Clear previous follow-up suggestions and reset accumulated content
-    await dispatchAIChatBot({ type: 'clearFollowUpSuggestions' })
-    accumulatedContentRef.current = ''
-
-    // Add user message
-    await dispatchAIChatBot({
-      type: 'addMessage',
-      payload: { sender: 'user', message: message, type: 'user' },
-    })
-
-    // Set loading states
-    await dispatchAIChatBot({ type: 'setIsWaitingForResponse' })
-    await dispatchAIChatBot({ type: 'setIsStreaming' })
-    await dispatchAIChatBot({ type: 'setChatInputValue', payload: '' })
-
-    // Streaming callbacks
-    const callbacks: StreamCallbacks = {
-      onStart: (data) => {
-        // Set the chat UUID immediately when we get the start event
-        if (data.aichat_uuid) {
-          dispatchAIChatBot({ type: 'setAichat_uuid', payload: data.aichat_uuid })
-        }
-      },
-      onChunk: (chunk) => {
-        accumulatedContentRef.current += chunk
-        dispatchAIChatBot({ type: 'appendStreamingContent', payload: chunk })
-      },
-      onComplete: (data) => {
-        // Add the complete AI message to the messages array
-        const finalContent = accumulatedContentRef.current
-        dispatchAIChatBot({
-          type: 'addMessage',
-          payload: { sender: 'ai', message: finalContent, type: 'ai' },
-        })
-
-        dispatchAIChatBot({ type: 'setStreamingComplete' })
-        dispatchAIChatBot({ type: 'clearStreamingContent' })
-        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
-
-        // Set the chat UUID if not already set
-        if (data.aichat_uuid) {
-          dispatchAIChatBot({ type: 'setAichat_uuid', payload: data.aichat_uuid })
-        }
-
-        // Start loading follow-ups indicator
-        dispatchAIChatBot({ type: 'setIsLoadingFollowUps' })
-
-        // Reset accumulated content
-        accumulatedContentRef.current = ''
-      },
-      onFollowUps: (data) => {
-        // Set follow-up suggestions when they arrive
-        if (data.follow_up_suggestions && data.follow_up_suggestions.length > 0) {
-          dispatchAIChatBot({
-            type: 'setFollowUpSuggestions',
-            payload: data.follow_up_suggestions,
-          })
-        } else {
-          dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
-        }
-      },
-      onError: (error) => {
-        dispatchAIChatBot({ type: 'setStreamingComplete' })
-        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
-        dispatchAIChatBot({ type: 'clearStreamingContent' })
-        dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
-        accumulatedContentRef.current = ''
-        dispatchAIChatBot({
-          type: 'setError',
-          payload: {
-            isError: true,
-            status: 500,
-            error_message: error,
-          },
-        })
-      },
-    }
-
-    // Call appropriate streaming function
-    if (aiChatBotState.aichat_uuid) {
-      await sendActivityAIChatMessageStream(
-        message,
-        aiChatBotState.aichat_uuid,
-        props.activity.activity_uuid,
-        access_token,
-        callbacks
-      )
-    } else {
-      await startActivityAIChatSessionStream(
-        message,
-        props.activity.activity_uuid,
-        access_token,
-        callbacks
-      )
-    }
   }
 
   function closeModal() {
@@ -500,6 +540,9 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
                       <span className="text-red-100 text-sm ">
                         {aiChatBotState.error.error_message}
                       </span>
+                      {aiChatBotState.messages.length > 0 && (
+                        <RetryButton onClick={retry} label={t('common.retry')} />
+                      )}
                     </div>
                   </div>
                 </div>
@@ -516,11 +559,15 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
                   type="text"
                   className={inputClass}
                 />
-                <SendButton
-                  disabled={isInputDisabled || !aiChatBotState.chatInputValue?.trim()}
-                  onClick={() => sendMessage(aiChatBotState.chatInputValue)}
-                  label={t('ai.ask_ai')}
-                />
+                {aiChatBotState.isStreaming ? (
+                  <StopButton onClick={stop} label={t('ai.stop_generating')} />
+                ) : (
+                  <SendButton
+                    disabled={isInputDisabled || !aiChatBotState.chatInputValue?.trim()}
+                    onClick={() => sendMessage(aiChatBotState.chatInputValue)}
+                    label={t('ai.ask_ai')}
+                  />
+                )}
               </div>
             </div>
           </motion.div>
@@ -536,7 +583,9 @@ type AIMessageComponentProps = {
   isStreaming?: boolean
 }
 
-function AIMessageComponent({ message, isAI, isStreaming = false }: AIMessageComponentProps) {
+// Memoized: while an answer streams, the messages above it keep their props
+// and are not re-rendered on every chunk.
+const AIMessageComponent = React.memo(function AIMessageComponent({ message, isAI, isStreaming = false }: AIMessageComponentProps) {
   // The learner's messages sit on the end side in a violet bubble; the AI
   // answers in the open, next to its mark.
   if (!isAI) {
@@ -558,7 +607,7 @@ function AIMessageComponent({ message, isAI, isStreaming = false }: AIMessageCom
       </div>
     </div>
   )
-}
+})
 
 const AIMessagePlaceHolder = (props: {
   activity_uuid: string
@@ -678,6 +727,35 @@ function SendButton({ disabled, onClick, label }: { disabled: boolean; onClick: 
   )
 }
 
+// Shown in place of the send button while an answer streams.
+function StopButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="absolute end-1 bottom-1 h-8 w-8 inline-flex items-center justify-center rounded-full text-white bg-white/10 ring-1 ring-inset ring-white/20 transition-[background-color,transform] hover:bg-white/20 active:scale-95"
+    >
+      <Square size={12} fill="currentColor" />
+    </button>
+  )
+}
+
+// Asks the last question again after an error.
+function RetryButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="self-start mt-2 inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-white/[0.06] ring-1 ring-inset ring-white/10 text-xs font-semibold text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+    >
+      <RotateCcw size={13} />
+      <span>{label}</span>
+    </button>
+  )
+}
+
 type AISidePanelProps = {
   activity: any
 }
@@ -685,13 +763,11 @@ type AISidePanelProps = {
 // Inline sticky side panel that sits next to content
 function AISidePanelInline(props: AISidePanelProps) {
   const { t } = useTranslation()
-  const session = useLHSession() as any
-  const access_token = session?.data?.tokens?.access_token
   const aiChatBotState = useAIChatBot() as AIChatBotStateTypes
   const dispatchAIChatBot = useAIChatBotDispatch() as any
   const { mode, setMode } = useAIPanelMode()
+  const { sendMessage, stop, retry } = useActivityChat(props.activity)
   const isInitialRender = useRef(true)
-  const accumulatedContentRef = useRef('')
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
   const [isSecondaryBarVisible, setIsSecondaryBarVisible] = React.useState(false)
@@ -766,94 +842,6 @@ function AISidePanelInline(props: AISidePanelProps) {
       type: 'setChatInputValue',
       payload: event.currentTarget.value,
     })
-  }
-
-  const sendMessage = async (message: string) => {
-    if (!message.trim()) return
-
-    await dispatchAIChatBot({ type: 'clearFollowUpSuggestions' })
-    accumulatedContentRef.current = ''
-
-    await dispatchAIChatBot({
-      type: 'addMessage',
-      payload: { sender: 'user', message: message, type: 'user' },
-    })
-
-    await dispatchAIChatBot({ type: 'setIsWaitingForResponse' })
-    await dispatchAIChatBot({ type: 'setIsStreaming' })
-    await dispatchAIChatBot({ type: 'setChatInputValue', payload: '' })
-
-    const callbacks: StreamCallbacks = {
-      onStart: (data) => {
-        if (data.aichat_uuid) {
-          dispatchAIChatBot({ type: 'setAichat_uuid', payload: data.aichat_uuid })
-        }
-      },
-      onChunk: (chunk) => {
-        accumulatedContentRef.current += chunk
-        dispatchAIChatBot({ type: 'appendStreamingContent', payload: chunk })
-      },
-      onComplete: (data) => {
-        const finalContent = accumulatedContentRef.current
-        dispatchAIChatBot({
-          type: 'addMessage',
-          payload: { sender: 'ai', message: finalContent, type: 'ai' },
-        })
-
-        dispatchAIChatBot({ type: 'setStreamingComplete' })
-        dispatchAIChatBot({ type: 'clearStreamingContent' })
-        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
-
-        if (data.aichat_uuid) {
-          dispatchAIChatBot({ type: 'setAichat_uuid', payload: data.aichat_uuid })
-        }
-
-        dispatchAIChatBot({ type: 'setIsLoadingFollowUps' })
-        accumulatedContentRef.current = ''
-      },
-      onFollowUps: (data) => {
-        if (data.follow_up_suggestions && data.follow_up_suggestions.length > 0) {
-          dispatchAIChatBot({
-            type: 'setFollowUpSuggestions',
-            payload: data.follow_up_suggestions,
-          })
-        } else {
-          dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
-        }
-      },
-      onError: (error) => {
-        dispatchAIChatBot({ type: 'setStreamingComplete' })
-        dispatchAIChatBot({ type: 'setIsNoLongerWaitingForResponse' })
-        dispatchAIChatBot({ type: 'clearStreamingContent' })
-        dispatchAIChatBot({ type: 'setIsNotLoadingFollowUps' })
-        accumulatedContentRef.current = ''
-        dispatchAIChatBot({
-          type: 'setError',
-          payload: {
-            isError: true,
-            status: 500,
-            error_message: error,
-          },
-        })
-      },
-    }
-
-    if (aiChatBotState.aichat_uuid) {
-      await sendActivityAIChatMessageStream(
-        message,
-        aiChatBotState.aichat_uuid,
-        props.activity.activity_uuid,
-        access_token,
-        callbacks
-      )
-    } else {
-      await startActivityAIChatSessionStream(
-        message,
-        props.activity.activity_uuid,
-        access_token,
-        callbacks
-      )
-    }
   }
 
   function closeSidePanel() {
@@ -1082,6 +1070,9 @@ function AISidePanelInline(props: AISidePanelProps) {
                   <span className="text-red-100 text-sm">
                     {aiChatBotState.error.error_message}
                   </span>
+                  {aiChatBotState.messages.length > 0 && (
+                    <RetryButton onClick={retry} label={t('common.retry')} />
+                  )}
                 </div>
               </div>
             </div>
@@ -1099,11 +1090,15 @@ function AISidePanelInline(props: AISidePanelProps) {
               type="text"
               className={inputClass}
             />
-            <SendButton
-              disabled={isInputDisabled || !aiChatBotState.chatInputValue?.trim()}
-              onClick={() => sendMessage(aiChatBotState.chatInputValue)}
-              label={t('ai.ask_ai')}
-            />
+            {aiChatBotState.isStreaming ? (
+              <StopButton onClick={stop} label={t('ai.stop_generating')} />
+            ) : (
+              <SendButton
+                disabled={isInputDisabled || !aiChatBotState.chatInputValue?.trim()}
+                onClick={() => sendMessage(aiChatBotState.chatInputValue)}
+                label={t('ai.ask_ai')}
+              />
+            )}
           </div>
         </motion.div>
   )

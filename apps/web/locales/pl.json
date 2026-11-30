@@ -4959,6 +4959,7 @@
   "ai": {
     "ask_ai": "Zapytaj AI",
     "ask_ai_placeholder": "Zapytaj AI o tę lekcję",
+    "stop_generating": "Zatrzymaj odpowiedź",
     "experimental": "Eksperymentalne",
     "how_can_we_help": "W czym możemy dzisiaj pomóc?",
     "about_question": "O czym jest ta aktywność?",

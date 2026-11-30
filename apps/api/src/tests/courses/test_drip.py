@@ -453,6 +453,27 @@ class TestRagAccess:
             author = CourseGrant(course_uuid=drip_course.course_uuid, is_author=True)
             assert await _activity_readable(await db.get(Activity, 2), await db.get(Chapter, 2), author, scope, set(), db)
 
+    async def test_each_chapter_release_is_worked_out_once(self, db, drip_course, regular_user, mock_request):
+        """Retrieved rows from one chapter share its drip state (one lookup)."""
+        from src.services.ai.rag import access
+        from src.services.ai.rag.access import CourseGrant, RagAccessScope, _activity_readable
+
+        scope = RagAccessScope(request=mock_request, current_user=regular_user, org_id=drip_course.org_id)
+        grant = CourseGrant(course_uuid=drip_course.course_uuid)
+        memo: dict[int, bool] = {}
+        real = access.chapter_drip_state
+        with patch("src.services.ai.rag.access.check_ee_activity_paid_access", new=AsyncMock(return_value=True)), \
+             patch.object(access, "chapter_drip_state", new=AsyncMock(side_effect=real)) as drip:
+            for _ in range(3):
+                assert not await _activity_readable(
+                    await db.get(Activity, 2), await db.get(Chapter, 2), grant, scope, set(), db, memo
+                )
+            assert await _activity_readable(
+                await db.get(Activity, 1), await db.get(Chapter, 1), grant, scope, set(), db, memo
+            )
+        assert drip.await_count == 2
+        assert memo == {2: True, 1: False}
+
 
 # ── Schedule editing ────────────────────────────────────────────────────────
 
