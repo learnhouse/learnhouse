@@ -313,6 +313,9 @@ async def _load_file(key: str, name: str, work_dir: str, *, light: bool, native_
         item.note = "The file could not be found."
         return item
     item.size = len(data)
+    if item.size == 0:
+        item.note = "The file is empty."
+        return item
     if item.size > MAX_FILE_BYTES:
         item.note = f"The file is larger than {MAX_FILE_BYTES // (1024 * 1024)} MB and was not read."
         return item

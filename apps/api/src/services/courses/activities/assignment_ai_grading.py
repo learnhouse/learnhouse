@@ -21,6 +21,7 @@ import asyncio
 import logging
 import os
 import tempfile
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Optional
 from uuid import uuid4
@@ -63,9 +64,15 @@ logger = logging.getLogger(__name__)
 # batch, so one HTTP request never holds minutes of model calls.
 BULK_BATCH_SIZE = 5
 MAX_BULK_BATCH_SIZE = 10
+# Model calls of one bulk batch in flight at once. Each submission is graded
+# independently (its own credits, its own draft), so a batch takes about as
+# long as its slowest submission instead of the sum of all of them.
+BULK_CONCURRENCY = 5
 # The bulk estimate reads every file it prices; past this many submissions it
 # extrapolates from the ones it read.
 MAX_ESTIMATE_SUBMISSIONS = 100
+# Submissions the estimate reads at once (storage reads, ffprobe).
+ESTIMATE_CONCURRENCY = 4
 _HANDED_IN = (AssignmentUserSubmissionStatus.SUBMITTED, AssignmentUserSubmissionStatus.LATE)
 _GRADABLE = (*_HANDED_IN, AssignmentUserSubmissionStatus.GRADED)
 
@@ -166,6 +173,34 @@ async def _task_submissions(db: AsyncSession, tasks: list, user_id: int) -> dict
     return {r.assignment_task_id: r for r in rows}
 
 
+async def _task_submissions_by_user(db: AsyncSession, tasks: list, user_ids: list[int]) -> dict[int, dict]:
+    """``_task_submissions`` for many learners in one query."""
+    ids = [t.id for t in tasks if t.id is not None]
+    out: dict[int, dict] = {uid: {} for uid in user_ids}
+    if not ids or not user_ids:
+        return out
+    rows = (
+        await db.execute(
+            select(AssignmentTaskSubmission).where(
+                AssignmentTaskSubmission.user_id.in_(user_ids),  # type: ignore[attr-defined]
+                AssignmentTaskSubmission.assignment_task_id.in_(ids),  # type: ignore[attr-defined]
+            )
+        )
+    ).scalars().all()
+    for r in rows:
+        out.setdefault(r.user_id, {})[r.assignment_task_id] = r
+    return out
+
+
+async def _release(db: AsyncSession) -> None:
+    """Hand the pooled connection back before slow work (storage reads,
+    ffmpeg, model calls) instead of holding it idle in a transaction. Only
+    reads ran on the session at these points; loaded rows stay usable
+    (``expire_on_commit=False``) and the next query checks a connection out
+    again."""
+    await db.commit()
+
+
 async def _row(db: AsyncSession, assignment_id: int, user_id: int) -> Optional[AssignmentAIGrade]:
     return (
         await db.execute(
@@ -235,6 +270,134 @@ async def _record_failure(db: AsyncSession, ctx: _Ctx, user_sub: AssignmentUserS
 
 
 # ── One run ─────────────────────────────────────────────────────────────────
+# A run has three phases so the slow middle needs no database: ``_prepare``
+# (read, price, reserve credits, pick the model), ``_run_model`` (transcribe
+# and grade) and ``_finish`` (refund or store the draft, maybe apply it).
+
+
+@dataclass
+class _Job:
+    user_sub: AssignmentUserSubmission
+    mode: str
+    apply: bool
+    triggered_by: Optional[int]
+    # Read up front: a rollback in ``_finish`` expires the loaded rows.
+    assignment_uuid: str
+    material: Any = None
+    meter: Any = None
+    model_name: Optional[str] = None
+    output: Any = None
+    rows: Optional[list] = None
+    error: Optional[Exception] = None
+
+
+async def _prepare(
+    db: AsyncSession,
+    ctx: _Ctx,
+    user_sub: AssignmentUserSubmission,
+    *,
+    triggered_by: Optional[int],
+    apply: bool,
+    work_dir: str,
+) -> _Job:
+    """Read and price the learner's work, then reserve its credits. Raises
+    (after recording a FAILED row) when the org can't pay for it."""
+    job = _Job(
+        user_sub=user_sub,
+        mode=AIGradingModeEnum.AUTO.value if apply else AIGradingModeEnum.SUGGEST.value,
+        apply=apply,
+        triggered_by=triggered_by,
+        assignment_uuid=ctx.assignment.assignment_uuid,
+    )
+    org_id = int(ctx.org.id)  # type: ignore[arg-type]
+    subs = await _task_submissions(db, ctx.tasks, user_sub.user_id)
+    await _release(db)
+    job.material = await mat.load_material(
+        tasks=ctx.tasks,
+        submissions_by_task_id=subs,
+        org_uuid=ctx.org.org_uuid,
+        course_uuid=ctx.course.course_uuid,
+        activity_uuid=ctx.activity.activity_uuid,
+        assignment_uuid=ctx.assignment.assignment_uuid,
+        work_dir=work_dir,
+        native_pdf=_native_pdf(),
+    )
+    cost = mat.credit_cost(job.material)
+    try:
+        job.meter = await metering.start(
+            "ai_grading", org_id=org_id, db=db, user_id=triggered_by, minimum=cost
+        )
+    except HTTPException as e:
+        await _record_failure(
+            db, ctx, user_sub, mode=job.mode,
+            error=str(e.detail), sources=job.material.sources(), triggered_by=triggered_by,
+        )
+        raise
+    try:
+        job.model_name = await resolve_model_for_org(org_id, db)
+    except Exception as e:
+        job.error = e
+    await _release(db)
+    return job
+
+
+async def _run_model(ctx: _Ctx, job: _Job) -> None:
+    """Transcribe the media and grade, with no database. Never raises: the
+    outcome lands on the job for ``_finish``."""
+    if job.error is not None:
+        return
+    try:
+        with metering.use_meter(job.meter):
+            await mat.transcribe_media(job.material, job.model_name)
+            job.output = await grade_with_model(ctx.assignment, job.material, job.model_name, mat.MAX_IMAGES)
+        job.rows = normalize(job.output, job.material)
+    except Exception as e:
+        job.error = e
+
+
+async def _finish(db: AsyncSession, ctx: _Ctx, job: _Job, *, request: Optional[Request]) -> AssignmentAIGrade:
+    """Refund and record a FAILED row (raising the HTTP error), or store the
+    draft, charge it and apply it in AUTO mode."""
+    user_sub, material = job.user_sub, job.material
+    if job.error is not None:
+        e = job.error
+        await job.meter.settle(failed=True)
+        not_configured = isinstance(e, AINotConfiguredError)
+        if not not_configured:
+            logger.error(
+                "AI grading failed for assignment %s user %s", job.assignment_uuid, user_sub.user_id, exc_info=e
+            )
+        await _record_failure(
+            db, ctx, user_sub, mode=job.mode, model=job.model_name,
+            error=str(e) if not_configured else "The AI grader could not grade this submission.",
+            sources=material.sources(), triggered_by=job.triggered_by,
+        )
+        if not_configured:
+            raise HTTPException(status_code=403, detail=str(e))
+        raise HTTPException(status_code=502, detail="AI grading failed. No credits were used; please try again.")
+
+    # Never less than the published price; more if the run cost more.
+    cost = job.meter.credits_due()
+    output = job.output
+    try:
+        row = await _save_row(
+            db, ctx, user_sub,
+            status=AIGradeStatusEnum.DRAFT.value, mode=job.mode,
+            overall_feedback=output.overall_feedback.strip(), tasks=job.rows,
+            confidence=output.confidence, notes=output.notes.strip() or None,
+            sources=material.sources(), credits_charged=cost, model=job.model_name,
+            triggered_by=job.triggered_by,
+        )
+    except Exception:
+        await db.rollback()
+        await job.meter.settle(failed=True)
+        logger.exception("Saving the AI grade failed for assignment %s", job.assignment_uuid)
+        raise HTTPException(status_code=502, detail="AI grading failed. No credits were used; please try again.")
+    await job.meter.settle()
+
+    if job.apply:
+        await _apply(db, ctx, row, user_sub, applied_by=None, body=None, request=request)
+    return row
 
 
 async def _grade_one(
@@ -246,75 +409,10 @@ async def _grade_one(
     apply: bool,
     request: Optional[Request],
 ) -> AssignmentAIGrade:
-    mode = AIGradingModeEnum.AUTO.value if apply else AIGradingModeEnum.SUGGEST.value
-    subs = await _task_submissions(db, ctx.tasks, user_sub.user_id)
-    org_id = int(ctx.org.id)  # type: ignore[arg-type]
-    # Read before any rollback below expires the loaded rows.
-    assignment_uuid = ctx.assignment.assignment_uuid
     with tempfile.TemporaryDirectory(prefix="lh-aigrade-") as work_dir:
-        material = await mat.load_material(
-            tasks=ctx.tasks,
-            submissions_by_task_id=subs,
-            org_uuid=ctx.org.org_uuid,
-            course_uuid=ctx.course.course_uuid,
-            activity_uuid=ctx.activity.activity_uuid,
-            assignment_uuid=ctx.assignment.assignment_uuid,
-            work_dir=work_dir,
-            native_pdf=_native_pdf(),
-        )
-        cost = mat.credit_cost(material)
-        try:
-            meter = await metering.start(
-                "ai_grading", org_id=org_id, db=db, user_id=triggered_by, minimum=cost
-            )
-        except HTTPException as e:
-            await _record_failure(
-                db, ctx, user_sub, mode=mode,
-                error=str(e.detail), sources=material.sources(), triggered_by=triggered_by,
-            )
-            raise
-        model_name = None
-        try:
-            model_name = await resolve_model_for_org(org_id, db)
-            with metering.use_meter(meter):
-                await mat.transcribe_media(material, model_name)
-                output = await grade_with_model(ctx.assignment, material, model_name, mat.MAX_IMAGES)
-            rows = normalize(output, material)
-            # Never less than the published price; more if the run cost more.
-            cost = meter.credits_due()
-        except Exception as e:
-            await meter.settle(failed=True)
-            not_configured = isinstance(e, AINotConfiguredError)
-            if not not_configured:
-                logger.exception("AI grading failed for assignment %s user %s", assignment_uuid, user_sub.user_id)
-            await _record_failure(
-                db, ctx, user_sub, mode=mode, model=model_name,
-                error=str(e) if not_configured else "The AI grader could not grade this submission.",
-                sources=material.sources(), triggered_by=triggered_by,
-            )
-            if not_configured:
-                raise HTTPException(status_code=403, detail=str(e))
-            raise HTTPException(status_code=502, detail="AI grading failed. No credits were used; please try again.")
-
-    try:
-        row = await _save_row(
-            db, ctx, user_sub,
-            status=AIGradeStatusEnum.DRAFT.value, mode=mode,
-            overall_feedback=output.overall_feedback.strip(), tasks=rows,
-            confidence=output.confidence, notes=output.notes.strip() or None,
-            sources=material.sources(), credits_charged=cost, model=model_name,
-            triggered_by=triggered_by,
-        )
-    except Exception:
-        await db.rollback()
-        await meter.settle(failed=True)
-        logger.exception("Saving the AI grade failed for assignment %s", assignment_uuid)
-        raise HTTPException(status_code=502, detail="AI grading failed. No credits were used; please try again.")
-    await meter.settle()
-
-    if apply:
-        await _apply(db, ctx, row, user_sub, applied_by=None, body=None, request=request)
-    return row
+        job = await _prepare(db, ctx, user_sub, triggered_by=triggered_by, apply=apply, work_dir=work_dir)
+        await _run_model(ctx, job)
+    return await _finish(db, ctx, job, request=request)
 
 
 async def _apply(
@@ -510,14 +608,18 @@ async def estimate_ai_grading(
     else:
         targets = await _bulk_targets(db, ctx.assignment.id)  # type: ignore[arg-type]
     sample = targets[:MAX_ESTIMATE_SUBMISSIONS]
-    items = []
-    with tempfile.TemporaryDirectory(prefix="lh-aigrade-est-") as work_dir:
-        for sub in sample:
-            sub_dir = os.path.join(work_dir, str(sub.user_id))
-            os.makedirs(sub_dir, exist_ok=True)
+    subs_by_user = await _task_submissions_by_user(db, ctx.tasks, [s.user_id for s in sample])
+    # Reading and probing the files needs no database.
+    await _release(db)
+    gate = asyncio.Semaphore(ESTIMATE_CONCURRENCY)
+
+    async def price(sub: AssignmentUserSubmission, work_dir: str) -> dict:
+        sub_dir = os.path.join(work_dir, str(sub.user_id))
+        os.makedirs(sub_dir, exist_ok=True)
+        async with gate:
             material = await mat.load_material(
                 tasks=ctx.tasks,
-                submissions_by_task_id=await _task_submissions(db, ctx.tasks, sub.user_id),
+                submissions_by_task_id=subs_by_user.get(sub.user_id, {}),
                 org_uuid=ctx.org.org_uuid,
                 course_uuid=ctx.course.course_uuid,
                 activity_uuid=ctx.activity.activity_uuid,
@@ -525,14 +627,15 @@ async def estimate_ai_grading(
                 work_dir=sub_dir,
                 light=True,
             )
-            items.append(
-                {
-                    "user_id": sub.user_id,
-                    "credits": mat.credit_cost(material),
-                    "media_seconds": round(sum(f.billable_seconds for f in material.files()), 1),
-                    "files": len(material.files()),
-                }
-            )
+        return {
+            "user_id": sub.user_id,
+            "credits": mat.credit_cost(material),
+            "media_seconds": round(sum(f.billable_seconds for f in material.files()), 1),
+            "files": len(material.files()),
+        }
+
+    with tempfile.TemporaryDirectory(prefix="lh-aigrade-est-") as work_dir:
+        items = list(await asyncio.gather(*(price(sub, work_dir) for sub in sample)))
     total = sum(i["credits"] for i in items)
     if len(targets) > len(sample) and sample:
         total = round(total / len(sample) * len(targets))
@@ -564,31 +667,69 @@ async def bulk_ai_grade(
 ) -> dict:
     """Grade the next batch of ungraded submissions. Each one reserves its own
     credits; the batch stops cleanly (``stopped``) when credits run out or the
-    AI rate limit is hit. Call again while ``remaining`` > 0."""
+    AI rate limit is hit. Call again while ``remaining`` > 0.
+
+    Up to ``BULK_CONCURRENCY`` submissions are graded at once. They share this
+    request's database session, so its use (reading, reserving, saving) is
+    serialised by a lock and only the model calls overlap."""
     ctx = await _load_ctx(db, assignment_uuid=assignment_uuid)
     await _authorize(request, db, current_user, ctx)
     _require_enabled(ctx.assignment)
     limit = max(1, min(int(limit or BULK_BATCH_SIZE), MAX_BULK_BATCH_SIZE))
     targets = await _bulk_targets(db, ctx.assignment.id)  # type: ignore[arg-type]
     apply = ctx.assignment.ai_grading_mode == AIGradingModeEnum.AUTO
-    results: list[dict] = []
-    stopped: Optional[str] = None
-    stop_detail: Optional[str] = None
-    for sub in targets[:limit]:
-        try:
-            enforce_ai_rate_limit(current_user.id, int(ctx.org.id))  # type: ignore[arg-type]
-        except HTTPException as e:
-            stopped, stop_detail = "rate_limited", "Too many AI requests. Please wait a minute and continue."
-            logger.info("Bulk AI grading paused by the rate limit: %s", e.detail)
-            break
-        try:
-            row = await _grade_one(db, ctx, sub, triggered_by=current_user.id, apply=apply, request=request)
-            results.append({"user_id": sub.user_id, "status": row.status, "credits": row.credits_charged})
-        except HTTPException as e:
-            if e.status_code == 403:
-                stopped, stop_detail = "no_credits", str(e.detail)
-                break
-            results.append({"user_id": sub.user_id, "status": AIGradeStatusEnum.FAILED.value, "credits": 0, "error": str(e.detail)})
+    batch = targets[:limit]
+    outcomes: list[Optional[dict]] = [None] * len(batch)
+    halt: dict[str, Optional[str]] = {"stopped": None, "detail": None}
+    db_lock = asyncio.Lock()
+    slots = asyncio.Semaphore(BULK_CONCURRENCY)
+
+    def failure(sub: AssignmentUserSubmission, e: HTTPException) -> dict:
+        return {"user_id": sub.user_id, "status": AIGradeStatusEnum.FAILED.value, "credits": 0, "error": str(e.detail)}
+
+    async def grade(i: int, sub: AssignmentUserSubmission, work_root: str) -> None:
+        async with slots:
+            async with db_lock:
+                if halt["stopped"]:
+                    return
+                try:
+                    enforce_ai_rate_limit(current_user.id, int(ctx.org.id))  # type: ignore[arg-type]
+                except HTTPException as e:
+                    halt["stopped"], halt["detail"] = "rate_limited", "Too many AI requests. Please wait a minute and continue."
+                    logger.info("Bulk AI grading paused by the rate limit: %s", e.detail)
+                    return
+                try:
+                    job = await _prepare(
+                        db, ctx, sub, triggered_by=current_user.id, apply=apply,
+                        work_dir=os.path.join(work_root, str(sub.user_id)),
+                    )
+                except HTTPException as e:
+                    if e.status_code == 403:
+                        halt["stopped"], halt["detail"] = "no_credits", str(e.detail)
+                    else:
+                        outcomes[i] = failure(sub, e)
+                    return
+            await _run_model(ctx, job)
+            async with db_lock:
+                try:
+                    row = await _finish(db, ctx, job, request=request)
+                except HTTPException as e:
+                    if e.status_code == 403:
+                        halt["stopped"], halt["detail"] = "no_credits", str(e.detail)
+                    else:
+                        outcomes[i] = failure(sub, e)
+                    return
+                outcomes[i] = {"user_id": sub.user_id, "status": row.status, "credits": row.credits_charged}
+
+    with tempfile.TemporaryDirectory(prefix="lh-aigrade-bulk-") as work_root:
+        for sub in batch:
+            os.makedirs(os.path.join(work_root, str(sub.user_id)), exist_ok=True)
+        done = await asyncio.gather(*(grade(i, sub, work_root) for i, sub in enumerate(batch)), return_exceptions=True)
+    unexpected = next((e for e in done if isinstance(e, BaseException)), None)
+    if unexpected is not None:
+        raise unexpected
+    results = [o for o in outcomes if o is not None]
+    stopped, stop_detail = halt["stopped"], halt["detail"]
     graded = sum(1 for r in results if r["status"] == AIGradeStatusEnum.APPLIED.value)
     drafted = sum(1 for r in results if r["status"] == AIGradeStatusEnum.DRAFT.value)
     failed = sum(1 for r in results if r["status"] == AIGradeStatusEnum.FAILED.value)

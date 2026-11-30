@@ -474,6 +474,136 @@ async def test_bulk_requires_ai_grading_on(db, mock_request, admin_user, assignm
         await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
 
 
+async def _second_learner(db, assignment, admin_user):
+    other = AssignmentUserSubmission(
+        user_id=admin_user.id, assignment_id=assignment.id, grade=0, submission_status=AssignmentUserSubmissionStatus.SUBMITTED,
+        attempt_number=1, assignmentusersubmission_uuid="aus_second", creation_date=str(datetime.now()), update_date=str(datetime.now()),
+    )
+    db.add(other)
+    await db.commit()
+    return other
+
+
+async def test_connection_is_released_during_slow_work(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    """Reading files and calling the model hold no transaction (and so no
+    pooled connection) open."""
+    seen = {}
+    real_load = svc.mat.load_material
+
+    async def load(**kw):
+        seen["load"] = db.in_transaction()
+        return await real_load(**kw)
+
+    async def grade(*a, **k):
+        seen["model"] = db.in_transaction()
+        return _output()
+
+    monkeypatch.setattr(svc.mat, "load_material", load)
+    ai.grade.side_effect = grade
+    read = await _run(db, mock_request, admin_user, regular_user.id)
+    assert read.status == "DRAFT" and seen == {"load": False, "model": False}
+
+
+async def test_model_resolution_failure_refunds(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    monkeypatch.setattr(svc, "resolve_model_for_org", AsyncMock(side_effect=RuntimeError("routing down")))
+    with pytest.raises(HTTPException) as exc:
+        await _run(db, mock_request, admin_user, regular_user.id)
+    assert exc.value.status_code == 502
+    ai.grade.assert_not_called()
+    ai.refund.assert_called_once()
+    assert (await _row(db, assignment, regular_user.id)).status == "FAILED"
+
+
+@pytest.mark.parametrize("concurrency,peak", [(5, 2), (1, 1)])
+async def test_bulk_grades_submissions_concurrently(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai,
+    monkeypatch, concurrency, peak
+):
+    await _second_learner(db, assignment, admin_user)
+    monkeypatch.setattr(svc, "BULK_CONCURRENCY", concurrency)
+    state = {"active": 0, "peak": 0}
+
+    async def grade(*a, **k):
+        state["active"] += 1
+        state["peak"] = max(state["peak"], state["active"])
+        await asyncio.sleep(0.01)
+        state["active"] -= 1
+        return _output()
+
+    ai.grade.side_effect = grade
+    out = await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
+    assert state["peak"] == peak
+    assert out["drafted"] == 2 and out["remaining"] == 0 and out["credits_used"] == 4
+    # Results keep the batch order (submission id), whatever finished first.
+    assert [r["user_id"] for r in out["results"]] == [regular_user.id, admin_user.id]
+
+
+async def test_bulk_auto_applies_concurrent_grades(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    await _second_learner(db, assignment, admin_user)
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    out = await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
+    assert out["graded"] == 2
+    await db.refresh(user_submission)
+    assert user_submission.submission_status == AssignmentUserSubmissionStatus.GRADED
+
+
+async def test_bulk_stops_preparing_after_credits_run_out(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    await _second_learner(db, assignment, admin_user)
+    ai.reserve.side_effect = HTTPException(status_code=403, detail="AI credit limit reached.")
+    out = await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
+    # The second submission is not even read once the first was refused.
+    assert out["stopped"] == "no_credits" and out["remaining"] == 2 and ai.reserve.await_count == 1
+
+
+async def test_bulk_stops_when_ai_is_not_configured(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    ai.grade.side_effect = AINotConfiguredError("no key")
+    out = await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
+    assert out["stopped"] == "no_credits" and out["stop_detail"] == "no key" and out["results"] == []
+    assert out["remaining"] == 1
+    ai.refund.assert_called_once()
+
+
+async def test_bulk_records_a_refused_reservation_and_continues(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    monkeypatch.setattr(svc.metering, "start", AsyncMock(side_effect=HTTPException(status_code=409, detail="busy")))
+    out = await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
+    assert out["failed"] == 1 and out["results"][0]["error"] == "busy" and out["stopped"] is None
+    ai.grade.assert_not_called()
+
+
+async def test_bulk_surfaces_unexpected_errors(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    monkeypatch.setattr(svc, "_finish", AsyncMock(side_effect=RuntimeError("bug")))
+    with pytest.raises(RuntimeError, match="bug"):
+        await svc.bulk_ai_grade(mock_request, "assignment_test", admin_user, db)
+
+
+async def test_estimate_reads_every_learner_with_one_query(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    await _second_learner(db, assignment, admin_user)
+    single = AsyncMock(side_effect=AssertionError("per-learner query"))
+    monkeypatch.setattr(svc, "_task_submissions", single)
+    out = await svc.estimate_ai_grading(mock_request, "assignment_test", admin_user, db)
+    assert [i["user_id"] for i in out["items"]] == [regular_user.id, admin_user.id]
+    assert out["credits"] == 4 and out["submissions"] == 2
+    by_user = await svc._task_submissions_by_user(db, [assignment_task], [regular_user.id, admin_user.id])
+    assert list(by_user[regular_user.id]) == [assignment_task.id] and by_user[admin_user.id] == {}
+    assert await svc._task_submissions_by_user(db, [], [1]) == {1: {}}
+
+
 # ── AUTO mode on hand-in ─────────────────────────────────────────────────────
 
 

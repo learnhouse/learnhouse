@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
-from typing import Any, AsyncGenerator, AsyncIterator, Optional, Sequence, Type, Union
+from typing import Any, AsyncGenerator, AsyncIterator, Callable, Optional, Sequence, Type, Union
 
 from pydantic_ai import Agent
 from pydantic_ai.messages import (
@@ -163,15 +163,20 @@ async def generate(
     temperature: Optional[float] = None,
     timeout: float = DEFAULT_TIMEOUT,
     feature: Optional[str] = None,
+    output_validator: Optional[Callable[..., Any]] = None,
 ) -> Any:
     """Run a single (non-streaming) generation.
 
     Returns plain text when ``output_type`` is ``str``, or a validated instance of
     ``output_type`` (a Pydantic model) for structured output. ``feature`` names the
     sub-task for model routing when it differs from the active charge's feature.
+    ``output_validator`` is a Pydantic AI output validator: raising ``ModelRetry``
+    in it sends the model back once with the message instead of failing the run.
     """
     model = build_model(model_name, feature=feature)
     agent = _agent(model, system_prompt, output_type)
+    if output_validator is not None:
+        agent.output_validator(output_validator)
     result = await agent.run(
         user_prompt,
         message_history=_history_with_system(history, system_prompt),
