@@ -215,6 +215,10 @@ const nextConfig = {
       },
     ]
   },
+  // `bun run build` type-checks first with TypeScript 7 (the `typecheck`
+  // script), about 5× faster than the TypeScript 6 check next build runs, with
+  // the same results. Skip the second, slower pass.
+  typescript: { ignoreBuildErrors: true },
   reactStrictMode: false,
   turbopack: {
     ...(turbopackRoot ? { root: turbopackRoot } : {}),

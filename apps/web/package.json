@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "dev-https": "next dev --experimental-https -p 443",
-    "build": "next build",
+    "build": "next typegen && bun run typecheck && next build",
     "start": "next start",
     "lint": "eslint . || true",
     "lint:fix": "eslint --fix . || true",
     "lint:strict": "eslint",
     "test": "bun test --isolate ./tests",
-    "test:ee": "bun --preserve-symlinks test --isolate ./ee/tests"
+    "test:ee": "bun --preserve-symlinks test --isolate ./ee/tests",
+    "typecheck": "node ./node_modules/typescript-native/bin/tsc --noEmit"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -172,7 +173,8 @@
     "eslint-plugin-unused-imports": "^4.4.1",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "typescript-native": "npm:typescript@7.0.2"
   },
   "overrides": {
     "@types/react": "19.3.0",
