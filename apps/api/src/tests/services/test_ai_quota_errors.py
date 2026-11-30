@@ -208,7 +208,7 @@ class TestIndexing:
 
     def test_nul_bytes_are_stripped_before_storage(self):
         """Postgres text rejects 0x00, which PDF extraction can produce."""
-        extraction = SimpleNamespace(segments=[SimpleNamespace(text="Page\x00 one\x00")])
+        extraction = SimpleNamespace(segments=[SimpleNamespace(text="Page\x00 one\x00", source_type="pdf_block")])
         chunks = pipeline._chunks(extraction)
         assert [text for text, _, _ in chunks] == ["Page one"]
 

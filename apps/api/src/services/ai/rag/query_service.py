@@ -7,6 +7,7 @@ grounded in course content.
 
 import json
 import logging
+from typing import Optional
 
 from sqlalchemy import bindparam, text
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -20,6 +21,13 @@ logger = logging.getLogger(__name__)
 TOP_K = 5
 OVERFETCH_FACTOR = 4
 SNIPPET_CHARS = 280
+# Candidates the HNSW index visits per search when iterative scans are not
+# available (pgvector < 0.8); its default of 40 starves filtered searches.
+FALLBACK_EF_SEARCH = 100
+
+# Whether pgvector can keep scanning the HNSW index until enough rows pass
+# the org/course filter (0.8+). Read once per process.
+_iterative_scan: Optional[bool] = None
 
 _KIND_LABELS = {
     SourceType.COURSE.value: "Course",
@@ -74,8 +82,73 @@ async def search_course_content(
         "limit": top_k * OVERFETCH_FACTOR,
     }
 
+    await _tune_hnsw(db_session)
     rows = (await db_session.execute(sql, params)).fetchall()
-    return (await filter_readable_chunks(rows, scope, db_session))[:top_k]
+    # Iterative scans return rows in roughly, not strictly, distance order.
+    rows = sorted(rows, key=lambda row: (row.distance is None, row.distance or 0.0))
+    return pick(await filter_readable_chunks(rows, scope, db_session), top_k)
+
+
+async def _tune_hnsw(db_session: AsyncSession) -> None:
+    """Make a filtered HNSW search return its LIMIT.
+
+    The index hands back its ``ef_search`` (40) nearest rows across every org,
+    and Postgres filters them afterwards: when the caller's courses are a
+    slice of the table, fewer than LIMIT rows (sometimes none) survive. With
+    pgvector 0.8+ the scan continues until enough rows pass the filter;
+    older versions get a wider candidate list instead. ``SET LOCAL`` ends
+    with the transaction, so nothing leaks to other requests."""
+    global _iterative_scan
+    if _iterative_scan is None:
+        version = (await db_session.execute(
+            text("SELECT extversion FROM pg_extension WHERE extname = 'vector'")
+        )).scalar()
+        _iterative_scan = _version(version) >= (0, 8)
+    if _iterative_scan:
+        await db_session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
+    else:
+        await db_session.execute(text(f"SET LOCAL hnsw.ef_search = {FALLBACK_EF_SEARCH}"))
+
+
+def _version(raw) -> tuple[int, ...]:
+    """'0.8.2' -> (0, 8, 2); anything unreadable sorts lowest."""
+    try:
+        return tuple(int(part) for part in str(raw).split("."))
+    except ValueError:
+        return (0,)
+
+
+def _is_activity_summary(row) -> bool:
+    # The "Activity: <name>" row every activity gets (translations share the
+    # source type but carry a locale).
+    return row.source_type == SourceType.ACTIVITY.value and not row.locator
+
+
+def pick(rows: list, top_k: int) -> list:
+    """The best ``top_k`` rows that each add something.
+
+    Drops a chunk whose exact text ranked higher elsewhere (copied lessons,
+    repeated blocks), and an activity's name-only summary row when one of
+    that activity's own passages is picked anyway: the passage's citation
+    already names the activity. Freed slots go to the next best rows.
+    """
+    seen: set[str] = set()
+    distinct = []
+    for row in rows:
+        text = (row.chunk_text or "").strip()
+        if text not in seen:
+            seen.add(text)
+            distinct.append(row)
+    while True:
+        chosen = distinct[:top_k]
+        covered = {row.activity_id for row in chosen if not _is_activity_summary(row)}
+        redundant = {
+            id(row) for row in chosen
+            if _is_activity_summary(row) and row.activity_id in covered
+        }
+        if not redundant:
+            return chosen
+        distinct = [row for row in distinct if id(row) not in redundant]
 
 
 def source_from_row(row) -> Source:

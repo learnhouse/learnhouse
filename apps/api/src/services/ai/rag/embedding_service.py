@@ -17,7 +17,7 @@ from src.services.ai.llm.embeddings import (
     embed_query,
 )
 from src.services.ai.llm.errors import is_quota_error, is_spend_cap_error
-from src.services.ai.rag.text_chunking import split_text
+from src.services.ai.rag.text_chunking import split_spans, split_text, with_heading_context
 
 logger = logging.getLogger(__name__)
 
@@ -29,8 +29,12 @@ BATCH_DELAY_SECONDS = 0.5
 MAX_RETRIES = 3
 
 
-def chunk_text(text: str) -> list[str]:
-    """Split source text into bounded chunks for new embedding ingestions."""
+def chunk_text(text: str, *, headings: bool = False) -> list[str]:
+    """Split source text into bounded chunks for new embedding ingestions.
+    With ``headings``, chunks cut from inside a section start with the
+    section's headings (page text marks them with ``#``)."""
+    if headings:
+        return with_heading_context(text, split_spans(text, CHUNK_SIZE, CHUNK_OVERLAP))
     return split_text(text, CHUNK_SIZE, CHUNK_OVERLAP)
 
 

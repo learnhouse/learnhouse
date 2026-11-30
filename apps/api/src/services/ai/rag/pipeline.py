@@ -4,7 +4,9 @@
                      \\-> pending media -> transcribe -> run again
 
 Unchanged content (same hash) is not re-embedded; only the copied names are
-refreshed. Media without a transcript is indexed by name first; when the run
+refreshed. When content did change, chunks whose text is the same as before
+keep their stored vectors, so an edit only embeds the chunks it touched (not
+every PDF page and transcript window the activity carries). Media without a transcript is indexed by name first; when the run
 may transcribe, it is transcribed afterwards and the ref is indexed again with
 the transcript. Orgs that do not use AI search are not indexed at all.
 """
@@ -27,7 +29,7 @@ from src.services.ai.rag import store
 from src.services.ai.rag.embedding_service import chunk_text, generate_embeddings
 from src.services.ai.rag.gating import orgs_using_ai
 from src.services.ai.rag.sources import Extraction, extract
-from src.services.ai.rag.types import ContentRef
+from src.services.ai.rag.types import ContentRef, SourceType
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +65,7 @@ async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
         chunks = _chunks(extraction)
         content_hash = _hash(chunks)
         unchanged = bool(chunks) and await store.current_hash(ref, db) == content_hash
+        reusable: dict = {}
         if unchanged:
             await store.rename(
                 ref, db,
@@ -71,7 +74,9 @@ async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
                 activity_name=extraction.activity_name,
                 chapter_name=extraction.chapter_name,
             )
-    count = len(chunks) if unchanged else await _store(extraction, chunks, content_hash)
+        elif chunks:
+            reusable = await store.vectors_by_text(ref, db)
+    count = len(chunks) if unchanged else await _store(extraction, chunks, content_hash, reusable)
 
     if transcribe and extraction.pending_media:
         transcribed = False
@@ -99,7 +104,12 @@ def _chunks(extraction: Extraction) -> list[tuple[str, int, object]]:
         (chunk, index, segment)
         for segment in extraction.segments
         # Postgres text cannot hold NUL bytes, and PDF extraction can produce them.
-        for index, chunk in enumerate(chunk_text(segment.text.replace("\x00", "")))
+        for index, chunk in enumerate(chunk_text(
+            segment.text.replace("\x00", ""),
+            # Page text keeps its headings as "#" lines; other sources are
+            # stitched back together from their rows, so they stay exact slices.
+            headings=segment.source_type == SourceType.PAGE,
+        ))
     ]
 
 
@@ -127,14 +137,26 @@ async def _embed(org_id: int, texts: list[str]) -> list:
     return vectors
 
 
-async def _store(extraction: Extraction, chunks: list, content_hash: str) -> int:
+async def _vectors(org_id: int, texts: list[str], reusable: dict) -> list:
+    """One vector per text: stored ones where the text was indexed before,
+    one embedding call for the rest (each distinct new text embedded once)."""
+    vectors = dict(reusable)
+    missing = list(dict.fromkeys(text for text in texts if text not in vectors))
+    if missing:
+        vectors.update(zip(missing, await _embed(org_id, missing)))
+    if len(missing) < len(texts):
+        logger.debug("RAG: reused %s of %s chunk vectors", len(texts) - len(missing), len(texts))
+    return [vectors[text] for text in texts]
+
+
+async def _store(extraction: Extraction, chunks: list, content_hash: str, reusable: dict | None = None) -> int:
     ref = extraction.ref
     # Embed before touching the table, so a provider failure leaves the
     # previous rows searchable. Keeping the index fresh is platform work: its
     # cost is metered for the reports but not charged ("rag_indexing").
     vectors: list = []
     if chunks:
-        vectors = await _embed(extraction.org_id, [text for text, _, _ in chunks])
+        vectors = await _vectors(extraction.org_id, [text for text, _, _ in chunks], reusable or {})
     now = str(datetime.now())
     rows = [
         CourseEmbedding(

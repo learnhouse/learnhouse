@@ -330,11 +330,23 @@ async def test_passages_are_charged_and_returned(db, org, admin_user, registry, 
     rag.open.return_value = (org.id, SimpleNamespace(course_ids=[1]))
     rag.find.return_value = [_rag_row()]
     out = await search(registry, ctx_for(db, org, admin_user), query="mitochondria", in_content=True, limit=20)
-    assert out["passages"][0]["snippet"].startswith("Mitochondria") and "content" not in out["passages"][0]
+    passage = out["passages"][0]
+    # The passage text itself, and the snippet kept for existing clients.
+    assert passage["text"] == "Mitochondria are the powerhouse."
+    assert passage["snippet"].startswith("Mitochondria")
+    assert passage["activity_name"] == "Lesson" and passage["similarity"] == 0.8
     assert "note" not in out
     rag.reserve.assert_awaited_once()
     assert rag.find.await_args.kwargs["top_k"] == 8
     assert rag.open.await_args.args[3] == org.slug
+
+
+async def test_long_passages_are_clipped(db, org, admin_user, registry, rag):
+    rag.open.return_value = (org.id, SimpleNamespace(course_ids=[1]))
+    rag.find.return_value = [_rag_row(chunk_text="word " * 400)]
+    out = await search(registry, ctx_for(db, org, admin_user), query="mitochondria", in_content=True)
+    text = out["passages"][0]["text"]
+    assert len(text) == 600 and text.endswith("…")
 
 
 async def test_no_readable_courses_means_no_charge(db, org, regular_user, registry, rag):

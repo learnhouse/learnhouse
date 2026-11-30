@@ -91,3 +91,92 @@ def test_chunk_prefers_complete_sentences_and_paragraphs():
 def test_invalid_budgets_are_rejected(size, overlap):
     with pytest.raises(ValueError):
         split_text("lesson", size, overlap)
+
+
+def test_overlap_starts_at_a_sentence_start_when_one_fits():
+    sentences = [f"Point {i:03} explains one idea about learning in detail." for i in range(60)]
+    text = " ".join(sentences)
+    chunks = split_text(text, 64, 30)
+    assert len(chunks) > 2
+    # Every continuation opens with a whole sentence, not its tail.
+    assert all(chunk.startswith("Point ") for chunk in chunks)
+    _assert_complete_overlap(text, chunks, 64, 30)
+
+
+def test_overlap_without_a_sentence_start_keeps_its_token_tail():
+    text = " ".join(f"word{i:04}" for i in range(400))  # one endless sentence
+    chunks = split_text(text, 64, 12)
+    assert not chunks[1].startswith("word0000")
+    _assert_complete_overlap(text, chunks, 64, 12)
+
+
+def test_split_spans_slice_the_text():
+    from src.services.ai.rag.text_chunking import split_spans
+
+    text = "\n\n".join(f"Lesson {i:04}: a distinct point about learning number {i}." for i in range(60))
+    spans = split_spans(text, 64, 12)
+    assert [text[start:end] for start, end in spans] == split_text(text, 64, 12)
+    assert split_spans("   ", 64, 12) == []
+
+
+class TestHeadingContext:
+    def _chunks(self, text, size=40, overlap=0):
+        from src.services.ai.rag.text_chunking import split_spans, with_heading_context
+
+        return with_heading_context(text, split_spans(text, size, overlap))
+
+    def test_continuations_carry_the_headings_they_sit_under(self):
+        body = " ".join(f"Refund step {i} needs a receipt and a reason." for i in range(20))
+        text = f"# Refunds\n## Partial refunds\n{body}\n## Full refunds\nShort section."
+        chunks = self._chunks(text)
+        assert chunks[0].startswith("# Refunds\n## Partial refunds\nRefund step 0")
+        middle = [c for c in chunks[1:] if "Refund step" in c]
+        assert middle and all(c.startswith("# Refunds\n## Partial refunds\n") for c in middle)
+        # A chunk that opens its own section keeps only the sections above it.
+        last = next(c for c in chunks if "## Full refunds" in c)
+        assert not last.startswith("# Refunds\n## Partial refunds")
+
+    def test_section_opening_chunk_gets_only_its_parents(self):
+        from src.services.ai.rag.text_chunking import with_heading_context
+
+        text = "# Returns\nIntro sentence.\n## Restocking fees\nFees cover handling costs."
+        cut = text.index("## Restocking")
+        assert with_heading_context(text, [(0, cut), (cut, len(text))]) == [
+            "# Returns\nIntro sentence.\n",
+            "# Returns\n## Restocking fees\nFees cover handling costs.",
+        ]
+
+    def test_chain_is_capped_and_long_headings_are_clipped(self):
+        from src.services.ai.rag.text_chunking import MAX_HEADING_CONTEXT_CHARS, with_heading_context
+
+        heads = "\n".join(f"{'#' * level} Level {level}" for level in range(1, 6))
+        text = f"{heads}\nDeep detail."
+        cut = text.index("Deep")
+        assert with_heading_context(text, [(0, cut), (cut, len(text))])[1] == (
+            "### Level 3\n#### Level 4\n##### Level 5\nDeep detail."
+        )
+        text = f"# {'H' * 300}\nBody text."
+        cut = text.index("Body")
+        context = with_heading_context(text, [(0, cut), (cut, len(text))])[1].split("\n")[0]
+        assert len(context) == MAX_HEADING_CONTEXT_CHARS
+
+    def test_chunks_do_not_end_on_a_heading(self):
+        body = " ".join(f"Refund step {i} needs a receipt and a reason." for i in range(20))
+        text = f"# Refunds\n## Partial refunds\n{body}\n## Full refunds\n### Cards\nShort section."
+        chunks = split_text(text, 40, 0)
+        assert "".join(chunks) == text
+        assert not any(chunk.rstrip().endswith(("## Full refunds", "### Cards")) for chunk in chunks)
+        assert chunks[-1].startswith("## Full refunds\n")
+
+    def test_text_without_headings_is_unchanged(self):
+        text = " ".join(f"Plain sentence {i} without any heading." for i in range(40))
+        assert self._chunks(text) == split_text(text, 40, 0)
+
+    def test_embedding_service_adds_headings_only_when_asked(self):
+        from src.services.ai.rag.embedding_service import chunk_text
+
+        body = " ".join(f"Point {i} about mitochondria and energy." for i in range(200))
+        text = f"# Cells\n{body}"
+        plain, with_headings = chunk_text(text), chunk_text(text, headings=True)
+        assert len(plain) == len(with_headings) > 1
+        assert not plain[1].startswith("# Cells") and with_headings[1].startswith("# Cells\n")

@@ -31,6 +31,17 @@ async def current_hash(ref: ContentRef, db: AsyncSession) -> Optional[str]:
     return hashes.pop() if len(hashes) == 1 else None
 
 
+async def vectors_by_text(ref: ContentRef, db: AsyncSession) -> dict[str, object]:
+    """The ref's stored embedding for each chunk text it already has.
+
+    A vector depends on the chunk text alone, so a re-index reuses these for
+    chunks that did not change and only embeds the new ones."""
+    rows = (await db.execute(
+        select(CourseEmbedding.chunk_text, CourseEmbedding.embedding).where(*_owned_by(ref))
+    )).all()
+    return {text: vector for text, vector in rows if text and vector is not None}
+
+
 async def replace(ref: ContentRef, rows: list[CourseEmbedding], db: AsyncSession) -> None:
     """Swap a ref's rows for new ones in one transaction."""
     await db.execute(delete(CourseEmbedding).where(*_owned_by(ref)))
