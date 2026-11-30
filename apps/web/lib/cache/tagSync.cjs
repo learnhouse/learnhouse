@@ -63,7 +63,9 @@ function createTagSync({ connect, apply, now = Date.now, warn = (m, e) => consol
         try {
           const msg = JSON.parse(raw)
           if (msg && typeof msg.at === 'number' && msg.at > since && msg.origin !== origin) receive(raw)
-        } catch {}
+        } catch {
+          // Skip an entry we can't read
+        }
       }
     } catch (err) {
       warnOnce('[cache] could not read shared tag revalidations', err)
