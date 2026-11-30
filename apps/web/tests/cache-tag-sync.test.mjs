@@ -6,7 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { createTagSync, CHANNEL, HASH } = require("../lib/cache/tagSync.cjs");
+const { createTagSync, normalizeRedisUrl, CHANNEL, HASH } = require("../lib/cache/tagSync.cjs");
 
 // A tiny in-memory Redis: shared hash + pub/sub, enough for the sync logic.
 function makeBus() {
@@ -115,6 +115,17 @@ describe("cross-process tag revalidation", () => {
   test("uses a dedicated channel and hash", () => {
     expect(CHANNEL).toBe("lh:next-cache:tags");
     expect(HASH).toBe("lh:next-cache:tags");
+  });
+});
+
+describe("Redis URL", () => {
+  test("a non-numeric database path falls back to database 0, like the API's client", () => {
+    expect(normalizeRedisUrl("redis://redis:6379/learnhouse")).toBe("redis://redis:6379");
+    expect(normalizeRedisUrl("redis://redis:6379/3")).toBe("redis://redis:6379/3");
+    expect(normalizeRedisUrl("rediss://host.example:6379")).toBe("rediss://host.example:6379");
+    expect(normalizeRedisUrl("")).toBe("");
+    expect(normalizeRedisUrl(undefined)).toBe(undefined);
+    expect(normalizeRedisUrl("not a url")).toBe("not a url");
   });
 });
 
