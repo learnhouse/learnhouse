@@ -83,7 +83,9 @@ test('AI Editor turned off removes the editor button', async ({ browser }) => {
 
   await setAISettings(token, org.id, { features: { ai_editor: false } })
   await admin.reload()
-  await expect(admin.locator('.activity-editor-doc-name')).toBeVisible({ timeout: 30_000 })
+  // The loading skeleton stays in the page (faded out) and uses the same class,
+  // so wait for the real editor's title, not the first match.
+  await expect(admin.locator('.activity-editor-doc-name', { hasText: 'AI toggles' })).toBeVisible({ timeout: 30_000 })
   await expect(admin.getByTestId('ai-editor-button')).toHaveCount(0)
 
   await setAISettings(token, org.id, { features: { ai_editor: true } })

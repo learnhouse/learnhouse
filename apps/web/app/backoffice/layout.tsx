@@ -4,6 +4,7 @@ import React from 'react'
 import { fetchInstanceMode, isBackofficeSurfaceBlocked } from '@lib/eeGate'
 import EERequiredScreen from '@components/Security/EERequiredScreen'
 import BackofficeTheme from '@ee/components/Backoffice/Shell/BackofficeTheme'
+import AdminStrings from '@components/Contexts/AdminStrings'
 
 // The gate is resolved per request. An ISR-cached result would outlive a
 // licence change, and this layout is what decides whether /backoffice exists.
@@ -28,14 +29,20 @@ export default async function BackofficeRootLayout({
   children: React.ReactNode
 }) {
   if (isBackofficeSurfaceBlocked(await fetchInstanceMode())) {
-    return <EERequiredScreen />
+    return (
+      <AdminStrings>
+        <EERequiredScreen />
+      </AdminStrings>
+    )
   }
 
   // The console follows the app-wide Light / Dark choice, painted before
   // first paint by theme-init.js (see BackofficeTheme).
   return (
     <BackofficeTheme>
-      <BackofficeProviders>{children}</BackofficeProviders>
+      <AdminStrings>
+        <BackofficeProviders>{children}</BackofficeProviders>
+      </AdminStrings>
     </BackofficeTheme>
   )
 }

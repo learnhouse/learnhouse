@@ -3,7 +3,11 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
-import en from '../locales/en.json';
+// English is split in two at build time (scripts/split-en-locale.js, run from
+// next.config.js): the strings public and learner pages can render ship with
+// every page, the admin-only ones load when the dashboard, editor or
+// backoffice opens (loadAdminStrings below).
+import enCore from '../locales/generated/en.core.json';
 import { loadDateLocale } from './format';
 
 const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
@@ -30,9 +34,17 @@ const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
   sk: () => import('../locales/sk.json'),
 };
 
+// The server keeps every English string: it renders the admin areas too, and
+// nothing it loads reaches the browser. Next compiles `typeof window` to a
+// constant per bundle, so this require is dropped from client code.
+const enStrings: Record<string, unknown> =
+  typeof window === 'undefined'
+    ? require('../locales/en.json')
+    : enCore
+
 // Only bundle English; lazy-load all other locales on demand
 const resources = {
-  en: { common: en },
+  en: { common: enStrings },
 };
 
 // The server always renders English (it can't read the visitor's
@@ -63,6 +75,13 @@ export function markHydrated() {
   else window.setTimeout(releasePendingBundles, 300)
 }
 
+// Every bundle goes through here, so none can land mid-hydration.
+function queueBundle(code: string, data: Record<string, unknown>, onAdded?: () => void) {
+  const add = () => i18n.addResourceBundle(code, 'common', data, true, true) && onAdded?.();
+  if (hydrated) add();
+  else pendingBundles.push(add);
+}
+
 async function loadLocale(lng: string) {
   const code = lng.split('-')[0]
   if (code === 'en' || !LOCALE_LOADERS[code]) return;
@@ -70,12 +89,58 @@ async function loadLocale(lng: string) {
 
   try {
     const mod = await LOCALE_LOADERS[code]();
-    const add = () => i18n.addResourceBundle(code, 'common', mod.default, true, true);
-    if (hydrated) add();
-    else pendingBundles.push(add);
+    queueBundle(code, mod.default);
   } catch (e) {
     console.warn(`Failed to load locale: ${lng}`, e);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Admin-only English strings
+// ---------------------------------------------------------------------------
+// A promise React's use() can read without suspending: the server already
+// holds every string, and so does the browser once the admin file is in.
+type Thenable = Promise<void> & { status?: 'fulfilled'; value?: undefined }
+function fulfilled(): Thenable {
+  const p = Promise.resolve() as Thenable
+  p.status = 'fulfilled'
+  p.value = undefined
+  return p
+}
+
+let adminStrings: Thenable | null = typeof window === 'undefined' ? fulfilled() : null
+let adminStringsLoaded = typeof window === 'undefined'
+
+/**
+ * Load the admin-only English strings. Returns the same promise on every call,
+ * so AdminStrings can hand it to use(). Never rejects: if the file can't be
+ * fetched the admin areas still render (with keys for the missing labels) and
+ * the next call tries again.
+ */
+export function loadAdminStrings(): Promise<void> {
+  if (adminStrings) return adminStrings
+  const pending: Thenable = import('../locales/generated/en.admin.json')
+    .then(
+      (mod) =>
+        new Promise<void>((resolve) =>
+          queueBundle('en', mod.default as Record<string, unknown>, () => {
+            adminStringsLoaded = true
+            pending.status = 'fulfilled'
+            pending.value = undefined
+            resolve()
+          }),
+        ),
+    )
+    .catch((e) => {
+      console.warn('Failed to load admin strings', e)
+      adminStrings = null
+    })
+  adminStrings = pending
+  return pending
+}
+
+export function adminStringsReady(): boolean {
+  return adminStringsLoaded
 }
 
 // A sandboxed iframe without allow-same-origin throws on any document.cookie
@@ -102,6 +167,14 @@ i18n
     defaultNS: 'common',
     interpolation: {
       escapeValue: false, // react already safes from xss
+    },
+    // A key the browser doesn't have may be an admin-only string rendered
+    // outside the admin areas. Fetch the admin file (the consumer re-renders
+    // when it lands, via bindI18nStore) and answer exactly as i18next would
+    // otherwise: the default value, or the key.
+    parseMissingKeyHandler: (key: string, defaultValue?: unknown) => {
+      if (!adminStringsLoaded) void loadAdminStrings()
+      return (defaultValue ?? key) as string
     },
     detection: {
       order: canUseCookies
