@@ -110,6 +110,7 @@
     "html2canvas-pro": "^2.6.4",
     "i18next": "^27.2.1",
     "i18next-browser-languagedetector": "^8.3.1",
+    "ioredis": "6.0.0",
     "jspdf": "^4.2.1",
     "jspdf-html2canvas": "^1.7.0",
     "katex": "^0.19.1",
