@@ -7,6 +7,9 @@ on:
     branches: [dev, main]
     paths: ['docs/**']
 
+permissions:
+  contents: read
+
 concurrency:
   group: docs-${{ github.ref }}
   cancel-in-progress: true
