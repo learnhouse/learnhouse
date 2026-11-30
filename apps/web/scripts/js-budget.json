@@ -1,0 +1,12 @@
+{
+  "/orgs/[orgslug]/(withmenu)/page": 966,
+  "/orgs/[orgslug]/(withmenu)/courses/page": 1006,
+  "/orgs/[orgslug]/(withmenu)/course/[courseuuid]/page": 1092,
+  "/orgs/[orgslug]/(withmenu)/course/[courseuuid]/activity/[activityid]/page": 1152,
+  "/orgs/[orgslug]/(withmenu)/search/page": 982,
+  "/auth/login/page": 873,
+  "/auth/signup/page": 920,
+  "/orgs/[orgslug]/dash/page": 1105,
+  "/orgs/[orgslug]/dash/courses/page": 1122,
+  "/editor/course/[courseid]/activity/[activityuuid]/edit/page": 1522
+}
