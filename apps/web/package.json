@@ -11,7 +11,7 @@
     "lint": "eslint . || true",
     "lint:fix": "eslint --fix . || true",
     "lint:strict": "eslint",
-    "test": "bun test --isolate ./tests",
+    "test": "node scripts/split-en-locale.js --write >/dev/null && bun test --isolate ./tests",
     "test:ee": "bun --preserve-symlinks test --isolate ./ee/tests"
   },
   "dependencies": {
