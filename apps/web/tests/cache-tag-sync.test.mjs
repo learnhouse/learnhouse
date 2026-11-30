@@ -1,4 +1,4 @@
-// Tag revalidations reach every web process (cache-handler.js + lib/cache/tagSync.cjs).
+// Tag revalidations reach every web process (cache-handler.js + lib/cache/tagSync.js).
 // Before, revalidateTag only cleared the pod that served /api/revalidate, so the
 // others kept old data until their TTL expired.
 
@@ -6,7 +6,7 @@ import { describe, expect, test } from "bun:test";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { createTagSync, normalizeRedisUrl, CHANNEL, HASH } = require("../lib/cache/tagSync.cjs");
+const { createTagSync, normalizeRedisUrl, CHANNEL, HASH } = require("../lib/cache/tagSync.js");
 
 // A tiny in-memory Redis: shared hash + pub/sub, enough for the sync logic.
 function makeBus() {

@@ -2,7 +2,7 @@
 //
 // This is Next's own file-system cache, unchanged, with one addition: tag
 // revalidations are shared with every other web process through Redis
-// (lib/cache/tagSync.cjs). Entries still live in each process's memory and
+// (lib/cache/tagSync.js). Entries still live in each process's memory and
 // disk, exactly where Next keeps them by default.
 //
 // Redis comes from LEARNHOUSE_REDIS_CONNECTION_STRING, the same variable the API
@@ -10,7 +10,7 @@
 // this behaves exactly like Next's default handler.
 
 const FileSystemCache = require('next/dist/server/lib/incremental-cache/file-system-cache').default
-const { createTagSync, normalizeRedisUrl } = require('./lib/cache/tagSync.cjs')
+const { createTagSync, normalizeRedisUrl } = require('./lib/cache/tagSync.js')
 
 // Next refuses fetch entries over 2 MB with its own handler but skips that
 // check for custom ones. Keep the limit so nothing changes in what is cached.
