@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "build": "node scripts/generate-llms-full.mjs && astro build",
     "preview": "wrangler pages dev dist",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p functions",
     "test": "bun test",
     "test:e2e": "playwright test"
   },

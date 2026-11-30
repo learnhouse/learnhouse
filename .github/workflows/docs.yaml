@@ -1,0 +1,39 @@
+name: Docs
+
+on:
+  pull_request:
+    paths: ['docs/**']
+  push:
+    branches: [dev, main]
+    paths: ['docs/**']
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: docs
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git dates for the sitemap
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: bun run check
+      - name: End-to-end tests
+        run: |
+          npx playwright install --with-deps chromium
+          npx wrangler pages dev dist --port 8788 --log-level warn &
+          npx --yes wait-on -t 60000 http://localhost:8788/
+          npx playwright test
