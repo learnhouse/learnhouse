@@ -97,5 +97,5 @@ jobs:
         run: bunx next typegen
         working-directory: ./apps/web
       - name: Type check
-        run: bunx tsc --noEmit
+        run: bun run typecheck
         working-directory: ./apps/web
