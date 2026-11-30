@@ -14,7 +14,7 @@ import {
 // deploy both Community and Enterprise editions.
 //
 // The EE stack is six services: db (pgvector), redis, caddy (auto-TLS),
-// api, web, collab. They pull enterprise images from images.learnhouse.app
+// api, web, collab. They pull enterprise images from container-images.learnhouse.app
 // (authenticated with the license key). Single vs. agency (multi-tenant)
 // differ only in the domain variable + tenancy env.
 

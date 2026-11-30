@@ -255,11 +255,11 @@ describe('update (enterprise): migrates with the new image before restarting', (
     await expect(updateCommand({ version: '1.6.0', backup: false, migrate: true })).resolves.toBeUndefined()
 
     const pull = calls.list.indexOf('docker compose pull')
-    const logout = calls.list.indexOf('docker logout images.learnhouse.app')
+    const logout = calls.list.indexOf('docker logout container-images.learnhouse.app')
     const stopApi = calls.list.indexOf('docker compose stop api')
     const upgrade = calls.list.indexOf(EE_RUN + 'upgrade heads')
     const up = calls.list.indexOf('docker compose up -d')
-    expect(calls.spawned.some((c) => c.startsWith('docker login images.learnhouse.app'))).toBe(true)
+    expect(calls.spawned.some((c) => c.startsWith('docker login container-images.learnhouse.app'))).toBe(true)
     expect(pull).toBeGreaterThanOrEqual(0)
     // Registry credentials are dropped right after the pull.
     expect(logout).toBeGreaterThan(pull)
