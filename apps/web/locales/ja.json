@@ -2937,7 +2937,16 @@
       "unpin": "ボードから固定解除",
       "full": "全体表示",
       "exit_full": "小さく表示",
-      "minimize": "しまう"
+      "minimize": "しまう",
+      "open": "{{name}}さんの画面を開く",
+      "open_yours": "自分の画面を開く",
+      "close": "画面を閉じる",
+      "your_screen": "自分の画面",
+      "watching_one": "{{count}}人が視聴中",
+      "watching_other": "{{count}}人が視聴中",
+      "nobody_watching": "まだ誰も開いていません",
+      "moves_for_everyone": "ドラッグして通話の全員の画面で移動",
+      "resizes_for_everyone": "ドラッグして通話の全員の画面でサイズを変更"
     },
     "class": {
       "title": "クラス",

@@ -2948,7 +2948,16 @@
       "unpin": "Panodan kaldır",
       "full": "Tam görünüm",
       "exit_full": "Küçük görünüm",
-      "minimize": "Küçült"
+      "minimize": "Küçült",
+      "open": "{{name}} adlı kişinin ekranını aç",
+      "open_yours": "Ekranını aç",
+      "close": "Ekranı kapat",
+      "your_screen": "Ekranın",
+      "watching_one": "{{count}} izliyor",
+      "watching_other": "{{count}} izliyor",
+      "nobody_watching": "Henüz kimse açmadı",
+      "moves_for_everyone": "Görüşmedeki herkes için taşımak üzere sürükle",
+      "resizes_for_everyone": "Görüşmedeki herkes için yeniden boyutlandırmak üzere sürükle"
     },
     "class": {
       "title": "Sınıf",

@@ -2935,7 +2935,15 @@
       "unpin": "Bỏ ghim khỏi bảng",
       "full": "Xem toàn màn hình",
       "exit_full": "Thu nhỏ",
-      "minimize": "Cất đi"
+      "minimize": "Cất đi",
+      "open": "Mở màn hình của {{name}}",
+      "open_yours": "Mở màn hình của bạn",
+      "close": "Đóng màn hình",
+      "your_screen": "Màn hình của bạn",
+      "watching_other": "{{count}} người đang xem",
+      "nobody_watching": "Chưa ai mở",
+      "moves_for_everyone": "Kéo để di chuyển cho mọi người trong cuộc gọi",
+      "resizes_for_everyone": "Kéo để đổi kích thước cho mọi người trong cuộc gọi"
     },
     "class": {
       "title": "Lớp học",

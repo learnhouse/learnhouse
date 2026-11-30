@@ -3058,7 +3058,18 @@
       "unpin": "Odopnúť z tabule",
       "full": "Celé zobrazenie",
       "exit_full": "Menšie zobrazenie",
-      "minimize": "Skryť"
+      "minimize": "Skryť",
+      "open": "Otvoriť obrazovku: {{name}}",
+      "open_yours": "Otvoriť vašu obrazovku",
+      "close": "Zavrieť obrazovku",
+      "your_screen": "Vaša obrazovka",
+      "watching_one": "{{count}} sleduje",
+      "watching_few": "{{count}} sledujú",
+      "watching_many": "{{count}} sleduje",
+      "watching_other": "{{count}} sleduje",
+      "nobody_watching": "Zatiaľ ju nikto neotvoril",
+      "moves_for_everyone": "Potiahnutím ju presuniete pre všetkých v hovore",
+      "resizes_for_everyone": "Potiahnutím zmeníte veľkosť pre všetkých v hovore"
     },
     "class": {
       "title": "Trieda",

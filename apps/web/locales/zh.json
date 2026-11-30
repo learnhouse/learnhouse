@@ -2937,7 +2937,16 @@
       "unpin": "从白板取消固定",
       "full": "全屏查看",
       "exit_full": "缩小查看",
-      "minimize": "收起"
+      "minimize": "收起",
+      "open": "打开 {{name}} 的屏幕",
+      "open_yours": "打开你的屏幕",
+      "close": "关闭屏幕",
+      "your_screen": "你的屏幕",
+      "watching_one": "{{count}} 人在看",
+      "watching_other": "{{count}} 人在看",
+      "nobody_watching": "还没有人打开",
+      "moves_for_everyone": "拖动即可为通话中的所有人移动",
+      "resizes_for_everyone": "拖动即可为通话中的所有人调整大小"
     },
     "class": {
       "title": "课堂",

@@ -2935,7 +2935,15 @@
       "unpin": "보드에서 고정 해제",
       "full": "전체 보기",
       "exit_full": "작게 보기",
-      "minimize": "접기"
+      "minimize": "접기",
+      "open": "{{name}}님의 화면 열기",
+      "open_yours": "내 화면 열기",
+      "close": "화면 닫기",
+      "your_screen": "내 화면",
+      "watching_other": "{{count}}명 시청 중",
+      "nobody_watching": "아직 아무도 열지 않았어요",
+      "moves_for_everyone": "드래그하면 통화 중인 모두에게 이동돼요",
+      "resizes_for_everyone": "드래그하면 통화 중인 모두에게 크기가 바뀌어요"
     },
     "class": {
       "title": "수업",

@@ -2948,7 +2948,16 @@
       "unpin": "Losmaken van het bord",
       "full": "Volledige weergave",
       "exit_full": "Kleinere weergave",
-      "minimize": "Wegstoppen"
+      "minimize": "Wegstoppen",
+      "open": "Scherm van {{name}} openen",
+      "open_yours": "Je scherm openen",
+      "close": "Scherm sluiten",
+      "your_screen": "Jouw scherm",
+      "watching_one": "{{count}} kijkt mee",
+      "watching_other": "{{count}} kijken mee",
+      "nobody_watching": "Nog niemand heeft het geopend",
+      "moves_for_everyone": "Sleep om het voor iedereen in het gesprek te verplaatsen",
+      "resizes_for_everyone": "Sleep om het formaat voor iedereen in het gesprek te wijzigen"
     },
     "class": {
       "title": "Klas",

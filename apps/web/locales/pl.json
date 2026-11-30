@@ -3058,7 +3058,18 @@
       "unpin": "Odepnij od tablicy",
       "full": "Pełny widok",
       "exit_full": "Mniejszy widok",
-      "minimize": "Schowaj"
+      "minimize": "Schowaj",
+      "open": "Otwórz ekran: {{name}}",
+      "open_yours": "Otwórz swój ekran",
+      "close": "Zamknij ekran",
+      "your_screen": "Twój ekran",
+      "watching_one": "{{count}} ogląda",
+      "watching_few": "{{count}} oglądają",
+      "watching_many": "{{count}} ogląda",
+      "watching_other": "{{count}} ogląda",
+      "nobody_watching": "Nikt jeszcze go nie otworzył",
+      "moves_for_everyone": "Przeciągnij, aby przesunąć dla wszystkich w rozmowie",
+      "resizes_for_everyone": "Przeciągnij, aby zmienić rozmiar dla wszystkich w rozmowie"
     },
     "class": {
       "title": "Klasa",
