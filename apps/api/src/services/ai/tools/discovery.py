@@ -207,6 +207,8 @@ _ALL_KINDS = SearchKind.__args__  # type: ignore[attr-defined]
 _RESOLVE_SCORE = 0.75
 _RESOLVE_MARGIN = 0.15
 _CANDIDATE_FLOOR = 0.3
+# Characters of each content passage handed back (about one paragraph).
+PASSAGE_CHARS = 600
 
 
 class SearchParams(BaseModel):
@@ -503,8 +505,9 @@ async def _passages(ctx: ToolContext, p: SearchParams) -> tuple[list[dict] | Non
     passages = []
     for row in rows:
         src = source_from_row(row).to_dict()
-        src["text"] = clip(src.get("text") or src.get("content"), 600)
-        src.pop("content", None)
+        # The passage itself, longer than the 280-char snippet. The snippet
+        # stays for clients that already read it.
+        src["text"] = clip(row.chunk_text or "", PASSAGE_CHARS)
         passages.append(src)
     return passages, None
 
