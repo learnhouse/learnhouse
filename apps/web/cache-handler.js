@@ -10,14 +10,14 @@
 // this behaves exactly like Next's default handler.
 
 const FileSystemCache = require('next/dist/server/lib/incremental-cache/file-system-cache').default
-const { createTagSync } = require('./lib/cache/tagSync.cjs')
+const { createTagSync, normalizeRedisUrl } = require('./lib/cache/tagSync.cjs')
 
 // Next refuses fetch entries over 2 MB with its own handler but skips that
 // check for custom ones. Keep the limit so nothing changes in what is cached.
 const FETCH_ENTRY_LIMIT = 2 * 1024 * 1024
 
 function connect() {
-  const url = process.env.LEARNHOUSE_REDIS_CONNECTION_STRING
+  const url = normalizeRedisUrl(process.env.LEARNHOUSE_REDIS_CONNECTION_STRING)
   if (!url) return null
   const Redis = require('ioredis').default
   const options = {
