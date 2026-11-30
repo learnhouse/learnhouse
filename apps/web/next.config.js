@@ -236,6 +236,10 @@ const nextConfig = {
   // script), about 5× faster than the TypeScript 6 check next build runs, with
   // the same results. Skip the second, slower pass.
   typescript: { ignoreBuildErrors: true },
+  // Next's file-system cache plus cross-pod tag revalidation through Redis
+  // (cache-handler.js). Without LEARNHOUSE_REDIS_CONNECTION_STRING it is the
+  // default handler.
+  cacheHandler: require.resolve('./cache-handler.js'),
   reactStrictMode: false,
   turbopack: {
     ...(turbopackRoot ? { root: turbopackRoot } : {}),
