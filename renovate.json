@@ -151,6 +151,12 @@
       "matchFileNames": ["apps/web/package.json"],
       "matchPackageNames": ["@sentry/nextjs"],
       "allowedVersions": "<11.13"
+    },
+    {
+      "description": "sentry-sdk 3 removes init options the API passes (send_default_pii and others), so the API fails to start. Lift this cap once app.py moves to the v3 options.",
+      "matchFileNames": ["apps/api/pyproject.toml"],
+      "matchPackageNames": ["sentry-sdk"],
+      "allowedVersions": "<3"
     }
   ]
 }
