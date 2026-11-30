@@ -4779,6 +4779,7 @@
   "ai": {
     "ask_ai": "Hỏi AI",
     "ask_ai_placeholder": "Hỏi AI về bài học này",
+    "stop_generating": "Dừng trả lời",
     "experimental": "Thử nghiệm",
     "how_can_we_help": "Chúng tôi có thể giúp gì cho bạn hôm nay?",
     "about_question": "Hoạt động này nói về cái gì?",

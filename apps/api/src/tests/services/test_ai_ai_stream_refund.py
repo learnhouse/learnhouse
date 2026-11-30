@@ -8,7 +8,8 @@ Both reserve a credit, then build the system prompt inside a try; if anything
 inside raises, refund_ai_credit(org.id) is called and the exception re-raises.
 
 We force the failure by making get_chat_session_history raise, and mock
-_get_activity_and_course_info / reserve / rate-limit so no real I/O happens.
+_get_activity_and_course_info / _lesson_prompt / reserve / rate-limit so no
+real I/O happens.
 """
 
 from types import SimpleNamespace
@@ -26,8 +27,16 @@ from src.services.ai.schemas.ai import (
 def _activity_course_org(org_id=10):
     activity = SimpleNamespace(activity_uuid="act_1", name="Lesson")
     course = SimpleNamespace(org_id=org_id, name="Course")
-    org = SimpleNamespace(id=org_id)
-    return activity, course, org, "gemini-2.5-flash", "friendly text"
+    return activity, course, org_id
+
+
+@pytest.fixture(autouse=True)
+def _lesson_prompt():
+    """The lesson read is covered elsewhere; here it only has to succeed."""
+    with patch.object(
+        ai_service, "_lesson_prompt", new_callable=AsyncMock, return_value=("system", "lesson")
+    ):
+        yield
 
 
 class TestStartStreamRefund:

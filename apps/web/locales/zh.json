@@ -4782,6 +4782,7 @@
   "ai": {
     "ask_ai": "咨询 AI",
     "ask_ai_placeholder": "咨询 AI 有关此讲座的内容",
+    "stop_generating": "停止回答",
     "experimental": "实验性功能",
     "how_can_we_help": "今天有什么可以帮您的？",
     "about_question": "这个活动是关于什么的？",

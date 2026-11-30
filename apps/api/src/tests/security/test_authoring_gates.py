@@ -83,7 +83,7 @@ class TestAISessionsBelongToTheirStarter:
         body = SendActivityAIChatMessage(
             aichat_uuid="aichat_theirs", activity_uuid=activity.activity_uuid, message="hi"
         )
-        info = (activity, course, SimpleNamespace(id=course.org_id), "model", "text")
+        info = (activity, course, course.org_id)
         with patch.object(ai_service, "_get_activity_and_course_info", new=AsyncMock(return_value=info)), \
              patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()) as reserve, \
              patch.object(ai_service, "chat_session_belongs_to_user", return_value=False), \

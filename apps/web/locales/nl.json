@@ -4801,6 +4801,7 @@
   "ai": {
     "ask_ai": "Vraag AI",
     "ask_ai_placeholder": "Vraag AI over deze les",
+    "stop_generating": "Antwoord stoppen",
     "experimental": "Experimenteel",
     "how_can_we_help": "Hoe kunnen we vandaag helpen?",
     "about_question": "Waar gaat deze activiteit over?",

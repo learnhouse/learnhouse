@@ -337,10 +337,9 @@ class TestActivityChat:
         db.add(OrganizationConfig(org_id=org.id, config={"config_version": "1.0"}))
         await db.commit()
         await _activity(db, org, course, chapter, 61, "act_chat_ok")
-        with patch.object(ai_service, "model_for_tier", return_value="m"):
-            got_activity, *_ = await ai_service._get_activity_and_course_info(
-                "act_chat_ok", db, mock_request, regular_user
-            )
+        got_activity, *_ = await ai_service._get_activity_and_course_info(
+            "act_chat_ok", db, mock_request, regular_user
+        )
         assert got_activity.activity_uuid == "act_chat_ok"
 
     async def test_foreign_chat_session_rejected_before_credit(self, mock_request, regular_user):
@@ -348,7 +347,7 @@ class TestActivityChat:
         from src.services.ai.schemas.ai import SendActivityAIChatMessage
 
         body = SendActivityAIChatMessage(aichat_uuid="chat_other", activity_uuid="act", message="hi")
-        info = (MagicMock(), MagicMock(), SimpleNamespace(id=1), "m", "ctx")
+        info = (MagicMock(), MagicMock(), 1)
         with patch.object(
             ai_service, "_get_activity_and_course_info", new=AsyncMock(return_value=info)
         ), patch.object(

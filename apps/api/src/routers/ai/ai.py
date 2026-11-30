@@ -121,6 +121,7 @@ async def _activity_chat_frames(
 
     full_response = ""
     stream_failed = False
+    history_saved = False
     try:
         # Send start event immediately so frontend knows we're ready
         yield f"data: {json.dumps({'type': 'start', 'aichat_uuid': aichat_uuid})}\n\n"
@@ -130,17 +131,20 @@ async def _activity_chat_frames(
             yield f"data: {json.dumps({'type': 'chunk', 'content': chunk})}\n\n"
 
         # Save the message exchange to history (and who owns the session)
+        # before "done": the learner's next message must find this turn.
         save_message_to_history(
             aichat_uuid, user_message, full_response,
             user_id=user_id, course_uuid=course_uuid, org_id=org_id,
         )
+        history_saved = True
+
+        # Send done event immediately (without waiting for analytics or follow-ups)
+        yield f"data: {json.dumps({'type': 'done', 'aichat_uuid': aichat_uuid, 'activity_uuid': activity_uuid})}\n\n"
+
         await track_ai_message(
             org_id, user_id, "activity_chat", ai_model,
             course_uuid=course_uuid, activity_uuid=activity_uuid,
         )
-
-        # Send done event immediately (without waiting for follow-ups)
-        yield f"data: {json.dumps({'type': 'done', 'aichat_uuid': aichat_uuid, 'activity_uuid': activity_uuid})}\n\n"
 
         # Generate follow-up suggestions and send as separate event
         follow_ups = await generate_follow_up_suggestions(
@@ -163,6 +167,13 @@ async def _activity_chat_frames(
         # The finally block still refunds when nothing was produced
         # (full_response empty), so a disconnect *after* a full response can't
         # be abused to get free AI. Re-raise so Starlette observes the cancel.
+        # A learner who stops an answer keeps the part they saw, so their next
+        # question ("go on", "explain that") still has it as context.
+        if full_response and not history_saved:
+            save_message_to_history(
+                aichat_uuid, user_message, full_response,
+                user_id=user_id, course_uuid=course_uuid, org_id=org_id,
+            )
         raise
     except Exception as e:
         stream_failed = True

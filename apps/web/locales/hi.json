@@ -4801,6 +4801,7 @@
   "ai": {
     "ask_ai": "AI से पूछें",
     "ask_ai_placeholder": "इस व्याख्यान के बारे में AI से पूछें",
+    "stop_generating": "उत्तर रोकें",
     "experimental": "प्रायोगिक",
     "how_can_we_help": "आज हम कैसे मदद कर सकते हैं?",
     "about_question": "यह गतिविधि किस बारे में है?",

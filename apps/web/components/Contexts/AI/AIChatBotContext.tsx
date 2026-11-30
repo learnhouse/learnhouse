@@ -1,8 +1,11 @@
 'use client'
 import { AIMessage } from '@components/Objects/Activities/AI/AIActivityAsk'
-import React, { createContext, useContext, useReducer } from 'react'
+import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 export const AIChatBotContext = createContext(null) as any
 export const AIChatBotDispatchContext = createContext(null) as any
+// The in-flight answer's AbortController, shared by the hover and side panels
+// so either one can stop an answer the other started.
+const AIChatBotAbortContext = createContext<React.MutableRefObject<AbortController | null> | null>(null)
 
 export type AIChatBotStateTypes = {
   messages: AIMessage[]
@@ -42,10 +45,15 @@ function AIChatBotProvider({ children }: { children: React.ReactNode }) {
     isFullscreen: false,
     isSidePanelOpen: false,
   })
+  const abortRef = useRef<AbortController | null>(null)
+  // Leaving the lesson stops its answer, so the server stops generating it.
+  useEffect(() => () => abortRef.current?.abort(), [])
   return (
     <AIChatBotContext.Provider value={aiChatBotState}>
       <AIChatBotDispatchContext.Provider value={dispatchAIChatBot}>
-        {children}
+        <AIChatBotAbortContext.Provider value={abortRef}>
+          {children}
+        </AIChatBotAbortContext.Provider>
       </AIChatBotDispatchContext.Provider>
     </AIChatBotContext.Provider>
   )
@@ -59,6 +67,10 @@ export function useAIChatBot() {
 
 export function useAIChatBotDispatch() {
   return useContext(AIChatBotDispatchContext)
+}
+
+export function useAIChatBotAbort() {
+  return useContext(AIChatBotAbortContext)
 }
 
 function aiChatBotReducer(state: any, action: any) {
@@ -81,6 +93,8 @@ function aiChatBotReducer(state: any, action: any) {
       return { ...state, chatInputValue: action.payload }
     case 'setError':
       return { ...state, error: action.payload }
+    case 'clearError':
+      return { ...state, error: { isError: false, status: 0, error_message: ' ' } }
     // Streaming actions
     case 'setIsStreaming':
       return { ...state, isStreaming: true, streamingContent: '' }

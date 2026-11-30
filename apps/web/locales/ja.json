@@ -4782,6 +4782,7 @@
   "ai": {
     "ask_ai": "AI に質問",
     "ask_ai_placeholder": "このレクチャーについて AI に聞く",
+    "stop_generating": "回答を停止",
     "experimental": "試験的機能",
     "how_can_we_help": "今日はどのようなお手伝いができますか？",
     "about_question": "このアクティビティは何についてですか？",

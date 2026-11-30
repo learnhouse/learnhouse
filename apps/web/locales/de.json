@@ -4801,6 +4801,7 @@
   "ai": {
     "ask_ai": "KI fragen",
     "ask_ai_placeholder": "Fragen Sie die KI zu dieser Lektion",
+    "stop_generating": "Antwort stoppen",
     "experimental": "Experimentell",
     "how_can_we_help": "Wie können wir heute helfen?",
     "about_question": "Worum geht es in dieser Aktivität?",

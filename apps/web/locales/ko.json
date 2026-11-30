@@ -4779,6 +4779,7 @@
   "ai": {
     "ask_ai": "AI에게 질문",
     "ask_ai_placeholder": "이 강의에 대해 AI에게 물어보세요",
+    "stop_generating": "답변 중지",
     "experimental": "실험적 기능",
     "how_can_we_help": "오늘은 무엇을 도와드릴까요?",
     "about_question": "이 활동은 무엇에 관한 것인가요?",

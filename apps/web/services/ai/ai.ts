@@ -148,6 +148,12 @@ export interface StreamCallbacks {
   onError: (error: string) => void
   /** Credits the message charged ("Used N credits"). */
   onCredits?: (credits: number) => void
+  /** The caller aborted the request (its `signal`): not an error. */
+  onAbort?: () => void
+}
+
+function isAbort(error: unknown, signal?: AbortSignal): boolean {
+  return Boolean(signal?.aborted) || (error instanceof DOMException && error.name === 'AbortError')
 }
 
 /**
@@ -155,7 +161,8 @@ export interface StreamCallbacks {
  */
 async function processStream(
   response: Response,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const reader = response.body?.getReader()
   if (!reader) {
@@ -219,7 +226,8 @@ async function processStream(
       }
     }
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Stream processing failed')
+    if (isAbort(error, signal)) callbacks.onAbort?.()
+    else callbacks.onError(error instanceof Error ? error.message : 'Stream processing failed')
   } finally {
     reader.releaseLock()
   }
@@ -232,7 +240,8 @@ export async function startActivityAIChatSessionStream(
   message: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const data = {
     message,
@@ -249,6 +258,7 @@ export async function startActivityAIChatSessionStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
+        signal,
       }
     )
 
@@ -258,9 +268,10 @@ export async function startActivityAIChatSessionStream(
       return
     }
 
-    await processStream(response, callbacks)
+    await processStream(response, callbacks, signal)
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Failed to start chat session')
+    if (isAbort(error, signal)) callbacks.onAbort?.()
+    else callbacks.onError(error instanceof Error ? error.message : 'Failed to start chat session')
   }
 }
 
@@ -272,7 +283,8 @@ export async function sendActivityAIChatMessageStream(
   aichat_uuid: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const data = {
     aichat_uuid,
@@ -290,6 +302,7 @@ export async function sendActivityAIChatMessageStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
+        signal,
       }
     )
 
@@ -299,9 +312,10 @@ export async function sendActivityAIChatMessageStream(
       return
     }
 
-    await processStream(response, callbacks)
+    await processStream(response, callbacks, signal)
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
+    if (isAbort(error, signal)) callbacks.onAbort?.()
+    else callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
   }
 }
 
