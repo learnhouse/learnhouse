@@ -2,8 +2,6 @@ import { getSpec } from '../../../lib/reference/fetch-spec'
 import { buildOperationIndex } from '../../../lib/reference/build-model'
 import { renderIndexMarkdown } from '../../../lib/reference/markdown'
 
-export const revalidate = 3600
-export const dynamic = 'force-static'
 
 /** Markdown index of the API reference for LLMs (llms.txt convention). */
 export async function GET() {

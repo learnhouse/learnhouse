@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr'
 
-// Pagefind's index is generated after the build (scripts/pagefind.mjs) and
+// Pagefind's index is generated after the build (src/lh/integration.ts) and
 // served from /_pagefind. It's loaded the first time someone searches, so it
 // costs nothing on page load.
 let pagefindPromise = null

@@ -1,12 +1,5 @@
-import { Wix_Madefor_Text } from 'next/font/google'
-import '../styles.css'
-import CustomNavbar from '../components/Navbar/Navbar'
-import SectionMain from '../components/site/SectionMain'
-import CustomFooter from '../components/Footer/Footer'
-import PostHogProvider from '../components/Analytics/PostHogProvider'
-import { getLatestVersions } from '../lib/releases'
-
-export const metadata = {
+// Site-wide metadata (was the root layout's `metadata` export under Next.js).
+export const ROOT_METADATA: Record<string, any> = {
   title: {
     default: 'LearnHouse Docs',
     template: '%s – LearnHouse Docs',
@@ -48,7 +41,7 @@ export const metadata = {
     siteName: 'LearnHouse Docs',
     description:
       'Docs for LearnHouse, the open-source LMS: self-host with Docker, build courses, and build on it with the REST API, TypeScript SDK and React and Vue components.',
-    images: [{ url: 'https://docs.learnhouse.app/og', alt: 'LearnHouse Docs', width: 1200, height: 630 }],
+    images: [{ url: 'https://docs.learnhouse.app/og/index.png', alt: 'LearnHouse Docs', width: 1200, height: 630 }],
   },
   twitter: {
     creator: '@getlearnhouse',
@@ -63,35 +56,4 @@ export const metadata = {
     apple: '/favicons/apple-touch-icon.png',
   },
   manifest: '/favicons/site.webmanifest',
-}
-
-// Self-hosted and preloaded by Next: no request to Google, no render-blocking CSS.
-const wix = Wix_Madefor_Text({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-wix',
-})
-
-async function latestAppVersion() {
-  try {
-    const { app } = await getLatestVersions()
-    return app?.version ?? null
-  } catch {
-    return null
-  }
-}
-
-export default async function RootLayout({ children }) {
-  const version = await latestAppVersion()
-  return (
-    <html lang="en" dir="ltr" className={wix.variable} suppressHydrationWarning>
-      <body>
-        <PostHogProvider>
-          <CustomNavbar version={version} />
-          <SectionMain>{children}</SectionMain>
-          <CustomFooter />
-        </PostHogProvider>
-      </body>
-    </html>
-  )
 }

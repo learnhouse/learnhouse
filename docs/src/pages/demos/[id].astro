@@ -1,0 +1,13 @@
+---
+import Document from '../../layouts/Document.astro';
+import { renderPage } from '../../lh/render';
+import * as page from '@/app/demos/[id]/page.jsx';
+
+export async function getStaticPaths() {
+  return (await page.generateStaticParams()).map(({ id }) => ({ params: { id } }));
+}
+
+const { id } = Astro.params as { id: string };
+const rendered = await renderPage({ page, params: { id }, pathname: `/demos/${id}` });
+---
+<Document page={rendered} />

@@ -2,8 +2,6 @@ import { API_GROUPS, BASE_URLS, SITE_URL } from '../../../lib/reference/config'
 import { getSpec } from '../../../lib/reference/fetch-spec'
 import { buildOperationIndex } from '../../../lib/reference/build-model'
 
-export const revalidate = 3600
-export const dynamic = 'force-static'
 
 /** Every documented operation as JSON (no schemas: see openapi.json for those). */
 export async function GET() {

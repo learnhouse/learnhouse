@@ -12,7 +12,6 @@ import CopyText from '../../components/reference/CopyText'
 import PageHeader from '../../components/reference/PageHeader'
 import JsonLd from '../../components/reference/JsonLd'
 
-export const revalidate = 3600
 
 const TITLE = 'LearnHouse API Reference'
 const DESCRIPTION =

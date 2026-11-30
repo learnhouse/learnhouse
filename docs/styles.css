@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Islands and slots wrap server-rendered markup without adding a box
+   (src/lh/islands). */
+lh-island,
+lh-slot {
+  display: contents;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    LearnHouse Docs: Custom Theme
    ═══════════════════════════════════════════════════════════════ */

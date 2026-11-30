@@ -3,9 +3,6 @@ import { getSpec } from '../../../../lib/reference/fetch-spec'
 import { buildGroupDocs } from '../../../../lib/reference/build-model'
 import { renderGroupMarkdown } from '../../../../lib/reference/markdown'
 
-export const revalidate = 3600
-export const dynamic = 'force-static'
-export const dynamicParams = false
 
 export function generateStaticParams() {
   return API_GROUPS.map((g) => ({ file: `${g.slug}.md` }))

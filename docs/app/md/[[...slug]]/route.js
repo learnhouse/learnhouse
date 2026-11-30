@@ -4,8 +4,6 @@ import { demoListFrom, listContentPages, mdxToMarkdown, SITE_URL } from '@/lib/m
 
 // Every docs page as Markdown at `<route>.md` (rewritten here by next.config).
 // Built once at build time; agents and "Copy page" read these.
-export const dynamic = 'force-static'
-export const dynamicParams = false
 
 const CONTENT = path.join(process.cwd(), 'content')
 const DEMOS = path.join(process.cwd(), 'components/headless/demos.json')

@@ -10,7 +10,6 @@ export const API_BASE_URL = (
   process.env.LEARNHOUSE_API_URL || 'https://api.learnhouse.io'
 ).replace(/\/$/, '')
 
-export const SPEC_REVALIDATE_SECONDS = 3600 // 1h ISR window for all reference pages
 
 /** Public origin of the docs site (canonical URLs, JSON-LD, llms.txt links). */
 export const SITE_URL = 'https://docs.learnhouse.app'

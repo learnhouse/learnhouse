@@ -1,0 +1,37 @@
+---
+import '@fontsource-variable/wix-madefor-text/wght.css';
+import bodyFont from '@fontsource-variable/wix-madefor-text/files/wix-madefor-text-latin-wght-normal.woff2?url';
+import '@/styles.css';
+import type { RenderedPage } from '../lh/render';
+
+interface Props {
+  page: RenderedPage;
+}
+const { page } = Astro.props;
+
+// Dev only: the React Fast Refresh preamble (pages render React themselves,
+// not through Astro's React renderer, which would add it).
+const refreshPreamble = `import RefreshRuntime from "/@react-refresh";
+RefreshRuntime.injectIntoGlobalHook(window);
+window.$RefreshReg$ = () => {};
+window.$RefreshSig$ = () => (type) => type;
+window.__vite_plugin_react_preamble_installed__ = true;`;
+---
+<!doctype html>
+<html lang="en" dir="ltr" style="--font-wix: 'Wix Madefor Text Variable'">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {import.meta.env.DEV && <script type="module" is:inline set:html={refreshPreamble} />}
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <Fragment set:html={page.head} />
+  </head>
+  <body>
+    <Fragment set:html={page.body} />
+    <script type="application/json" id="lh-page" set:html={page.pageData} />
+    <script>
+      import { boot } from '../lh/islands/client';
+      boot();
+    </script>
+  </body>
+</html>

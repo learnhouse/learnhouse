@@ -37,7 +37,28 @@ bun install
 bun dev
 ```
 
-The site will be available at `http://localhost:3000`.
+The site will be available at `http://localhost:4321`.
+
+## How it is built
+
+The docs are a static [Astro](https://astro.build) site served by Cloudflare Pages
+(project `learnhouse-docs`, root directory `docs/`). Pages are still written the
+way they were for Next.js: MDX in `content/` (compiled by fumadocs-mdx, navigation
+from the `_meta.json` files) and React route components in `app/`.
+
+- `src/pages/` maps each route to its `app/` page and renders it with React
+  (`src/lh/render.tsx`). `'use client'` components hydrate as islands
+  (`src/lh/islands/`), so pages only ship the JavaScript of their interactive parts.
+- Markdown versions (`<page>.md`), share images (`/og/<page>.png`), the API
+  Reference JSON and llms files, the sitemap and the Pagefind search index are
+  all built ahead of time.
+- The API Reference playground proxy is a Pages Function (`functions/api/reference-proxy.ts`).
+
+```bash
+bun run build      # static site in dist/
+bun run preview    # serve dist/ with the Pages Function (wrangler)
+bun run test:e2e   # browser tests against the preview (or BASE_URL)
+```
 
 ## Project Structure
 

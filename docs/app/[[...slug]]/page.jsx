@@ -2,9 +2,8 @@ import { notFound } from 'next/navigation'
 import { getMDXComponents } from '@/mdx-components'
 import Wrapper from '@/components/Wrapper/Wrapper'
 import { getBreadcrumbs, getNeighbours, getPage, getPages, getTree, SITE_URL } from '@/lib/source'
-import { clampDescription } from '@/lib/seo'
+import { clampDescription, ogImagePath } from '@/lib/seo'
 
-export const dynamicParams = false
 
 export function generateStaticParams() {
   return getPages().map((page) => ({ slug: page.slug }))
@@ -34,7 +33,7 @@ export async function generateMetadata(props) {
   if (!page) return {}
   const url = `${SITE_URL}${page.route === '/' ? '' : page.route}`
   const md = `${SITE_URL}${page.route === '/' ? '/index' : page.route}.md`
-  const image = { url: `${SITE_URL}/og${page.route === '/' ? '' : page.route}`, width: 1200, height: 630, alt: page.title }
+  const image = { url: `${SITE_URL}${ogImagePath(page.route)}`, width: 1200, height: 630, alt: page.title }
   const description = clampDescription(page.description) || undefined
   const searchTitle = searchTitleOf(page)
   return {
@@ -107,7 +106,7 @@ function JsonLd({ page, crumbs }) {
             dateModified: page.lastModified ? new Date(page.lastModified).toISOString() : undefined,
             inLanguage: 'en',
             isPartOf: { '@type': 'WebSite', name: 'LearnHouse Docs', url: SITE_URL },
-            image: `${SITE_URL}/og${page.route}`,
+            image: `${SITE_URL}${ogImagePath(page.route)}`,
             publisher: ORGANIZATION,
           },
           {

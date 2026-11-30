@@ -54,3 +54,9 @@ next.config.original.js
 
 # fumadocs-mdx (generated at dev/build time)
 /.source
+
+# Astro
+/dist/
+/.astro/
+/.wrangler/
+/test-results/
