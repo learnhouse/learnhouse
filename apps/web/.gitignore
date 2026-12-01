@@ -53,3 +53,7 @@ runtime-config.json
 
 # Generated from locales/en.json by scripts/split-en-locale.js (next.config.js)
 /locales/generated/
+# TanStack Start build
+/.output
+/.nitro
+/.tanstack

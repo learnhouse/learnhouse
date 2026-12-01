@@ -1,4 +1,6 @@
 const fs = require('fs')
+// Security headers and noindex areas, shared with the TanStack Start server.
+const RESPONSE_HEADERS = require('./lib/http/responseHeaders.json')
 const path = require('path')
 const { withSentryConfig } = require("@sentry/nextjs/config");
 
@@ -118,24 +120,17 @@ const nextConfig = {
       // keys on embed paths only (later source overrides earlier in Next).
       {
         source: '/:path*',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
-          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
-          { key: 'X-Download-Options', value: 'noopen' },
-        ],
+        headers: RESPONSE_HEADERS.security,
       },
       // App chrome is never search content: dashboards, editors, auth, the
       // backoffice console and embeds (shown inside other sites) are noindex
       // even when a crawler ignores robots.txt or reaches them by a link.
       {
-        source: '/:area(dash|editor|auth|admin|backoffice|embed|home|billing|account|messages|notifications|trail)/:path*',
+        source: `/:area(${RESPONSE_HEADERS.noindexAreas.join('|')})/:path*`,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       {
-        source: '/:area(dash|editor|auth|admin|backoffice|embed|home|billing|account|messages|notifications|trail)',
+        source: `/:area(${RESPONSE_HEADERS.noindexAreas.join('|')})`,
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       // Un-hashed files from public/. Next serves them with max-age=0, so every

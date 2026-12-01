@@ -14,12 +14,20 @@ import BackgroundTasksPanel from '@components/BackgroundTasks/BackgroundTasksPan
 import ImpersonationBanner from '@components/Impersonation/ImpersonationBanner'
 import ImpersonationAutoEntry from '@ee/components/Backoffice/Impersonation/ImpersonationAutoEntry'
 import LicenseLockGate from '@components/License/LicenseLockGate'
-import { QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { makeQueryClient } from '@/lib/query/client'
 
-export default function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => makeQueryClient())
+export default function Providers({
+  children,
+  queryClient: providedClient,
+}: {
+  children: React.ReactNode
+  /** The TanStack Start router's client, so route loaders and components share one cache. */
+  queryClient?: QueryClient
+}) {
+  const [ownClient] = useState(() => providedClient ?? makeQueryClient())
+  const queryClient = providedClient ?? ownClient
 
   return (
     <QueryClientProvider client={queryClient}>

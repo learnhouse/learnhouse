@@ -31,6 +31,8 @@ RUN if [ "$LEARNHOUSE_PUBLIC" = "true" ] || { [ -L /app/ee ] && [ ! -e /app/ee ]
 ARG BUILD_ID
 ENV BUILD_ID=$BUILD_ID
 RUN bun run build
+# TanStack Start build of the same sources: serves /dash (docker/nginx.conf)
+RUN bun run start:build
 
 # ───────────────────────────────────────────────
 # Stage 3: Frontend production image
@@ -101,6 +103,8 @@ COPY --from=ghcr.io/astral-sh/uv:0.10.7 /uv /uvx /bin/
 
 # Copy the frontend standalone build
 COPY --from=frontend-runner /app /app/web
+# ...and the TanStack Start server (pages under docker/nginx.conf's Start block)
+COPY --from=frontend-builder /app/.output /app/web-start
 
 # Backend: install deps first (better layer caching)
 WORKDIR /app/api
