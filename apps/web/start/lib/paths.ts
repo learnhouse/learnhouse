@@ -18,7 +18,7 @@ declare global {
 }
 
 // Top-level paths that are not org-scoped (hub, platform console, editor).
-const UNSCOPED = ['/orgs/', '/editor', '/backoffice', '/home', '/account', '/billing', '/new', '/_']
+const UNSCOPED = ['/orgs/', '/editor', '/backoffice', '/home', '/account', '/billing', '/new', '/healthz', '/_']
 
 function isUnscoped(pathname: string): boolean {
   return UNSCOPED.some((p) => pathname === p.replace(/\/$/, '') || pathname.startsWith(p.endsWith('/') ? p : `${p}/`))

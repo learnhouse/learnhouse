@@ -55,6 +55,8 @@ const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview/i
 
 const routingMiddleware = createMiddleware().server(async ({ request, next }) => {
   const url = new URL(request.url)
+  // Pod probes: answer without tenancy (no API call), see routes/healthz.ts.
+  if (url.pathname === '/healthz') return next()
   // Server functions carry their own context; static assets never reach here.
   if (url.pathname.startsWith('/_serverFn')) {
     const result = await next()
