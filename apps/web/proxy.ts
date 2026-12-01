@@ -5,253 +5,19 @@ import { isThirdPartyRelayPath, withoutCredentialHeaders } from './lib/thirdPart
 import { landingDecision, threadRedirect } from './lib/seo/legacyRedirect'
 import { healSessionMarker } from './lib/auth/sessionMarker'
 import { decideRoute, type InstanceInfo, type ResolvedTenant, type RouteDecision } from './lib/routing/decideRoute'
+import {
+  getInstanceInfo,
+  hostIsCustomDomain,
+  isAdminSubdomain,
+  isTenantUnavailable,
+  resolveTenant,
+  routingCookies,
+  tenantRequestHeaders,
+} from './lib/routing/instance'
 
-// =============================================================================
-// Tenancy
-// =============================================================================
-//
-// Three runtime behaviors selected by `instance.tenancy`:
-//
-//   1. multi (EE-only):   slug.{LEARNHOUSE_DOMAIN} subdomain detection +
-//                         per-org custom domains. The detection logic lives in
-//                         `@ee/services/tenancy/...` and is dynamic-imported
-//                         here, so OSS proxy.ts never references subdomain or
-//                         custom-domain helpers directly.
-//   2. single (localhost): always serves the default org. Host-only cookies.
-//   3. single (VPS):       any domain on a self-hosted VPS. Same as #2: we
-//                         trust the incoming Host header.
-//
-// Modes 2 and 3 share `tenancy === "single"`. The OSS code path returns the
-// default org without ever calling subdomain extraction.
-
-// Cached instance info from backend (30-second TTL). Once the cache holds a
-// real answer, a stale entry is served immediately while one shared background
-// fetch refreshes it, so no request waits on /instance/info after the first.
-let _instanceCache: { data: InstanceInfo; ts: number } | null = null
-let _instanceFetch: Promise<InstanceInfo> | null = null
-const INSTANCE_CACHE_TTL = 30 * 1000
-// How long a failed lookup is remembered, so an API outage doesn't make every
-// request sit out the 3 s timeout.
-const INSTANCE_RETRY_AFTER = 5 * 1000
-
-const FALLBACK_INSTANCE_INFO: InstanceInfo = {
-  multi_org_enabled: false,
-  default_org_slug: 'default',
-  mode: 'oss',
-  tenancy: 'single',
-  frontend_domain: 'localhost:3000',
-  top_domain: 'localhost',
-  fallback: true,
-}
-
-function fetchInstanceInfo(): Promise<InstanceInfo> {
-  if (_instanceFetch) return _instanceFetch
-  _instanceFetch = (async () => {
-    try {
-      const apiUrl = getAPIUrl()
-      const res = await fetch(`${apiUrl}instance/info`, { signal: AbortSignal.timeout(3000) })
-      if (res.ok) {
-        const raw = await res.json()
-        // Older backends only return `multi_org_enabled`; derive `tenancy`.
-        const tenancy: 'multi' | 'single' =
-          raw.tenancy === 'multi' || raw.multi_org_enabled ? 'multi' : 'single'
-        _instanceCache = { data: { ...raw, tenancy }, ts: Date.now() }
-        return _instanceCache.data
-      }
-    } catch {
-      // Backend unavailable; use safe defaults
-    }
-    // Keep serving the last real answer if there is one (the defaults would
-    // misroute a multi-tenant deployment); otherwise the defaults. Either way,
-    // try again shortly.
-    const data =
-      _instanceCache && !_instanceCache.data.fallback ? _instanceCache.data : FALLBACK_INSTANCE_INFO
-    _instanceCache = { data, ts: Date.now() - INSTANCE_CACHE_TTL + INSTANCE_RETRY_AFTER }
-    return data
-  })().finally(() => {
-    _instanceFetch = null
-  })
-  return _instanceFetch
-}
-
-async function getInstanceInfo(): Promise<InstanceInfo> {
-  const cached = _instanceCache
-  if (cached && Date.now() - cached.ts < INSTANCE_CACHE_TTL) {
-    return cached.data
-  }
-  if (cached && !cached.data.fallback) {
-    // Stale but real: answer now, refresh in the background.
-    void fetchInstanceInfo()
-    return cached.data
-  }
-  // Nothing real yet (first request, or the backend was down): wait for it.
-  return fetchInstanceInfo()
-}
-
-// =============================================================================
-// Resolver
-// =============================================================================
-
-/**
- * Resolve the active tenant for this request.
- *
- * In `single` tenancy this is unconditionally the default org: no EE code
- * loaded, no custom-domain lookup, no subdomain extraction. In `multi`
- * tenancy we delegate to the EE resolver via dynamic import; if the import
- * or resolver throws (e.g. EE folder removed at deploy time), we log and
- * fall back to the default org so the site stays up.
- */
-async function resolveTenant(req: NextRequest, instance: InstanceInfo): Promise<ResolvedTenant> {
-  if (instance.tenancy === 'single') {
-    return { slug: instance.default_org_slug, source: 'default' }
-  }
-
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.middleware')
-    return await mod.resolveMultiFromRequest(req, instance)
-  } catch (err) {
-    // A custom domain whose org lookup failed: never guess another org for it.
-    if (isTenantUnavailable(err)) throw err
-    console.warn('[proxy] EE multi-tenant resolver unavailable; falling back to default org', err)
-    return { slug: instance.default_org_slug, source: 'default' }
-  }
-}
-
-/** The EE resolver's TenantUnavailableError (matched by name: EE is optional). */
-function isTenantUnavailable(err: unknown): boolean {
-  return (err as { name?: string } | null)?.name === 'TenantUnavailableError'
-}
-
-/**
- * In `multi` tenancy, ask the EE module whether this Host is a custom domain
- * (used by the `/redirect_from_auth` handler). Always false in `single`.
- */
-async function hostIsCustomDomain(host: string | null, instance: InstanceInfo): Promise<boolean> {
-  if (instance.tenancy === 'single' || !host) return false
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.middleware')
-    return mod.isCustomDomain(host, instance.frontend_domain)
-  } catch {
-    return false
-  }
-}
-
-/**
- * Detect the Backoffice subdomain, admin.{domain} (multi tenancy only). In
- * single mode there is no such subdomain; operators use the /backoffice path.
- */
-async function isAdminSubdomain(host: string | null, instance: InstanceInfo): Promise<boolean> {
-  if (instance.tenancy === 'single' || !host) return false
-  try {
-    const mod = await import('@ee/services/tenancy/resolveMulti.middleware')
-    return mod.extractOrgSubdomain(host, instance.frontend_domain) === 'admin'
-      // The EE helper filters out reserved subdomains; check raw too:
-      || host.split(':')[0] === `admin.${instance.frontend_domain.split(':')[0]}`
-      || host.startsWith('admin.')
-  } catch {
-    return host.startsWith('admin.')
-  }
-}
-
-// =============================================================================
-// Cookies
-// =============================================================================
-
-/**
- * Compute the cookie `domain` attribute given the current tenant.
- * - single tenancy → '' (host-only cookie)
- * - multi tenancy + custom domain → '' (host-only cookie)
- * - multi tenancy + apex/subdomain → '.{top_domain}' (cross-subdomain auth)
- * - localhost in either mode → '' (browsers refuse `Domain=.localhost`)
- */
-function cookieDomainFor(instance: InstanceInfo, customDomain?: string): string {
-  if (instance.tenancy === 'single') return ''
-  if (customDomain) return ''
-  if (instance.top_domain === 'localhost') return ''
-  return `.${instance.top_domain}`
-}
-
-// Host-only cookies are only (re)sent when the browser doesn't already hold
-// the value, which keeps a row of Set-Cookie headers off nearly every response.
-// Domain-scoped ones are always sent: a matching value in the request could
-// come from a cookie with a different scope.
-function setHostCookie(
-  req: NextRequest,
-  response: NextResponse,
-  name: string,
-  value: string,
-) {
-  if (req.cookies.get(name)?.value === value) return
-  response.cookies.set({ name, value, path: '/' })
-}
-
-function setOrgCookies(
-  req: NextRequest,
-  response: NextResponse,
-  resolved: ResolvedTenant,
-  instance: InstanceInfo,
-) {
-  const domain = cookieDomainFor(instance, resolved.customDomain)
-  if (domain) {
-    response.cookies.set({
-      name: 'LH_org',
-      value: resolved.slug,
-      domain,
-      path: '/',
-    })
-  } else {
-    setHostCookie(req, response, 'LH_org', resolved.slug)
-  }
-  if (resolved.customDomain) {
-    setHostCookie(req, response, 'LH_custom_domain', resolved.customDomain)
-    response.headers.set('x-custom-domain', resolved.customDomain)
-  }
-}
-
-function setInstanceCookies(req: NextRequest, response: NextResponse, info: InstanceInfo) {
-  setHostCookie(req, response, 'LH_tenancy', info.tenancy)
-  setHostCookie(req, response, 'LH_default_org', info.default_org_slug)
-  setHostCookie(req, response, 'LH_frontend_domain', info.frontend_domain)
-  setHostCookie(req, response, 'LH_top_domain', info.top_domain)
-  setHostCookie(req, response, 'LH_mode', info.mode)
-  return response
-}
-
-/**
- * Build a request-header bag that propagates tenancy context to downstream
- * Server Components on THIS request. Cookies set in the response only become
- * visible to RSC on the *next* request, so server-side helpers like
- * `getCanonicalUrl` can't rely on them on the first cold load. Reading the
- * `x-lh-*` headers via `next/headers` gives them an immediately-available
- * source of truth.
- */
-function tenantRequestHeaders(
-  req: NextRequest,
-  resolved: ResolvedTenant,
-  instance: InstanceInfo,
-): Headers {
-  const headers = new Headers(req.headers)
-  // Downstream code trusts x-lh-* as the proxy's own resolution, so a client
-  // must not be able to supply any of them (x-lh-custom-domain is only set below
-  // when the host really is one).
-  for (const name of [...headers.keys()]) {
-    if (name.startsWith('x-lh-')) headers.delete(name)
-  }
-  headers.set('x-lh-tenancy', instance.tenancy)
-  headers.set('x-lh-org', resolved.slug)
-  headers.set('x-lh-top-domain', instance.top_domain)
-  headers.set('x-lh-frontend-domain', instance.frontend_domain)
-  headers.set('x-lh-mode', instance.mode)
-  if (resolved.customDomain) {
-    headers.set('x-lh-custom-domain', resolved.customDomain)
-  }
-  // The fallback's 'single' is a guess, not the deployment's tenancy, so
-  // anything that relaxes on single tenancy (org scripts) must not trust it.
-  if (instance.fallback) {
-    headers.set('x-lh-instance-fallback', '1')
-  }
-  return headers
-}
+// Tenancy, instance info and cookie rules live in lib/routing/instance.ts, shared
+// with the TanStack Start request middleware (start/start.ts). This file only
+// adapts them to Next's request and response objects.
 
 // Org-context headers the per-org metadata route handlers trust. Only the proxy
 // may set them; incoming copies are stripped before forwarding.
@@ -338,7 +104,7 @@ async function route(req: NextRequest) {
     },
     instance,
     {
-      resolveTenant: () => (tenant ??= resolveTenant(req, instance)),
+      resolveTenant: () => (tenant ??= resolveTenant({ host, cookie: (name) => req.cookies.get(name)?.value }, instance)),
       hostIsCustomDomain: (h) => hostIsCustomDomain(h, instance),
       isAdminSubdomain: (h) => isAdminSubdomain(h, instance),
       threadRedirect: (slug, pathname) => threadRedirect(getAPIUrl(), slug, pathname, fetch, Date.now(), { isBot: isBot() }),
@@ -362,7 +128,7 @@ function applyDecision(req: NextRequest, decision: RouteDecision, instance: Inst
   let init: { request: { headers: Headers } } | undefined
   const forward = decision.forward
   if (forward?.kind === 'tenant') {
-    init = { request: { headers: tenantRequestHeaders(req, forward.tenant, instance) } }
+    init = { request: { headers: tenantRequestHeaders(req.headers, forward.tenant, instance) } }
   } else if (forward?.kind === 'orgslug') {
     const headers = new Headers(req.headers)
     for (const h of ORGSLUG_HEADERS) headers.delete(h)
@@ -373,7 +139,14 @@ function applyDecision(req: NextRequest, decision: RouteDecision, instance: Inst
 
   const response = init ? NextResponse.rewrite(decision.url, init) : NextResponse.rewrite(decision.url)
   for (const [key, value] of Object.entries(decision.headers ?? {})) response.headers.set(key, value)
-  if (decision.orgCookies) setOrgCookies(req, response, decision.orgCookies, instance)
-  if (decision.instanceCookies) setInstanceCookies(req, response, instance)
+  if (decision.orgCookies || decision.instanceCookies) {
+    const { cookies, customDomainHeader } = routingCookies(
+      { cookie: (name) => req.cookies.get(name)?.value },
+      instance,
+      { org: decision.orgCookies, instance: decision.instanceCookies },
+    )
+    for (const c of cookies) response.cookies.set({ ...c, path: '/' })
+    if (customDomainHeader) response.headers.set('x-custom-domain', customDomainHeader)
+  }
   return response
 }

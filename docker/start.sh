@@ -19,6 +19,13 @@ fi
 # Start the services
 # Use server-wrapper.js for runtime environment variable injection
 pm2 start server-wrapper.js --cwd /app/web --name learnhouse-web > /dev/null 2>&1
+# TanStack Start build of the web app; it serves /dash (see docker/nginx.conf).
+# LEARNHOUSE_WEB_START=false sends those pages back to Next.js.
+if [ "${LEARNHOUSE_WEB_START:-true}" = "false" ] || [ ! -f /app/web-start/server/index.mjs ]; then
+    sed -i '/# BEGIN web-start/,/# END web-start/d' /etc/nginx/http.d/default.conf
+else
+    PORT=3100 HOST=127.0.0.1 pm2 start bun --cwd /app/web-start --name learnhouse-web-start -- server/index.mjs > /dev/null 2>&1
+fi
 pm2 start uv --cwd /app/api --name learnhouse-api -- run app.py
 pm2 start node --cwd /app/collab --name learnhouse-collab -- dist/index.js
 

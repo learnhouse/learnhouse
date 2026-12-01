@@ -1,0 +1,13 @@
+/* Self-hosted faces, the Start counterpart of next/font/google in app/layout.tsx.
+   Same CSS variables, so globals.css applies them the same way. */
+@import '@fontsource-variable/wix-madefor-text';
+@import '@fontsource/tajawal/300.css';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import '@fontsource/tajawal/800.css';
+
+:root {
+  --font-default: 'Wix Madefor Text Variable', 'Wix Madefor Text';
+  --font-arabic: 'Tajawal';
+}
