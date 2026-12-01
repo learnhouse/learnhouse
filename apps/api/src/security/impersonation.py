@@ -180,6 +180,7 @@ def mint_impersonation_token(
     allow_messaging: bool,
     expires_at: int,
     scope: str = SCOPE_PLATFORM,
+    org_slug: Optional[str] = None,
 ) -> str:
     """Sign the token for a session the EE service has just recorded.
 
@@ -187,6 +188,11 @@ def mint_impersonation_token(
     ``type: "refresh"``) and ``purpose`` keeps it out of every session gate.
     ``exp`` is the session's absolute cap (stored on the record), never
     extended: idle limits are the record's, checked on every request.
+
+    ``os`` (the org's slug) lets the web app see which org a token belongs
+    to without a lookup, so opening another org's page can move the session
+    there before the page renders. It is informative only: the API checks
+    ``org`` against the record.
     """
     now = int(time.time())
     payload = {
@@ -206,6 +212,7 @@ def mint_impersonation_token(
             "role": role_id,
             "msg": bool(allow_messaging),
             "sc": scope,
+            **({"os": str(org_slug)} if org_slug else {}),
         },
     }
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)

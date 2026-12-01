@@ -12,7 +12,7 @@ import {
 } from '@services/auth/cookies'
 import { isLocalhost } from '@services/utils/ts/hostUtils'
 import { endReasonOf } from '@/lib/auth/impersonation'
-import { checkImpersonation } from '@/lib/auth/impersonationToken'
+import { checkImpersonation, impersonationClaims } from '@/lib/auth/impersonationToken'
 import { noStore } from '@/lib/auth/noStore'
 
 const BACKEND_URL = getServerBackendUrl('http://localhost:1338')
@@ -193,6 +193,18 @@ async function impersonationRefresh(
   // a staff member opened when they sign out). The staff member's own
   // LH_refresh is not consulted: this host may not see it even while they
   // are signed in (host-only on the console's host, or a stale copy here).
+  //
+  // A tab names the session it runs on (?sid=). When the cookie now holds
+  // another one (started for another org, or from the console), the tab is
+  // told so instead of quietly turning into someone else.
+  const tabSession = request.nextUrl.searchParams.get('sid')
+  const claims = impersonationClaims(token)
+  if (tabSession && claims?.sessionId && claims.sessionId !== tabSession) {
+    return NextResponse.json(
+      { code: 'impersonation_moved', session_id: claims.sessionId, org_slug: claims.orgSlug },
+      { status: 409 },
+    )
+  }
   const check = await checkImpersonation(() =>
     fetch(`${BACKEND_URL}/api/v1/auth/impersonation/status`, {
       headers: { Authorization: `Bearer ${token}` },

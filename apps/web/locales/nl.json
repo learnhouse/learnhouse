@@ -31987,7 +31987,18 @@
     "no_access_desc": "Vraag een LearnHouse-beheerder om toegang tot impersonatie.",
     "back_to_console": "Terug naar de Backoffice",
     "retry": "Opnieuw proberen",
-    "refused_private": "Privéberichten van een cursist blijven privé, ook als je als die cursist kijkt."
+    "refused_private": "Privéberichten van een cursist blijven privé, ook als je als die cursist kijkt.",
+    "moved_title": "De imitatie in dit tabblad is verplaatst",
+    "moved_desc": "Je imiteert nu {{org}}, gestart in een ander tabblad of vanuit Backoffice. Dit tabblad stond op {{here}} en is gestopt.",
+    "moved_desc_same": "De imitatie van {{here}} is in een ander tabblad gewijzigd. Herlaad om ermee verder te gaan.",
+    "moved_open": "{{org}} openen",
+    "moved_here": "In plaats daarvan hier {{org}} imiteren",
+    "moved_reload": "Deze pagina herladen",
+    "entry_error_signin": "Je Backoffice-sessie is verlopen. Log opnieuw in en probeer het dan nog eens.",
+    "entry_error_rate": "Te veel imitaties gestart. Probeer het over een paar minuten opnieuw.",
+    "entry_error_org": "Deze organisatie is niet gevonden.",
+    "entry_error_no_members": "Deze organisatie heeft geen lid om te imiteren. Bekijk in plaats daarvan een rol vanuit Backoffice.",
+    "entry_error_staff": "Platformmedewerkers kunnen niet worden geïmiteerd."
   },
   "mobile_app": {
     "title": "Download de mobiele app",

@@ -34,6 +34,7 @@ export interface ImpersonationSession {
 }
 
 export const IMPERSONATION_ENDED_EVENT = 'learnhouse:impersonation-ended'
+export const IMPERSONATION_MOVED_EVENT = 'learnhouse:impersonation-moved'
 export const IMPERSONATION_REFUSED_EVENT = 'learnhouse:impersonation-refused'
 export const IMPERSONATION_CHANNEL = 'learnhouse_impersonation'
 export const IMPERSONATION_CODES = [
@@ -89,9 +90,12 @@ export function isPlatformContext(): boolean {
   return pathname === '/backoffice' || pathname.startsWith('/backoffice/') || hostname.startsWith('admin.')
 }
 
-/** Where to trade the cookies for an access token in this tab. */
+/** Where to trade the cookies for an access token in this tab. A tab running
+ *  on an impersonation names it, so it hears when the cookie moved on to
+ *  another one instead of quietly becoming that one. */
 export function authRefreshUrl(): string {
-  return isPlatformContext() ? '/api/auth/refresh?scope=platform' : '/api/auth/refresh'
+  if (isPlatformContext()) return '/api/auth/refresh?scope=platform'
+  return active?.session_uuid ? `/api/auth/refresh?sid=${encodeURIComponent(active.session_uuid)}` : '/api/auth/refresh'
 }
 
 let active: ImpersonationSession | null = null
@@ -133,8 +137,60 @@ export async function fetchAuthRefresh(
 ): Promise<Response> {
   const init: RequestInit = { method: 'GET', credentials: 'include', cache: 'no-store', ...(headers ? { headers } : {}) }
   const res = await doFetch(authRefreshUrl(), init)
+  if (res.status === 409) {
+    // The session moved on (another org, or a new one from the console).
+    const body = await res.clone().json().catch(() => null)
+    dispatchImpersonationMoved({ sessionId: body?.session_id ?? null, orgSlug: body?.org_slug ?? null })
+    return res
+  }
   if (res.status !== 410 || confirmedHere) return res
   return doFetch(authRefreshUrl(), init)
+}
+
+export interface ImpersonationMove {
+  /** The session the cookie holds now. */
+  sessionId: string | null
+  /** Its org, when known. */
+  orgSlug: string | null
+  orgName?: string | null
+  targetLabel?: string | null
+}
+
+/** This tab's session was replaced by another one: the banner says so and
+ *  lets the person choose, the tab never just turns into the new one. */
+export function dispatchImpersonationMoved(move: ImpersonationMove) {
+  if (typeof window === 'undefined' || !active) return
+  if (move.sessionId && move.sessionId === active.session_uuid) return
+  window.dispatchEvent(new CustomEvent(IMPERSONATION_MOVED_EVENT, { detail: move }))
+}
+
+/** A tab now runs on a session: other tabs of the same org's site on an older
+ *  one hear it at once (a broadcast stays on its own origin; tabs of other
+ *  orgs notice on focus or at the next status check). */
+export function broadcastImpersonationStarted(session: ImpersonationSession) {
+  try {
+    const bc = new BroadcastChannel(IMPERSONATION_CHANNEL)
+    bc.postMessage({
+      type: 'started',
+      session_uuid: session.session_uuid,
+      org_slug: session.org?.slug ?? null,
+      org_name: session.org?.name ?? null,
+      target_label: session.target?.label ?? null,
+    })
+    bc.close()
+  } catch {
+    /* BroadcastChannel unavailable: the banner's status poll catches it */
+  }
+}
+
+/** The org page (same path) on another org's host, for "Open <org>". */
+export function orgHomeUrl(slug: string): string {
+  if (typeof window === 'undefined') return '/'
+  const { protocol, host } = window.location
+  const tenancy = readDocumentCookie().split('; ').find((c) => c.startsWith('LH_tenancy='))?.split('=')[1]
+  const current = readDocumentCookie().split('; ').find((c) => c.startsWith('LH_org='))?.split('=')[1]
+  if (tenancy !== 'multi' || !current || !host.startsWith(`${current}.`)) return '/'
+  return `${protocol}//${slug}.${host.slice(current.length + 1)}/`
 }
 
 /** A 410 from the token refresh: only a tab that ran on the impersonation

@@ -72,3 +72,27 @@ export async function checkImpersonation(
   }
   return res.ok ? { state: 'active', session: body } : { state: 'ended', body }
 }
+
+/** What a page needs to know about an impersonation token, unverified. */
+export interface ImpersonationClaims {
+  sessionId: string | null
+  orgId: number | null
+  /** The org's slug (tokens minted before it was added have none). */
+  orgSlug: string | null
+  /** "platform" (staff support access) or "org" (an admin's "view as"). */
+  scope: string
+}
+
+export function impersonationClaims(token: string | null | undefined): ImpersonationClaims | null {
+  if (!token) return null
+  const claims = jwtClaims(token)
+  if (!claims || claims.purpose !== 'impersonation') return null
+  const imp = claims.imp as Record<string, unknown> | undefined
+  if (!imp || typeof imp !== 'object') return null
+  return {
+    sessionId: typeof imp.sid === 'string' ? imp.sid : null,
+    orgId: typeof imp.org === 'number' ? imp.org : null,
+    orgSlug: typeof imp.os === 'string' && imp.os ? imp.os : null,
+    scope: typeof imp.sc === 'string' ? imp.sc : 'platform',
+  }
+}

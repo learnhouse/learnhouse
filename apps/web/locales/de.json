@@ -31987,7 +31987,18 @@
     "no_access_desc": "Bitten Sie einen LearnHouse-Admin um Zugriff auf die Identitätsübernahme.",
     "back_to_console": "Zurück zum Backoffice",
     "retry": "Erneut versuchen",
-    "refused_private": "Private Nachrichten eines Lernenden bleiben privat, auch in seiner Ansicht."
+    "refused_private": "Private Nachrichten eines Lernenden bleiben privat, auch in seiner Ansicht.",
+    "moved_title": "Die Identitätsübernahme dieses Tabs wurde verschoben",
+    "moved_desc": "Du übernimmst jetzt {{org}}, gestartet in einem anderen Tab oder im Backoffice. Dieser Tab war auf {{here}} und wurde angehalten.",
+    "moved_desc_same": "Die Identitätsübernahme von {{here}} wurde in einem anderen Tab geändert. Neu laden, um damit weiterzumachen.",
+    "moved_open": "{{org}} öffnen",
+    "moved_here": "Stattdessen hier {{org}} übernehmen",
+    "moved_reload": "Diese Seite neu laden",
+    "entry_error_signin": "Deine Backoffice-Sitzung ist abgelaufen. Melde dich erneut an und versuche es dann noch einmal.",
+    "entry_error_rate": "Zu viele Identitätsübernahmen gestartet. Versuche es in ein paar Minuten erneut.",
+    "entry_error_org": "Diese Organisation wurde nicht gefunden.",
+    "entry_error_no_members": "Diese Organisation hat kein Mitglied, das übernommen werden kann. Zeige stattdessen eine Rollenvorschau im Backoffice an.",
+    "entry_error_staff": "Plattform-Mitarbeitende können nicht übernommen werden."
   },
   "mobile_app": {
     "title": "Mobile App holen",

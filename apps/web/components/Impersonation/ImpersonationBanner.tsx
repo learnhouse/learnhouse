@@ -2,29 +2,34 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CaretDown, ChatCircleText, Check, Eye, MagnifyingGlass, SignOut, UserSwitch, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, CaretDown, ChatCircleText, Check, Eye, MagnifyingGlass, SignOut, UserSwitch, UsersThree } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   IMPERSONATION_CHANNEL,
   IMPERSONATION_ENDED_EVENT,
+  IMPERSONATION_MOVED_EVENT,
   IMPERSONATION_REFUSED_EVENT,
   IMPERSONATION_END_REASONS,
   broadcastImpersonationEnded,
+  broadcastImpersonationStarted,
   consoleUrl,
   endedNoticeKey,
   fetchImpersonationTargets,
   impersonationConfirmedHere,
   isPlatformContext,
   normalizeEndReason,
+  orgHomeUrl,
   setActiveImpersonation,
   switchImpersonation,
   takeEarlyImpersonationEnd,
   type ImpersonationEndReason,
+  type ImpersonationMove,
   type ImpersonationSession,
   type ImpersonationSwitch,
   type ImpersonationTargets,
 } from '@/lib/auth/impersonation'
 import { readDocumentCookie } from '@/lib/cookies'
+import { enterUrl } from '@/lib/auth/impersonationEntry'
 
 // The badge every page shows while impersonating, and its control center:
 // "Viewing as Lea Fontaine · Admin · End". Clicking it opens a small menu to
@@ -71,6 +76,10 @@ export default function ImpersonationBanner() {
   const [notice, setNotice] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [targets, setTargets] = useState<ImpersonationTargets | null>(null)
+  // The session this tab ran on was replaced by another one (another org,
+  // or a new one from the console). The tab stops and asks; it never just
+  // carries on as the new member.
+  const [moved, setMoved] = useState<ImpersonationMove | null>(null)
   const endingRef = useRef(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -162,36 +171,76 @@ export default function ImpersonationBanner() {
     return () => window.removeEventListener(IMPERSONATION_ENDED_EVENT, onEnded)
   }, [platform, imp, finish])
 
-  // Ended elsewhere: another tab, the console (revoke), the API (401/410).
+  // Ended or moved elsewhere: another tab, the console (revoke), the API
+  // (401/410). The cookie is shared by every tab, so a session started for
+  // another org replaces this one: the status then names a different session.
   useEffect(() => {
     if (!imp) return
-    const onEnded = (e: Event) =>
-      void finish(normalizeEndReason((e as CustomEvent<{ reason?: string }>).detail?.reason, 'revoked'))
+    let live = true
+    const check = async (): Promise<'same' | 'moved' | 'ended' | 'unknown'> => {
+      try {
+        const res = await fetch('/api/auth/impersonation', { credentials: 'include', cache: 'no-store' })
+        const body = await res.json()
+        if (!live) return 'unknown'
+        if (body?.active === false) {
+          void finish(normalizeEndReason(body.reason, 'revoked'))
+          return 'ended'
+        }
+        const now = body?.session
+        if (body?.active && now?.session_uuid && now.session_uuid !== imp.session_uuid) {
+          setMoved({ sessionId: now.session_uuid, orgSlug: now.org?.slug ?? null, orgName: now.org?.name ?? null, targetLabel: now.target?.label ?? null })
+          return 'moved'
+        }
+        return body?.active ? 'same' : 'unknown'
+      } catch {
+        return 'unknown' /* offline: try again */
+      }
+    }
+    const onEnded = async (e: Event) => {
+      const reason = normalizeEndReason((e as CustomEvent<{ reason?: string }>).detail?.reason, 'revoked')
+      // Replaced: by a session this browser holds now (moved), or one the
+      // staff member opened somewhere else.
+      if (reason === 'replaced' && (await check()) === 'moved') return
+      void finish(reason)
+    }
+    const onMoved = (e: Event) => {
+      const detail = (e as CustomEvent<ImpersonationMove>).detail
+      if (detail?.sessionId && detail.sessionId === imp.session_uuid) return
+      setMoved((prev) => prev ?? detail ?? { sessionId: null, orgSlug: null })
+      void check()
+    }
     window.addEventListener(IMPERSONATION_ENDED_EVENT, onEnded)
+    window.addEventListener(IMPERSONATION_MOVED_EVENT, onMoved)
     let bc: BroadcastChannel | null = null
     try {
       bc = new BroadcastChannel(IMPERSONATION_CHANNEL)
       bc.onmessage = (e) => {
         if (e.data?.type === 'ended' && (!e.data.session_uuid || e.data.session_uuid === imp.session_uuid)) {
           void finish(normalizeEndReason(e.data.reason, 'revoked'))
+        } else if (e.data?.type === 'started' && e.data.session_uuid && e.data.session_uuid !== imp.session_uuid) {
+          setMoved({ sessionId: e.data.session_uuid, orgSlug: e.data.org_slug ?? null, orgName: e.data.org_name ?? null, targetLabel: e.data.target_label ?? null })
         }
       }
     } catch {
       bc = null
     }
-    // The poll notices an end elsewhere (and why), including the person who
-    // opened the session signing out.
-    const poll = window.setInterval(async () => {
-      try {
-        const res = await fetch('/api/auth/impersonation', { credentials: 'include', cache: 'no-store' })
-        const body = await res.json()
-        if (body?.active === false) void finish(normalizeEndReason(body.reason, 'revoked'))
-      } catch {
-        /* offline: try again */
-      }
-    }, STATUS_POLL_MS)
+    // Tell the other tabs this one runs on this session now.
+    broadcastImpersonationStarted(imp)
+    // The poll notices an end or a move elsewhere (and why), including the
+    // person who opened the session signing out; coming back to the tab
+    // checks at once.
+    const poll = window.setInterval(() => void check(), STATUS_POLL_MS)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void check()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
     return () => {
+      live = false
       window.removeEventListener(IMPERSONATION_ENDED_EVENT, onEnded)
+      window.removeEventListener(IMPERSONATION_MOVED_EVENT, onMoved)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
       window.clearInterval(poll)
       bc?.close()
     }
@@ -304,6 +353,11 @@ export default function ImpersonationBanner() {
             {name}
           </span>
           {roleLabel && !isRole && <span className="hidden shrink-0 text-white/70 md:inline">· {roleLabel}</span>}
+          {imp.org?.name && (
+            <span className="hidden min-w-0 max-w-[12rem] truncate text-white/70 lg:inline" data-testid="impersonation-org">
+              · {imp.org.name}
+            </span>
+          )}
           {readOnly && (
             <span
               className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-400/20 px-1.5 py-0.5 text-[11px] font-semibold text-sky-200"
@@ -325,6 +379,8 @@ export default function ImpersonationBanner() {
           {t('impersonation.end')}
         </button>
       </div>
+
+      {moved && <MovedCard imp={imp} moved={moved} />}
 
       {notice && !open && (
         <div
@@ -443,6 +499,72 @@ export default function ImpersonationBanner() {
           </button>
         </div>
       )}
+    </div>
+  )
+}
+
+// The tab's session was replaced: say by what, and let the person pick where
+// to go. Covers the page, so nothing more runs as the old member here.
+function MovedCard({ imp, moved }: { imp: ImpersonationSession; moved: ImpersonationMove }) {
+  const { t } = useTranslation()
+  const thisOrg = imp.org?.name || imp.org?.slug || ''
+  const otherOrg = moved.orgName || moved.orgSlug || ''
+  const sameOrg = !!moved.orgSlug && moved.orgSlug === imp.org?.slug
+  const here = () => {
+    const slug = imp.org?.slug
+    if (!slug) return
+    window.location.assign(enterUrl(slug, `${window.location.pathname}${window.location.search}`))
+  }
+  return (
+    <div
+      className="pointer-events-auto fixed inset-0 flex items-center justify-center p-4"
+      style={{ background: 'rgba(10,10,12,0.55)' }}
+      data-testid="impersonation-moved"
+    >
+      <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white p-5 text-start text-neutral-700 shadow-[0_24px_60px_rgba(0,0,0,0.28)] ring-1 ring-black/5">
+        <div className="flex items-start gap-3">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700">
+            <UserSwitch size={18} weight="bold" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-semibold text-neutral-900">{t('impersonation.moved_title')}</p>
+            <p className="mt-0.5 text-[13px] text-neutral-600">
+              {otherOrg && !sameOrg
+                ? t('impersonation.moved_desc', { org: otherOrg, name: moved.targetLabel || '', here: thisOrg })
+                : t('impersonation.moved_desc_same', { here: thisOrg })}
+            </p>
+          </div>
+        </div>
+        <div className="mt-4 flex flex-col gap-1.5">
+          {moved.orgSlug && !sameOrg && (
+            <a
+              href={orgHomeUrl(moved.orgSlug)}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neutral-950 px-3 py-2 text-[13px] font-semibold text-white hover:bg-neutral-800"
+              data-testid="impersonation-moved-open"
+            >
+              <ArrowSquareOut size={14} />
+              {t('impersonation.moved_open', { org: otherOrg })}
+            </a>
+          )}
+          {imp.org?.slug && imp.scope !== 'org' && (
+            <button
+              type="button"
+              // Same org (another member, or a fresh session): just load it here.
+              onClick={sameOrg ? () => window.location.reload() : here}
+              className="rounded-xl bg-neutral-100 px-3 py-2 text-[13px] font-semibold text-neutral-900 hover:bg-neutral-200"
+              data-testid="impersonation-moved-here"
+            >
+              {sameOrg ? t('impersonation.moved_reload') : t('impersonation.moved_here', { org: thisOrg })}
+            </button>
+          )}
+          <a
+            href={consoleUrl(null, readCookie('LH_frontend_domain'))}
+            className="rounded-xl px-3 py-2 text-center text-[13px] font-semibold text-neutral-600 hover:text-neutral-900"
+          >
+            {t('impersonation.back_to_console')}
+          </a>
+        </div>
+      </div>
     </div>
   )
 }

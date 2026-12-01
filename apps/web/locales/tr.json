@@ -31987,7 +31987,18 @@
     "no_access_desc": "Kimliğe bürünme erişimi için bir LearnHouse yöneticisine başvurun.",
     "back_to_console": "Backoffice'e dön",
     "retry": "Tekrar dene",
-    "refused_private": "Bir öğrencinin özel mesajları, onun gözünden bakarken bile gizli kalır."
+    "refused_private": "Bir öğrencinin özel mesajları, onun gözünden bakarken bile gizli kalır.",
+    "moved_title": "Bu sekmedeki kimliğe bürünme taşındı",
+    "moved_desc": "Artık {{org}} kimliğine bürünüyorsun; başka bir sekmede veya Backoffice'te başlatıldı. Bu sekme {{here}} üzerindeydi ve durdu.",
+    "moved_desc_same": "{{here}} için kimliğe bürünme başka bir sekmede değişti. Devam etmek için yeniden yükle.",
+    "moved_open": "{{org}} aç",
+    "moved_here": "Bunun yerine burada {{org}} kimliğine bürün",
+    "moved_reload": "Bu sayfayı yeniden yükle",
+    "entry_error_signin": "Backoffice oturumunun süresi doldu. Tekrar giriş yap ve yeniden dene.",
+    "entry_error_rate": "Çok fazla kimliğe bürünme başlatıldı. Birkaç dakika sonra tekrar dene.",
+    "entry_error_org": "Bu kuruluş bulunamadı.",
+    "entry_error_no_members": "Bu kuruluşta kimliğine bürünülecek üye yok. Bunun yerine Backoffice'ten bir rolü önizle.",
+    "entry_error_staff": "Platform çalışanlarının kimliğine bürünülemez."
   },
   "mobile_app": {
     "title": "Mobil uygulamayı edinin",

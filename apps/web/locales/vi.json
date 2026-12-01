@@ -31942,7 +31942,18 @@
     "no_access_desc": "Hãy xin quyền đóng vai từ quản trị viên LearnHouse.",
     "back_to_console": "Quay lại Backoffice",
     "retry": "Thử lại",
-    "refused_private": "Tin nhắn riêng của học viên vẫn riêng tư, kể cả khi bạn xem với tư cách họ."
+    "refused_private": "Tin nhắn riêng của học viên vẫn riêng tư, kể cả khi bạn xem với tư cách họ.",
+    "moved_title": "Phiên mạo danh của tab này đã chuyển đi",
+    "moved_desc": "Bạn đang mạo danh {{org}}, được bắt đầu ở tab khác hoặc từ Backoffice. Tab này đang ở {{here}} và đã dừng.",
+    "moved_desc_same": "Phiên mạo danh {{here}} đã thay đổi ở tab khác. Tải lại để tiếp tục.",
+    "moved_open": "Mở {{org}}",
+    "moved_here": "Mạo danh {{org}} tại đây thay vào đó",
+    "moved_reload": "Tải lại trang này",
+    "entry_error_signin": "Phiên Backoffice của bạn đã hết hạn. Hãy đăng nhập lại rồi thử lại.",
+    "entry_error_rate": "Đã bắt đầu quá nhiều phiên mạo danh. Hãy thử lại sau vài phút.",
+    "entry_error_org": "Không tìm thấy tổ chức này.",
+    "entry_error_no_members": "Tổ chức này không có thành viên nào để mạo danh. Hãy xem trước một vai trò từ Backoffice.",
+    "entry_error_staff": "Không thể mạo danh nhân viên nền tảng."
   },
   "mobile_app": {
     "title": "Tải ứng dụng di động",

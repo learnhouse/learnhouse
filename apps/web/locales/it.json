@@ -32628,7 +32628,18 @@
     "no_access_desc": "Chiedi a un amministratore LearnHouse l'accesso all'impersonificazione.",
     "back_to_console": "Torna al Backoffice",
     "retry": "Riprova",
-    "refused_private": "I messaggi privati di uno studente restano privati, anche quando visualizzi come lui."
+    "refused_private": "I messaggi privati di uno studente restano privati, anche quando visualizzi come lui.",
+    "moved_title": "L'impersonificazione di questa scheda è cambiata",
+    "moved_desc": "Ora stai impersonando {{org}}, avviato in un'altra scheda o dal Backoffice. Questa scheda era su {{here}} e si è fermata.",
+    "moved_desc_same": "L'impersonificazione di {{here}} è cambiata in un'altra scheda. Ricarica per continuare.",
+    "moved_open": "Apri {{org}}",
+    "moved_here": "Impersona {{org}} qui invece",
+    "moved_reload": "Ricarica questa pagina",
+    "entry_error_signin": "La tua sessione Backoffice è scaduta. Accedi di nuovo, poi riprova.",
+    "entry_error_rate": "Troppe impersonificazioni avviate. Riprova tra qualche minuto.",
+    "entry_error_org": "Impossibile trovare questa organizzazione.",
+    "entry_error_no_members": "Questa organizzazione non ha membri da impersonare. Visualizza invece l'anteprima di un ruolo dal Backoffice.",
+    "entry_error_staff": "Il personale della piattaforma non può essere impersonato."
   },
   "mobile_app": {
     "title": "Scarica l'app mobile",
