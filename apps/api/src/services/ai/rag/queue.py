@@ -31,6 +31,7 @@ from src.core.redis import get_redis_client
 from src.db.courses.activities import Activity
 from src.services.ai.llm.errors import log_ai_failure
 from src.services.ai.rag.types import ContentRef
+from src.services.utils.idle_poll import IdleBackoff
 
 logger = logging.getLogger(__name__)
 
@@ -184,6 +185,7 @@ async def _consumer_loop() -> None:
     if client is None:
         return
     sem = asyncio.Semaphore(concurrency())
+    backoff = IdleBackoff(POLL_SECONDS)
     failures = 0
     while True:
         await sem.acquire()
@@ -197,10 +199,12 @@ async def _consumer_loop() -> None:
             failures += 1
             (logger.error if failures >= 3 else logger.warning)("RAG consumer: poll error: %s", e)
             claimed = None
+        if claimed:
+            backoff.found()
         ref = ContentRef.parse(claimed[0]) if claimed else None
         if ref is None:
             sem.release()
-            await asyncio.sleep(POLL_SECONDS)
+            await backoff.idle()
             continue
         _spawn(ref, sem, transcribe=claimed[1])
 

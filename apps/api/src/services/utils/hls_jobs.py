@@ -42,6 +42,7 @@ from src.services.courses.transfer.storage_utils import (
     upload_directory_to_s3_parallel,
 )
 from src.services.utils.hls_transcode import transcode_source_to_hls
+from src.services.utils.idle_poll import IdleBackoff
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +119,14 @@ async def _upload_output(out_dir: str, prefix: str) -> bool:
 _consumer_task: Optional["asyncio.Task"] = None
 _reaper_task: Optional["asyncio.Task"] = None
 _consumer_children: set = set()
+# This process's consumer back-off; an enqueue here wakes it (see idle_poll).
+_backoff: Optional[IdleBackoff] = None
+
+
+def _wake_consumer() -> None:
+    if _backoff is not None:
+        _backoff.wake()
+
 # UUIDs currently transcoding on THIS pod, re-enqueued on shutdown so a pod
 # termination (deploy/autoscale) never leaves a job stuck at "processing".
 _inflight: set = set()
@@ -367,6 +376,8 @@ def enqueue(activity_uuid: str) -> None:
         client.rpush(REDIS_QUEUE_KEY, activity_uuid)
     except Exception as e:
         logger.warning("HLS: could not enqueue %s to Redis: %s", activity_uuid, e)
+        return
+    _wake_consumer()
 
 
 # ---------------------------------------------------------------------------
@@ -412,6 +423,8 @@ def enqueue_block(activity_uuid: str, block_uuid: str) -> None:
         client.rpush(REDIS_QUEUE_KEY, _block_item(activity_uuid, block_uuid))
     except Exception as e:  # pragma: no cover
         logger.warning("HLS: could not enqueue block %s to Redis: %s", block_uuid, e)
+        return
+    _wake_consumer()
 
 
 async def _set_block_status(block_uuid: str, status: str, **extra) -> None:
@@ -571,7 +584,9 @@ async def _consumer_loop(poll_seconds: int = CONSUMER_POLL_SECONDS) -> None:
     if not client:
         logger.warning("HLS consumer: Redis unavailable; not started")
         return
+    global _backoff
     sem = asyncio.Semaphore(hls_concurrency())
+    backoff = _backoff = IdleBackoff(poll_seconds)
     logger.info("HLS in-app consumer started (concurrency=%s)", hls_concurrency())
 
     async def _run(item: str) -> None:
@@ -624,8 +639,9 @@ async def _consumer_loop(poll_seconds: int = CONSUMER_POLL_SECONDS) -> None:
             continue
         if not item:
             sem.release()
-            await asyncio.sleep(poll_seconds)
+            await backoff.idle()
             continue
+        backoff.found()
         raw_item = item.decode() if isinstance(item, (bytes, bytearray)) else item
         task = asyncio.create_task(_run(raw_item))  # releases the permit when done
         _consumer_children.add(task)
