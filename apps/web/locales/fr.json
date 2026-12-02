@@ -32639,7 +32639,8 @@
     "entry_error_rate": "Trop d'emprunts d'identité lancés. Réessayez dans quelques minutes.",
     "entry_error_org": "Cette organisation est introuvable.",
     "entry_error_no_members": "Cette organisation n'a aucun membre à incarner. Prévisualisez plutôt un rôle depuis le Backoffice.",
-    "entry_error_staff": "Le personnel de la plateforme ne peut pas être incarné."
+    "entry_error_staff": "Le personnel de la plateforme ne peut pas être incarné.",
+    "entry_error_link": "Cette page a été ouverte depuis un lien extérieur à LearnHouse. Cliquez sur Réessayer pour usurper cette organisation."
   },
   "mobile_app": {
     "title": "Obtenir l'application mobile",

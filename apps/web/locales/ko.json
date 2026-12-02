@@ -31953,7 +31953,8 @@
     "entry_error_rate": "사용자 전환을 너무 많이 시작했습니다. 몇 분 후에 다시 시도하세요.",
     "entry_error_org": "이 조직을 찾을 수 없습니다.",
     "entry_error_no_members": "이 조직에는 전환할 구성원이 없습니다. 대신 Backoffice에서 역할을 미리 보세요.",
-    "entry_error_staff": "플랫폼 직원으로는 전환할 수 없습니다."
+    "entry_error_staff": "플랫폼 직원으로는 전환할 수 없습니다.",
+    "entry_error_link": "이 페이지는 LearnHouse 외부 링크에서 열렸습니다. 이 조직으로 가장하려면 다시 시도를 클릭하세요."
   },
   "mobile_app": {
     "title": "모바일 앱 받기",

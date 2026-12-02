@@ -73,7 +73,10 @@ export function setCookie(response: NextResponse, request: NextRequest, token: s
   const base = `${IMPERSONATION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}`
   if (options.domain) {
     response.headers.append('Set-Cookie', base)
-  } else {
+  } else if (request.cookies.get('LH_tenancy')?.value === 'single') {
+    // Only on a single-org deployment. A host-only cookie in multi mode (an
+    // org's own domain, or tenancy not known yet) sits next to the shared one
+    // that every other org tab runs on: clearing that would end their session.
     const host = request.headers.get('host') || ''
     const { topDomain } = getDomainFromRequest(request)
     if (!isLocalhost(host) && topDomain && topDomain !== 'localhost') {

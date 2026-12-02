@@ -31956,7 +31956,8 @@
     "entry_error_rate": "なりすましの開始が多すぎます。数分後にもう一度お試しください。",
     "entry_error_org": "この組織が見つかりませんでした。",
     "entry_error_no_members": "この組織にはなりすませるメンバーがいません。代わりに Backoffice からロールをプレビューしてください。",
-    "entry_error_staff": "プラットフォームのスタッフにはなりすませません。"
+    "entry_error_staff": "プラットフォームのスタッフにはなりすませません。",
+    "entry_error_link": "このページは LearnHouse 外のリンクから開かれました。この組織になりすますには「再試行」をクリックしてください。"
   },
   "mobile_app": {
     "title": "モバイルアプリを入手",

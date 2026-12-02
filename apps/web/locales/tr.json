@@ -31998,7 +31998,8 @@
     "entry_error_rate": "Çok fazla kimliğe bürünme başlatıldı. Birkaç dakika sonra tekrar dene.",
     "entry_error_org": "Bu kuruluş bulunamadı.",
     "entry_error_no_members": "Bu kuruluşta kimliğine bürünülecek üye yok. Bunun yerine Backoffice'ten bir rolü önizle.",
-    "entry_error_staff": "Platform çalışanlarının kimliğine bürünülemez."
+    "entry_error_staff": "Platform çalışanlarının kimliğine bürünülemez.",
+    "entry_error_link": "Bu sayfa LearnHouse dışından bir bağlantıyla açıldı. Bu kuruluşun kimliğine bürünmek için Tekrar dene'ye tıklayın."
   },
   "mobile_app": {
     "title": "Mobil uygulamayı edinin",

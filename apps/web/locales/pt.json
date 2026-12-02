@@ -32639,7 +32639,8 @@
     "entry_error_rate": "Personificações demais iniciadas. Tente novamente em alguns minutos.",
     "entry_error_org": "Esta organização não foi encontrada.",
     "entry_error_no_members": "Esta organização não tem membros para personificar. Visualize uma função pelo Backoffice.",
-    "entry_error_staff": "A equipe da plataforma não pode ser personificada."
+    "entry_error_staff": "A equipe da plataforma não pode ser personificada.",
+    "entry_error_link": "Esta página foi aberta a partir de um link fora do LearnHouse. Clique em Tentar novamente para personificar esta organização."
   },
   "mobile_app": {
     "title": "Baixe o app para celular",

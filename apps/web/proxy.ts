@@ -364,7 +364,15 @@ function applyDecision(req: NextRequest, decision: RouteDecision, instance: Inst
   // Staff opening another org's page while impersonating: move the session
   // to this org before the page renders, so it never shows the old one.
   const move = decision.orgCookies ? impersonationMove(req, decision.orgCookies.slug) : null
-  if (move) return NextResponse.redirect(new URL(move, req.url))
+  if (move) {
+    // The entry route picks the impersonation cookie's domain from these
+    // cookies. On a host this browser never opened they don't exist yet, and
+    // the route would then write a host-only cookie.
+    const response = NextResponse.redirect(new URL(move, req.url))
+    setOrgCookies(req, response, decision.orgCookies!, instance)
+    setInstanceCookies(req, response, instance)
+    return response
+  }
 
   let init: { request: { headers: Headers } } | undefined
   const forward = decision.forward

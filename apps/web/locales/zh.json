@@ -31956,7 +31956,8 @@
     "entry_error_rate": "开始的模拟登录过多。请几分钟后再试。",
     "entry_error_org": "找不到此组织。",
     "entry_error_no_members": "此组织没有可模拟的成员。请改为在 Backoffice 中预览某个角色。",
-    "entry_error_staff": "无法模拟平台工作人员。"
+    "entry_error_staff": "无法模拟平台工作人员。",
+    "entry_error_link": "此页面是从 LearnHouse 外部链接打开的。点击“重试”以模拟此组织。"
   },
   "mobile_app": {
     "title": "获取移动应用",
