@@ -55,6 +55,7 @@ from src.db.landing_pages import LandingLegacyBackup, LandingPage
 from src.db.organizations import Organization
 from src.services.landing import service
 from src.services.landing.convert import convert_landing
+from src.services.landing.inline_images import externalize_inline_images
 from src.services.landing.schema import validate_doc
 
 logger = logging.getLogger(__name__)
@@ -194,6 +195,17 @@ async def migrate_org(db: AsyncSession, org: Organization, *, dry_run: bool = Fa
     if not dry_run and not await _claim(db, org.id, copy.deepcopy(legacy) or None):
         res.action, res.note = "busy", "claimed by another run or already done"
         return res
+    if not dry_run and cfg is not None:
+        # Inline (data URL) images become files, so the converted page keeps
+        # them. The backup row above already holds the classic object as it was.
+        stored = await externalize_inline_images(legacy, org.org_uuid)
+        if stored != legacy:
+            config = copy.deepcopy(cfg.config or {})
+            _holder(config)["landing"] = stored
+            cfg.config = config
+            db.add(cfg)
+            await db.flush()
+            legacy = stored
     action, doc, variant, note = await _plan(db, org)
     res.action, res.sections, res.note = action, len(doc.get("root") or []), note
     if dry_run:
