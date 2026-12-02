@@ -38,6 +38,7 @@ from src.db.organizations import Organization
 from src.security.features_utils.plans import plan_meets_requirement
 from src.services.landing import recipes
 from src.services.landing.convert import convert_landing
+from src.services.landing.inline_images import externalize_inline_images
 from src.services.landing.schema import DocError, check_slug, element_types_used, empty_doc, validate_doc
 
 logger = logging.getLogger(__name__)
@@ -783,7 +784,7 @@ async def import_legacy(request: Request, db: AsyncSession, user: Any, org_id: i
     published as the home page (the default home when it is off or empty)."""
     org = await get_org(db, org_id)
     await require_editor(request, db, user, org)
-    legacy = landing if isinstance(landing, dict) else {}
+    legacy = await externalize_inline_images(landing if isinstance(landing, dict) else {}, org.org_uuid, request)
     doc = legacy_doc(legacy) or await default_doc(db, org)
     page = await ensure_home(db, org, user)
     uid = _user_id(user)
