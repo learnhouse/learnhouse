@@ -19,6 +19,19 @@ CACHE_TTL_ORG_CONFIG = 120     # org config, same TTL as slug
 
 _KEY_PREFIX = "org_cache"
 
+# Org entries are read from Redis on most requests for that org, so an entry
+# this big turns into real bandwidth. Normal entries are a few KB; a large one
+# usually means a file was saved inline in the org config.
+LARGE_ENTRY_BYTES = 256 * 1024
+
+
+def _warn_if_large(key: str, payload: str) -> None:
+    if len(payload) > LARGE_ENTRY_BYTES:
+        logger.warning(
+            "Org cache entry %s is %d KB; every lookup of this org reads it from Redis",
+            key, len(payload) // 1024,
+        )
+
 # Versioned: the cached payload's SHAPE changed when `mode` and
 # `multi_org_enabled` moved out of it and became per-request. Deploys are
 # rolling, so old and new pods share this Redis for the length of a rollout.
@@ -51,7 +64,9 @@ def set_cached_org_config(org_id: int, data: dict) -> None:
     if r is None:
         return
     try:
-        r.setex(f"{_KEY_PREFIX}:config:{org_id}", CACHE_TTL_ORG_CONFIG, json.dumps(data))
+        key, payload = f"{_KEY_PREFIX}:config:{org_id}", json.dumps(data)
+        _warn_if_large(key, payload)
+        r.setex(key, CACHE_TTL_ORG_CONFIG, payload)
     except Exception:
         logger.debug("Org config cache write failed for org_id=%s", org_id, exc_info=True)
 
@@ -87,7 +102,9 @@ def set_cached_org_by_slug(slug: str, data: dict) -> None:
     if r is None:
         return
     try:
-        r.setex(f"{_KEY_PREFIX}:slug:{slug}", CACHE_TTL_ORG_SLUG, json.dumps(data))
+        key, payload = f"{_KEY_PREFIX}:slug:{slug}", json.dumps(data)
+        _warn_if_large(key, payload)
+        r.setex(key, CACHE_TTL_ORG_SLUG, payload)
     except Exception:
         logger.debug("Org cache write failed for slug=%s", slug, exc_info=True)
 

@@ -42,6 +42,7 @@ from src.services.courses.activities.video import (
     _CAPTION_LANG_RE,
 )
 from src.services.utils.hls_jobs import _fetch_source, _safe_filename
+from src.services.utils.idle_poll import IdleBackoff
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,8 @@ _consumer_task: Optional["asyncio.Task"] = None
 _reaper_task: Optional["asyncio.Task"] = None
 _children: set = set()
 _inflight: set = set()
+# This process's consumer back-off; an enqueue here wakes it (see idle_poll).
+_backoff: Optional[IdleBackoff] = None
 
 
 def concurrency() -> int:
@@ -157,6 +160,9 @@ def enqueue(activity_uuid: str) -> None:
         client.rpush(REDIS_QUEUE_KEY, activity_uuid)
     except Exception as e:
         logger.warning("Captions: could not enqueue %s: %s", activity_uuid, e)
+        return
+    if _backoff is not None:
+        _backoff.wake()
 
 
 def _charge_key(activity_uuid: str) -> str:
@@ -416,7 +422,9 @@ async def _consumer_loop(poll_seconds: int = CONSUMER_POLL_SECONDS) -> None:
     if not client:
         logger.warning("Captions consumer: Redis unavailable; not started")
         return
+    global _backoff
     sem = asyncio.Semaphore(concurrency())
+    backoff = _backoff = IdleBackoff(poll_seconds)
     logger.info("Captions in-app consumer started (concurrency=%s)", concurrency())
 
     async def _run(uuid: str) -> None:
@@ -467,8 +475,9 @@ async def _consumer_loop(poll_seconds: int = CONSUMER_POLL_SECONDS) -> None:
             continue
         if not item:
             sem.release()
-            await asyncio.sleep(poll_seconds)
+            await backoff.idle()
             continue
+        backoff.found()
         activity_uuid = item.decode() if isinstance(item, (bytes, bytearray)) else item
         task = asyncio.create_task(_run(activity_uuid))
         _children.add(task)
