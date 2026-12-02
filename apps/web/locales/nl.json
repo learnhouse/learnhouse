@@ -31998,7 +31998,8 @@
     "entry_error_rate": "Te veel imitaties gestart. Probeer het over een paar minuten opnieuw.",
     "entry_error_org": "Deze organisatie is niet gevonden.",
     "entry_error_no_members": "Deze organisatie heeft geen lid om te imiteren. Bekijk in plaats daarvan een rol vanuit Backoffice.",
-    "entry_error_staff": "Platformmedewerkers kunnen niet worden geïmiteerd."
+    "entry_error_staff": "Platformmedewerkers kunnen niet worden geïmiteerd.",
+    "entry_error_link": "Deze pagina is geopend via een link buiten LearnHouse. Klik op Opnieuw proberen om deze organisatie over te nemen."
   },
   "mobile_app": {
     "title": "Download de mobiele app",

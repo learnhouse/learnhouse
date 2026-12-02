@@ -33406,7 +33406,8 @@
     "entry_error_rate": "Spustilo sa príliš veľa vystupovaní za iných. Skús to znova o pár minút.",
     "entry_error_org": "Táto organizácia sa nenašla.",
     "entry_error_no_members": "Táto organizácia nemá žiadneho člena, za ktorého by sa dalo vystupovať. Namiesto toho si v Backoffice pozri náhľad roly.",
-    "entry_error_staff": "Za zamestnancov platformy sa nedá vystupovať."
+    "entry_error_staff": "Za zamestnancov platformy sa nedá vystupovať.",
+    "entry_error_link": "Táto stránka bola otvorená z odkazu mimo LearnHouse. Kliknite na Skúsiť znova a prevezmite túto organizáciu."
   },
   "mobile_app": {
     "title": "Stiahnuť mobilnú aplikáciu",

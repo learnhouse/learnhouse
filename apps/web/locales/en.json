@@ -31983,7 +31983,8 @@
     "entry_error_rate": "Too many impersonations started. Try again in a few minutes.",
     "entry_error_org": "This organization couldn't be found.",
     "entry_error_no_members": "This organization has no member to act as. Preview a role from Backoffice instead.",
-    "entry_error_staff": "Platform staff can't be impersonated."
+    "entry_error_staff": "Platform staff can't be impersonated.",
+    "entry_error_link": "This page was opened from a link outside LearnHouse. Click Try again to impersonate this organization."
   },
   "mobile_app": {
     "title": "Get the mobile app",

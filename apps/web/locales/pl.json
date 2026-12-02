@@ -33406,7 +33406,8 @@
     "entry_error_rate": "Rozpoczęto zbyt wiele podszywań. Spróbuj ponownie za kilka minut.",
     "entry_error_org": "Nie znaleziono tej organizacji.",
     "entry_error_no_members": "Ta organizacja nie ma członka, pod którego można się podszyć. Zamiast tego wyświetl podgląd roli w Backoffice.",
-    "entry_error_staff": "Nie można podszywać się pod personel platformy."
+    "entry_error_staff": "Nie można podszywać się pod personel platformy.",
+    "entry_error_link": "Ta strona została otwarta z linku spoza LearnHouse. Kliknij Spróbuj ponownie, aby wcielić się w tę organizację."
   },
   "mobile_app": {
     "title": "Pobierz aplikację mobilną",

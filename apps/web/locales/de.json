@@ -31998,7 +31998,8 @@
     "entry_error_rate": "Zu viele Identitätsübernahmen gestartet. Versuche es in ein paar Minuten erneut.",
     "entry_error_org": "Diese Organisation wurde nicht gefunden.",
     "entry_error_no_members": "Diese Organisation hat kein Mitglied, das übernommen werden kann. Zeige stattdessen eine Rollenvorschau im Backoffice an.",
-    "entry_error_staff": "Plattform-Mitarbeitende können nicht übernommen werden."
+    "entry_error_staff": "Plattform-Mitarbeitende können nicht übernommen werden.",
+    "entry_error_link": "Diese Seite wurde über einen Link außerhalb von LearnHouse geöffnet. Klicke auf Erneut versuchen, um diese Organisation zu übernehmen."
   },
   "mobile_app": {
     "title": "Mobile App holen",

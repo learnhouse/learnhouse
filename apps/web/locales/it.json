@@ -32639,7 +32639,8 @@
     "entry_error_rate": "Troppe impersonificazioni avviate. Riprova tra qualche minuto.",
     "entry_error_org": "Impossibile trovare questa organizzazione.",
     "entry_error_no_members": "Questa organizzazione non ha membri da impersonare. Visualizza invece l'anteprima di un ruolo dal Backoffice.",
-    "entry_error_staff": "Il personale della piattaforma non può essere impersonato."
+    "entry_error_staff": "Il personale della piattaforma non può essere impersonato.",
+    "entry_error_link": "Questa pagina è stata aperta da un link esterno a LearnHouse. Fai clic su Riprova per impersonare questa organizzazione."
   },
   "mobile_app": {
     "title": "Scarica l'app mobile",

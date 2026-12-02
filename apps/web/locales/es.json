@@ -32639,7 +32639,8 @@
     "entry_error_rate": "Se iniciaron demasiadas suplantaciones. Inténtalo de nuevo en unos minutos.",
     "entry_error_org": "No se encontró esta organización.",
     "entry_error_no_members": "Esta organización no tiene ningún miembro que suplantar. Previsualiza un rol desde el Backoffice.",
-    "entry_error_staff": "No se puede suplantar al personal de la plataforma."
+    "entry_error_staff": "No se puede suplantar al personal de la plataforma.",
+    "entry_error_link": "Esta página se abrió desde un enlace externo a LearnHouse. Haz clic en Reintentar para suplantar esta organización."
   },
   "mobile_app": {
     "title": "Descarga la app móvil",

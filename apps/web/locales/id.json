@@ -31953,7 +31953,8 @@
     "entry_error_rate": "Terlalu banyak peniruan dimulai. Coba lagi dalam beberapa menit.",
     "entry_error_org": "Organisasi ini tidak ditemukan.",
     "entry_error_no_members": "Organisasi ini tidak punya anggota untuk ditiru. Pratinjau peran dari Backoffice saja.",
-    "entry_error_staff": "Staf platform tidak dapat ditiru."
+    "entry_error_staff": "Staf platform tidak dapat ditiru.",
+    "entry_error_link": "Halaman ini dibuka dari tautan di luar LearnHouse. Klik Coba lagi untuk menyamar di organisasi ini."
   },
   "mobile_app": {
     "title": "Dapatkan aplikasi seluler",

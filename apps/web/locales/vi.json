@@ -31953,7 +31953,8 @@
     "entry_error_rate": "Đã bắt đầu quá nhiều phiên mạo danh. Hãy thử lại sau vài phút.",
     "entry_error_org": "Không tìm thấy tổ chức này.",
     "entry_error_no_members": "Tổ chức này không có thành viên nào để mạo danh. Hãy xem trước một vai trò từ Backoffice.",
-    "entry_error_staff": "Không thể mạo danh nhân viên nền tảng."
+    "entry_error_staff": "Không thể mạo danh nhân viên nền tảng.",
+    "entry_error_link": "Trang này được mở từ một liên kết bên ngoài LearnHouse. Nhấn Thử lại để mạo danh tổ chức này."
   },
   "mobile_app": {
     "title": "Tải ứng dụng di động",
