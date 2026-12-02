@@ -213,6 +213,50 @@ describe("a tab whose impersonation moved elsewhere", () => {
     }
   });
 
+  test("an expired token in a tab whose session moved: moved card, the other session left alone", async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = statusFetch(session("imp_b", "igual"));
+    try {
+      sessionValue = { status: "authenticated", data: { impersonation: session("imp_a", "iskme") } };
+      const root = await mountBanner();
+      await flush();
+      await act(async () => imp.dispatchImpersonationEnded("expired"));
+      await flush();
+      expect(document.querySelector('[data-testid="impersonation-moved"]')).not.toBeNull();
+      expect(fetchCalls.some((c) => c.startsWith("DELETE"))).toBe(false);
+      expect(assigned).toEqual([]);
+      await act(async () => root.unmount());
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  test("ending names the tab's session, and a move found then keeps the tab", async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      fetchCalls.push(`${init?.method || "GET"} ${url}`);
+      if ((init?.method || "GET") === "DELETE") {
+        return new Response(JSON.stringify({ ended: false, moved: true, session_id: "imp_b", org_slug: "igual" }), { status: 200 });
+      }
+      // The status can't tell (offline, busy): the end goes ahead and the
+      // server is the one that notices the move.
+      return new Response("{}", { status: 503 });
+    };
+    try {
+      sessionValue = { status: "authenticated", data: { impersonation: session("imp_a", "iskme") } };
+      const root = await mountBanner();
+      await flush();
+      await act(async () => imp.dispatchImpersonationEnded("expired"));
+      await flush();
+      expect(fetchCalls).toContain("DELETE /api/auth/impersonation?sid=imp_a");
+      expect(document.querySelector('[data-testid="impersonation-moved"]')).not.toBeNull();
+      expect(assigned).toEqual([]);
+      await act(async () => root.unmount());
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
   test("the same session keeps the tab as it is", async () => {
     const original = globalThis.fetch;
     globalThis.fetch = statusFetch(session("imp_a", "iskme"));

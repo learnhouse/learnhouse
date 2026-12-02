@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { ACCESS_TOKEN_COOKIE, IMPERSONATION_COOKIE } from '@services/auth/cookies'
-import { checkImpersonation, jwtPurpose } from '@/lib/auth/impersonationToken'
+import { checkImpersonation, impersonationClaims, jwtPurpose } from '@/lib/auth/impersonationToken'
 import { endReasonOf } from '@/lib/auth/impersonation'
 import { noStore } from '@/lib/auth/noStore'
 import { BACKEND_URL, clearCookie, forwardHeaders, isCrossSite, readJson, setCookie } from './_lib'
@@ -14,7 +14,8 @@ import { BACKEND_URL, clearCookie, forwardHeaders, isCrossSite, readJson, setCoo
 //          LH_refresh stay untouched, so ending is just dropping LH_imp.
 //   GET    status of the impersonation this browser holds (badge, other tabs),
 //          as the API sees it (it ends the session when its opener signs out).
-//   DELETE end it (server-side record first, then the cookie).
+//   DELETE end it (server-side record first, then the cookie). With ?sid=,
+//          only when the cookie still holds that session.
 //   ./switch, ./targets: the badge's menu.
 //
 // Same-origin only for the state-changing verbs (the API's own CSRF check
@@ -94,6 +95,14 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: 'Cross-origin request rejected' }, { status: 403 })
   }
   const token = (await cookies()).get(IMPERSONATION_COOKIE)?.value
+  // A tab ends only its own session. The cookie is shared by every org tab:
+  // once another tab moved the impersonation to another org, ending here
+  // would end that one instead.
+  const sid = request.nextUrl.searchParams.get('sid')
+  const claims = token && sid ? impersonationClaims(token) : null
+  if (claims?.sessionId && claims.sessionId !== sid) {
+    return NextResponse.json({ ended: false, moved: true, session_id: claims.sessionId, org_slug: claims.orgSlug })
+  }
   let returnUrl: string | null = null
   if (token) {
     try {

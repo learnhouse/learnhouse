@@ -103,6 +103,7 @@ export default function ImpersonationBanner() {
     setActiveImpersonation(imp)
   }, [imp])
 
+  const impSid = imp?.session_uuid ?? null
   const finish = useCallback(
     async (reason: ImpersonationEndReason) => {
       if (endingRef.current) return
@@ -113,15 +114,22 @@ export default function ImpersonationBanner() {
       // that one, so leave it (and it) alone.
       if (reason !== 'replaced') {
         try {
-          const res = await fetch('/api/auth/impersonation', { method: 'DELETE', credentials: 'include' })
+          const res = await fetch(`/api/auth/impersonation${impSid ? `?sid=${encodeURIComponent(impSid)}` : ''}`, { method: 'DELETE', credentials: 'include' })
           const body = await res.json().catch(() => ({}))
+          // Moved to another org meanwhile: that session stays, this tab says so.
+          if (body?.moved) {
+            endingRef.current = false
+            setBusy(false)
+            setMoved({ sessionId: body.session_id ?? null, orgSlug: body.org_slug ?? null })
+            return
+          }
           returnUrl = body?.return_url || returnUrl
         } catch {
           /* the cookie is cleared server-side on the next call anyway */
         }
       }
       setActiveImpersonation(null)
-      broadcastImpersonationEnded(imp?.session_uuid, reason)
+      broadcastImpersonationEnded(impSid ?? undefined, reason)
       // An admin's "view as" goes back to where it started in the org's own
       // dashboard; platform support access goes back to the console.
       const target =
@@ -136,7 +144,7 @@ export default function ImpersonationBanner() {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`${target}${sep}impersonation=${reason}`)
     },
-    [imp?.return_url, imp?.session_uuid, imp?.scope],
+    [imp?.return_url, impSid, imp?.scope],
   )
 
   const doSwitch = useCallback(async (body: ImpersonationSwitch) => {
@@ -159,7 +167,8 @@ export default function ImpersonationBanner() {
     if (platform) return
     const early = takeEarlyImpersonationEnd()
     if (early && !imp && impersonationConfirmedHere()) {
-      void finish(normalizeEndReason(early, 'revoked'))
+      // Off the effect's own pass: finish() sets state before it navigates.
+      queueMicrotask(() => void finish(normalizeEndReason(early, 'revoked')))
       return
     }
     if (imp) return
@@ -198,9 +207,11 @@ export default function ImpersonationBanner() {
     }
     const onEnded = async (e: Event) => {
       const reason = normalizeEndReason((e as CustomEvent<{ reason?: string }>).detail?.reason, 'revoked')
-      // Replaced: by a session this browser holds now (moved), or one the
-      // staff member opened somewhere else.
-      if (reason === 'replaced' && (await check()) === 'moved') return
+      // Whatever the signal (replaced, a refused or expired token), look at
+      // the session the browser holds first: moved to another org shows the
+      // card, and an end the check already saw is handled there.
+      const now = await check()
+      if (now === 'moved' || now === 'ended') return
       void finish(reason)
     }
     const onMoved = (e: Event) => {
