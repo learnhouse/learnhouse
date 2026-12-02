@@ -31972,7 +31972,18 @@
     "no_access_desc": "Ask a LearnHouse admin for impersonation access.",
     "back_to_console": "Back to Backoffice",
     "retry": "Try again",
-    "refused_private": "A learner's private messages stay private, even when you view as them."
+    "refused_private": "A learner's private messages stay private, even when you view as them.",
+    "moved_title": "This tab's impersonation moved",
+    "moved_desc": "You're now impersonating {{org}}, started in another tab or from Backoffice. This tab was on {{here}} and has stopped.",
+    "moved_desc_same": "The impersonation of {{here}} changed in another tab. Reload to carry on with it.",
+    "moved_open": "Open {{org}}",
+    "moved_here": "Impersonate {{org}} here instead",
+    "moved_reload": "Reload this page",
+    "entry_error_signin": "Your Backoffice session expired. Sign in again, then retry.",
+    "entry_error_rate": "Too many impersonations started. Try again in a few minutes.",
+    "entry_error_org": "This organization couldn't be found.",
+    "entry_error_no_members": "This organization has no member to act as. Preview a role from Backoffice instead.",
+    "entry_error_staff": "Platform staff can't be impersonated."
   },
   "mobile_app": {
     "title": "Get the mobile app",

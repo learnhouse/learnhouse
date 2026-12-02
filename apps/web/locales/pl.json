@@ -33395,7 +33395,18 @@
     "no_access_desc": "Poproś administratora LearnHouse o dostęp do działania jako członek.",
     "back_to_console": "Wróć do Backoffice",
     "retry": "Spróbuj ponownie",
-    "refused_private": "Prywatne wiadomości ucznia pozostają prywatne, nawet gdy oglądasz jako on."
+    "refused_private": "Prywatne wiadomości ucznia pozostają prywatne, nawet gdy oglądasz jako on.",
+    "moved_title": "Podszywanie się w tej karcie zostało przeniesione",
+    "moved_desc": "Podszywasz się teraz pod {{org}}, rozpoczęte w innej karcie lub w Backoffice. Ta karta była na {{here}} i została zatrzymana.",
+    "moved_desc_same": "Podszywanie się pod {{here}} zmieniło się w innej karcie. Odśwież, aby kontynuować.",
+    "moved_open": "Otwórz {{org}}",
+    "moved_here": "Zamiast tego podszyj się tutaj pod {{org}}",
+    "moved_reload": "Odśwież tę stronę",
+    "entry_error_signin": "Twoja sesja Backoffice wygasła. Zaloguj się ponownie i spróbuj jeszcze raz.",
+    "entry_error_rate": "Rozpoczęto zbyt wiele podszywań. Spróbuj ponownie za kilka minut.",
+    "entry_error_org": "Nie znaleziono tej organizacji.",
+    "entry_error_no_members": "Ta organizacja nie ma członka, pod którego można się podszyć. Zamiast tego wyświetl podgląd roli w Backoffice.",
+    "entry_error_staff": "Nie można podszywać się pod personel platformy."
   },
   "mobile_app": {
     "title": "Pobierz aplikację mobilną",

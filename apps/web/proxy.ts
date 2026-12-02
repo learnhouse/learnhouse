@@ -5,6 +5,8 @@ import { isThirdPartyRelayPath, withoutCredentialHeaders } from './lib/thirdPart
 import { landingDecision, threadRedirect } from './lib/seo/legacyRedirect'
 import { healSessionMarker } from './lib/auth/sessionMarker'
 import { decideRoute, type InstanceInfo, type ResolvedTenant, type RouteDecision } from './lib/routing/decideRoute'
+import { impersonationClaims } from './lib/auth/impersonationToken'
+import { ENTER_SKIP_COOKIE, impersonationMoveRedirect } from './lib/auth/impersonationEntry'
 
 // =============================================================================
 // Tenancy
@@ -359,6 +361,11 @@ function applyDecision(req: NextRequest, decision: RouteDecision, instance: Inst
       : NextResponse.redirect(decision.url)
   }
 
+  // Staff opening another org's page while impersonating: move the session
+  // to this org before the page renders, so it never shows the old one.
+  const move = decision.orgCookies ? impersonationMove(req, decision.orgCookies.slug) : null
+  if (move) return NextResponse.redirect(new URL(move, req.url))
+
   let init: { request: { headers: Headers } } | undefined
   const forward = decision.forward
   if (forward?.kind === 'tenant') {
@@ -376,4 +383,20 @@ function applyDecision(req: NextRequest, decision: RouteDecision, instance: Inst
   if (decision.orgCookies) setOrgCookies(req, response, decision.orgCookies, instance)
   if (decision.instanceCookies) setInstanceCookies(req, response, instance)
   return response
+}
+
+function impersonationMove(req: NextRequest, pageSlug: string | null | undefined): string | null {
+  const token = req.cookies.get('LH_imp')?.value
+  if (!token) return null
+  return impersonationMoveRedirect({
+    pageSlug: pageSlug || null,
+    pathname: req.nextUrl.pathname,
+    search: req.nextUrl.search,
+    method: req.method,
+    dest: req.headers.get('sec-fetch-dest'),
+    mode: req.headers.get('sec-fetch-mode'),
+    rsc: req.headers.has('rsc') || req.headers.has('next-router-prefetch') || req.nextUrl.searchParams.has('_rsc'),
+    claims: impersonationClaims(token),
+    skipSlug: req.cookies.get(ENTER_SKIP_COOKIE)?.value || null,
+  })
 }

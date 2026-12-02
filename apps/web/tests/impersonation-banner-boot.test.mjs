@@ -133,3 +133,99 @@ describe("auth replies are never cached", () => {
     expect(status).toContain("return noStore(await impersonationStatus(request))");
   });
 });
+
+describe("a tab whose impersonation moved elsewhere", () => {
+  const session = (uuid, slug) => ({
+    session_uuid: uuid,
+    status: "active",
+    scope: "platform",
+    mode: "full",
+    allow_messaging: false,
+    return_url: "/backoffice/organizations/2",
+    target: { kind: "user", user_id: 2, label: `${slug} admin`, role_id: 1, role_label: "Admin" },
+    org: { id: 2, name: slug.toUpperCase(), slug },
+  });
+  const statusFetch = (current) => async (url, init) => {
+    fetchCalls.push(`${init?.method || "GET"} ${url}`);
+    if (String(url) === "/api/auth/impersonation" && (init?.method || "GET") === "GET") {
+      return new Response(JSON.stringify({ active: true, session: current }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ ended: true, return_url: null }), { status: 200 });
+  };
+
+  test("the refresh names the tab's session", () => {
+    imp.setActiveImpersonation(session("imp_a", "iskme"));
+    expect(imp.authRefreshUrl()).toBe("/api/auth/refresh?sid=imp_a");
+    imp.resetImpersonationTabState();
+    expect(imp.authRefreshUrl()).toBe("/api/auth/refresh");
+  });
+
+  test("a 409 from the refresh says the session moved", async () => {
+    imp.setActiveImpersonation(session("imp_a", "iskme"));
+    const moves = [];
+    const onMove = (e) => moves.push(e.detail);
+    window.addEventListener(imp.IMPERSONATION_MOVED_EVENT, onMove);
+    const out = await imp.fetchAuthRefresh(async () =>
+      new Response(JSON.stringify({ code: "impersonation_moved", session_id: "imp_b", org_slug: "igual" }), { status: 409 }),
+    );
+    window.removeEventListener(imp.IMPERSONATION_MOVED_EVENT, onMove);
+    expect(out.status).toBe(409);
+    expect(moves).toEqual([{ sessionId: "imp_b", orgSlug: "igual" }]);
+  });
+
+  test("the status naming another session stops the tab and offers the way out", async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = statusFetch(session("imp_b", "igual"));
+    try {
+      sessionValue = { status: "authenticated", data: { impersonation: session("imp_a", "iskme") } };
+      const root = await mountBanner();
+      await flush();
+      await act(async () => window.dispatchEvent(new win.Event("focus")));
+      await flush();
+      const card = document.querySelector('[data-testid="impersonation-moved"]');
+      expect(card).not.toBeNull();
+      // "Open IGUAL" points at the org the session moved to; "here" moves it back.
+      expect(document.querySelector('[data-testid="impersonation-moved-open"]')).not.toBeNull();
+      expect(document.querySelector('[data-testid="impersonation-moved-here"]')).not.toBeNull();
+      // Nothing was ended and the page didn't move on its own.
+      expect(fetchCalls.some((c) => c.startsWith("DELETE"))).toBe(false);
+      expect(assigned).toEqual([]);
+      await act(async () => root.unmount());
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  test("replaced by a session this browser now holds: moved, not sent to the console", async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = statusFetch(session("imp_b", "igual"));
+    try {
+      sessionValue = { status: "authenticated", data: { impersonation: session("imp_a", "iskme") } };
+      const root = await mountBanner();
+      await flush();
+      await act(async () => imp.dispatchImpersonationEnded("replaced"));
+      await flush();
+      expect(document.querySelector('[data-testid="impersonation-moved"]')).not.toBeNull();
+      expect(assigned).toEqual([]);
+      await act(async () => root.unmount());
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  test("the same session keeps the tab as it is", async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = statusFetch(session("imp_a", "iskme"));
+    try {
+      sessionValue = { status: "authenticated", data: { impersonation: session("imp_a", "iskme") } };
+      const root = await mountBanner();
+      await act(async () => window.dispatchEvent(new win.Event("focus")));
+      await flush();
+      expect(document.querySelector('[data-testid="impersonation-moved"]')).toBeNull();
+      expect(document.querySelector('[data-testid="impersonation-org"]')?.textContent).toContain("ISKME");
+      await act(async () => root.unmount());
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+});

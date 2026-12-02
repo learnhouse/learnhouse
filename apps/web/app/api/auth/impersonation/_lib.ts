@@ -63,5 +63,21 @@ export async function readJson(res: Response): Promise<any> {
 export function setCookie(response: NextResponse, request: NextRequest, token: string) {
   // The cookie lasts exactly as long as the token, which runs to the session's
   // stored cap (idle limits are the API's, checked on every request).
-  response.cookies.set(IMPERSONATION_COOKIE, token, { ...getCookieOptions(request), maxAge: impersonationCookieMaxAge(token) })
+  const options = getCookieOptions(request)
+  response.cookies.set(IMPERSONATION_COOKIE, token, { ...options, maxAge: impersonationCookieMaxAge(token) })
+  // Exactly one LH_imp: drop the other variant (host-only next to a
+  // subdomain-wide one, or the reverse). Left behind, it would keep serving
+  // an older session on the hosts that still see it. Appended after the set
+  // on purpose: response.cookies rewrites the Set-Cookie list on every set.
+  const secure = request.nextUrl.protocol === 'https:' ? '; Secure' : ''
+  const base = `${IMPERSONATION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${secure}`
+  if (options.domain) {
+    response.headers.append('Set-Cookie', base)
+  } else {
+    const host = request.headers.get('host') || ''
+    const { topDomain } = getDomainFromRequest(request)
+    if (!isLocalhost(host) && topDomain && topDomain !== 'localhost') {
+      response.headers.append('Set-Cookie', `${base}; Domain=.${topDomain}`)
+    }
+  }
 }

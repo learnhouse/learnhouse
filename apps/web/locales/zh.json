@@ -31945,7 +31945,18 @@
     "no_access_desc": "请向 LearnHouse 管理员申请模拟权限。",
     "back_to_console": "返回 Backoffice",
     "retry": "重试",
-    "refused_private": "即使以学员身份查看，学员的私信也保持私密。"
+    "refused_private": "即使以学员身份查看，学员的私信也保持私密。",
+    "moved_title": "此标签页的模拟登录已转移",
+    "moved_desc": "你正在以 {{org}} 的身份模拟登录，这是在另一个标签页或 Backoffice 中开始的。此标签页原本位于 {{here}}，现已停止。",
+    "moved_desc_same": "{{here}} 的模拟登录已在另一个标签页中更改。重新加载即可继续。",
+    "moved_open": "打开 {{org}}",
+    "moved_here": "改为在此处模拟 {{org}}",
+    "moved_reload": "重新加载此页面",
+    "entry_error_signin": "你的 Backoffice 会话已过期。请重新登录后再试。",
+    "entry_error_rate": "开始的模拟登录过多。请几分钟后再试。",
+    "entry_error_org": "找不到此组织。",
+    "entry_error_no_members": "此组织没有可模拟的成员。请改为在 Backoffice 中预览某个角色。",
+    "entry_error_staff": "无法模拟平台工作人员。"
   },
   "mobile_app": {
     "title": "获取移动应用",

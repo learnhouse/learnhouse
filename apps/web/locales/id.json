@@ -31942,7 +31942,18 @@
     "no_access_desc": "Minta akses impersonasi ke admin LearnHouse.",
     "back_to_console": "Kembali ke Backoffice",
     "retry": "Coba lagi",
-    "refused_private": "Pesan pribadi pelajar tetap pribadi, bahkan saat Anda melihat sebagai mereka."
+    "refused_private": "Pesan pribadi pelajar tetap pribadi, bahkan saat Anda melihat sebagai mereka.",
+    "moved_title": "Peniruan di tab ini berpindah",
+    "moved_desc": "Sekarang Anda meniru {{org}}, dimulai di tab lain atau dari Backoffice. Tab ini sebelumnya di {{here}} dan telah berhenti.",
+    "moved_desc_same": "Peniruan {{here}} berubah di tab lain. Muat ulang untuk melanjutkannya.",
+    "moved_open": "Buka {{org}}",
+    "moved_here": "Tiru {{org}} di sini saja",
+    "moved_reload": "Muat ulang halaman ini",
+    "entry_error_signin": "Sesi Backoffice Anda kedaluwarsa. Masuk lagi, lalu coba lagi.",
+    "entry_error_rate": "Terlalu banyak peniruan dimulai. Coba lagi dalam beberapa menit.",
+    "entry_error_org": "Organisasi ini tidak ditemukan.",
+    "entry_error_no_members": "Organisasi ini tidak punya anggota untuk ditiru. Pratinjau peran dari Backoffice saja.",
+    "entry_error_staff": "Staf platform tidak dapat ditiru."
   },
   "mobile_app": {
     "title": "Dapatkan aplikasi seluler",

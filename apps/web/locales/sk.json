@@ -33395,7 +33395,18 @@
     "no_access_desc": "Požiadajte správcu LearnHouse o prístup ku konaniu za členov.",
     "back_to_console": "Späť do Backoffice",
     "retry": "Skúsiť znova",
-    "refused_private": "Súkromné správy študenta zostávajú súkromné, aj keď sa pozeráte ako on."
+    "refused_private": "Súkromné správy študenta zostávajú súkromné, aj keď sa pozeráte ako on.",
+    "moved_title": "Vystupovanie za iného v tejto karte sa presunulo",
+    "moved_desc": "Teraz vystupuješ za {{org}}, spustené v inej karte alebo z Backoffice. Táto karta bola na {{here}} a zastavila sa.",
+    "moved_desc_same": "Vystupovanie za {{here}} sa zmenilo v inej karte. Obnov stránku a pokračuj.",
+    "moved_open": "Otvoriť {{org}}",
+    "moved_here": "Namiesto toho vystupovať za {{org}} tu",
+    "moved_reload": "Obnoviť túto stránku",
+    "entry_error_signin": "Tvoja relácia Backoffice vypršala. Prihlás sa znova a skús to ešte raz.",
+    "entry_error_rate": "Spustilo sa príliš veľa vystupovaní za iných. Skús to znova o pár minút.",
+    "entry_error_org": "Táto organizácia sa nenašla.",
+    "entry_error_no_members": "Táto organizácia nemá žiadneho člena, za ktorého by sa dalo vystupovať. Namiesto toho si v Backoffice pozri náhľad roly.",
+    "entry_error_staff": "Za zamestnancov platformy sa nedá vystupovať."
   },
   "mobile_app": {
     "title": "Stiahnuť mobilnú aplikáciu",

@@ -32628,7 +32628,18 @@
     "no_access_desc": "Peça acesso à personificação a um administrador da LearnHouse.",
     "back_to_console": "Voltar ao Backoffice",
     "retry": "Tentar novamente",
-    "refused_private": "As mensagens privadas de um aluno continuam privadas, mesmo quando você vê como ele."
+    "refused_private": "As mensagens privadas de um aluno continuam privadas, mesmo quando você vê como ele.",
+    "moved_title": "A personificação desta aba mudou",
+    "moved_desc": "Agora você está personificando {{org}}, iniciado em outra aba ou no Backoffice. Esta aba estava em {{here}} e foi interrompida.",
+    "moved_desc_same": "A personificação de {{here}} mudou em outra aba. Recarregue para continuar com ela.",
+    "moved_open": "Abrir {{org}}",
+    "moved_here": "Personificar {{org}} aqui em vez disso",
+    "moved_reload": "Recarregar esta página",
+    "entry_error_signin": "Sua sessão do Backoffice expirou. Entre novamente e tente de novo.",
+    "entry_error_rate": "Personificações demais iniciadas. Tente novamente em alguns minutos.",
+    "entry_error_org": "Esta organização não foi encontrada.",
+    "entry_error_no_members": "Esta organização não tem membros para personificar. Visualize uma função pelo Backoffice.",
+    "entry_error_staff": "A equipe da plataforma não pode ser personificada."
   },
   "mobile_app": {
     "title": "Baixe o app para celular",

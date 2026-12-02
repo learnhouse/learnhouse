@@ -32628,7 +32628,18 @@
     "no_access_desc": "Demandez l'accès à l'emprunt d'identité à un administrateur LearnHouse.",
     "back_to_console": "Retour au Backoffice",
     "retry": "Réessayer",
-    "refused_private": "Les messages privés d'un apprenant restent privés, même quand vous voyez en tant que lui."
+    "refused_private": "Les messages privés d'un apprenant restent privés, même quand vous voyez en tant que lui.",
+    "moved_title": "L'emprunt d'identité de cet onglet a changé",
+    "moved_desc": "Vous empruntez maintenant l'identité de {{org}}, lancé dans un autre onglet ou depuis le Backoffice. Cet onglet était sur {{here}} et s'est arrêté.",
+    "moved_desc_same": "L'emprunt d'identité de {{here}} a changé dans un autre onglet. Rechargez pour continuer avec lui.",
+    "moved_open": "Ouvrir {{org}}",
+    "moved_here": "Emprunter l'identité de {{org}} ici à la place",
+    "moved_reload": "Recharger cette page",
+    "entry_error_signin": "Votre session Backoffice a expiré. Reconnectez-vous, puis réessayez.",
+    "entry_error_rate": "Trop d'emprunts d'identité lancés. Réessayez dans quelques minutes.",
+    "entry_error_org": "Cette organisation est introuvable.",
+    "entry_error_no_members": "Cette organisation n'a aucun membre à incarner. Prévisualisez plutôt un rôle depuis le Backoffice.",
+    "entry_error_staff": "Le personnel de la plateforme ne peut pas être incarné."
   },
   "mobile_app": {
     "title": "Obtenir l'application mobile",

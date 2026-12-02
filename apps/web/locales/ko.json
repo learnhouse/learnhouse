@@ -31942,7 +31942,18 @@
     "no_access_desc": "LearnHouse 관리자에게 대리 접속 권한을 요청하세요.",
     "back_to_console": "Backoffice로 돌아가기",
     "retry": "다시 시도",
-    "refused_private": "학습자의 개인 메시지는 학습자로 볼 때도 비공개로 유지됩니다."
+    "refused_private": "학습자의 개인 메시지는 학습자로 볼 때도 비공개로 유지됩니다.",
+    "moved_title": "이 탭의 사용자 전환이 이동했습니다",
+    "moved_desc": "다른 탭이나 Backoffice에서 시작된 {{org}}(으)로 지금 전환되어 있습니다. 이 탭은 {{here}}에 있었으며 중지되었습니다.",
+    "moved_desc_same": "{{here}}의 사용자 전환이 다른 탭에서 변경되었습니다. 계속하려면 새로고침하세요.",
+    "moved_open": "{{org}} 열기",
+    "moved_here": "대신 여기서 {{org}}(으)로 전환",
+    "moved_reload": "이 페이지 새로고침",
+    "entry_error_signin": "Backoffice 세션이 만료되었습니다. 다시 로그인한 뒤 재시도하세요.",
+    "entry_error_rate": "사용자 전환을 너무 많이 시작했습니다. 몇 분 후에 다시 시도하세요.",
+    "entry_error_org": "이 조직을 찾을 수 없습니다.",
+    "entry_error_no_members": "이 조직에는 전환할 구성원이 없습니다. 대신 Backoffice에서 역할을 미리 보세요.",
+    "entry_error_staff": "플랫폼 직원으로는 전환할 수 없습니다."
   },
   "mobile_app": {
     "title": "모바일 앱 받기",

@@ -31945,7 +31945,18 @@
     "no_access_desc": "LearnHouseの管理者になりすましの権限を依頼してください。",
     "back_to_console": "Backofficeに戻る",
     "retry": "再試行",
-    "refused_private": "学習者のプライベートメッセージは、本人として表示しても非公開のままです。"
+    "refused_private": "学習者のプライベートメッセージは、本人として表示しても非公開のままです。",
+    "moved_title": "このタブのなりすましが移動しました",
+    "moved_desc": "別のタブまたは Backoffice で開始された {{org}} になりすましています。このタブは {{here}} にあり、停止しました。",
+    "moved_desc_same": "{{here}} のなりすましが別のタブで変更されました。続けるには再読み込みしてください。",
+    "moved_open": "{{org}} を開く",
+    "moved_here": "代わりにここで {{org}} になりすます",
+    "moved_reload": "このページを再読み込み",
+    "entry_error_signin": "Backoffice のセッションが期限切れです。もう一度サインインしてから再試行してください。",
+    "entry_error_rate": "なりすましの開始が多すぎます。数分後にもう一度お試しください。",
+    "entry_error_org": "この組織が見つかりませんでした。",
+    "entry_error_no_members": "この組織にはなりすませるメンバーがいません。代わりに Backoffice からロールをプレビューしてください。",
+    "entry_error_staff": "プラットフォームのスタッフにはなりすませません。"
   },
   "mobile_app": {
     "title": "モバイルアプリを入手",

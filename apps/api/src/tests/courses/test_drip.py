@@ -659,7 +659,10 @@ class TestMoreConditions:
     async def test_tree_reports_closing_date(self, db, org, course, regular_user):
         from src.db.courses.chapters import ChapterRead
 
-        course.drip_settings = {"enabled": True, "anchor": "fixed_date", "start_date": (NOW - timedelta(days=1)).isoformat()}
+        # Real clock: the service reads the current time, so a fixed date would
+        # close this window once it passes.
+        start = datetime.now(timezone.utc) - timedelta(days=1)
+        course.drip_settings = {"enabled": True, "anchor": "fixed_date", "start_date": start.isoformat()}
         ch = await _add_chapter(db, org, course, 1, 1, {"available_days": 30})
         reads = [ChapterRead(**ch.model_dump(), activities=[])]
         await drip_service.apply_drip_to_chapters(reads, course, regular_user, db, None)

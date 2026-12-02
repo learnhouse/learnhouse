@@ -76,6 +76,17 @@ class TestToken:
         payload = jwt.decode(_token(), SECRET_KEY, algorithms=[ALGORITHM])
         assert payload["purpose"] == imp.IMPERSONATION_PURPOSE and payload["type"] == "access"
 
+    def test_org_slug_claim(self):
+        # The web app reads the org's slug from the token to tell another
+        # org's page apart without a lookup; it is left out when unknown.
+        with_slug = jwt.decode(_token(org_slug="acme"), SECRET_KEY, algorithms=[ALGORITHM])
+        assert with_slug[imp.IMPERSONATION_CLAIM]["os"] == "acme"
+        without = jwt.decode(_token(), SECRET_KEY, algorithms=[ALGORITHM])
+        assert "os" not in without[imp.IMPERSONATION_CLAIM]
+        # Informative only: the context is the same either way.
+        status, payload = imp.decode_impersonation_token(_token(org_slug="acme"))
+        assert status == "ok" and imp.context_from_claims(payload).org_id == 1
+
     def test_classification(self):
         assert imp.decode_impersonation_token(None) == ("none", None)
         assert imp.decode_impersonation_token("not-a-jwt") == ("none", None)
