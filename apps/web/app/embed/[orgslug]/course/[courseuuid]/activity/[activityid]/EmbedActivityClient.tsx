@@ -15,7 +15,7 @@ import { normalizeRequest } from '@components/Objects/Activities/BlockTheme/bloc
 import ActivityRenderer, { RENDERABLE_ACTIVITY_TYPES } from '@components/Objects/Activities/ActivityRenderer/ActivityRenderer'
 import { parseEmbedOptions } from '@/lib/embed/protocol'
 import { SUPPORTED_LANGUAGES } from '@/lib/i18n'
-import { useEmbedBridge, useEmbedUnavailable } from './useEmbedBridge'
+import { useEmbedBridge, useEmbedUnavailable } from '@/lib/embed/useEmbedBridge'
 
 interface EmbedActivityClientProps {
   activityId: string

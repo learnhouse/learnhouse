@@ -43,6 +43,9 @@ export type {
   WebhookPayload,
 } from './webhooks'
 
+export { activityEmbedUrl, resourceEmbedUrl } from './embeds'
+export type { ActivityEmbedInput, EmbeddableResource, ResourceEmbedInput } from './embeds'
+
 export { bindMedia, media } from './media'
 export type { MediaConfig, MediaHelpers, StandaloneMediaHelpers } from './media'
 

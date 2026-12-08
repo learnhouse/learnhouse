@@ -1,13 +1,16 @@
 'use client'
 
 import { useEffect, useRef, type RefObject } from 'react'
-import { embedMessage, isHostMessage, type EmbedEventType } from '@/lib/embed/protocol'
+import { embedMessage, isHostMessage, type EmbedEventType, type EmbeddedKind } from '@/lib/embed/protocol'
 
 /**
  * Tells the page that frames this embed what happens inside it: when it is
- * ready, its content height (so public/embed.js can size the iframe), when the
- * learner reaches the end, media playback and link clicks. Does nothing when
- * the page isn't framed.
+ * ready, its content height (so public/embed.js or a lesson can size the
+ * iframe), when the learner reaches the end, media playback and link clicks.
+ * Does nothing when the page isn't framed.
+ *
+ * `activityId` is the id of what is embedded: an activity, or for a resource
+ * embed the resource, named by `kind`.
  *
  * Any site can frame an embed, and messages go to '*', so they carry no
  * content: no media URLs, no link targets, nothing a signed-in visitor sees
@@ -17,21 +20,24 @@ const SETTLE_MS = 800
 
 export function useEmbedBridge({
   activityId,
+  kind,
   ready,
   containerRef,
   endRef,
 }: {
   activityId: string
+  kind?: EmbeddedKind
   ready: boolean
   containerRef: RefObject<HTMLElement | null>
-  endRef: RefObject<HTMLElement | null>
+  /** Reaching it completes the embed. Without it only `postEmbedComplete` does. */
+  endRef?: RefObject<HTMLElement | null>
 }) {
   const lastHeight = useRef(0)
 
   useEffect(() => {
     if (!ready || typeof window === 'undefined' || window.parent === window) return
     const post = (type: EmbedEventType, data?: Record<string, unknown>) =>
-      window.parent.postMessage(embedMessage(type, activityId, data), '*')
+      window.parent.postMessage(embedMessage(type, activityId, kind ? { ...data, kind } : data), '*')
 
     const container = containerRef.current
     const sendSize = (force = false) => {
@@ -52,6 +58,7 @@ export function useEmbedBridge({
     })
     let armTimer: ReturnType<typeof setTimeout> | undefined
     const armEndObserver = () => {
+      if (!endRef) return
       clearTimeout(armTimer)
       armTimer = setTimeout(() => {
         if (endRef.current) endObserver.observe(endRef.current)
@@ -115,7 +122,13 @@ export function useEmbedBridge({
       for (const type of mediaEvents) document.removeEventListener(type, onMedia, true)
       document.removeEventListener('click', onClick, true)
     }
-  }, [ready, activityId, containerRef, endRef])
+  }, [ready, activityId, kind, containerRef, endRef])
+}
+
+/** Tells the framing page the learner finished (a passed play, say). */
+export function postEmbedComplete(activityId: string, reason: string, kind?: EmbeddedKind) {
+  if (typeof window === 'undefined' || window.parent === window) return
+  window.parent.postMessage(embedMessage('complete', activityId, kind ? { reason, kind } : { reason }), '*')
 }
 
 /**
@@ -123,9 +136,9 @@ export function useEmbedBridge({
  * unpublished and non-embeddable activities, so a framing page can't probe
  * which unpublished activities exist.
  */
-export function useEmbedUnavailable(activityId: string, unavailable: boolean) {
+export function useEmbedUnavailable(activityId: string, unavailable: boolean, kind?: EmbeddedKind) {
   useEffect(() => {
     if (!unavailable || typeof window === 'undefined' || window.parent === window) return
-    window.parent.postMessage(embedMessage('unavailable', activityId), '*')
-  }, [activityId, unavailable])
+    window.parent.postMessage(embedMessage('unavailable', activityId, kind ? { kind } : {}), '*')
+  }, [activityId, unavailable, kind])
 }
