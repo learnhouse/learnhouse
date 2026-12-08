@@ -23144,6 +23144,100 @@
         }
       }
     },
+    "/api/v1/activities/video/{activity_uuid}/thumbnail": {
+      "put": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Set a video activity's thumbnail",
+        "description": "Upload an image (multipart field `thumbnail`) to stand for the video: the player's poster, its card in lesson navigation and its image in search and link previews. Works for uploaded and external videos and replaces any previous thumbnail. The file name is returned in `extra_metadata.thumbnail.filename`.",
+        "operationId": "api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Remove a video activity's thumbnail",
+        "description": "Drop the video's thumbnail; players go back to their default image.",
+        "operationId": "api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/activities/video/{activity_uuid}/captions": {
       "post": {
         "tags": [
@@ -55342,6 +55436,20 @@
         "type": "object",
         "title": "Body_api_put_assignment_task_sub_file_api_v1_assignments__assignment_uuid__tasks__assignment_task_uuid__sub_file_post"
       },
+      "Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put": {
+        "properties": {
+          "thumbnail": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "Thumbnail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thumbnail"
+        ],
+        "title": "Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put"
+      },
       "Body_api_update_avatar_user_api_v1_users_update_avatar__user_id__put": {
         "properties": {
           "avatar_file": {
@@ -75687,6 +75795,17 @@
               }
             ],
             "title": "Course Thumbnail Image"
+          },
+          "thumbnail_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Image"
           },
           "chapter_uuid": {
             "type": "string",

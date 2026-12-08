@@ -83,6 +83,11 @@ interface LearnHousePlayerProps {
   /** Image drawn blurred behind the play badge when there is no frame (e.g. the course thumbnail). */
   posterImageUrl?: string | null
   /**
+   * The image the author chose to stand for the video. Drawn sharp, over any
+   * frame, until playback starts.
+   */
+  thumbnailUrl?: string | null
+  /**
    * Initial preload. `none` downloads nothing while the player is off screen;
    * once it scrolls into view (or the viewer hovers, focuses or touches it)
    * it warms up to `metadata`: an MP4's first frame and index, or an HLS
@@ -158,10 +163,22 @@ const SKIN_STYLE = {
  * face before any video byte arrives. Clicks fall through to the skin's
  * tap-to-play surface.
  */
-function PosterLayer({ style, imageUrl, frameReady }: { style?: React.CSSProperties | null; imageUrl?: string | null; frameReady: boolean }) {
+function PosterLayer({
+  style,
+  imageUrl,
+  thumbnailUrl,
+  frameReady,
+}: {
+  style?: React.CSSProperties | null
+  imageUrl?: string | null
+  thumbnailUrl?: string | null
+  frameReady: boolean
+}) {
   const started = usePlayer((s) => s.started)
   const error = usePlayer((s) => s.error)
-  const visible = !started && !frameReady && !error
+  // The author's thumbnail stays until play; a placeholder frame only until
+  // the video's own first frame has decoded.
+  const visible = !started && !error && (!!thumbnailUrl || !frameReady)
   const backdrop = style
     ? style
     : imageUrl
@@ -174,13 +191,22 @@ function PosterLayer({ style, imageUrl, frameReady }: { style?: React.CSSPropert
         visible ? 'opacity-100' : 'opacity-0'
       }`}
     >
-      {backdrop && (
-        <div
-          className={`absolute -inset-6 bg-no-repeat ${style ? 'blur-[14px] opacity-90' : 'blur-[28px] opacity-45'}`}
-          style={backdrop}
-        />
+      {thumbnailUrl ? (
+        <>
+          <img src={thumbnailUrl} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/20" />
+        </>
+      ) : (
+        <>
+          {backdrop && (
+            <div
+              className={`absolute -inset-6 bg-no-repeat ${style ? 'blur-[14px] opacity-90' : 'blur-[28px] opacity-45'}`}
+              style={backdrop}
+            />
+          )}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(0_0_0/0.55))]" />
+        </>
       )}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(0_0_0/0.55))]" />
       <div className="absolute inset-0 flex items-center justify-center">
         <div className="grid size-16 place-items-center rounded-full bg-white/15 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_24px_rgb(0_0_0/0.35)] ring-1 ring-white/20 backdrop-blur-md @3xl:size-20">
           <PlayIcon className="size-7 translate-x-[1px] @3xl:size-8" />
@@ -226,8 +252,10 @@ function NavCard({ item, align, interactive }: { item: PlayerNavItem; align: 'st
  */
 function PausedOverlay({ prev, next }: { prev?: PlayerNavItem | null; next?: PlayerNavItem | null }) {
   const paused = usePlayer((s) => s.paused)
+  const started = usePlayer((s) => s.started)
   const error = usePlayer((s) => s.error)
-  const visible = paused && !error
+  // Only once playback has begun, so the poster stays clean before it.
+  const visible = paused && started && !error
   return (
     <div
       className={`@container pointer-events-none absolute inset-0 z-[15] transition-opacity duration-300 ${
@@ -322,6 +350,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   poster,
   posterStyle,
   posterImageUrl,
+  thumbnailUrl,
   preload = 'metadata',
   title,
   thumbnails,
@@ -701,7 +730,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
               <Video {...mediaProps} src={fellBack ? fallbackSrc : src} />
             )}
             {showPosterLayer && (
-              <PosterLayer style={posterFrame} imageUrl={posterImageUrl} frameReady={frameReady} />
+              <PosterLayer style={posterFrame} imageUrl={posterImageUrl} thumbnailUrl={thumbnailUrl} frameReady={frameReady} />
             )}
             {(prevItem || nextItem) && (
               <PausedOverlay prev={prevItem} next={nextItem} />

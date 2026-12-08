@@ -350,7 +350,7 @@ describe("old blocks resolve to their old rendering", () => {
       type: "doc",
       content: [
         { type: "blockImage", attrs: { ...BASE_DEFAULTS.blockImage, size: { width: "100%" }, alt: "A chart", caption: "Fig. 1", href: "https://example.com/", lightbox: false } },
-        { type: "blockVideo", attrs: { blockObject: { block_uuid: "b", size: "large" }, caption: "Demo", startTime: 90, chapters: [{ start: 0, title: "Intro" }] } },
+        { type: "blockVideo", attrs: { blockObject: { block_uuid: "b", size: "large" }, caption: "Demo", startTime: 90, chapters: [{ start: 0, title: "Intro" }], poster: { block_uuid: "p", content: { file_id: "f", file_format: "png" } } } },
         { type: "horizontalRule", attrs: { variant: "dots" } },
         { type: "codeBlock", attrs: { language: "python", ...A.NEW_ATTR_DEFAULTS.codeBlock, filename: "main.py" }, content: [{ type: "text", text: "print(1)" }] },
         { type: "callout", attrs: { type: "tip", dismissible: true, ...A.NEW_ATTR_DEFAULTS.callout, icon: "rocket" }, content: [{ type: "paragraph", attrs: { textAlign: null } }] },

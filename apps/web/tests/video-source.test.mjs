@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { getBlockPosterUrl } from "../services/media/media.ts";
 
 import {
   isActivityHlsReady,
@@ -17,6 +18,8 @@ import {
   parseClock,
   youTubeThumbnailUrl,
   urlOrigin,
+  resolveActivityThumbnail,
+  resolveVideoCardImage,
 } from "../components/Objects/Activities/Video/videoSource.ts";
 
 describe("resolveActivityCaptions", () => {
@@ -334,5 +337,52 @@ describe("urlOrigin", () => {
     expect(urlOrigin(null)).toBe(null);
     expect(urlOrigin("/relative/path")).toBe(null);
     expect(urlOrigin("not a url")).toBe(null);
+  });
+});
+
+describe("video thumbnails", () => {
+  const ids = { orgUuid: "org_1", courseUuid: "course_1", activityUuid: "activity_1" };
+  const withThumb = (filename) => ({ extra_metadata: { thumbnail: { filename } } });
+
+  test("the author's thumbnail lives in the activity's thumbnails folder", () => {
+    const url = resolveActivityThumbnail(withThumb("poster.png"), ids);
+    expect(url.endsWith("content/orgs/org_1/courses/course_1/activities/activity_1/thumbnails/poster.png")).toBe(true);
+  });
+
+  test("no file, a bad file name or a missing id means no thumbnail", () => {
+    expect(resolveActivityThumbnail({}, ids)).toBeNull();
+    expect(resolveActivityThumbnail(null, ids)).toBeNull();
+    expect(resolveActivityThumbnail(withThumb(""), ids)).toBeNull();
+    expect(resolveActivityThumbnail(withThumb(3), ids)).toBeNull();
+    expect(resolveActivityThumbnail(withThumb("p.png"), { ...ids, orgUuid: undefined })).toBeNull();
+    expect(resolveActivityThumbnail(withThumb("p.png"), { ...ids, courseUuid: "" })).toBeNull();
+  });
+
+  test("a card uses the author's thumbnail, else YouTube's, else nothing", () => {
+    const youtube = { activity_sub_type: "SUBTYPE_VIDEO_YOUTUBE", content: { uri: "https://youtu.be/dQw4w9WgXcQ" } };
+    expect(resolveVideoCardImage({ ...youtube, ...withThumb("mine.png") }, ids)).toContain("/thumbnails/mine.png");
+    expect(resolveVideoCardImage(youtube, ids)).toBe("https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+    expect(resolveVideoCardImage({ ...youtube, content: { ...youtube.content, type: "youtube" } }, ids)).toContain("ytimg");
+    // Vimeo, Loom, a bad link or a hosted video without a thumbnail: no picture.
+    expect(resolveVideoCardImage({ ...youtube, content: { uri: "https://vimeo.com/1", type: "vimeo" } }, ids)).toBeNull();
+    expect(resolveVideoCardImage({ ...youtube, content: { uri: "https://youtu.be/short" } }, ids)).toBeNull();
+    expect(resolveVideoCardImage({ ...youtube, content: {} }, ids)).toBeNull();
+    expect(resolveVideoCardImage({ activity_sub_type: "SUBTYPE_VIDEO_HOSTED" }, ids)).toBeNull();
+    expect(resolveVideoCardImage(undefined, ids)).toBeNull();
+  });
+
+  test("a block poster is an uploaded image block on the node", () => {
+    const poster = { block_uuid: "block_p", content: { file_id: "f1", file_format: "png" } };
+    expect(getBlockPosterUrl(poster, "org_1", "course_1", "activity_1").endsWith(
+      "content/orgs/org_1/courses/course_1/activities/activity_1/dynamic/blocks/imageBlock/block_p/f1.png"
+    )).toBe(true);
+    // A poster copied from another lesson keeps pointing at its own activity.
+    const moved = { ...poster, content: { ...poster.content, activity_uuid: "activity_src" } };
+    expect(getBlockPosterUrl(moved, "org_1", "course_1", "activity_1")).toContain("/activities/activity_src/");
+    expect(getBlockPosterUrl(null, "org_1", "course_1", "activity_1")).toBeNull();
+    expect(getBlockPosterUrl({ block_uuid: "b" }, "org_1", "course_1", "activity_1")).toBeNull();
+    expect(getBlockPosterUrl(poster, undefined, "course_1", "activity_1")).toBeNull();
+    expect(getBlockPosterUrl(poster, "org_1", null, "activity_1")).toBeNull();
+    expect(getBlockPosterUrl(poster, "org_1", "course_1", undefined)).toBeNull();
   });
 });

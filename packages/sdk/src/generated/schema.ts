@@ -6882,6 +6882,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/activities/video/{activity_uuid}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set a video activity's thumbnail
+         * @description Upload an image (multipart field `thumbnail`) to stand for the video: the player's poster, its card in lesson navigation and its image in search and link previews. Works for uploaded and external videos and replaces any previous thumbnail. The file name is returned in `extra_metadata.thumbnail.filename`.
+         */
+        put: operations["api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put"];
+        post?: never;
+        /**
+         * Remove a video activity's thumbnail
+         * @description Drop the video's thumbnail; players go back to their default image.
+         */
+        delete: operations["api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/activities/video/{activity_uuid}/captions": {
         parameters: {
             query?: never;
@@ -17354,6 +17378,11 @@ export interface components {
             /** Sub File */
             sub_file?: string | null;
         };
+        /** Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put */
+        Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put: {
+            /** Thumbnail */
+            thumbnail: string;
+        };
         /** Body_api_update_avatar_user_api_v1_users_update_avatar__user_id__put */
         Body_api_update_avatar_user_api_v1_users_update_avatar__user_id__put: {
             /** Avatar File */
@@ -25600,6 +25629,8 @@ export interface components {
             course_name: string;
             /** Course Thumbnail Image */
             course_thumbnail_image?: string | null;
+            /** Thumbnail Image */
+            thumbnail_image?: string | null;
             /**
              * Chapter Uuid
              * @default
@@ -47673,6 +47704,72 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["Body_api_update_video_activity_api_v1_activities_video__activity_uuid__put"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

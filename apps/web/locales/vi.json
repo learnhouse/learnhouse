@@ -4409,7 +4409,18 @@
     "video_open_original": "Mở video",
     "video_transcript": "Bản ghi lời",
     "video_transcript_language": "Ngôn ngữ bản ghi lời",
-    "video_transcript_failed": "Không tải được bản ghi lời."
+    "video_transcript_failed": "Không tải được bản ghi lời.",
+    "thumbnail": {
+      "title": "Ảnh thu nhỏ",
+      "hint": "Hiển thị trước khi video phát và trên thẻ của video trong khóa học. Ảnh tỉ lệ 16:9 là phù hợp nhất.",
+      "upload": "Tải ảnh lên",
+      "replace": "Thay thế",
+      "remove": "Gỡ bỏ",
+      "default": "Mặc định",
+      "saved": "Đã lưu ảnh thu nhỏ",
+      "removed": "Đã gỡ ảnh thu nhỏ",
+      "failed": "Không thể lưu ảnh thu nhỏ"
+    }
   },
   "embed": {
     "not_supported_title": "Hoạt động này không được hỗ trợ",
@@ -15380,7 +15391,8 @@
       "end_at": "Dừng tại",
       "end_time": "Thời điểm kết thúc",
       "trim_hint": "Ví dụ 1:30. Để trống để phát đến hết.",
-      "trim": "Cắt"
+      "trim": "Cắt",
+      "video_thumbnail_hint": "Hiển thị trước khi video phát."
     },
     "history": {
       "named": "Đã đặt tên phiên bản",

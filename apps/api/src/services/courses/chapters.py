@@ -305,11 +305,18 @@ async def delete_chapter(
 
 def _slim_extra_metadata(meta: dict | None) -> dict | None:
     """The slice of an activity's metadata the slim course tree keeps: a video's
-    HLS status and storyboard, so navigation can preview neighbouring videos."""
-    hls = (meta or {}).get("hls") if isinstance(meta, dict) else None
-    if not isinstance(hls, dict) or hls.get("status") != "ready" or not hls.get("thumbnails"):
+    thumbnail, and its HLS status and storyboard, so navigation can preview
+    neighbouring videos."""
+    if not isinstance(meta, dict):
         return None
-    return {"hls": {"status": "ready", "thumbnails": hls["thumbnails"]}}
+    slim: dict = {}
+    thumb = meta.get("thumbnail")
+    if isinstance(thumb, dict) and isinstance(thumb.get("filename"), str) and thumb["filename"]:
+        slim["thumbnail"] = {"filename": thumb["filename"]}
+    hls = meta.get("hls")
+    if isinstance(hls, dict) and hls.get("status") == "ready" and hls.get("thumbnails"):
+        slim["hls"] = {"status": "ready", "thumbnails": hls["thumbnails"]}
+    return slim or None
 
 async def get_course_chapters(
     request: Request,

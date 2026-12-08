@@ -11,6 +11,7 @@ import { featureIndexable } from '@/lib/seo/meta'
 import { prosemirrorText } from '@/lib/seo/meta'
 import { courseLanguageSeo } from '@/lib/seo/alternates'
 import { parseLangParam } from '@/lib/contentLanguage'
+import { resolveVideoCardImage } from '@components/Objects/Activities/Video/videoSource'
 import ActivityClient from './activity'
 
 type MetadataProps = {
@@ -92,9 +93,16 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
     languages: lang.languages,
     // The course's own robots switches apply to its lessons too.
     seo: { robots_noindex: course.seo?.robots_noindex, robots_nofollow: course.seo?.robots_nofollow, image_alt: course.seo?.image_alt },
-    thumbnail: course.thumbnail_image
-      ? getCourseThumbnailMediaDirectory(ctx.org?.org_uuid, course.course_uuid, course.thumbnail_image)
-      : undefined,
+    // A video lesson's own picture, else the course's.
+    thumbnail:
+      resolveVideoCardImage(activity, {
+        orgUuid: ctx.org?.org_uuid,
+        courseUuid: course.course_uuid,
+        activityUuid: activity.activity_uuid,
+      }) ??
+      (course.thumbnail_image
+        ? getCourseThumbnailMediaDirectory(ctx.org?.org_uuid, course.course_uuid, course.thumbnail_image)
+        : undefined),
     generatedImage: await ctx.url(`/og/course/${key}`),
     ogType: 'article',
     indexable,

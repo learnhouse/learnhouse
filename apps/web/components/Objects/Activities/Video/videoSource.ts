@@ -3,7 +3,9 @@ import {
   getActivityHlsMasterUrl,
   getActivityHlsThumbnailsUrl,
   getActivityCaptionUrl,
+  getActivityThumbnailMediaDirectory,
 } from '@services/media/media'
+import { youTubeId } from '@/lib/media/embedUrl'
 
 /**
  * Pure helpers for choosing a video activity's playback source.
@@ -317,6 +319,44 @@ export function parseClock(text: string): number {
   const parts = text.trim().split(':')
   if (!parts.length || parts.length > 3 || parts.some((p) => !/^\d+$/.test(p))) return NaN
   return parts.reduce((total, p) => total * 60 + Number(p), 0)
+}
+
+export interface ThumbnailActivityMeta {
+  activity_type?: string
+  activity_sub_type?: string
+  content?: { uri?: string; type?: string } | null
+  extra_metadata?: { thumbnail?: { filename?: unknown } | null } | null
+}
+
+/**
+ * The image the author chose to stand for a video activity (its poster in
+ * the player, its card elsewhere), or null when there is none.
+ */
+export function resolveActivityThumbnail(
+  activity: ThumbnailActivityMeta | null | undefined,
+  ids: Partial<ThumbnailArgs>
+): string | null {
+  const filename = activity?.extra_metadata?.thumbnail?.filename
+  if (typeof filename !== 'string' || !filename) return null
+  if (!ids.orgUuid || !ids.courseUuid || !ids.activityUuid) return null
+  return getActivityThumbnailMediaDirectory(ids.orgUuid, ids.courseUuid, ids.activityUuid, filename)
+}
+
+/**
+ * The picture for a video activity's card (outline, search, link previews):
+ * the author's thumbnail, else YouTube's own for a YouTube video, else null
+ * (callers fall back to the course thumbnail).
+ */
+export function resolveVideoCardImage(
+  activity: ThumbnailActivityMeta | null | undefined,
+  ids: Partial<ThumbnailArgs>
+): string | null {
+  const own = resolveActivityThumbnail(activity, ids)
+  if (own) return own
+  if (activity?.activity_sub_type !== 'SUBTYPE_VIDEO_YOUTUBE') return null
+  if ((activity.content?.type || 'youtube') !== 'youtube' || !activity.content?.uri) return null
+  const id = youTubeId(activity.content.uri)
+  return id && /^[\w-]{11}$/.test(id) ? youTubeThumbnailUrl(id, 'hq') : null
 }
 
 /** YouTube's own thumbnail for a video: `maxres` (1280px, not always present) or `hq` (480px, always). */

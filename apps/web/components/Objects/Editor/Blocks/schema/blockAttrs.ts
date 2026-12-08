@@ -191,6 +191,8 @@ export const VIDEO_EXTRA_ATTRS: Record<string, AttrSpec> = {
     renderHTML: (attrs) => (attrs.startTime ? { 'data-start-time': String(attrs.startTime) } : {}),
   },
   chapters: jsonAttr('chapters'),
+  // The image shown before the video plays: an uploaded image block's object.
+  poster: jsonAttr('poster'),
 }
 
 /** "1:05" → 65, "1:02:03" → 3723, "90" → 90. Null when unreadable. */
@@ -306,6 +308,8 @@ export const EMBED_EXTRA_ATTRS: Record<string, AttrSpec> = {
   // embed URL (see withTrim), so renderers that ignore these attrs still trim.
   startTime: secondsAttr('start-time'),
   endTime: secondsAttr('end-time'),
+  // Video embeds: an uploaded image block shown before the video plays.
+  poster: jsonAttr('poster'),
 }
 
 // ─── Callout / code / divider ──────────────────────────────────────────────

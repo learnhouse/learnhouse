@@ -27,3 +27,14 @@ export function resolveEmbedSrc(embedUrl: string, provider: string | null | unde
   return provider ? embedUrl : getYouTubeEmbedUrl(embedUrl)
 }
 
+
+/** The same src, set to start playing: used once a learner presses a poster. */
+export function withEmbedAutoplay(src: string): string {
+  try {
+    const url = new URL(src)
+    url.searchParams.set('autoplay', '1')
+    return url.toString()
+  } catch {
+    return src
+  }
+}

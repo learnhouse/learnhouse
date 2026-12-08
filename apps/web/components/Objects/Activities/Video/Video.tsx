@@ -34,6 +34,7 @@ import {
   resolveHlsThumbnails,
   resolveActivityCaptions,
   resolveActivityChapters,
+  resolveActivityThumbnail,
   resolveAdjacentActivities,
   spriteFrameStyle,
   urlOrigin,
@@ -51,6 +52,8 @@ interface NeighborActivity {
   name?: string
   published?: boolean
   activity_type?: string
+  activity_sub_type?: string
+  content?: { uri?: string; type?: string } | null
   extra_metadata?: VideoActivityProps['activity']['extra_metadata']
 }
 
@@ -83,6 +86,8 @@ interface VideoActivityProps {
         languages?: { code?: string; label?: string; status?: string }[]
       } | null
       chapters?: { status?: string; items?: { start?: unknown; title?: unknown }[] } | null
+      /** The image the author chose to stand for the video. */
+      thumbnail?: { filename?: string } | null
     } | null
   }
   course: {
@@ -209,9 +214,9 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
   // (optimized) progressive MP4 so playback always works.
   const hlsReady = isActivityHlsReady(activity)
 
-  // Previous / next activities for the paused screen. Video neighbours show a
-  // frame from their storyboard; anything else falls back to the course
-  // thumbnail.
+  // Previous / next activities for the paused screen. A video neighbour shows
+  // its author's thumbnail, else a frame from its storyboard; anything else
+  // falls back to the course thumbnail.
   const { prevItem, nextItem } = React.useMemo(() => {
     const cleanCourse = course?.course_uuid?.replace('course_', '')
     const base = getUriWithOrg(org?.slug, '') + `/course/${cleanCourse}/activity/`
@@ -219,18 +224,14 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
       ? getCourseThumbnailMediaDirectory(resolvedOrgUuid, course.course_uuid, course.thumbnail_image)
       : null
     const toItem = (a: NeighborActivity, label: string): PlayerNavItem => {
-      const sprite = isActivityHlsReady(a)
-        ? resolveHlsThumbnails(a, {
-            orgUuid: resolvedOrgUuid,
-            courseUuid: course?.course_uuid,
-            activityUuid: a.activity_uuid || '',
-          })
-        : null
+      const ids = { orgUuid: resolvedOrgUuid, courseUuid: course?.course_uuid, activityUuid: a.activity_uuid || '' }
+      const own = resolveActivityThumbnail(a, ids)
+      const sprite = !own && isActivityHlsReady(a) ? resolveHlsThumbnails(a, ids) : null
       return {
         label,
         title: a.name || '',
         previewStyle: sprite ? spriteFrameStyle(sprite) : null,
-        imageUrl: courseThumb,
+        imageUrl: own || courseThumb,
         onSelect: () => router.push(base + (a.activity_uuid || '').replace('activity_', '')),
       }
     }
@@ -266,6 +267,13 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
           activityUuid: activity.activity_uuid,
         })
       : []
+
+  // The author's thumbnail: the poster of every kind of video.
+  const thumbnailUrl = resolveActivityThumbnail(activity, {
+    orgUuid: resolvedOrgUuid,
+    courseUuid: course?.course_uuid,
+    activityUuid: activity.activity_uuid,
+  })
 
   // Course thumbnail: the poster backdrop for an MP4 with no storyboard yet.
   const courseThumb = course?.thumbnail_image
@@ -319,12 +327,16 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                       title={activity.name}
                       preload="auto"
                       posterImageUrl={courseThumb}
+                      thumbnailUrl={thumbnailUrl}
                       ambient
                       prevItem={prevItem}
                       nextItem={nextItem}
                       isHls={isHls}
                       fallbackSrc={fallbackSrc}
-                      details={{ ...details, autoplay: true }}
+                      // Lessons start playing on their own, unless the author
+                      // picked a thumbnail: then it shows until play is pressed
+                      // (or the author turned autoplay on).
+                      details={{ ...details, autoplay: thumbnailUrl ? !!details?.autoplay : true }}
                       thumbnails={thumbnails}
                       captions={captions}
                       chapters={chapters}
@@ -363,6 +375,7 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                 <React.Suspense fallback={<div className="absolute inset-0 animate-pulse bg-neutral-900 motion-reduce:animate-none" />}>
                   <ExternalVideoPlayer
                     provider={externalType}
+                    coverUrl={thumbnailUrl}
                     url={activity.content?.uri || ''}
                     title={activity.name}
                     startTime={details?.startTime || 0}
@@ -396,6 +409,7 @@ function VideoActivity({ activity, course, orgUuid }: VideoActivityProps) {
                 <YouTubeFacade
                   videoId={videoId}
                   title={activity.name}
+                  imageUrl={thumbnailUrl}
                   playLabel={activity.name ? `${t('activities.play_video', 'Play video')}: ${activity.name}` : t('activities.play_video', 'Play video')}
                   eager={!!activity.details?.autoplay}
                   playerVars={{

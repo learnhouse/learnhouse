@@ -4430,7 +4430,18 @@
     "video_open_original": "Video öffnen",
     "video_transcript": "Transkript",
     "video_transcript_language": "Sprache des Transkripts",
-    "video_transcript_failed": "Das Transkript konnte nicht geladen werden."
+    "video_transcript_failed": "Das Transkript konnte nicht geladen werden.",
+    "thumbnail": {
+      "title": "Vorschaubild",
+      "hint": "Wird vor dem Abspielen des Videos und auf seiner Karte im Kurs angezeigt. Ein Bild im Format 16:9 passt am besten.",
+      "upload": "Bild hochladen",
+      "replace": "Ersetzen",
+      "remove": "Entfernen",
+      "default": "Standard",
+      "saved": "Vorschaubild gespeichert",
+      "removed": "Vorschaubild entfernt",
+      "failed": "Vorschaubild konnte nicht gespeichert werden"
+    }
   },
   "embed": {
     "not_supported_title": "Diese Aktivität wird nicht unterstützt",
@@ -15416,7 +15427,8 @@
       "end_at": "Stoppen bei",
       "end_time": "Endzeit",
       "trim_hint": "Zum Beispiel 1:30. Leer lassen, um bis zum Schluss abzuspielen.",
-      "trim": "Zuschneiden"
+      "trim": "Zuschneiden",
+      "video_thumbnail_hint": "Wird vor dem Abspielen des Videos angezeigt."
     },
     "history": {
       "named": "Version benannt",

@@ -4412,7 +4412,18 @@
     "video_open_original": "動画を開く",
     "video_transcript": "文字起こし",
     "video_transcript_language": "文字起こしの言語",
-    "video_transcript_failed": "文字起こしを読み込めませんでした。"
+    "video_transcript_failed": "文字起こしを読み込めませんでした。",
+    "thumbnail": {
+      "title": "サムネイル",
+      "hint": "動画の再生前と、コース内のカードに表示されます。16:9 の画像がおすすめです。",
+      "upload": "画像をアップロード",
+      "replace": "置き換え",
+      "remove": "削除",
+      "default": "デフォルト",
+      "saved": "サムネイルを保存しました",
+      "removed": "サムネイルを削除しました",
+      "failed": "サムネイルを保存できませんでした"
+    }
   },
   "embed": {
     "not_supported_title": "このアクティビティはサポートされていません",
@@ -15383,7 +15394,8 @@
       "end_at": "停止位置",
       "end_time": "終了時間",
       "trim_hint": "例: 1:30。最後まで再生する場合は空欄にします。",
-      "trim": "トリミング"
+      "trim": "トリミング",
+      "video_thumbnail_hint": "動画の再生前に表示されます。"
     },
     "history": {
       "named": "バージョンに名前を付けました",

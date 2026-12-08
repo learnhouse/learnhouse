@@ -9,10 +9,11 @@
  so analytics and resume work for each service whose player tells us its
  position. Loom's embed has no public player API, so it only plays.
 */
-import React, { Suspense, useEffect, useMemo, useRef } from 'react'
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowSquareOut, VideoCamera } from '@phosphor-icons/react'
 import { detectVideoLink, findVideoProvider, withTrim, type ExternalPlayerProps } from './providers/registry'
+import VideoCover from './VideoCover'
 
 const IFRAME_ALLOW = 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write'
 
@@ -174,16 +175,37 @@ export function UnsupportedVideo({ url }: { url: string }) {
 /**
  * The player for a stored external video. `provider` is the stored service id
  * (`content.type` of an activity, `embedProvider` of a block).
+ *
+ * With a `coverUrl` (the author's thumbnail) the video shows that image and a
+ * play button first; the service's player loads once pressed, already playing.
+ * Videos set to autoplay skip the cover.
  */
-export default function ExternalVideoPlayer({ provider, ...props }: ExternalPlayerProps & { provider: string }) {
-  if (provider === 'vimeo') return <VimeoPlayer {...props} />
-  if (provider === 'loom') return <LoomPlayer {...props} />
+export default function ExternalVideoPlayer({
+  provider,
+  coverUrl,
+  ...props
+}: ExternalPlayerProps & { provider: string; coverUrl?: string | null }) {
+  const { t } = useTranslation()
+  const [pressed, setPressed] = useState(false)
+  if (coverUrl && !props.autoplay && !pressed) {
+    return (
+      <VideoCover
+        imageUrl={coverUrl}
+        title={props.title}
+        playLabel={props.title ? `${t('activities.play_video', 'Play video')}: ${props.title}` : t('activities.play_video', 'Play video')}
+        onPlay={() => setPressed(true)}
+      />
+    )
+  }
+  const playerProps = pressed ? { ...props, autoplay: true } : props
+  if (provider === 'vimeo') return <VimeoPlayer {...playerProps} />
+  if (provider === 'loom') return <LoomPlayer {...playerProps} />
   const registered = findVideoProvider(provider)
   if (!registered) return <UnsupportedVideo url={props.url} />
   const Player = registered.Player
   return (
     <Suspense fallback={<div className="absolute inset-0 animate-pulse bg-neutral-900 motion-reduce:animate-none" />}>
-      <Player {...props} />
+      <Player {...playerProps} />
     </Suspense>
   )
 }
