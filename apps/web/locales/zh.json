@@ -8541,6 +8541,7 @@
           "days_n": "{{count}} 天"
         },
         "extended_locked": "保留数据超过一年需要 Enterprise 套餐。",
+        "extended_locked_plan": "保留这么长时间的数据需要 {{plan}} 套餐。",
         "privacy_title": "隐私",
         "track_anonymous": "统计未登录的访客",
         "track_anonymous_description": "包括没有账户的人对页面和课程的浏览。统计时不使用 Cookie，而是使用每天更换的匿名 ID。",
@@ -19715,9 +19716,9 @@
       "top_referrers": "热门来源",
       "direct": "直接访问",
       "plan_free_desc": "适用于小型团队的基础功能",
-      "plan_standard_desc": "自定义域名、更多存储空间",
-      "plan_pro_desc": "高级分析、API 访问",
-      "plan_enterprise_desc": "多组织，一切无限制",
+      "plan_standard_desc": "支付、社区、AI 和数据分析",
+      "plan_pro_desc": "自定义域名、证书、API 和 MCP",
+      "plan_enterprise_desc": "Hub、自托管、管理员不限",
       "failed_update_plan": "更新方案失败（{{status}}）",
       "network_error": "网络错误",
       "save_plan": "保存方案",
@@ -19934,8 +19935,10 @@
       "plan_all": "全部",
       "plan_free": "免费版",
       "plan_paid": "付费",
+      "plan_trial": "试用",
       "plan_standard": "标准版",
       "plan_pro": "专业版",
+      "plan_business": "Business",
       "plan_enterprise": "企业版",
       "sort_label": "排序：",
       "sort_id": "默认",
@@ -20121,7 +20124,9 @@
       "open_menu": "打开菜单",
       "close_menu": "关闭菜单",
       "more": "更多",
-      "account_menu": "账户菜单"
+      "account_menu": "账户菜单",
+      "page_not_found": "找不到页面",
+      "page_not_found_desc": "此页面不属于这个 Backoffice。"
     },
     "nav": {
       "group_platform": "平台",
@@ -20218,7 +20223,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (旧版)",
+      "personal-family": "Family (旧版)",
+      "trial": "试用",
+      "trial_of": "{{plan}} 试用"
     },
     "lifecycle": {
       "active": "活跃",
@@ -20294,6 +20304,7 @@
         "users_new_other": "新增用户（{{count}} 天）",
         "active_orgs_7d": "活跃组织（7 天）",
         "paid_orgs": "付费组织",
+        "trial_orgs": "试用中的组织",
         "pocs_active": "进行中的 POC",
         "pocs_ending_7d": "7 天内结束的 POC"
       },
@@ -20342,6 +20353,7 @@
     "orgs": {
       "title": "组织",
       "subtitle": "平台上的每个组织，包含套餐、生命周期和健康状况。",
+      "subtitle_install": "平台上的所有组织及其套餐和状态。",
       "create_desc": "创建一个空组织。之后可以邀请其管理员。",
       "export": "导出 CSV",
       "export_failed": "导出失败。",
@@ -20520,7 +20532,7 @@
       "tags": "标签",
       "tags_hint": "小写，最多 20 个",
       "no_tags": "无标签",
-      "tag_placeholder": "例如 enterprise-lead",
+      "tag_placeholder": "例如 eu-region",
       "add_tag": "添加",
       "remove_tag": "移除标签 {{tag}}",
       "tags_max": "一个组织最多可以有 20 个标签。",
@@ -20728,7 +20740,9 @@
         "confirm_desc_other": "立即将预览的消息通过邮件发送给 {{name}} 的 {{count}} 位管理员，发送后无法撤回。",
         "sent_one": "已发送给 {{count}} 人",
         "sent_other": "已发送给 {{count}} 人"
-      }
+      },
+      "tags_only": "标签",
+      "tags_only_desc": "为组织添加标签，方便以后查找。"
     },
     "pocs": {
       "title": "POC",

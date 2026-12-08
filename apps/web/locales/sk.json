@@ -8809,6 +8809,7 @@
           "days_n": "{{count}} dní"
         },
         "extended_locked": "Uchovávanie údajov dlhšie ako rok je dostupné v pláne Enterprise.",
+        "extended_locked_plan": "Uchovávanie údajov takto dlho je dostupné v pláne {{plan}}.",
         "privacy_title": "Súkromie",
         "track_anonymous": "Počítať neprihlásených návštevníkov",
         "track_anonymous_description": "Zahrnúť zobrazenia stránok a kurzov od ľudí bez účtu. Počítajú sa bez cookies, s anonymným identifikátorom, ktorý sa mení každý deň.",
@@ -20475,9 +20476,9 @@
       "top_referrers": "Najlepšie zdroje návštevnosti",
       "direct": "Priamo",
       "plan_free_desc": "Základné funkcie pre malé tímy",
-      "plan_standard_desc": "Vlastné domény, viac úložiska",
-      "plan_pro_desc": "Pokročilá analytika, prístup k API",
-      "plan_enterprise_desc": "Viac organizácií, všetko neobmedzené",
+      "plan_standard_desc": "Platby, komunity, AI a analytika",
+      "plan_pro_desc": "Vlastné domény, certifikáty, API a MCP",
+      "plan_enterprise_desc": "Huby, vlastný hosting, neobmedzení správcovia",
       "failed_update_plan": "Plán sa nepodarilo aktualizovať ({{status}})",
       "network_error": "Chyba siete",
       "save_plan": "Uložiť plán",
@@ -20697,8 +20698,10 @@
       "plan_all": "Všetky",
       "plan_free": "Free",
       "plan_paid": "Platené",
+      "plan_trial": "Skúšobná verzia",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Zoradiť:",
       "sort_id": "Predvolené",
@@ -20890,7 +20893,9 @@
       "open_menu": "Otvoriť ponuku",
       "close_menu": "Zavrieť ponuku",
       "more": "Viac",
-      "account_menu": "Ponuka účtu"
+      "account_menu": "Ponuka účtu",
+      "page_not_found": "Stránka sa nenašla",
+      "page_not_found_desc": "Táto stránka nie je súčasťou tohto Backoffice."
     },
     "nav": {
       "group_platform": "Platforma",
@@ -20987,7 +20992,12 @@
       "free": "Zadarmo",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (starý)",
+      "personal-family": "Family (starý)",
+      "trial": "Skúšobná verzia",
+      "trial_of": "Skúšobná verzia {{plan}}"
     },
     "lifecycle": {
       "active": "Aktívna",
@@ -21069,6 +21079,7 @@
         "users_new_other": "Noví používatelia ({{count}} dní)",
         "active_orgs_7d": "Aktívne organizácie (7 dní)",
         "paid_orgs": "Platiace organizácie",
+        "trial_orgs": "Organizácie v skúšobnej verzii",
         "pocs_active": "Aktívne POC",
         "pocs_ending_7d": "POC končiace do 7 dní"
       },
@@ -21123,6 +21134,7 @@
     "orgs": {
       "title": "Organizácie",
       "subtitle": "Všetky organizácie na platforme s plánom, stavom účtu a skóre stavu.",
+      "subtitle_install": "Všetky organizácie na platforme s ich plánom a stavom.",
       "create_desc": "Vytvorí prázdnu organizáciu. Jej administrátorov môžete pozvať neskôr.",
       "export": "Exportovať CSV",
       "export_failed": "Export zlyhal.",
@@ -21315,7 +21327,7 @@
       "tags": "Štítky",
       "tags_hint": "Malé písmená, najviac 20",
       "no_tags": "Žiadne štítky",
-      "tag_placeholder": "napr. enterprise-lead",
+      "tag_placeholder": "napr. eu-region",
       "add_tag": "Pridať",
       "remove_tag": "Odstrániť štítok {{tag}}",
       "tags_max": "Organizácia môže mať najviac 20 štítkov.",
@@ -21543,7 +21555,9 @@
         "banner_hint": "Zruší ho aj akékoľvek prihlásenie alebo zmena obsahu.",
         "keep": "Zachovať organizáciu",
         "kept_toast": "Odstránenie zrušené. Organizácia zostáva."
-      }
+      },
+      "tags_only": "Štítky",
+      "tags_only_desc": "Označte organizáciu štítkami, aby ste ju neskôr ľahko našli."
     },
     "pocs": {
       "title": "POC",

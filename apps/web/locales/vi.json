@@ -8538,6 +8538,7 @@
           "days_n": "{{count}} ngày"
         },
         "extended_locked": "Lưu dữ liệu hơn một năm có trong gói Enterprise.",
+        "extended_locked_plan": "Lưu dữ liệu lâu như vậy có trong gói {{plan}}.",
         "privacy_title": "Quyền riêng tư",
         "track_anonymous": "Đếm khách chưa đăng nhập",
         "track_anonymous_description": "Bao gồm lượt xem trang và khóa học từ người không có tài khoản. Họ được đếm mà không dùng cookie, với một ID ẩn danh thay đổi mỗi ngày.",
@@ -19712,9 +19713,9 @@
       "top_referrers": "Nguồn giới thiệu hàng đầu",
       "direct": "Trực tiếp",
       "plan_free_desc": "Các tính năng cơ bản cho nhóm nhỏ",
-      "plan_standard_desc": "Tên miền tùy chỉnh, nhiều dung lượng lưu trữ hơn",
-      "plan_pro_desc": "Phân tích nâng cao, truy cập API",
-      "plan_enterprise_desc": "Đa tổ chức, mọi thứ không giới hạn",
+      "plan_standard_desc": "Thanh toán, cộng đồng, AI và phân tích",
+      "plan_pro_desc": "Tên miền riêng, chứng chỉ, API và MCP",
+      "plan_enterprise_desc": "Hub, tự lưu trữ, quản trị viên không giới hạn",
       "failed_update_plan": "Không thể cập nhật gói ({{status}})",
       "network_error": "Lỗi mạng",
       "save_plan": "Lưu gói",
@@ -19931,8 +19932,10 @@
       "plan_all": "Tất cả",
       "plan_free": "Miễn phí",
       "plan_paid": "Trả phí",
+      "plan_trial": "Dùng thử",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sắp xếp:",
       "sort_id": "Mặc định",
@@ -20118,7 +20121,9 @@
       "open_menu": "Mở menu",
       "close_menu": "Đóng menu",
       "more": "Thêm",
-      "account_menu": "Menu tài khoản"
+      "account_menu": "Menu tài khoản",
+      "page_not_found": "Không tìm thấy trang",
+      "page_not_found_desc": "Trang này không thuộc Backoffice này."
     },
     "nav": {
       "group_platform": "Nền tảng",
@@ -20215,7 +20220,12 @@
       "free": "Miễn phí",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (cũ)",
+      "personal-family": "Family (cũ)",
+      "trial": "Dùng thử",
+      "trial_of": "Dùng thử {{plan}}"
     },
     "lifecycle": {
       "active": "Đang hoạt động",
@@ -20291,6 +20301,7 @@
         "users_new_other": "Người dùng mới ({{count}} ngày)",
         "active_orgs_7d": "Tổ chức hoạt động (7 ngày)",
         "paid_orgs": "Tổ chức trả phí",
+        "trial_orgs": "Tổ chức đang dùng thử",
         "pocs_active": "POC đang hoạt động",
         "pocs_ending_7d": "POC kết thúc trong 7 ngày"
       },
@@ -20339,6 +20350,7 @@
     "orgs": {
       "title": "Tổ chức",
       "subtitle": "Mọi tổ chức trên nền tảng, kèm gói, trạng thái tài khoản và sức khỏe.",
+      "subtitle_install": "Mọi tổ chức trên nền tảng, kèm gói và trạng thái.",
       "create_desc": "Tạo một tổ chức trống. Bạn có thể mời quản trị viên của tổ chức sau.",
       "export": "Xuất CSV",
       "export_failed": "Xuất không thành công.",
@@ -20517,7 +20529,7 @@
       "tags": "Thẻ",
       "tags_hint": "Chữ thường, tối đa 20",
       "no_tags": "Không có thẻ",
-      "tag_placeholder": "ví dụ: enterprise-lead",
+      "tag_placeholder": "ví dụ: eu-region",
       "add_tag": "Thêm",
       "remove_tag": "Xóa thẻ {{tag}}",
       "tags_max": "Một tổ chức có thể có tối đa 20 thẻ.",
@@ -20725,7 +20737,9 @@
         "banner_hint": "Bất kỳ lần đăng nhập hoặc thay đổi nội dung nào cũng hủy việc xóa.",
         "keep": "Giữ tổ chức",
         "kept_toast": "Đã hủy việc xóa. Tổ chức được giữ lại."
-      }
+      },
+      "tags_only": "Thẻ",
+      "tags_only_desc": "Gắn thẻ tổ chức để dễ tìm lại sau này."
     },
     "pocs": {
       "title": "POC",

@@ -35,7 +35,13 @@ FEATURE_PLAN_REQUIREMENTS: dict[str, PlanLevel] = {
     "usergroups": "standard",
     "api_tokens": "pro",
     "webhooks": "pro",
-    "boards": "personal",
+    # The affiliate program sits under payments (Standard) in the dashboard
+    # but is a Pro feature on the pricing page.
+    "affiliates": "pro",
+    # Boards are in Pro and up on the business line. The retired Personal
+    # plans also had them: their configs below say so, and plan_includes()
+    # reads the config before this table.
+    "boards": "pro",
     "certifications": "pro",
     "paths": "pro",
     "messaging": "free",
@@ -64,16 +70,33 @@ FEATURE_PLAN_REQUIREMENTS: dict[str, PlanLevel] = {
     # most small teams don't run).
     "crm": "pro",
     "crm_salesforce": "enterprise",
+    # AI that is plan-gated on top of the credits that meter it (pricing page:
+    # AI captions are Pro and up, scheduled Atlas agents Business and up).
+    "ai_captions": "pro",
+    "scheduled_agents": "business",
 }
 
 # Atlas (chat, the AI editor, course translation) is on every plan; AI credits
 # meter it. Only scheduled Atlas agents need a plan (Business).
 ATLAS_REQUIRED_PLAN: PlanLevel = "free"
 
-# Pro orgs that existed when these moved to Business keep them until the
-# date in their config's ``legacy_pro_until`` (stamped by migration
-# v2p1a2n3s4g5, one year after the V2 plans shipped).
-LEGACY_PRO_FEATURES: frozenset[str] = frozenset({"live_sessions", "required_training", "company_seats"})
+# The plans an organization can buy today, cheapest first. Free and the
+# Personal plans are retired: orgs already on them keep them, nobody new gets
+# them. Pricing source of truth: the public pricing page and the canonical
+# "Pricing & Packaging" Notion page; tests/security/test_plan_matrix.py pins
+# every gate below to that page.
+SELF_SERVE_PLANS: tuple[str, ...] = ("standard", "pro", "business")
+
+# How far back analytics go, by plan (pricing page: 1, 1, 3 and 7 years).
+ANALYTICS_HISTORY_DAYS: dict[str, int] = {
+    "free": 365,
+    "personal": 365,
+    "personal-family": 365,
+    "standard": 365,
+    "pro": 365,
+    "business": 1095,
+    "enterprise": 2555,
+}
 
 # ============================================================================
 # Comprehensive plan feature configs (single source of truth)
@@ -333,7 +356,7 @@ PLAN_FEATURE_CONFIGS: dict[str, dict] = {
             "collaboration": {"enabled": True, "limit": 0},
             "courses": {"enabled": True, "limit": 0},
 
-            "members": {"admin_limit": 100, "enabled": True, "limit": 0},
+            "members": {"admin_limit": 0, "enabled": True, "limit": 0},
             "payments": {"enabled": True},
 
             "usergroups": {"enabled": True, "limit": 0},
@@ -426,19 +449,41 @@ def is_paying_plan(plan: str) -> bool:
 _BUSINESS_UPGRADES: list[str] = ["standard", "pro", "business", "enterprise"]
 
 
+def plan_includes(plan: str, feature: str) -> bool:
+    """Whether `plan` includes `feature`, by the plan tables alone (no
+    deployment mode, no org overrides; see resolve_feature for those).
+
+    The plan's feature config answers first, so a plan off the business line
+    (the retired Personal plans have boards but not Standard's features) is
+    read as it was sold. Gates without a feature config (certifications,
+    custom domains, drip...) follow FEATURE_PLAN_REQUIREMENTS up the business
+    line. A feature in neither table is not a plan feature: False.
+    """
+    features = PLAN_FEATURE_CONFIGS.get(plan, PLAN_FEATURE_CONFIGS["free"])["features"]
+    if feature in features:
+        return bool(features[feature].get("enabled", False))
+    required = FEATURE_PLAN_REQUIREMENTS.get(feature)
+    if required is None:
+        return False
+    if plan in ("personal", "personal-family") and required not in ("free", "personal", "personal-family"):
+        return False
+    current = PLAN_HIERARCHY.index(plan) if plan in PLAN_HIERARCHY else 0
+    return current >= PLAN_HIERARCHY.index(required)
+
+
 def get_upgrade_plan(plan: str, feature: str) -> str | None:
     """
-    Cheapest plan above `plan` whose config includes `feature`.
+    Cheapest plan above `plan` that includes `feature`.
 
     Used to label a locked feature with the plan that actually unlocks it, which
     can differ from FEATURE_PLAN_REQUIREMENTS (e.g. boards are in Personal but not
-    in Standard, so a Standard org needs Pro). Returns None when the feature is
-    already included or no plan includes it.
+    in Standard, so a Personal org moving to the business line needs Pro).
+    Returns None when the feature is already included or no plan includes it.
     """
-    if get_plan_feature_config(plan, feature).get("enabled", False):
+    if plan_includes(plan, feature):
         return None
     for candidate in get_upgrade_candidates(plan):
-        if get_plan_feature_config(candidate, feature).get("enabled", False):
+        if plan_includes(candidate, feature):
             return candidate
     return None
 

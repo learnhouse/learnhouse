@@ -171,7 +171,7 @@ async def create_usergroup(
 
     # Plan gate: the router wrapper can't see the org (it's in the body)
     from src.security.features_utils.plan_check import check_org_plan
-    await check_org_plan(org.id, "standard", "User Groups", db_session)
+    await check_org_plan(org.id, "standard", "User Groups", db_session, feature="usergroups")
 
     # Usage check: this is the usergroups limit, not courses. (Previously
     # keyed "courses", so the usergroups cap was never actually enforced.)

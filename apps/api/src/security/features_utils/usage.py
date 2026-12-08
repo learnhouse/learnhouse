@@ -804,6 +804,13 @@ async def get_all_orgs_with_overage(
 # Admin Seat Management
 # ============================================================================
 
+async def _seat_cap_exempt(org_id: int, db_session: AsyncSession) -> bool:
+    """The shared demo org joins every visitor as an admin: never capped."""
+    from src.services.demo.guards import is_demo_org
+
+    return await is_demo_org(org_id, db_session)
+
+
 async def check_admin_seat_limit(
     org_id: int,
     db_session: AsyncSession,
@@ -834,16 +841,15 @@ async def check_admin_seat_limit(
         return True
 
     org_plan = _get_org_plan(org_config)
-    # Paid plans allow tracked overage; only the free tier is hard-capped. This
-    # matches the sibling enforcers (enforce_admin_seat_limit_for_role_rights_change
-    # and the bulk role-change check), so a Pro/Enterprise admin promotion is
-    # never blocked here.
-    if org_plan not in ("free",):
-        return True
-
+    # Every plan caps admin seats (pricing: Standard 3, Pro 10, Business 25,
+    # Enterprise unlimited), the same cap invitations already apply
+    # (invitations.policy.capacity). Admins already over it keep their seat;
+    # only a new one is refused.
     limit = get_plan_limit(org_plan, "admin_seats")
     if limit <= 0:
         return True  # 0 == unlimited
+    if await _seat_cap_exempt(org_id, db_session):
+        return True
 
     current = await _get_actual_admin_seat_count(org_id, db_session)
     if current >= limit:
@@ -888,7 +894,7 @@ async def enforce_admin_seat_limit_for_role_rights_change(
     already hold instantly converts all N into admin seats, a bulk grant that
     the per-assignment gate cannot see. This validates the projected seat total
     (current seats + the holders about to be converted) against the plan limit.
-    No-op for non-SaaS, paid plans, unlimited seats, or a role held by nobody.
+    No-op for non-SaaS, unlimited seats, the demo org, or a role held by nobody.
     """
     if _is_non_saas():
         return
@@ -908,12 +914,11 @@ async def enforce_admin_seat_limit_for_role_rights_change(
     if org_config is None:
         return
     org_plan = _get_org_plan(org_config)
-    if org_plan not in ("free",):
-        return  # paid plans allow overage
-
     limit = get_plan_limit(org_plan, "admin_seats")
     if limit <= 0:
         return  # unlimited
+    if await _seat_cap_exempt(org_id, db_session):
+        return
 
     # Holders of a non-dashboard role are not currently counted as seats, so the
     # projected total is the current seat count plus everyone about to convert.
@@ -941,7 +946,7 @@ async def enforce_admin_seat_limit_for_role_change(
       dashboard-access roles consumes no new seat, so it is not blocked.
     - Granting a dashboard-access role to a user who does not already hold one
       (a promotion, or a brand-new admin membership) is gated by
-      ``check_admin_seat_limit`` and raises 403 for a free org at its limit.
+      ``check_admin_seat_limit`` and raises 403 for an org at its limit.
     """
     if not _role_grants_dashboard_access(new_role):
         return

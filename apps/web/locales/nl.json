@@ -8561,6 +8561,7 @@
           "days_n": "{{count}} dagen"
         },
         "extended_locked": "Gegevens langer dan een jaar bewaren is beschikbaar in het Enterprise-abonnement.",
+        "extended_locked_plan": "Gegevens zo lang bewaren is beschikbaar in het {{plan}}-abonnement.",
         "privacy_title": "Privacy",
         "track_anonymous": "Bezoekers tellen die niet zijn ingelogd",
         "track_anonymous_description": "Neem pagina- en cursusweergaven mee van mensen zonder account. Ze worden geteld zonder cookies, met een anonieme ID die elke dag verandert.",
@@ -19759,9 +19760,9 @@
       "top_referrers": "Top-referrers",
       "direct": "Direct",
       "plan_free_desc": "Basisfuncties voor kleine teams",
-      "plan_standard_desc": "Eigen domeinen, meer opslag",
-      "plan_pro_desc": "Geavanceerde analyses, API-toegang",
-      "plan_enterprise_desc": "Multi-org, alles onbeperkt",
+      "plan_standard_desc": "Betalingen, community’s, AI en analyses",
+      "plan_pro_desc": "Eigen domeinen, certificaten, API en MCP",
+      "plan_enterprise_desc": "Hubs, self-hosting, onbeperkt admins",
       "failed_update_plan": "Bijwerken van abonnement mislukt ({{status}})",
       "network_error": "Netwerkfout",
       "save_plan": "Abonnement opslaan",
@@ -19975,8 +19976,10 @@
       "plan_all": "Alle",
       "plan_free": "Gratis",
       "plan_paid": "Betaald",
+      "plan_trial": "Proefperiode",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sorteren:",
       "sort_id": "Standaard",
@@ -20160,7 +20163,9 @@
       "open_menu": "Menu openen",
       "close_menu": "Menu sluiten",
       "more": "Meer",
-      "account_menu": "Accountmenu"
+      "account_menu": "Accountmenu",
+      "page_not_found": "Pagina niet gevonden",
+      "page_not_found_desc": "Deze pagina hoort niet bij deze Backoffice."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20257,7 +20262,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (oud)",
+      "personal-family": "Family (oud)",
+      "trial": "Proefperiode",
+      "trial_of": "{{plan}}-proefperiode"
     },
     "lifecycle": {
       "active": "Actief",
@@ -20333,6 +20343,7 @@
         "users_new_other": "Nieuwe gebruikers ({{count}} dagen)",
         "active_orgs_7d": "Actieve orgs (7 dagen)",
         "paid_orgs": "Betalende orgs",
+        "trial_orgs": "Orgs in proefperiode",
         "pocs_active": "Actieve POC's",
         "pocs_ending_7d": "POC's die binnen 7 dagen eindigen"
       },
@@ -20381,6 +20392,7 @@
     "orgs": {
       "title": "Organisaties",
       "subtitle": "Alle organisaties op het platform, met plan, status en gezondheid.",
+      "subtitle_install": "Alle organisaties op het platform, met hun abonnement en status.",
       "create_desc": "Maakt een lege organisatie aan. Je kunt daarna de beheerders uitnodigen.",
       "export": "CSV exporteren",
       "export_failed": "De export is mislukt.",
@@ -20559,7 +20571,7 @@
       "tags": "Tags",
       "tags_hint": "Kleine letters, maximaal 20",
       "no_tags": "Geen tags",
-      "tag_placeholder": "bijv. enterprise-lead",
+      "tag_placeholder": "bijv. eu-region",
       "add_tag": "Toevoegen",
       "remove_tag": "Tag {{tag}} verwijderen",
       "tags_max": "Een organisatie kan maximaal 20 tags hebben.",
@@ -20767,7 +20779,9 @@
         "banner_hint": "Elke login of inhoudswijziging annuleert haar ook.",
         "keep": "Organisatie behouden",
         "kept_toast": "Verwijdering geannuleerd. De organisatie blijft bestaan."
-      }
+      },
+      "tags_only": "Tags",
+      "tags_only_desc": "Label de organisatie om haar later terug te vinden."
     },
     "pocs": {
       "title": "POC's",

@@ -16,7 +16,6 @@ import {
   Sun,
 } from '@phosphor-icons/react'
 import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
-import { planMeetsRequirement } from '@services/plans/plans'
 
 import { useCommandPalette } from './CommandPaletteContext'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
@@ -96,9 +95,9 @@ export default function CommandPalette() {
   const { colorScheme, toggleColorScheme } = useColorScheme()
   const plan = usePlan()
   const isWhiteLabel = isWhiteLabelPlan(plan)
-  // Atlas (EE, Pro plan): "Ask Atlas" turns what was typed into a question.
+  // Atlas (EE, every plan): "Ask Atlas" turns what was typed into a question.
   const atlas = useAtlasMini()
-  const canAskAtlas = atlas.available && planMeetsRequirement(plan, 'pro')
+  const canAskAtlas = atlas.available
   const router = useRouter()
   const { track } = useLHAnalytics('dashboard')
   const [query, setQuery] = useState('')

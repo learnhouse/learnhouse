@@ -8561,6 +8561,7 @@
           "days_n": "{{count}} روز"
         },
         "extended_locked": "نگهداری داده بیش از یک سال در طرح Enterprise در دسترس است.",
+        "extended_locked_plan": "نگهداری داده‌ها برای این مدت در طرح {{plan}} در دسترس است.",
         "privacy_title": "حریم خصوصی",
         "track_anonymous": "شمارش بازدیدکنندگانی که وارد نشده‌اند",
         "track_anonymous_description": "بازدید صفحه‌ها و دوره‌ها توسط افراد بدون حساب را هم در نظر بگیرید. آن‌ها بدون کوکی و با یک شناسه ناشناس که هر روز تغییر می‌کند شمرده می‌شوند.",
@@ -19759,9 +19760,9 @@
       "top_referrers": "ارجاع‌دهنده‌های برتر",
       "direct": "مستقیم",
       "plan_free_desc": "امکانات پایه برای تیم‌های کوچک",
-      "plan_standard_desc": "دامنه‌های سفارشی، فضای ذخیره‌سازی بیشتر",
-      "plan_pro_desc": "تحلیل‌های پیشرفته، دسترسی به API",
-      "plan_enterprise_desc": "چندسازمانی، همه‌چیز نامحدود",
+      "plan_standard_desc": "پرداخت‌ها، انجمن‌ها، هوش مصنوعی و تحلیل‌ها",
+      "plan_pro_desc": "دامنه‌های اختصاصی، گواهی‌ها، API و MCP",
+      "plan_enterprise_desc": "هاب‌ها، میزبانی شخصی، مدیران نامحدود",
       "failed_update_plan": "به‌روزرسانی طرح ناموفق بود ({{status}})",
       "network_error": "خطای شبکه",
       "save_plan": "ذخیرهٔ طرح",
@@ -19975,8 +19976,10 @@
       "plan_all": "همه",
       "plan_free": "رایگان",
       "plan_paid": "پولی",
+      "plan_trial": "آزمایشی",
       "plan_standard": "استاندارد",
       "plan_pro": "حرفه‌ای",
+      "plan_business": "تجاری",
       "plan_enterprise": "سازمانی",
       "sort_label": "مرتب‌سازی:",
       "sort_id": "پیش‌فرض",
@@ -20160,7 +20163,9 @@
       "open_menu": "باز کردن منو",
       "close_menu": "بستن منو",
       "more": "بیشتر",
-      "account_menu": "منوی حساب"
+      "account_menu": "منوی حساب",
+      "page_not_found": "صفحه پیدا نشد",
+      "page_not_found_desc": "این صفحه بخشی از این Backoffice نیست."
     },
     "nav": {
       "group_platform": "پلتفرم",
@@ -20257,7 +20262,12 @@
       "free": "رایگان",
       "standard": "استاندارد",
       "pro": "حرفه‌ای",
-      "enterprise": "سازمانی"
+      "business": "تجاری",
+      "enterprise": "سازمانی",
+      "personal": "Personal (قدیمی)",
+      "personal-family": "Family (قدیمی)",
+      "trial": "آزمایشی",
+      "trial_of": "آزمایشی {{plan}}"
     },
     "lifecycle": {
       "active": "فعال",
@@ -20333,6 +20343,7 @@
         "users_new_other": "کاربران جدید ({{count}} روز)",
         "active_orgs_7d": "سازمان‌های فعال (۷ روز)",
         "paid_orgs": "سازمان‌های پولی",
+        "trial_orgs": "سازمان‌های آزمایشی",
         "pocs_active": "POCهای فعال",
         "pocs_ending_7d": "POCهای پایان‌یابنده در ۷ روز"
       },
@@ -20381,6 +20392,7 @@
     "orgs": {
       "title": "سازمان‌ها",
       "subtitle": "همه سازمان‌های پلتفرم، با طرح، وضعیت حساب و سلامت.",
+      "subtitle_install": "همه سازمان‌های پلتفرم، با طرح و وضعیت آن‌ها.",
       "create_desc": "یک سازمان خالی می‌سازد. می‌توانید بعداً ادمین‌های آن را دعوت کنید.",
       "export": "خروجی CSV",
       "export_failed": "خروجی گرفتن ناموفق بود.",
@@ -20559,7 +20571,7 @@
       "tags": "برچسب‌ها",
       "tags_hint": "حروف کوچک، حداکثر ۲۰",
       "no_tags": "بدون برچسب",
-      "tag_placeholder": "مثلاً enterprise-lead",
+      "tag_placeholder": "مثلاً eu-region",
       "add_tag": "افزودن",
       "remove_tag": "حذف برچسب {{tag}}",
       "tags_max": "یک سازمان می‌تواند حداکثر ۲۰ برچسب داشته باشد.",
@@ -20767,7 +20779,9 @@
         "banner_hint": "هر ورود یا تغییر محتوا هم آن را لغو می‌کند.",
         "keep": "نگه‌داشتن سازمان",
         "kept_toast": "حذف لغو شد. سازمان می‌ماند."
-      }
+      },
+      "tags_only": "برچسب‌ها",
+      "tags_only_desc": "برای پیدا کردن سازمان در آینده، به آن برچسب بزنید."
     },
     "pocs": {
       "title": "POCها",

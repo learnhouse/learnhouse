@@ -8674,6 +8674,7 @@
           "days_n": "{{count}} jours"
         },
         "extended_locked": "Conserver les données plus d'un an est disponible avec l'offre Enterprise.",
+        "extended_locked_plan": "Conserver les données aussi longtemps est disponible avec le plan {{plan}}.",
         "privacy_title": "Confidentialité",
         "track_anonymous": "Compter les visiteurs non connectés",
         "track_anonymous_description": "Inclure les vues de pages et de cours des personnes sans compte. Elles sont comptées sans cookies, avec un identifiant anonyme qui change chaque jour.",
@@ -20097,9 +20098,9 @@
       "top_referrers": "Principaux référents",
       "direct": "Direct",
       "plan_free_desc": "Fonctionnalités de base pour les petites équipes",
-      "plan_standard_desc": "Domaines personnalisés, plus de stockage",
-      "plan_pro_desc": "Analytique avancée, accès API",
-      "plan_enterprise_desc": "Multi-organisations, tout illimité",
+      "plan_standard_desc": "Paiements, communautés, IA et statistiques",
+      "plan_pro_desc": "Domaines personnalisés, certificats, API et MCP",
+      "plan_enterprise_desc": "Hubs, auto-hébergement, admins illimités",
       "failed_update_plan": "Échec de la mise à jour de l'offre ({{status}})",
       "network_error": "Erreur réseau",
       "save_plan": "Enregistrer l'offre",
@@ -20316,8 +20317,10 @@
       "plan_all": "Toutes",
       "plan_free": "Gratuite",
       "plan_paid": "Payante",
+      "plan_trial": "Essai",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Tri :",
       "sort_id": "Par défaut",
@@ -20505,7 +20508,9 @@
       "open_menu": "Ouvrir le menu",
       "close_menu": "Fermer le menu",
       "more": "Plus",
-      "account_menu": "Menu du compte"
+      "account_menu": "Menu du compte",
+      "page_not_found": "Page introuvable",
+      "page_not_found_desc": "Cette page ne fait pas partie de ce Backoffice."
     },
     "nav": {
       "group_platform": "Plateforme",
@@ -20602,7 +20607,12 @@
       "free": "Gratuit",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (ancien)",
+      "personal-family": "Family (ancien)",
+      "trial": "Essai",
+      "trial_of": "Essai {{plan}}"
     },
     "lifecycle": {
       "active": "Actif",
@@ -20681,6 +20691,7 @@
         "users_new_many": "Nouveaux utilisateurs ({{count}} jours)",
         "active_orgs_7d": "Organisations actives (7 jours)",
         "paid_orgs": "Organisations payantes",
+        "trial_orgs": "Organisations en essai",
         "pocs_active": "POC actifs",
         "pocs_ending_7d": "POC se terminant sous 7 jours"
       },
@@ -20732,6 +20743,7 @@
     "orgs": {
       "title": "Organisations",
       "subtitle": "Toutes les organisations de la plateforme, avec offre, statut et santé.",
+      "subtitle_install": "Toutes les organisations de la plateforme, avec leur forfait et leur statut.",
       "create_desc": "Crée une organisation vide. Vous pourrez ensuite inviter ses admins.",
       "export": "Exporter en CSV",
       "export_failed": "L'export a échoué.",
@@ -20917,7 +20929,7 @@
       "tags": "Tags",
       "tags_hint": "En minuscules, 20 maximum",
       "no_tags": "Aucun tag",
-      "tag_placeholder": "p. ex. enterprise-lead",
+      "tag_placeholder": "p. ex. eu-region",
       "add_tag": "Ajouter",
       "remove_tag": "Retirer le tag {{tag}}",
       "tags_max": "Une organisation peut avoir jusqu'à 20 tags.",
@@ -21135,7 +21147,9 @@
         "guards_blocked_many": "{{count}} contrôles bloquent la suppression :",
         "schedule_cta_many": "Supprimer dans {{count}} jours",
         "banner_many": "Sera supprimée le {{date}} ({{count}} jours restants)"
-      }
+      },
+      "tags_only": "Étiquettes",
+      "tags_only_desc": "Étiquetez l'organisation pour la retrouver plus tard."
     },
     "pocs": {
       "title": "POC",

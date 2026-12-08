@@ -237,7 +237,7 @@ function PanelShell({
   const analyticsEdition = isOrgAnalyticsAvailable()
   const analyticsAvailable = analyticsEdition && planMeetsRequirement(plan, 'pro')
   const auditLog = getDeploymentMode() !== 'oss' && auditFeature.enabled && !!canManageOrg
-  const atlasAvailable = atlas.available && planMeetsRequirement(plan, 'pro')
+  const atlasAvailable = atlas.available
 
   const neighbours = useMemberNeighbours(userId, memberIds, listQuery)
   const found = neighbours?.status === 'found' ? neighbours : null

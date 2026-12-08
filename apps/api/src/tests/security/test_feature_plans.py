@@ -36,7 +36,7 @@ class TestFeaturePlans:
             "business",
             "enterprise",
         ]
-        assert FEATURE_PLAN_REQUIREMENTS["boards"] == "personal"
+        assert FEATURE_PLAN_REQUIREMENTS["boards"] == "pro"
         assert PLAN_LIMITS["standard"]["members"] == 0
         assert AI_CREDIT_LIMITS["enterprise"] == -1
         assert PLAN_FEATURE_CONFIGS["free"]["cloud"]["plan"] == "free"
@@ -160,5 +160,5 @@ class TestFeaturePlans:
             assert plan_meets_requirement("business", "enterprise") is False
 
     def test_get_required_plan_for_feature(self):
-        assert get_required_plan_for_feature("boards") == "personal"
+        assert get_required_plan_for_feature("boards") == "pro"
         assert get_required_plan_for_feature("unknown") is None

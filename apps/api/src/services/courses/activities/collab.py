@@ -217,7 +217,7 @@ async def get_collab_access(
     from src.security.features_utils.plan_check import check_org_plan
     from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
 
-    await check_org_plan(course.org_id, FEATURE_PLAN_REQUIREMENTS["collaboration"], "Collaboration", db_session)
+    await check_org_plan(course.org_id, FEATURE_PLAN_REQUIREMENTS["collaboration"], "Collaboration", db_session, feature="collaboration")
 
     # Turned off for the org or this activity: no room, manual saving
     from src.services.courses.activities.collab_settings import live_editing_enabled

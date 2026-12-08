@@ -8538,6 +8538,7 @@
           "days_n": "{{count}} วัน"
         },
         "extended_locked": "การเก็บข้อมูลนานกว่าหนึ่งปีใช้ได้ในแพ็กเกจ Enterprise",
+        "extended_locked_plan": "การเก็บข้อมูลนานขนาดนี้มีให้ในแพ็กเกจ {{plan}}",
         "privacy_title": "ความเป็นส่วนตัว",
         "track_anonymous": "นับผู้เข้าชมที่ไม่ได้เข้าสู่ระบบ",
         "track_anonymous_description": "รวมการดูหน้าและคอร์สจากผู้ที่ไม่มีบัญชี โดยนับแบบไม่ใช้คุกกี้ ด้วย ID นิรนามที่เปลี่ยนทุกวัน",
@@ -19712,9 +19713,9 @@
       "top_referrers": "ผู้อ้างอิงยอดนิยม",
       "direct": "โดยตรง",
       "plan_free_desc": "ฟีเจอร์พื้นฐานสำหรับทีมขนาดเล็ก",
-      "plan_standard_desc": "โดเมนแบบกำหนดเอง พื้นที่จัดเก็บมากขึ้น",
-      "plan_pro_desc": "การวิเคราะห์ขั้นสูง การเข้าถึง API",
-      "plan_enterprise_desc": "หลายองค์กร ทุกอย่างไม่จำกัด",
+      "plan_standard_desc": "การชำระเงิน ชุมชน AI และการวิเคราะห์",
+      "plan_pro_desc": "โดเมนของตัวเอง ใบรับรอง API และ MCP",
+      "plan_enterprise_desc": "ฮับ โฮสต์เอง ผู้ดูแลไม่จำกัด",
       "failed_update_plan": "อัปเดตแผนไม่สำเร็จ ({{status}})",
       "network_error": "ข้อผิดพลาดของเครือข่าย",
       "save_plan": "บันทึกแผน",
@@ -19931,8 +19932,10 @@
       "plan_all": "ทั้งหมด",
       "plan_free": "ฟรี",
       "plan_paid": "ชำระเงิน",
+      "plan_trial": "ทดลองใช้",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "บิสซิเนส",
       "plan_enterprise": "Enterprise",
       "sort_label": "เรียงตาม:",
       "sort_id": "ค่าเริ่มต้น",
@@ -20118,7 +20121,9 @@
       "open_menu": "เปิดเมนู",
       "close_menu": "ปิดเมนู",
       "more": "เพิ่มเติม",
-      "account_menu": "เมนูบัญชี"
+      "account_menu": "เมนูบัญชี",
+      "page_not_found": "ไม่พบหน้า",
+      "page_not_found_desc": "หน้านี้ไม่ได้เป็นส่วนหนึ่งของ Backoffice นี้"
     },
     "nav": {
       "group_platform": "แพลตฟอร์ม",
@@ -20215,7 +20220,12 @@
       "free": "ฟรี",
       "standard": "สแตนดาร์ด",
       "pro": "โปร",
-      "enterprise": "เอ็นเตอร์ไพรส์"
+      "business": "บิสซิเนส",
+      "enterprise": "เอ็นเตอร์ไพรส์",
+      "personal": "Personal (เดิม)",
+      "personal-family": "Family (เดิม)",
+      "trial": "ทดลองใช้",
+      "trial_of": "ทดลองใช้ {{plan}}"
     },
     "lifecycle": {
       "active": "ใช้งานอยู่",
@@ -20291,6 +20301,7 @@
         "users_new_other": "ผู้ใช้งานใหม่ ({{count}} วัน)",
         "active_orgs_7d": "องค์กรที่ใช้งานอยู่ (7 วัน)",
         "paid_orgs": "องค์กรที่จ่ายเงิน",
+        "trial_orgs": "องค์กรที่ทดลองใช้",
         "pocs_active": "POC ที่กำลังดำเนินอยู่",
         "pocs_ending_7d": "POC ที่สิ้นสุดใน 7 วัน"
       },
@@ -20339,6 +20350,7 @@
     "orgs": {
       "title": "องค์กร",
       "subtitle": "ทุกองค์กรบนแพลตฟอร์ม พร้อมแพ็กเกจ สถานะบัญชี และสุขภาพ",
+      "subtitle_install": "ทุกองค์กรบนแพลตฟอร์ม พร้อมแผนและสถานะ",
       "create_desc": "สร้างองค์กรเปล่า คุณสามารถเชิญแอดมินของมันได้ภายหลัง",
       "export": "ส่งออก CSV",
       "export_failed": "ส่งออกไม่สำเร็จ",
@@ -20517,7 +20529,7 @@
       "tags": "แท็ก",
       "tags_hint": "ตัวพิมพ์เล็ก ไม่เกิน 20",
       "no_tags": "ไม่มีแท็ก",
-      "tag_placeholder": "เช่น enterprise-lead",
+      "tag_placeholder": "เช่น eu-region",
       "add_tag": "เพิ่ม",
       "remove_tag": "นำแท็ก {{tag}} ออก",
       "tags_max": "องค์กรหนึ่งมีแท็กได้ไม่เกิน 20 แท็ก",
@@ -20725,7 +20737,9 @@
         "banner_hint": "การเข้าสู่ระบบหรือการเปลี่ยนเนื้อหาใด ๆ ก็ยกเลิกการลบเช่นกัน",
         "keep": "เก็บองค์กรไว้",
         "kept_toast": "ยกเลิกการลบแล้ว องค์กรยังอยู่"
-      }
+      },
+      "tags_only": "แท็ก",
+      "tags_only_desc": "ติดแท็กองค์กรเพื่อให้ค้นหาได้ง่ายในภายหลัง"
     },
     "pocs": {
       "title": "POC",

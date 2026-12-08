@@ -8541,6 +8541,7 @@
           "days_n": "{{count}}日"
         },
         "extended_locked": "1年を超えるデータ保存は Enterprise プランで利用できます。",
+        "extended_locked_plan": "この期間データを保持するには {{plan}} プランが必要です。",
         "privacy_title": "プライバシー",
         "track_anonymous": "ログインしていない訪問者をカウントする",
         "track_anonymous_description": "アカウントを持たない人のページやコースの閲覧を含めます。Cookie を使わず、毎日変わる匿名 ID でカウントされます。",
@@ -19715,9 +19716,9 @@
       "top_referrers": "上位の参照元",
       "direct": "ダイレクト",
       "plan_free_desc": "小規模チーム向けの基本機能",
-      "plan_standard_desc": "カスタムドメイン、ストレージ増量",
-      "plan_pro_desc": "高度なアナリティクス、APIアクセス",
-      "plan_enterprise_desc": "複数組織対応、すべて無制限",
+      "plan_standard_desc": "決済、コミュニティ、AI、分析",
+      "plan_pro_desc": "独自ドメイン、修了証、API、MCP",
+      "plan_enterprise_desc": "ハブ、セルフホスト、管理者無制限",
       "failed_update_plan": "プランを更新できませんでした（{{status}}）",
       "network_error": "ネットワークエラー",
       "save_plan": "プランを保存",
@@ -19934,8 +19935,10 @@
       "plan_all": "すべて",
       "plan_free": "Free",
       "plan_paid": "有料",
+      "plan_trial": "トライアル",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "並べ替え：",
       "sort_id": "デフォルト",
@@ -20121,7 +20124,9 @@
       "open_menu": "メニューを開く",
       "close_menu": "メニューを閉じる",
       "more": "その他",
-      "account_menu": "アカウントメニュー"
+      "account_menu": "アカウントメニュー",
+      "page_not_found": "ページが見つかりません",
+      "page_not_found_desc": "このページはこの Backoffice にはありません。"
     },
     "nav": {
       "group_platform": "プラットフォーム",
@@ -20218,7 +20223,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (旧)",
+      "personal-family": "Family (旧)",
+      "trial": "トライアル",
+      "trial_of": "{{plan}} トライアル"
     },
     "lifecycle": {
       "active": "アクティブ",
@@ -20294,6 +20304,7 @@
         "users_new_other": "新規ユーザー({{count}}日間)",
         "active_orgs_7d": "アクティブな組織(7日間)",
         "paid_orgs": "有料組織",
+        "trial_orgs": "トライアル中の組織",
         "pocs_active": "アクティブなPOC",
         "pocs_ending_7d": "7日以内に終了するPOC"
       },
@@ -20342,6 +20353,7 @@
     "orgs": {
       "title": "組織",
       "subtitle": "プラットフォーム上のすべての組織。プラン、ライフサイクル、ヘルスを表示します。",
+      "subtitle_install": "プラットフォーム上のすべての組織と、そのプランとステータス。",
       "create_desc": "空の組織を作成します。管理者は後から招待できます。",
       "export": "CSVをエクスポート",
       "export_failed": "エクスポートに失敗しました。",
@@ -20520,7 +20532,7 @@
       "tags": "タグ",
       "tags_hint": "小文字、最大20個",
       "no_tags": "タグなし",
-      "tag_placeholder": "例: enterprise-lead",
+      "tag_placeholder": "例: eu-region",
       "add_tag": "追加",
       "remove_tag": "タグ{{tag}}を削除",
       "tags_max": "1つの組織に付けられるタグは最大20個です。",
@@ -20728,7 +20740,9 @@
         "confirm_desc_other": "プレビューしたメッセージを、{{name}}の管理者{{count}}人に今すぐメールで送信します。送信は取り消せません。",
         "sent_one": "{{count}}人に送信しました",
         "sent_other": "{{count}}人に送信しました"
-      }
+      },
+      "tags_only": "タグ",
+      "tags_only_desc": "あとで見つけやすいように組織にタグを付けます。"
     },
     "pocs": {
       "title": "POC",
