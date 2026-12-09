@@ -19973,7 +19973,9 @@
       "logo_failed": "De organisatie is aangemaakt, maar het uploaden van het logo is mislukt.",
       "color": "Merkkleur",
       "color_invalid": "Gebruik een hexkleur zoals #1d4ed8",
-      "language": "Standaardtaal"
+      "language": "Standaardtaal",
+      "send_link": "Stuur een aanmeldlink als beheerder",
+      "send_link_hint": "Stuurt het adres hierboven een link die diegene beheerder van deze organisatie maakt."
     },
     "org_list": {
       "na": "n.v.t.",
@@ -20889,7 +20891,9 @@
       "restores": "Daarna terug naar {{plan}}",
       "end_desc_paid": "Gaat terug naar het abonnement {{plan}} en blijft actief. Gegevens blijven bewaard.",
       "converted_label": "Omgezet",
-      "converted_on": "Omgezet op {{date}}"
+      "converted_on": "Omgezet op {{date}}",
+      "send_link": "Stuur het contact een aanmeldlink als beheerder",
+      "send_link_hint": "Stuurt het contact een link die diegene beheerder van de organisatie maakt."
     },
     "automations": {
       "title": "Automatiseringen",
@@ -21373,7 +21377,8 @@
       "emails_send": "Organisaties mailen en campagnes uitvoeren",
       "orgs_config": "De ruwe organisatieconfiguratie bewerken",
       "impersonation_readonly": "Leden impersoneren (alleen-lezen)",
-      "impersonation_full": "Leden impersoneren met volledige toegang"
+      "impersonation_full": "Leden impersoneren met volledige toegang",
+      "orgs_access": "Beheerderstoegangslinks versturen"
     },
     "system": {
       "title": "Systeem",
@@ -23208,6 +23213,43 @@
         "admin_logged_in": "Een beheerder heeft na de aanmelding opnieuw ingelogd",
         "has_content": "Aangemaakte content-items: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Beheerderstoegang",
+      "desc": "Stuur iemand een link waarmee die zich als beheerder van deze organisatie registreert of aanmeldt.",
+      "email": "E-mail",
+      "send": "Link versturen",
+      "send_again": "Opnieuw versturen",
+      "copy_instead": "Link kopiëren",
+      "note": "Notitie",
+      "note_placeholder": "Staat in de e-mail, bijv. “Je omgeving staat klaar.”",
+      "add_note": "Notitie toevoegen",
+      "how": "Diegene kiest een wachtwoord of meldt zich aan en komt als beheerder op het dashboard. Links zijn {{days}} dagen geldig.",
+      "empty": "Nog geen links verstuurd.",
+      "copy": "Kopiëren",
+      "resend": "Opnieuw versturen",
+      "revoke": "Intrekken",
+      "revoke_title": "Deze link intrekken?",
+      "revoke_desc": "De link naar {{email}} werkt dan niet meer. Je kunt later een nieuwe sturen.",
+      "copied_toast": "Link gekopieerd",
+      "sent_toast": "Link verstuurd naar {{email}}",
+      "email_failed": "De link voor {{email}} is aangemaakt, maar de e-mail kon niet worden verstuurd. Kopieer de link in plaats daarvan.",
+      "send_failed": "Link kon niet worden aangemaakt",
+      "revoked_toast": "Link ingetrokken",
+      "accepted_meta": "{{name}} werd lid op {{date}}",
+      "sent_meta": "Verstuurd op {{date}}",
+      "created_meta": "Aangemaakt op {{date}}",
+      "by": "door {{name}}",
+      "not_delivered": "e-mail niet afgeleverd",
+      "status": {
+        "pending": "In afwachting",
+        "accepted": "Lid geworden",
+        "expired": "Verlopen",
+        "revoked": "Ingetrokken",
+        "declined": "Afgewezen"
+      },
+      "expires_in_one": "verloopt over {{count}} dag",
+      "expires_in_other": "verloopt over {{count}} dagen"
     }
   },
   "background_tasks": {

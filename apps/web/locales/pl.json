@@ -20691,7 +20691,9 @@
       "logo_failed": "Organizacja została utworzona, ale przesłanie logo się nie powiodło.",
       "color": "Kolor marki",
       "color_invalid": "Użyj koloru szesnastkowego, np. #1d4ed8",
-      "language": "Domyślny język"
+      "language": "Domyślny język",
+      "send_link": "Wyślij link logowania administratora",
+      "send_link_hint": "Wysyła na powyższy adres link, który czyni tę osobę administratorem tej organizacji."
     },
     "org_list": {
       "na": "brak danych",
@@ -21673,7 +21675,9 @@
       "restores": "Wraca do planu {{plan}} po",
       "end_desc_paid": "Wraca do planu {{plan}} i pozostaje aktywna. Dane są zachowane.",
       "converted_label": "Przekonwertowano",
-      "converted_on": "Przekonwertowano {{date}}"
+      "converted_on": "Przekonwertowano {{date}}",
+      "send_link": "Wyślij kontaktowi link logowania administratora",
+      "send_link_hint": "Wysyła kontaktowi link, który czyni go administratorem organizacji."
     },
     "automations": {
       "title": "Automatyzacje",
@@ -22167,7 +22171,8 @@
       "emails_send": "Wysyłaj e-maile do organizacji i uruchamiaj kampanie",
       "orgs_config": "Edytuj surową konfigurację organizacji",
       "impersonation_readonly": "Działanie jako członkowie (tylko do odczytu)",
-      "impersonation_full": "Działanie jako członkowie z pełnym dostępem"
+      "impersonation_full": "Działanie jako członkowie z pełnym dostępem",
+      "orgs_access": "Wysyłanie linków dostępu administratora"
     },
     "system": {
       "title": "System",
@@ -24114,6 +24119,45 @@
         "admin_logged_in": "Jeden administrator zalogował się ponownie po rejestracji",
         "has_content": "Utworzone elementy treści: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Dostęp administratora",
+      "desc": "Wyślij komuś link, dzięki któremu zarejestruje się lub zaloguje jako administrator tej organizacji.",
+      "email": "E-mail",
+      "send": "Wyślij link",
+      "send_again": "Wyślij ponownie",
+      "copy_instead": "Kopiuj link",
+      "note": "Notatka",
+      "note_placeholder": "Widoczna w e-mailu, np. „Twoja przestrzeń jest gotowa.”",
+      "add_note": "Dodaj notatkę",
+      "how": "Osoba ustawia hasło lub się loguje i trafia do panelu jako administrator. Linki są ważne {{days}} dni.",
+      "empty": "Nie wysłano jeszcze żadnych linków.",
+      "copy": "Kopiuj",
+      "resend": "Wyślij ponownie",
+      "revoke": "Wycofaj",
+      "revoke_title": "Wycofać ten link?",
+      "revoke_desc": "Link wysłany na {{email}} przestanie działać. Później możesz wysłać nowy.",
+      "copied_toast": "Link skopiowany",
+      "sent_toast": "Link wysłany na {{email}}",
+      "email_failed": "Link dla {{email}} został utworzony, ale nie udało się wysłać e-maila. Skopiuj link.",
+      "send_failed": "Nie udało się utworzyć linku",
+      "revoked_toast": "Link wycofany",
+      "accepted_meta": "{{name}} dołączył(a) {{date}}",
+      "sent_meta": "Wysłano {{date}}",
+      "created_meta": "Utworzono {{date}}",
+      "by": "przez {{name}}",
+      "not_delivered": "e-mail niedostarczony",
+      "status": {
+        "pending": "Oczekuje",
+        "accepted": "Dołączył(a)",
+        "expired": "Wygasł",
+        "revoked": "Wycofany",
+        "declined": "Odrzucony"
+      },
+      "expires_in_few": "wygasa za {{count}} dni",
+      "expires_in_many": "wygasa za {{count}} dni",
+      "expires_in_one": "wygasa za {{count}} dzień",
+      "expires_in_other": "wygasa za {{count}} dnia"
     }
   },
   "background_tasks": {

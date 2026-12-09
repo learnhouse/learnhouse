@@ -19931,7 +19931,9 @@
       "logo_failed": "Organisasi sudah dibuat, tetapi unggahan logo gagal.",
       "color": "Warna merek",
       "color_invalid": "Gunakan warna hex seperti #1d4ed8",
-      "language": "Bahasa bawaan"
+      "language": "Bahasa bawaan",
+      "send_link": "Kirim tautan masuk sebagai admin",
+      "send_link_hint": "Mengirim tautan ke alamat di atas yang menjadikannya admin organisasi ini."
     },
     "org_list": {
       "na": "N/A",
@@ -20847,7 +20849,9 @@
       "restores": "Kembali ke {{plan}} setelah",
       "end_desc_paid": "Kembali ke paket {{plan}} dan tetap aktif. Data disimpan.",
       "converted_label": "Dikonversi",
-      "converted_on": "Dikonversi {{date}}"
+      "converted_on": "Dikonversi {{date}}",
+      "send_link": "Kirim tautan masuk admin ke kontak",
+      "send_link_hint": "Mengirim tautan ke kontak yang menjadikannya admin organisasi."
     },
     "automations": {
       "title": "Otomatisasi",
@@ -21331,7 +21335,8 @@
       "emails_send": "Kirim email ke organisasi dan jalankan kampanye",
       "orgs_config": "Edit konfigurasi mentah organisasi",
       "impersonation_readonly": "Impersonasi anggota (hanya baca)",
-      "impersonation_full": "Impersonasi anggota dengan akses penuh"
+      "impersonation_full": "Impersonasi anggota dengan akses penuh",
+      "orgs_access": "Mengirim tautan akses admin"
     },
     "system": {
       "title": "Sistem",
@@ -23166,6 +23171,43 @@
         "admin_logged_in": "Seorang admin masuk lagi setelah mendaftar",
         "has_content": "Item konten yang dibuat: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Akses admin",
+      "desc": "Kirim tautan agar seseorang mendaftar atau masuk sebagai admin organisasi ini.",
+      "email": "Email",
+      "send": "Kirim tautan",
+      "send_again": "Kirim lagi",
+      "copy_instead": "Salin tautan",
+      "note": "Catatan",
+      "note_placeholder": "Ditampilkan di email, misalnya “Ruang kerja Anda sudah siap.”",
+      "add_note": "Tambahkan catatan",
+      "how": "Mereka membuat kata sandi atau masuk, lalu tiba di dasbor sebagai admin. Tautan berlaku {{days}} hari.",
+      "empty": "Belum ada tautan yang dikirim.",
+      "copy": "Salin",
+      "resend": "Kirim lagi",
+      "revoke": "Tarik",
+      "revoke_title": "Tarik tautan ini?",
+      "revoke_desc": "Tautan yang dikirim ke {{email}} tidak akan berfungsi lagi. Anda bisa mengirim yang baru nanti.",
+      "copied_toast": "Tautan disalin",
+      "sent_toast": "Tautan dikirim ke {{email}}",
+      "email_failed": "Tautan untuk {{email}} sudah dibuat, tetapi email gagal dikirim. Salin tautannya saja.",
+      "send_failed": "Tidak dapat membuat tautan",
+      "revoked_toast": "Tautan ditarik",
+      "accepted_meta": "{{name}} bergabung pada {{date}}",
+      "sent_meta": "Dikirim {{date}}",
+      "created_meta": "Dibuat {{date}}",
+      "by": "oleh {{name}}",
+      "not_delivered": "email tidak terkirim",
+      "status": {
+        "pending": "Menunggu",
+        "accepted": "Bergabung",
+        "expired": "Kedaluwarsa",
+        "revoked": "Ditarik",
+        "declined": "Ditolak"
+      },
+      "expires_in_one": "kedaluwarsa dalam {{count}} hari",
+      "expires_in_other": "kedaluwarsa dalam {{count}} hari"
     }
   },
   "background_tasks": {

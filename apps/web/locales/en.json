@@ -20000,7 +20000,9 @@
       "logo_failed": "The organization was created, but the logo upload failed.",
       "color": "Brand color",
       "color_invalid": "Use a hex color like #1d4ed8",
-      "language": "Default language"
+      "language": "Default language",
+      "send_link": "Send them an admin sign-in link",
+      "send_link_hint": "Emails the address above a link that makes them this organization's admin."
     },
     "org_list": {
       "na": "n/a",
@@ -20916,7 +20918,9 @@
       "restores": "Back to {{plan}} after",
       "end_desc_paid": "Returns to the {{plan}} plan and stays active. Data is kept.",
       "converted_label": "Converted",
-      "converted_on": "Converted {{date}}"
+      "converted_on": "Converted {{date}}",
+      "send_link": "Send the contact an admin sign-in link",
+      "send_link_hint": "Emails the contact a link that makes them an admin of the organization."
     },
     "automations": {
       "title": "Automations",
@@ -21405,7 +21409,8 @@
       "emails_send": "Email organizations and run campaigns",
       "orgs_config": "Edit raw organization config",
       "impersonation_readonly": "Impersonate members (read-only)",
-      "impersonation_full": "Impersonate members with full access"
+      "impersonation_full": "Impersonate members with full access",
+      "orgs_access": "Send admin access links"
     },
     "system": {
       "title": "System",
@@ -23240,6 +23245,43 @@
         "admin_logged_in": "An admin signed in again after signing up",
         "has_content": "Content items created: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Admin access",
+      "desc": "Send someone a link that signs them up or in as an admin of this organization.",
+      "email": "Email",
+      "send": "Send link",
+      "send_again": "Send again",
+      "copy_instead": "Copy link",
+      "note": "Note",
+      "note_placeholder": "Shown in the email, e.g. “Your workspace is ready.”",
+      "add_note": "Add a note",
+      "how": "They set a password or sign in, then land on the dashboard as an admin. Links last {{days}} days.",
+      "empty": "No links sent yet.",
+      "copy": "Copy",
+      "resend": "Send again",
+      "revoke": "Withdraw",
+      "revoke_title": "Withdraw this link?",
+      "revoke_desc": "The link sent to {{email}} will stop working. You can send a new one later.",
+      "copied_toast": "Link copied",
+      "sent_toast": "Link sent to {{email}}",
+      "email_failed": "The link for {{email}} was created, but the email could not be sent. Copy the link instead.",
+      "send_failed": "Could not create the link",
+      "revoked_toast": "Link withdrawn",
+      "accepted_meta": "{{name}} joined on {{date}}",
+      "sent_meta": "Sent {{date}}",
+      "created_meta": "Created {{date}}",
+      "by": "by {{name}}",
+      "not_delivered": "email not delivered",
+      "status": {
+        "pending": "Waiting",
+        "accepted": "Joined",
+        "expired": "Expired",
+        "revoked": "Withdrawn",
+        "declined": "Declined"
+      },
+      "expires_in_one": "expires in {{count}} day",
+      "expires_in_other": "expires in {{count}} days"
     }
   },
   "background_tasks": {
