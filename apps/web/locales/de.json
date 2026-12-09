@@ -8561,6 +8561,7 @@
           "days_n": "{{count}} Tage"
         },
         "extended_locked": "Daten länger als ein Jahr aufzubewahren ist im Enterprise-Tarif verfügbar.",
+        "extended_locked_plan": "Daten so lange aufzubewahren ist im {{plan}}-Plan verfügbar.",
         "privacy_title": "Datenschutz",
         "track_anonymous": "Nicht angemeldete Besucher zählen",
         "track_anonymous_description": "Seiten- und Kursaufrufe von Personen ohne Konto einbeziehen. Sie werden ohne Cookies gezählt, mit einer anonymen ID, die sich täglich ändert.",
@@ -19759,9 +19760,9 @@
       "top_referrers": "Top-Referrer",
       "direct": "Direkt",
       "plan_free_desc": "Grundfunktionen für kleine Teams",
-      "plan_standard_desc": "Eigene Domains, mehr Speicher",
-      "plan_pro_desc": "Erweiterte Analysen, API-Zugriff",
-      "plan_enterprise_desc": "Mehrere Organisationen, alles unbegrenzt",
+      "plan_standard_desc": "Zahlungen, Communities, KI und Analysen",
+      "plan_pro_desc": "Eigene Domains, Zertifikate, API und MCP",
+      "plan_enterprise_desc": "Hubs, Self-Hosting, unbegrenzte Admins",
       "failed_update_plan": "Tarif konnte nicht aktualisiert werden ({{status}})",
       "network_error": "Netzwerkfehler",
       "save_plan": "Tarif speichern",
@@ -19975,8 +19976,10 @@
       "plan_all": "Alle",
       "plan_free": "Kostenlos",
       "plan_paid": "Kostenpflichtig",
+      "plan_trial": "Testphase",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sortierung:",
       "sort_id": "Standard",
@@ -20160,7 +20163,9 @@
       "open_menu": "Menü öffnen",
       "close_menu": "Menü schließen",
       "more": "Mehr",
-      "account_menu": "Kontomenü"
+      "account_menu": "Kontomenü",
+      "page_not_found": "Seite nicht gefunden",
+      "page_not_found_desc": "Diese Seite gehört nicht zu diesem Backoffice."
     },
     "nav": {
       "group_platform": "Plattform",
@@ -20257,7 +20262,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (alt)",
+      "personal-family": "Family (alt)",
+      "trial": "Testphase",
+      "trial_of": "{{plan}}-Testphase"
     },
     "lifecycle": {
       "active": "Aktiv",
@@ -20333,6 +20343,7 @@
         "users_new_other": "Neue Benutzer ({{count}} Tage)",
         "active_orgs_7d": "Aktive Orgs (7 Tage)",
         "paid_orgs": "Zahlende Orgs",
+        "trial_orgs": "Orgs in der Testphase",
         "pocs_active": "Aktive POCs",
         "pocs_ending_7d": "POCs mit Ende in 7 Tagen"
       },
@@ -20381,6 +20392,7 @@
     "orgs": {
       "title": "Organisationen",
       "subtitle": "Alle Organisationen der Plattform mit Plan, Status und Health-Score.",
+      "subtitle_install": "Alle Organisationen der Plattform mit Plan und Status.",
       "create_desc": "Erstellt eine leere Organisation. Ihre Admins können Sie anschließend einladen.",
       "export": "CSV exportieren",
       "export_failed": "Der Export ist fehlgeschlagen.",
@@ -20559,7 +20571,7 @@
       "tags": "Tags",
       "tags_hint": "Kleinbuchstaben, bis zu 20",
       "no_tags": "Keine Tags",
-      "tag_placeholder": "z. B. enterprise-lead",
+      "tag_placeholder": "z. B. eu-region",
       "add_tag": "Hinzufügen",
       "remove_tag": "Tag {{tag}} entfernen",
       "tags_max": "Eine Organisation kann bis zu 20 Tags haben.",
@@ -20767,7 +20779,9 @@
         "banner_hint": "Jede Anmeldung oder Inhaltsänderung bricht sie ebenfalls ab.",
         "keep": "Organisation behalten",
         "kept_toast": "Löschung abgebrochen. Die Organisation bleibt bestehen."
-      }
+      },
+      "tags_only": "Tags",
+      "tags_only_desc": "Versehen Sie die Organisation mit Tags, um sie später wiederzufinden."
     },
     "pocs": {
       "title": "POCs",

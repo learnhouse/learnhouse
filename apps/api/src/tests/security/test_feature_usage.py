@@ -258,12 +258,26 @@ class TestFeatureUsage:
 
         # admin_seats resolves its limit straight from the plan (get_plan_limit),
         # NOT through resolve_feature; otherwise every SaaS org is wrongly told
-        # "Admin_seats is not enabled". Paid plans allow overage (never blocked);
-        # only the free tier is capped, and it 403s with "limit reached" (never a
+        # "Admin_seats is not enabled". Every plan is capped, and a full plan
+        # 403s with "limit reached" (never a
         # spurious "not enabled").
         with patch("src.security.features_utils.usage._is_non_saas", return_value=False):
-            # Paid plan (standard config seeded above) → never blocked.
+            # Standard (seeded above) under its 3-seat cap → allowed.
             assert await usage.check_admin_seat_limit(org.id, db) is True
+
+            # Paid plans are capped too (pricing: Standard 3, Pro 10, Business 25).
+            with patch("src.security.features_utils.usage._get_org_plan", return_value="pro"), \
+                 patch("src.security.features_utils.usage.get_plan_limit", return_value=10), \
+                 patch("src.security.features_utils.usage._get_actual_admin_seat_count", return_value=10):
+                with pytest.raises(HTTPException) as pro_exc:
+                    await usage.check_admin_seat_limit(org.id, db)
+            assert pro_exc.value.status_code == 403
+
+            # The shared demo org joins every visitor as an admin: never capped.
+            with patch("src.security.features_utils.usage._get_org_plan", return_value="pro"), \
+                 patch("src.security.features_utils.usage.get_plan_limit", return_value=10), \
+                 patch("src.security.features_utils.usage._seat_cap_exempt", new_callable=AsyncMock, return_value=True):
+                assert await usage.check_admin_seat_limit(org.id, db) is True
 
             # Free plan at its cap → 403 "limit reached", NOT "not enabled".
             with patch("src.security.features_utils.usage._get_org_plan", return_value="free"), \

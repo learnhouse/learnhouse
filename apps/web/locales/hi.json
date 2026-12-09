@@ -8561,6 +8561,7 @@
           "days_n": "{{count}} दिन"
         },
         "extended_locked": "एक साल से अधिक डेटा रखना Enterprise प्लान में उपलब्ध है।",
+        "extended_locked_plan": "इतने लंबे समय तक डेटा रखना {{plan}} प्लान में उपलब्ध है।",
         "privacy_title": "गोपनीयता",
         "track_anonymous": "साइन इन न किए हुए आगंतुकों को गिनें",
         "track_anonymous_description": "बिना खाते वाले लोगों के पेज और कोर्स व्यू शामिल करें। इन्हें कुकीज़ के बिना, हर दिन बदलने वाली एक गुमनाम ID से गिना जाता है।",
@@ -19759,9 +19760,9 @@
       "top_referrers": "शीर्ष रेफ़रर",
       "direct": "सीधे",
       "plan_free_desc": "छोटी टीमों के लिए बुनियादी सुविधाएं",
-      "plan_standard_desc": "कस्टम डोमेन, ज़्यादा स्टोरेज",
-      "plan_pro_desc": "एडवांस्ड एनालिटिक्स, API एक्सेस",
-      "plan_enterprise_desc": "मल्टी-ऑर्ग, सब कुछ असीमित",
+      "plan_standard_desc": "पेमेंट, कम्युनिटी, AI और एनालिटिक्स",
+      "plan_pro_desc": "कस्टम डोमेन, सर्टिफ़िकेट, API और MCP",
+      "plan_enterprise_desc": "हब, सेल्फ़-होस्टिंग, असीमित एडमिन",
       "failed_update_plan": "प्लान अपडेट नहीं हो सका ({{status}})",
       "network_error": "नेटवर्क त्रुटि",
       "save_plan": "प्लान सहेजें",
@@ -19975,8 +19976,10 @@
       "plan_all": "सभी",
       "plan_free": "मुफ़्त",
       "plan_paid": "सशुल्क",
+      "plan_trial": "ट्रायल",
       "plan_standard": "स्टैंडर्ड",
       "plan_pro": "प्रो",
+      "plan_business": "बिज़नेस",
       "plan_enterprise": "एंटरप्राइज़",
       "sort_label": "क्रम:",
       "sort_id": "डिफ़ॉल्ट",
@@ -20160,7 +20163,9 @@
       "open_menu": "मेन्यू खोलें",
       "close_menu": "मेन्यू बंद करें",
       "more": "और देखें",
-      "account_menu": "खाता मेनू"
+      "account_menu": "खाता मेनू",
+      "page_not_found": "पेज नहीं मिला",
+      "page_not_found_desc": "यह पेज इस Backoffice का हिस्सा नहीं है।"
     },
     "nav": {
       "group_platform": "प्लेटफ़ॉर्म",
@@ -20257,7 +20262,12 @@
       "free": "फ़्री",
       "standard": "स्टैंडर्ड",
       "pro": "प्रो",
-      "enterprise": "एंटरप्राइज़"
+      "business": "बिज़नेस",
+      "enterprise": "एंटरप्राइज़",
+      "personal": "Personal (पुराना)",
+      "personal-family": "Family (पुराना)",
+      "trial": "ट्रायल",
+      "trial_of": "{{plan}} ट्रायल"
     },
     "lifecycle": {
       "active": "सक्रिय",
@@ -20333,6 +20343,7 @@
         "users_new_other": "नए उपयोगकर्ता ({{count}} दिन)",
         "active_orgs_7d": "सक्रिय संगठन (7 दिन)",
         "paid_orgs": "भुगतान करने वाले संगठन",
+        "trial_orgs": "ट्रायल पर संगठन",
         "pocs_active": "सक्रिय POC",
         "pocs_ending_7d": "7 दिन में खत्म होने वाले POC"
       },
@@ -20381,6 +20392,7 @@
     "orgs": {
       "title": "संगठन",
       "subtitle": "प्लेटफ़ॉर्म का हर संगठन, प्लान, लाइफसाइकल और हेल्थ के साथ।",
+      "subtitle_install": "प्लेटफ़ॉर्म का हर संगठन, उसके प्लान और स्थिति के साथ।",
       "create_desc": "एक खाली संगठन बनाता है। बाद में आप इसके एडमिन को आमंत्रित कर सकते हैं।",
       "export": "CSV एक्सपोर्ट करें",
       "export_failed": "एक्सपोर्ट विफल रहा।",
@@ -20559,7 +20571,7 @@
       "tags": "टैग",
       "tags_hint": "छोटे अक्षर, अधिकतम 20",
       "no_tags": "कोई टैग नहीं",
-      "tag_placeholder": "जैसे enterprise-lead",
+      "tag_placeholder": "जैसे eu-region",
       "add_tag": "जोड़ें",
       "remove_tag": "टैग {{tag}} हटाएं",
       "tags_max": "एक संगठन में अधिकतम 20 टैग हो सकते हैं।",
@@ -20767,7 +20779,9 @@
         "banner_hint": "कोई भी साइन-इन या सामग्री बदलाव भी इसे रद्द कर देता है।",
         "keep": "संगठन रखें",
         "kept_toast": "हटाना रद्द किया गया। संगठन बना रहता है।"
-      }
+      },
+      "tags_only": "टैग",
+      "tags_only_desc": "संगठन को बाद में ढूँढने के लिए टैग करें।"
     },
     "pocs": {
       "title": "POC",

@@ -8538,6 +8538,7 @@
           "days_n": "{{count}} hari"
         },
         "extended_locked": "Menyimpan data lebih dari setahun tersedia di paket Enterprise.",
+        "extended_locked_plan": "Menyimpan data selama ini tersedia di paket {{plan}}.",
         "privacy_title": "Privasi",
         "track_anonymous": "Hitung pengunjung yang belum masuk",
         "track_anonymous_description": "Sertakan tampilan halaman dan kursus dari orang tanpa akun. Mereka dihitung tanpa cookie, dengan ID anonim yang berganti setiap hari.",
@@ -19712,9 +19713,9 @@
       "top_referrers": "Perujuk Teratas",
       "direct": "Langsung",
       "plan_free_desc": "Fitur dasar untuk tim kecil",
-      "plan_standard_desc": "Domain kustom, penyimpanan lebih besar",
-      "plan_pro_desc": "Analitik lanjutan, akses API",
-      "plan_enterprise_desc": "Multi-organisasi, semuanya tanpa batas",
+      "plan_standard_desc": "Pembayaran, komunitas, AI, dan analitik",
+      "plan_pro_desc": "Domain kustom, sertifikat, API, dan MCP",
+      "plan_enterprise_desc": "Hub, hosting sendiri, admin tanpa batas",
       "failed_update_plan": "Gagal memperbarui paket ({{status}})",
       "network_error": "Kesalahan jaringan",
       "save_plan": "Simpan Paket",
@@ -19931,8 +19932,10 @@
       "plan_all": "Semua",
       "plan_free": "Gratis",
       "plan_paid": "Berbayar",
+      "plan_trial": "Uji coba",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Urutkan:",
       "sort_id": "Default",
@@ -20118,7 +20121,9 @@
       "open_menu": "Buka menu",
       "close_menu": "Tutup menu",
       "more": "Lainnya",
-      "account_menu": "Menu akun"
+      "account_menu": "Menu akun",
+      "page_not_found": "Halaman tidak ditemukan",
+      "page_not_found_desc": "Halaman ini bukan bagian dari Backoffice ini."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20215,7 +20220,12 @@
       "free": "Gratis",
       "standard": "Standar",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (lama)",
+      "personal-family": "Family (lama)",
+      "trial": "Uji coba",
+      "trial_of": "Uji coba {{plan}}"
     },
     "lifecycle": {
       "active": "Aktif",
@@ -20291,6 +20301,7 @@
         "users_new_other": "Pengguna baru ({{count}} hari)",
         "active_orgs_7d": "Org aktif (7 hari)",
         "paid_orgs": "Org berbayar",
+        "trial_orgs": "Org dalam uji coba",
         "pocs_active": "POC aktif",
         "pocs_ending_7d": "POC berakhir dalam 7 hari"
       },
@@ -20339,6 +20350,7 @@
     "orgs": {
       "title": "Organisasi",
       "subtitle": "Semua organisasi di platform, lengkap dengan paket, siklus hidup, dan kesehatan.",
+      "subtitle_install": "Semua organisasi di platform, beserta paket dan statusnya.",
       "create_desc": "Membuat organisasi kosong. Anda dapat mengundang admin-nya setelahnya.",
       "export": "Ekspor CSV",
       "export_failed": "Ekspor gagal.",
@@ -20517,7 +20529,7 @@
       "tags": "Tag",
       "tags_hint": "Huruf kecil, maksimal 20",
       "no_tags": "Tanpa tag",
-      "tag_placeholder": "mis. enterprise-lead",
+      "tag_placeholder": "mis. eu-region",
       "add_tag": "Tambah",
       "remove_tag": "Hapus tag {{tag}}",
       "tags_max": "Satu organisasi dapat memiliki hingga 20 tag.",
@@ -20725,7 +20737,9 @@
         "banner_hint": "Login atau perubahan konten apa pun juga membatalkannya.",
         "keep": "Pertahankan organisasi",
         "kept_toast": "Penghapusan dibatalkan. Organisasi tetap ada."
-      }
+      },
+      "tags_only": "Tag",
+      "tags_only_desc": "Beri tag pada organisasi agar mudah ditemukan nanti."
     },
     "pocs": {
       "title": "POC",

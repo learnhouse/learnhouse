@@ -8551,6 +8551,7 @@
           "days_n": "{{count}} days"
         },
         "extended_locked": "Keeping data for more than a year is available on the Enterprise plan.",
+        "extended_locked_plan": "Keeping data this long is available on the {{plan}} plan.",
         "privacy_title": "Privacy",
         "track_anonymous": "Count visitors who aren't signed in",
         "track_anonymous_description": "Include page and course views from people without an account. They're counted without cookies, using an anonymous ID that changes every day.",
@@ -19786,9 +19787,9 @@
       "top_referrers": "Top Referrers",
       "direct": "Direct",
       "plan_free_desc": "Basic features for small teams",
-      "plan_standard_desc": "Custom domains, more storage",
-      "plan_pro_desc": "Advanced analytics, API access",
-      "plan_enterprise_desc": "Multi-org, unlimited everything",
+      "plan_standard_desc": "Payments, communities, AI and analytics",
+      "plan_pro_desc": "Custom domains, certificates, API and MCP",
+      "plan_enterprise_desc": "Hubs, self-hosting, unlimited admins",
       "failed_update_plan": "Failed to update plan ({{status}})",
       "network_error": "Network error",
       "save_plan": "Save Plan",
@@ -20002,8 +20003,10 @@
       "plan_all": "All",
       "plan_free": "Free",
       "plan_paid": "Paid",
+      "plan_trial": "Trial",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sort:",
       "sort_id": "Default",
@@ -20187,7 +20190,9 @@
       "open_menu": "Open menu",
       "close_menu": "Close menu",
       "more": "More",
-      "account_menu": "Account menu"
+      "account_menu": "Account menu",
+      "page_not_found": "Page not found",
+      "page_not_found_desc": "This page isn't part of this Backoffice."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20284,7 +20289,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (legacy)",
+      "personal-family": "Family (legacy)",
+      "trial": "Trial",
+      "trial_of": "{{plan}} trial"
     },
     "lifecycle": {
       "active": "Active",
@@ -20360,6 +20370,7 @@
         "users_new_other": "New users ({{count}} days)",
         "active_orgs_7d": "Active orgs (7 days)",
         "paid_orgs": "Paid orgs",
+        "trial_orgs": "Orgs on trial",
         "pocs_active": "Active POCs",
         "pocs_ending_7d": "POCs ending in 7 days"
       },
@@ -20408,6 +20419,7 @@
     "orgs": {
       "title": "Organizations",
       "subtitle": "Every organization on the platform, with plan, lifecycle and health.",
+      "subtitle_install": "Every organization on the platform, with its plan and status.",
       "create_desc": "Creates an empty organization. You can invite its admins afterwards.",
       "export": "Export CSV",
       "export_failed": "The export failed.",
@@ -20586,7 +20598,7 @@
       "tags": "Tags",
       "tags_hint": "Lowercase, up to 20",
       "no_tags": "No tags",
-      "tag_placeholder": "e.g. enterprise-lead",
+      "tag_placeholder": "e.g. eu-region",
       "add_tag": "Add",
       "remove_tag": "Remove tag {{tag}}",
       "tags_max": "An organization can have up to 20 tags.",
@@ -20794,7 +20806,9 @@
         "banner_hint": "Any sign-in or content change also cancels it.",
         "keep": "Keep organization",
         "kept_toast": "Deletion cancelled. The organization stays."
-      }
+      },
+      "tags_only": "Tags",
+      "tags_only_desc": "Label the organization to find it again later."
     },
     "pocs": {
       "title": "POCs",

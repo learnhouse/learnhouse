@@ -13,12 +13,18 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, is_ee_feature_licensed
 from src.core.events.database import get_db_session
 from src.db.communities.communities import Community
-from src.security.features_utils.plans import PlanLevel, plan_meets_requirement
+from src.security.features_utils.plans import (
+    FEATURE_PLAN_REQUIREMENTS,
+    PlanLevel,
+    get_upgrade_plan,
+    plan_includes,
+    plan_meets_requirement,
+)
 
 logger = logging.getLogger(__name__)
 
 
-def _check_mode_bypass(feature_name: str) -> bool | None:
+def _check_mode_bypass(feature_name: str, feature: str | None = None) -> bool | None:
     """
     Check mode-based bypass for plan dependencies.
 
@@ -31,7 +37,7 @@ def _check_mode_bypass(feature_name: str) -> bool | None:
     """
     mode = get_deployment_mode()
     if mode == 'ee':
-        feature_key = feature_name.lower().replace(' ', '_')
+        feature_key = feature or feature_name.lower().replace(' ', '_')
         if feature_key in EE_ONLY_FEATURES and not is_ee_feature_licensed(feature_key):
             raise HTTPException(
                 status_code=403,
@@ -39,7 +45,7 @@ def _check_mode_bypass(feature_name: str) -> bool | None:
             )
         return True
     if mode == 'oss':
-        feature_key = feature_name.lower().replace(' ', '_')
+        feature_key = feature or feature_name.lower().replace(' ', '_')
         if feature_key in EE_ONLY_FEATURES:
             raise HTTPException(
                 status_code=403,
@@ -108,70 +114,109 @@ async def get_org_plan(org_id: int, db_session: AsyncSession) -> PlanLevel:
     return config.get("cloud", {}).get("plan", "free")
 
 
-async def _meets_plan_or_legacy(
-    org_id: int, current_plan: str, required_plan: str, feature_name: str, db_session: AsyncSession
+async def _entitled(
+    org_id: int,
+    current_plan: str,
+    required_plan: str | None,
+    db_session: AsyncSession,
+    feature: str | None = None,
 ) -> bool:
-    """The plan check, plus the V2 grace period: a Pro org from before the
-    move keeps the features that went to Business until its
-    ``legacy_pro_until`` date."""
-    if plan_meets_requirement(current_plan, required_plan):
-        return True
-    from src.security.features_utils.plans import LEGACY_PRO_FEATURES
+    """Whether the org may use a plan-gated feature.
 
-    feature_key = feature_name.lower().replace(' ', '_')
-    if current_plan != "pro" or feature_key not in LEGACY_PRO_FEATURES:
-        return False
-    from src.security.features_utils.resolve import _legacy_pro_grant
+    With a ``feature`` key the plan tables decide (``plan_includes``: the same
+    source the pricing page, the resolver and the web read), plus a grant on
+    top of the plan from the backoffice (``overrides[feature].force_enabled``),
+    which resolve_feature also honours, so the API and the UI never disagree.
+    Without one, the older plan-hierarchy check on ``required_plan`` applies.
+    """
+    if feature is None:
+        return plan_meets_requirement(current_plan, required_plan or "free")
+    if plan_includes(current_plan, feature):
+        return True
+    from src.security.features_utils.resolve import _get_overrides
     from src.services.orgs.org_config_lookup import get_session_org_config
 
     org_config = await get_session_org_config(db_session, org_id)
-    return bool(org_config) and _legacy_pro_grant(org_config.config or {}, current_plan, feature_key)
+    config = getattr(org_config, "config", None)
+    if not isinstance(config, dict):
+        return False
+    # Only an explicit grant counts: a malformed override never unlocks.
+    return _get_overrides(config, feature).get("force_enabled") is True
 
 
-def _plan_to_buy(required_plan: str, current_plan: str) -> str:
-    """The plan an upgrade message should name. Personal plans are a separate
-    line for individual creators that organizations can't buy into, so an org
-    on the business line is pointed at the cheapest business plan instead."""
+def _plan_to_buy(required_plan: str, current_plan: str, feature: str | None = None) -> str:
+    """The plan an upgrade message should name: the cheapest plan above the
+    org's that includes the feature. Personal plans are a separate line for
+    individual creators that organizations can't buy into, so an org on the
+    business line is pointed at the cheapest business plan instead."""
     from src.security.features_utils.plans import PLAN_HIERARCHY
 
+    if feature is not None:
+        return get_upgrade_plan(current_plan, feature) or FEATURE_PLAN_REQUIREMENTS.get(feature) or required_plan
     if required_plan in ("personal", "personal-family") and current_plan not in ("personal", "personal-family"):
         below_standard = PLAN_HIERARCHY.index(current_plan) < PLAN_HIERARCHY.index("standard") if current_plan in PLAN_HIERARCHY else True
         return "standard" if below_standard else required_plan
     return required_plan
 
 
-async def check_org_plan(
+def plan_error(feature_name: str, required_plan: str | None, current_plan: str, feature: str | None = None) -> HTTPException:
+    """The 403 every plan gate raises. The wording is read by the web
+    (upgrade prompts parse the plan name), keep it stable."""
+    plan = _plan_to_buy(required_plan or FEATURE_PLAN_REQUIREMENTS.get(feature or "", "standard"), current_plan, feature)
+    return HTTPException(
+        status_code=403,
+        detail=f"{feature_name} requires a {plan.capitalize()} plan or higher. "
+        f"Your organization is currently on the {current_plan.capitalize()} plan.",
+    )
+
+
+async def enforce_org_plan(
     org_id: int,
-    required_plan: PlanLevel,
+    required_plan: str | None,
     feature_name: str,
     db_session: AsyncSession,
+    feature: str | None = None,
 ) -> bool:
-    """Service-level equivalent of the router plan dependencies, for routes
-    whose target org only appears in the request body."""
-    bypass = _check_mode_bypass(feature_name)
-    if bypass is not None:
-        return bypass
-
+    """Raise the plan 403 unless the org is entitled (SaaS only; callers
+    handle the mode bypass first)."""
     current_plan = await get_org_plan(org_id, db_session)
-    if not await _meets_plan_or_legacy(org_id, current_plan, required_plan, feature_name, db_session):
-        raise HTTPException(
-            status_code=403,
-            detail=f"{feature_name} requires a {_plan_to_buy(required_plan, current_plan).capitalize()} plan or higher. "
-            f"Your organization is currently on the {current_plan.capitalize()} plan.",
-        )
+    if not await _entitled(org_id, current_plan, required_plan, db_session, feature):
+        raise plan_error(feature_name, required_plan, current_plan, feature)
     return True
 
 
-def require_plan(required_plan: PlanLevel, feature_name: str):
+async def check_org_plan(
+    org_id: int,
+    required_plan: PlanLevel | None,
+    feature_name: str,
+    db_session: AsyncSession,
+    feature: str | None = None,
+) -> bool:
+    """Service-level equivalent of the router plan dependencies, for routes
+    whose target org only appears in the request body. Pass ``feature`` (a
+    FEATURE_PLAN_REQUIREMENTS key) so the plan tables decide."""
+    bypass = _check_mode_bypass(feature_name, feature)
+    if bypass is not None:
+        return bypass
+    return await enforce_org_plan(org_id, required_plan, feature_name, db_session, feature)
+
+
+async def check_org_feature_plan(org_id: int, feature: str, feature_name: str, db_session: AsyncSession) -> bool:
+    """``check_org_plan`` by feature key alone."""
+    return await check_org_plan(org_id, FEATURE_PLAN_REQUIREMENTS.get(feature), feature_name, db_session, feature=feature)
+
+
+def require_plan(required_plan: PlanLevel | None, feature_name: str, feature: str | None = None):
     """
     Factory function that returns a FastAPI dependency to enforce plan requirements.
 
     Usage in router:
-        dependencies=[Depends(require_plan("pro", "API Access"))]
+        dependencies=[Depends(require_feature_plan("api_tokens", "API Access"))]
 
     Args:
-        required_plan: The minimum plan level required
+        required_plan: The minimum plan level required (fallback when no feature key)
         feature_name: Human-readable feature name for error messages
+        feature: FEATURE_PLAN_REQUIREMENTS key; when given, the plan tables decide
 
     Returns:
         A FastAPI dependency function
@@ -181,50 +226,28 @@ def require_plan(required_plan: PlanLevel, feature_name: str):
         request: Request,
         db_session: AsyncSession = Depends(get_db_session),
     ):
-        bypass = _check_mode_bypass(feature_name)
+        bypass = _check_mode_bypass(feature_name, feature)
         if bypass is not None:
             return bypass
 
-        org_id = None
-
-        # Try to get org_id from path parameters first
-        org_id_param = request.path_params.get("org_id")
-        if org_id_param is not None:
-            try:
-                org_id = int(org_id_param)
-            except (ValueError, TypeError):
-                pass
-
-        # Try to get org_id from query parameters as fallback
-        if org_id is None:
-            org_id_query = request.query_params.get("org_id")
-            if org_id_query is not None:
-                try:
-                    org_id = int(org_id_query)
-                except (ValueError, TypeError):
-                    pass
-
+        org_id = _client_org_id(request)
         if org_id is None:
             raise HTTPException(
                 status_code=400,
                 detail="Organization ID is required",
             )
 
-        current_plan = await get_org_plan(org_id, db_session)
-
-        if not await _meets_plan_or_legacy(org_id, current_plan, required_plan, feature_name, db_session):
-            raise HTTPException(
-                status_code=403,
-                detail=f"{feature_name} requires a {_plan_to_buy(required_plan, current_plan).capitalize()} plan or higher. "
-                f"Your organization is currently on the {current_plan.capitalize()} plan.",
-            )
-
-        return True
+        return await enforce_org_plan(org_id, required_plan, feature_name, db_session, feature)
 
     return plan_dependency
 
 
-def require_plan_for_usergroups(required_plan: PlanLevel, feature_name: str):
+def require_feature_plan(feature: str, feature_name: str):
+    """``require_plan`` by feature key alone (the plan comes from plans.py)."""
+    return require_plan(FEATURE_PLAN_REQUIREMENTS.get(feature), feature_name, feature=feature)
+
+
+def require_plan_for_usergroups(required_plan: PlanLevel | None, feature_name: str, feature: str | None = None):
     """
     Factory function that returns a FastAPI dependency to enforce plan requirements
     for usergroup routes. Resolves org_id from usergroup_id, path params, or query params.
@@ -234,7 +257,7 @@ def require_plan_for_usergroups(required_plan: PlanLevel, feature_name: str):
         request: Request,
         db_session: AsyncSession = Depends(get_db_session),
     ):
-        bypass = _check_mode_bypass(feature_name)
+        bypass = _check_mode_bypass(feature_name, feature)
         if bypass is not None:
             return bypass
 
@@ -262,21 +285,12 @@ def require_plan_for_usergroups(required_plan: PlanLevel, feature_name: str):
             # cap is a soft ceiling here, not the last line of defence.
             return True
 
-        current_plan = await get_org_plan(org_id, db_session)
-
-        if not plan_meets_requirement(current_plan, required_plan):
-            raise HTTPException(
-                status_code=403,
-                detail=f"{feature_name} requires a {_plan_to_buy(required_plan, current_plan).capitalize()} plan or higher. "
-                f"Your organization is currently on the {current_plan.capitalize()} plan.",
-            )
-
-        return True
+        return await enforce_org_plan(org_id, required_plan, feature_name, db_session, feature)
 
     return plan_dependency
 
 
-def require_plan_for_certifications(required_plan: PlanLevel, feature_name: str):
+def require_plan_for_certifications(required_plan: PlanLevel | None, feature_name: str, feature: str | None = None):
     """
     Factory function that returns a FastAPI dependency to enforce plan requirements
     for certification routes. Resolves org_id from certification_uuid, course_uuid,
@@ -287,7 +301,7 @@ def require_plan_for_certifications(required_plan: PlanLevel, feature_name: str)
         request: Request,
         db_session: AsyncSession = Depends(get_db_session),
     ):
-        bypass = _check_mode_bypass(feature_name)
+        bypass = _check_mode_bypass(feature_name, feature)
         if bypass is not None:
             return bypass
 
@@ -349,21 +363,12 @@ def require_plan_for_certifications(required_plan: PlanLevel, feature_name: str)
             # cap is a soft ceiling here, not the last line of defence.
             return True
 
-        current_plan = await get_org_plan(org_id, db_session)
-
-        if not plan_meets_requirement(current_plan, required_plan):
-            raise HTTPException(
-                status_code=403,
-                detail=f"{feature_name} requires a {_plan_to_buy(required_plan, current_plan).capitalize()} plan or higher. "
-                f"Your organization is currently on the {current_plan.capitalize()} plan.",
-            )
-
-        return True
+        return await enforce_org_plan(org_id, required_plan, feature_name, db_session, feature)
 
     return plan_dependency
 
 
-def require_plan_for_community(required_plan: PlanLevel, feature_name: str):
+def require_plan_for_community(required_plan: PlanLevel | None, feature_name: str, feature: str | None = None):
     """
     Factory function that returns a FastAPI dependency to enforce plan requirements
     for community routes. Can handle org_id from path params, query params, or look it up
@@ -384,7 +389,7 @@ def require_plan_for_community(required_plan: PlanLevel, feature_name: str):
         request: Request,
         db_session: AsyncSession = Depends(get_db_session),
     ):
-        bypass = _check_mode_bypass(feature_name)
+        bypass = _check_mode_bypass(feature_name, feature)
         if bypass is not None:
             return bypass
 
@@ -407,21 +412,12 @@ def require_plan_for_community(required_plan: PlanLevel, feature_name: str):
             # cap is a soft ceiling here, not the last line of defence.
             return True
 
-        current_plan = await get_org_plan(org_id, db_session)
-
-        if not plan_meets_requirement(current_plan, required_plan):
-            raise HTTPException(
-                status_code=403,
-                detail=f"{feature_name} requires a {_plan_to_buy(required_plan, current_plan).capitalize()} plan or higher. "
-                f"Your organization is currently on the {current_plan.capitalize()} plan.",
-            )
-
-        return True
+        return await enforce_org_plan(org_id, required_plan, feature_name, db_session, feature)
 
     return plan_dependency
 
 
-def require_plan_for_paths(required_plan: PlanLevel, feature_name: str):
+def require_plan_for_paths(required_plan: PlanLevel | None, feature_name: str, feature: str | None = None):
     """Plan gate for learning path routes. Resolves the org from the path or
     course in the URL, else the client org_id. Routes whose org is only in the
     body (create) call ``check_org_plan`` themselves."""
@@ -430,7 +426,7 @@ def require_plan_for_paths(required_plan: PlanLevel, feature_name: str):
         request: Request,
         db_session: AsyncSession = Depends(get_db_session),
     ):
-        bypass = _check_mode_bypass(feature_name)
+        bypass = _check_mode_bypass(feature_name, feature)
         if bypass is not None:
             return bypass
 
@@ -453,13 +449,6 @@ def require_plan_for_paths(required_plan: PlanLevel, feature_name: str):
         if org_id is None:
             return True
 
-        current_plan = await get_org_plan(org_id, db_session)
-        if not plan_meets_requirement(current_plan, required_plan):
-            raise HTTPException(
-                status_code=403,
-                detail=f"{feature_name} requires a {_plan_to_buy(required_plan, current_plan).capitalize()} plan or higher. "
-                f"Your organization is currently on the {current_plan.capitalize()} plan.",
-            )
-        return True
+        return await enforce_org_plan(org_id, required_plan, feature_name, db_session, feature)
 
     return plan_dependency

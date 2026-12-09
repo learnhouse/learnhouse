@@ -8809,6 +8809,7 @@
           "days_n": "Днів: {{count}}"
         },
         "extended_locked": "Зберігання даних довше року доступне в тарифі Enterprise.",
+        "extended_locked_plan": "Зберігати дані так довго можна на тарифі {{plan}}.",
         "privacy_title": "Конфіденційність",
         "track_anonymous": "Враховувати відвідувачів без входу",
         "track_anonymous_description": "Враховувати перегляди сторінок і курсів людьми без облікового запису. Вони рахуються без cookie, з анонімним ідентифікатором, який змінюється щодня.",
@@ -20475,9 +20476,9 @@
       "top_referrers": "Топ джерел переходів",
       "direct": "Напряму",
       "plan_free_desc": "Базові функції для невеликих команд",
-      "plan_standard_desc": "Власні домени, більше сховища",
-      "plan_pro_desc": "Розширена аналітика, доступ до API",
-      "plan_enterprise_desc": "Мультиорганізація, усе необмежено",
+      "plan_standard_desc": "Платежі, спільноти, ШІ та аналітика",
+      "plan_pro_desc": "Власні домени, сертифікати, API та MCP",
+      "plan_enterprise_desc": "Хаби, власний хостинг, без ліміту адмінів",
       "failed_update_plan": "Не вдалося оновити тариф ({{status}})",
       "network_error": "Помилка мережі",
       "save_plan": "Зберегти тариф",
@@ -20697,8 +20698,10 @@
       "plan_all": "Усі",
       "plan_free": "Безкоштовний",
       "plan_paid": "Платний",
+      "plan_trial": "Пробний період",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Сортування:",
       "sort_id": "За замовчуванням",
@@ -20890,7 +20893,9 @@
       "open_menu": "Відкрити меню",
       "close_menu": "Закрити меню",
       "more": "Більше",
-      "account_menu": "Меню облікового запису"
+      "account_menu": "Меню облікового запису",
+      "page_not_found": "Сторінку не знайдено",
+      "page_not_found_desc": "Цієї сторінки немає в цьому Backoffice."
     },
     "nav": {
       "group_platform": "Платформа",
@@ -20987,7 +20992,12 @@
       "free": "Безкоштовний",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (застарілий)",
+      "personal-family": "Family (застарілий)",
+      "trial": "Пробний період",
+      "trial_of": "Пробний {{plan}}"
     },
     "lifecycle": {
       "active": "Активна",
@@ -21069,6 +21079,7 @@
         "users_new_other": "Нові користувачі ({{count}} дня)",
         "active_orgs_7d": "Активні організації (7 днів)",
         "paid_orgs": "Платні організації",
+        "trial_orgs": "Організації на пробному періоді",
         "pocs_active": "Активні POC",
         "pocs_ending_7d": "POC, що завершуються за 7 днів"
       },
@@ -21123,6 +21134,7 @@
     "orgs": {
       "title": "Організації",
       "subtitle": "Усі організації платформи з тарифом, статусом облікового запису та показником стану.",
+      "subtitle_install": "Усі організації платформи з тарифом і статусом.",
       "create_desc": "Створює порожню організацію. Її адміністраторів можна запросити пізніше.",
       "export": "Експортувати CSV",
       "export_failed": "Не вдалося експортувати.",
@@ -21315,7 +21327,7 @@
       "tags": "Теги",
       "tags_hint": "Нижній регістр, до 20",
       "no_tags": "Немає тегів",
-      "tag_placeholder": "напр. enterprise-lead",
+      "tag_placeholder": "напр. eu-region",
       "add_tag": "Додати",
       "remove_tag": "Видалити тег {{tag}}",
       "tags_max": "Організація може мати до 20 тегів.",
@@ -21543,7 +21555,9 @@
         "banner_hint": "Будь-який вхід або зміна вмісту також скасовує його.",
         "keep": "Зберегти організацію",
         "kept_toast": "Видалення скасовано. Організація залишається."
-      }
+      },
+      "tags_only": "Теги",
+      "tags_only_desc": "Позначте організацію тегами, щоб потім легко її знайти."
     },
     "pocs": {
       "title": "POC",

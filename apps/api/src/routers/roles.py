@@ -14,7 +14,7 @@ router = APIRouter()
 
 @router.post(
     "/org/{org_id}",
-    dependencies=[Depends(require_plan("pro", "Create Role"))],
+    dependencies=[Depends(require_plan("pro", "Create Role", feature="roles"))],
     response_model=RoleRead,
     summary="Create role",
     description="Create a new role for a specific organization. Requires the Pro plan feature flag.",

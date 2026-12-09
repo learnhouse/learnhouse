@@ -8674,6 +8674,7 @@
           "days_n": "{{count}} dias"
         },
         "extended_locked": "Manter os dados por mais de um ano está disponível no plano Enterprise.",
+        "extended_locked_plan": "Manter os dados por tanto tempo está disponível no plano {{plan}}.",
         "privacy_title": "Privacidade",
         "track_anonymous": "Contar visitantes sem login",
         "track_anonymous_description": "Inclua visualizações de páginas e cursos de pessoas sem conta. Elas são contadas sem cookies, com um ID anônimo que muda todos os dias.",
@@ -20097,9 +20098,9 @@
       "top_referrers": "Principais origens",
       "direct": "Direto",
       "plan_free_desc": "Recursos básicos para equipes pequenas",
-      "plan_standard_desc": "Domínios personalizados, mais armazenamento",
-      "plan_pro_desc": "Análises avançadas, acesso à API",
-      "plan_enterprise_desc": "Multi-org, tudo ilimitado",
+      "plan_standard_desc": "Pagamentos, comunidades, IA e análises",
+      "plan_pro_desc": "Domínios próprios, certificados, API e MCP",
+      "plan_enterprise_desc": "Hubs, auto-hospedagem, admins ilimitados",
       "failed_update_plan": "Falha ao atualizar o plano ({{status}})",
       "network_error": "Erro de rede",
       "save_plan": "Salvar plano",
@@ -20316,8 +20317,10 @@
       "plan_all": "Todos",
       "plan_free": "Gratuito",
       "plan_paid": "Pago",
+      "plan_trial": "Teste",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Ordenar:",
       "sort_id": "Padrão",
@@ -20505,7 +20508,9 @@
       "open_menu": "Abrir menu",
       "close_menu": "Fechar menu",
       "more": "Mais",
-      "account_menu": "Menu da conta"
+      "account_menu": "Menu da conta",
+      "page_not_found": "Página não encontrada",
+      "page_not_found_desc": "Esta página não faz parte deste Backoffice."
     },
     "nav": {
       "group_platform": "Plataforma",
@@ -20602,7 +20607,12 @@
       "free": "Gratuito",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (antigo)",
+      "personal-family": "Family (antigo)",
+      "trial": "Teste",
+      "trial_of": "Teste {{plan}}"
     },
     "lifecycle": {
       "active": "Ativa",
@@ -20681,6 +20691,7 @@
         "users_new_many": "Novos usuários ({{count}} dias)",
         "active_orgs_7d": "Orgs. ativas (7 dias)",
         "paid_orgs": "Orgs. pagantes",
+        "trial_orgs": "Orgs. em teste",
         "pocs_active": "POCs ativas",
         "pocs_ending_7d": "POCs terminando em 7 dias"
       },
@@ -20732,6 +20743,7 @@
     "orgs": {
       "title": "Organizações",
       "subtitle": "Todas as organizações da plataforma, com plano, status e saúde.",
+      "subtitle_install": "Todas as organizações da plataforma, com plano e status.",
       "create_desc": "Cria uma organização vazia. Você pode convidar os admins dela depois.",
       "export": "Exportar CSV",
       "export_failed": "A exportação falhou.",
@@ -20917,7 +20929,7 @@
       "tags": "Tags",
       "tags_hint": "Minúsculas, até 20",
       "no_tags": "Sem tags",
-      "tag_placeholder": "ex.: enterprise-lead",
+      "tag_placeholder": "ex.: eu-region",
       "add_tag": "Adicionar",
       "remove_tag": "Remover a tag {{tag}}",
       "tags_max": "Uma organização pode ter até 20 tags.",
@@ -21135,7 +21147,9 @@
         "banner_hint": "Qualquer login ou alteração de conteúdo também a cancela.",
         "keep": "Manter organização",
         "kept_toast": "Exclusão cancelada. A organização permanece."
-      }
+      },
+      "tags_only": "Etiquetas",
+      "tags_only_desc": "Etiquete a organização para encontrá-la mais tarde."
     },
     "pocs": {
       "title": "POCs",

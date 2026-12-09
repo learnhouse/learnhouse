@@ -8538,6 +8538,7 @@
           "days_n": "{{count}}일"
         },
         "extended_locked": "1년이 넘는 데이터 보관은 Enterprise 플랜에서 사용할 수 있습니다.",
+        "extended_locked_plan": "이 기간 동안 데이터를 보관하려면 {{plan}} 요금제가 필요합니다.",
         "privacy_title": "개인정보 보호",
         "track_anonymous": "로그인하지 않은 방문자 집계",
         "track_anonymous_description": "계정이 없는 사람의 페이지 및 강좌 조회를 포함합니다. 쿠키 없이 매일 바뀌는 익명 ID로 집계됩니다.",
@@ -19712,9 +19713,9 @@
       "top_referrers": "상위 유입 경로",
       "direct": "직접",
       "plan_free_desc": "소규모 팀을 위한 기본 기능",
-      "plan_standard_desc": "사용자 지정 도메인, 더 많은 저장 공간",
-      "plan_pro_desc": "고급 분석, API 접근",
-      "plan_enterprise_desc": "멀티 조직, 모든 것 무제한",
+      "plan_standard_desc": "결제, 커뮤니티, AI, 분석",
+      "plan_pro_desc": "맞춤 도메인, 수료증, API, MCP",
+      "plan_enterprise_desc": "허브, 자체 호스팅, 관리자 무제한",
       "failed_update_plan": "플랜을 업데이트하지 못했습니다 ({{status}})",
       "network_error": "네트워크 오류",
       "save_plan": "플랜 저장",
@@ -19931,8 +19932,10 @@
       "plan_all": "전체",
       "plan_free": "무료",
       "plan_paid": "유료",
+      "plan_trial": "체험",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "정렬:",
       "sort_id": "기본",
@@ -20118,7 +20121,9 @@
       "open_menu": "메뉴 열기",
       "close_menu": "메뉴 닫기",
       "more": "더 보기",
-      "account_menu": "계정 메뉴"
+      "account_menu": "계정 메뉴",
+      "page_not_found": "페이지를 찾을 수 없습니다",
+      "page_not_found_desc": "이 페이지는 이 Backoffice에 없습니다."
     },
     "nav": {
       "group_platform": "플랫폼",
@@ -20215,7 +20220,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (이전)",
+      "personal-family": "Family (이전)",
+      "trial": "체험",
+      "trial_of": "{{plan}} 체험"
     },
     "lifecycle": {
       "active": "활성",
@@ -20291,6 +20301,7 @@
         "users_new_other": "신규 사용자({{count}}일)",
         "active_orgs_7d": "활성 조직(7일)",
         "paid_orgs": "유료 조직",
+        "trial_orgs": "체험 중인 조직",
         "pocs_active": "활성 POC",
         "pocs_ending_7d": "7일 내 종료되는 POC"
       },
@@ -20339,6 +20350,7 @@
     "orgs": {
       "title": "조직",
       "subtitle": "플랫폼의 모든 조직과 플랜, 라이프사이클, 상태.",
+      "subtitle_install": "플랫폼의 모든 조직과 플랜, 상태입니다.",
       "create_desc": "빈 조직을 만듭니다. 관리자는 나중에 초대할 수 있습니다.",
       "export": "CSV 내보내기",
       "export_failed": "내보내기에 실패했습니다.",
@@ -20517,7 +20529,7 @@
       "tags": "태그",
       "tags_hint": "소문자, 최대 20개",
       "no_tags": "태그 없음",
-      "tag_placeholder": "예: enterprise-lead",
+      "tag_placeholder": "예: eu-region",
       "add_tag": "추가",
       "remove_tag": "태그 {{tag}} 제거",
       "tags_max": "조직에는 태그를 최대 20개까지 지정할 수 있습니다.",
@@ -20725,7 +20737,9 @@
         "confirm_desc_other": "미리 본 메시지를 {{name}}의 관리자 {{count}}명에게 지금 이메일로 보냅니다. 보낸 후에는 취소할 수 없습니다.",
         "sent_one": "{{count}}명에게 보냈습니다",
         "sent_other": "{{count}}명에게 보냈습니다"
-      }
+      },
+      "tags_only": "태그",
+      "tags_only_desc": "나중에 쉽게 찾을 수 있도록 조직에 태그를 붙이세요."
     },
     "pocs": {
       "title": "POC",

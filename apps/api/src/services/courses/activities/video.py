@@ -435,6 +435,9 @@ async def configure_captions(
         from src.services.security.rate_limiting import enforce_ai_rate_limit
 
         await check_feature_enabled("ai", activity.org_id, db_session)
+        from src.security.features_utils.plan_check import check_org_feature_plan
+
+        await check_org_feature_plan(activity.org_id, "ai_captions", "AI captions", db_session)
         from src.security.features_utils.ai_features import require_ai_feature
         await require_ai_feature("video_ai", activity.org_id, db_session, include_master=False)
         # Each enabled save can enqueue a paid transcription job

@@ -151,9 +151,9 @@ class TestFeatureResolve:
             "enabled": False,
             "available": False,
             "limit": 0,
-            "required_plan": "personal",
+            # Pricing page: boards are in Pro and up.
+            "required_plan": "pro",
             "disabled_by": None,
-            # Standard does not include boards, so a free org is pointed at Pro.
             "upgrade_plan": "pro",
         }
         # AI is enabled on the free plan (metered by a starter credit allowance),

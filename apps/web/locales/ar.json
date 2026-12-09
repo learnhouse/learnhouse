@@ -9057,6 +9057,7 @@
           "days_n": "{{count}} يوم"
         },
         "extended_locked": "الاحتفاظ بالبيانات لأكثر من سنة متاح في خطة Enterprise.",
+        "extended_locked_plan": "الاحتفاظ بالبيانات لهذه المدة متاح في خطة {{plan}}.",
         "privacy_title": "الخصوصية",
         "track_anonymous": "احتساب الزوار غير المسجلين",
         "track_anonymous_description": "تضمين مشاهدات الصفحات والدورات من الأشخاص الذين ليس لديهم حساب. يتم احتسابهم دون ملفات تعريف الارتباط، بمعرّف مجهول يتغير كل يوم.",
@@ -21068,9 +21069,9 @@
       "top_referrers": "أفضل المصادر المُحيلة",
       "direct": "مباشر",
       "plan_free_desc": "ميزات أساسية للفرق الصغيرة",
-      "plan_standard_desc": "نطاقات مخصصة ومساحة تخزين أكبر",
-      "plan_pro_desc": "تحليلات متقدمة والوصول إلى API",
-      "plan_enterprise_desc": "منظمات متعددة وكل شيء غير محدود",
+      "plan_standard_desc": "المدفوعات والمجتمعات والذكاء الاصطناعي والتحليلات",
+      "plan_pro_desc": "نطاقات مخصصة وشهادات وAPI وMCP",
+      "plan_enterprise_desc": "مراكز واستضافة ذاتية ومشرفون بلا حدود",
       "failed_update_plan": "تعذّر تحديث الباقة ({{status}})",
       "network_error": "خطأ في الشبكة",
       "save_plan": "حفظ الباقة",
@@ -21296,8 +21297,10 @@
       "plan_all": "الكل",
       "plan_free": "مجانية",
       "plan_paid": "مدفوعة",
+      "plan_trial": "تجريبي",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "الترتيب:",
       "sort_id": "الافتراضي",
@@ -21497,7 +21500,9 @@
       "open_menu": "فتح القائمة",
       "close_menu": "إغلاق القائمة",
       "more": "المزيد",
-      "account_menu": "قائمة الحساب"
+      "account_menu": "قائمة الحساب",
+      "page_not_found": "الصفحة غير موجودة",
+      "page_not_found_desc": "هذه الصفحة ليست جزءًا من هذا الـ Backoffice."
     },
     "nav": {
       "group_platform": "المنصة",
@@ -21594,7 +21599,12 @@
       "free": "مجانية",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (قديم)",
+      "personal-family": "Family (قديم)",
+      "trial": "تجريبي",
+      "trial_of": "تجربة {{plan}}"
     },
     "lifecycle": {
       "active": "نشط",
@@ -21682,6 +21692,7 @@
         "users_new_other": "مستخدمون جدد ({{count}} يوم)",
         "active_orgs_7d": "المنظمات النشطة (7 أيام)",
         "paid_orgs": "المنظمات المدفوعة",
+        "trial_orgs": "المنظمات في الفترة التجريبية",
         "pocs_active": "POC النشطة",
         "pocs_ending_7d": "POC تنتهي خلال 7 أيام"
       },
@@ -21742,6 +21753,7 @@
     "orgs": {
       "title": "المنظمات",
       "subtitle": "كل منظمة على المنصة مع الباقة وحالة الحساب ودرجة الصحة.",
+      "subtitle_install": "كل المؤسسات على المنصة، مع خطتها وحالتها.",
       "create_desc": "ينشئ منظمة فارغة. يمكنك دعوة مشرفيها لاحقًا.",
       "export": "تصدير CSV",
       "export_failed": "فشل التصدير.",
@@ -21948,7 +21960,7 @@
       "tags": "الوسوم",
       "tags_hint": "أحرف صغيرة، حتى 20",
       "no_tags": "لا توجد وسوم",
-      "tag_placeholder": "مثال: enterprise-lead",
+      "tag_placeholder": "مثال: eu-region",
       "add_tag": "إضافة",
       "remove_tag": "إزالة الوسم {{tag}}",
       "tags_max": "يمكن أن يكون للمنظمة حتى 20 وسمًا.",
@@ -22196,7 +22208,9 @@
         "banner_hint": "أي تسجيل دخول أو تغيير في المحتوى يلغيه أيضًا.",
         "keep": "إبقاء المنظمة",
         "kept_toast": "تم إلغاء الحذف. تبقى المنظمة."
-      }
+      },
+      "tags_only": "الوسوم",
+      "tags_only_desc": "ضع وسومًا للمؤسسة للعثور عليها لاحقًا."
     },
     "pocs": {
       "title": "POC",

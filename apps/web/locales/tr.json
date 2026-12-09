@@ -8561,6 +8561,7 @@
           "days_n": "{{count}} gün"
         },
         "extended_locked": "Verileri bir yıldan uzun saklamak Enterprise planında kullanılabilir.",
+        "extended_locked_plan": "Verileri bu kadar uzun süre saklamak {{plan}} planında kullanılabilir.",
         "privacy_title": "Gizlilik",
         "track_anonymous": "Oturum açmamış ziyaretçileri say",
         "track_anonymous_description": "Hesabı olmayan kişilerin sayfa ve kurs görüntülemelerini dahil edin. Çerez kullanılmadan, her gün değişen anonim bir kimlikle sayılırlar.",
@@ -19759,9 +19760,9 @@
       "top_referrers": "En Çok Yönlendirenler",
       "direct": "Doğrudan",
       "plan_free_desc": "Küçük ekipler için temel özellikler",
-      "plan_standard_desc": "Özel alan adları, daha fazla depolama",
-      "plan_pro_desc": "Gelişmiş analitik, API erişimi",
-      "plan_enterprise_desc": "Çoklu organizasyon, her şey sınırsız",
+      "plan_standard_desc": "Ödemeler, topluluklar, yapay zekâ ve analizler",
+      "plan_pro_desc": "Özel alan adları, sertifikalar, API ve MCP",
+      "plan_enterprise_desc": "Hub’lar, kendi sunucunda barındırma, sınırsız yönetici",
       "failed_update_plan": "Plan güncellenemedi ({{status}})",
       "network_error": "Ağ hatası",
       "save_plan": "Planı Kaydet",
@@ -19975,8 +19976,10 @@
       "plan_all": "Tümü",
       "plan_free": "Ücretsiz",
       "plan_paid": "Ücretli",
+      "plan_trial": "Deneme",
       "plan_standard": "Standart",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sırala:",
       "sort_id": "Varsayılan",
@@ -20160,7 +20163,9 @@
       "open_menu": "Menüyü aç",
       "close_menu": "Menüyü kapat",
       "more": "Daha fazla",
-      "account_menu": "Hesap menüsü"
+      "account_menu": "Hesap menüsü",
+      "page_not_found": "Sayfa bulunamadı",
+      "page_not_found_desc": "Bu sayfa bu Backoffice'in parçası değil."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20257,7 +20262,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (eski)",
+      "personal-family": "Family (eski)",
+      "trial": "Deneme",
+      "trial_of": "{{plan}} denemesi"
     },
     "lifecycle": {
       "active": "Aktif",
@@ -20333,6 +20343,7 @@
         "users_new_other": "Yeni kullanıcılar ({{count}} gün)",
         "active_orgs_7d": "Aktif organizasyonlar (7 gün)",
         "paid_orgs": "Ücretli organizasyonlar",
+        "trial_orgs": "Denemedeki organizasyonlar",
         "pocs_active": "Aktif POC'ler",
         "pocs_ending_7d": "7 gün içinde biten POC'ler"
       },
@@ -20381,6 +20392,7 @@
     "orgs": {
       "title": "Organizasyonlar",
       "subtitle": "Platformdaki tüm organizasyonlar; plan, yaşam döngüsü ve sağlık durumuyla birlikte.",
+      "subtitle_install": "Platformdaki tüm kuruluşlar, planları ve durumlarıyla.",
       "create_desc": "Boş bir organizasyon oluşturur. Yöneticilerini sonradan davet edebilirsiniz.",
       "export": "CSV olarak dışa aktar",
       "export_failed": "Dışa aktarma başarısız oldu.",
@@ -20559,7 +20571,7 @@
       "tags": "Etiketler",
       "tags_hint": "Küçük harf, en fazla 20",
       "no_tags": "Etiket yok",
-      "tag_placeholder": "ör. enterprise-lead",
+      "tag_placeholder": "ör. eu-region",
       "add_tag": "Ekle",
       "remove_tag": "{{tag}} etiketini kaldır",
       "tags_max": "Bir organizasyonun en fazla 20 etiketi olabilir.",
@@ -20767,7 +20779,9 @@
         "banner_hint": "Herhangi bir giriş veya içerik değişikliği de bunu iptal eder.",
         "keep": "Organizasyonu tut",
         "kept_toast": "Silme iptal edildi. Organizasyon kalıyor."
-      }
+      },
+      "tags_only": "Etiketler",
+      "tags_only_desc": "Kuruluşu daha sonra bulmak için etiketleyin."
     },
     "pocs": {
       "title": "POC'ler",
