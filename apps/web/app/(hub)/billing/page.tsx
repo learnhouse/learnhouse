@@ -20,7 +20,7 @@ import {
   fetchInvoices,
   billingFulfill,
 } from './_lib/billingClient'
-import { resolvePlanIdFromOrg } from './_lib/plans'
+import { resolvePlanIdFromOrg, withSubscriptionPrice } from './_lib/plans'
 import PlanUsage from './_components/PlanUsage'
 import SwitchWizard from './_components/SwitchWizard'
 import { getOrgTrial } from '@services/plans/trial'
@@ -104,6 +104,13 @@ function BillingClient() {
     enabled: isAuthenticated && !!orgId,
     staleTime: 30_000,
   })
+
+  // Retired plans (Personal, Family) are not in the price list: take their
+  // price from the org's own subscription.
+  const priceOverrides = useMemo(
+    () => withSubscriptionPrice(prices?.plans, subscription),
+    [prices?.plans, subscription],
+  )
 
   const { data: usage, isError: usageError } = useQuery({
     queryKey: ['billing', 'usage', orgId],
@@ -381,7 +388,7 @@ function BillingClient() {
                   invoices={invoices}
                   aiCredits={aiCredits}
                   packsData={packsData}
-                  priceOverrides={prices?.plans}
+                  priceOverrides={priceOverrides}
                   packPrices={prices?.packs}
                   planLimits={prices?.limits}
                   trial={trial}
@@ -397,7 +404,7 @@ function BillingClient() {
                   currentBilling={subscription?.billing ?? null}
                   currentPeriodEnd={subscription?.currentPeriodEnd ?? null}
                   downgradePreview={overview?.downgrade_preview ?? null}
-                  priceOverrides={prices?.plans}
+                  priceOverrides={priceOverrides}
                   pricesLoading={isPricesLoading}
                   planLimits={prices?.limits}
                   initialPlanId={planParam}

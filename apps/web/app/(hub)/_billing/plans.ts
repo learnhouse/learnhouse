@@ -91,6 +91,40 @@ export interface PricesResponse {
   plans?: PriceOverrides;
   packs?: PackPrices;
   limits?: PlanLimits;
+  region?: string;
+}
+
+/** What the price fallback needs from GET /api/billing/subscription. */
+export interface SubscriptionPrice {
+  plan?: string;
+  /** Stripe unit_amount, in cents. */
+  amount?: number;
+  currency?: string;
+  interval?: string;
+}
+
+/**
+ * The price list holds only plans on sale. An org still on a retired plan
+ * (Personal, Family) gets its real price from its own subscription, so its
+ * billing page shows what it actually pays instead of a static fallback.
+ */
+export function withSubscriptionPrice(
+  plans: PriceOverrides | undefined,
+  sub: SubscriptionPrice | null | undefined,
+): PriceOverrides | undefined {
+  const planId = sub?.plan;
+  if (!planId || !sub?.amount || plans?.[planId]) return plans;
+  const total = sub.amount / 100;
+  const yearly = sub.interval === "year";
+  return {
+    ...plans,
+    [planId]: {
+      monthly: yearly ? 0 : total,
+      annualPerMonth: yearly ? total / 12 : 0,
+      annualTotal: yearly ? total : 0,
+      currency: sub.currency ?? "usd",
+    },
+  };
 }
 
 const BADGE = {
@@ -272,7 +306,6 @@ export const ENTERPRISE_PLAN: Plan = {
     { label: "Hubs (multiple organizations)" },
     { label: "One app" },
     { label: "Console" },
-    { label: "White-label" },
     { label: "7 years of analytics" },
     { label: "Support SLA" },
     { label: "Self-hosted option" },
