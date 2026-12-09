@@ -196,6 +196,15 @@ These jobs run inside the API process. Most of them need Redis.
 | `LEARNHOUSE_SENTRY_DSN` | Backend Sentry DSN; also used by the web edge Sentry config as a non-public fallback. | URL | unset | API, Web edge |
 | `LEARNHOUSE_LOGFIRE_ENABLED` | CLI-generated Logfire flag. The current OSS runtime does not read it directly. | boolean | `False` in CLI-generated `.env` | CLI |
 
+## Telemetry
+
+Self-hosted installs send one anonymous check-in a day from the API server: a hashed instance id, the LearnHouse version and edition, the frontend domain, and the number of organizations and users. Nothing about learners or content is sent, and nothing runs in visitors' browsers. It is off in development mode.
+
+| Variable | Description | Type | Default / required | Used by |
+| --- | --- | --- | --- | --- |
+| `LEARNHOUSE_TELEMETRY_DISABLED` | Set to `true` to turn the daily check-in off. | boolean | `false` | API |
+| `DO_NOT_TRACK` | Set to `1` to turn the daily check-in off, same as above. | boolean | unset | API |
+
 ## Development controls
 
 | Variable | Description | Type | Default / required | Used by |
