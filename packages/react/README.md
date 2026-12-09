@@ -93,7 +93,8 @@ It also returns `enroll()`, `leave()`, `uncomplete()`, `isCompleted(activityId)`
 | `hideBlocks` | Node names to leave out |
 | `transformContent` | Rewrite the document before it renders |
 | `showTitle`, `header`, `footer` | The activity name, and slots above and below the content (each slot can be a function of the activity) |
-| `showPoweredBy` + `siteUrl` | A small link back to the activity on your LearnHouse site |
+| `siteUrl` | Your LearnHouse site. Plays and podcasts placed in a lesson show inside it, framed from this site; courses, communities and boards show as cards that link to it. Without it they are cards with no link. |
+| `showPoweredBy` | A small link back to the activity on `siteUrl` |
 | `linkTarget`, `onLinkClick` | Choose where links open, or intercept them (return `false` to cancel) |
 | `locale`, `messages`, `dir` | UI language (22 bundled), string overrides keyed like LearnHouse's locale files, and text direction |
 | `fallback`, `errorFallback` | Loading and error UI. `errorFallback` can be `(error, retry) => …` |
