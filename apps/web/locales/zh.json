@@ -19934,7 +19934,9 @@
       "logo_failed": "组织已创建,但标志上传失败。",
       "color": "品牌颜色",
       "color_invalid": "请使用 #1d4ed8 这样的十六进制颜色",
-      "language": "默认语言"
+      "language": "默认语言",
+      "send_link": "发送管理员登录链接",
+      "send_link_hint": "向上方地址发送一个链接，使其成为本组织的管理员。"
     },
     "org_list": {
       "na": "不适用",
@@ -20850,7 +20852,9 @@
       "restores": "结束后恢复为{{plan}}",
       "end_desc_paid": "将恢复为{{plan}}套餐并保持活跃，数据会保留。",
       "converted_label": "已转化",
-      "converted_on": "{{date}} 转化"
+      "converted_on": "{{date}} 转化",
+      "send_link": "向联系人发送管理员登录链接",
+      "send_link_hint": "向联系人发送一个链接，使其成为该组织的管理员。"
     },
     "automations": {
       "title": "自动化",
@@ -21334,7 +21338,8 @@
       "emails_send": "向组织发送邮件并运行营销活动",
       "orgs_config": "编辑组织的原始配置",
       "impersonation_readonly": "模拟成员（只读）",
-      "impersonation_full": "以完全访问权限模拟成员"
+      "impersonation_full": "以完全访问权限模拟成员",
+      "orgs_access": "发送管理员访问链接"
     },
     "system": {
       "title": "系统",
@@ -23169,6 +23174,43 @@
         "admin_logged_in": "有管理员在注册后再次登录",
         "has_content": "已创建的内容项：{{count}}"
       }
+    },
+    "access_links": {
+      "title": "管理员访问",
+      "desc": "给某人发送一个链接，让其以本组织管理员身份注册或登录。",
+      "email": "邮箱",
+      "send": "发送链接",
+      "send_again": "重新发送",
+      "copy_instead": "复制链接",
+      "note": "备注",
+      "note_placeholder": "显示在邮件中，例如“你的工作区已准备好。”",
+      "add_note": "添加备注",
+      "how": "对方设置密码或登录后，会以管理员身份进入仪表板。链接有效期为 {{days}} 天。",
+      "empty": "尚未发送任何链接。",
+      "copy": "复制",
+      "resend": "重新发送",
+      "revoke": "撤回",
+      "revoke_title": "撤回此链接？",
+      "revoke_desc": "发送给 {{email}} 的链接将失效。你之后可以再发送新链接。",
+      "copied_toast": "链接已复制",
+      "sent_toast": "链接已发送至 {{email}}",
+      "email_failed": "已为 {{email}} 创建链接，但邮件发送失败。请改为复制链接。",
+      "send_failed": "无法创建链接",
+      "revoked_toast": "链接已撤回",
+      "accepted_meta": "{{name}} 于 {{date}} 加入",
+      "sent_meta": "发送于 {{date}}",
+      "created_meta": "创建于 {{date}}",
+      "by": "由 {{name}} 发送",
+      "not_delivered": "邮件未送达",
+      "status": {
+        "pending": "等待中",
+        "accepted": "已加入",
+        "expired": "已过期",
+        "revoked": "已撤回",
+        "declined": "已拒绝"
+      },
+      "expires_in_one": "{{count}} 天后过期",
+      "expires_in_other": "{{count}} 天后过期"
     }
   },
   "background_tasks": {

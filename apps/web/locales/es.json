@@ -20312,7 +20312,9 @@
       "logo_failed": "La organización se creó, pero la subida del logo falló.",
       "color": "Color de marca",
       "color_invalid": "Usa un color hexadecimal como #1d4ed8",
-      "language": "Idioma predeterminado"
+      "language": "Idioma predeterminado",
+      "send_link": "Enviarle un enlace de acceso como administrador",
+      "send_link_hint": "Envía a la dirección anterior un enlace que convierte a esa persona en administradora de esta organización."
     },
     "org_list": {
       "na": "n/d",
@@ -21261,7 +21263,9 @@
       "restores": "Vuelve a {{plan}} después de",
       "end_desc_paid": "Vuelve al plan {{plan}} y sigue activa. Los datos se conservan.",
       "converted_label": "Convertido",
-      "converted_on": "Convertido el {{date}}"
+      "converted_on": "Convertido el {{date}}",
+      "send_link": "Enviar al contacto un enlace de acceso como administrador",
+      "send_link_hint": "Envía al contacto un enlace que lo convierte en administrador de la organización."
     },
     "automations": {
       "title": "Automatizaciones",
@@ -21750,7 +21754,8 @@
       "emails_send": "Enviar correos a organizaciones y ejecutar campañas",
       "orgs_config": "Editar la configuración sin procesar de las organizaciones",
       "impersonation_readonly": "Suplantar a miembros (solo lectura)",
-      "impersonation_full": "Suplantar a miembros con acceso completo"
+      "impersonation_full": "Suplantar a miembros con acceso completo",
+      "orgs_access": "Enviar enlaces de acceso de administrador"
     },
     "system": {
       "title": "Sistema",
@@ -23640,6 +23645,44 @@
         "admin_logged_in": "Un administrador volvió a iniciar sesión tras registrarse",
         "has_content": "Elementos de contenido creados: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Acceso de administrador",
+      "desc": "Envía a alguien un enlace para registrarse o iniciar sesión como administrador de esta organización.",
+      "email": "Correo electrónico",
+      "send": "Enviar enlace",
+      "send_again": "Reenviar",
+      "copy_instead": "Copiar enlace",
+      "note": "Nota",
+      "note_placeholder": "Se muestra en el correo, p. ej., «Tu espacio está listo».",
+      "add_note": "Añadir una nota",
+      "how": "La persona crea una contraseña o inicia sesión y llega al panel como administrador. Los enlaces duran {{days}} días.",
+      "empty": "Aún no se ha enviado ningún enlace.",
+      "copy": "Copiar",
+      "resend": "Reenviar",
+      "revoke": "Retirar",
+      "revoke_title": "¿Retirar este enlace?",
+      "revoke_desc": "El enlace enviado a {{email}} dejará de funcionar. Puedes enviar uno nuevo más tarde.",
+      "copied_toast": "Enlace copiado",
+      "sent_toast": "Enlace enviado a {{email}}",
+      "email_failed": "Se creó el enlace para {{email}}, pero no se pudo enviar el correo. Copia el enlace en su lugar.",
+      "send_failed": "No se pudo crear el enlace",
+      "revoked_toast": "Enlace retirado",
+      "accepted_meta": "{{name}} se unió el {{date}}",
+      "sent_meta": "Enviado el {{date}}",
+      "created_meta": "Creado el {{date}}",
+      "by": "por {{name}}",
+      "not_delivered": "correo no entregado",
+      "status": {
+        "pending": "Pendiente",
+        "accepted": "Se unió",
+        "expired": "Caducado",
+        "revoked": "Retirado",
+        "declined": "Rechazado"
+      },
+      "expires_in_many": "caduca en {{count}} días",
+      "expires_in_one": "caduca en {{count}} día",
+      "expires_in_other": "caduca en {{count}} días"
     }
   },
   "background_tasks": {

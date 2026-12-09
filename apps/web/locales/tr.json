@@ -19973,7 +19973,9 @@
       "logo_failed": "Kuruluş oluşturuldu ama logo yüklenemedi.",
       "color": "Marka rengi",
       "color_invalid": "#1d4ed8 gibi bir hex renk kullanın",
-      "language": "Varsayılan dil"
+      "language": "Varsayılan dil",
+      "send_link": "Yönetici giriş bağlantısı gönder",
+      "send_link_hint": "Yukarıdaki adrese, kişiyi bu kuruluşun yöneticisi yapan bir bağlantı gönderir."
     },
     "org_list": {
       "na": "yok",
@@ -20889,7 +20891,9 @@
       "restores": "Sonrasında {{plan}} planına döner",
       "end_desc_paid": "{{plan}} planına döner ve aktif kalır. Veriler korunur.",
       "converted_label": "Dönüştürüldü",
-      "converted_on": "{{date}} tarihinde dönüştürüldü"
+      "converted_on": "{{date}} tarihinde dönüştürüldü",
+      "send_link": "İletişim kişisine yönetici giriş bağlantısı gönder",
+      "send_link_hint": "İletişim kişisine, onu kuruluşun yöneticisi yapan bir bağlantı gönderir."
     },
     "automations": {
       "title": "Otomasyonlar",
@@ -21373,7 +21377,8 @@
       "emails_send": "Organizasyonlara e-posta gönder ve kampanyaları çalıştır",
       "orgs_config": "Ham organizasyon yapılandırmasını düzenle",
       "impersonation_readonly": "Üyelerin kimliğine bürün (salt okunur)",
-      "impersonation_full": "Üyelerin kimliğine tam erişimle bürün"
+      "impersonation_full": "Üyelerin kimliğine tam erişimle bürün",
+      "orgs_access": "Yönetici erişim bağlantıları gönderme"
     },
     "system": {
       "title": "Sistem",
@@ -23208,6 +23213,43 @@
         "admin_logged_in": "Bir yönetici kayıttan sonra tekrar giriş yaptı",
         "has_content": "Oluşturulan içerik öğeleri: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Yönetici erişimi",
+      "desc": "Birine, bu kuruluşun yöneticisi olarak kaydolması veya giriş yapması için bir bağlantı gönderin.",
+      "email": "E-posta",
+      "send": "Bağlantı gönder",
+      "send_again": "Yeniden gönder",
+      "copy_instead": "Bağlantıyı kopyala",
+      "note": "Not",
+      "note_placeholder": "E-postada gösterilir, ör. “Çalışma alanınız hazır.”",
+      "add_note": "Not ekle",
+      "how": "Kişi bir şifre belirler veya giriş yapar, ardından yönetici olarak panele gelir. Bağlantılar {{days}} gün geçerlidir.",
+      "empty": "Henüz bağlantı gönderilmedi.",
+      "copy": "Kopyala",
+      "resend": "Yeniden gönder",
+      "revoke": "Geri çek",
+      "revoke_title": "Bu bağlantı geri çekilsin mi?",
+      "revoke_desc": "{{email}} adresine gönderilen bağlantı artık çalışmayacak. Daha sonra yenisini gönderebilirsiniz.",
+      "copied_toast": "Bağlantı kopyalandı",
+      "sent_toast": "Bağlantı {{email}} adresine gönderildi",
+      "email_failed": "{{email}} için bağlantı oluşturuldu ancak e-posta gönderilemedi. Bunun yerine bağlantıyı kopyalayın.",
+      "send_failed": "Bağlantı oluşturulamadı",
+      "revoked_toast": "Bağlantı geri çekildi",
+      "accepted_meta": "{{name}}, {{date}} tarihinde katıldı",
+      "sent_meta": "{{date}} tarihinde gönderildi",
+      "created_meta": "{{date}} tarihinde oluşturuldu",
+      "by": "gönderen: {{name}}",
+      "not_delivered": "e-posta teslim edilmedi",
+      "status": {
+        "pending": "Bekliyor",
+        "accepted": "Katıldı",
+        "expired": "Süresi doldu",
+        "revoked": "Geri çekildi",
+        "declined": "Reddedildi"
+      },
+      "expires_in_one": "{{count}} gün içinde sona eriyor",
+      "expires_in_other": "{{count}} gün içinde sona eriyor"
     }
   },
   "background_tasks": {

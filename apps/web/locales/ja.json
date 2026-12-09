@@ -19934,7 +19934,9 @@
       "logo_failed": "組織は作成されましたが、ロゴのアップロードに失敗しました。",
       "color": "ブランドカラー",
       "color_invalid": "#1d4ed8 のような 16 進数の色を使ってください",
-      "language": "デフォルトの言語"
+      "language": "デフォルトの言語",
+      "send_link": "管理者サインインリンクを送信",
+      "send_link_hint": "上のアドレスに、この組織の管理者になれるリンクを送信します。"
     },
     "org_list": {
       "na": "該当なし",
@@ -20850,7 +20852,9 @@
       "restores": "終了後に{{plan}}へ戻ります",
       "end_desc_paid": "{{plan}}プランに戻り、アクティブのままです。データは保持されます。",
       "converted_label": "転換済み",
-      "converted_on": "{{date}}に転換"
+      "converted_on": "{{date}}に転換",
+      "send_link": "担当者に管理者サインインリンクを送信",
+      "send_link_hint": "担当者に、組織の管理者になれるリンクを送信します。"
     },
     "automations": {
       "title": "自動化",
@@ -21334,7 +21338,8 @@
       "emails_send": "組織へのメール送信とキャンペーンの実行",
       "orgs_config": "組織の生の設定を編集",
       "impersonation_readonly": "メンバーになりすます（読み取り専用）",
-      "impersonation_full": "フルアクセスでメンバーになりすます"
+      "impersonation_full": "フルアクセスでメンバーになりすます",
+      "orgs_access": "管理者アクセスリンクの送信"
     },
     "system": {
       "title": "システム",
@@ -23169,6 +23174,43 @@
         "admin_logged_in": "管理者の1人がサインアップ後に再度サインイン",
         "has_content": "作成されたコンテンツ数：{{count}}"
       }
+    },
+    "access_links": {
+      "title": "管理者アクセス",
+      "desc": "この組織の管理者として登録またはサインインできるリンクを送信します。",
+      "email": "メールアドレス",
+      "send": "リンクを送信",
+      "send_again": "再送信",
+      "copy_instead": "リンクをコピー",
+      "note": "メモ",
+      "note_placeholder": "メールに表示されます（例:「ワークスペースの準備ができました。」）",
+      "add_note": "メモを追加",
+      "how": "受け取った人はパスワードを設定するかサインインし、管理者としてダッシュボードに移動します。リンクの有効期間は{{days}}日です。",
+      "empty": "まだリンクは送信されていません。",
+      "copy": "コピー",
+      "resend": "再送信",
+      "revoke": "取り消す",
+      "revoke_title": "このリンクを取り消しますか？",
+      "revoke_desc": "{{email}} に送信したリンクは使えなくなります。後で新しいリンクを送信できます。",
+      "copied_toast": "リンクをコピーしました",
+      "sent_toast": "{{email}} にリンクを送信しました",
+      "email_failed": "{{email}} 用のリンクは作成されましたが、メールを送信できませんでした。代わりにリンクをコピーしてください。",
+      "send_failed": "リンクを作成できませんでした",
+      "revoked_toast": "リンクを取り消しました",
+      "accepted_meta": "{{name}} が {{date}} に参加",
+      "sent_meta": "{{date}} に送信",
+      "created_meta": "{{date}} に作成",
+      "by": "送信者: {{name}}",
+      "not_delivered": "メール未配信",
+      "status": {
+        "pending": "保留中",
+        "accepted": "参加済み",
+        "expired": "期限切れ",
+        "revoked": "取り消し済み",
+        "declined": "辞退"
+      },
+      "expires_in_one": "あと{{count}}日で期限切れ",
+      "expires_in_other": "あと{{count}}日で期限切れ"
     }
   },
   "background_tasks": {

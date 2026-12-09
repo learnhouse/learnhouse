@@ -19931,7 +19931,9 @@
       "logo_failed": "Đã tạo tổ chức nhưng tải logo lên thất bại.",
       "color": "Màu thương hiệu",
       "color_invalid": "Dùng màu hex như #1d4ed8",
-      "language": "Ngôn ngữ mặc định"
+      "language": "Ngôn ngữ mặc định",
+      "send_link": "Gửi liên kết đăng nhập quản trị viên",
+      "send_link_hint": "Gửi tới địa chỉ ở trên một liên kết giúp người đó trở thành quản trị viên của tổ chức này."
     },
     "org_list": {
       "na": "không có",
@@ -20847,7 +20849,9 @@
       "restores": "Quay về {{plan}} sau",
       "end_desc_paid": "Quay về gói {{plan}} và vẫn hoạt động. Dữ liệu được giữ lại.",
       "converted_label": "Đã chuyển đổi",
-      "converted_on": "Chuyển đổi {{date}}"
+      "converted_on": "Chuyển đổi {{date}}",
+      "send_link": "Gửi cho người liên hệ liên kết đăng nhập quản trị viên",
+      "send_link_hint": "Gửi cho người liên hệ một liên kết giúp họ trở thành quản trị viên của tổ chức."
     },
     "automations": {
       "title": "Tự động hóa",
@@ -21331,7 +21335,8 @@
       "emails_send": "Gửi email cho tổ chức và chạy chiến dịch",
       "orgs_config": "Chỉnh sửa cấu hình thô của tổ chức",
       "impersonation_readonly": "Đóng vai thành viên (chỉ đọc)",
-      "impersonation_full": "Đóng vai thành viên với toàn quyền"
+      "impersonation_full": "Đóng vai thành viên với toàn quyền",
+      "orgs_access": "Gửi liên kết quyền quản trị"
     },
     "system": {
       "title": "Hệ thống",
@@ -23166,6 +23171,43 @@
         "admin_logged_in": "Một quản trị viên đã đăng nhập lại sau khi đăng ký",
         "has_content": "Số mục nội dung đã tạo: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Quyền quản trị",
+      "desc": "Gửi cho ai đó một liên kết để đăng ký hoặc đăng nhập với vai trò quản trị viên của tổ chức này.",
+      "email": "Email",
+      "send": "Gửi liên kết",
+      "send_again": "Gửi lại",
+      "copy_instead": "Sao chép liên kết",
+      "note": "Ghi chú",
+      "note_placeholder": "Hiển thị trong email, ví dụ “Không gian của bạn đã sẵn sàng.”",
+      "add_note": "Thêm ghi chú",
+      "how": "Người nhận đặt mật khẩu hoặc đăng nhập, rồi vào bảng điều khiển với vai trò quản trị viên. Liên kết có hiệu lực trong {{days}} ngày.",
+      "empty": "Chưa gửi liên kết nào.",
+      "copy": "Sao chép",
+      "resend": "Gửi lại",
+      "revoke": "Thu hồi",
+      "revoke_title": "Thu hồi liên kết này?",
+      "revoke_desc": "Liên kết đã gửi tới {{email}} sẽ không còn hoạt động. Bạn có thể gửi liên kết mới sau.",
+      "copied_toast": "Đã sao chép liên kết",
+      "sent_toast": "Đã gửi liên kết tới {{email}}",
+      "email_failed": "Đã tạo liên kết cho {{email}} nhưng không gửi được email. Hãy sao chép liên kết.",
+      "send_failed": "Không thể tạo liên kết",
+      "revoked_toast": "Đã thu hồi liên kết",
+      "accepted_meta": "{{name}} đã tham gia ngày {{date}}",
+      "sent_meta": "Đã gửi {{date}}",
+      "created_meta": "Đã tạo {{date}}",
+      "by": "bởi {{name}}",
+      "not_delivered": "email chưa được gửi tới",
+      "status": {
+        "pending": "Đang chờ",
+        "accepted": "Đã tham gia",
+        "expired": "Đã hết hạn",
+        "revoked": "Đã thu hồi",
+        "declined": "Đã từ chối"
+      },
+      "expires_in_one": "hết hạn sau {{count}} ngày",
+      "expires_in_other": "hết hạn sau {{count}} ngày"
     }
   },
   "background_tasks": {

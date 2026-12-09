@@ -19973,7 +19973,9 @@
       "logo_failed": "Die Organisation wurde erstellt, aber der Logo-Upload ist fehlgeschlagen.",
       "color": "Markenfarbe",
       "color_invalid": "Verwende eine Hex-Farbe wie #1d4ed8",
-      "language": "Standardsprache"
+      "language": "Standardsprache",
+      "send_link": "Admin-Anmeldelink senden",
+      "send_link_hint": "Sendet an die obige Adresse einen Link, der die Person zum Admin dieser Organisation macht."
     },
     "org_list": {
       "na": "k. A.",
@@ -20889,7 +20891,9 @@
       "restores": "Danach zurück zu {{plan}}",
       "end_desc_paid": "Kehrt zum Tarif {{plan}} zurück und bleibt aktiv. Daten bleiben erhalten.",
       "converted_label": "Umgewandelt",
-      "converted_on": "Umgewandelt am {{date}}"
+      "converted_on": "Umgewandelt am {{date}}",
+      "send_link": "Dem Kontakt einen Admin-Anmeldelink senden",
+      "send_link_hint": "Sendet dem Kontakt einen Link, der ihn zum Admin der Organisation macht."
     },
     "automations": {
       "title": "Automatisierungen",
@@ -21373,7 +21377,8 @@
       "emails_send": "Organisationen per E-Mail kontaktieren und Kampagnen durchführen",
       "orgs_config": "Rohe Organisationskonfiguration bearbeiten",
       "impersonation_readonly": "Identität von Mitgliedern übernehmen (schreibgeschützt)",
-      "impersonation_full": "Identität von Mitgliedern mit Vollzugriff übernehmen"
+      "impersonation_full": "Identität von Mitgliedern mit Vollzugriff übernehmen",
+      "orgs_access": "Admin-Zugangslinks senden"
     },
     "system": {
       "title": "System",
@@ -23208,6 +23213,43 @@
         "admin_logged_in": "Ein Admin hat sich nach der Registrierung erneut angemeldet",
         "has_content": "Erstellte Inhalte: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Admin-Zugang",
+      "desc": "Sende jemandem einen Link, mit dem er sich als Admin dieser Organisation registriert oder anmeldet.",
+      "email": "E-Mail",
+      "send": "Link senden",
+      "send_again": "Erneut senden",
+      "copy_instead": "Link kopieren",
+      "note": "Notiz",
+      "note_placeholder": "Wird in der E-Mail angezeigt, z. B. „Dein Bereich ist bereit.“",
+      "add_note": "Notiz hinzufügen",
+      "how": "Die Person legt ein Passwort fest oder meldet sich an und landet dann als Admin im Dashboard. Links sind {{days}} Tage gültig.",
+      "empty": "Noch keine Links gesendet.",
+      "copy": "Kopieren",
+      "resend": "Erneut senden",
+      "revoke": "Zurückziehen",
+      "revoke_title": "Diesen Link zurückziehen?",
+      "revoke_desc": "Der an {{email}} gesendete Link funktioniert dann nicht mehr. Du kannst später einen neuen senden.",
+      "copied_toast": "Link kopiert",
+      "sent_toast": "Link an {{email}} gesendet",
+      "email_failed": "Der Link für {{email}} wurde erstellt, aber die E-Mail konnte nicht gesendet werden. Kopiere stattdessen den Link.",
+      "send_failed": "Link konnte nicht erstellt werden",
+      "revoked_toast": "Link zurückgezogen",
+      "accepted_meta": "{{name}} ist am {{date}} beigetreten",
+      "sent_meta": "Gesendet am {{date}}",
+      "created_meta": "Erstellt am {{date}}",
+      "by": "von {{name}}",
+      "not_delivered": "E-Mail nicht zugestellt",
+      "status": {
+        "pending": "Ausstehend",
+        "accepted": "Beigetreten",
+        "expired": "Abgelaufen",
+        "revoked": "Zurückgezogen",
+        "declined": "Abgelehnt"
+      },
+      "expires_in_one": "läuft in {{count}} Tag ab",
+      "expires_in_other": "läuft in {{count}} Tagen ab"
     }
   },
   "background_tasks": {

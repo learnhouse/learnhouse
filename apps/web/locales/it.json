@@ -20312,7 +20312,9 @@
       "logo_failed": "L'organizzazione è stata creata, ma il caricamento del logo non è riuscito.",
       "color": "Colore del brand",
       "color_invalid": "Usa un colore esadecimale come #1d4ed8",
-      "language": "Lingua predefinita"
+      "language": "Lingua predefinita",
+      "send_link": "Invia un link di accesso come amministratore",
+      "send_link_hint": "Invia all'indirizzo sopra un link che rende la persona amministratore di questa organizzazione."
     },
     "org_list": {
       "na": "n/d",
@@ -21261,7 +21263,9 @@
       "restores": "Torna a {{plan}} dopo",
       "end_desc_paid": "Torna al piano {{plan}} e resta attiva. I dati vengono conservati.",
       "converted_label": "Convertito",
-      "converted_on": "Convertito il {{date}}"
+      "converted_on": "Convertito il {{date}}",
+      "send_link": "Invia al contatto un link di accesso come amministratore",
+      "send_link_hint": "Invia al contatto un link che lo rende amministratore dell'organizzazione."
     },
     "automations": {
       "title": "Automazioni",
@@ -21750,7 +21754,8 @@
       "emails_send": "Scrivere alle organizzazioni e avviare campagne",
       "orgs_config": "Modificare la configurazione grezza delle organizzazioni",
       "impersonation_readonly": "Impersonare i membri (sola lettura)",
-      "impersonation_full": "Impersonare i membri con accesso completo"
+      "impersonation_full": "Impersonare i membri con accesso completo",
+      "orgs_access": "Inviare link di accesso amministratore"
     },
     "system": {
       "title": "Sistema",
@@ -23640,6 +23645,44 @@
         "admin_logged_in": "Un admin ha effettuato di nuovo l’accesso dopo la registrazione",
         "has_content": "Contenuti creati: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Accesso amministratore",
+      "desc": "Invia a qualcuno un link per registrarsi o accedere come amministratore di questa organizzazione.",
+      "email": "Email",
+      "send": "Invia link",
+      "send_again": "Invia di nuovo",
+      "copy_instead": "Copia link",
+      "note": "Nota",
+      "note_placeholder": "Mostrata nell'email, ad es. “Il tuo spazio è pronto.”",
+      "add_note": "Aggiungi una nota",
+      "how": "La persona imposta una password o accede, poi arriva nella dashboard come amministratore. I link durano {{days}} giorni.",
+      "empty": "Nessun link inviato finora.",
+      "copy": "Copia",
+      "resend": "Invia di nuovo",
+      "revoke": "Ritira",
+      "revoke_title": "Ritirare questo link?",
+      "revoke_desc": "Il link inviato a {{email}} smetterà di funzionare. Potrai inviarne uno nuovo in seguito.",
+      "copied_toast": "Link copiato",
+      "sent_toast": "Link inviato a {{email}}",
+      "email_failed": "Il link per {{email}} è stato creato, ma non è stato possibile inviare l'email. Copia invece il link.",
+      "send_failed": "Impossibile creare il link",
+      "revoked_toast": "Link ritirato",
+      "accepted_meta": "{{name}} è entrato il {{date}}",
+      "sent_meta": "Inviato il {{date}}",
+      "created_meta": "Creato il {{date}}",
+      "by": "da {{name}}",
+      "not_delivered": "email non consegnata",
+      "status": {
+        "pending": "In attesa",
+        "accepted": "Entrato",
+        "expired": "Scaduto",
+        "revoked": "Ritirato",
+        "declined": "Rifiutato"
+      },
+      "expires_in_many": "scade tra {{count}} giorni",
+      "expires_in_one": "scade tra {{count}} giorno",
+      "expires_in_other": "scade tra {{count}} giorni"
     }
   },
   "background_tasks": {

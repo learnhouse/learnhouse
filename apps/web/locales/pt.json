@@ -20312,7 +20312,9 @@
       "logo_failed": "A organização foi criada, mas o envio do logo falhou.",
       "color": "Cor da marca",
       "color_invalid": "Use uma cor hexadecimal como #1d4ed8",
-      "language": "Idioma padrão"
+      "language": "Idioma padrão",
+      "send_link": "Enviar um link de acesso como administrador",
+      "send_link_hint": "Envia ao endereço acima um link que torna a pessoa administradora desta organização."
     },
     "org_list": {
       "na": "n/d",
@@ -21261,7 +21263,9 @@
       "restores": "Volta para {{plan}} depois",
       "end_desc_paid": "Volta ao plano {{plan}} e permanece ativa. Os dados são mantidos.",
       "converted_label": "Convertido",
-      "converted_on": "Convertido em {{date}}"
+      "converted_on": "Convertido em {{date}}",
+      "send_link": "Enviar ao contato um link de acesso como administrador",
+      "send_link_hint": "Envia ao contato um link que o torna administrador da organização."
     },
     "automations": {
       "title": "Automações",
@@ -21750,7 +21754,8 @@
       "emails_send": "Enviar e-mails às organizações e executar campanhas",
       "orgs_config": "Editar a configuração bruta da organização",
       "impersonation_readonly": "Personificar membros (somente leitura)",
-      "impersonation_full": "Personificar membros com acesso total"
+      "impersonation_full": "Personificar membros com acesso total",
+      "orgs_access": "Enviar links de acesso de administrador"
     },
     "system": {
       "title": "Sistema",
@@ -23640,6 +23645,44 @@
         "admin_logged_in": "Um admin voltou a entrar depois do cadastro",
         "has_content": "Itens de conteúdo criados: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Acesso de administrador",
+      "desc": "Envie a alguém um link para se cadastrar ou entrar como administrador desta organização.",
+      "email": "E-mail",
+      "send": "Enviar link",
+      "send_again": "Reenviar",
+      "copy_instead": "Copiar link",
+      "note": "Nota",
+      "note_placeholder": "Exibida no e-mail, por ex. “Seu espaço está pronto.”",
+      "add_note": "Adicionar uma nota",
+      "how": "A pessoa define uma senha ou entra e chega ao painel como administrador. Os links valem por {{days}} dias.",
+      "empty": "Nenhum link enviado ainda.",
+      "copy": "Copiar",
+      "resend": "Reenviar",
+      "revoke": "Retirar",
+      "revoke_title": "Retirar este link?",
+      "revoke_desc": "O link enviado para {{email}} deixará de funcionar. Você pode enviar um novo depois.",
+      "copied_toast": "Link copiado",
+      "sent_toast": "Link enviado para {{email}}",
+      "email_failed": "O link para {{email}} foi criado, mas não foi possível enviar o e-mail. Copie o link.",
+      "send_failed": "Não foi possível criar o link",
+      "revoked_toast": "Link retirado",
+      "accepted_meta": "{{name}} entrou em {{date}}",
+      "sent_meta": "Enviado em {{date}}",
+      "created_meta": "Criado em {{date}}",
+      "by": "por {{name}}",
+      "not_delivered": "e-mail não entregue",
+      "status": {
+        "pending": "Aguardando",
+        "accepted": "Entrou",
+        "expired": "Expirado",
+        "revoked": "Retirado",
+        "declined": "Recusado"
+      },
+      "expires_in_many": "expira em {{count}} dias",
+      "expires_in_one": "expira em {{count}} dia",
+      "expires_in_other": "expira em {{count}} dias"
     }
   },
   "background_tasks": {

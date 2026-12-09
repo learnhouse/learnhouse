@@ -19931,7 +19931,9 @@
       "logo_failed": "조직은 만들었지만 로고 업로드에 실패했습니다.",
       "color": "브랜드 색상",
       "color_invalid": "#1d4ed8 같은 16진수 색상을 사용하세요",
-      "language": "기본 언어"
+      "language": "기본 언어",
+      "send_link": "관리자 로그인 링크 보내기",
+      "send_link_hint": "위 주소로 이 조직의 관리자가 되는 링크를 보냅니다."
     },
     "org_list": {
       "na": "해당 없음",
@@ -20847,7 +20849,9 @@
       "restores": "종료 후 {{plan}}(으)로 복귀",
       "end_desc_paid": "{{plan}} 플랜으로 돌아가며 활성 상태를 유지합니다. 데이터는 보존됩니다.",
       "converted_label": "전환됨",
-      "converted_on": "{{date}}에 전환됨"
+      "converted_on": "{{date}}에 전환됨",
+      "send_link": "담당자에게 관리자 로그인 링크 보내기",
+      "send_link_hint": "담당자에게 조직의 관리자가 되는 링크를 보냅니다."
     },
     "automations": {
       "title": "자동화",
@@ -21331,7 +21335,8 @@
       "emails_send": "조직에 이메일 보내기 및 캠페인 실행",
       "orgs_config": "조직 원본 설정 편집",
       "impersonation_readonly": "멤버로 대리 접속(읽기 전용)",
-      "impersonation_full": "전체 권한으로 멤버 대리 접속"
+      "impersonation_full": "전체 권한으로 멤버 대리 접속",
+      "orgs_access": "관리자 접근 링크 보내기"
     },
     "system": {
       "title": "시스템",
@@ -23166,6 +23171,43 @@
         "admin_logged_in": "관리자 한 명이 가입 후 다시 로그인함",
         "has_content": "만든 콘텐츠 항목: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "관리자 접근",
+      "desc": "이 조직의 관리자로 가입하거나 로그인할 수 있는 링크를 보냅니다.",
+      "email": "이메일",
+      "send": "링크 보내기",
+      "send_again": "다시 보내기",
+      "copy_instead": "링크 복사",
+      "note": "메모",
+      "note_placeholder": "이메일에 표시됩니다. 예: “워크스페이스가 준비되었습니다.”",
+      "add_note": "메모 추가",
+      "how": "받은 사람은 비밀번호를 설정하거나 로그인한 뒤 관리자로 대시보드에 들어갑니다. 링크는 {{days}}일 동안 유효합니다.",
+      "empty": "아직 보낸 링크가 없습니다.",
+      "copy": "복사",
+      "resend": "다시 보내기",
+      "revoke": "철회",
+      "revoke_title": "이 링크를 철회할까요?",
+      "revoke_desc": "{{email}}(으)로 보낸 링크가 더 이상 작동하지 않습니다. 나중에 새 링크를 보낼 수 있습니다.",
+      "copied_toast": "링크를 복사했습니다",
+      "sent_toast": "{{email}}(으)로 링크를 보냈습니다",
+      "email_failed": "{{email}}용 링크는 만들었지만 이메일을 보내지 못했습니다. 대신 링크를 복사하세요.",
+      "send_failed": "링크를 만들 수 없습니다",
+      "revoked_toast": "링크를 철회했습니다",
+      "accepted_meta": "{{name}}님이 {{date}}에 참여함",
+      "sent_meta": "{{date}}에 보냄",
+      "created_meta": "{{date}}에 만듦",
+      "by": "보낸 사람 {{name}}",
+      "not_delivered": "이메일 전달 안 됨",
+      "status": {
+        "pending": "대기 중",
+        "accepted": "참여함",
+        "expired": "만료됨",
+        "revoked": "철회됨",
+        "declined": "거절됨"
+      },
+      "expires_in_one": "{{count}}일 후 만료",
+      "expires_in_other": "{{count}}일 후 만료"
     }
   },
   "background_tasks": {

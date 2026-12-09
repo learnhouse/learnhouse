@@ -179,9 +179,12 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
 
   const orgName = info?.org.name || org?.name || ''
   const orgSlug = info?.org.slug || org?.slug || ''
+  // An admin invitation (e.g. an org set up on someone's behalf) lands on the
+  // dashboard; everyone else on the org's home page.
+  const landing = info?.invitation?.role?.role_uuid === 'role_global_admin' ? '/dash' : '/'
   const goToOrg = React.useCallback(() => {
-    window.location.assign(getUriWithOrg(orgSlug, '/'))
-  }, [orgSlug])
+    window.location.assign(getUriWithOrg(orgSlug, landing))
+  }, [orgSlug, landing])
 
   const signedIn = sessionStatus === 'authenticated'
   let phase: Phase = 'loading'
@@ -299,7 +302,7 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
       }).catch(() => null)
       // Full page loads: the new session and membership must be read fresh.
       if (signed && !signed.error && !signed.mfa_required) {
-        window.location.assign(fullPageUrl(`/redirect_from_auth?next=${encodeURIComponent('/')}`))
+        window.location.assign(fullPageUrl(`/redirect_from_auth?next=${encodeURIComponent(landing)}`))
         return
       }
       setLoginHint(info.email)

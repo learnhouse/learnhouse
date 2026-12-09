@@ -20691,7 +20691,9 @@
       "logo_failed": "Organizácia bola vytvorená, ale nahranie loga zlyhalo.",
       "color": "Farba značky",
       "color_invalid": "Použite hex farbu, napríklad #1d4ed8",
-      "language": "Predvolený jazyk"
+      "language": "Predvolený jazyk",
+      "send_link": "Poslať prihlasovací odkaz správcu",
+      "send_link_hint": "Pošle na adresu vyššie odkaz, ktorý z osoby urobí správcu tejto organizácie."
     },
     "org_list": {
       "na": "n/a",
@@ -21673,7 +21675,9 @@
       "restores": "Späť na {{plan}} po",
       "end_desc_paid": "Vráti sa na plán {{plan}} a zostane aktívna. Údaje sa zachovajú.",
       "converted_label": "Konvertované",
-      "converted_on": "Konvertované {{date}}"
+      "converted_on": "Konvertované {{date}}",
+      "send_link": "Poslať kontaktu prihlasovací odkaz správcu",
+      "send_link_hint": "Pošle kontaktu odkaz, ktorý z neho urobí správcu organizácie."
     },
     "automations": {
       "title": "Automatizácie",
@@ -22167,7 +22171,8 @@
       "emails_send": "Posielať e-maily organizáciám a spúšťať kampane",
       "orgs_config": "Upravovať surovú konfiguráciu organizácie",
       "impersonation_readonly": "Konať za členov (len na čítanie)",
-      "impersonation_full": "Konať za členov s úplným prístupom"
+      "impersonation_full": "Konať za členov s úplným prístupom",
+      "orgs_access": "Posielať odkazy na prístup správcu"
     },
     "system": {
       "title": "Systém",
@@ -24114,6 +24119,45 @@
         "admin_logged_in": "Administrátor sa po registrácii znova prihlásil",
         "has_content": "Vytvorené položky obsahu: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Prístup správcu",
+      "desc": "Pošlite niekomu odkaz, cez ktorý sa zaregistruje alebo prihlási ako správca tejto organizácie.",
+      "email": "E-mail",
+      "send": "Poslať odkaz",
+      "send_again": "Poslať znova",
+      "copy_instead": "Kopírovať odkaz",
+      "note": "Poznámka",
+      "note_placeholder": "Zobrazí sa v e-maile, napr. „Váš priestor je pripravený.“",
+      "add_note": "Pridať poznámku",
+      "how": "Osoba si nastaví heslo alebo sa prihlási a dostane sa na nástenku ako správca. Odkazy platia {{days}} dní.",
+      "empty": "Zatiaľ neboli poslané žiadne odkazy.",
+      "copy": "Kopírovať",
+      "resend": "Poslať znova",
+      "revoke": "Stiahnuť",
+      "revoke_title": "Stiahnuť tento odkaz?",
+      "revoke_desc": "Odkaz poslaný na {{email}} prestane fungovať. Neskôr môžete poslať nový.",
+      "copied_toast": "Odkaz skopírovaný",
+      "sent_toast": "Odkaz poslaný na {{email}}",
+      "email_failed": "Odkaz pre {{email}} bol vytvorený, ale e-mail sa nepodarilo poslať. Skopírujte odkaz.",
+      "send_failed": "Odkaz sa nepodarilo vytvoriť",
+      "revoked_toast": "Odkaz stiahnutý",
+      "accepted_meta": "{{name}} sa pripojil(a) {{date}}",
+      "sent_meta": "Poslané {{date}}",
+      "created_meta": "Vytvorené {{date}}",
+      "by": "od {{name}}",
+      "not_delivered": "e-mail nedoručený",
+      "status": {
+        "pending": "Čaká",
+        "accepted": "Pripojil(a) sa",
+        "expired": "Vypršal",
+        "revoked": "Stiahnutý",
+        "declined": "Odmietnutý"
+      },
+      "expires_in_few": "vyprší o {{count}} dni",
+      "expires_in_many": "vyprší o {{count}} dňa",
+      "expires_in_one": "vyprší o {{count}} deň",
+      "expires_in_other": "vyprší o {{count}} dní"
     }
   },
   "background_tasks": {
