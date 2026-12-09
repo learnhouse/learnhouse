@@ -201,8 +201,11 @@ These jobs run inside the API process. Most of them need Redis.
 Self-hosted installs send one anonymous check-in a day from the API server. It contains:
 
 - a hashed instance id, the LearnHouse version and edition, and the frontend domain;
-- totals: organizations, users, users active or new in the last 30 days, courses (and how many are published), activities, enrollments, completions and certificates, and how many days ago the install was created;
-- which optional services are configured (AI and its provider name, S3 storage, email, Redis, Stripe, MCP, code execution, Sentry, HLS video), and how it runs: Kubernetes, Docker or neither, CPU architecture and core count, database engine and major version, single or multi-tenant.
+- people: organizations, users, users active today, this week and in the last 30 days, new users, verified emails and users with two-factor on;
+- content and learning: courses (published, new in 30 days), chapters, activities, translations, media items, enrollments, completions, certificates, assignments and submissions, code runs and learner notes;
+- how many of each feature are set up: learning paths, communities and discussions, podcasts, user groups, landing pages, custom domains, custom roles, API tokens, webhooks, LearnBots and MCP clients, plus 30-day counts of invitations, messages and AI requests;
+- counts per kind for activity types, signup methods and course languages (for example `video:12`);
+- which optional services are configured (AI and its provider name, S3 storage, email, Redis, Stripe, MCP, code execution, Sentry, HLS video), and how it runs: Kubernetes, Docker or neither, operating system, CPU architecture, core count and memory, Python version, API uptime, database engine, major version and size, single or multi-tenant, and how many days ago the install was created.
 
 These are counts and switches only. No names, emails, course titles, content or keys are sent, and nothing runs in visitors' browsers. It is off in development mode.
 

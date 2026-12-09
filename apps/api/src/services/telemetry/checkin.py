@@ -6,12 +6,19 @@ Once on boot and then once a day, the API sends one small request with:
 - a random-looking instance id (a hash of the first organization's uuid, so
   the real uuid never leaves the server and the id survives restarts),
 - the LearnHouse version and edition (oss / ee) and the frontend domain,
-- totals: organizations, users, users active or new in the last 30 days,
-  courses (and how many are published), activities, enrollments (all time and
-  last 30 days), completions, certificates, and the install's age in days,
+- totals: organizations, users (active in the last day / week / month, new,
+  verified, with MFA, by signup method), courses, chapters, activities (by
+  type), course languages and translations, enrollments, completions,
+  certificates, assignments and submissions, and how many paths, communities,
+  discussions, podcasts, user groups, landing pages, custom domains, API
+  tokens, webhooks, custom roles, LearnBots, MCP clients and media items the
+  install has, plus 30-day volumes for messages, invitations, AI requests and
+  code submissions,
 - which optional services are configured (AI and its provider, S3 storage,
   email, Redis, Stripe, MCP, code execution, Sentry, HLS) and how it runs
-  (Kubernetes / Docker / bare, CPU architecture and count, database, tenancy).
+  (Kubernetes / Docker / bare, CPU architecture, cores and memory, OS, Python
+  version, uptime in hours, database engine, version and size, tenancy), and
+  the install's age in days.
 
 Only counts and switches: no names, emails, titles or content, and the
 request comes from the server, never from a visitor's browser.
@@ -28,6 +35,7 @@ import logging
 import os
 import platform
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 from urllib.parse import urlencode
@@ -43,6 +51,8 @@ TIMEOUT_SECONDS = 5.0
 _TRUTHY = ("1", "true", "yes", "on")
 
 _task: Optional[asyncio.Task] = None
+# Process start, for the uptime field (how often installs restart).
+_STARTED = time.time()
 
 
 def telemetry_disabled() -> bool:
@@ -127,13 +137,157 @@ def _db_label(dialect: Any) -> str:
     return f"{dialect.name}-{version[0]}" if version else dialect.name
 
 
+def _model(module: str, name: str) -> Any:
+    """A table model by import path, imported only when a metric needs it."""
+    import importlib
+
+    return getattr(importlib.import_module(module), name)
+
+
 async def _count(db_session, stmt) -> Optional[int]:
-    """One total, or None if this database cannot answer it (old schema)."""
+    """One total, or None if this database cannot answer it (old schema).
+
+    ``stmt`` may be a callable that builds the statement, so a model that
+    fails to import only drops its own metric.
+    """
     try:
+        if callable(stmt):
+            stmt = stmt()
         async with db_session.begin_nested():
             return int((await db_session.execute(stmt)).scalar() or 0)
     except Exception:
         return None
+
+
+_GROUP_KEY = re.compile(r"[a-z0-9_-]{1,24}")
+
+
+def _group_key(raw: Any) -> str:
+    value = getattr(raw, "value", raw)
+    key = str(value if value is not None else "unknown").strip().lower()
+    key = key.removeprefix("type_")
+    return key if _GROUP_KEY.fullmatch(key) else "other"
+
+
+async def _groups(db_session, stmt, limit: int = 12) -> Optional[str]:
+    """Counts per value as ``key:n,key:n`` (largest first), or None on error."""
+    try:
+        if callable(stmt):
+            stmt = stmt()
+        async with db_session.begin_nested():
+            rows = (await db_session.execute(stmt)).all()
+    except Exception:
+        return None
+    merged: dict[str, int] = {}
+    for key, n in rows:
+        k = _group_key(key)
+        merged[k] = merged.get(k, 0) + int(n or 0)
+    top = sorted(merged.items(), key=lambda kv: (-kv[1], kv[0]))[:limit]
+    return ",".join(f"{k}:{n}" for k, n in top if n > 0)
+
+
+def _metrics(now: datetime) -> tuple[dict, dict]:
+    """Totals (key -> statement builder) and grouped counts, all aggregate."""
+    from sqlalchemy import func, text
+    from sqlmodel import select
+
+    since = (now - timedelta(days=30)).date().isoformat()
+    since_dt = now - timedelta(days=30)  # both datetime columns are timestamptz
+    today = now.date()
+
+    def count(module: str, name: str, where=None):
+        def build():
+            model = _model(module, name)
+            stmt = select(func.count(model.id))
+            return stmt.where(where(model)) if where else stmt
+        return build
+
+    def active_users(days: int):
+        def build():
+            day = _model("src.db.user_activity", "UserActivityDay")
+            return select(func.count(func.distinct(day.user_id))).where(
+                day.activity_date > today - timedelta(days=days)
+            )
+        return build
+
+    def ai_requests():
+        event = _model("src.db.ai_usage", "AIUsageEvent")
+        return select(func.coalesce(func.sum(event.requests), 0)).where(event.created_at >= since_dt)
+
+    def grouped(module: str, name: str, column: str):
+        def build():
+            model = _model(module, name)
+            col = getattr(model, column)
+            return select(col, func.count(model.id)).group_by(col)
+        return build
+
+    u, c, a = "src.db.users", "src.db.courses.courses", "src.db.courses.activities"
+    tr, asg = "src.db.trail_runs", "src.db.courses.assignments"
+    totals = {
+        # people
+        "o": count("src.db.organizations", "Organization"),
+        "u": count(u, "User"),
+        "au": count(u, "User", lambda m: m.last_login_at >= since),
+        "nu": count(u, "User", lambda m: m.creation_date >= since),
+        "dau": active_users(1),
+        "wau": active_users(7),
+        "mau": active_users(30),
+        "ver": count(u, "User", lambda m: m.email_verified == True),  # noqa: E712
+        "mfa": count("src.db.user_mfa", "UserMFA", lambda m: m.confirmed_at.is_not(None)),
+        # content
+        "c": count(c, "Course"),
+        "cp": count(c, "Course", lambda m: m.published == True),  # noqa: E712
+        "c30": count(c, "Course", lambda m: m.creation_date >= since),
+        "ch": count("src.db.courses.chapters", "Chapter"),
+        "a": count(a, "Activity"),
+        "a30": count(a, "Activity", lambda m: m.creation_date >= since),
+        "tr": count("src.db.courses.translations", "CourseTranslation"),
+        "med": count("src.db.media.media", "Media"),
+        # learning
+        "e": count(tr, "TrailRun"),
+        "e30": count(tr, "TrailRun", lambda m: m.creation_date >= since),
+        "ec": count(tr, "TrailRun", lambda m: m.status == _model(tr, "StatusEnum").STATUS_COMPLETED),
+        "cert": count("src.db.courses.certifications", "CertificateUser"),
+        "crt": count("src.db.courses.certifications", "Certifications"),
+        "asg": count(asg, "Assignment"),
+        "sub30": count(asg, "AssignmentUserSubmission", lambda m: m.creation_date >= since),
+        "code30": count("src.db.code_submissions", "CodeSubmission", lambda m: m.created_at >= since),
+        "note": count("src.db.learner_notes", "LearnerNote"),
+        # product features
+        "path": count("src.db.paths", "Path"),
+        "pe": count("src.db.paths", "PathEnrollment"),
+        "com": count("src.db.communities.communities", "Community"),
+        "dis": count("src.db.communities.discussions", "Discussion"),
+        "dis30": count("src.db.communities.discussions", "Discussion", lambda m: m.creation_date >= since),
+        "pod": count("src.db.podcasts.podcasts", "Podcast"),
+        "ep": count("src.db.podcasts.episodes", "PodcastEpisode"),
+        "ug": count("src.db.usergroups", "UserGroup"),
+        "lp": count("src.db.landing_pages", "LandingPage"),
+        "cd": count("src.db.custom_domains", "CustomDomain"),
+        "tok": count("src.db.api_tokens", "APIToken"),
+        "wh": count("src.db.webhooks", "WebhookEndpoint"),
+        "role": count("src.db.roles", "Role", lambda m: m.org_id.is_not(None)),
+        "inv30": count("src.db.org_invitations", "OrgInvitation", lambda m: m.created_at >= since_dt),
+        "msg30": count("src.db.messaging", "Message", lambda m: m.creation_date >= since),
+        "bot": count("src.db.messaging", "Agent"),
+        "mcp": count("src.db.mcp_oauth", "MCPOAuthClient"),
+        "ai30": ai_requests,
+        # server
+        "dbsz": lambda: text("SELECT pg_database_size(current_database()) / 1048576"),
+    }
+    groups = {
+        "sm": grouped(u, "User", "signup_method"),
+        "at": grouped(a, "Activity", "activity_type"),
+        "cl": grouped(c, "Course", "default_locale"),
+    }
+    return totals, groups
+
+
+def _memory_gb() -> int:
+    try:
+        return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3)
+    except (ValueError, OSError, AttributeError):
+        return 0
 
 
 async def collect() -> Optional[dict]:
@@ -145,30 +299,10 @@ async def collect() -> Optional[dict]:
     from src.core.deployment_mode import get_deployment_mode
     from src.core.events.database import _async_session_factory
     from src.core.version import get_learnhouse_version
-    from src.db.courses.activities import Activity
-    from src.db.courses.certifications import CertificateUser
-    from src.db.courses.courses import Course
     from src.db.organizations import Organization
-    from src.db.trail_runs import StatusEnum, TrailRun
-    from src.db.users import User
 
     now = datetime.now(timezone.utc)
-    since = (now - timedelta(days=30)).date().isoformat()
-    totals = {
-        "o": select(func.count(Organization.id)),
-        "u": select(func.count(User.id)),
-        "au": select(func.count(User.id)).where(User.last_login_at >= since),
-        "nu": select(func.count(User.id)).where(User.creation_date >= since),
-        "c": select(func.count(Course.id)),
-        "cp": select(func.count(Course.id)).where(Course.published == True),  # noqa: E712
-        "a": select(func.count(Activity.id)),
-        "e": select(func.count(TrailRun.id)),
-        "e30": select(func.count(TrailRun.id)).where(TrailRun.creation_date >= since),
-        "ec": select(func.count(TrailRun.id)).where(
-            TrailRun.status == StatusEnum.STATUS_COMPLETED
-        ),
-        "cert": select(func.count(CertificateUser.id)),
-    }
+    totals, groups = _metrics(now)
 
     async with _async_session_factory() as db_session:
         first_uuid = (
@@ -179,6 +313,7 @@ async def collect() -> Optional[dict]:
         if not first_uuid:
             return None
         counts = {key: await _count(db_session, stmt) for key, stmt in totals.items()}
+        grouped = {key: await _groups(db_session, stmt) for key, stmt in groups.items()}
         first_created = (
             await db_session.execute(select(func.min(Organization.creation_date)))
         ).scalar()
@@ -191,11 +326,16 @@ async def collect() -> Optional[dict]:
         "m": get_deployment_mode(),
         "d": config.hosting_config.frontend_domain,
         **{key: value for key, value in counts.items() if value is not None},
+        **{key: value for key, value in grouped.items() if value},
         "age": _age_days(first_created, now.date()),
         "t": config.hosting_config.tenancy,
         "rt": _runtime(),
         "arch": platform.machine().lower(),
         "cpu": os.cpu_count() or 0,
+        "mem": _memory_gb(),
+        "up": int((time.time() - _STARTED) // 3600),
+        "py": ".".join(platform.python_version_tuple()[:2]),
+        "os": platform.system().lower(),
         "db": db_label,
         "f": ",".join(_features(config)),
     }

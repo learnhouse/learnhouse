@@ -138,11 +138,80 @@ async def test_collect_names_the_ai_provider_when_ai_is_on(session_factory, monk
     assert fields["t"] == "multi"
 
 
+async def test_collect_reports_usage_content_and_server_fields(
+    session_factory, monkeypatch, org, admin_user, activity
+):
+    _self_hosted(monkeypatch, mode="oss")
+    fields = await checkin.collect()
+
+    # One course with one chapter and one dynamic page, all created just now.
+    assert (fields["c"], fields["cp"], fields["c30"], fields["ch"]) == (1, 1, 1, 1)
+    assert (fields["a"], fields["a30"]) == (1, 1)
+    assert fields["at"] == "dynamic:1"
+    # Nobody has an activity day, verified email or MFA yet.
+    assert all(fields[k] == 0 for k in ("dau", "wau", "mau", "ver", "mfa"))
+    assert fields["sm"] == "unknown:1"
+    # Totals for features the install has not used are still sent as zero.
+    for key in ("path", "com", "pod", "ug", "lp", "cd", "tok", "wh", "bot", "mcp", "ai30"):
+        assert fields[key] == 0, key
+    # The fixture admin role belongs to the org, so it counts as a custom role.
+    assert fields["role"] == 1
+    # SQLite has no database size; the field is left out rather than faked.
+    assert "dbsz" not in fields
+    assert fields["mem"] >= 0 and fields["up"] >= 0
+    assert fields["py"].count(".") == 1 and fields["os"]
+
+
+async def test_collect_drops_empty_groups(session_factory, monkeypatch, org):
+    _self_hosted(monkeypatch)
+    fields = await checkin.collect()
+    assert "at" not in fields and "cl" not in fields
+
+
 async def test_count_returns_none_when_the_database_cannot_answer(db):
     from sqlalchemy import text
 
     assert await checkin._count(db, text("SELECT COUNT(*) FROM no_such_table")) is None
     assert await checkin._count(db, text("SELECT 3")) == 3
+
+
+async def test_count_builds_lazily_and_survives_a_missing_model(db):
+    from sqlalchemy import text
+
+    assert await checkin._count(db, lambda: text("SELECT 4")) == 4
+    assert await checkin._count(db, lambda: checkin._model("src.db.no_such_module", "X")) is None
+
+
+async def test_groups_merge_clean_keys_and_cap_the_list(db):
+    from sqlalchemy import text
+
+    rows = (
+        "SELECT 'TYPE_VIDEO' AS k, 3 AS n UNION ALL SELECT 'video', 2"
+        " UNION ALL SELECT NULL, 1 UNION ALL SELECT 'Bad Key!', 4 UNION ALL SELECT 'zero', 0"
+    )
+    assert await checkin._groups(db, text(rows)) == "video:5,other:4,unknown:1"
+    assert await checkin._groups(db, lambda: text(rows), limit=1) == "video:5"
+    assert await checkin._groups(db, text("SELECT 'a', 1 WHERE 1 = 0")) == ""
+    assert await checkin._groups(db, text("SELECT k, n FROM no_such_table")) is None
+
+
+def test_group_key():
+    from src.db.courses.activities import ActivityTypeEnum
+
+    assert checkin._group_key(ActivityTypeEnum.TYPE_SCORM) == "scorm"
+    assert checkin._group_key(None) == "unknown"
+    assert checkin._group_key(" Email ") == "email"
+    assert checkin._group_key("x" * 30) == "other"
+
+
+def test_memory_gb(monkeypatch):
+    assert checkin._memory_gb() >= 0
+
+    def broken(_name):
+        raise ValueError("unsupported")
+
+    monkeypatch.setattr(checkin.os, "sysconf", broken, raising=False)
+    assert checkin._memory_gb() == 0
 
 
 def test_features_all_off_and_all_on(monkeypatch):
