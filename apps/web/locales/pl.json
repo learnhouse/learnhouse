@@ -4574,7 +4574,18 @@
     "video_open_original": "Otwórz film",
     "video_transcript": "Transkrypcja",
     "video_transcript_language": "Język transkrypcji",
-    "video_transcript_failed": "Nie udało się wczytać transkrypcji."
+    "video_transcript_failed": "Nie udało się wczytać transkrypcji.",
+    "thumbnail": {
+      "title": "Miniatura",
+      "hint": "Wyświetlana przed odtworzeniem filmu i na jego karcie w kursie. Najlepiej sprawdza się obraz 16:9.",
+      "upload": "Prześlij obraz",
+      "replace": "Zastąp",
+      "remove": "Usuń",
+      "default": "Domyślna",
+      "saved": "Miniatura zapisana",
+      "removed": "Miniatura usunięta",
+      "failed": "Nie udało się zapisać miniatury"
+    }
   },
   "embed": {
     "not_supported_title": "Ta aktywność nie jest obsługiwana",
@@ -15940,7 +15951,8 @@
       "end_at": "Zatrzymaj na",
       "end_time": "Czas końca",
       "trim_hint": "Na przykład 1:30. Zostaw puste, aby odtwarzać do końca.",
-      "trim": "Przytnij"
+      "trim": "Przytnij",
+      "video_thumbnail_hint": "Wyświetlana przed odtworzeniem filmu."
     },
     "history": {
       "named": "Wersja nazwana",

@@ -4426,7 +4426,18 @@
     "video_open_original": "Open the video",
     "video_transcript": "Transcript",
     "video_transcript_language": "Transcript language",
-    "video_transcript_failed": "The transcript couldn’t be loaded."
+    "video_transcript_failed": "The transcript couldn’t be loaded.",
+    "thumbnail": {
+      "title": "Thumbnail",
+      "hint": "Shown before the video plays and on its card in the course. A 16:9 image works best.",
+      "upload": "Upload image",
+      "replace": "Replace",
+      "remove": "Remove",
+      "default": "Default",
+      "saved": "Thumbnail saved",
+      "removed": "Thumbnail removed",
+      "failed": "Couldn’t save the thumbnail"
+    }
   },
   "embed": {
     "not_supported_title": "This activity is not supported",
@@ -15400,7 +15411,8 @@
       "end_at": "Stop at",
       "end_time": "End time",
       "trim_hint": "For example 1:30. Leave empty to play to the end.",
-      "trim": "Trim"
+      "trim": "Trim",
+      "video_thumbnail_hint": "Shown before the video plays."
     },
     "history": {
       "named": "Version named",

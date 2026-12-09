@@ -4493,7 +4493,18 @@
     "video_open_original": "Abrir o vídeo",
     "video_transcript": "Transcrição",
     "video_transcript_language": "Idioma da transcrição",
-    "video_transcript_failed": "Não foi possível carregar a transcrição."
+    "video_transcript_failed": "Não foi possível carregar a transcrição.",
+    "thumbnail": {
+      "title": "Miniatura",
+      "hint": "Exibida antes de o vídeo começar e no seu cartão no curso. Uma imagem 16:9 fica melhor.",
+      "upload": "Enviar imagem",
+      "replace": "Substituir",
+      "remove": "Remover",
+      "default": "Padrão",
+      "saved": "Miniatura salva",
+      "removed": "Miniatura removida",
+      "failed": "Não foi possível salvar a miniatura"
+    }
   },
   "embed": {
     "not_supported_title": "Esta atividade não é suportada",
@@ -15663,7 +15674,8 @@
       "end_at": "Parar em",
       "end_time": "Tempo final",
       "trim_hint": "Por exemplo 1:30. Deixe vazio para reproduzir até ao final.",
-      "trim": "Cortar"
+      "trim": "Cortar",
+      "video_thumbnail_hint": "Exibida antes de o vídeo começar."
     },
     "history": {
       "named": "Versão nomeada",

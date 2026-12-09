@@ -33,6 +33,7 @@ from src.services.communities.communities import (
 )
 from src.services.folders.folders import accessible_folder_ids_select
 from src.services.podcasts.podcasts import accessible_podcast_ids_query
+from src.services.courses.activities.video_thumbnails import thumbnail_filename
 
 
 class SearchDiscussionRead(DiscussionRead):
@@ -58,6 +59,8 @@ class SearchActivityRead(BaseModel):
     course_uuid: str
     course_name: str
     course_thumbnail_image: Optional[str] = None
+    # A video's own thumbnail; public, like the course's.
+    thumbnail_image: Optional[str] = None
     chapter_uuid: str = ""
     chapter_name: str = ""
 
@@ -441,6 +444,7 @@ async def search_across_org(
             course_uuid=course.course_uuid,
             course_name=course.name,
             course_thumbnail_image=course.thumbnail_image,
+            thumbnail_image=thumbnail_filename(activity),
             chapter_uuid=chapter.chapter_uuid or "",
             chapter_name=chapter.name or "",
         )

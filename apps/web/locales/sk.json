@@ -4574,7 +4574,18 @@
     "video_open_original": "Otvoriť video",
     "video_transcript": "Prepis",
     "video_transcript_language": "Jazyk prepisu",
-    "video_transcript_failed": "Prepis sa nepodarilo načítať."
+    "video_transcript_failed": "Prepis sa nepodarilo načítať.",
+    "thumbnail": {
+      "title": "Miniatúra",
+      "hint": "Zobrazí sa pred prehratím videa a na jeho karte v kurze. Najlepšie funguje obrázok 16:9.",
+      "upload": "Nahrať obrázok",
+      "replace": "Nahradiť",
+      "remove": "Odstrániť",
+      "default": "Predvolená",
+      "saved": "Miniatúra uložená",
+      "removed": "Miniatúra odstránená",
+      "failed": "Miniatúru sa nepodarilo uložiť"
+    }
   },
   "embed": {
     "not_supported_title": "Táto aktivita nie je podporovaná",
@@ -15940,7 +15951,8 @@
       "end_at": "Zastaviť v",
       "end_time": "Čas konca",
       "trim_hint": "Napríklad 1:30. Nechajte prázdne, ak sa má prehrať do konca.",
-      "trim": "Orezať"
+      "trim": "Orezať",
+      "video_thumbnail_hint": "Zobrazí sa pred prehratím videa."
     },
     "history": {
       "named": "Verzia pomenovaná",

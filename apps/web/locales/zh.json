@@ -4412,7 +4412,18 @@
     "video_open_original": "打开视频",
     "video_transcript": "文字稿",
     "video_transcript_language": "文字稿语言",
-    "video_transcript_failed": "无法加载文字稿。"
+    "video_transcript_failed": "无法加载文字稿。",
+    "thumbnail": {
+      "title": "缩略图",
+      "hint": "在视频播放前及课程中的视频卡片上显示。建议使用 16:9 的图片。",
+      "upload": "上传图片",
+      "replace": "替换",
+      "remove": "移除",
+      "default": "默认",
+      "saved": "缩略图已保存",
+      "removed": "缩略图已移除",
+      "failed": "无法保存缩略图"
+    }
   },
   "embed": {
     "not_supported_title": "不支持此活动",
@@ -15383,7 +15394,8 @@
       "end_at": "停止于",
       "end_time": "结束时间",
       "trim_hint": "例如 1:30。留空即播放到结尾。",
-      "trim": "裁剪"
+      "trim": "裁剪",
+      "video_thumbnail_hint": "在视频播放前显示。"
     },
     "history": {
       "named": "版本已命名",

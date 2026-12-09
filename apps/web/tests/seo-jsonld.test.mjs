@@ -127,6 +127,9 @@ describe("other entities", () => {
     const r = learningResourceJsonLd({ name: "Lesson", url: "https://a/c/activity/1", courseName: "C", courseUrl: "https://a/c", type: "Video", isFree: true });
     expect(r.isPartOf["@id"]).toBe("https://a/c#course");
     expect(r.learningResourceType).toBe("Video");
+    expect(r.image).toBeUndefined();
+    const withImage = learningResourceJsonLd({ name: "Lesson", url: "https://a/l", courseName: "C", courseUrl: "https://a/c", image: "https://a/t.png" });
+    expect(withImage.image).toBe("https://a/t.png");
   });
   test("path", () => {
     const p = pathJsonLd({ name: "Data", url: "https://a/p", org, courses: [{ name: "C1", url: "https://a/c1" }] });

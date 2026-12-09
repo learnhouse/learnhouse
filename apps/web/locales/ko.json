@@ -4409,7 +4409,18 @@
     "video_open_original": "동영상 열기",
     "video_transcript": "스크립트",
     "video_transcript_language": "스크립트 언어",
-    "video_transcript_failed": "스크립트를 불러오지 못했습니다."
+    "video_transcript_failed": "스크립트를 불러오지 못했습니다.",
+    "thumbnail": {
+      "title": "썸네일",
+      "hint": "동영상 재생 전과 강좌의 카드에 표시됩니다. 16:9 이미지가 가장 잘 맞습니다.",
+      "upload": "이미지 업로드",
+      "replace": "교체",
+      "remove": "제거",
+      "default": "기본값",
+      "saved": "썸네일을 저장했습니다",
+      "removed": "썸네일을 제거했습니다",
+      "failed": "썸네일을 저장하지 못했습니다"
+    }
   },
   "embed": {
     "not_supported_title": "이 활동은 지원되지 않습니다",
@@ -15380,7 +15391,8 @@
       "end_at": "정지 시간",
       "end_time": "종료 시간",
       "trim_hint": "예: 1:30. 끝까지 재생하려면 비워 두세요.",
-      "trim": "자르기"
+      "trim": "자르기",
+      "video_thumbnail_hint": "동영상 재생 전에 표시됩니다."
     },
     "history": {
       "named": "버전 이름이 지정되었습니다",

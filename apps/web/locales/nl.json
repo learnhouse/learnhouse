@@ -4430,7 +4430,18 @@
     "video_open_original": "Video openen",
     "video_transcript": "Transcript",
     "video_transcript_language": "Taal van het transcript",
-    "video_transcript_failed": "Het transcript kon niet worden geladen."
+    "video_transcript_failed": "Het transcript kon niet worden geladen.",
+    "thumbnail": {
+      "title": "Miniatuur",
+      "hint": "Wordt getoond voordat de video start en op de kaart in de cursus. Een afbeelding van 16:9 werkt het best.",
+      "upload": "Afbeelding uploaden",
+      "replace": "Vervangen",
+      "remove": "Verwijderen",
+      "default": "Standaard",
+      "saved": "Miniatuur opgeslagen",
+      "removed": "Miniatuur verwijderd",
+      "failed": "Miniatuur kon niet worden opgeslagen"
+    }
   },
   "embed": {
     "not_supported_title": "Deze activiteit wordt niet ondersteund",
@@ -15416,7 +15427,8 @@
       "end_at": "Stoppen op",
       "end_time": "Eindtijd",
       "trim_hint": "Bijvoorbeeld 1:30. Laat leeg om tot het eind af te spelen.",
-      "trim": "Inkorten"
+      "trim": "Inkorten",
+      "video_thumbnail_hint": "Wordt getoond voordat de video start."
     },
     "history": {
       "named": "Versie benoemd",

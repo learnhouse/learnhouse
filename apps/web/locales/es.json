@@ -4493,7 +4493,18 @@
     "video_open_original": "Abrir el vídeo",
     "video_transcript": "Transcripción",
     "video_transcript_language": "Idioma de la transcripción",
-    "video_transcript_failed": "No se pudo cargar la transcripción."
+    "video_transcript_failed": "No se pudo cargar la transcripción.",
+    "thumbnail": {
+      "title": "Miniatura",
+      "hint": "Se muestra antes de reproducir el vídeo y en su tarjeta del curso. Una imagen 16:9 queda mejor.",
+      "upload": "Subir imagen",
+      "replace": "Reemplazar",
+      "remove": "Quitar",
+      "default": "Predeterminada",
+      "saved": "Miniatura guardada",
+      "removed": "Miniatura quitada",
+      "failed": "No se pudo guardar la miniatura"
+    }
   },
   "embed": {
     "not_supported_title": "Esta actividad no es compatible",
@@ -15663,7 +15674,8 @@
       "end_at": "Detener en",
       "end_time": "Tiempo final",
       "trim_hint": "Por ejemplo 1:30. Déjalo vacío para reproducir hasta el final.",
-      "trim": "Recortar"
+      "trim": "Recortar",
+      "video_thumbnail_hint": "Se muestra antes de reproducir el vídeo."
     },
     "history": {
       "named": "Versión con nombre",

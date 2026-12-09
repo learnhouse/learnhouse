@@ -276,7 +276,7 @@ function Editor(props: EditorProps) {
       QuizBlock.configure({ editable: true, activity: stableActivity }),
       Youtube.configure({ controls: true, modestBranding: true }),
       CodeBlockLowlight.configure({ lowlight }),
-      EmbedObjects.configure({ editable: true, activity: stableActivity }),
+      EmbedObjects.configure({ editable: true, activity: stableActivity, orgUuid: props.org?.org_uuid, courseUuid: props.course?.course_uuid }),
       Badges.configure({ editable: true, activity: stableActivity }),
       Buttons.configure({ editable: true, activity: stableActivity }),
       UserBlock.configure({ editable: true, activity: stableActivity }),

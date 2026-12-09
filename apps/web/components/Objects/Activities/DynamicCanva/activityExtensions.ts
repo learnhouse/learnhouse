@@ -129,7 +129,8 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
     EmbedObjects.configure({
       editable: isEditable,
       activity: props.activity,
-      // For video embeds that report watch progress.
+      // For video embeds: watch progress and the poster's URL.
+      orgUuid: props.orgUuid,
       courseUuid: props.courseUuid,
     }),
     Badges.configure({

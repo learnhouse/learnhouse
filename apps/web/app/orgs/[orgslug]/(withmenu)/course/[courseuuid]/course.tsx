@@ -362,6 +362,8 @@ const CourseClient = (props: any) => {
         {showVideo && course.thumbnail_video ? (
           <video
             src={getCourseThumbnailMediaDirectory(org?.org_uuid, course?.course_uuid, course?.thumbnail_video) ?? undefined}
+            // The course image shows while the video loads, and where autoplay is blocked.
+            poster={course.thumbnail_image ? getCourseThumbnailMediaDirectory(org?.org_uuid, course?.course_uuid, course?.thumbnail_image) : undefined}
             className="absolute inset-0 w-full h-full bg-black object-cover"
             controls
             autoPlay

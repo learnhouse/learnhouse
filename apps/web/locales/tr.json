@@ -4430,7 +4430,18 @@
     "video_open_original": "Videoyu aç",
     "video_transcript": "Döküm",
     "video_transcript_language": "Döküm dili",
-    "video_transcript_failed": "Döküm yüklenemedi."
+    "video_transcript_failed": "Döküm yüklenemedi.",
+    "thumbnail": {
+      "title": "Küçük resim",
+      "hint": "Video oynatılmadan önce ve kurstaki kartında gösterilir. En iyi sonuç için 16:9 bir görsel kullanın.",
+      "upload": "Görsel yükle",
+      "replace": "Değiştir",
+      "remove": "Kaldır",
+      "default": "Varsayılan",
+      "saved": "Küçük resim kaydedildi",
+      "removed": "Küçük resim kaldırıldı",
+      "failed": "Küçük resim kaydedilemedi"
+    }
   },
   "embed": {
     "not_supported_title": "Bu etkinlik desteklenmiyor",
@@ -15416,7 +15427,8 @@
       "end_at": "Şurada durdur",
       "end_time": "Bitiş zamanı",
       "trim_hint": "Örneğin 1:30. Sonuna kadar oynatmak için boş bırakın.",
-      "trim": "Kırp"
+      "trim": "Kırp",
+      "video_thumbnail_hint": "Video oynatılmadan önce gösterilir."
     },
     "history": {
       "named": "Sürüm adlandırıldı",

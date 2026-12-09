@@ -51,6 +51,10 @@ from src.services.courses.activities.video import (
     update_video_activity,
     update_external_video_activity,
 )
+from src.services.courses.activities.video_thumbnails import (
+    remove_video_thumbnail,
+    set_video_thumbnail,
+)
 from src.services.courses.lock_usergroups import (
     add_usergroup_to_activity,
     get_activity_usergroups,
@@ -633,6 +637,43 @@ async def api_update_video_activity(
     return await update_video_activity(
         request, activity_uuid, current_user, db_session, name, video_file, details_str
     )
+
+
+@router.put(
+    "/video/{activity_uuid}/thumbnail",
+    response_model=ActivityRead,
+    summary="Set a video activity's thumbnail",
+    description=(
+        "Upload an image (multipart field `thumbnail`) to stand for the video: the "
+        "player's poster, its card in lesson navigation and its image in search and "
+        "link previews. Works for uploaded and external videos and replaces any "
+        "previous thumbnail. The file name is returned in "
+        "`extra_metadata.thumbnail.filename`."
+    ),
+)
+async def api_set_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    thumbnail: UploadFile,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> ActivityRead:
+    return await set_video_thumbnail(request, activity_uuid, thumbnail, current_user, db_session)
+
+
+@router.delete(
+    "/video/{activity_uuid}/thumbnail",
+    response_model=ActivityRead,
+    summary="Remove a video activity's thumbnail",
+    description="Drop the video's thumbnail; players go back to their default image.",
+)
+async def api_remove_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> ActivityRead:
+    return await remove_video_thumbnail(request, activity_uuid, current_user, db_session)
 
 
 @router.post(

@@ -4409,7 +4409,18 @@
     "video_open_original": "Buka video",
     "video_transcript": "Transkrip",
     "video_transcript_language": "Bahasa transkrip",
-    "video_transcript_failed": "Transkrip tidak dapat dimuat."
+    "video_transcript_failed": "Transkrip tidak dapat dimuat.",
+    "thumbnail": {
+      "title": "Thumbnail",
+      "hint": "Ditampilkan sebelum video diputar dan di kartunya dalam kursus. Gambar 16:9 paling cocok.",
+      "upload": "Unggah gambar",
+      "replace": "Ganti",
+      "remove": "Hapus",
+      "default": "Bawaan",
+      "saved": "Thumbnail disimpan",
+      "removed": "Thumbnail dihapus",
+      "failed": "Thumbnail tidak dapat disimpan"
+    }
   },
   "embed": {
     "not_supported_title": "Aktivitas ini tidak didukung",
@@ -15380,7 +15391,8 @@
       "end_at": "Berhenti di",
       "end_time": "Waktu akhir",
       "trim_hint": "Misalnya 1:30. Biarkan kosong untuk memutar sampai selesai.",
-      "trim": "Potong"
+      "trim": "Potong",
+      "video_thumbnail_hint": "Ditampilkan sebelum video diputar."
     },
     "history": {
       "named": "Versi diberi nama",
