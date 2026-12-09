@@ -198,7 +198,13 @@ These jobs run inside the API process. Most of them need Redis.
 
 ## Telemetry
 
-Self-hosted installs send one anonymous check-in a day from the API server: a hashed instance id, the LearnHouse version and edition, the frontend domain, and the number of organizations and users. Nothing about learners or content is sent, and nothing runs in visitors' browsers. It is off in development mode.
+Self-hosted installs send one anonymous check-in a day from the API server. It contains:
+
+- a hashed instance id, the LearnHouse version and edition, and the frontend domain;
+- totals: organizations, users, users active or new in the last 30 days, courses (and how many are published), activities, enrollments, completions and certificates, and how many days ago the install was created;
+- which optional services are configured (AI and its provider name, S3 storage, email, Redis, Stripe, MCP, code execution, Sentry, HLS video), and how it runs: Kubernetes, Docker or neither, CPU architecture and core count, database engine and major version, single or multi-tenant.
+
+These are counts and switches only. No names, emails, course titles, content or keys are sent, and nothing runs in visitors' browsers. It is off in development mode.
 
 | Variable | Description | Type | Default / required | Used by |
 | --- | --- | --- | --- | --- |

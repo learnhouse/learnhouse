@@ -21,17 +21,39 @@ def _clean_env(monkeypatch):
     checkin._task = None
 
 
-def _config(development_mode=False, frontend_domain="learn.example.com"):
+def _config(development_mode=False, frontend_domain="learn.example.com", everything=False):
+    """A config with every optional service off, or all of them on."""
+    on = everything
     return SimpleNamespace(
-        general_config=SimpleNamespace(development_mode=development_mode),
-        hosting_config=SimpleNamespace(frontend_domain=frontend_domain),
+        general_config=SimpleNamespace(
+            development_mode=development_mode,
+            sentry_config=SimpleNamespace(dsn="https://dsn" if on else None),
+        ),
+        hosting_config=SimpleNamespace(
+            frontend_domain=frontend_domain,
+            tenancy="multi" if on else "single",
+            content_delivery=SimpleNamespace(type="s3api" if on else "filesystem"),
+        ),
+        ai_config=SimpleNamespace(
+            is_ai_enabled=on, api_key="k" if on else None, gemini_api_key=None, base_url=None,
+            provider="openai" if on else None,
+        ),
+        mailing_config=SimpleNamespace(
+            email_provider="smtp" if on else "resend", resend_api_key=None,
+            smtp_host="smtp.example.com" if on else None,
+        ),
+        redis_config=SimpleNamespace(redis_connection_string="redis://r" if on else None),
+        payments_config=SimpleNamespace(stripe=SimpleNamespace(stripe_secret_key="sk" if on else None)),
+        mcp_config=SimpleNamespace(enabled=on),
+        judge0_config=SimpleNamespace(api_url="http://judge0") if on else None,
     )
 
 
-def _self_hosted(monkeypatch, mode="oss", development_mode=False):
+def _self_hosted(monkeypatch, mode="oss", development_mode=False, everything=False):
     """Pretend this is a real self-hosted install, not the test run."""
     monkeypatch.delenv("TESTING", raising=False)
-    monkeypatch.setattr("config.config.get_learnhouse_config", lambda: _config(development_mode))
+    cfg = _config(development_mode, everything=everything)
+    monkeypatch.setattr("config.config.get_learnhouse_config", lambda: cfg)
     monkeypatch.setattr("src.core.deployment_mode.get_deployment_mode", lambda: mode)
 
 
@@ -87,22 +109,93 @@ async def test_collect_returns_none_before_any_org(session_factory):
     assert await checkin.collect() is None
 
 
-async def test_collect_reports_version_mode_domain_and_counts(
+async def test_collect_reports_version_mode_domain_and_totals(
     session_factory, monkeypatch, org, other_org, admin_user
 ):
     _self_hosted(monkeypatch, mode="oss")
     monkeypatch.setattr("src.core.version.get_learnhouse_version", lambda: "9.9.9")
+    monkeypatch.delenv("LEARNHOUSE_HLS_ENABLED", raising=False)
 
     fields = await checkin.collect()
 
-    assert fields == {
-        "id": checkin.instance_id("org_test"),
-        "v": "9.9.9",
-        "m": "oss",
-        "d": "learn.example.com",
-        "o": 2,
-        "u": 1,
-    }
+    assert fields["id"] == checkin.instance_id("org_test")
+    assert (fields["v"], fields["m"], fields["d"], fields["t"]) == ("9.9.9", "oss", "learn.example.com", "single")
+    # Fixtures create two orgs and one admin who signed up just now and never logged in.
+    assert (fields["o"], fields["u"], fields["au"], fields["nu"]) == (2, 1, 0, 1)
+    assert all(fields[k] == 0 for k in ("c", "cp", "a", "e", "e30", "ec", "cert"))
+    assert fields["age"] == 0
+    assert fields["db"].startswith("sqlite")
+    assert fields["rt"] in ("k8s", "docker", "bare")
+    assert fields["cpu"] >= 1 and fields["arch"]
+    assert fields["f"] == "mcp" or fields["f"] == ""
+    assert "aip" not in fields
+
+
+async def test_collect_names_the_ai_provider_when_ai_is_on(session_factory, monkeypatch, org):
+    _self_hosted(monkeypatch, everything=True)
+    fields = await checkin.collect()
+    assert "ai" in fields["f"].split(",") and fields["aip"] == "openai"
+    assert fields["t"] == "multi"
+
+
+async def test_count_returns_none_when_the_database_cannot_answer(db):
+    from sqlalchemy import text
+
+    assert await checkin._count(db, text("SELECT COUNT(*) FROM no_such_table")) is None
+    assert await checkin._count(db, text("SELECT 3")) == 3
+
+
+def test_features_all_off_and_all_on(monkeypatch):
+    monkeypatch.delenv("LEARNHOUSE_HLS_ENABLED", raising=False)
+    assert checkin._features(_config()) == []
+    monkeypatch.setenv("LEARNHOUSE_HLS_ENABLED", "true")
+    assert checkin._features(_config(everything=True)) == [
+        "ai", "s3", "email-smtp", "redis", "stripe", "mcp", "code", "sentry", "hls",
+    ]
+
+
+def test_features_resend_and_missing_optional_sections(monkeypatch):
+    monkeypatch.delenv("LEARNHOUSE_HLS_ENABLED", raising=False)
+    cfg = _config()
+    cfg.mailing_config.resend_api_key = "re_x"
+    del cfg.ai_config
+    del cfg.mcp_config
+    assert checkin._features(cfg) == ["email-resend"]
+
+
+def test_ai_provider_is_a_short_slug_or_nothing():
+    assert checkin._ai_provider(_config(everything=True)) == "openai"
+    cfg = _config(everything=True)
+    cfg.ai_config.provider = "Not a slug!"
+    assert checkin._ai_provider(cfg) == ""
+    assert checkin._ai_provider(SimpleNamespace()) == ""
+
+
+def test_runtime(monkeypatch):
+    monkeypatch.setenv("KUBERNETES_SERVICE_HOST", "10.0.0.1")
+    assert checkin._runtime() == "k8s"
+    monkeypatch.delenv("KUBERNETES_SERVICE_HOST")
+    monkeypatch.setattr(checkin.os.path, "exists", lambda path: path == "/.dockerenv")
+    assert checkin._runtime() == "docker"
+    monkeypatch.setattr(checkin.os.path, "exists", lambda path: False)
+    assert checkin._runtime() == "bare"
+
+
+def test_age_days():
+    from datetime import date
+
+    today = date(2026, 12, 9)
+    assert checkin._age_days("2026-12-01 10:00:00.123", today) == 8
+    assert checkin._age_days("2026-12-01T10:00:00", today) == 8
+    assert checkin._age_days("2027-01-01", today) == 0
+    assert checkin._age_days(None, today) == 0
+    assert checkin._age_days("garbage", today) == 0
+
+
+def test_db_label():
+    assert checkin._db_label(SimpleNamespace(name="postgresql", server_version_info=(16, 4))) == "postgresql-16"
+    assert checkin._db_label(SimpleNamespace(name="sqlite", server_version_info=None)) == "sqlite"
+    assert checkin._db_label(SimpleNamespace(name="other")) == "other"
 
 
 class _Recorder:
