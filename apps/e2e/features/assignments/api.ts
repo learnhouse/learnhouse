@@ -266,17 +266,36 @@ export const SubmissionData = {
 
 /** Convenience task-content builders matching the frontend contents schema. */
 export const TaskContents = {
-  quiz: (rightOption = 'a') => ({
-    questions: [
-      {
-        questionUUID: 'q1',
-        options: [
-          { optionUUID: 'a', assigned_right_answer: rightOption === 'a' },
-          { optionUUID: 'b', assigned_right_answer: rightOption === 'b' },
-        ],
-      },
-    ],
-  }),
+  /**
+   * One quiz question. Defaults to options a/b with `rightOption` correct and
+   * no explicit modes, which the app treats as a pick-one question graded
+   * all-or-nothing. Pass several right options plus `responseType: 'multiple'`
+   * and `gradingMode: 'partial_credit'` for a select-all question that earns
+   * `(right picks - wrong picks) / right options` (see lib/quiz/modes.ts).
+   */
+  quiz: (
+    rightOption: string | string[] = 'a',
+    opts: {
+      options?: string[]
+      responseType?: 'single' | 'multiple'
+      gradingMode?: 'all_or_nothing' | 'partial_credit'
+    } = {},
+  ) => {
+    const right = Array.isArray(rightOption) ? rightOption : [rightOption]
+    return {
+      ...(opts.gradingMode ? { grading_mode: opts.gradingMode } : {}),
+      questions: [
+        {
+          questionUUID: 'q1',
+          ...(opts.responseType ? { response_type: opts.responseType } : {}),
+          options: (opts.options ?? ['a', 'b']).map((optionUUID) => ({
+            optionUUID,
+            assigned_right_answer: right.includes(optionUUID),
+          })),
+        },
+      ],
+    }
+  },
   shortAnswer: (answers: string[], match_mode = 'case_insensitive') => ({ correct_answers: answers, match_mode }),
   number: (correct_value: number, tolerance = 0) => ({ correct_value, tolerance }),
   form: (correct: string) => ({

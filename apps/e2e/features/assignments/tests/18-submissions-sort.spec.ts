@@ -24,8 +24,9 @@ import { TeacherSubmissionsPage } from '../pages/teacher'
 test.use({ storageState: ADMIN_STATE })
 
 let bareAssignmentUuid: string
-let topEmail: string // the 100-scorer
-let bottomEmail: string // the 0-scorer
+// Rows show the learner's @username (emails are never exposed to other users).
+let topUsername: string // the 100-scorer
+let bottomUsername: string // the 0-scorer
 
 test.beforeAll(async () => {
   const token = await login(ADMIN_EMAIL, ADMIN_PASSWORD)
@@ -44,7 +45,7 @@ test.beforeAll(async () => {
   // and one freshly-created student answers wrong (→0). Reusing the shared
   // student for the high scorer keeps this to a single extra login.
   const shared = sharedStudent()
-  const high = { email: shared.email, password: shared.password }
+  const high = { email: shared.email, username: shared.username, password: shared.password }
   const lowStu = makeStudent('sort-low')
   await createStudent(token, org.id, lowStu)
 
@@ -56,8 +57,8 @@ test.beforeAll(async () => {
     await saveTaskSubmission(stoken, seeded.assignmentUuid, seeded.taskUuids[0], SubmissionData.shortAnswer(answer))
     await submitAssignment(stoken, seeded.assignmentUuid)
   }
-  topEmail = high.email
-  bottomEmail = lowStu.email
+  topUsername = high.username
+  bottomUsername = lowStu.username
 })
 
 test('sorting submissions by Grade orders the higher score first', async ({ page }) => {
@@ -65,16 +66,19 @@ test('sorting submissions by Grade orders the higher score first', async ({ page
   await subs.open(bareAssignmentUuid)
 
   // Both graded submissions are present.
-  expect(await subs.hasStudent(topEmail)).toBe(true)
-  expect(await subs.hasStudent(bottomEmail)).toBe(true)
+  expect(await subs.hasStudent(topUsername)).toBe(true)
+  expect(await subs.hasStudent(bottomUsername)).toBe(true)
 
-  // Open the Sort dropdown and sort by Grade (default direction = highest first).
-  await page.getByRole('button', { name: /^Sort/ }).click()
-  await page.getByRole('button', { name: 'Grade', exact: true }).click()
-  await page.waitForTimeout(600)
+  // Open the sort menu (its trigger shows the active sort, "Date submitted" by
+  // default) and sort by Grade (default direction = highest first). The default
+  // newest-first order puts the 0-scorer (who submitted last) on top, so this
+  // has to flip the rows.
+  await page.getByRole('button', { name: 'Date submitted', exact: true }).click()
+  await page.getByRole('menu').getByRole('menuitem', { name: 'Grade', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Grade', exact: true })).toBeVisible()
 
   // The 100-scorer's row sits above the 0-scorer's row.
-  const topY = (await page.getByText(topEmail).first().boundingBox())?.y ?? Infinity
-  const bottomY = (await page.getByText(bottomEmail).first().boundingBox())?.y ?? -Infinity
+  const topY = (await subs.row(topUsername).first().boundingBox())?.y ?? Infinity
+  const bottomY = (await subs.row(bottomUsername).first().boundingBox())?.y ?? -Infinity
   expect(topY).toBeLessThan(bottomY)
 })

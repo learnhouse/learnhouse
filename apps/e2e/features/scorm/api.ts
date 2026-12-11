@@ -1,7 +1,8 @@
 /**
  * SCORM feature API: drives the EE SCORM endpoints over REST so the specs can
  * exercise the full upload → analyze → import → runtime → reporting flow against
- * a running EE instance. Requires SCORM (Enterprise Edition); see README.
+ * a running EE instance. Requires SCORM (Enterprise Edition); see README. The
+ * specs skip themselves on a community instance (see scormAvailable).
  *
  * Field names mirror the backend (ee/routers/scorm.py, ee/db/scorm.py).
  */
@@ -38,11 +39,30 @@ export interface ScormSeed {
   activities: { activity_uuid: string; name: string }[]
 }
 
+let scormProbe: Promise<boolean> | null = null
+
+/**
+ * Whether this instance serves the EE SCORM routes. A community (OSS) instance
+ * has no /scorm router at all, so FastAPI answers its generic 404 "Not Found";
+ * on EE the route exists and an unauthenticated probe is refused instead.
+ * Cached: the answer does not change during a run.
+ */
+export function scormAvailable(): Promise<boolean> {
+  scormProbe ??= fetch(`${API_URL}/scorm/analyze/probe`, { method: 'POST' })
+    .then(async (res) => {
+      if (res.status !== 404) return true
+      const body = await res.json().catch(() => ({}))
+      return body?.detail !== 'Not Found'
+    })
+    .catch(() => false)
+  return scormProbe
+}
+
 /** Create a public, published course (multipart, mirrors assignments seed). */
 async function createCourse(token: string, orgId: number, name: string): Promise<any> {
   const fd = new FormData()
   fd.set('name', name)
-  fd.set('description', 'SCORM E2E')
+  fd.set('description', 'SCORM course seeded by E2E')
   fd.set('public', 'true')
   fd.set('about', 'SCORM E2E')
   fd.set('learnings', '[]')

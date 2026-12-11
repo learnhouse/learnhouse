@@ -1,7 +1,7 @@
 /**
  * Goal: prove the assignments LIST dashboard (/dash/assignments) works: search
  * narrows by title, the Published/Drafts status filters segment assignments,
- * and each card exposes Editor + Submissions links. Uses the shared admin
+ * and each card exposes its Editor link and a Submissions panel. Uses the shared admin
  * session (storageState) so it adds no logins.
  */
 import { test, expect } from '../../../core/fixtures'
@@ -49,19 +49,26 @@ test('assignments list supports search, status filters, and per-card links', asy
   await expect(page.getByRole('link', { name: PUBLISHED_TITLE })).toBeVisible()
   await expect(page.getByRole('link', { name: DRAFT_TITLE })).toBeVisible()
 
-  // Each card exposes Editor + Submissions links.
-  await expect(page.getByRole('link', { name: 'Editor' }).first()).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Submissions' }).first()).toBeVisible()
+  // Each card links to its Editor and opens its Submissions: the Submissions
+  // control expands an inline panel whose "Open full view" link goes to the
+  // submissions subpage.
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: PUBLISHED_TITLE }) })
+  await expect(card.getByRole('link', { name: 'Editor' })).toHaveAttribute('href', /subpage=editor/)
+  const submissions = card.getByRole('button', { name: /^Submissions/ })
+  await submissions.click()
+  await expect(submissions).toHaveAttribute('aria-expanded', 'true')
+  await expect(card.getByRole('link', { name: 'Open full view' })).toHaveAttribute('href', /subpage=submissions/)
+
+  // The status filter is a tab strip ("Published N", "Drafts N").
+  const status = page.getByRole('tablist', { name: 'Status' })
 
   // Published filter → only the published one (within our search scope).
-  await page.getByRole('button', { name: 'Published', exact: true }).click()
-  await page.waitForTimeout(400)
+  await status.getByRole('tab', { name: /^Published/ }).click()
   await expect(page.getByRole('link', { name: PUBLISHED_TITLE })).toBeVisible()
   await expect(page.getByRole('link', { name: DRAFT_TITLE })).toHaveCount(0)
 
   // Drafts filter → only the draft one.
-  await page.getByRole('button', { name: 'Drafts', exact: true }).click()
-  await page.waitForTimeout(400)
+  await status.getByRole('tab', { name: /^Drafts/ }).click()
   await expect(page.getByRole('link', { name: DRAFT_TITLE })).toBeVisible()
   await expect(page.getByRole('link', { name: PUBLISHED_TITLE })).toHaveCount(0)
 })

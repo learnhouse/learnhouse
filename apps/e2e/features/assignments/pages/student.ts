@@ -1,16 +1,23 @@
 /**
  * Page object for the student-facing assignment activity view.
  *
- * Drives the assignment exactly like a learner: answer each task, save
- * progress, submit for grading, and read the resulting grade. All selectors
- * come from the running (published-image) UI and were verified live:
- *   - Quiz option rows render the option letter as text ("A", "B", …).
+ * Drives the assignment exactly like a learner: answer each task, let the
+ * answers autosave, submit for grading, and read the resulting grade.
+ * Selectors match the 2.0 activity UI:
+ *   - Quiz options are rows inside a `radiogroup` (pick one) or a `group`
+ *     (select all that apply), each row a `radio` / `checkbox` whose name
+ *     starts with its letter ("A", "B", …). The byline avatar also reads "A",
+ *     so never match the letter as bare text.
  *   - Short answer  -> input placeholder "Type your answer..."
  *   - Number answer -> input placeholder "Enter a number..."
  *   - Form blank    -> the assignment's only <input> without a placeholder.
- *   - "Save your progress" / "Submit for grading" are clickable text.
- *   - Confirm dialog has a "Submit Assignment" button.
- *   - Result modal shows "<n>/100" and a "Graded <n>/100" status chip.
+ *   - There is no "Save your progress" button: each task autosaves about a
+ *     second after the last edit and shows "Unsaved changes" / "Saving…" /
+ *     "Saved" under it. "Submit for grading" flushes pending saves anyway.
+ *   - "Submit for grading" opens a confirm dialog with "Submit Assignment".
+ *   - Once graded, the activity bar shows a "Graded <n>/100" status button
+ *     (it also opens the result modal). Per-task cards show "<n>/100 points",
+ *     so the overall grade must be read from that status button.
  */
 import { Page, Locator, expect } from '@playwright/test'
 import { BASE_URL } from '../../../core/instance'
@@ -31,11 +38,19 @@ export class AssignmentPage {
     return this.page.locator('main')
   }
 
-  /** Select a quiz option by its visible letter (e.g. "A"). */
+  /**
+   * Toggle a quiz option by its letter (e.g. "A"). Single-response questions
+   * render `radio` rows (picking one replaces the previous pick); select-all
+   * questions render `checkbox` rows. Asserts the row ends up selected.
+   */
   async answerQuiz(optionLetter: string): Promise<void> {
-    await this.body().getByText(optionLetter, { exact: true }).first().click()
-    // Let the component commit the toggled selection before a save reads state.
-    await this.page.waitForTimeout(300)
+    const name = new RegExp(`^${optionLetter}(\\s|$)`)
+    const option = this.body()
+      .getByRole('radio', { name })
+      .or(this.body().getByRole('checkbox', { name }))
+      .first()
+    await option.click()
+    await expect(option).toHaveAttribute('aria-checked', 'true')
   }
 
   /** Type into a short-answer task. */
@@ -64,58 +79,56 @@ export class AssignmentPage {
       this.body().getByRole('button', { name: 'Submit File' }).click(),
     ])
     await chooser.setFiles(filePath)
-    await this.page.waitForLoadState('networkidle').catch(() => {})
-    await this.page.waitForTimeout(2000)
+    // The file row reads "Uploaded" once the upload has finished; the task's
+    // autosave then records it (see saveProgress).
+    await expect(this.body().getByText('Uploaded', { exact: true }).first()).toBeVisible({
+      timeout: 30_000,
+    })
   }
 
   /**
-   * Save progress. Each task has its own "Save your progress" control, so we
-   * click every one of them (an assignment with N tasks renders N buttons).
+   * Wait for every task's answer to be persisted. Answers autosave on their
+   * own (there is no save button any more): each edited task shows
+   * "Unsaved changes", then "Saving…", then "Saved" (or "Couldn't save,
+   * retrying…" while a failed save backs off). Waiting for every non-"Saved"
+   * state to clear means each answer reached the server before we submit.
    */
   async saveProgress(): Promise<void> {
-    // The page can render responsive duplicates (some hidden), so click only
-    // the visible "Save your progress" controls, one per task. Each click
-    // PUTs the task submission; we settle the network after each so every
-    // answer is persisted before we submit (otherwise a task can grade as
-    // unanswered).
-    const buttons = this.body().getByText('Save your progress')
-    const count = await buttons.count()
-    for (let i = 0; i < count; i++) {
-      const btn = buttons.nth(i)
-      if (!(await btn.isVisible().catch(() => false))) continue
-      // Wait for the task-submission PUT so the answer is persisted before we
-      // move on (a save that races ahead of persistence grades as unanswered).
-      await Promise.all([
-        this.page
-          .waitForResponse(
-            (r) => r.url().includes('/submissions') && r.request().method() === 'PUT',
-            { timeout: 8000 },
-          )
-          .catch(() => null),
-        btn.click(),
-      ])
-      await this.page.waitForLoadState('networkidle').catch(() => {})
-      await this.page.waitForTimeout(200)
-    }
+    const pending = this.body().getByText(/^(Unsaved changes|Saving…|Couldn't save, retrying…)$/)
+    await expect(pending).toHaveCount(0, { timeout: 15_000 })
   }
 
   /** Submit the whole assignment and confirm the dialog. */
   async submitForGrading(): Promise<void> {
-    const submit = this.body().getByText('Submit for grading')
-    const count = await submit.count()
-    for (let i = 0; i < count; i++) {
-      const btn = submit.nth(i)
-      if (await btn.isVisible().catch(() => false)) {
-        await btn.click()
-        break
-      }
-    }
+    // The activity bar and the end-of-page card both carry this button.
+    await this.body()
+      .getByRole('button', { name: 'Submit for grading' })
+      .filter({ visible: true })
+      .first()
+      .click()
+    await this.confirmHandIn()
+  }
+
+  /**
+   * Confirm the "Submit Assignment" dialog. Confirming first flushes every
+   * unsaved answer, then POSTs the hand-in. The dialog closes right away while
+   * the bar reads "Submitting…", so wait for the hand-in request itself and for
+   * the bar to settle.
+   */
+  private async confirmHandIn(): Promise<void> {
     const confirm = this.page.getByRole('button', { name: 'Submit Assignment' })
     await expect(confirm).toBeVisible({ timeout: 10_000 })
+    const handIn = this.page.waitForResponse(
+      (r) =>
+        r.request().method() === 'POST' &&
+        /\/assignments\/[^/]+\/submissions$/.test(new URL(r.url()).pathname),
+      { timeout: 30_000 },
+    )
     await confirm.click()
-    // Wait for the submit to round-trip and the confirm dialog to close.
-    await expect(confirm).toBeHidden({ timeout: 15_000 })
-    await this.page.waitForLoadState('networkidle').catch(() => {})
+    expect((await handIn).ok(), 'hand-in request succeeded').toBe(true)
+    await expect(this.body().getByRole('status').filter({ hasText: 'Submitting…' })).toHaveCount(0, {
+      timeout: 15_000,
+    })
   }
 
   /**
@@ -123,14 +136,16 @@ export class AssignmentPage {
    * Returns the parsed numeric grade (out of 100).
    */
   async expectGraded(expectedGrade?: number): Promise<number> {
-    // After submit the status chip flips to "Graded" and a result modal shows
-    // the score as "<n>/100". Wait for the graded state, then parse the score.
-    await expect(this.page.getByText('Graded', { exact: false }).first()).toBeVisible({
-      timeout: 20_000,
-    })
-    const score = this.page.getByText(/\b\d+\/100\b/).first()
-    await expect(score).toBeVisible({ timeout: 20_000 })
-    const text = (await score.textContent()) || ''
+    // After submit the activity bar's status flips to "Graded <n>/100". Read
+    // the overall grade there: every task card also shows "<n>/100 points".
+    // Matched by text, not role: the result modal opens on its own and marks
+    // the page behind it aria-hidden, which hides the button from getByRole.
+    const status = this.body()
+      .locator('button', { hasText: /Graded\s*\d+\/100/ })
+      .filter({ visible: true })
+      .first()
+    await expect(status).toBeVisible({ timeout: 20_000 })
+    const text = (await status.textContent()) || ''
     const m = text.match(/(\d+)\/100/)
     const grade = m ? parseInt(m[1], 10) : NaN
     if (expectedGrade !== undefined) {
@@ -175,11 +190,7 @@ export class AssignmentPage {
         break
       }
     }
-    const confirm = this.page.getByRole('button', { name: 'Submit Assignment' })
-    await expect(confirm).toBeVisible({ timeout: 10_000 })
-    await confirm.click()
-    await expect(confirm).toBeHidden({ timeout: 15_000 })
-    await this.page.waitForLoadState('networkidle').catch(() => {})
+    await this.confirmHandIn()
   }
 
   /** The "Handed in" status chip a formative assignment settles on. */
