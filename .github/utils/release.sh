@@ -303,7 +303,7 @@ CHANGELOG_FILE=$(mktemp)
   echo "npx learnhouse backup"
   echo ""
   echo "# Update to this specific version"
-  echo "npx learnhouse update --version ${VERSION}"
+  echo "npx learnhouse update --to ${VERSION}"
   echo "\`\`\`"
   echo ""
   echo "**Docker image:**"
