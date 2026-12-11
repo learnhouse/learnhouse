@@ -652,7 +652,11 @@ class TestCustomDomainDeletionAndListing:
 
 class TestResolveAndSslStatus:
     @pytest.mark.asyncio
-    async def test_resolve_org_by_domain_variants(self, db, org):
+    async def test_resolve_org_by_domain_variants(self, db, org, monkeypatch):
+        # Custom domains only resolve in EE/SaaS; OSS refuses them.
+        monkeypatch.setattr(
+            "src.security.features_utils.plan_check.get_deployment_mode", lambda: "ee"
+        )
         verified = await _make_custom_domain(
             db,
             org.id,

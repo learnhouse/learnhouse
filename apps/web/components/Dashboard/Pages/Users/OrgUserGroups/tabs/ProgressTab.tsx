@@ -52,7 +52,7 @@ export default function ProgressTab({ group }: { group: GroupDetail }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-end gap-2">
-        {group.features.messaging && group.managers.some((m) => m.digest) && (
+        {group.features.messaging && group.features.email !== false && group.managers.some((m) => m.digest) && (
           <Button icon={<EnvelopeSimple size={14} className="text-violet-600" />} loading={sending} onClick={digest}>
             {t('groups.progress.send_digest')}
           </Button>

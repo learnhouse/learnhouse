@@ -32,7 +32,9 @@ describe('catalog', () => {
   test('OSS hides the enterprise-only surfaces', () => {
     expect(visibleFeatures('assistants', 'oss')).toEqual([])
     expect(visibleFeatures('assistants', 'ee')).toEqual([...AI_FEATURE_GROUPS.assistants])
-    expect(visibleFeatures('learners', 'oss')).toEqual(['ask_ai', 'ai_grading', 'messaging_agents'])
+    // Messaging is blocked in OSS and AI translation runs through Atlas (EE).
+    expect(visibleFeatures('learners', 'oss')).toEqual(['ask_ai', 'ai_grading'])
+    expect(visibleFeatures('content', 'oss')).toEqual(['image_generation', 'voice', 'video_ai'])
     expect(visibleFeatures('content', 'saas')).toContain('boards')
   })
 })

@@ -211,7 +211,7 @@ class TestFeatureResolve:
         config_allowed = {
             "config_version": "2.0",
             "admin_toggles": {
-                "analytics": {"disabled": False},
+                "communities": {"disabled": False},
             },
         }
 
@@ -220,7 +220,7 @@ class TestFeatureResolve:
 
         with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
             oss_blocked = resolve_feature("sso", config, org_id=0)
-            oss_allowed = resolve_feature("analytics", config_allowed, org_id=0)
+            oss_allowed = resolve_feature("communities", config_allowed, org_id=0)
 
         # EE: available (everything is), but the admin toggle still turned it off.
         assert ee_disabled == {
@@ -248,6 +248,25 @@ class TestFeatureResolve:
             "disabled_by": None,
             "upgrade_plan": None,
         }
+
+    def test_oss_blocks_ee_backed_features_that_no_license_leaves_out(self):
+        # Analytics and custom domains have EE-only code (EE routers, the
+        # multi-tenant domain resolver), so OSS reports them unavailable...
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
+            for feature in ("analytics", "custom_domains"):
+                state = resolve_feature(feature, {"config_version": "2.0"}, org_id=0)
+                assert state["available"] is False
+                assert state["enabled"] is False
+                assert state["upgrade_plan"] == "enterprise"
+        # ...while an EE license that lists features explicitly keeps them:
+        # they are not license-gated.
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"), patch(
+            "src.security.features_utils.resolve.is_ee_feature_licensed", return_value=False
+        ):
+            for feature in ("analytics", "custom_domains"):
+                state = resolve_feature(feature, {"config_version": "2.0"}, org_id=0)
+                assert state["available"] is True
+                assert state["enabled"] is True
 
     def test_paid_plan_feature_cannot_be_admin_disabled(self):
         # A feature INCLUDED in a paid plan must stay enabled even when an admin

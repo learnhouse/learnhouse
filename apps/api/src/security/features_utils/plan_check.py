@@ -10,7 +10,7 @@ from fastapi import Depends, HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, is_ee_feature_licensed
+from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, OSS_BLOCKED_FEATURES, is_ee_feature_licensed
 from src.core.events.database import get_db_session
 from src.db.communities.communities import Community
 from src.security.features_utils.plans import (
@@ -46,7 +46,7 @@ def _check_mode_bypass(feature_name: str, feature: str | None = None) -> bool | 
         return True
     if mode == 'oss':
         feature_key = feature or feature_name.lower().replace(' ', '_')
-        if feature_key in EE_ONLY_FEATURES:
+        if feature_key in OSS_BLOCKED_FEATURES:
             raise HTTPException(
                 status_code=403,
                 detail=f"{feature_name} is not available in OSS mode. Enterprise Edition is required.",

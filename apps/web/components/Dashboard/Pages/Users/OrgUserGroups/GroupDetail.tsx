@@ -203,7 +203,7 @@ function AnnounceDialog({ group, open, onOpenChange }: { group: GroupDetail; ope
               <span className="text-sm text-neutral-800">{t('groups.announce.pin')}</span>
               <Toggle checked={pinned} onChange={setPinned} label={t('groups.announce.pin')} />
             </label>
-            {group.capabilities.admin && (
+            {group.capabilities.admin && group.features.email !== false && (
               <label className="flex items-center justify-between gap-4">
                 <span>
                   <span className="block text-sm text-neutral-800">{t('groups.announce.email')}</span>

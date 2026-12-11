@@ -87,8 +87,13 @@ def group_type(group: UserGroup, has_children: bool) -> list[str]:
 
 
 async def features(db: AsyncSession, org_id: int) -> dict:
+    from src.core.deployment_mode import get_deployment_mode
+
     adv = await advanced_enabled(db, org_id)
-    return {"smart": adv, "nesting": adv, "managers": adv, "space": adv, "messaging": adv}
+    # Emailing a group and manager digests go through the EE newsletter; OSS
+    # keeps in-app announcements (messaging) but cannot send either email.
+    email = adv and get_deployment_mode() != "oss"
+    return {"smart": adv, "nesting": adv, "managers": adv, "space": adv, "messaging": adv, "email": email}
 
 
 # ── list ────────────────────────────────────────────────────────────────
