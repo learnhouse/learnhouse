@@ -54906,6 +54906,7 @@
         "properties": {
           "zip_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Zip File"
           }
@@ -54920,6 +54921,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -54980,6 +54982,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55008,6 +55011,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55045,6 +55049,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55099,6 +55104,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55111,6 +55117,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55130,6 +55137,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -55203,6 +55211,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55239,6 +55248,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -55302,6 +55312,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55347,6 +55358,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55367,6 +55379,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -55388,6 +55401,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55406,6 +55420,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55424,6 +55439,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55440,6 +55456,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55456,6 +55473,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55474,6 +55492,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55503,6 +55522,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55519,6 +55539,7 @@
         "properties": {
           "favicon_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Favicon File"
           }
@@ -55533,6 +55554,7 @@
         "properties": {
           "logo_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Logo File"
           }
@@ -55547,6 +55569,7 @@
         "properties": {
           "preview_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Preview File"
           }
@@ -55561,6 +55584,7 @@
         "properties": {
           "square_logo_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Square Logo File"
           }
@@ -55575,6 +55599,7 @@
         "properties": {
           "thumbnail_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail File"
           }
@@ -55589,6 +55614,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55660,6 +55686,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55676,6 +55703,7 @@
         "properties": {
           "audio": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Audio"
           }
@@ -55690,6 +55718,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55704,6 +55733,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55719,6 +55749,7 @@
           "files": {
             "items": {
               "type": "string",
+              "format": "binary",
               "contentMediaType": "application/octet-stream"
             },
             "type": "array",
@@ -55735,6 +55766,7 @@
         "properties": {
           "background_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Background File"
           }
@@ -55749,6 +55781,7 @@
         "properties": {
           "content_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Content File"
           }
@@ -55763,6 +55796,7 @@
         "properties": {
           "og_image_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Og Image File"
           }
@@ -55777,6 +55811,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55791,6 +55826,7 @@
         "properties": {
           "image": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Image"
           }
@@ -55873,6 +55909,7 @@
           "attachments": {
             "items": {
               "type": "string",
+              "format": "binary",
               "contentMediaType": "application/octet-stream"
             },
             "type": "array",
@@ -55904,6 +55941,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },

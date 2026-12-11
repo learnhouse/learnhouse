@@ -17205,12 +17205,18 @@ export interface components {
         };
         /** Body_api_analyze_import_package_api_v1_courses_import_analyze_post */
         Body_api_analyze_import_package_api_v1_courses_import_analyze_post: {
-            /** Zip File */
+            /**
+             * Zip File
+             * Format: binary
+             */
             zip_file: string;
         };
         /** Body_api_create_audio_file_block_api_v1_blocks_audio_post */
         Body_api_create_audio_file_block_api_v1_blocks_audio_post: {
-            /** File Object */
+            /**
+             * File Object
+             * Format: binary
+             */
             file_object: string;
             /** Activity Uuid */
             activity_uuid: string;
@@ -17277,7 +17283,10 @@ export interface components {
         };
         /** Body_api_create_image_file_block_api_v1_blocks_image_post */
         Body_api_create_image_file_block_api_v1_blocks_image_post: {
-            /** File Object */
+            /**
+             * File Object
+             * Format: binary
+             */
             file_object: string;
             /** Activity Uuid */
             activity_uuid: string;
@@ -17317,7 +17326,10 @@ export interface components {
         };
         /** Body_api_create_pdf_file_block_api_v1_blocks_pdf_post */
         Body_api_create_pdf_file_block_api_v1_blocks_pdf_post: {
-            /** File Object */
+            /**
+             * File Object
+             * Format: binary
+             */
             file_object: string;
             /** Activity Uuid */
             activity_uuid: string;
@@ -17358,7 +17370,10 @@ export interface components {
         };
         /** Body_api_create_video_file_block_api_v1_blocks_video_post */
         Body_api_create_video_file_block_api_v1_blocks_video_post: {
-            /** File Object */
+            /**
+             * File Object
+             * Format: binary
+             */
             file_object: string;
             /** Activity Uuid */
             activity_uuid: string;
@@ -17380,7 +17395,10 @@ export interface components {
         };
         /** Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put */
         Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put: {
-            /** Thumbnail */
+            /**
+             * Thumbnail
+             * Format: binary
+             */
             thumbnail: string;
         };
         /** Body_api_update_avatar_user_api_v1_users_update_avatar__user_id__put */
@@ -17402,32 +17420,50 @@ export interface components {
         };
         /** Body_api_update_org_favicon_api_v1_orgs__org_id__favicon_put */
         Body_api_update_org_favicon_api_v1_orgs__org_id__favicon_put: {
-            /** Favicon File */
+            /**
+             * Favicon File
+             * Format: binary
+             */
             favicon_file: string;
         };
         /** Body_api_update_org_logo_api_v1_orgs__org_id__logo_put */
         Body_api_update_org_logo_api_v1_orgs__org_id__logo_put: {
-            /** Logo File */
+            /**
+             * Logo File
+             * Format: binary
+             */
             logo_file: string;
         };
         /** Body_api_update_org_preview_api_v1_orgs__org_id__preview_put */
         Body_api_update_org_preview_api_v1_orgs__org_id__preview_put: {
-            /** Preview File */
+            /**
+             * Preview File
+             * Format: binary
+             */
             preview_file: string;
         };
         /** Body_api_update_org_square_logo_api_v1_orgs__org_id__square_logo_put */
         Body_api_update_org_square_logo_api_v1_orgs__org_id__square_logo_put: {
-            /** Square Logo File */
+            /**
+             * Square Logo File
+             * Format: binary
+             */
             square_logo_file: string;
         };
         /** Body_api_update_org_thumbnail_api_v1_orgs__org_id__thumbnail_put */
         Body_api_update_org_thumbnail_api_v1_orgs__org_id__thumbnail_put: {
-            /** Thumbnail File */
+            /**
+             * Thumbnail File
+             * Format: binary
+             */
             thumbnail_file: string;
         };
         /** Body_api_update_podcast_thumbnail_api_v1_podcasts__podcast_uuid__thumbnail_put */
         Body_api_update_podcast_thumbnail_api_v1_podcasts__podcast_uuid__thumbnail_put: {
-            /** Thumbnail */
+            /**
+             * Thumbnail
+             * Format: binary
+             */
             thumbnail: string;
         };
         /** Body_api_update_video_activity_api_v1_activities_video__activity_uuid__put */
@@ -17447,17 +17483,26 @@ export interface components {
         };
         /** Body_api_upload_episode_audio_api_v1_podcasts_episodes__episode_uuid__audio_put */
         Body_api_upload_episode_audio_api_v1_podcasts_episodes__episode_uuid__audio_put: {
-            /** Audio */
+            /**
+             * Audio
+             * Format: binary
+             */
             audio: string;
         };
         /** Body_api_upload_episode_thumbnail_api_v1_podcasts_episodes__episode_uuid__thumbnail_put */
         Body_api_upload_episode_thumbnail_api_v1_podcasts_episodes__episode_uuid__thumbnail_put: {
-            /** Thumbnail */
+            /**
+             * Thumbnail
+             * Format: binary
+             */
             thumbnail: string;
         };
         /** Body_api_upload_folder_thumbnail_api_v1_folders__folder_uuid__thumbnail_put */
         Body_api_upload_folder_thumbnail_api_v1_folders__folder_uuid__thumbnail_put: {
-            /** Thumbnail */
+            /**
+             * Thumbnail
+             * Format: binary
+             */
             thumbnail: string;
         };
         /** Body_api_upload_migration_files_api_v1_courses_migrate_upload_post */
@@ -17467,27 +17512,42 @@ export interface components {
         };
         /** Body_api_upload_org_auth_background_api_v1_orgs__org_id__auth_background_put */
         Body_api_upload_org_auth_background_api_v1_orgs__org_id__auth_background_put: {
-            /** Background File */
+            /**
+             * Background File
+             * Format: binary
+             */
             background_file: string;
         };
         /** Body_api_upload_org_landing_content_api_v1_orgs__org_id__landing_content_post */
         Body_api_upload_org_landing_content_api_v1_orgs__org_id__landing_content_post: {
-            /** Content File */
+            /**
+             * Content File
+             * Format: binary
+             */
             content_file: string;
         };
         /** Body_api_upload_org_og_image_api_v1_orgs__org_id__og_image_put */
         Body_api_upload_org_og_image_api_v1_orgs__org_id__og_image_put: {
-            /** Og Image File */
+            /**
+             * Og Image File
+             * Format: binary
+             */
             og_image_file: string;
         };
         /** Body_api_upload_path_thumbnail_api_v1_paths__path_uuid__thumbnail_put */
         Body_api_upload_path_thumbnail_api_v1_paths__path_uuid__thumbnail_put: {
-            /** Thumbnail */
+            /**
+             * Thumbnail
+             * Format: binary
+             */
             thumbnail: string;
         };
         /** Body_api_upload_seo_image_api_v1_seo__resource_type___resource_uuid__image_post */
         Body_api_upload_seo_image_api_v1_seo__resource_type___resource_uuid__image_post: {
-            /** Image */
+            /**
+             * Image
+             * Format: binary
+             */
             image: string;
         };
         /** Body_login_api_v1_auth_login_post */
@@ -17525,7 +17585,10 @@ export interface components {
         };
         /** Body_upload_sqlite_db_api_v1_code_upload_sqlite_post */
         Body_upload_sqlite_db_api_v1_code_upload_sqlite_post: {
-            /** File Object */
+            /**
+             * File Object
+             * Format: binary
+             */
             file_object: string;
             /** Activity Uuid */
             activity_uuid: string;
