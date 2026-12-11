@@ -32726,6 +32726,7 @@
     "viewing_as": "Vue en tant que",
     "viewing_as_name": "Vue en tant que {{name}}",
     "menu": "Menu d'emprunt d'identité",
+    "move": "Déplacer la barre (faites-la glisser ou utilisez les flèches du clavier)",
     "read_only": "Lecture seule",
     "end": "Terminer",
     "end_long": "Terminer l'emprunt d'identité",
