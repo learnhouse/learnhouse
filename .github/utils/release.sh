@@ -29,7 +29,6 @@ VERSION_FILES=(
   "apps/web/package.json"
   "apps/collab/package.json"
   "apps/api/pyproject.toml"
-  "apps/api/app.py"
   "apps/api/uv.lock"
 )
 
@@ -82,7 +81,6 @@ echo "  📝 Bumping version to ${VERSION}..."
 sed -i '' "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION}\"/" "$REPO_ROOT/apps/web/package.json"
 sed -i '' "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION}\"/" "$REPO_ROOT/apps/collab/package.json"
 sed -i '' "s/^version = \"[^\"]*\"/version = \"${VERSION}\"/" "$REPO_ROOT/apps/api/pyproject.toml"
-sed -i '' "s/version=\"[^\"]*\"/version=\"${VERSION}\"/" "$REPO_ROOT/apps/api/app.py"
 sed -i '' "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION}\"/" "$REPO_ROOT/apps/api/ee/routers/info.py"
 
 # uv.lock pins the project's own version; refresh it or the Lockfiles check fails on dev.
@@ -105,7 +103,6 @@ FILES_TO_ADD=(
   "$REPO_ROOT/apps/web/package.json"
   "$REPO_ROOT/apps/collab/package.json"
   "$REPO_ROOT/apps/api/pyproject.toml"
-  "$REPO_ROOT/apps/api/app.py"
   "$REPO_ROOT/apps/api/uv.lock"
 )
 if [ -L "$REPO_ROOT/apps/api/ee" ]; then
