@@ -32036,6 +32036,7 @@
     "viewing_as": "正在以此身份查看",
     "viewing_as_name": "正在以 {{name}} 的身份查看",
     "menu": "模拟菜单",
+    "move": "移动栏（拖动或使用方向键）",
     "read_only": "只读",
     "end": "结束",
     "end_long": "结束模拟",

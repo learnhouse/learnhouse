@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowSquareOut, CaretDown, ChatCircleText, Check, Eye, MagnifyingGlass, SignOut, UserSwitch, UsersThree } from '@phosphor-icons/react'
+import { ArrowSquareOut, CaretDown, ChatCircleText, Check, DotsSixVertical, Eye, MagnifyingGlass, SignOut, UserSwitch, UsersThree } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import {
   IMPERSONATION_CHANNEL,
@@ -30,16 +30,30 @@ import {
 } from '@/lib/auth/impersonation'
 import { readDocumentCookie } from '@/lib/cookies'
 import { enterUrl } from '@/lib/auth/impersonationEntry'
+import {
+  DEFAULT_BAR_POSITION,
+  nudgeBarPosition,
+  positionFromPoint,
+  readBarPosition,
+  saveBarPosition,
+  type BarPosition,
+} from '@/lib/auth/impersonationBarPosition'
 
 // The badge every page shows while impersonating, and its control center:
 // "Viewing as Lea Fontaine · Admin · End". Clicking it opens a small menu to
 // switch to another member or a role, flip read-only or messaging, and end.
 // It sits on top of everything (z-max), takes no layout space, and only its
-// own pixels catch the pointer.
+// own pixels catch the pointer. The grip at its start moves it: drag it to
+// another corner or edge (it snaps to top/bottom and start/middle/end), or
+// focus it and use the arrow keys. The spot is kept per browser.
 
 const STATUS_POLL_MS = 30_000
 // How long the "why it ended" note stays up.
 const RETURNED_NOTE_MS = 8_000
+// Pixels the grip has to travel before a press counts as a drag.
+const DRAG_THRESHOLD_PX = 4
+
+const isRtl = () => typeof document !== 'undefined' && document.documentElement.dir === 'rtl'
 
 function readCookie(name: string): string | null {
   const raw = readDocumentCookie().split('; ').find((c) => c.startsWith(`${name}=`))?.split('=')[1]
@@ -82,6 +96,53 @@ export default function ImpersonationBanner() {
   const [moved, setMoved] = useState<ImpersonationMove | null>(null)
   const endingRef = useRef(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<BarPosition>(DEFAULT_BAR_POSITION)
+  const dragStart = useRef<{ x: number; y: number; id: number } | null>(null)
+  const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null)
+
+  useEffect(() => {
+    setPos(readBarPosition())
+  }, [])
+
+  const place = useCallback((next: BarPosition) => {
+    setPos(next)
+    saveBarPosition(next)
+  }, [])
+
+  const onGripDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0) return
+    try {
+      // Keeps the moves coming when the pointer leaves the grip.
+      e.currentTarget.setPointerCapture(e.pointerId)
+    } catch {
+      /* not an active pointer (synthetic events): moves still arrive while over it */
+    }
+    dragStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+    setOpen(false)
+  }
+  const onGripMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const start = dragStart.current
+    if (!start || start.id !== e.pointerId) return
+    setDrag({ dx: e.clientX - start.x, dy: e.clientY - start.y })
+  }
+  const onGripUp = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const start = dragStart.current
+    if (!start || start.id !== e.pointerId) return
+    dragStart.current = null
+    setDrag(null)
+    if (Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) < DRAG_THRESHOLD_PX) return
+    place(positionFromPoint(e.clientX, e.clientY, window.innerWidth, window.innerHeight, isRtl()))
+  }
+  const onGripCancel = () => {
+    dragStart.current = null
+    setDrag(null)
+  }
+  const onGripKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const next = nudgeBarPosition(pos, e.key, isRtl())
+    if (!next) return
+    e.preventDefault()
+    place(next)
+  }
 
   useEffect(() => {
     setPlatform(isPlatformContext())
@@ -339,14 +400,38 @@ export default function ImpersonationBanner() {
     <div
       ref={rootRef}
       data-testid="impersonation-banner"
-      className="pointer-events-none fixed inset-x-0 top-1.5 flex flex-col items-center px-4"
+      data-position={`${pos.v}-${pos.h}`}
+      // At the bottom the column runs upward, so the menu and notes open
+      // above the bar instead of off the screen.
+      className={`pointer-events-none fixed inset-x-0 flex gap-1.5 px-4 ${
+        pos.v === 'top' ? 'top-1.5 flex-col' : 'bottom-1.5 flex-col-reverse'
+      } ${pos.h === 'start' ? 'items-start' : pos.h === 'end' ? 'items-end' : 'items-center'}`}
       style={{ zIndex: 'var(--z-max)' as any }}
     >
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full bg-neutral-950/95 p-1 pe-1.5 text-white shadow-[0_6px_24px_rgba(0,0,0,0.28)] ring-1 ring-white/15 backdrop-blur"
+        className={`pointer-events-auto flex max-w-full items-center gap-1 rounded-full bg-neutral-950/95 p-1 pe-1.5 text-white ring-1 ring-white/15 backdrop-blur ${
+          drag ? 'shadow-[0_12px_36px_rgba(0,0,0,0.4)]' : 'shadow-[0_6px_24px_rgba(0,0,0,0.28)]'
+        }`}
+        style={drag ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
       >
+        <button
+          type="button"
+          aria-label={t('impersonation.move')}
+          title={t('impersonation.move')}
+          onPointerDown={onGripDown}
+          onPointerMove={onGripMove}
+          onPointerUp={onGripUp}
+          onPointerCancel={onGripCancel}
+          onKeyDown={onGripKey}
+          data-testid="impersonation-move"
+          className={`grid h-7 w-4 shrink-0 touch-none place-items-center rounded-full text-white/40 outline-none hover:text-white/80 focus-visible:ring-2 focus-visible:ring-amber-400 ${
+            drag ? 'cursor-grabbing text-white/80' : 'cursor-grab'
+          }`}
+        >
+          <DotsSixVertical size={14} weight="bold" />
+        </button>
         <button
           type="button"
           // An admin's "view as" has nothing to switch: the badge only shows who.
@@ -378,7 +463,7 @@ export default function ImpersonationBanner() {
               <span className="hidden sm:inline">{t('impersonation.read_only')}</span>
             </span>
           )}
-          {!orgView && <CaretDown size={11} className={`shrink-0 opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} />}
+          {!orgView && <CaretDown size={11} className={`shrink-0 opacity-60 transition-transform ${open !== (pos.v === 'bottom') ? 'rotate-180' : ''}`} />}
         </button>
         <button
           type="button"
@@ -397,7 +482,7 @@ export default function ImpersonationBanner() {
         <div
           role="alert"
           data-testid="impersonation-notice"
-          className="pointer-events-auto mt-1.5 max-w-sm rounded-xl bg-amber-50 px-3 py-2 text-center text-[12.5px] font-medium text-amber-900 shadow-lg ring-1 ring-amber-200"
+          className="pointer-events-auto max-w-sm rounded-xl bg-amber-50 px-3 py-2 text-center text-[12.5px] font-medium text-amber-900 shadow-lg ring-1 ring-amber-200"
         >
           {notice}
         </div>
@@ -407,7 +492,7 @@ export default function ImpersonationBanner() {
         <div
           role="menu"
           data-testid="impersonation-menu"
-          className="pointer-events-auto mt-1.5 w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white p-1.5 text-start text-[13px] text-neutral-700 shadow-[0_12px_40px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
+          className="pointer-events-auto w-[min(20rem,calc(100vw-2rem))] rounded-2xl bg-white p-1.5 text-start text-[13px] text-neutral-700 shadow-[0_12px_40px_rgba(0,0,0,0.18)] ring-1 ring-black/5"
         >
           <div className="px-2.5 pb-2 pt-1.5">
             <p className="truncate font-semibold text-neutral-900">{t('impersonation.viewing_as_name', { name })}</p>

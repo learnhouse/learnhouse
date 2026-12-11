@@ -32033,6 +32033,7 @@
     "viewing_as": "보는 중",
     "viewing_as_name": "{{name}}(으)로 보는 중",
     "menu": "대리 접속 메뉴",
+    "move": "막대 이동(드래그하거나 화살표 키 사용)",
     "read_only": "읽기 전용",
     "end": "종료",
     "end_long": "대리 접속 종료",
