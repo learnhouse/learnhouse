@@ -4,7 +4,7 @@ Central feature resolution logic (v2 config).
 4-layer resolution: deployment mode → plan config → overrides → purchased packs → admin toggles.
 """
 
-from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, is_ee_feature_licensed
+from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, OSS_BLOCKED_FEATURES, is_ee_feature_licensed
 from src.security.features_utils.plans import (
     FEATURE_PLAN_REQUIREMENTS,
     get_plan_feature_config,
@@ -195,7 +195,7 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
 
     # OSS mode: EE features unavailable, rest available & unlimited
     if mode == "oss":
-        if feature in EE_ONLY_FEATURES:
+        if feature in OSS_BLOCKED_FEATURES:
             return _state(False, False, 0, required_plan, upgrade_plan="enterprise")
         off_by = _toggle_off_reason(admin_toggle)
         return _state(off_by is None, True, 0, required_plan, off_by)

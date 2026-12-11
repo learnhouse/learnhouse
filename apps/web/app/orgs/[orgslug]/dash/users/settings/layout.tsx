@@ -15,7 +15,7 @@ import {
 import { getUriWithOrg } from '@services/config/config'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
-import type { PlanLevel } from '@services/plans/plans'
+import { isFeatureAvailable, type PlanLevel } from '@services/plans/plans'
 
 type LayoutParams = { orgslug: string }
 
@@ -75,9 +75,11 @@ export default function UsersSettingsLayout(props: { children: React.ReactNode; 
     tab('roles', t('dashboard.users.settings.tabs.roles'), <Shield size={16} />, 'pro'),
     tab('signups', t('dashboard.users.settings.tabs.signups_invite'), <UserPlus size={16} />),
     tab('sign-in', t('dashboard.users.settings.tabs.sign_in', { defaultValue: 'Sign-in' }), <Key size={16} />),
-    tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business'),
+    // SCIM provisioning and audit logs are Enterprise code: hidden in OSS
+    // (getUpgradeUrl() is null there, so their upgrade card would be a dead end).
+    ...(isFeatureAvailable('scim') ? [tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business')] : []),
     tab('two-factor', t('dashboard.users.settings.tabs.two_factor', { defaultValue: 'Two-factor' }), <ShieldCheck size={16} />),
-    tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business'),
+    ...(isFeatureAvailable('audit_logs') ? [tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business')] : []),
   ]
 
   return (

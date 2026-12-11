@@ -116,6 +116,9 @@ const getDevTabs = (t: any): TabConfig[] => [
   },
 ]
 
+// Tabs whose id differs from the feature key that gates them.
+const TAB_FEATURE: Record<string, string> = { domains: 'custom_domains' }
+
 // The header and tab bar live in a layout so switching tabs only swaps the
 // body: the header stays mounted instead of flashing on every navigation.
 export default function DevelopersLayout(props: { children: React.ReactNode; params: Promise<LayoutParams> }) {
@@ -129,7 +132,9 @@ export default function DevelopersLayout(props: { children: React.ReactNode; par
   // OSS this drops the enterprise-only SSO/LTI tabs (which would otherwise
   // render a dead "upgrade" card, since getUpgradeUrl() is null for OSS).
   // EE/SaaS keep all tabs; per-plan gating is handled by each page.
-  const devTabs = getDevTabs(t).filter((tab) => tab.id === 'overview' || isFeatureAvailable(tab.id))
+  const devTabs = getDevTabs(t).filter(
+    (tab) => tab.id === 'overview' || isFeatureAvailable(TAB_FEATURE[tab.id] ?? tab.id)
+  )
   const current = devTabs.find((tab) => tab.id === segment) ?? devTabs[0]
 
   const tabs: DashTabItem[] = devTabs.map((tab) => ({
