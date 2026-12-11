@@ -60,7 +60,7 @@ async def _add_org(db, org_id: int = 1, config: dict | None = None, with_config:
 async def test_update_plan_v1_sets_cloud_plan(client, db):
     await _add_org(db, config={"config_version": "1.0"})
     with patch(
-        "src.routers.orgs.org_plan.update_org_with_config_no_auth", new=AsyncMock()
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
     ) as mock_update:
         res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "pro"})
 
@@ -75,11 +75,11 @@ async def test_update_plan_invalidates_caches(client, db):
     # caches so the new plan/limits are reflected immediately (not after TTL).
     await _add_org(db, config={"config_version": "1.0"})
     with patch(
-        "src.routers.orgs.org_plan.update_org_with_config_no_auth", new=AsyncMock()
-    ), patch("src.routers.orgs.org_plan.invalidate_org_config_cache") as m_cfg, patch(
-        "src.routers.orgs.org_plan.invalidate_org_cache"
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
+    ), patch("src.services.plans.apply.invalidate_org_config_cache") as m_cfg, patch(
+        "src.services.plans.apply.invalidate_org_cache"
     ) as m_slug, patch(
-        "src.routers.orgs.org_plan.invalidate_usage_cache"
+        "src.services.plans.apply.invalidate_usage_cache"
     ) as m_usage:
         res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "pro"})
 
@@ -92,7 +92,7 @@ async def test_update_plan_invalidates_caches(client, db):
 async def test_update_plan_v2_sets_top_level_plan(client, db):
     await _add_org(db, config={"config_version": "2.0"})
     with patch(
-        "src.routers.orgs.org_plan.update_org_with_config_no_auth", new=AsyncMock()
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
     ) as mock_update:
         res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "standard"})
 

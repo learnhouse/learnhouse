@@ -185,6 +185,10 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     ]
     sys.modules["src.routers.orgs"].packs = sys.modules["src.routers.orgs.packs"]
     sys.modules["src.routers.orgs"].org_plan = sys.modules["src.routers.orgs.org_plan"]
+    install_router_module(
+        "src.routers.orgs.aws_marketplace", "src.routers.orgs.aws_marketplace"
+    )
+    sys.modules["src.routers.orgs"].aws_marketplace = sys.modules["src.routers.orgs.aws_marketplace"]
 
     install_router_module("src.routers.courses.chapters", "src.routers.courses.chapters")
     install_router_module(

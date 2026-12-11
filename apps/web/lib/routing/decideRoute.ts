@@ -94,10 +94,10 @@ const abs = (path: string, base: string) => new URL(path, base).toString()
 // (org slugs, course/activity UUIDs, media paths).
 const CANONICAL_LOWER = new Set([
   '/login', '/signup', '/forgot', '/reset', '/verify-email',
-  '/home', '/billing', '/new', '/account', '/organizations', '/subscriptions',
+  '/home', '/billing', '/new', '/account', '/organizations', '/subscriptions', '/aws-marketplace',
 ])
 
-const HUB_ROOT_PATHS = ['/home', '/organizations', '/account', '/billing', '/subscriptions', '/new']
+const HUB_ROOT_PATHS = ['/home', '/organizations', '/account', '/billing', '/subscriptions', '/new', '/aws-marketplace']
 const AUTH_PATHS = ['/login', '/signup', '/reset', '/forgot', '/verify-email']
 
 export async function decideRoute(

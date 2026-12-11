@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { switchSubscriptionPlan } from "@services/billing/stripe";
 import { RETIRED_PLANS, type PlanId, type Billing } from "@services/billing/plans";
 import { guardBilling, badRequest, requireOrgBillingAccess } from "../_lib";
+import { isAwsBilled } from "@services/billing/awsMarketplace";
 
 // POST /api/billing/switch
 // Body: { orgId, newPlan, newBilling, downgrade?, promotionCode? }
@@ -29,6 +30,13 @@ export async function POST(request: NextRequest) {
 
   const access = await requireOrgBillingAccess(orgId);
   if ("error" in access) return access.error;
+
+  if (await isAwsBilled(orgId)) {
+    return NextResponse.json(
+      { error: "This organization's plan is billed through AWS Marketplace. Change it from your AWS account." },
+      { status: 409 },
+    );
+  }
 
   try {
     const result = await switchSubscriptionPlan(

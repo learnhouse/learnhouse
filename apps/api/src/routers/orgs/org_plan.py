@@ -8,32 +8,17 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.events.database import get_db_session
-from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.security.rbac.constants import ADMIN_ROLE_ID
 from src.services.marketing.loops import record_org_admin_in_loops
-from src.services.orgs.cache import invalidate_org_cache, invalidate_org_config_cache
-from src.services.orgs.orgs import update_org_with_config_no_auth
-from src.services.orgs.usage import invalidate_usage_cache
+from src.services.plans.apply import VALID_PLANS, apply_org_plan  # noqa: F401  (VALID_PLANS re-exported)
 
 
 # ============================================================================
 # Internal router (cloud internal-key auth)
 # ============================================================================
-
-# Valid SaaS plan names (mirrors src/security/features_utils/plans.py)
-VALID_PLANS = {
-    "free",
-    "personal",
-    "personal-family",
-    "standard",
-    "pro",
-    "business",
-    "enterprise",
-}
-
 
 async def verify_cloud_internal_key(x_internal_key: str = Header(...)):
     """Mirror of the custom_domains internal-key check (X-Internal-Key / CLOUD_INTERNAL_KEY)."""
@@ -65,6 +50,8 @@ class UpdateOrgPlanResponse(BaseModel):
     # purchase ended a running trial, and how old the org is.
     trial_converted: bool = False
     org_age_days: Optional[int] = None
+    # Set when the plan was left alone because another channel bills the org.
+    managed_by: Optional[str] = None
 
 
 @internal_router.put(
@@ -88,92 +75,27 @@ async def api_update_org_plan(
     body: UpdateOrgPlanRequest,
     db_session: AsyncSession = Depends(get_db_session),
 ) -> UpdateOrgPlanResponse:
-    if body.plan not in VALID_PLANS:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"Invalid plan '{body.plan}'. Valid plans: {sorted(VALID_PLANS)}",
+    # An organization paid through AWS Marketplace has its plan set by its AWS
+    # entitlement. Stripe billing (webhook, reconcile cron) knows nothing of it
+    # and would otherwise move it to Free for having no Stripe subscription.
+    from src.services.aws_marketplace.service import aws_managed_plan
+
+    managed = await aws_managed_plan(db_session, body.org_id)
+    if managed is not None:
+        return UpdateOrgPlanResponse(
+            detail="Plan managed by AWS Marketplace; unchanged",
+            org_id=body.org_id,
+            plan=managed,
+            managed_by="aws_marketplace",
         )
 
-    # Load the org
-    org = (
-        await db_session.execute(
-            select(Organization).where(Organization.id == body.org_id)
-        )
-    ).scalars().first()
-    if not org:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Organization not found",
-        )
-
-    # The demo's plan is owned by its bundle config and is rewritten on every
-    # refresh, so a write here would be silently undone within the hour. More
-    # importantly, this endpoint is what the billing platform calls after a
-    # successful payment; a plan write landing on the demo means somebody was
-    # charged for it.
-    if org.is_demo:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The demo organization's plan cannot be changed.",
-        )
-
-    # Plain values: the plan-change reactions below commit (and may roll back),
-    # which would expire the loaded row.
-    org_slug, org_created = org.slug, org.creation_date
-
-    # Load the existing org config (so we only mutate the plan key)
-    org_config = (
-        await db_session.execute(
-            select(OrganizationConfig).where(OrganizationConfig.org_id == org.id)
-        )
-    ).scalars().first()
-    if org_config is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Organization config not found",
-        )
-
-    # Preserve the existing config and only set the plan. Support both v1
-    # (cloud.plan) and v2 (plan) config layouts, mirroring
-    # features_utils.resolve._get_plan_from_config.
-    config = dict(org_config.config or {})
-    version = str(config.get("config_version", "1.0"))
-    if version.startswith("2"):
-        config["plan"] = body.plan
-    else:
-        cloud = dict(config.get("cloud", {}))
-        cloud["plan"] = body.plan
-        config["cloud"] = cloud
-
-    # Persist via the existing org config service (no reimplementation). It
-    # also runs the plan-change reactions (trial settled, Free plan content
-    # rules on a downgrade, their undo on an upgrade).
-    await update_org_with_config_no_auth(request, config, body.org_id, db_session)
-
-    # This endpoint is what billing calls after a payment. Buying the plan the
-    # trial already runs on doesn't change the plan string, so settle the trial
-    # explicitly: a paying org must never be moved to Free when the date passes.
-    from src.services.plans.trial import mark_converted
-
-    trial_converted = await mark_converted(db_session, body.org_id, body.plan)
-
-    # A plan change must be reflected immediately. Proactively invalidate every
-    # cache that would otherwise serve the OLD plan/limits until its TTL lapses:
-    #   - org config + org-by-slug caches (the badge / plan reads),
-    #   - the usage cache (the limit denominators), which the generic config
-    #     update path never invalidates, so without this a freshly-upgraded org
-    #     shows its new plan badge but stale free-tier limits (e.g. Pro plan with
-    #     "Courses 2/1" and "Limit reached") for up to the cache TTL.
-    invalidate_org_config_cache(body.org_id)
-    invalidate_org_cache(org_slug)
-    invalidate_usage_cache(body.org_id)
-
+    applied = await apply_org_plan(request, db_session, body.org_id, body.plan)
     return UpdateOrgPlanResponse(
         detail="Organization plan updated",
         org_id=body.org_id,
         plan=body.plan,
-        trial_converted=trial_converted,
-        org_age_days=_age_days(org_created),
+        trial_converted=applied.trial_converted,
+        org_age_days=_age_days(applied.org_created),
     )
 
 

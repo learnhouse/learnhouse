@@ -27,7 +27,7 @@ from src.routers.ai import ai, magicblocks, courseplanning, rag, images, quiz, a
 from src.routers.orgs import ai_credits
 from src.routers.orgs import custom_domains
 from src.routers.orgs import packs
-from src.routers.orgs import org_plan
+from src.routers.orgs import aws_marketplace, org_plan
 from src.routers.orgs import member_panel as member_panel_router
 from src.routers.orgs import invitations as invitations_router
 from src.routers.orgs import plan_overview as plan_overview_router
@@ -230,6 +230,11 @@ def _mount_saas_only_routers(target_router: APIRouter) -> None:
         target_router.include_router(
             org_plan.internal_router,
             prefix="/cloud_internal",
+            tags=["cloud-internal"],
+        )
+        target_router.include_router(
+            aws_marketplace.router,
+            prefix="/cloud_internal/aws_marketplace",
             tags=["cloud-internal"],
         )
 

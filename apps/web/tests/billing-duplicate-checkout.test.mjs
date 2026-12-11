@@ -22,6 +22,11 @@ mock.module("@services/billing/stripe", () => ({
   },
 }));
 
+let awsBilled = false;
+mock.module("@services/billing/awsMarketplace", () => ({
+  isAwsBilled: async () => awsBilled,
+}));
+
 mock.module("../app/api/billing/_lib.ts", () => ({
   guardBilling: async () => null,
   badRequest: (message) => Response.json({ error: message }, { status: 400 }),
@@ -40,6 +45,7 @@ function post(body) {
 
 beforeEach(() => {
   existing = null;
+  awsBilled = false;
   lookups.length = 0;
   checkouts.length = 0;
 });
@@ -58,5 +64,16 @@ describe("checkout for an org that already has a subscription", () => {
     const res = await POST(post({ plan: "pro", billing: "monthly", orgId: 4242 }));
     expect(res.status).toBe(200);
     expect(checkouts).toHaveLength(1);
+  });
+});
+
+describe("checkout for an org AWS Marketplace pays for", () => {
+  test("is refused with 409 before Stripe is asked", async () => {
+    awsBilled = true;
+    const res = await POST(post({ plan: "pro", billing: "monthly", orgId: 4242 }));
+    expect(res.status).toBe(409);
+    expect((await res.json()).error).toContain("AWS Marketplace");
+    expect(lookups).toHaveLength(0);
+    expect(checkouts).toHaveLength(0);
   });
 });
