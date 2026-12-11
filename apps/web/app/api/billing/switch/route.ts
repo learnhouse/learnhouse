@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { switchSubscriptionPlan } from "@services/billing/stripe";
 import { RETIRED_PLANS, type PlanId, type Billing } from "@services/billing/plans";
 import { guardBilling, badRequest, requireOrgBillingAccess } from "../_lib";
-import { isAwsBilled } from "@services/billing/awsMarketplace";
+import { isAwsBilled } from "@ee/services/billing/awsMarketplace";
 
 // POST /api/billing/switch
 // Body: { orgId, newPlan, newBilling, downgrade?, promotionCode? }

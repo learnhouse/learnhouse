@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.ee_hooks import get_ee_module
 from src.core.events.database import get_db_session
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
@@ -75,12 +76,12 @@ async def api_update_org_plan(
     body: UpdateOrgPlanRequest,
     db_session: AsyncSession = Depends(get_db_session),
 ) -> UpdateOrgPlanResponse:
-    # An organization paid through AWS Marketplace has its plan set by its AWS
-    # entitlement. Stripe billing (webhook, reconcile cron) knows nothing of it
-    # and would otherwise move it to Free for having no Stripe subscription.
-    from src.services.aws_marketplace.service import aws_managed_plan
-
-    managed = await aws_managed_plan(db_session, body.org_id)
+    # An organization paid through AWS Marketplace (an EE integration) has its
+    # plan set by its AWS entitlement. Stripe billing (webhook, reconcile cron)
+    # knows nothing of it and would otherwise move it to Free for having no
+    # Stripe subscription.
+    aws = get_ee_module("ee.services.aws_marketplace.service")
+    managed = await aws.aws_managed_plan(db_session, body.org_id) if aws else None
     if managed is not None:
         return UpdateOrgPlanResponse(
             detail="Plan managed by AWS Marketplace; unchanged",

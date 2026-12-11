@@ -23,7 +23,7 @@ mock.module("@services/billing/stripe", () => ({
 }));
 
 let awsBilled = false;
-mock.module("@services/billing/awsMarketplace", () => ({
+mock.module("@ee/services/billing/awsMarketplace", () => ({
   isAwsBilled: async () => awsBilled,
 }));
 

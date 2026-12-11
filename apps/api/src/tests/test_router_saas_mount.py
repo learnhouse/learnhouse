@@ -15,8 +15,8 @@ def test_cloud_internal_router_mounted_in_saas():
     router = APIRouter()
     with patch("src.router.get_deployment_mode", return_value="saas"):
         _mount_saas_only_routers(router)
-    # SaaS mounts the internal cloud plan router and the AWS Marketplace one.
-    assert len(router.routes) == 2
+    # SaaS mounts exactly the internal cloud plan endpoint.
+    assert len(router.routes) == 1
 
 
 def test_cloud_internal_router_absent_in_oss_and_ee():

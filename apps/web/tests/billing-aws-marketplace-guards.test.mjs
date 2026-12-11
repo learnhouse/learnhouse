@@ -10,7 +10,7 @@ mock.module("server-only", () => ({}));
 
 let awsBilled = false;
 let refreshImpl;
-mock.module("@services/billing/awsMarketplace", () => ({
+mock.module("@ee/services/billing/awsMarketplace", () => ({
   isAwsBilled: async () => awsBilled,
   refreshAll: async () => refreshImpl(),
 }));

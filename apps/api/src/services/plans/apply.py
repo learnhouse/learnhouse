@@ -1,6 +1,6 @@
 """Write an organization's SaaS plan: the one place billing changes a plan.
 
-Used by the internal plan endpoint (Stripe billing) and by AWS Marketplace.
+Used by the internal plan endpoint (Stripe billing) and by EE billing integrations.
 """
 
 from dataclasses import dataclass

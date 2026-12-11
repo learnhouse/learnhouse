@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { reconcileAllOrgPlans } from "@services/billing/stripe";
-import { refreshAll as refreshAwsMarketplace } from "@services/billing/awsMarketplace";
+import { refreshAll as refreshAwsMarketplace } from "@ee/services/billing/awsMarketplace";
 import { guardBilling, requireCronSecret } from "../../_lib";
 
 // GET /api/billing/cron/reconcile  (requires header: x-cron-secret: $CRON_SECRET)
