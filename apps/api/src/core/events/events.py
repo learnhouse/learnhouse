@@ -128,6 +128,11 @@ def startup_app(app: FastAPI) -> Callable:
         # video chapters) for whatever slipped through.
         from src.services.backfill.scheduler import start_scheduler as start_backfill
         start_backfill()
+        # Anonymous daily check-in (version, edition, domain, counts) from
+        # self-hosted installs. Off on Cloud, in development mode or with
+        # LEARNHOUSE_TELEMETRY_DISABLED. Never raises.
+        from src.services.telemetry.checkin import start_scheduler as start_checkin
+        start_checkin()
         # Start the embedded MCP session manager when enabled. Starlette
         # mounts don't run sub-app lifespans, so the manager's run()
         # context is entered here and closed in shutdown_app — without it
@@ -204,6 +209,8 @@ def shutdown_app(app: FastAPI) -> Callable:
         await stop_notifications()
         from src.services.plans.scheduler import stop_scheduler as stop_trial_job
         await stop_trial_job()
+        from src.services.telemetry.checkin import stop_scheduler as stop_checkin
+        await stop_checkin()
         # Let EE stop its background work and write what it still holds
         # (queued analytics events). Never raises.
         await run_ee_shutdown(app)

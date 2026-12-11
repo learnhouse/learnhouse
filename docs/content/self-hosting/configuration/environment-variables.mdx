@@ -196,6 +196,24 @@ These jobs run inside the API process. Most of them need Redis.
 | `LEARNHOUSE_SENTRY_DSN` | Backend Sentry DSN; also used by the web edge Sentry config as a non-public fallback. | URL | unset | API, Web edge |
 | `LEARNHOUSE_LOGFIRE_ENABLED` | CLI-generated Logfire flag. The current OSS runtime does not read it directly. | boolean | `False` in CLI-generated `.env` | CLI |
 
+## Telemetry
+
+Self-hosted installs send one anonymous check-in a day from the API server. It contains:
+
+- a hashed instance id, the LearnHouse version and edition, and the frontend domain;
+- people: organizations, users, users active today, this week and in the last 30 days, new users, verified emails and users with two-factor on;
+- content and learning: courses (published, new in 30 days), chapters, activities, translations, media items, enrollments, completions, certificates, assignments and submissions, code runs and learner notes;
+- how many of each feature are set up: learning paths, communities and discussions, podcasts, user groups, landing pages, custom domains, custom roles, API tokens, webhooks, LearnBots and MCP clients, plus 30-day counts of invitations, messages and AI requests;
+- counts per kind for activity types, signup methods and course languages (for example `video:12`);
+- which optional services are configured (AI and its provider name, S3 storage, email, Redis, Stripe, MCP, code execution, Sentry, HLS video), and how it runs: Kubernetes, Docker or neither, operating system, CPU architecture, core count and memory, Python version, API uptime, database engine, major version and size, single or multi-tenant, and how many days ago the install was created.
+
+These are counts and switches only. No names, emails, course titles, content or keys are sent, and nothing runs in visitors' browsers. It is off in development mode.
+
+| Variable | Description | Type | Default / required | Used by |
+| --- | --- | --- | --- | --- |
+| `LEARNHOUSE_TELEMETRY_DISABLED` | Set to `true` to turn the daily check-in off. | boolean | `false` | API |
+| `DO_NOT_TRACK` | Set to `1` to turn the daily check-in off, same as above. | boolean | unset | API |
+
 ## Development controls
 
 | Variable | Description | Type | Default / required | Used by |
