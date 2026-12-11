@@ -18587,6 +18587,32 @@
         "support_setup": "Priority + setup call",
         "support_sla": "SLA + account manager"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "We could not attach the subscription. Try again in a minute.",
+      "create_failed": "We could not create the organization. Try another name.",
+      "title": "Finish setting up LearnHouse",
+      "signin_body": "Your AWS subscription is ready. Sign in or create a LearnHouse account, then choose the organization it pays for.",
+      "sign_in": "Sign in",
+      "create_account": "Create an account",
+      "done_title": "You are all set",
+      "done_body": "{{org}} is on the {{plan}} plan, billed through AWS Marketplace.",
+      "your_plan": "paid",
+      "open_org": "Open {{org}}",
+      "none_title": "No AWS subscription to set up",
+      "unavailable": "AWS Marketplace is unavailable right now. Try again in a minute.",
+      "none_body": "Open LearnHouse from your AWS Marketplace subscriptions page (\"Set up your account\") and you will land back here. The link works for 24 hours.",
+      "help": "Need help? Write to {{email}}.",
+      "pick_title": "Choose the organization",
+      "pick_body_plan": "Your AWS subscription (account ending {{hint}}) pays for the {{plan}} plan. Pick the organization it applies to.",
+      "pick_body_pending": "AWS is still confirming your subscription (account ending {{hint}}). This usually takes a minute: wait a moment, then pick the organization.",
+      "use_org": "Use this one",
+      "or_create": "Or create a new organization",
+      "create": "Name your organization",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Create",
+      "err_invalid": "That AWS link has expired. Open LearnHouse again from your AWS Marketplace subscriptions page.",
+      "err_missing": "This page needs a link from AWS Marketplace."
     }
   },
   "hub_new": {

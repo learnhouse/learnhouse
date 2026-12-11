@@ -18910,6 +18910,32 @@
         "support_setup": "Priority + setup call",
         "support_sla": "SLA + account manager"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "Impossible de rattacher l'abonnement. Réessayez dans une minute.",
+      "create_failed": "Impossible de créer l'organisation. Essayez un autre nom.",
+      "title": "Finalisez la configuration de LearnHouse",
+      "signin_body": "Votre abonnement AWS est prêt. Connectez-vous ou créez un compte LearnHouse, puis choisissez l'organisation qu'il finance.",
+      "sign_in": "Se connecter",
+      "create_account": "Créer un compte",
+      "done_title": "Tout est prêt",
+      "done_body": "{{org}} est sur l'offre {{plan}}, facturée via AWS Marketplace.",
+      "your_plan": "payante",
+      "open_org": "Ouvrir {{org}}",
+      "none_title": "Aucun abonnement AWS à configurer",
+      "unavailable": "AWS Marketplace est indisponible pour le moment. Réessayez dans une minute.",
+      "none_body": "Ouvrez LearnHouse depuis la page de vos abonnements AWS Marketplace (« Set up your account ») et vous reviendrez ici. Le lien reste valable 24 heures.",
+      "help": "Besoin d'aide ? Écrivez à {{email}}.",
+      "pick_title": "Choisissez l'organisation",
+      "pick_body_plan": "Votre abonnement AWS (compte se terminant par {{hint}}) paie l'offre {{plan}}. Choisissez l'organisation concernée.",
+      "pick_body_pending": "AWS confirme encore votre abonnement (compte se terminant par {{hint}}). Cela prend en général une minute : patientez un instant, puis choisissez l'organisation.",
+      "use_org": "Choisir",
+      "or_create": "Ou créez une nouvelle organisation",
+      "create": "Nommez votre organisation",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Créer",
+      "err_invalid": "Ce lien AWS a expiré. Ouvrez à nouveau LearnHouse depuis la page de vos abonnements AWS Marketplace.",
+      "err_missing": "Cette page attend un lien venant d'AWS Marketplace."
     }
   },
   "hub_new": {

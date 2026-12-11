@@ -19732,6 +19732,32 @@
         "support_setup": "Priority + setup call",
         "support_sla": "SLA + account manager"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "تعذّر ربط الاشتراك. حاول مرة أخرى بعد دقيقة.",
+      "create_failed": "تعذّر إنشاء المؤسسة. جرّب اسمًا آخر.",
+      "title": "أكمل إعداد LearnHouse",
+      "signin_body": "اشتراكك في AWS جاهز. سجّل الدخول أو أنشئ حسابًا في LearnHouse، ثم اختر المؤسسة التي يغطيها.",
+      "sign_in": "تسجيل الدخول",
+      "create_account": "إنشاء حساب",
+      "done_title": "كل شيء جاهز",
+      "done_body": "‏{{org}} على خطة {{plan}}، وتُفوتر عبر AWS Marketplace.",
+      "your_plan": "مدفوعة",
+      "open_org": "فتح {{org}}",
+      "none_title": "لا يوجد اشتراك AWS لإعداده",
+      "unavailable": "خدمة AWS Marketplace غير متاحة حاليًا. حاول مرة أخرى بعد دقيقة.",
+      "none_body": "افتح LearnHouse من صفحة اشتراكاتك في AWS Marketplace ‏(\"Set up your account\") وستعود إلى هنا. يبقى الرابط صالحًا لمدة 24 ساعة.",
+      "help": "تحتاج إلى مساعدة؟ راسلنا على {{email}}.",
+      "pick_title": "اختر المؤسسة",
+      "pick_body_plan": "اشتراكك في AWS (الحساب المنتهي بـ {{hint}}) يغطي خطة {{plan}}. اختر المؤسسة التي ينطبق عليها.",
+      "pick_body_pending": "لا تزال AWS تؤكد اشتراكك (الحساب المنتهي بـ {{hint}}). يستغرق ذلك عادةً دقيقة: انتظر قليلًا ثم اختر المؤسسة.",
+      "use_org": "اختيار",
+      "or_create": "أو أنشئ مؤسسة جديدة",
+      "create": "سمِّ مؤسستك",
+      "name_placeholder": "Acme Academy",
+      "create_button": "إنشاء",
+      "err_invalid": "انتهت صلاحية رابط AWS هذا. افتح LearnHouse مرة أخرى من صفحة اشتراكاتك في AWS Marketplace.",
+      "err_missing": "تحتاج هذه الصفحة إلى رابط من AWS Marketplace."
     }
   },
   "hub_new": {

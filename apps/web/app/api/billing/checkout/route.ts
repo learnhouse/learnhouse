@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createCheckoutSession, getActiveSubscription } from "@services/billing/stripe";
 import { RETIRED_PLANS, type PlanId, type Billing } from "@services/billing/plans";
 import { guardBilling, badRequest, requireOrgBillingAccess } from "../_lib";
+import { isAwsBilled } from "@ee/services/billing/awsMarketplace";
 
 // POST /api/billing/checkout
 // Body: { plan, billing, orgId, orgSlug?, promotionCode? }
@@ -30,6 +31,13 @@ export async function POST(request: NextRequest) {
 
   const access = await requireOrgBillingAccess(orgId);
   if ("error" in access) return access.error;
+
+  if (await isAwsBilled(orgId)) {
+    return NextResponse.json(
+      { error: "This organization's plan is billed through AWS Marketplace. Change it from your AWS account." },
+      { status: 409 },
+    );
+  }
 
   try {
     // One plan subscription per org. Without this a second admin (who can't
