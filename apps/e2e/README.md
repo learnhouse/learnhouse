@@ -81,6 +81,7 @@ bunx playwright test 06-manual-grading            # one spec by name
 | `E2E_CLI` | `npx --yes learnhouse@latest` | CLI used to boot (override for a local build). |
 | `E2E_SKIP_BOOT` | unset | `1` to skip booting (assumes instance already up). |
 | `E2E_KEEP` | unset | `1` to keep the instance running after the suite. |
+| `E2E_REDIS_CONTAINER` | unset | Redis container of an instance you started yourself. The suite clears its sign-up rate limit before creating each student (it does this on its own for the instance it boots). |
 | `E2E_BROWSERS` | unset | `all` adds the learner module's Firefox, WebKit, iPhone, Android and tablet projects (CI runs Chromium only). |
 | `E2E_MAILPIT_URL` | unset | Mailpit UI/API URL; turns on the learner email journeys (password reset, magic link). |
 | `E2E_GUARD_STACKS` | unset | `1` prints the stack of every page error the guard sees. |
