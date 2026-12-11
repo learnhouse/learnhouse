@@ -1,6 +1,7 @@
 /**
- * Teacher assignment EDITOR: the Edit modal (grading type), the publish toggle,
- * and adding a task, all driven through the dashboard UI and verified via API.
+ * Teacher assignment EDITOR: the grading type (General tab settings), the
+ * publish toggle, and adding a task (Editor tab), all driven through the
+ * dashboard UI and verified via API.
  */
 import { test, expect } from '../../../core/fixtures'
 import { setupScenario, Scenario } from '../scenario'
@@ -34,7 +35,7 @@ test('teacher edits grading type, toggles publish, and adds a task via the edito
   const editor = new AssignmentEditorPage(page)
   await editor.open(s.bareAssignmentUuid)
 
-  // 1) Change grading type NUMERIC → PERCENTAGE via the Edit modal.
+  // 1) Change grading type NUMERIC → PERCENTAGE on the General tab.
   await editor.editGradingType('Percentage')
   expect((await getAssignment(s.adminToken, s.seeded.assignmentUuid)).grading_type).toBe(
     'PERCENTAGE',

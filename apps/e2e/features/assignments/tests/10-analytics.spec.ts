@@ -45,10 +45,11 @@ test('analytics subpage shows KPIs and charts for graded submissions', async ({ 
   await expect(page.getByRole('heading', { name: /Top performers/ })).toBeVisible()
 
   // The single passing submission yields a 100% pass rate. Read the Pass Rate
-  // KPI card's own value (not just any "100%" on the page).
+  // KPI card's own value (not just any "100%" on the page): the card's label
+  // sits in a header row and the value is the paragraph right after that row.
   const passRateValue = page
     .locator('p', { hasText: /^Pass Rate$/ })
     .first()
-    .locator('xpath=following-sibling::p[1]')
+    .locator('xpath=../following-sibling::p[1]')
   await expect(passRateValue).toHaveText('100%')
 })

@@ -7,7 +7,13 @@ import { test, expect } from '../../../core/fixtures'
 import { ADMIN_EMAIL, ADMIN_PASSWORD, makeStudent } from '../../../core/instance'
 import {
   login, getOrg, createStudent, seedScorm, runtimeInitialize, runtimeCommit,
+  scormAvailable,
 } from '../api'
+
+// SCORM is Enterprise-only: a community instance has no /scorm routes.
+test.beforeEach(async () => {
+  test.skip(!(await scormAvailable()), 'SCORM needs Enterprise')
+})
 
 const VALID_2004_COMPLETION = ['completed', 'incomplete', 'not attempted', 'unknown']
 

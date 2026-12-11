@@ -5,7 +5,12 @@
 import { test, expect } from '../../../core/fixtures'
 import { ADMIN_EMAIL, ADMIN_PASSWORD, BASE_URL, makeStudent } from '../../../core/instance'
 import { uiLogin } from '../../../core/auth'
-import { login, getOrg, createStudent, seedScorm } from '../api'
+import { login, getOrg, createStudent, seedScorm, scormAvailable } from '../api'
+
+// SCORM is Enterprise-only: a community instance has no /scorm routes.
+test.beforeEach(async () => {
+  test.skip(!(await scormAvailable()), 'SCORM needs Enterprise')
+})
 
 test('SCORM player renders the content iframe for a learner', async ({ page }) => {
   const admin = await login(ADMIN_EMAIL, ADMIN_PASSWORD)

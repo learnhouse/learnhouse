@@ -144,7 +144,7 @@ async function main(): Promise<void> {
     const editor = new AssignmentEditorPage(teacher)
     await editor.open(bareAssignment)
     await caption(teacher, 'Teacher', 'An ordinary assignment with one "deposit a document" task.')
-    await caption(teacher, 'Teacher', 'Open Edit to turn it into a formative assessment.', 1400)
+    await caption(teacher, 'Teacher', 'Open its settings to turn it into a formative assessment.', 1400)
     await editor.configureFormative({
       solution: SOLUTION,
       reveal: 'On hand-in',

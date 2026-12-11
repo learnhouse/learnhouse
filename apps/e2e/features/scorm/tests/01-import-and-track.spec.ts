@@ -14,7 +14,13 @@ import { ADMIN_EMAIL, ADMIN_PASSWORD, makeStudent } from '../../../core/instance
 import {
   login, getOrg, createStudent, seedScorm,
   runtimeInitialize, runtimeCommit, getRuntimeData, getResults,
+  scormAvailable,
 } from '../api'
+
+// SCORM is Enterprise-only: a community instance has no /scorm routes.
+test.beforeEach(async () => {
+  test.skip(!(await scormAvailable()), 'SCORM needs Enterprise')
+})
 
 test('multi-SCO import, learner tracking, completion + instructor results', async () => {
   const admin = await login(ADMIN_EMAIL, ADMIN_PASSWORD)
