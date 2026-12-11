@@ -1,0 +1,14 @@
+---
+import Document from '../../layouts/Document.astro';
+import { renderPage } from '../../lh/render';
+import Layout from '@/app/releases/layout.jsx';
+import * as page from '@/app/releases/[tag]/page.jsx';
+
+export async function getStaticPaths() {
+  return (await page.generateStaticParams()).map(({ tag }) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params as { tag: string };
+const rendered = await renderPage({ page, layouts: [Layout], params: { tag }, pathname: `/releases/${tag}` });
+---
+<Document page={rendered} />

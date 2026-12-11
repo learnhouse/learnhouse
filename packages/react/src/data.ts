@@ -36,6 +36,12 @@ export function useActivitySource(props: LearnHouseActivityProps): ActivitySourc
   const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   const local = activityProp !== undefined || content !== undefined
+  // A local activity renders at once (so a server render contains the
+  // lesson). Media URLs carry the org and course uuids: pass orgId to have
+  // them right from the first render; without courseId the course is
+  // resolved from the activity's course_id in the background.
+  const propCourseId = (activityProp as any)?.course_id ?? null
+  const resolveCourse = local && !!client && !courseId && activityProp !== undefined && propCourseId != null
   const [state, setState] = useState<{ status: Status; activity: any; course: any; error: Error | null }>({
     status: local ? 'ready' : 'loading',
     activity: null,
@@ -44,7 +50,7 @@ export function useActivitySource(props: LearnHouseActivityProps): ActivitySourc
   })
 
   useEffect(() => {
-    if (local && !courseId) return
+    if (local && !courseId && !resolveCourse) return
     if (!client) {
       setState({ status: 'error', activity: null, course: null, error: new Error('Pass `baseUrl`, or render inside <LearnHouseProvider>') })
       return
@@ -71,9 +77,10 @@ export function useActivitySource(props: LearnHouseActivityProps): ActivitySourc
             { signal, courseMeta: metaPromise ?? undefined },
           )
       let course = metaPromise ? await metaPromise : null
-      if (!course && activity?.course_id != null) {
+      const ownCourseId = activity?.course_id ?? (local ? propCourseId : null)
+      if (!course && ownCourseId != null) {
         // Only the activity was given: find its course for media URLs.
-        const base = await client.GET('/api/v1/courses/id/{course_id}', { params: { path: { course_id: activity.course_id } }, signal })
+        const base = await client.GET('/api/v1/courses/id/{course_id}', { params: { path: { course_id: ownCourseId } }, signal })
         course = await client.courses.getMeta((base as any).course_uuid, { slim: true, signal })
       }
       return { activity, course }
@@ -84,11 +91,14 @@ export function useActivitySource(props: LearnHouseActivityProps): ActivitySourc
       })
       .catch((error: Error) => {
         if (signal.aborted) return
-        setState({ status: 'error', activity: null, course: null, error })
+        // The caller already has the activity: render it even when its
+        // course can't be read (media URLs then can't be built, as before).
+        if (local) setState({ status: 'ready', activity: null, course: null, error: null })
+        else setState({ status: 'error', activity: null, course: null, error })
       })
 
     return () => controller.abort()
-  }, [client, local, activityId, activityName, courseId, attempt])
+  }, [client, local, resolveCourse, propCourseId, activityId, activityName, courseId, attempt])
 
   const activity = useMemo<LearnHouseActivityData | null>(() => {
     let base: any = state.activity
@@ -110,9 +120,11 @@ export function useActivitySource(props: LearnHouseActivityProps): ActivitySourc
     return base
   }, [state.activity, activityProp, content, transformContent])
 
-  const course = state.course ?? { course_uuid: courseId, org_uuid: orgId }
+  const course = state.course ?? { course_uuid: courseId, org_uuid: orgId || undefined }
+  // `||`, not `??`: an empty org-id attribute ('') must not win over the
+  // course's own org_uuid, or media URLs come out as content/orgs//...
   const org = useMemo(
-    () => ({ id: course?.org_id ?? activity?.org_id, org_uuid: course?.org_uuid ?? orgId }),
+    () => ({ id: course?.org_id ?? activity?.org_id, org_uuid: course?.org_uuid || orgId || undefined }),
     [course?.org_id, course?.org_uuid, activity?.org_id, orgId],
   )
 

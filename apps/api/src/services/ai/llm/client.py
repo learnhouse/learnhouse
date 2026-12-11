@@ -7,9 +7,10 @@ underlying provider is a config concern, not a code concern. These wrap Pydantic
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import logging
-from typing import Any, AsyncGenerator, Optional, Sequence, Type, Union
+from typing import Any, AsyncGenerator, AsyncIterator, Callable, Optional, Sequence, Type, Union
 
 from pydantic_ai import Agent
 from pydantic_ai.messages import (
@@ -24,6 +25,7 @@ from pydantic_ai.messages import (
     UserPromptPart,
     VideoUrl,
 )
+from pydantic_ai.models import Model
 from pydantic_ai.settings import ModelSettings
 
 from src.services.ai.llm.provider import build_model
@@ -33,6 +35,11 @@ logger = logging.getLogger(__name__)
 # Per-request timeouts (seconds). Mirrors the previous hand-rolled asyncio timeouts.
 DEFAULT_TIMEOUT = 60.0
 STREAM_TIMEOUT = 90.0
+
+# Streamed text goes out in chunks of up to this many seconds of deltas, so a
+# fast model sends a few frames per second instead of one per token (each
+# frame re-renders the reader's message). The first delta is never held back.
+STREAM_BATCH_SECONDS = 0.1
 
 # A single user turn: a prompt string plus optional multimodal parts (images/docs/video).
 UserPrompt = Union[str, Sequence[Any]]
@@ -116,20 +123,30 @@ def _history_with_system(history: Any, system_prompt: Optional[str]) -> Optional
     return messages
 
 
+# Providers whose API rejects sampling parameters for every model. The Anthropic
+# SDK sends API version 2026-10-21 since 2.0, and on that version a Messages
+# request carrying `temperature`, `top_p` or `top_k` returns HTTP 400, even at
+# the default value. Pydantic AI only strips them for the newest Claude models,
+# so the documented `claude-sonnet-4-5` / `claude-haiku-4-5` setups broke.
+# Callers pass `temperature` as a hint; dropping it here keeps every feature
+# working on these providers with the model's default sampling.
+_PROVIDERS_WITHOUT_SAMPLING = frozenset({"anthropic"})
+
+
 def _settings(
-    max_tokens: Optional[int], temperature: Optional[float], timeout: float
+    model: Model, max_tokens: Optional[int], temperature: Optional[float], timeout: float
 ) -> ModelSettings:
     settings: dict = {"timeout": timeout}
     if max_tokens is not None:
         settings["max_tokens"] = max_tokens
-    if temperature is not None:
+    if temperature is not None and model.system not in _PROVIDERS_WITHOUT_SAMPLING:
         settings["temperature"] = temperature
     return ModelSettings(**settings)
 
 
-def _agent(model_name: str, system_prompt: Optional[str], output_type: Any) -> Agent:
+def _agent(model: Model, system_prompt: Optional[str], output_type: Any) -> Agent:
     return Agent(
-        build_model(model_name),
+        model,
         output_type=output_type,
         system_prompt=system_prompt or (),
     )
@@ -145,17 +162,25 @@ async def generate(
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
     timeout: float = DEFAULT_TIMEOUT,
+    feature: Optional[str] = None,
+    output_validator: Optional[Callable[..., Any]] = None,
 ) -> Any:
     """Run a single (non-streaming) generation.
 
     Returns plain text when ``output_type`` is ``str``, or a validated instance of
-    ``output_type`` (a Pydantic model) for structured output.
+    ``output_type`` (a Pydantic model) for structured output. ``feature`` names the
+    sub-task for model routing when it differs from the active charge's feature.
+    ``output_validator`` is a Pydantic AI output validator: raising ``ModelRetry``
+    in it sends the model back once with the message instead of failing the run.
     """
-    agent = _agent(model_name, system_prompt, output_type)
+    model = build_model(model_name, feature=feature)
+    agent = _agent(model, system_prompt, output_type)
+    if output_validator is not None:
+        agent.output_validator(output_validator)
     result = await agent.run(
         user_prompt,
         message_history=_history_with_system(history, system_prompt),
-        model_settings=_settings(max_tokens, temperature, timeout),
+        model_settings=_settings(model, max_tokens, temperature, timeout),
     )
     return result.output
 
@@ -169,13 +194,61 @@ async def generate_stream(
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
     timeout: float = STREAM_TIMEOUT,
+    feature: Optional[str] = None,
 ) -> AsyncGenerator[str, None]:
     """Stream text deltas for a single generation, yielding chunks as they arrive."""
-    agent = _agent(model_name, system_prompt, str)
+    model = build_model(model_name, feature=feature)
+    agent = _agent(model, system_prompt, str)
     async with agent.run_stream(
         user_prompt,
         message_history=_history_with_system(history, system_prompt),
-        model_settings=_settings(max_tokens, temperature, timeout),
+        model_settings=_settings(model, max_tokens, temperature, timeout),
     ) as result:
-        async for chunk in result.stream_text(delta=True):
+        async for chunk in first_then_batched(result.stream_text(delta=True, debounce_by=None), STREAM_BATCH_SECONDS):
             yield chunk
+
+
+async def first_then_batched(deltas: AsyncIterator[str], window: float) -> AsyncGenerator[str, None]:
+    """``deltas`` with the first one passed through as soon as it arrives and the
+    rest joined into one chunk per ``window`` seconds.
+
+    pydantic-ai's own grouping (``stream_text(debounce_by=...)``) holds the first
+    delta until its window closes too, which put 100 ms between the model's
+    first token and the reader's first word on every streamed reply.
+    """
+    stream = aiter(deltas)
+    try:
+        first = await anext(stream)
+    except StopAsyncIteration:
+        return
+    yield first
+    loop = asyncio.get_running_loop()
+    pending: Optional[asyncio.Future] = None
+    buffer: list[str] = []
+    deadline: Optional[float] = None
+    try:
+        while True:
+            if pending is None:
+                pending = asyncio.ensure_future(anext(stream))
+            timeout = None if deadline is None else max(0.0, deadline - loop.time())
+            done, _ = await asyncio.wait({pending}, timeout=timeout)
+            if done:
+                finished, pending = pending, None
+                try:
+                    buffer.append(finished.result())
+                except StopAsyncIteration:
+                    break
+                if deadline is None:
+                    deadline = loop.time() + window
+            if buffer and (not done or loop.time() >= deadline):
+                yield "".join(buffer)
+                buffer, deadline = [], None
+        if buffer:
+            yield "".join(buffer)
+    finally:
+        if pending is not None:
+            pending.cancel()
+            try:
+                await pending
+            except BaseException:  # its cancellation, or the error it ended with
+                pass

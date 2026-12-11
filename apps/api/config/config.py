@@ -7,6 +7,25 @@ from dotenv import load_dotenv
 # One-shot guard for the missing-credential report below: config is loaded on
 # every request, and repeating the report drowns out every other startup log.
 _LOGGED_MISSING_INTERNAL_KEYS = False
+# Same, for the example-JWT-secret warning.
+_LOGGED_PLACEHOLDER_JWT_SECRET = False
+
+# Example values from .env.example files and the docs. A deployment that kept
+# one has a secret anyone can read. Keep in sync with apps/collab/src/index.ts.
+PLACEHOLDER_SECRETS = frozenset({
+    "your-jwt-secret-key",
+    "your-internal-key",
+    "CHANGE_ME_generate_with_openssl_rand_hex_32",
+    "replace-with-at-least-32-random-characters",
+    "replace-with-random-shared-secret",
+})
+
+
+def shared_secret_from_env(name: str) -> str:
+    """A service-to-service key from the environment, or "" when it is unset or
+    still an example value (which anyone can read, so it must open nothing)."""
+    value = os.getenv(name, "")
+    return "" if value in PLACEHOLDER_SECRETS else value
 
 
 class CookieConfig(BaseModel):
@@ -74,13 +93,15 @@ class AIConfig(BaseModel):
     # Text-to-speech / podcast model (Google Gemini TTS). Like image generation
     # this is a Google-only path resolving its key from `api_key` (when provider
     # is Google) or `gemini_api_key`. Override the exact model id with
-    # LEARNHOUSE_AI_TTS_MODEL; defaults to `gemini-2.5-flash-preview-tts`. All
-    # Gemini TTS models are currently preview, so keep this configurable.
+    # LEARNHOUSE_AI_TTS_MODEL; defaults to the GA `gemini-3.8-flash-tts`.
     tts_model: str | None = None
     # Model used by the Atlas dashboard agent (resolved by the provider-agnostic
     # LLM layer). Defaults to a fast tier because tool-use latency adds up fast;
     # override via LEARNHOUSE_ATLAS_MODEL for harder reasoning tasks.
     atlas_model: str | None = None
+    # Atlas thinking effort (minimal, low, medium, high; unset = the
+    # provider's default). Lower effort answers sooner; see LEARNHOUSE_ATLAS_THINKING.
+    atlas_thinking: str | None = None
 
 
 class MCPConfig(BaseModel):
@@ -93,6 +114,9 @@ class MCPConfig(BaseModel):
     # tokens are bound to it, so set it whenever a proxy rewrites the host or
     # scheme. Derived from each request when unset.
     public_url: str | None = None
+    # Domain-verification token the ChatGPT app directory asks for, served as
+    # plain text at /.well-known/openai-apps-challenge. Unset means 404.
+    openai_apps_challenge: str | None = None
 
 
 class S3ApiConfig(BaseModel):
@@ -236,15 +260,57 @@ def _load_yaml_config(yaml_path: str) -> dict:
     return parsed
 
 
+# The last config built, with the inputs it was built from: (yaml dict, env).
+_config_cache: Optional[tuple] = None
+_dotenv_loaded = False
+
+
 def get_learnhouse_config() -> LearnHouseConfig:
+    """The LearnHouse config, rebuilt only when its inputs change.
 
-    load_dotenv()
+    It is read several times per request (auth, CSRF, plan checks, Redis), and
+    building it reads ~100 environment variables and constructs a dozen
+    models, ~0.4 ms each time. Its only inputs are config.yaml (already
+    memoised on mtime by ``_load_yaml_config``) and the environment, so the
+    built object is reused for as long as both are unchanged: a changed
+    variable (a deploy, or a test's ``monkeypatch.setenv``) builds a fresh one
+    on the next call, exactly as before. Callers treat it as read-only.
 
-    # Get the YAML file
+    ``.env`` is loaded on the first call. ``load_dotenv`` never overrides a
+    variable that is already set, so loading it again on every call only
+    repeated the file search (a directory walk and a read each time).
+    """
+    global _config_cache, _dotenv_loaded
+    if not _dotenv_loaded:
+        load_dotenv()
+        _dotenv_loaded = True
+
     yaml_path = os.path.join(os.path.dirname(__file__), "config.yaml")
-
     yaml_config = _load_yaml_config(yaml_path)
+    env = _environ_snapshot()
+    cached = _config_cache
+    # Identity on the yaml dict: _load_yaml_config returns the same object
+    # until the file changes (the cache entry holds it, so its id can't be
+    # reused by a newer parse).
+    if cached is not None and cached[0] is yaml_config and cached[1] == env:
+        return cached[2]
+    config = _build_learnhouse_config(yaml_config)
+    _config_cache = (yaml_config, env, config)
+    return config
 
+
+def _environ_snapshot() -> dict:
+    """A cheap, comparable copy of the environment.
+
+    CPython keeps the raw (bytes) mapping behind os.environ; copying and
+    comparing it costs well under a microsecond, against ~30 µs for decoding
+    every item through the public mapping.
+    """
+    raw = getattr(os.environ, "_data", None)
+    return dict(raw) if isinstance(raw, dict) else dict(os.environ)
+
+
+def _build_learnhouse_config(yaml_config: dict) -> LearnHouseConfig:
     # General Config
 
     # Development Mode
@@ -284,6 +350,21 @@ def get_learnhouse_config() -> LearnHouseConfig:
         raise ValueError(
             "SECURITY ERROR: LEARNHOUSE_AUTH_JWT_SECRET_KEY must be set. "
             "Generate a secure key with: python -c \"import secrets; print(secrets.token_urlsafe(32))\""
+        )
+    global _LOGGED_PLACEHOLDER_JWT_SECRET
+    if auth_jwt_secret_key in PLACEHOLDER_SECRETS and not _LOGGED_PLACEHOLDER_JWT_SECRET:
+        # Warn rather than refuse: the key also derives the encryption for
+        # stored webhook and MFA secrets and peppers API tokens, so rotating it
+        # is a planned migration, not something to force on an upgrade. Once
+        # per process: config is loaded on every request.
+        _LOGGED_PLACEHOLDER_JWT_SECRET = True
+        import logging as _cfg_log
+        _cfg_log.getLogger(__name__).critical(
+            "SECURITY: LEARNHOUSE_AUTH_JWT_SECRET_KEY is the example value from the docs, "
+            "so anyone can sign valid sessions for this instance. Rotate it to a random value "
+            "(python -c \"import secrets; print(secrets.token_urlsafe(32))\"). Rotating signs "
+            "everyone out and invalidates stored webhook secrets, API tokens and MFA enrolments "
+            "unless LEARNHOUSE_MFA_ENCRYPTION_KEY is set."
         )
     if len(auth_jwt_secret_key) < 32:
         raise ValueError(
@@ -685,6 +766,10 @@ def get_learnhouse_config() -> LearnHouseConfig:
         "atlas_model"
     )
 
+    atlas_thinking = os.environ.get("LEARNHOUSE_ATLAS_THINKING") or yaml_config.get(
+        "ai_config", {}
+    ).get("atlas_thinking")
+
     ai_config = AIConfig(
         is_ai_enabled=bool(is_ai_enabled),
         provider=ai_provider,
@@ -700,6 +785,7 @@ def get_learnhouse_config() -> LearnHouseConfig:
         image_model=ai_image_model,
         tts_model=ai_tts_model,
         atlas_model=atlas_model,
+        atlas_thinking=atlas_thinking,
     )
 
     mcp_yaml = yaml_config.get("mcp_config", {}) or {}
@@ -709,6 +795,11 @@ def get_learnhouse_config() -> LearnHouseConfig:
         ),
         public_url=(
             os.environ.get("LEARNHOUSE_MCP_PUBLIC_URL") or mcp_yaml.get("public_url") or None
+        ),
+        openai_apps_challenge=(
+            os.environ.get("LEARNHOUSE_MCP_OPENAI_APPS_CHALLENGE")
+            or mcp_yaml.get("openai_apps_challenge")
+            or None
         ),
     )
 

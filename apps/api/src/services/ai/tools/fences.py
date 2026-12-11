@@ -94,6 +94,7 @@ import uuid
 from typing import Any, Callable
 
 from src.services.ai.tools import doc_ops as d
+from src.services.ai.tools.embeds import parse_embed
 
 # fence language -> kind
 KINDS = {
@@ -180,6 +181,7 @@ COLORS = (
 )
 ALIGNMENTS = ("left", "center", "right")
 SIZES = ("small", "medium", "large")
+DECK_SETTINGS = ("mode", "title", "shuffle")
 EMBED_HEIGHT = 400
 
 _OPTION = re.compile(r"^\s*(?:[-*+]\s*)?[\[(]\s*([xX✓✔]?)\s*[\])]\s*(.*)$")
@@ -192,14 +194,6 @@ _FRONT = re.compile(r"^(?:front|q|question)\s*:\s*(.*)$", re.I)
 _BACK = re.compile(r"^(?:back|a|answer)\s*:\s*(.*)$", re.I)
 _LINK = re.compile(r"^(\S{0,8}?)\s*\[([^\]]{1,200})\]\(<?(https?://[^\s)>]+)>?\)\s*$")
 _URL = re.compile(r"^<?(https?://\S+?)>?$")
-_YOUTUBE = re.compile(
-    r"^https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/|v/)|youtu\.be/)"
-    r"([A-Za-z0-9_-]{11})"
-)
-_VIMEO = re.compile(r"^https?://(?:www\.)?vimeo\.com/(?:video/)?(\d{6,12})")
-_LOOM = re.compile(
-    r"^https?://(?:www\.)?loom\.com/(?:share|embed)/([A-Za-z0-9]{10,64})"
-)
 
 
 class FenceError(ValueError):
@@ -340,11 +334,23 @@ def _card(front: str, back: str, color: str, size: str) -> dict:
 def _flipcards(body: str, inline: Callable[[str], list[dict]]) -> dict:
     columns: int | None = None
     color, size = "blue", "medium"
+    deck: dict[str, Any] = {}
     cards: list[tuple[str, str]] = []
     front: str | None = None
     for line in _lines(body):
         setting = _SETTING.match(line)
         key = setting.group(1).lower() if setting else None
+        # Deck settings (Experiences flashcards). A "Front :: Back" line
+        # stays a card, so a card named "Title :: ..." reads as before.
+        if key in DECK_SETTINGS and "::" not in line:
+            value = setting.group(2).strip()
+            if key == "mode":
+                deck["mode"] = _choice("mode", value, ("grid", "study"))
+            elif key == "shuffle":
+                deck["shuffle"] = _choice("shuffle", value, ("true", "false", "yes", "no")) in ("true", "yes")
+            else:
+                deck["title"] = value[:200]
+            continue
         if key == "columns":
             columns = _number("columns", setting.group(2), 1, 4)
             continue
@@ -391,11 +397,11 @@ def _flipcards(body: str, inline: Callable[[str], list[dict]]) -> dict:
                 f"the card '{_snip(front_text or back_text)}' needs both a front and a back"
             )
         nodes.append(_card(front_plain, back_plain, color, size))
-    if len(nodes) == 1 and columns is None:
+    if len(nodes) == 1 and columns is None and not deck:
         return nodes[0]
     return {
         "type": "flipcardGrid",
-        "attrs": {"columns": columns or min(len(nodes), 3)},
+        "attrs": {"columns": columns or min(len(nodes), 3), **deck},
         "content": nodes,
     }
 
@@ -405,27 +411,21 @@ def _flipcards(body: str, inline: Callable[[str], list[dict]]) -> dict:
 
 def embed_url(url: str) -> str:
     """The URL a provider wants in an iframe, from the one people share."""
-    m = _YOUTUBE.match(url)
-    if m:
-        return f"https://www.youtube.com/embed/{m.group(1)}"
-    m = _VIMEO.match(url)
-    if m:
-        return f"https://player.vimeo.com/video/{m.group(1)}"
-    m = _LOOM.match(url)
-    if m:
-        return f"https://www.loom.com/embed/{m.group(1)}"
-    return url
+    parsed = parse_embed(url)
+    return parsed.embed_url if parsed is not None else url
 
 
 def _embed(body: str) -> dict:
     url: str | None = None
     height = EMBED_HEIGHT
+    height_set = False
     alignment = "center"
     for line in _lines(body):
         setting = _SETTING.match(line)
         key = setting.group(1).lower() if setting else None
         if key == "height":
             height = _number("height", setting.group(2), 100, 2000)
+            height_set = True
             continue
         if key in ("align", "alignment"):
             alignment = _choice("alignment", setting.group(2), ALIGNMENTS)
@@ -443,18 +443,33 @@ def _embed(body: str) -> dict:
         )
     if url is None:
         raise FenceError("an embed needs an http(s) URL on its own line")
-    return {
-        "type": "blockEmbed",
-        "attrs": {
-            "embedUrl": embed_url(url),
-            "embedCode": None,
-            "embedType": "url",
-            "embedHeight": height,
-            "embedAspectRatio": None,
-            "embedWidth": "100%",
-            "alignment": alignment,
-        },
+    return embed_node(url, height=height if height_set else None, alignment=alignment)
+
+
+def embed_node(url: str, *, height: int | None = None, alignment: str = "center", caption: str | None = None) -> dict:
+    """A blockEmbed for a link, framed like the editor frames a pasted link:
+    known services (YouTube, Vimeo, Loom, Figma, Google Docs/Slides/Sheets/
+    Forms/Drive/Maps, CodePen, CodeSandbox, Spotify, SoundCloud, Miro, Canva,
+    Desmos, GeoGebra) get their player URL and shape; others are framed as given."""
+    attrs: dict[str, Any] = {
+        "embedUrl": url,
+        "embedCode": None,
+        "embedType": "url",
+        "embedHeight": height or EMBED_HEIGHT,
+        "embedAspectRatio": None,
+        "embedWidth": "100%",
+        "alignment": alignment,
     }
+    parsed = parse_embed(url)
+    if parsed is not None:
+        attrs.update(parsed.attrs())
+        if height:
+            # An explicit height wins over the provider's shape.
+            attrs["embedHeight"] = height
+            attrs["embedAspectRatio"] = None
+    if caption:
+        attrs["caption"] = caption
+    return {"type": "blockEmbed", "attrs": attrs}
 
 
 # ─── button and badge ────────────────────────────────────────────────────────
@@ -566,6 +581,8 @@ _EXERCISE_SETTINGS = (
     "language", "lang", "difficulty", "attempts", "timed", "time_limit", "time_complexity", "space_complexity",
 )
 _IO = re.compile(r"^\s*(input|stdin|output|expected|expected output|stdout)\s*:\s?(.*)$", re.I)
+# "--- test Edge case (hidden)": learners see whether a hidden test passed, not its input/output.
+_HIDDEN_TEST = re.compile(r"^(.*?)\s*\(hidden\)$", re.I)
 
 
 def language(value: str) -> tuple[int, str]:
@@ -577,6 +594,9 @@ def language(value: str) -> tuple[int, str]:
 
 
 def _test(label: str, raw: list[str], number: int) -> dict:
+    hidden = _HIDDEN_TEST.match(label or "")
+    if hidden:
+        label = hidden.group(1)
     parts: dict[str, list[str]] = {}
     current: list[str] | None = None
     for line in raw:
@@ -598,12 +618,15 @@ def _test(label: str, raw: list[str], number: int) -> dict:
         current.append(line)
     if "output" not in parts:
         raise FenceError(f"test {number} has no output: line with the expected output")
-    return {
+    test = {
         "id": _short_id("test"),
         "label": label or f"Test {number}",
         "stdin": _trim(parts.get("input", [])),
         "expectedStdout": _trim(parts["output"]),
     }
+    if hidden:
+        test["hidden"] = True
+    return test
 
 
 def _duration(name: str, value: str, unit: str, low_ms: int, high_ms: int) -> int:
@@ -726,7 +749,8 @@ def _exercise_lines(node: dict) -> list[str]:
         if code:
             lines += [f"--- {name}", *code.split("\n")]
     for test in a.get("testCases") or []:
-        lines.append(f"--- test {_text_line(test.get('label'))}".rstrip())
+        hidden = " (hidden)" if test.get("hidden") is True else ""
+        lines.append(f"--- test {_text_line(test.get('label'))}{hidden}".rstrip())
         stdin = str(test.get("stdin") or "")
         if stdin:
             lines += ["input:", *stdin.split("\n")]
@@ -761,7 +785,8 @@ def _exercise_key(node: dict) -> Any:
         str(a.get("starterCode") or "").rstrip(),
         str(a.get("solutionCode") or "").rstrip(),
         [
-            (t.get("label"), str(t.get("stdin") or "").strip("\n"), str(t.get("expectedStdout") or "").strip("\n"))
+            (t.get("label"), str(t.get("stdin") or "").strip("\n"), str(t.get("expectedStdout") or "").strip("\n"),
+             t.get("hidden") is True)
             for t in a.get("testCases") or []
         ],
         list(a.get("hints") or []),
@@ -787,7 +812,7 @@ _ENDS = ("", "end", "finish", "done")
 
 def _scenario(body: str) -> dict:
     raw = body.split("\n")
-    settings, i = _settings(raw, ("title",))
+    settings, i = _settings(raw, ("title", "display"))
     steps: list[dict] = []
     for line in raw[i:]:
         s = line.strip()
@@ -846,15 +871,17 @@ def _scenario(body: str) -> dict:
             options.append({"id": _short_id("opt"), "text": label, "nextScenarioId": nxt})
         out.append({"id": step["id"], "text": text, "imageUrl": step["imageUrl"], "options": options})
     title = (settings.get("title") or SCENARIO_TITLE)[:500]
-    return {
-        "type": "scenarios",
-        "attrs": {"title": title, "scenarios": out, "currentScenarioId": out[0]["id"]},
-    }
+    attrs = {"title": title, "scenarios": out, "currentScenarioId": out[0]["id"]}
+    if "display" in settings:
+        attrs["display"] = _choice("display", settings["display"], ("story", "chat"))
+    return {"type": "scenarios", "attrs": attrs}
 
 
 def _scenario_lines(node: dict) -> list[str]:
     a = node.get("attrs") or {}
     lines = [f"title: {_text_line(a.get('title') or SCENARIO_TITLE)}"]
+    if a.get("display") == "chat":
+        lines.append("display: chat")
     for step in a.get("scenarios") or []:
         lines += ["", f"# {step['id']}", *str(step.get("text") or "").split("\n")]
         if step.get("imageUrl"):
@@ -867,14 +894,18 @@ def _scenario_lines(node: dict) -> list[str]:
 
 def _scenario_key(node: dict) -> Any:
     a = node.get("attrs") or {}
+    # Endings, feedback and outcomes have no fence syntax: a scenario using
+    # them never matches, so Markdown keeps it as a block instead of losing them.
     return (
         a.get("title") or SCENARIO_TITLE,
+        a.get("display") or "story",
         [
             (
                 s.get("id"),
                 s.get("text"),
                 s.get("imageUrl") or "",
-                [(o.get("text"), o.get("nextScenarioId")) for o in s.get("options") or []],
+                s.get("ending"),
+                [(o.get("text"), o.get("nextScenarioId"), o.get("feedback"), o.get("outcome")) for o in s.get("options") or []],
             )
             for s in a.get("scenarios") or []
         ],
@@ -1002,7 +1033,8 @@ def renders(node: dict) -> bool:
         return bool(a.get("question")) and bool(a.get("answer"))
     if t == "flipcardGrid":
         cards = d.children(node)
-        return bool(cards) and all(
+        deck_ok = a.get("mode") in (None, "grid", "study") and "::" not in str(a.get("title") or "")
+        return bool(cards) and deck_ok and all(
             renders(c) and _same_style(c, cards[0]) for c in cards
         )
     if t == "blockEmbed":
@@ -1069,6 +1101,9 @@ def render(node: dict, inline_markdown: Callable[..., str]) -> list[str]:
                 ("columns", a.get("columns") if t == "flipcardGrid" else None, None),
                 ("color", style.get("color"), "blue"),
                 ("size", style.get("size"), "medium"),
+                ("mode", a.get("mode") if t == "flipcardGrid" else None, "grid"),
+                ("title", _text_line(a.get("title")) if t == "flipcardGrid" else None, ""),
+                ("shuffle", "true" if t == "flipcardGrid" and a.get("shuffle") is True else None, None),
             ]
         )
         for card in cards:
@@ -1078,9 +1113,15 @@ def render(node: dict, inline_markdown: Callable[..., str]) -> list[str]:
             )
         return _fence("flipcards", lines)
     if t == "blockEmbed":
-        lines = [str(a["embedUrl"]).strip()] + _setting_lines(
+        parsed = parse_embed(str(a.get("embedSourceUrl") or ""))
+        url, default_height = str(a["embedUrl"]).strip(), EMBED_HEIGHT
+        if parsed is not None:
+            url, default_height = parsed.source_url, parsed.height or 300
+            if a.get("embedAspectRatio") != parsed.aspect:
+                default_height = -1  # a custom frame: always write its height
+        lines = [url] + _setting_lines(
             [
-                ("height", a.get("embedHeight"), EMBED_HEIGHT),
+                ("height", a.get("embedHeight"), default_height),
                 ("align", a.get("alignment"), "center"),
             ]
         )

@@ -1,0 +1,14 @@
+---
+import Document from '../../layouts/Document.astro';
+import { renderPage } from '../../lh/render';
+import Layout from '@/app/reference/layout.jsx';
+import * as page from '@/app/reference/[group]/page.jsx';
+
+export async function getStaticPaths() {
+  return (await page.generateStaticParams()).map(({ group }) => ({ params: { group } }));
+}
+
+const { group } = Astro.params as { group: string };
+const rendered = await renderPage({ page, layouts: [Layout], params: { group }, pathname: `/reference/${group}` });
+---
+<Document page={rendered} />

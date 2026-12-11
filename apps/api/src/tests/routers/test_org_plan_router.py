@@ -60,7 +60,7 @@ async def _add_org(db, org_id: int = 1, config: dict | None = None, with_config:
 async def test_update_plan_v1_sets_cloud_plan(client, db):
     await _add_org(db, config={"config_version": "1.0"})
     with patch(
-        "src.routers.orgs.org_plan.update_org_with_config_no_auth", new=AsyncMock()
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
     ) as mock_update:
         res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "pro"})
 
@@ -75,11 +75,11 @@ async def test_update_plan_invalidates_caches(client, db):
     # caches so the new plan/limits are reflected immediately (not after TTL).
     await _add_org(db, config={"config_version": "1.0"})
     with patch(
-        "src.routers.orgs.org_plan.update_org_with_config_no_auth", new=AsyncMock()
-    ), patch("src.routers.orgs.org_plan.invalidate_org_config_cache") as m_cfg, patch(
-        "src.routers.orgs.org_plan.invalidate_org_cache"
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
+    ), patch("src.services.plans.apply.invalidate_org_config_cache") as m_cfg, patch(
+        "src.services.plans.apply.invalidate_org_cache"
     ) as m_slug, patch(
-        "src.routers.orgs.org_plan.invalidate_usage_cache"
+        "src.services.plans.apply.invalidate_usage_cache"
     ) as m_usage:
         res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "pro"})
 
@@ -92,13 +92,42 @@ async def test_update_plan_invalidates_caches(client, db):
 async def test_update_plan_v2_sets_top_level_plan(client, db):
     await _add_org(db, config={"config_version": "2.0"})
     with patch(
-        "src.routers.orgs.org_plan.update_org_with_config_no_auth", new=AsyncMock()
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
     ) as mock_update:
         res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "standard"})
 
     assert res.status_code == 200
     written_config = mock_update.call_args.args[1]
     assert written_config["plan"] == "standard"
+
+
+async def test_plan_paid_through_an_ee_integration_is_left_alone(client, db):
+    # EE's AWS Marketplace integration owns the plan of an org AWS bills, so
+    # Stripe billing calling this endpoint must not move it.
+    await _add_org(db, config={"config_version": "2.0"})
+    aws = type("AwsModule", (), {"aws_managed_plan": AsyncMock(return_value="pro")})
+    with patch("src.routers.orgs.org_plan.get_ee_module", return_value=aws), patch(
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
+    ) as mock_update:
+        res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "free"})
+
+    assert res.status_code == 200
+    assert res.json()["plan"] == "pro"
+    assert res.json()["managed_by"] == "aws_marketplace"
+    mock_update.assert_not_awaited()
+
+
+async def test_plan_not_paid_through_an_ee_integration_is_updated(client, db):
+    await _add_org(db, config={"config_version": "2.0"})
+    aws = type("AwsModule", (), {"aws_managed_plan": AsyncMock(return_value=None)})
+    with patch("src.routers.orgs.org_plan.get_ee_module", return_value=aws), patch(
+        "src.services.plans.apply.update_org_with_config_no_auth", new=AsyncMock()
+    ) as mock_update:
+        res = await client.put(PATH, headers=HDR, json={"org_id": 1, "plan": "standard"})
+
+    assert res.status_code == 200
+    assert res.json()["managed_by"] is None
+    mock_update.assert_awaited_once()
 
 
 async def test_invalid_key_is_forbidden(client, db):

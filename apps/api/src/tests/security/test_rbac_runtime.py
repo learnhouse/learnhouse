@@ -306,7 +306,7 @@ class TestRBACRuntime:
     @pytest.mark.asyncio
     async def test_authorization_verify_based_on_roles_covers_dict_and_object_rights(self):
         with patch("src.security.rbac.rbac.check_element_type", new_callable=AsyncMock, return_value="users"), \
-            patch("src.security.rbac.rbac.is_user_superadmin", return_value=False), \
+            patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=False), \
             patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock, return_value=False):
             session = _session_with_results(_result(all=[_role_with_dict_rights()]))
 
@@ -322,7 +322,7 @@ class TestRBACRuntime:
             )
 
         with patch("src.security.rbac.rbac.check_element_type", new_callable=AsyncMock, return_value="users"), \
-            patch("src.security.rbac.rbac.is_user_superadmin", return_value=False), \
+            patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=False), \
             patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock, return_value=False):
             session = _session_with_results(_result(all=[_role_with_object_rights()]))
 
@@ -338,10 +338,39 @@ class TestRBACRuntime:
             )
 
     @pytest.mark.asyncio
-    async def test_authorization_verify_based_on_roles_superadmin_bypass(self):
+    async def test_authorization_verify_based_on_roles_can_ignore_own_rights(self):
+        own_only = Role(
+            name="own-delete",
+            description="",
+            rights={"courses": {"action_delete": False, "action_delete_own": True}},
+            org_id=None,
+            role_uuid="role_own_delete",
+        )
+
+        async def verify(ignore: bool):
+            session = AsyncMock()
+            with patch("src.security.rbac.rbac.check_element_type", new_callable=AsyncMock, return_value="courses"), \
+                patch("src.security.rbac.rbac.get_element_organization_id", new_callable=AsyncMock, return_value=1), \
+                patch("src.security.rbac.rbac._load_applicable_roles", new_callable=AsyncMock, return_value=[own_only]), \
+                patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=False), \
+                patch("src.security.rbac.rbac.authorization_verify_if_user_is_author",
+                      new_callable=AsyncMock, return_value=True) as author:
+                allowed = await authorization_verify_based_on_roles(
+                    request=_request(), user_id=7, action="delete", element_uuid="course_1",
+                    db_session=session, ignore_authorship=ignore,
+                )
+            return allowed, author
+
+        allowed, author = await verify(False)
+        assert allowed is True and author.await_count == 1
+        allowed, author = await verify(True)
+        assert allowed is False and author.await_count == 0
+
+    @pytest.mark.asyncio
+    async def test_authorization_verify_based_on_roles_backoffice_bypass(self):
         session = AsyncMock()
 
-        with patch("src.security.rbac.rbac.is_user_superadmin", return_value=True), \
+        with patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=True), \
             patch("src.security.rbac.rbac.check_element_type", new_callable=AsyncMock) as mock_check_type:
             result = await authorization_verify_based_on_roles(
                 request=_request(),
@@ -355,10 +384,10 @@ class TestRBACRuntime:
         mock_check_type.assert_not_awaited()
 
     @pytest.mark.asyncio
-    async def test_authorization_verify_based_on_org_admin_status_covers_superadmin_and_unknown_org(self):
+    async def test_authorization_verify_based_on_org_admin_status_covers_backoffice_and_unknown_org(self):
         session = AsyncMock()
 
-        with patch("src.security.rbac.rbac.is_user_superadmin", return_value=True), \
+        with patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=True), \
             patch("src.security.rbac.rbac.get_element_organization_id", new_callable=AsyncMock) as mock_get_org:
             assert (
                 await authorization_verify_based_on_org_admin_status(
@@ -372,7 +401,7 @@ class TestRBACRuntime:
             )
             mock_get_org.assert_not_awaited()
 
-        with patch("src.security.rbac.rbac.is_user_superadmin", return_value=False), \
+        with patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=False), \
             patch("src.security.rbac.rbac.get_element_organization_id", new_callable=AsyncMock, return_value=None):
             assert (
                 await authorization_verify_based_on_org_admin_status(
@@ -386,10 +415,10 @@ class TestRBACRuntime:
             )
 
     @pytest.mark.asyncio
-    async def test_authorization_verify_based_on_roles_and_authorship_superadmin_bypass(self):
+    async def test_authorization_verify_based_on_roles_and_authorship_backoffice_bypass(self):
         session = AsyncMock()
 
-        with patch("src.security.rbac.rbac.is_user_superadmin", return_value=True), \
+        with patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=True), \
             patch("src.security.rbac.rbac.authorization_verify_if_user_is_author", new_callable=AsyncMock) as mock_author, \
             patch("src.security.rbac.rbac.authorization_verify_based_on_roles", new_callable=AsyncMock) as mock_roles:
             assert (
@@ -584,7 +613,7 @@ class TestRBACRuntime:
             mock_token.assert_awaited_once()
 
         user = SimpleNamespace(id=11)
-        with patch("src.security.rbac.rbac.is_user_superadmin", return_value=False), \
+        with patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=False), \
             patch("src.security.rbac.rbac.authorization_verify_based_on_roles_and_authorship", new_callable=AsyncMock, return_value="regular") as mock_regular:
             assert (
                 await authorization_verify_based_on_roles_and_authorship_or_api_token(
@@ -604,7 +633,7 @@ class TestRBACRuntime:
                 session,
             )
 
-        with patch("src.security.rbac.rbac.is_user_superadmin", return_value=True), \
+        with patch("src.security.rbac.rbac.is_user_backoffice_staff", return_value=True), \
             patch("src.security.rbac.rbac.authorization_verify_based_on_roles_and_authorship", new_callable=AsyncMock) as mock_regular:
             assert (
                 await authorization_verify_based_on_roles_and_authorship_or_api_token(

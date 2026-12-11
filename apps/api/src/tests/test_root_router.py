@@ -42,7 +42,34 @@ def _plan_factory(factory_name: str):
     return factory
 
 
+def _preload_unstubbed_routers() -> None:
+    """Import, for real, the router modules src/router.py uses that the stubs
+    below don't replace. Without this the test only passed when an earlier
+    test in the same worker had already imported them."""
+    import ast
+    import importlib
+    from pathlib import Path
+
+    tree = ast.parse((Path(__file__).resolve().parents[1] / "router.py").read_text())
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("src.routers"):
+            for alias in node.names:
+                names.add(f"{node.module}.{alias.name}")
+    for name in sorted(names):
+        try:
+            importlib.import_module(name)
+        except ImportError:
+            pass  # a symbol, not a module (e.g. `from src.routers.x import router`)
+    # Route registration builds the AI tool registry; build it before the
+    # stubs replace the modules its tools import.
+    from src.services.ai.tools import get_registry
+
+    get_registry()
+
+
 def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
+    _preload_unstubbed_routers()
     def install(name: str, **attrs):
         monkeypatch.setitem(sys.modules, name, _module(name, **attrs))
 
@@ -57,7 +84,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
 
     install_package("src.routers")
     install_package("src.routers.ai")
-    install_package("src.routers.boards")
     install_package("src.routers.orgs")
     install_package("src.routers.courses")
     install_package("src.routers.folders")
@@ -67,7 +93,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     install_package("src.routers.courses.activities")
     install_package("src.routers.communities")
     install_package("src.routers.podcasts")
-    install_package("src.routers.playgrounds")
     install_package("src.routers.integrations")
     install_package("src.services")
     install_package("src.services.dev")
@@ -85,6 +110,7 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         "monitoring",
         "plans",
         "usergroups",
+        "usergroups_manage",
         "dev",
         "trail",
         "users",
@@ -133,19 +159,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         "src.routers.ai.assignment_gen"
     ]
     sys.modules["src.routers.ai"].scenario = sys.modules["src.routers.ai.scenario"]
-
-    install_router_module("src.routers.boards.boards", "src.routers.boards.boards")
-    install_router_module(
-        "src.routers.boards.boards_playground",
-        "src.routers.boards.boards_playground",
-    )
-    sys.modules["src.routers.boards"].boards = sys.modules["src.routers.boards.boards"]
-    sys.modules["src.routers.boards"].boards_playground = sys.modules[
-        "src.routers.boards.boards_playground"
-    ]
-    sys.modules["src.routers.boards.boards"].internal_router = _named_router(
-        "src.routers.boards.boards.internal_router"
-    )
 
     install_router_module("src.routers.orgs.ai_credits", "src.routers.orgs.ai_credits")
     install_router_module(
@@ -258,23 +271,11 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         "src.routers.podcasts.episodes"
     ]
 
-    install_router_module(
-        "src.routers.playgrounds.playgrounds", "src.routers.playgrounds.playgrounds"
-    )
-    install_router_module(
-        "src.routers.playgrounds.playgrounds_generator",
-        "src.routers.playgrounds.playgrounds_generator",
-    )
-    sys.modules["src.routers.playgrounds"].playgrounds = sys.modules[
-        "src.routers.playgrounds.playgrounds"
-    ]
-    sys.modules["src.routers.playgrounds"].playgrounds_generator = sys.modules[
-        "src.routers.playgrounds.playgrounds_generator"
-    ]
-
     install(
         "src.core.ee_hooks",
         register_ee_routers=lambda _router: None,
+        # The AI tool registry asks for EE hooks while routes register.
+        get_ee_hooks=lambda: None,
     )
     install(
         "src.services.dev.dev",
@@ -301,11 +302,9 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     plan_module = _module(
         "src.security.features_utils.plan_check",
         require_plan=_plan_factory("require_plan"),
-        require_plan_for_boards=_plan_factory("require_plan_for_boards"),
         require_plan_for_certifications=_plan_factory("require_plan_for_certifications"),
         require_plan_for_community=_plan_factory("require_plan_for_community"),
         require_plan_for_usergroups=_plan_factory("require_plan_for_usergroups"),
-        require_plan_for_playgrounds=_plan_factory("require_plan_for_playgrounds"),
         require_plan_for_paths=_plan_factory("require_plan_for_paths"),
     )
     monkeypatch.setitem(sys.modules, "src.security.features_utils.plan_check", plan_module)
@@ -405,23 +404,8 @@ class TestRootRouter:
         assert packs_internal["prefix"] == "/internal/packs"
         assert packs_internal["tags"] == ["packs-internal"]
 
-        boards = next(call for call in calls if call["router_name"] == "src.routers.boards.boards")
-        assert boards["prefix"] == "/boards"
-        assert boards["tags"] == ["boards"]
-        # boards has some public-ish endpoints (board preview) so it keeps the
-        # permissive dep; the strict dep is applied on boards_playground below.
-        assert _dependency_names(boards) == [
-            "get_non_api_token_user",
-            "require_plan_for_boards_personal_boards",
-        ]
-
-        boards_internal = next(
-            call
-            for call in calls
-            if call["router_name"] == "src.routers.boards.boards.internal_router"
-            and call["tags"] == ["boards-internal"]
-        )
-        assert boards_internal["prefix"] == "/boards"
+        # Boards are mounted by EE (ee/hooks.py), never by core.
+        assert not any("boards" in str(call["router_name"]) for call in calls)
 
         dev = next(call for call in calls if call["router_name"] == "src.routers.dev")
         assert dev["prefix"] == "/dev"

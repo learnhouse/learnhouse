@@ -15,6 +15,7 @@ import {
   ensureAlembicBaseline,
   migrateBeforeBoot,
   readAlembicHeads,
+  refreshDatabaseCollation,
   runAlembicUpgrade,
   IMAGE_TAG_RE,
   type EditionLayout,
@@ -82,7 +83,7 @@ export async function updateCommand(options: { version?: string; migrate?: boole
   }
 
   if (targetVersion) {
-    p.intro(pc.cyan(`Updating LearnHouse to v${targetVersion}`))
+    p.intro(pc.cyan(`Updating LearnHouse to ${versionLabel(targetVersion)}`))
   } else {
     p.intro(pc.cyan('Updating LearnHouse to latest'))
   }
@@ -126,7 +127,7 @@ export async function updateCommand(options: { version?: string; migrate?: boole
     // Resolve the target image tag
     let targetImage: string
     if (targetVersion) {
-      s.start(`Checking if v${targetVersion} exists`)
+      s.start(`Checking if ${versionLabel(targetVersion)} exists`)
       const exists = await resolveTag(targetVersion)
       if (!exists) {
         // Also try with 'v' prefix
@@ -142,7 +143,7 @@ export async function updateCommand(options: { version?: string; migrate?: boole
       } else {
         targetImage = `${GHCR_BASE}:${targetVersion}`
       }
-      s.stop(`Found v${targetVersion}`)
+      s.stop(`Found ${versionLabel(targetVersion)}`)
     } else {
       // Follow the install's channel: dev stays on :dev, stable moves to the
       // newest versioned release (falling back to :latest).
@@ -250,13 +251,16 @@ export async function updateCommand(options: { version?: string; migrate?: boole
       }
     } else {
       p.log.info('Skipped migrations (--no-migrate). Run later:')
-      p.log.info('  docker compose exec learnhouse-app sh -c "cd /app/api && uv run alembic upgrade head"')
+      p.log.info('  docker compose exec learnhouse-app sh -c "cd /app/api && uv run alembic upgrade heads"')
     }
+
+    // `pull` above may have moved the db image to a new OS base.
+    refreshDatabaseCollation(config.installDir, COMMUNITY_LAYOUT, ui)
 
     if (!healthy) process.exit(1)
 
     if (targetVersion) {
-      p.log.success(`LearnHouse has been updated to v${targetVersion}!`)
+      p.log.success(`LearnHouse has been updated to ${versionLabel(targetVersion)}!`)
     } else {
       p.log.success('LearnHouse has been updated to the latest version!')
     }
@@ -279,6 +283,11 @@ export async function updateCommand(options: { version?: string; migrate?: boole
     }
     process.exit(1)
   }
+}
+
+/** "v1.6.0" for a release number, the bare tag for a channel like "dev". */
+export function versionLabel(version: string): string {
+  return /^\d/.test(version) ? `v${version}` : version
 }
 
 export function formatBytes(bytes: number): string {

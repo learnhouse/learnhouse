@@ -1,11 +1,9 @@
-import { cache } from 'react'
+import { memo as cache } from '../memo'
 import {
   GITHUB_RELEASES_API,
   MAX_RELEASE_PAGES,
   NPM_PACKAGES,
   NPM_REGISTRY,
-  RELEASES_CACHE_TAG,
-  RELEASES_REVALIDATE_SECONDS,
 } from './config'
 import { normalizeRelease, sortByDateDesc } from './normalize'
 
@@ -16,13 +14,12 @@ import { normalizeRelease, sortByDateDesc } from './normalize'
  * GITHUB_TOKEN when set to lift the 60 req/h limit) and npm versions from the
  * npm registry. Both use the Next data cache with a 1h ISR window. When
  * GitHub fails or rate-limits, everything falls back to the committed
- * snapshot, so builds never fail and `next dev` works offline. Refresh it
+ * snapshot, so builds never fail and `astro dev` works offline. Refresh it
  * with `node scripts/releases-snapshot.mjs`.
  */
 
-const fetchOptions = {
-  next: { revalidate: RELEASES_REVALIDATE_SECONDS, tags: [RELEASES_CACHE_TAG] },
-}
+// Fetched once per build (memo in getReleases/getNpmPackages).
+const fetchOptions = {}
 
 async function loadSnapshot() {
   const { default: snapshot } = await import('./releases.snapshot.json')

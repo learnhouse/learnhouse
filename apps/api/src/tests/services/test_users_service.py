@@ -15,7 +15,6 @@ from src.db.roles import RoleRead
 from src.db.user_organizations import UserOrganization
 from src.db.users import (
     AnonymousUser,
-    InternalUser,
     PublicUser,
     User,
     UserCreate,
@@ -44,11 +43,11 @@ from src.services.users.users import (
 
 
 @pytest.fixture
-def act_as_superadmin():
-    """Identity fields and account deletion are owner-or-superadmin only now;
+def act_as_backoffice():
+    """Identity fields and account deletion are owner-or-backoffice only now;
     these tests exercise the mechanics, not that gate."""
     with patch(
-        "src.services.users.users.is_user_superadmin",
+        "src.services.users.users.is_user_backoffice_staff",
         new_callable=AsyncMock,
         return_value=True,
     ):
@@ -155,7 +154,7 @@ class TestDeleteUserById:
         new_callable=AsyncMock,
     )
     async def test_delete_user_by_id(
-        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, org, act_as_superadmin
+        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, org, act_as_backoffice
     ):
         # Create a separate user to delete (id=10)
         user_to_delete = User(
@@ -211,7 +210,7 @@ class TestDeleteUserById:
         new_callable=AsyncMock,
     )
     async def test_delete_user_deletes_sole_admin_org_only(
-        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, org, act_as_superadmin
+        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, org, act_as_backoffice
     ):
         """Deleting a user wipes orgs they solely administer, keeps the rest."""
         # org (id=1) already has admin_user as admin. Add a second org where the
@@ -278,8 +277,47 @@ class TestDeleteUserById:
         "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
         new_callable=AsyncMock,
     )
+    async def test_delete_user_never_deletes_the_demo_org(
+        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, act_as_backoffice
+    ):
+        """A demo visitor alone as admin deletes their account; the demo stays."""
+        demo = Organization(
+            id=778, name="Demo", slug="demo", email="demo@org.com", org_uuid="org_demo",
+            is_demo=True, creation_date=str(datetime.now()), update_date=str(datetime.now()),
+        )
+        visitor = User(
+            id=21, username="visitor", first_name="V", last_name="V", email="visitor@test.com",
+            password="hashed", user_uuid="user_visitor",
+            creation_date=str(datetime.now()), update_date=str(datetime.now()),
+        )
+        db.add_all([demo, visitor])
+        await db.commit()
+        db.add(UserOrganization(
+            user_id=21, org_id=778, role_id=1,
+            creation_date=str(datetime.now()), update_date=str(datetime.now()),
+        ))
+        await db.commit()
+
+        result = await delete_user_by_id(mock_request, db, admin_user, 21)
+        assert result == {"detail": "User deleted successfully"}
+
+        assert (await db.exec(select(Organization).where(Organization.id == 778))).first() is not None
+        assert (await db.exec(select(User).where(User.id == 21))).first() is None
+        assert (
+            await db.exec(select(UserOrganization).where(UserOrganization.user_id == 21))
+        ).first() is None
+
+    @pytest.mark.asyncio
+    @patch(
+        "src.services.users.users.authorization_verify_if_user_is_anon",
+        new_callable=AsyncMock,
+    )
+    @patch(
+        "src.services.users.users.authorization_verify_based_on_roles_and_authorship",
+        new_callable=AsyncMock,
+    )
     async def test_delete_user_skips_missing_admin_org(
-        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, act_as_superadmin
+        self, mock_rbac_roles, mock_rbac_anon, mock_request, db, admin_user, act_as_backoffice
     ):
         """An admin membership pointing at a missing org is safely skipped."""
         user_to_delete = User(
@@ -317,7 +355,7 @@ class TestDeleteUserById:
 class TestCreateAndUpdateUser:
     @pytest.mark.asyncio
     async def test_create_user_and_update_flows(
-        self, mock_request, db, admin_user, org, act_as_superadmin
+        self, mock_request, db, admin_user, org, act_as_backoffice
     ):
         with patch(
             "src.services.users.users.validate_password_complexity",
@@ -823,9 +861,9 @@ class TestUserPasswordAvatarSession:
         ), patch(
             "src.services.users.users.increase_feature_usage"
         ), patch(
-            "src.services.users.users.add_users_to_usergroup",
+            "src.services.orgs.invitations.apply.apply_invite_code",
             new_callable=AsyncMock,
-        ) as mock_add_users_to_usergroup, patch(
+        ) as mock_apply_code, patch(
             "src.services.users.users.get_learnhouse_config",
             return_value=Mock(redis_config=Mock(redis_connection_string="redis://test")),
         ), patch(
@@ -842,11 +880,11 @@ class TestUserPasswordAvatarSession:
             )
 
         assert result.id == 77
-        mock_add_users_to_usergroup.assert_awaited_once()
-        args = mock_add_users_to_usergroup.await_args.args
-        assert isinstance(args[2], InternalUser)
-        assert args[3] == 12
-        assert args[4] == "77"
+        # The code's settings (here a Redis code's user group) are applied.
+        mock_apply_code.assert_awaited_once()
+        args = mock_apply_code.await_args.args
+        assert args[2].id == 77 and args[3].id == org.id
+        assert args[4] == {"usergroup_id": 12}
         fake_redis.set.assert_called_once()
         assert fake_redis.set.call_args.kwargs["ex"] == 90
         assert json.loads(fake_redis.set.call_args.args[1])["pending"] is False

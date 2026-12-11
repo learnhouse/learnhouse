@@ -50,3 +50,6 @@ next.config.original.js
 # Runtime config (generated at startup by server-wrapper.js)
 public/runtime-config.js
 runtime-config.json
+
+# Generated from locales/en.json by scripts/split-en-locale.js (next.config.js)
+/locales/generated/

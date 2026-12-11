@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from src.services.audit.org_log import audit_account_event
 from datetime import datetime, timezone
 from typing import Literal
 from uuid import uuid4
@@ -9,13 +10,13 @@ import redis
 from sqlmodel import select, func
 from sqlmodel.ext.asyncio.session import AsyncSession
 from config.config import get_learnhouse_config
-from src.security.superadmin import is_user_superadmin
+from src.security.backoffice import is_user_backoffice_staff
 from src.security.features_utils.usage import (
     check_limits_with_usage,
     increase_feature_usage,
 )
 from src.core.deployment_mode import get_deployment_mode
-from src.services.users.usergroups import add_users_to_usergroup
+from src.services.users.email_check import ensure_real_email
 from src.services.users.emails import (
     send_account_creation_email,
 )
@@ -30,7 +31,6 @@ from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization, OrganizationRead
 from src.db.users import (
     AnonymousUser,
-    InternalUser,
     PublicUser,
     User,
     UserCreate,
@@ -49,6 +49,7 @@ from src.services.security.profile_validation import validate_profile_fields
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
 from src.services.webhooks.dispatch import dispatch_webhooks
+from src.core.ee_hooks import notify_ee_user_changed, notify_ee_user_deleting
 
 
 def _session_epoch_now() -> datetime:
@@ -58,6 +59,48 @@ def _session_epoch_now() -> datetime:
     must not count as issued before the stamp.
     """
     return datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
+# Self-hosted signups are marked verified without an email round trip. An
+# empty ``email_verified_at`` records that nothing has proven the signer
+# controls the inbox yet: the first Google or magic-link sign-in, or a password
+# reset, stamps it and drops any password set before then. Older rows hold NULL
+# or a timestamp, never an empty string, so they are unaffected.
+_INBOX_UNPROVEN = ""
+
+
+def inbox_unproven(user) -> bool:
+    return user.email_verified_at == _INBOX_UNPROVEN
+
+
+def inbox_proven(user) -> bool:
+    """Whether the account's owner has shown they control its inbox: verified,
+    and not a self-hosted signup still waiting for its first proof. Invitations
+    addressed to the email go only to such an account (or through the emailed
+    personal link, which is itself the proof)."""
+    return bool(getattr(user, "email_verified", False)) and getattr(user, "email_verified_at", None) != _INBOX_UNPROVEN
+
+
+async def _unverified_marker(db_session: AsyncSession, user_object: UserCreate) -> str | None:
+    """``email_verified_at`` for a new unverified (SaaS) account. When the
+    address has an invitation waiting, whoever signs up with it may not own
+    the inbox, yet verifying would hand the invitation (its role) to this
+    account: the password is marked as set before the proof, so verifying
+    drops it and the owner sets their own (``claim_account_on_inbox_proof``).
+    Other signups keep their password as before."""
+    if not user_object.password:
+        return None
+    from src.services.onboarding.invites import _db_pending, _pending_records
+
+    if await _db_pending(db_session, user_object.email) or _pending_records(user_object.email):
+        return _INBOX_UNPROVEN
+    return None
+
+
+def clear_inbox_unproven(user) -> None:
+    """Record that something (Google, an emailed link or reset code) proved the inbox."""
+    if inbox_unproven(user):
+        user.email_verified_at = datetime.now(timezone.utc).isoformat()
 
 
 def _reject_urls_in_profile_fields(**fields) -> None:
@@ -176,6 +219,11 @@ async def _get_welcome_cta_url(
         return None
 
 
+# How a signup joined the org, for analytics: an invite code ("invite") or a
+# personal invitation link ("invite_link").
+_JOIN_METHODS = {"invite": "invite_code", "invite_link": "invite_link"}
+
+
 async def create_user(
     request: Request,
     db_session: AsyncSession,
@@ -184,7 +232,15 @@ async def create_user(
     org_id: int,
     is_oauth: bool = False,
     signup_provider: str = "email",
+    email_verified_by_link: bool = False,
+    next_path: str | None = None,
+    keep_invitations: bool = False,
 ):
+    # ``keep_invitations``: the caller accepts the address's pending invitation
+    # right after (an emailed link, Google); otherwise joining here closes it.
+    # ``email_verified_by_link``: the account comes from a personal invitation
+    # link mailed to this address, so the inbox is already proven; it starts
+    # verified and gets the welcome email instead of a verification one.
     # Validate password complexity (skip for OAuth users who have empty passwords)
     if user_object.password and not is_oauth:
         validation_result = validate_password_complexity(user_object.password)
@@ -198,6 +254,11 @@ async def create_user(
                     "requirements": validation_result.requirements,
                 },
             )
+
+    # Fake email domains (throwaway, non-existent, no mail server) can't sign
+    # up. Google accounts and emailed invitation links already proved the inbox.
+    if not is_oauth and not email_verified_by_link:
+        await ensure_real_email(str(user_object.email))
 
     # Reject phishing links in display-name fields at signup.
     _reject_urls_in_profile_fields(
@@ -215,14 +276,19 @@ async def create_user(
     user.user_uuid = f"user_{uuid4()}"
     user.password = security_hash_password(user_object.password) if user_object.password else ""
 
-    # OAuth users and OSS mode get auto-verified email
-    if is_oauth or get_deployment_mode() != 'saas':
+    # OAuth users, invitation-link signups and OSS mode get auto-verified
+    # email. A self-hosted email signup never proved the inbox, so it is
+    # marked unproven until it does; an emailed invitation link proves it.
+    if is_oauth or email_verified_by_link or get_deployment_mode() != 'saas':
         user.email_verified = True
-        user.email_verified_at = datetime.now(timezone.utc).isoformat()
+        user.email_verified_at = (
+            datetime.now(timezone.utc).isoformat() if (is_oauth or email_verified_by_link)
+            else _INBOX_UNPROVEN
+        )
         user.signup_method = signup_provider if is_oauth else "email"
     else:
         user.email_verified = False
-        user.email_verified_at = None
+        user.email_verified_at = await _unverified_marker(db_session, user_object)
         user.signup_method = "email"
 
     user.creation_date = str(datetime.now())
@@ -278,7 +344,7 @@ async def create_user(
     # `extra_metadata` is protected here because it was just rebuilt from the
     # org's declared signup fields; re-applying the submitted value would undo
     # that and let a public caller store arbitrary JSON.
-    _PROTECTED_FIELDS = {"is_superadmin", "id", "user_uuid", "extra_metadata"}
+    _PROTECTED_FIELDS = {"is_backoffice_staff", "id", "user_uuid", "extra_metadata"}
     user_data = user.model_dump(exclude_unset=True)
     for key, value in user_data.items():
         if key not in _PROTECTED_FIELDS:
@@ -304,7 +370,20 @@ async def create_user(
 
     user_read = UserRead.model_validate(user)
 
+    if not keep_invitations and inbox_proven(user):
+        # The inbox is proven (an emailed link): the invitations waiting for
+        # the address apply now, this org's on the membership just made.
+        from src.services.onboarding.invites import apply_all_pending_invites
+
+        await apply_all_pending_invites(request, db_session, user, via="signup", joined_org_id=org_id)
+
     await increase_feature_usage("members", org_id, db_session)
+
+    # Brand-new signups skip notify_user_joined_org (they get the welcome
+    # email instead), so tell the org's admins here.
+    from src.services.feature_notifications import notify_member_joined
+
+    await notify_member_joined(db_session, org_id, user)
 
     # Track user signup
     await track(
@@ -317,7 +396,7 @@ async def create_user(
         event_name=analytics_events.USER_JOINED_ORG,
         org_id=org_id,
         user_id=user.id if user.id else 0,
-        properties={"join_method": "invite_code" if signup_provider == "invite" else "signup"},
+        properties={"join_method": _JOIN_METHODS.get(signup_provider, "signup")},
     )
     await dispatch_webhooks(
         event_name=analytics_events.USER_SIGNED_UP,
@@ -334,8 +413,9 @@ async def create_user(
         },
     )
 
-    # Send verification email for non-OAuth users, account creation email for OAuth users
-    if is_oauth:
+    # Send verification email for non-OAuth users, account creation email for
+    # OAuth users and invitation-link signups (both arrive with a proven inbox)
+    if is_oauth or email_verified_by_link:
         org_config_stmt = select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
         org_config = (await db_session.execute(org_config_stmt)).scalars().first()
         # White-label the welcome email to the org: name it in the subject/body,
@@ -353,7 +433,15 @@ async def create_user(
     elif get_deployment_mode() == 'saas':
         # Import here to avoid circular imports
         from src.services.users.email_verification import send_verification_email
-        await send_verification_email(request, db_session, user, org_id)
+        await send_verification_email(request, db_session, user, org_id, next_path=next_path)
+
+    # Answers the org maps to people data (department, manager...) land on
+    # the member's profile too (EE; never fails the signup). Last, so nothing
+    # after it reads the user row.
+    if user_read.extra_metadata:
+        from src.core.ee_hooks import sync_ee_signup_answers
+
+        await sync_ee_signup_answers(org_id, user_read.id, db_session, actor=user_read, request=request)
 
     return user_read
 
@@ -365,6 +453,7 @@ async def create_user_with_invite(
     user_object: UserCreate,
     org_id: int,
     invite_code: str,
+    next_path: str | None = None,
 ):
 
     # Check if invite code exists
@@ -381,18 +470,19 @@ async def create_user_with_invite(
     # Usage check
     await check_limits_with_usage("members", org_id, db_session)
 
-    user = await create_user(request, db_session, current_user, user_object, org_id, signup_provider="invite")
+    # Count the code's use before the account and membership exist (it rides
+    # their first commit): a capped code never lets one more person in.
+    from src.services.orgs.invitations.apply import apply_invite_code, claim_code_for_join
 
-    # Check if invite code contains UserGroup
-    if inviteCode.get("usergroup_id"): # type: ignore
-        # Add user to UserGroup
-        await add_users_to_usergroup(
-            request,
-            db_session,
-            InternalUser(id=0),
-            int(inviteCode.get("usergroup_id")), # type: ignore / Convert to int since usergroup_id is expected to be int
-            str(user.id),
-        )
+    claimed = await claim_code_for_join(db_session, inviteCode)
+
+    user = await create_user(request, db_session, current_user, user_object, org_id, signup_provider="invite", next_path=next_path)
+
+    # Apply the code's settings: its role, user groups and courses (a Redis
+    # code: its user group).
+    org_row = await db_session.get(Organization, org_id)
+    if org_row is not None:
+        await apply_invite_code(request, db_session, user, org_row, inviteCode, claimed=claimed)
 
     # NOTE: members usage is already incremented inside create_user(); do not
     # increment again here or every invited signup double-counts the member quota.
@@ -440,7 +530,13 @@ async def create_user_without_org(
     user_object: UserCreate,
     is_oauth: bool = False,
     signup_provider: str = "email",
+    next_path: str | None = None,
+    invited_org_id: int | None = None,
 ):
+    # ``invited_org_id``: signing up to join this org through an invitation
+    # that applies once the email is verified. Its signup fields are kept.
+    # The verification email is the platform's (the org's host is only for
+    # members); ``next_path`` brings the person back to the invitation.
     # Validate password complexity (skip for OAuth users who have empty passwords)
     if user_object.password and not is_oauth:
         validation_result = validate_password_complexity(user_object.password)
@@ -454,6 +550,12 @@ async def create_user_without_org(
                     "requirements": validation_result.requirements,
                 },
             )
+
+    # Fake email domains (throwaway, non-existent, no mail server) can't sign
+    # up. Google accounts already proved the inbox; an invited address was
+    # chosen by the org's admin.
+    if not is_oauth and invited_org_id is None:
+        await ensure_real_email(str(user_object.email))
 
     # Reject phishing links in display-name fields at signup.
     _reject_urls_in_profile_fields(
@@ -471,14 +573,17 @@ async def create_user_without_org(
     user.user_uuid = f"user_{uuid4()}"
     user.password = security_hash_password(user_object.password) if user_object.password else ""
 
-    # OAuth users and OSS mode get auto-verified email
+    # OAuth users and OSS mode get auto-verified email. A self-hosted email
+    # signup never proved the inbox, so it is marked unproven until it does.
     if is_oauth or get_deployment_mode() != 'saas':
         user.email_verified = True
-        user.email_verified_at = datetime.now(timezone.utc).isoformat()
+        user.email_verified_at = (
+            datetime.now(timezone.utc).isoformat() if is_oauth else _INBOX_UNPROVEN
+        )
         user.signup_method = signup_provider if is_oauth else "email"
     else:
         user.email_verified = False
-        user.email_verified_at = None
+        user.email_verified_at = await _unverified_marker(db_session, user_object)
         user.signup_method = "email"
 
     user.creation_date = str(datetime.now())
@@ -489,8 +594,13 @@ async def create_user_without_org(
 
     # SECURITY: this endpoint is public and has no org, so there are no declared
     # signup fields to validate against, so nothing may be stored. Dropping the
-    # submitted blob stops an anonymous caller writing arbitrary JSON.
-    user.extra_metadata = None
+    # submitted blob stops an anonymous caller writing arbitrary JSON. Joining
+    # an org through an invitation: only that org's declared fields are kept.
+    user.extra_metadata = (
+        await _resolve_signup_custom_fields(user_object, invited_org_id, db_session)
+        if invited_org_id is not None
+        else None
+    )
 
     # Verifications
 
@@ -512,7 +622,7 @@ async def create_user_without_org(
     # Exclude unset values; strip protected fields to prevent privilege escalation.
     # `extra_metadata` is protected because this org-less path has no declared
     # signup fields, so a submitted blob must never reach the database.
-    _PROTECTED_FIELDS = {"is_superadmin", "id", "user_uuid", "extra_metadata"}
+    _PROTECTED_FIELDS = {"is_backoffice_staff", "id", "user_uuid", "extra_metadata"}
     user_data = user.model_dump(exclude_unset=True)
     for key, value in user_data.items():
         if key not in _PROTECTED_FIELDS:
@@ -533,9 +643,20 @@ async def create_user_without_org(
             email=user_read.email,
             cta_url=await _get_welcome_cta_url(request, db_session, org_id=None),
         )
+        if invited_org_id is not None and inbox_unproven(user):
+            # Marked verified without a round trip, but the invitation waits
+            # for a proven inbox: send the proof request. Never fails the signup.
+            from src.services.users.email_verification import send_verification_email
+
+            try:
+                await send_verification_email(request, db_session, user, invited_org_id, next_path=next_path)
+            except Exception:
+                logging.getLogger(__name__).warning(
+                    "Could not send the verification email for user %s", user.id, exc_info=True
+                )
     else:
         from src.services.users.email_verification import send_verification_email
-        await send_verification_email(request, db_session, user, org_id=None)
+        await send_verification_email(request, db_session, user, org_id=invited_org_id, next_path=next_path)
 
     return user_read
 
@@ -561,22 +682,26 @@ async def update_user(
     await rbac_check(request, current_user, "update", user.user_uuid, db_session)
 
     is_owner = current_user.id == user.id
-    acting_superadmin = not is_owner and await is_user_superadmin(current_user.id, db_session)
+    acting_backoffice = not is_owner and await is_user_backoffice_staff(current_user.id, db_session)
 
     # Email and username identify a global account; only its owner (or a
-    # superadmin) changes them, never an admin of one of its orgs.
+    # backoffice) changes them, never an admin of one of its orgs.
     # EmailStr lowercases the domain, so a form that re-sends the stored
     # address can differ from it in case alone; that is not a change.
     email_changed = (user_object.email or "").strip().lower() != (user.email or "").strip().lower()
     identity_changed = email_changed or user_object.username != user.username
-    if identity_changed and not is_owner and not acting_superadmin:
+    if identity_changed and not is_owner and not acting_backoffice:
         raise HTTPException(
             status_code=403,
             detail="Only the account owner can change its email or username",
         )
 
-    if not is_owner and not acting_superadmin:
+    if not is_owner and not acting_backoffice:
         await _check_org_admin_can_edit_account(user, db_session)
+
+    if email_changed and is_owner:
+        # A real account can't move to a throwaway address either.
+        await ensure_real_email(str(user_object.email))
 
     if email_changed:
         actor = user if is_owner else (await db_session.execute(
@@ -619,7 +744,7 @@ async def update_user(
     # signup fields: letting a member rewrite it through their own profile
     # would let them forge data the organization collected about them.
     _PROTECTED_FIELDS = {
-        "is_superadmin",
+        "is_backoffice_staff",
         "id",
         "user_uuid",
         "email_verified",
@@ -660,6 +785,15 @@ async def update_user(
 
     if email_changed:
         await _after_email_change(request, db_session, user, previous_email)
+        audit_account_event(
+            request, "security.email.changed", user,
+            actor=current_user,
+            changes={"email": {"from": previous_email, "to": user.email}},
+            details={"sessions_revoked": True},
+        )
+
+    # Connected CRMs (EE) update the member's contact.
+    notify_ee_user_changed(user.id)
 
     user = UserRead.model_validate(user)
 
@@ -671,11 +805,11 @@ async def _check_org_admin_can_edit_account(user: User, db_session: AsyncSession
 
     The ``User`` row is shared by every org it belongs to, so (as for API
     tokens) an org admin may only rewrite it when the account is an ordinary
-    member of that one org: never a superadmin, an Admin/Maintainer, or an
+    member of that one org: never a backoffice staff member, an Admin/Maintainer, or an
     account that also belongs to another organization.
     """
-    if user.is_superadmin:
-        raise HTTPException(status_code=403, detail="You cannot modify superadmin accounts")
+    if user.is_backoffice_staff:
+        raise HTTPException(status_code=403, detail="You cannot modify backoffice accounts")
     memberships = (await db_session.execute(
         select(UserOrganization).where(UserOrganization.user_id == user.id)
     )).scalars().all()
@@ -868,6 +1002,7 @@ async def update_user_password(
     # instead of an answer. There is no old password to prove here, so refuse it
     # the same way a wrong one is refused.
     if not user.password or not security_verify_password(form.old_password, user.password):
+        audit_account_event(request, "security.password.change_failed", user, outcome="failed", reason="wrong_password")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Wrong password"
         )
@@ -878,7 +1013,7 @@ async def update_user_password(
     # get_current_user and /auth/refresh. Without this, a session stolen before
     # the password change survives it for the full refresh-token lifetime; the
     # reset-code flow already stamps it, this one did not.
-    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    user.password_changed_at = _session_epoch_now()
     user.update_date = str(datetime.now())
 
     # Update user in database
@@ -897,6 +1032,7 @@ async def update_user_password(
             revoke_user_sessions_before(user.id)
         except Exception:
             pass
+        audit_account_event(request, "security.password.changed", user, details={"sessions_revoked": True})
 
     user = UserRead.model_validate(user)
 
@@ -908,7 +1044,7 @@ async def _can_see_user(current_user, target: User, db_session: AsyncSession) ->
 
     SECURITY: these lookups only require a login, and any account could
     otherwise walk the id space and read every user's profile on the platform.
-    Visible: yourself, anyone you share an org with, or anyone if superadmin.
+    Visible: yourself, anyone you share an org with, or anyone if backoffice.
     An API token is scoped to its org, so it sees only that org's members.
     Callers answer 404 either way, so a miss does not confirm the account.
     """
@@ -929,7 +1065,7 @@ async def _can_see_user(current_user, target: User, db_session: AsyncSession) ->
     caller_id = current_user.id
     if caller_id == target.id:
         return True
-    if await is_user_superadmin(caller_id, db_session):
+    if await is_user_backoffice_staff(caller_id, db_session):
         return True
 
     caller_orgs = select(UserOrganization.org_id).where(
@@ -954,7 +1090,7 @@ async def read_user_by_id(
     Get user by ID.
 
     SECURITY: Returns 404 with generic message to prevent user enumeration.
-    Returns UserReadPublic to exclude sensitive fields (is_superadmin, signup_method).
+    Returns UserReadPublic to exclude sensitive fields (is_backoffice_staff, signup_method).
     """
     # Get user
     statement = select(User).where(User.id == user_id)
@@ -979,7 +1115,7 @@ async def read_user_by_uuid(
     Get user by UUID.
 
     SECURITY: Returns 404 with generic message to prevent user enumeration.
-    Returns UserReadPublic to exclude sensitive fields (is_superadmin, signup_method).
+    Returns UserReadPublic to exclude sensitive fields (is_backoffice_staff, signup_method).
     """
     # Get user
     statement = select(User).where(User.user_uuid == user_uuid)
@@ -1004,7 +1140,7 @@ async def read_user_by_username(
     Get user by username.
 
     SECURITY: Returns 404 with generic message to prevent username enumeration.
-    Returns UserReadPublic to exclude sensitive fields (is_superadmin, signup_method).
+    Returns UserReadPublic to exclude sensitive fields (is_backoffice_staff, signup_method).
     """
     # Get user
     statement = select(User).where(User.username == username)
@@ -1137,7 +1273,7 @@ async def delete_user_by_id(
 
     # Deleting an account is global and cascades to every org the user is the
     # sole admin of. Org admins remove members from their org instead.
-    if current_user.id != user.id and not await is_user_superadmin(current_user.id, db_session):
+    if current_user.id != user.id and not await is_user_backoffice_staff(current_user.id, db_session):
         raise HTTPException(
             status_code=403,
             detail="Only the account owner can delete this account",
@@ -1177,7 +1313,10 @@ async def delete_user_by_id(
         org = (await db_session.execute(
             select(Organization).where(Organization.id == org_id)
         )).scalars().first()
-        if not org:
+        # The shared demo org is never deleted with a visitor's account: every
+        # visitor is an admin there, so the first one to delete their account
+        # alone in it would take the demo down. Their membership goes below.
+        if not org or org.is_demo:
             continue
 
         # Capture every member so we can invalidate their cached sessions; their
@@ -1197,6 +1336,10 @@ async def delete_user_by_id(
 
         for member_id in member_ids:
             _invalidate_session_cache(member_id)
+
+    # Connected CRMs (EE) capture the member's contacts to remove or
+    # anonymize, while the memberships still say which orgs they were in.
+    await notify_ee_user_deleting(user_id, db_session)
 
     # Remove any remaining org memberships (no CASCADE on this FK). Memberships
     # of orgs deleted above are already gone via the org-level CASCADE.

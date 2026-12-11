@@ -218,6 +218,9 @@ async def test_register_confidential_client(db):
         {"redirect_uris": [REDIRECT] * 11},
         {"redirect_uris": [REDIRECT], "grant_types": ["client_credentials"]},
         {"redirect_uris": [REDIRECT], "grant_types": ["authorization_code", "password"]},
+        # Not strings: must be refused, not crash on set() of a dict.
+        {"redirect_uris": [REDIRECT], "grant_types": ["authorization_code", {}]},
+        {"redirect_uris": [REDIRECT], "grant_types": ["authorization_code", ["refresh_token"]]},
         {"redirect_uris": [REDIRECT], "response_types": ["token"]},
         {"redirect_uris": [REDIRECT], "token_endpoint_auth_method": "private_key_jwt"},
     ],
@@ -348,6 +351,13 @@ async def test_decide_deny_redirects_with_access_denied(db, org, admin_user, mcp
     token = await authorize(db, client["client_id"], challenge)
     location = await oauth.decide_authorization(token, admin_user, None, False, None, db)
     assert parse_qs(urlparse(location).query)["error"] == ["access_denied"]
+    # Declining for an org is recorded in that org's audit log.
+    from unittest.mock import patch as _patch
+
+    with _patch.object(oauth, "audit_event") as audit:
+        await oauth.decide_authorization(token, admin_user, org.id, False, None, db)
+    assert audit.call_args.kwargs["action"] == "integrations.mcp.grant_denied"
+    assert audit.call_args.kwargs["org_id"] == org.id and audit.call_args.kwargs["outcome"] == "denied"
 
 
 async def test_decide_requires_membership(db, org, other_org, admin_user, mcp_config, frontend):
@@ -454,6 +464,19 @@ async def test_code_exchange_failures(db, org, admin_user, mcp_config, frontend,
     with pytest.raises(oauth.OAuthError) as e:
         await oauth.exchange_token(form, None, make_request(), db)
     assert e.value.error == error
+
+
+async def test_resource_with_query_names_the_same_endpoint(db, org, admin_user, mcp_config, frontend):
+    # Clients that connect to /mcp?toolsets=all&meta=off send that URL as the resource.
+    assert oauth.canonical_resource("https://api.example.com/mcp/?toolsets=all&meta=off#x") == "https://api.example.com/mcp"
+    verifier, challenge = pkce_pair()
+    client = await register(db)
+    with_query = "https://api.example.com/mcp?toolsets=all&meta=off"
+    req = await authorize(db, client["client_id"], challenge, resource=with_query)
+    code = (await consent(db, admin_user, org.id, req))["code"][0]
+    form = {"grant_type": "authorization_code", "client_id": client["client_id"], "code": code, "redirect_uri": REDIRECT, "code_verifier": verifier, "resource": with_query}
+    tokens = await oauth.exchange_token(form, None, make_request(), db)
+    assert await oauth.verify_access_token(tokens["access_token"], "https://api.example.com/mcp", db) is not None
 
 
 async def test_code_exchange_expired_and_wrong_client(db, org, admin_user, mcp_config, frontend):
@@ -570,6 +593,13 @@ async def test_revoke_token(db, org, admin_user, mcp_config, frontend):
     assert await oauth.verify_access_token(tokens["access_token"], "https://api.example.com/mcp", db) is not None
     await oauth.revoke_token({"token": tokens["refresh_token"], "client_id": client["client_id"]}, None, db)
     assert await oauth.verify_access_token(tokens["access_token"], "https://api.example.com/mcp", db) is None
+    # A disconnected app's refresh token is revoked, not replayed.
+    with pytest.raises(oauth.OAuthError) as e:
+        await oauth.exchange_token(
+            {"grant_type": "refresh_token", "client_id": client["client_id"], "refresh_token": tokens["refresh_token"]},
+            None, make_request(), db,
+        )
+    assert e.value.description == "refresh_token expired or was revoked"
 
 
 # ─── resource server ─────────────────────────────────────────────────────────
@@ -678,7 +708,7 @@ async def test_maybe_prune_is_occasional(db):
     prune.assert_awaited_once()
 
 
-# ─── admin scope, superadmins, connection lifetime ───────────────────────────
+# ─── admin scope, backoffice staff, connection lifetime ───────────────────────────
 
 
 async def _open_grant(db, user_id):
@@ -750,21 +780,21 @@ async def test_describe_marks_admin_orgs_and_shows_app_schemes(db, org, admin_us
     assert learner["orgs"][0]["can_admin"] is False
 
 
-async def test_superadmin_needs_real_membership_and_loses_the_flag(db, org, other_org, admin_user, mcp_config, frontend):
+async def test_backoffice_needs_real_membership_and_loses_the_flag(db, org, other_org, admin_user, mcp_config, frontend):
     row = await db.get(User, admin_user.id)
-    row.is_superadmin = True
+    row.is_backoffice_staff = True
     db.add(row)
     await db.commit()
-    admin_user = admin_user.model_copy(update={"is_superadmin": True})
+    admin_user = admin_user.model_copy(update={"is_backoffice_staff": True})
     _, challenge = pkce_pair()
     client = await register(db)
     req = await authorize(db, client["client_id"], challenge)
-    # Superadmins pass is_org_member everywhere, but consent wants a real row.
+    # Backoffice staff pass is_org_member everywhere, but consent wants a real row.
     with pytest.raises(oauth.OAuthError):
         await consent(db, admin_user, other_org.id, req)
     _, tokens = await full_tokens(db, admin_user, org)
     found = await oauth.verify_access_token(tokens["access_token"], "https://api.example.com/mcp", db)
-    assert found is not None and found.user.is_superadmin is False
+    assert found is not None and found.user.is_backoffice_staff is False
 
 
 async def test_reconnecting_restarts_the_connection_clock(db, org, admin_user, mcp_config, frontend):

@@ -234,7 +234,7 @@ def test_demo_addresses_are_recognised():
 
 def test_send_email_drops_demo_recipients(monkeypatch):
     """No provider call is made for a fake student's address."""
-    from src.services.email import utils as email_utils
+    from src.services.email import transport as email_utils
 
     calls = []
     monkeypatch.setattr(
@@ -246,13 +246,16 @@ def test_send_email_drops_demo_recipients(monkeypatch):
         lambda *a, **k: calls.append(a),
     )
 
-    assert email_utils.send_email("demo-03@demo.example.com", "Subject", "<p>Body</p>") is None
+    assert email_utils.send_message("demo-03@demo.example.com", "Subject", "<p>Body</p>") is None
     assert calls == []
 
 
 def test_send_email_still_delivers_to_real_recipients(monkeypatch):
     """The guard must not swallow ordinary transactional mail."""
-    from src.services.email import utils as email_utils
+    from src.services.email import transport as email_utils
+    from config.config import get_learnhouse_config
+
+    monkeypatch.setattr(get_learnhouse_config().mailing_config, "resend_api_key", "test-key")
 
     calls = []
     monkeypatch.setattr(
@@ -264,9 +267,30 @@ def test_send_email_still_delivers_to_real_recipients(monkeypatch):
         lambda *a, **k: calls.append(a) or "sent",
     )
 
-    email_utils.send_email("real.person@example.com", "Subject", "<p>Body</p>")
+    email_utils.send_message("real.person@example.com", "Subject", "<p>Body</p>")
     assert len(calls) == 1
 
+
+
+def test_send_email_without_any_provider_configured_does_not_call_resend(monkeypatch, caplog):
+    """A fresh self-host has no email settings: fail fast, no provider call."""
+    import logging
+
+    from fastapi import HTTPException
+
+    from config.config import get_learnhouse_config
+    from src.services.email import transport as email_utils
+
+    mailing = get_learnhouse_config().mailing_config
+    monkeypatch.setattr(mailing, "email_provider", "resend")
+    monkeypatch.setattr(mailing, "resend_api_key", None)
+    calls = []
+    monkeypatch.setattr(email_utils, "_send_email_resend", lambda *a, **k: calls.append(a))
+    with caplog.at_level(logging.WARNING), pytest.raises(HTTPException) as exc:
+        email_utils.send_message("real.person@example.com", "Reset", "<p>Body</p>")
+    assert exc.value.status_code == 503
+    assert calls == []
+    assert "Email is not configured" in caplog.text
 
 # ---------------------------------------------------------------------------
 # explore + nudges
@@ -370,7 +394,7 @@ async def test_members_page_hides_other_visitors_in_the_demo(
     student, viewer, stranger = demo_members
 
     with patch("src.services.orgs.users.is_org_member", return_value=True), patch(
-        "src.security.superadmin.is_user_superadmin", return_value=False
+        "src.security.backoffice.is_user_backoffice_staff", return_value=False
     ), patch("src.security.org_auth.is_org_admin", return_value=True):
         result = await get_organization_users(
             mock_request, demo_org.id, db, viewer, limit=100
@@ -395,7 +419,7 @@ async def test_members_csv_export_hides_other_visitors_in_the_demo(
     student, viewer, stranger = demo_members
 
     with patch("src.services.orgs.users.is_org_member", return_value=True), patch(
-        "src.security.superadmin.is_user_superadmin", return_value=False
+        "src.security.backoffice.is_user_backoffice_staff", return_value=False
     ), patch("src.security.org_auth.is_org_admin", return_value=True):
         response = await export_organization_users_csv(
             mock_request, demo_org.id, db, viewer
@@ -424,7 +448,7 @@ async def test_members_page_is_unfiltered_for_a_real_org(
     )
 
     with patch("src.services.orgs.users.is_org_member", return_value=True), patch(
-        "src.security.superadmin.is_user_superadmin", return_value=False
+        "src.security.backoffice.is_user_backoffice_staff", return_value=False
     ), patch("src.security.org_auth.is_org_admin", return_value=True):
         result = await get_organization_users(
             mock_request, org.id, db, admin_user, limit=100

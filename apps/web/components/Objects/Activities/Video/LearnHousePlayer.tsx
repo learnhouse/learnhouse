@@ -1,20 +1,40 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import '@videojs/react/video/skin.css'
 import './player.css'
 import { I18nProvider } from '@videojs/react/i18n'
-import { HlsJsVideo } from '@videojs/react/media/hlsjs-video'
 import { usePlayer, Video, VideoPlayer, VideoSkin } from '@videojs/react/video'
 import { PauseIcon, PlayIcon } from '@videojs/react/icons'
 import {
   buildChaptersVtt,
   buildThumbnailsVtt,
   shouldSendHlsCredentials,
+  spriteFrameStyle,
   type CaptionTrack,
   type VideoChapter,
 } from './videoSource'
 import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
+import {
+  clearSavedPosition,
+  readPlaybackRate,
+  readSavedPosition,
+  resumePosition,
+  savePlaybackRate,
+  savePosition,
+  throttle,
+} from '@/lib/video/resume'
+import ResumeChip from './ResumeChip'
+
+// hls.js is ~half a megabyte; MP4 and embed activities never need it, so the
+// adapter (and hls.js with it) only loads once an HLS source renders.
+const loadHlsJsVideo = () => import('@videojs/react/media/hlsjs-video')
+const HlsJsVideo = lazy(() => loadHlsJsVideo().then((m) => ({ default: m.HlsJsVideo })))
+
+/** Start fetching the HLS adapter early (e.g. while the activity loads). */
+export function preloadHlsAdapter() {
+  void loadHlsJsVideo()
+}
 
 interface VideoDetails {
   startTime?: number
@@ -54,6 +74,28 @@ interface LearnHousePlayerProps {
   details?: VideoDetails
   onReady?: () => void
   poster?: string
+  /**
+   * Instant placeholder shown until the first frame decodes: background
+   * styles (e.g. one storyboard frame), drawn soft so a tiny frame reads well.
+   * Falls back to a frame of `thumbnails`, then to `posterImageUrl`.
+   */
+  posterStyle?: React.CSSProperties | null
+  /** Image drawn blurred behind the play badge when there is no frame (e.g. the course thumbnail). */
+  posterImageUrl?: string | null
+  /**
+   * The image the author chose to stand for the video. Drawn sharp, over any
+   * frame, until playback starts.
+   */
+  thumbnailUrl?: string | null
+  /**
+   * Initial preload. `none` downloads nothing while the player is off screen;
+   * once it scrolls into view (or the viewer hovers, focuses or touches it)
+   * it warms up to `metadata`: an MP4's first frame and index, or an HLS
+   * stream's first segment at the lowest rendition. Play then starts at once
+   * without ever fetching the whole video up front. Data Saver and 2G
+   * connections wait for intent. Defaults to `metadata`.
+   */
+  preload?: 'none' | 'metadata' | 'auto'
   /** Shown at the top of the player while the controls are visible. */
   title?: string
   /** Hover-scrub preview sprite config (HLS only). */
@@ -69,6 +111,11 @@ interface LearnHousePlayerProps {
   chapters?: VideoChapter[]
   /** Receives the current <video> element (it changes when falling back to MP4). */
   onVideoElement?: (el: HTMLVideoElement | null) => void
+  /**
+   * Remember where the viewer stopped under this key (in this browser) and
+   * pick up from there next time. Off when unset.
+   */
+  resumeKey?: string
 }
 
 interface LoadedCaption {
@@ -83,8 +130,14 @@ const LOAD_WATCHDOG_MS = 15000
 
 // Send the auth cookie only to our API playlist/key endpoints (RBAC); presigned
 // R2 segment requests must stay uncredentialed (R2 CORS).
+//
+// Start low, climb fast: the first segment comes from the lowest rendition
+// (startLevel 0), so the one segment warmed before play is small and the first
+// frame is ready on press. ABR moves up from the second segment on, once real
+// throughput is measured; player-size capping keeps the ceiling sensible.
 const HLS_ENGINE = {
   hlsJs: {
+    startLevel: 0,
     xhrSetup: (xhr: XMLHttpRequest, url: string) => {
       if (shouldSendHlsCredentials(url)) xhr.withCredentials = true
     },
@@ -93,8 +146,8 @@ const HLS_ENGINE = {
 
 // Fill the aspect-video parent with 20px corners (the skin's default is 28px).
 // `contain` letterboxes non-16:9 uploads instead of cropping them (the skin's
-// default is `cover`). The frosted control bar and menus get a dark tint under
-// the blur so they stay legible over bright footage.
+// default is `cover`). The frosted control bar stays see-through; menus get a
+// light dark tint under the blur so they stay legible over bright footage.
 const SKIN_STYLE = {
   width: '100%',
   height: '100%',
@@ -103,6 +156,65 @@ const SKIN_STYLE = {
   '--media-object-fit': 'contain',
   '--media-popover': 'oklch(0% 0 0 / 0.35)',
 } as React.CSSProperties
+
+/**
+ * Placeholder over the player until the first frame is on screen: a soft
+ * storyboard frame (or blurred image) with a play badge, so the player has a
+ * face before any video byte arrives. Clicks fall through to the skin's
+ * tap-to-play surface.
+ */
+function PosterLayer({
+  style,
+  imageUrl,
+  thumbnailUrl,
+  frameReady,
+}: {
+  style?: React.CSSProperties | null
+  imageUrl?: string | null
+  thumbnailUrl?: string | null
+  frameReady: boolean
+}) {
+  const started = usePlayer((s) => s.started)
+  const error = usePlayer((s) => s.error)
+  // The author's thumbnail stays until play; a placeholder frame only until
+  // the video's own first frame has decoded.
+  const visible = !started && !error && (!!thumbnailUrl || !frameReady)
+  const backdrop = style
+    ? style
+    : imageUrl
+      ? { backgroundImage: `url("${imageUrl}")`, backgroundSize: 'cover', backgroundPosition: 'center' }
+      : null
+  return (
+    <div
+      aria-hidden="true"
+      className={`lh-player-poster @container pointer-events-none absolute inset-0 z-[14] overflow-hidden rounded-[inherit] bg-[#0d0d0e] transition-opacity duration-300 motion-reduce:transition-none ${
+        visible ? 'opacity-100' : 'opacity-0'
+      }`}
+    >
+      {thumbnailUrl ? (
+        <>
+          <img src={thumbnailUrl} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/20" />
+        </>
+      ) : (
+        <>
+          {backdrop && (
+            <div
+              className={`absolute -inset-6 bg-no-repeat ${style ? 'blur-[14px] opacity-90' : 'blur-[28px] opacity-45'}`}
+              style={backdrop}
+            />
+          )}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgb(0_0_0/0.55))]" />
+        </>
+      )}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="grid size-16 place-items-center rounded-full bg-white/15 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18),0_8px_24px_rgb(0_0_0/0.35)] ring-1 ring-white/20 backdrop-blur-md @3xl:size-20">
+          <PlayIcon className="size-7 translate-x-[1px] @3xl:size-8" />
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function NavCard({ item, align, interactive }: { item: PlayerNavItem; align: 'start' | 'end'; interactive: boolean }) {
   const preview = item.previewStyle
@@ -140,8 +252,10 @@ function NavCard({ item, align, interactive }: { item: PlayerNavItem; align: 'st
  */
 function PausedOverlay({ prev, next }: { prev?: PlayerNavItem | null; next?: PlayerNavItem | null }) {
   const paused = usePlayer((s) => s.paused)
+  const started = usePlayer((s) => s.started)
   const error = usePlayer((s) => s.error)
-  const visible = paused && !error
+  // Only once playback has begun, so the poster stays clean before it.
+  const visible = paused && started && !error
   return (
     <div
       className={`@container pointer-events-none absolute inset-0 z-[15] transition-opacity duration-300 ${
@@ -234,6 +348,10 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   details,
   onReady,
   poster,
+  posterStyle,
+  posterImageUrl,
+  thumbnailUrl,
+  preload = 'metadata',
   title,
   thumbnails,
   captions,
@@ -242,19 +360,55 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   nextItem,
   chapters,
   onVideoElement,
+  resumeKey,
 }) => {
-  const mediaRef = useRef<HTMLVideoElement>(null)
+  const mediaRef = useRef<HTMLVideoElement | null>(null)
+  // The element as state too: the HLS adapter mounts lazily, after the first
+  // commit, so effects that attach tracks or listeners key off the element.
+  const [mediaEl, setMediaEl] = useState<HTMLVideoElement | null>(null)
+  const setMediaRef = React.useCallback((el: HTMLVideoElement | null) => {
+    mediaRef.current = el
+    setMediaEl(el)
+  }, [])
   const [fellBack, setFellBack] = useState(false)
   const resumeAtRef = useRef(0)
   const startAppliedRef = useRef(false)
   const metaLoadedRef = useRef(false)
   const [loadedCaptions, setLoadedCaptions] = useState<LoadedCaption[]>([])
+  // `preload="none"` waits for intent: hovering, focusing or touching the
+  // player warms it up to `metadata` (first frame + a little buffer), so the
+  // press that follows plays almost at once without fetching on page load.
+  const [warm, setWarm] = useState(false)
+  const [frameReady, setFrameReady] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  // Warm up as soon as the player is on screen, unless the connection asks
+  // us to spare data (then only intent warms it).
+  useEffect(() => {
+    if (preload !== 'none' || warm) return
+    const el = rootRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection
+    if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || '')) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        io.disconnect()
+        setWarm(true)
+      },
+      { threshold: 0.25 }
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [preload, warm])
+  const effectivePreload = preload === 'none' && (warm || details?.autoplay) ? 'metadata' : preload
+  const warmUp = preload === 'none' && !warm ? () => setWarm(true) : undefined
 
   const playingHls = isHls && !fellBack
   const canFallBack = isHls && !!fallbackSrc && !fellBack
 
   useEffect(() => {
     setFellBack(false)
+    setFrameReady(false)
     resumeAtRef.current = 0
     startAppliedRef.current = false
     metaLoadedRef.current = false
@@ -267,14 +421,17 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     setFellBack(true)
   }
 
+  // Armed only once media loading has begun: with `preload="none"` nothing
+  // loads until intent, and an idle player must not fall back to the MP4.
+  const loadingStarted = effectivePreload !== 'none'
   useEffect(() => {
-    if (!canFallBack) return
+    if (!canFallBack || !loadingStarted) return
     const timer = setTimeout(() => {
       if (!metaLoadedRef.current) fallBack()
     }, LOAD_WATCHDOG_MS)
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canFallBack, src])
+  }, [canFallBack, src, loadingStarted])
 
   // Fetch each ready VTT with credentials (RBAC) into a blob URL, since a
   // cross-origin <track src> can't carry the cookie on private courses.
@@ -331,7 +488,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   // not drawing them.
   const ambientRef = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    const video = mediaRef.current
+    const video = mediaEl
     const ctx = ambientRef.current?.getContext('2d')
     if (!ambient || !video || !ctx) return
     let timer: ReturnType<typeof setInterval> | undefined
@@ -366,13 +523,37 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       video.removeEventListener('seeked', draw)
       video.removeEventListener('loadeddata', draw)
     }
-  }, [ambient, playingHls])
+  }, [ambient, mediaEl])
+
+  // Autoplay: browsers refuse to start a video with sound before the viewer
+  // has interacted with the page (a fresh load, say). Then it starts muted
+  // instead of not at all, and the volume button turns the sound on.
+  const autoplay = !!details?.autoplay
+  useEffect(() => {
+    if (!autoplay || !mediaEl) return
+    let done = false
+    const kick = () => {
+      if (done || !mediaEl.paused) return
+      done = true
+      mediaEl.play().catch((err: unknown) => {
+        if ((err as { name?: string })?.name !== 'NotAllowedError') return
+        mediaEl.muted = true
+        mediaEl.play().catch(() => {})
+      })
+    }
+    if (mediaEl.readyState >= 2) kick()
+    mediaEl.addEventListener('canplay', kick)
+    return () => mediaEl.removeEventListener('canplay', kick)
+  }, [autoplay, mediaEl])
 
   // Casual-download deterrent (cosmetic; segments are AES-128 encrypted
   // server-side). Picture-in-picture stays enabled.
   useEffect(() => {
-    mediaRef.current?.setAttribute('controlsList', 'nodownload')
-  }, [playingHls])
+    mediaEl?.setAttribute('controlsList', 'nodownload')
+  }, [mediaEl])
+
+  // Where this viewer left off last time, shown as "Resumed at · Start over".
+  const [resumedAt, setResumedAt] = useState<number | null>(null)
 
   const handleLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     metaLoadedRef.current = true
@@ -380,12 +561,49 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     if (resumeAtRef.current > 0) {
       el.currentTime = resumeAtRef.current
       resumeAtRef.current = 0
-    } else if (details?.startTime && !startAppliedRef.current) {
-      el.currentTime = details.startTime
+    } else if (!startAppliedRef.current) {
+      const resume = resumeKey
+        ? resumePosition(readSavedPosition(resumeKey), {
+            duration: el.duration,
+            startTime: details?.startTime,
+            endTime: details?.endTime,
+          })
+        : null
+      if (resume != null) {
+        el.currentTime = resume
+        setResumedAt(resume)
+      } else if (details?.startTime) {
+        el.currentTime = details.startTime
+      }
     }
     startAppliedRef.current = true
+    // The speed the viewer picked last time, on any LearnHouse video.
+    const rate = readPlaybackRate()
+    if (rate) el.playbackRate = rate
     onReady?.()
   }
+
+  // Keep the position (for resume) and the chosen speed as the video plays.
+  useEffect(() => {
+    const video = mediaEl
+    if (!video) return
+    const endAt = details?.endTime
+    const save = throttle(() => savePosition(resumeKey, video.currentTime, video.duration, endAt), 4000)
+    const onTime = () => resumeKey && save()
+    const onPause = () => resumeKey && savePosition(resumeKey, video.currentTime, video.duration, endAt)
+    const onEnded = () => clearSavedPosition(resumeKey)
+    const onRate = () => savePlaybackRate(video.playbackRate)
+    video.addEventListener('timeupdate', onTime)
+    video.addEventListener('pause', onPause)
+    video.addEventListener('ended', onEnded)
+    video.addEventListener('ratechange', onRate)
+    return () => {
+      video.removeEventListener('timeupdate', onTime)
+      video.removeEventListener('pause', onPause)
+      video.removeEventListener('ended', onEnded)
+      video.removeEventListener('ratechange', onRate)
+    }
+  }, [mediaEl, resumeKey, details?.endTime])
 
   const endTime = details?.endTime
   const handleTimeUpdate = endTime
@@ -395,22 +613,27 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     : undefined
 
   const mediaProps = {
-    ref: mediaRef,
+    ref: setMediaRef,
     playsInline: true,
-    preload: 'metadata' as const,
+    preload: effectivePreload,
     autoPlay: !!details?.autoplay,
     muted: !!details?.muted,
     onLoadedMetadata: handleLoadedMetadata,
+    onLoadedData: () => setFrameReady(true),
     onTimeUpdate: handleTimeUpdate,
     onError: canFallBack ? fallBack : undefined,
   }
+
+  // Poster: the caller's frame, else a storyboard frame, else a blurred image.
+  const posterFrame = posterStyle ?? (thumbnails?.url ? spriteFrameStyle(thumbnails, 0.1) : null)
+  const showPosterLayer = !poster
 
   // Tracks go onto the <video> imperatively rather than as React children:
   // the player manages the media element's track list itself, and React
   // inserting a late caption <track> next to one the player has touched
   // throws `insertBefore` and takes the whole activity page down.
   useEffect(() => {
-    const video = mediaRef.current
+    const video = mediaEl
     if (!video || !loadedCaptions.length) return
     const els = loadedCaptions.map((c) => {
       const el = document.createElement('track')
@@ -422,13 +645,13 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       return el
     })
     return () => els.forEach((el) => el.remove())
-  }, [loadedCaptions, playingHls])
+  }, [loadedCaptions, mediaEl])
 
   // Chapters: the skin splits the time slider at each cue of a default
   // chapters track and shows the chapter title while scrubbing.
   const chaptersKey = (chapters || []).map((c) => `${c.start}:${c.title}`).join('|')
   useEffect(() => {
-    const video = mediaRef.current
+    const video = mediaEl
     const vtt = chapters ? buildChaptersVtt(chapters) : null
     if (!video || !vtt) return
     const url = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }))
@@ -442,15 +665,15 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       URL.revokeObjectURL(url)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chaptersKey, playingHls])
+  }, [chaptersKey, mediaEl])
 
   useEffect(() => {
-    onVideoElement?.(mediaRef.current)
+    onVideoElement?.(mediaEl)
     return () => onVideoElement?.(null)
-  }, [onVideoElement, playingHls])
+  }, [onVideoElement, mediaEl])
 
   useEffect(() => {
-    const video = mediaRef.current
+    const video = mediaEl
     if (!video || !thumbnailsVttUrl) return
     const el = document.createElement('track')
     el.kind = 'metadata'
@@ -459,15 +682,22 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     el.default = true
     video.appendChild(el)
     return () => el.remove()
-  }, [thumbnailsVttUrl, playingHls])
+  }, [thumbnailsVttUrl, mediaEl])
 
   return (
     // dir="ltr": transport controls read left-to-right everywhere; labels still
     // follow the page language through the i18n provider.
+    // data-shortcuts-ignore: the skin owns its keys (j/k/l seek, arrows, f,
+    // space); page shortcuts must not also fire while the player has focus.
     <div
+      ref={rootRef}
       dir="ltr"
+      data-shortcuts-ignore=""
       className="learnhouse-player relative isolate w-full h-full"
       onContextMenu={(e) => e.preventDefault()}
+      onPointerEnter={warmUp}
+      onTouchStart={warmUp}
+      onFocusCapture={warmUp}
     >
       {ambient && (
         <canvas
@@ -482,23 +712,39 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
         <VideoPlayer poster={poster || ''} title={title || ''}>
           <VideoSkin style={SKIN_STYLE}>
             {playingHls ? (
-              <HlsJsVideo
-                {...mediaProps}
-                source={{
-                  src,
-                  type: 'application/vnd.apple.mpegurl',
-                  preferPlayback: 'mse',
-                  engine: HLS_ENGINE,
-                }}
-              />
+              // A plain, source-less <video> while the HLS chunk loads, so the
+              // player store always has a media target: a tap before the chunk
+              // arrives otherwise throws StoreError NO_TARGET.
+              <Suspense fallback={<Video {...mediaProps} preload="none" autoPlay={false} onError={undefined} />}>
+                <HlsJsVideo
+                  {...mediaProps}
+                  source={{
+                    src,
+                    type: 'application/vnd.apple.mpegurl',
+                    preferPlayback: 'mse',
+                    engine: HLS_ENGINE,
+                  }}
+                />
+              </Suspense>
             ) : (
               <Video {...mediaProps} src={fellBack ? fallbackSrc : src} />
+            )}
+            {showPosterLayer && (
+              <PosterLayer style={posterFrame} imageUrl={posterImageUrl} thumbnailUrl={thumbnailUrl} frameReady={frameReady} />
             )}
             {(prevItem || nextItem) && (
               <PausedOverlay prev={prevItem} next={nextItem} />
             )}
             <CenterIndicator />
             <PlayerLogo />
+            <ResumeChip
+              seconds={resumedAt}
+              onStartOver={() => {
+                clearSavedPosition(resumeKey)
+                setResumedAt(null)
+                if (mediaRef.current) mediaRef.current.currentTime = details?.startTime || 0
+              }}
+            />
           </VideoSkin>
         </VideoPlayer>
       </I18nProvider>

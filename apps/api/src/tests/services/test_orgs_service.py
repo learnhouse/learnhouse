@@ -362,10 +362,11 @@ class TestOrgConfigUpdates:
         )).scalars().first()
         assert signup == {"detail": "Signup mechanism updated"}
         assert ai == {"detail": "AI configuration updated"}
-        assert landing == {"detail": "Landing object updated"}
+        assert landing["detail"] == "Landing object updated" and landing["page"]["published"]
         assert seo == {"detail": "SEO configuration updated"}
         assert join_mechanism == "inviteOnly"
-        assert stored.config["customization"]["landing"] == {"hero": "Hello"}
+        # Classic landing objects become the published builder home page.
+        assert "landing" not in stored.config["customization"]
         assert (
             stored.config["customization"]["seo"]["default_meta_description"]
             == "SEO desc"
@@ -516,6 +517,31 @@ class TestWipeOrgContent:
         assert (await db.exec(
             select(UserOrganization).where(UserOrganization.org_id == org.id)
         )).first() is not None
+
+
+    @pytest.mark.asyncio
+    async def test_wipe_org_content_refuses_the_demo_org(self, mock_request, db, org, admin_user, course):
+        org.is_demo = True
+        db.add(org)
+        await db.commit()
+        with pytest.raises(HTTPException) as exc:
+            await wipe_org_content(mock_request, org.id, admin_user, db)
+        assert exc.value.status_code == 403
+        assert (await db.exec(select(Course).where(Course.org_id == org.id))).first() is not None
+
+
+class TestPurgeOrg:
+    @pytest.mark.asyncio
+    async def test_purge_org_refuses_the_demo_org(self, db, org):
+        from src.services.orgs.orgs import purge_org
+
+        org.is_demo = True
+        db.add(org)
+        await db.commit()
+        with pytest.raises(HTTPException) as exc:
+            await purge_org(org, db)
+        assert exc.value.status_code == 403
+        assert (await db.exec(select(Organization).where(Organization.id == org.id))).first() is not None
 
 
 # leave_org (self-service member departure)

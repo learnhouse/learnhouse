@@ -9,11 +9,14 @@ import type { AnyExtension, Extensions } from '@tiptap/core'
 import type { Mark, Node as PMNode } from '@tiptap/pm/model'
 import EditorOptionsProvider from '@components/Contexts/Editor/EditorContext'
 import { getNodeViewComponent } from '@components/Objects/Editor/core/nodeView'
-import { lowlight } from '@components/Objects/Editor/editorLowlight'
+import { StaticCodeBlock } from '@components/Objects/Editor/Blocks/extensions/CodeBlockStatic'
+import { readTextAlign } from '@components/Objects/Editor/Blocks/schema/blockAttrs'
+import BlockThemeScope, { type BlockThemeRequest } from '@components/Objects/Activities/BlockTheme/BlockThemeScope'
 import {
   getActivityExtensions,
   normalizeActivityContent,
 } from '@components/Objects/Activities/DynamicCanva/activityExtensions'
+import { computeHeadingIds } from '@components/Objects/Activities/DynamicCanva/headingIds'
 
 /** Props handed to a `components` override. `Default` renders the built-in block. */
 export interface StaticNodeProps {
@@ -43,6 +46,9 @@ export interface StaticCanvaProps {
   /** Node types to leave out of the output entirely. */
   hiddenNodes?: string[]
   className?: string
+  /** Block theme: 'auto' (default) adapts to the background behind the lesson;
+   *  'light' / 'dark' force one (see BlockTheme/blockTheme.ts). */
+  theme?: BlockThemeRequest
 }
 
 const noop = () => {}
@@ -117,38 +123,37 @@ function nodeViewMapping(extensions: AnyExtension[]) {
   return mapping
 }
 
-type Hast = { type: string; value?: string; tagName?: string; properties?: { className?: string[] }; children?: Hast[] }
-
-function hastToReact(node: Hast, key: number): ReactNode {
-  if (node.type === 'text') return node.value
-  const children = (node.children ?? []).map(hastToReact)
-  if (node.type === 'element') {
-    return React.createElement(node.tagName ?? 'span', { key, className: node.properties?.className?.join(' ') }, children)
-  }
-  return children
+// The editor highlights code through a ProseMirror decoration plugin, which a
+// static render never runs; CodeBlockStatic highlights with the same lowlight
+// instance and draws line numbers / highlighted lines like the editor.
+// Heading ids come from a decoration in the editor (computed over the whole
+// document, see CustomHeadingExtenstion), which a static render never runs, so
+// the same ids are computed here and written on the heading.
+function StaticHeading({ node, id, children }: { node: PMNode; id?: string; children?: ReactNode }) {
+  const level = Math.min(Math.max(Number(node.attrs.level) || 1, 1), 6)
+  // Editor Plus text alignment; null (every older heading) adds no style.
+  const align = readTextAlign(node.attrs.textAlign)
+  return React.createElement(`h${level}`, align ? { id, style: { textAlign: align } } : { id }, children)
 }
 
-// The editor highlights code through a ProseMirror decoration plugin, which a
-// static render never runs, so highlight here with the same lowlight instance.
-function StaticCodeBlock({ node }: { node: PMNode }) {
-  const language: string | null = node.attrs.language
-  const code = node.textContent
-  const tree = useMemo(() => {
-    try {
-      return language && lowlight.registered(language)
-        ? lowlight.highlight(language, code)
-        : lowlight.highlightAuto(code)
-    } catch {
-      return null
+// computeHeadingIds walks a document in order and reads each node's type name
+// and text; the stored JSON answers both without building a schema (which
+// would reject a document carrying blocks this build doesn't know).
+function jsonText(node: any): string {
+  if (!node || typeof node !== 'object') return ''
+  if (typeof node.text === 'string') return node.text
+  return Array.isArray(node.content) ? node.content.map(jsonText).join('') : ''
+}
+
+function headingIdsOf(content: any): string[] {
+  const walk = (node: any, cb: (_node: any, _pos: number) => boolean | void) => {
+    for (const child of Array.isArray(node?.content) ? node.content : []) {
+      if (!child || typeof child !== 'object') continue
+      const descend = cb({ type: { name: child.type }, attrs: child.attrs ?? {}, textContent: jsonText(child) }, 0)
+      if (descend !== false) walk(child, cb)
     }
-  }, [language, code])
-  return (
-    <pre>
-      <code className={language ? `language-${language}` : undefined}>
-        {tree ? hastToReact(tree as Hast, 0) : code}
-      </code>
-    </pre>
-  )
+  }
+  return computeHeadingIds({ descendants: (cb) => walk(content, cb) }).map((h) => h.id)
 }
 
 /**
@@ -174,16 +179,28 @@ export default function StaticCanva(props: StaticCanvaProps) {
   const element = useMemo(() => {
     if (!content || typeof content !== 'object') return null
 
+    // Headings are rendered in document order, so the n-th heading mapped gets
+    // the n-th id (also when hidden or overridden, so later ids stay in step).
+    const headingIds = headingIdsOf(content)
+    let headingIndex = 0
+    const nextHeadingId = () => headingIds[headingIndex++]
+
     const nodeMapping: Record<string, (_ctx: any) => ReactNode> = {}
     for (const [name, Component] of Object.entries(defaults)) {
       nodeMapping[name] = (ctx) => <Component {...ctx} />
     }
+    nodeMapping.heading = (ctx) => <StaticHeading node={ctx.node} id={nextHeadingId()}>{ctx.children}</StaticHeading>
     for (const name of hiddenNodes ?? []) {
-      nodeMapping[name] = () => null
+      nodeMapping[name] = name === 'heading' ? () => (nextHeadingId(), null) : () => null
     }
     for (const [name, Override] of Object.entries(components ?? {})) {
       const Builtin = defaults[name]
       nodeMapping[name] = (ctx) => {
+        if (name === 'heading') {
+          const id = nextHeadingId()
+          const HeadingDefault = (p: any) => <StaticHeading node={p.node} id={id}>{p.children}</StaticHeading>
+          return <Override node={ctx.node} attrs={ctx.node.attrs} parent={ctx.parent} Default={HeadingDefault}>{ctx.children}</Override>
+        }
         // Nodes without a block component render from their schema; re-render
         // just this node with the override taken out so `Default` is the stock output.
         const Default = Builtin
@@ -224,13 +241,13 @@ export default function StaticCanva(props: StaticCanvaProps) {
 
   return (
     <EditorOptionsProvider options={{ isEditable: false }}>
-      <div className={`w-full mx-auto ${props.className ?? ''}`}>
-        <div className="canva-content-wrapper">
+      <BlockThemeScope theme={props.theme} className={`w-full mx-auto ${props.className ?? ''}`}>
+        <div className="canva-content-wrapper" data-lesson-content="">
           <div className="ProseMirror lh-static-canva" translate="no">
             {element}
           </div>
         </div>
-      </div>
+      </BlockThemeScope>
     </EditorOptionsProvider>
   )
 }

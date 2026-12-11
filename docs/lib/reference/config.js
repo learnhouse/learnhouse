@@ -10,7 +10,6 @@ export const API_BASE_URL = (
   process.env.LEARNHOUSE_API_URL || 'https://api.learnhouse.io'
 ).replace(/\/$/, '')
 
-export const SPEC_REVALIDATE_SECONDS = 3600 // 1h ISR window for all reference pages
 
 /** Public origin of the docs site (canonical URLs, JSON-LD, llms.txt links). */
 export const SITE_URL = 'https://docs.learnhouse.app'
@@ -91,7 +90,7 @@ export const LANG_STORAGE_KEY = 'lh:ref-lang'
  * Documented endpoint groups, in display order.
  * `tags` are OpenAPI tags folded into the group (first tag of each operation wins).
  * Any operation whose first tag is not listed here is NOT documented;
- * internal surfaces (superadmin, cloud_internal, ee, dev, …) stay out by default.
+ * internal surfaces (backoffice, cloud_internal, ee, dev, …) stay out by default.
  *
  * `access` mirrors the router-level auth wiring in apps/api/src/router.py:
  *   'token':           accepts lh_ API tokens or a user session

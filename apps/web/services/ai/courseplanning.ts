@@ -1,4 +1,5 @@
 import { getAPIUrl } from '@services/config/config'
+import { EXPERIENCE_NODE_NAMES } from '@components/Objects/Editor/Extensions/Experiences/experienceTypes'
 
 // Feature flag: Enable activity content generation (disabled for now)
 export const ENABLE_ACTIVITY_CONTENT_GENERATION = true
@@ -79,6 +80,8 @@ interface StreamChunk {
   content?: string
   session_uuid?: string
   message?: string
+  // Credits the generation charged (done event; ai-credits).
+  credits?: number | null
 }
 
 /**
@@ -133,7 +136,7 @@ export async function startCoursePlanningSession(
   prompt: string,
   accessToken: string,
   onChunk: (_chunk: string) => void,
-  onComplete: (_sessionUuid: string) => void,
+  onComplete: (_sessionUuid: string, _credits?: number | null) => void,
   onError: (_error: string) => void,
   language: string = 'en',
   attachments?: Attachment[]
@@ -183,7 +186,7 @@ export async function iterateCoursePlanning(
   message: string,
   accessToken: string,
   onChunk: (_chunk: string) => void,
-  onComplete: (_sessionUuid: string) => void,
+  onComplete: (_sessionUuid: string, _credits?: number | null) => void,
   onError: (_error: string) => void,
   currentPlan?: CoursePlan | null,
   attachments?: Attachment[]
@@ -277,7 +280,7 @@ export async function generateActivityContent(
   courseDescription: string,
   accessToken: string,
   onChunk: (_chunk: string) => void,
-  onComplete: (_sessionUuid: string) => void,
+  onComplete: (_sessionUuid: string, _credits?: number | null) => void,
   onError: (_error: string) => void,
   prompt?: string
 ): Promise<void> {
@@ -397,7 +400,7 @@ export async function getCoursePlanningSession(
 async function processStream(
   response: Response,
   onChunk: (_chunk: string) => void,
-  onComplete: (_sessionUuid: string) => void | Promise<void>,
+  onComplete: (_sessionUuid: string, _credits?: number | null) => void | Promise<void>,
   onError: (_error: string) => void
 ): Promise<void> {
   const reader = response.body?.getReader()
@@ -431,7 +434,7 @@ async function processStream(
             if (event.type === 'chunk' && event.content) {
               onChunk(event.content)
             } else if (event.type === 'done' && event.session_uuid) {
-              await onComplete(event.session_uuid)
+              await onComplete(event.session_uuid, event.credits ?? null)
             } else if (event.type === 'error' && event.message) {
               onError(event.message)
             }
@@ -529,7 +532,9 @@ function validateProseMirrorDoc(content: any): { valid: boolean; error?: string 
     'blockEmbed', 'blockImage', 'blockVideo', 'blockPDF', 'blockMathEquation',
     'table', 'tableRow', 'tableCell', 'tableHeader', 'horizontalRule',
     'hardBreak', 'text', 'scenarios', 'blockUser', 'blockWebPreview', 'button', 'badge',
-    'blockLibrary', 'flipcardGrid'
+    'blockLibrary', 'flipcardGrid',
+    // Experiences blocks (expSort, expSequence, …)
+    ...EXPERIENCE_NODE_NAMES,
   ])
 
   function checkNode(node: any, path: string): { valid: boolean; error?: string } {

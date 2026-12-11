@@ -1,16 +1,19 @@
-from datetime import datetime, timezone
+from datetime import datetime
 import json
 import secrets
 import logging
 import redis
 import string
 from fastapi import HTTPException, Request
+from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import audit_account_event
 from pydantic import EmailStr
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization, OrganizationRead
 from src.security.security import security_hash_password
+from src.services.users.users import _session_epoch_now, clear_inbox_unproven, inbox_unproven
 from config.config import get_learnhouse_config
 from src.services.users.emails import (
     send_password_reset_email,
@@ -238,6 +241,16 @@ async def send_reset_password_code(
         )
 
     logging.info(f"Password reset code sent to user: {user.user_uuid}")
+    audit_event(
+        request,
+        action="security.password_reset.requested",
+        org_id=org.id,
+        actor=user.id,
+        target_type="user",
+        target_id=user.user_uuid,
+        target_name=user.username,
+        require_member=True,
+    )
     return "If an account with that email exists, a reset code has been sent"
 
 
@@ -332,12 +345,14 @@ async def change_password_with_reset_code(
 
     # The reset code proved the inbox: identity-provider links made before
     # that (an org's IdP or LMS asserting this unclaimed address) go.
-    if not user.email_verified:
+    if not user.email_verified or inbox_unproven(user):
         await _drop_unverified_sso_links(user.id, db_session)
 
     # Change password
     user.password = security_hash_password(new_password)
-    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    user.password_changed_at = _session_epoch_now()
+    # The reset code came through the inbox, so this password is the owner's
+    clear_inbox_unproven(user)
     db_session.add(user)
 
     await db_session.commit()
@@ -347,6 +362,17 @@ async def change_password_with_reset_code(
     _invalidate_reset_codes(r, user.user_uuid)
 
     logging.info(f"Password successfully changed for user: {user.user_uuid}")
+    audit_event(
+        request,
+        action="security.password_reset.completed",
+        org_id=org.id,
+        actor=user.id,
+        target_type="user",
+        target_id=user.user_uuid,
+        target_name=user.username,
+        details={"sessions_revoked": True},
+        require_member=True,
+    )
     return "Password changed"
 
 
@@ -355,6 +381,7 @@ async def send_reset_password_code_platform(
     db_session: AsyncSession,
     current_user: PublicUser | AnonymousUser,
     email: EmailStr,
+    next_path: str | None = None,
 ):
     """
     Send a password reset code to the user's email (platform-level, no org required).
@@ -386,6 +413,12 @@ async def send_reset_password_code_platform(
         "created_at": datetime.now().isoformat(),
         "created_by": user.user_uuid,
     }
+    # Where to land once the password is reset (same-host relative path).
+    from src.services.users.email_verification import safe_next_path
+
+    safe_next = safe_next_path(next_path)
+    if safe_next:
+        resetCodeObject["next"] = safe_next
 
     # Use a deterministic key so the lookup can be done with r.get() instead of scan_iter
     r.set(
@@ -405,6 +438,7 @@ async def send_reset_password_code_platform(
         user=user_read,
         email=user_read.email,
         base_url=base_url,
+        next_path=safe_next,
     )
 
     if not isEmailSent:
@@ -415,6 +449,7 @@ async def send_reset_password_code_platform(
         )
 
     logging.info(f"Password reset code sent to user: {user.user_uuid}")
+    audit_account_event(request, "security.password_reset.requested", user, actor=user.id)
     return "If an account with that email exists, a reset code has been sent"
 
 
@@ -467,18 +502,21 @@ async def change_password_with_reset_code_platform(
 
     # Direct deterministic key lookup; no wildcards or scan_iter needed
     reset_key = f"pwd_reset:user:{user.user_uuid}:platform:code:{reset_code}"
-    if _consume_reset_code(r, reset_key, user.user_uuid) is None:
+    redeemed = _consume_reset_code(r, reset_key, user.user_uuid)
+    if redeemed is None:
         logging.warning(f"Invalid reset code attempt for user: {user.user_uuid}")
         raise HTTPException(
             status_code=400,
             detail="Invalid or expired reset code",
         )
 
-    if not user.email_verified:
+    if not user.email_verified or inbox_unproven(user):
         await _drop_unverified_sso_links(user.id, db_session)
 
     user.password = security_hash_password(new_password)
-    user.password_changed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    user.password_changed_at = _session_epoch_now()
+    # The reset code came through the inbox, so this password is the owner's
+    clear_inbox_unproven(user)
     db_session.add(user)
 
     await db_session.commit()
@@ -487,4 +525,11 @@ async def change_password_with_reset_code_platform(
     _invalidate_reset_codes(r, user.user_uuid)
 
     logging.info(f"Password successfully changed for user: {user.user_uuid}")
+    audit_account_event(request, "security.password_reset.completed", user, actor=user.id, details={"sessions_revoked": True})
+    from src.services.users.email_verification import safe_next_path
+
+    next_path = safe_next_path(redeemed.get("next"))
+    if next_path:
+        # Where the person was headed when they asked for the reset.
+        return {"detail": "Password changed", "next": next_path}
     return "Password changed"

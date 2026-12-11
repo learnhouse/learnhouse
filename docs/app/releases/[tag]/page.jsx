@@ -4,10 +4,8 @@ import { ArrowLeft } from '@phosphor-icons/react/dist/ssr'
 import { getLatestVersions, getRelease, getReleases } from '../../../lib/releases'
 import ReleaseCard from '../_components/ReleaseCard'
 import { formatDate, releaseTitle } from '../_components/format'
-import { socialMetadata } from '../../../lib/seo'
+import { ogImagePath, socialMetadata } from '../../../lib/seo'
 
-export const revalidate = 3600
-export const dynamicParams = true
 
 export async function generateStaticParams() {
   const { releases } = await getReleases()
@@ -29,7 +27,7 @@ export async function generateMetadata({ params }) {
     title,
     description,
     alternates: { canonical: `/releases/${r.tag}` },
-    ...socialMetadata({ title, description, path: `/releases/${r.tag}`, image: '/og/releases' }),
+    ...socialMetadata({ title, description, path: `/releases/${r.tag}`, image: ogImagePath('/releases') }),
   }
 }
 

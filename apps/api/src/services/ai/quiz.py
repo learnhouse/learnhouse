@@ -51,18 +51,42 @@ def _build_prompt(prompt: str, num_questions: int, difficulty: str | None, conte
     return "\n".join(parts)
 
 
-def _to_block_quiz(generated: GeneratedQuiz) -> dict:
-    """Stamp the ids the editor `blockQuiz` node expects."""
+def _norm(text: str) -> str:
+    return " ".join((text or "").split()).casefold()
+
+
+def _to_block_quiz(generated: GeneratedQuiz, limit: int = MAX_QUESTIONS) -> dict:
+    """Stamp the ids the editor `blockQuiz` node expects.
+
+    Questions a learner could not answer are dropped: empty text, fewer than
+    two distinct options, or no option marked correct (the player would mark
+    every attempt wrong). Repeated questions and repeated options are dropped
+    too, and the quiz keeps at most ``limit`` questions (the requested count).
+    """
     questions = []
+    seen: set[str] = set()
     for q in generated.questions:
-        answers = [
-            {
-                "answer_id": f"answer_{uuid4()}",
-                "answer": a.answer,
-                "correct": bool(a.correct),
-            }
-            for a in q.answers
-        ]
+        key = _norm(q.question)
+        if not key or key in seen:
+            continue
+        answers = []
+        seen_answers: set[str] = set()
+        for a in q.answers:
+            answer_key = _norm(a.answer)
+            if not answer_key or answer_key in seen_answers:
+                continue
+            seen_answers.add(answer_key)
+            answers.append(
+                {
+                    "answer_id": f"answer_{uuid4()}",
+                    "answer": a.answer.strip(),
+                    "correct": bool(a.correct),
+                }
+            )
+        if len(answers) < 2 or not any(a["correct"] for a in answers):
+            logger.warning("Dropping an AI quiz question with no usable answer key")
+            continue
+        seen.add(key)
         # The answer key wins over the declared mode: two correct answers make
         # the question a select-all-that-apply no matter what the model called
         # it, and a "single" label there would render radio semantics the
@@ -73,12 +97,14 @@ def _to_block_quiz(generated: GeneratedQuiz) -> dict:
         questions.append(
             {
                 "question_id": f"question_{uuid4()}",
-                "question": q.question,
+                "question": q.question.strip(),
                 "type": q.type,
                 "response_type": response_type,
                 "answers": answers,
             }
         )
+        if len(questions) >= limit:
+            break
     return {"quizId": f"quiz_{uuid4()}", "questions": questions}
 
 
@@ -121,11 +147,24 @@ async def generate_quiz(
         output_type=GeneratedQuiz,
     )
 
-    block_quiz = _to_block_quiz(generated)
+    block_quiz = _to_block_quiz(generated, limit=num_questions)
 
     # Record the exchange so a follow-up refine turn can amend the actual quiz
-    # (persist the generated questions, not just a count).
-    assistant_turn = json.dumps(block_quiz.get("questions", []))
+    # (persist the generated questions, not just a count), in the shape the
+    # model writes: the stamped ids would only add tokens to every refine.
+    assistant_turn = json.dumps(
+        {
+            "questions": [
+                {
+                    "question": q["question"],
+                    "response_type": q["response_type"],
+                    "answers": [{"answer": a["answer"], "correct": a["correct"]} for a in q["answers"]],
+                }
+                for q in block_quiz.get("questions", [])
+            ]
+        },
+        ensure_ascii=False,
+    )
     try:
         save_message_to_history(
             resolved_session_uuid, prompt.strip(), assistant_turn,

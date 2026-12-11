@@ -37,7 +37,7 @@ export function badRequest(message: string): NextResponse {
 export interface AuthedUser {
   email: string;
   userId: number;
-  isSuperadmin: boolean;
+  isBackofficeStaff: boolean;
   token: string;
   // Session role entries: [{ role: { rights, ... }, org: { id, ... } }]
   roles: any[];
@@ -57,10 +57,19 @@ export async function authenticateUser(
   const unauthorized = () =>
     NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const cookieStore = await cookies();
+  const impersonating = () =>
+    NextResponse.json(
+      { error: "Billing is not available while impersonating", code: "IMPERSONATION_DENIED" },
+      { status: 403 },
+    );
+  // Billing is never available inside an impersonation: neither as the
+  // member, nor as the backoffice staff member behind it.
+  if (cookieStore.get("LH_imp")?.value) return impersonating();
   // The cookie wins; a bearer token is only a fallback for pages where the
   // cookie isn't sent (custom domains). Either way it is checked against the
   // backend session below, and a header can't be forged cross-site.
-  const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value || bearerToken;
+  const token = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value || bearerToken;
   if (!token) return unauthorized();
 
   let session: any;
@@ -75,13 +84,17 @@ export async function authenticateUser(
     return unauthorized();
   }
 
+  // An impersonation token sent as the bearer fallback: the backend reports
+  // the verified impersonation on the session, and billing stays closed.
+  if (session?.impersonation) return impersonating();
+
   const email = session?.user?.email;
   if (!email) return unauthorized();
 
   return {
     email,
     userId: session?.user?.id,
-    isSuperadmin: session?.user?.is_superadmin === true,
+    isBackofficeStaff: session?.user?.is_backoffice_staff === true,
     token,
     roles: Array.isArray(session?.roles) ? session.roles : [],
   };
@@ -90,14 +103,14 @@ export async function authenticateUser(
 /**
  * Whether `user` may manage billing for `orgId`. Mirrors the client-side
  * `useAdminStatus` gate (components/Hooks/useAdminStatus.tsx) so server
- * enforcement matches the UI: superadmins always pass, otherwise the user must
+ * enforcement matches the UI: backoffice staff always pass, otherwise the user must
  * hold a role on that org granting `organizations.action_update` (or delete).
  */
 export function canManageOrgBilling(
   user: AuthedUser,
   orgId: string | number,
 ): boolean {
-  if (user.isSuperadmin) return true;
+  if (user.isBackofficeStaff) return true;
   const target = String(orgId);
   for (const r of user.roles) {
     if (String(r?.org?.id) !== target) continue;
@@ -156,7 +169,7 @@ export async function requireOrgBillingAccess(
  * `GET /orgs/{id}`, which does not exist (405), so the guard silently never
  * fired.
  *
- * A superadmin who has never entered the demo has no role entry for it and so
+ * A backoffice staff member who has never entered the demo has no role entry for it and so
  * is not caught here; they would be deliberately billing a sandbox, and the
  * backend still refuses the plan write.
  */

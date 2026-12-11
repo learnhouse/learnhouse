@@ -150,7 +150,7 @@ async def user(db, org):
 async def learner_user(db, org):
     """A plain member, a legitimate magic-link target.
 
-    issue_magic_link refuses Admins, Maintainers and superadmins, the same rule
+    issue_magic_link refuses Admins, Maintainers and backoffice staff, the same rule
     issue_user_token applies: a leaked API token must not be able to borrow an
     elevated session. The `user` fixture is an Admin, so these tests need
     somebody ordinary.
@@ -551,7 +551,8 @@ class TestRequireApiToken:
         from src.db.users import AnonymousUser
         with pytest.raises(HTTPException) as exc:
             _require_api_token(AnonymousUser())
-        assert exc.value.status_code == 403
+        assert exc.value.status_code == 401
+        assert exc.value.headers == {"WWW-Authenticate": "Bearer"}
 
 
 class TestResolveOrgSlug:
@@ -2023,6 +2024,18 @@ class TestBulkEnroll:
         assert result["enrolled"] == []
         assert result["already_enrolled"] == [user.id]
 
+    async def test_reuses_an_existing_trail(self, token_user, user, course, mock_request, db, mock_admin_side_effects):
+        from src.services.trail.trail import get_or_create_trail
+
+        trail = await get_or_create_trail(db, token_user.org_id, user.id)
+        result = await bulk_enroll_users(
+            token_user=token_user, course_uuid=course.course_uuid,
+            user_ids=[user.id], request=mock_request, db_session=db,
+        )
+        assert result["enrolled"] == [user.id]
+        run = (await db.execute(select(TrailRun).where(TrailRun.course_id == course.id))).scalars().one()
+        assert run.trail_id == trail.id
+
     async def test_non_member_skipped(self, token_user, course, mock_request, db, mock_admin_side_effects):
         result = await bulk_enroll_users(
             token_user=token_user, course_uuid=course.course_uuid,
@@ -2279,11 +2292,59 @@ class TestUserGroupMembers:
         )).scalars().first()
         assert row is None
 
-    async def test_remove_non_member(self, token_user, user, usergroup, db, mock_admin_side_effects):
+    async def test_remove_non_member_is_idempotent(self, token_user, user, usergroup, db, mock_admin_side_effects):
+        # Integrations retry: removing someone who is not there is a 200.
+        result = await remove_usergroup_member(
+            token_user, usergroup.usergroup_uuid, user.id, db
+        )
+        assert result["status"] == "absent"
+        mock_admin_side_effects["dispatch_webhooks"].assert_not_awaited()
+
+    async def test_add_and_remove_use_the_membership_model(
+        self, token_user, user, usergroup, db, mock_admin_side_effects
+    ):
+        result = await add_usergroup_member(token_user, usergroup.usergroup_uuid, user.id, db)
+        assert result["status"] == "added"
+        row = (await db.execute(select(UserGroupUser).where(
+            UserGroupUser.usergroup_id == usergroup.id, UserGroupUser.user_id == user.id,
+        ))).scalars().first()
+        assert row.sources == ["manual"]
+        webhooks = mock_admin_side_effects["dispatch_webhooks"]
+        assert webhooks.await_args.kwargs["event_name"] == "usergroup_users_added"
+        result = await remove_usergroup_member(token_user, usergroup.usergroup_uuid, user.id, db)
+        assert result["status"] == "removed"
+        assert webhooks.await_args.kwargs["event_name"] == "usergroup_users_removed"
+
+    async def test_rule_member_is_kept_on_remove_and_gains_manual_on_add(
+        self, token_user, user, usergroup, db, mock_admin_side_effects
+    ):
+        """A member through the group's rules: removal only drops the direct
+        reasons (the sync would otherwise bring them back), and adding by hand
+        records the manual reason without a 'joined' webhook."""
+        now = str(datetime.now())
+        db.add(UserGroupUser(
+            usergroup_id=usergroup.id, user_id=user.id, org_id=usergroup.org_id,
+            creation_date=now, update_date=now, sources=["rule"],
+        ))
+        await db.commit()
+        webhooks = mock_admin_side_effects["dispatch_webhooks"]
+
+        result = await add_usergroup_member(token_user, usergroup.usergroup_uuid, user.id, db)
+        assert result["status"] == "source_added"
+        webhooks.assert_not_awaited()
+
+        result = await remove_usergroup_member(token_user, usergroup.usergroup_uuid, user.id, db)
+        assert result["status"] == "kept"
+        assert result["sources"] == ["rule"]
+        webhooks.assert_not_awaited()
+        row = (await db.execute(select(UserGroupUser).where(
+            UserGroupUser.usergroup_id == usergroup.id, UserGroupUser.user_id == user.id,
+        ))).scalars().first()
+        assert row is not None and row.sources == ["rule"]
+
+    async def test_remove_unknown_group_is_404(self, token_user, user, db, mock_admin_side_effects):
         with pytest.raises(HTTPException) as exc:
-            await remove_usergroup_member(
-                token_user, usergroup.usergroup_uuid, user.id, db
-            )
+            await remove_usergroup_member(token_user, "usergroup_missing", user.id, db)
         assert exc.value.status_code == 404
 
     async def test_cross_org_group_blocked(self, token_user, user, other_org_usergroup, db, mock_admin_side_effects):
@@ -2735,3 +2796,137 @@ class TestCourseAnalytics:
         with pytest.raises(HTTPException) as exc:
             await get_course_analytics(token_user, "missing", db)
         assert exc.value.status_code == 404
+
+
+# ── API sweep: lookups, profile edits and the webhooks admin calls fire ────
+
+
+def _events(mock_dispatch) -> list:
+    return [c.kwargs["event_name"] for c in mock_dispatch.await_args_list]
+
+
+class TestEmailCaseInsensitivity:
+
+    async def test_lookup_by_email_ignores_case(self, token_user, learner_user, db):
+        found = await get_user_by_email(token_user, "  LEARNER@Example.com ", db)
+        assert found.id == learner_user.id
+
+    async def test_profile_edit_refuses_another_users_address_in_other_case(
+        self, token_user, learner_user, second_user, db
+    ):
+        with pytest.raises(HTTPException) as exc:
+            await update_user_profile(token_user, second_user.id, {"email": "Learner@EXAMPLE.com"}, db)
+        assert exc.value.status_code == 400
+        assert exc.value.detail == "Email already in use"
+
+    async def test_profile_edit_may_change_the_case_of_its_own_address(self, token_user, second_user, db):
+        result = await update_user_profile(token_user, second_user.id, {"email": "Bob@Example.com"}, db)
+        assert result.email == "Bob@Example.com"
+
+
+class TestAdminProgressWebhooks:
+    """Progress driven through the Admin API fires the same webhooks as the app."""
+
+    async def test_enroll_fires_course_enrolled(
+        self, token_user, learner_user, course, db, mock_request, mock_admin_side_effects
+    ):
+        await enroll_user(mock_request, token_user, learner_user.id, course.course_uuid, db)
+
+        dispatch = mock_admin_side_effects["dispatch_webhooks"]
+        dispatch.assert_awaited_once_with(
+            event_name="course_enrolled",
+            org_id=course.org_id,
+            data={
+                "user": {"user_uuid": learner_user.user_uuid, "email": learner_user.email, "username": learner_user.username},
+                "course": {"course_uuid": course.course_uuid, "name": course.name},
+            },
+        )
+
+    async def test_bulk_enroll_fires_one_event_per_new_enrollment(
+        self, token_user, learner_user, second_user, course, db, mock_request, mock_admin_side_effects
+    ):
+        await enroll_user(mock_request, token_user, learner_user.id, course.course_uuid, db)
+        dispatch = mock_admin_side_effects["dispatch_webhooks"]
+        dispatch.reset_mock()
+
+        result = await bulk_enroll_users(
+            token_user, course.course_uuid, [learner_user.id, second_user.id, 4242], mock_request, db
+        )
+
+        assert result["enrolled"] == [second_user.id]
+        assert _events(dispatch) == ["course_enrolled"]
+        assert dispatch.await_args.kwargs["data"]["user"]["user_uuid"] == second_user.user_uuid
+
+    async def test_completing_the_last_activity_fires_activity_then_course_completed(
+        self, token_user, learner_user, course, activity, chapter_activity, db, mock_request, mock_admin_side_effects
+    ):
+        with patch(
+            "src.services.admin.admin.check_course_completion_and_create_certificate",
+            new_callable=AsyncMock, return_value=False,
+        ), patch(
+            "src.services.admin.admin.is_course_fully_completed", new_callable=AsyncMock, return_value=True,
+        ):
+            await complete_activity(mock_request, token_user, learner_user.id, activity.activity_uuid, db)
+            dispatch = mock_admin_side_effects["dispatch_webhooks"]
+            assert _events(dispatch) == ["activity_completed", "course_completed"]
+            assert dispatch.await_args_list[0].kwargs["data"]["activity"] == {
+                "activity_uuid": activity.activity_uuid,
+                "activity_type": activity.activity_type,
+            }
+
+            # Marking it done again announces nothing new.
+            dispatch.reset_mock()
+            again = await complete_activity(mock_request, token_user, learner_user.id, activity.activity_uuid, db)
+            assert again["is_new_completion"] is False
+            dispatch.assert_not_awaited()
+
+    async def test_complete_course_fires_course_completed_once(
+        self, token_user, learner_user, course, activity, chapter_activity, db, mock_request, mock_admin_side_effects
+    ):
+        with patch(
+            "src.services.admin.admin.check_course_completion_and_create_certificate",
+            new_callable=AsyncMock, return_value=False,
+        ), patch(
+            "src.services.admin.admin.is_course_fully_completed", new_callable=AsyncMock, return_value=True,
+        ):
+            await complete_course(mock_request, token_user, learner_user.id, course.course_uuid, db)
+            dispatch = mock_admin_side_effects["dispatch_webhooks"]
+            assert _events(dispatch) == ["course_completed"]
+
+            dispatch.reset_mock()
+            again = await complete_course(mock_request, token_user, learner_user.id, course.course_uuid, db)
+            assert again["completed_count"] == 0
+            dispatch.assert_not_awaited()
+
+    async def test_role_change_fires_user_role_changed(
+        self, token_user, user, second_user, student_role, db, mock_admin_side_effects
+    ):
+        db.add(Role(
+            id=3, name="Teacher", description="", rights={}, org_id=token_user.org_id,
+            role_type=RoleTypeEnum.TYPE_ORGANIZATION, role_uuid="role_teacher_3",
+            creation_date=str(datetime.now()), update_date=str(datetime.now()),
+        ))
+        await db.commit()
+
+        await change_user_role(token_user, second_user.id, 3, db)
+
+        mock_admin_side_effects["dispatch_webhooks"].assert_awaited_once_with(
+            event_name="user_role_changed",
+            org_id=token_user.org_id,
+            data={"user_id": second_user.id, "org_id": token_user.org_id, "new_role_uuid": "role_teacher_3"},
+        )
+
+    async def test_group_course_events_carry_the_group_id(
+        self, token_user, usergroup, course, db, mock_admin_side_effects
+    ):
+        await add_course_to_usergroup(token_user, usergroup.usergroup_uuid, course.course_uuid, db)
+        await remove_course_from_usergroup(token_user, usergroup.usergroup_uuid, course.course_uuid, db)
+
+        calls = mock_admin_side_effects["dispatch_webhooks"].await_args_list
+        assert [c.kwargs["event_name"] for c in calls] == ["usergroup_resources_added", "usergroup_resources_removed"]
+        for c in calls:
+            assert c.kwargs["data"] == {
+                "usergroup_id": usergroup.id,
+                "usergroup_uuid": usergroup.usergroup_uuid,
+                "resource_uuids": [course.course_uuid],
+            }

@@ -14,6 +14,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request, status
 
+from src.core.ee_hooks import audit_event
 from src.db.custom_domains import (
     CustomDomain,
     CustomDomainCreate,
@@ -26,7 +27,11 @@ from src.db.users import PublicUser, AnonymousUser, APITokenUser
 from src.security.auth import resolve_acting_user_id
 from src.security.rbac.rbac import authorization_verify_if_user_is_anon
 from src.security.org_auth import require_org_membership, require_org_role_permission
-from src.services.utils.ssrf_guard import SSRFBlockedError, resolve_and_validate_url
+from src.services.utils.ssrf_guard import (
+    SSRFBlockedError,
+    connect_validated,
+    resolve_and_validate_url,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -337,7 +342,7 @@ async def add_custom_domain(
             detail="Organization not found",
         )
 
-    # VERIFICATION 3+4: Membership + organizations.update (superadmins bypass).
+    # VERIFICATION 3+4: Membership + organizations.update (backoffice staff bypass).
     # Routing the org's traffic is not everyday editing for Maintainers.
     await require_org_role_permission(
         acting_user_id, org_id, db_session, "organizations", "action_update"
@@ -447,6 +452,11 @@ async def add_custom_domain(
     db_session.add(custom_domain)
     await db_session.commit()
     await db_session.refresh(custom_domain)
+    audit_event(
+        request, action="org.domain.added", org_id=org_id, actor=current_user,
+        target_type="domain", target_id=custom_domain.domain_uuid, target_name=custom_domain.domain,
+        details={"status": custom_domain.status},
+    )
 
     return CustomDomainRead(**custom_domain.model_dump())
 
@@ -472,7 +482,7 @@ async def list_custom_domains(
             detail="Organization not found",
         )
 
-    # VERIFICATION 3: Membership (superadmins bypass)
+    # VERIFICATION 3: Membership (backoffice staff bypass)
     await require_org_membership(acting_user_id, org_id, db_session)
 
     # Get all custom domains for the organization
@@ -498,7 +508,7 @@ async def get_custom_domain(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(acting_user_id)
 
-    # VERIFICATION 2: Membership (superadmins bypass)
+    # VERIFICATION 2: Membership (backoffice staff bypass)
     await require_org_membership(acting_user_id, org_id, db_session)
 
     # Get the custom domain
@@ -530,7 +540,7 @@ async def get_domain_verification_info(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(acting_user_id)
 
-    # VERIFICATION 2: Membership (superadmins bypass)
+    # VERIFICATION 2: Membership (backoffice staff bypass)
     await require_org_membership(acting_user_id, org_id, db_session)
 
     # Get the organization for the slug
@@ -581,7 +591,7 @@ async def verify_custom_domain(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(acting_user_id)
 
-    # VERIFICATION 2: Membership + organizations.update (superadmins bypass)
+    # VERIFICATION 2: Membership + organizations.update (backoffice staff bypass)
     await require_org_role_permission(
         acting_user_id, org_id, db_session, "organizations", "action_update"
     )
@@ -612,6 +622,11 @@ async def verify_custom_domain(
     # Verify DNS
     success, message = await verify_domain_dns(domain, db_session, organization.slug)
 
+    audit_event(
+        request, action="org.domain.verified" if success else "org.domain.verify_failed", org_id=org_id,
+        actor=current_user, target_type="domain", target_id=domain.domain_uuid, target_name=domain.domain,
+        outcome="success" if success else "failed", reason=None if success else str(message)[:200],
+    )
     if success:
         return {"success": True, "message": message, "status": domain.status}
     else:
@@ -633,7 +648,7 @@ async def delete_custom_domain(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(acting_user_id)
 
-    # VERIFICATION 2: Membership + organizations.update (superadmins bypass)
+    # VERIFICATION 2: Membership + organizations.update (backoffice staff bypass)
     await require_org_role_permission(
         acting_user_id, org_id, db_session, "organizations", "action_update"
     )
@@ -652,8 +667,13 @@ async def delete_custom_domain(
         )
 
     # Delete the domain
+    removed = (domain.domain_uuid, domain.domain)
     await db_session.delete(domain)
     await db_session.commit()
+    audit_event(
+        request, action="org.domain.removed", org_id=org_id, actor=current_user,
+        target_type="domain", target_id=removed[0], target_name=removed[1],
+    )
 
     return {"message": "Custom domain deleted successfully"}
 
@@ -684,7 +704,7 @@ async def check_domain_ssl_status(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(acting_user_id)
 
-    # VERIFICATION 2: Membership (superadmins bypass)
+    # VERIFICATION 2: Membership (backoffice staff bypass)
     await require_org_membership(acting_user_id, org_id, db_session)
 
     # Get the custom domain
@@ -727,7 +747,8 @@ async def check_domain_ssl_status(
     try:
         context = ssl.create_default_context()
         context.minimum_version = ssl.TLSVersion.TLSv1_2
-        with socket.create_connection((domain.domain, 443), timeout=5) as sock:
+        # Connect to the address that passed the guard, not a fresh lookup
+        with connect_validated(domain.domain, 443, timeout=5) as sock:
             with context.wrap_socket(sock, server_hostname=domain.domain) as ssock:
                 cert = ssock.getpeercert()
                 not_after = cert.get("notAfter", "")
@@ -877,7 +898,7 @@ async def _org_plan_includes_custom_domains(org_id: int, db_session: AsyncSessio
     from src.security.features_utils.plan_check import check_org_plan
 
     try:
-        await check_org_plan(org_id, "standard", "Custom Domains", db_session)
+        await check_org_plan(org_id, "pro", "Custom Domains", db_session, feature="custom_domains")
     except HTTPException as exc:
         return exc.status_code != status.HTTP_403_FORBIDDEN
     except Exception:

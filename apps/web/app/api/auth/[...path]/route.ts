@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
-import { getConfig } from '@services/config/config'
+import { getServerBackendUrl } from '@services/config/config'
 import {
   ACCESS_TOKEN_COOKIE,
   REFRESH_TOKEN_COOKIE,
   ACCESS_TOKEN_MAX_AGE,
   REFRESH_TOKEN_MAX_AGE,
+  IMPERSONATION_COOKIE,
   getDomainFromRequest,
   getCookieOptions,
 } from '@services/auth/cookies'
 import { isLocalhost } from '@services/utils/ts/hostUtils'
+import { endReasonOf } from '@/lib/auth/impersonation'
+import { checkImpersonation, impersonationClaims } from '@/lib/auth/impersonationToken'
+import { noStore } from '@/lib/auth/noStore'
 
-const BACKEND_URL = (getConfig('NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL') || 'http://localhost:1338').replace(/\/+$/, '')
+const BACKEND_URL = getServerBackendUrl('http://localhost:1338')
 
 // Paths that return tokens in response body (relative to /api/v1/auth/)
 // `verify-email` auto-signs-in the user on successful email verification, so
@@ -67,7 +71,8 @@ const REFRESH_FAST_PATH_HEADROOM_MS = 2 * 60 * 1000
 // LH_default_org): those describe the deployment, are non-sensitive, are needed
 // by anonymous visitors, and the proxy re-sets them on the very next request, so
 // clearing them is both pointless and would briefly break tenancy resolution.
-const CLEAR_HTTPONLY = [ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, 'LH_custom_domain']
+// LH_imp: an impersonation ends with its backoffice staff member's sign-out.
+const CLEAR_HTTPONLY = [ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE, 'LH_custom_domain', IMPERSONATION_COOKIE]
 const CLEAR_MARKERS = ['LH_session', 'LH_org']
 
 // A refresh failure only justifies destroying the session when the backend
@@ -180,6 +185,62 @@ function withoutRefreshToken(data: unknown): unknown {
   return stripped
 }
 
+async function impersonationRefresh(
+  request: NextRequest,
+  token: string,
+): Promise<NextResponse> {
+  // The API decides whether the session is still live (it ends every session
+  // a staff member opened when they sign out). The staff member's own
+  // LH_refresh is not consulted: this host may not see it even while they
+  // are signed in (host-only on the console's host, or a stale copy here).
+  //
+  // A tab names the session it runs on (?sid=). When the cookie now holds
+  // another one (started for another org, or from the console), the tab is
+  // told so instead of quietly turning into someone else.
+  const tabSession = request.nextUrl.searchParams.get('sid')
+  const claims = impersonationClaims(token)
+  if (tabSession && claims?.sessionId && claims.sessionId !== tabSession) {
+    return NextResponse.json(
+      { code: 'impersonation_moved', session_id: claims.sessionId, org_slug: claims.orgSlug },
+      { status: 409 },
+    )
+  }
+  const check = await checkImpersonation(() =>
+    fetch(`${BACKEND_URL}/api/v1/auth/impersonation/status`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    }),
+  )
+  if (check.state === 'unknown') {
+    return NextResponse.json({ error: 'Impersonation check unavailable' }, { status: 503 })
+  }
+  if (check.state === 'ended') {
+    const response = NextResponse.json(
+      { code: 'impersonation_ended', reason: endReasonOf(check.body) },
+      { status: 410 },
+    )
+    clearImpersonationCookie(response, request)
+    return response
+  }
+  return NextResponse.json({
+    access_token: token,
+    expiry: decodeJwtExpiryMs(token) ?? undefined,
+    impersonation: true,
+  })
+}
+
+function clearImpersonationCookie(response: NextResponse, request: NextRequest) {
+  const securePart = request.nextUrl.protocol === 'https:' ? '; Secure' : ''
+  const host = request.headers.get('host') || ''
+  const { topDomain } = getDomainFromRequest(request)
+  const base = `${IMPERSONATION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax${securePart}`
+  response.headers.append('Set-Cookie', base)
+  if (!isLocalhost(host) && topDomain && topDomain !== 'localhost') {
+    response.headers.append('Set-Cookie', `${base}; Domain=.${topDomain}`)
+  }
+}
+
 async function proxyRequest(
   request: NextRequest,
   method: string
@@ -226,7 +287,7 @@ async function proxyRequest(
 
   // The host the browser is on. The backend can't see it through this proxy,
   // and needs it to hold a session signed in on an org's custom domain to that
-  // org (and to refuse platform superadmins there).
+  // org (and to refuse platform backoffice staff there).
   const clientHost = browserHost(request)
   if (clientHost) headers[CLIENT_HOST_HEADER] = clientHost
 
@@ -241,6 +302,21 @@ async function proxyRequest(
   // Forward cookies to backend
   const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)
   const refreshToken = cookieStore.get(REFRESH_TOKEN_COOKIE)
+
+  // An impersonation is open: org pages get its
+  // token instead of the backoffice staff member's own, checked against the server-side
+  // record on every refresh. It is never refreshed or traded for a session; a
+  // spent one answers 410 (and drops the cookie) so the client goes back to the
+  // console, never falls back to the backoffice staff member. The console itself asks with
+  // ?scope=platform and keeps the backoffice staff member's session.
+  const impersonationToken = cookieStore.get(IMPERSONATION_COOKIE)?.value
+  if (
+    pathSegments === 'refresh'
+    && impersonationToken
+    && request.nextUrl.searchParams.get('scope') !== 'platform'
+  ) {
+    return impersonationRefresh(request, impersonationToken)
+  }
 
   // Short-circuit: no refresh token cookie means nothing to refresh. Clear the
   // stale LH_session marker (and any orphaned cookies) too; otherwise the
@@ -433,21 +509,21 @@ async function proxyRequest(
 }
 
 export async function GET(request: NextRequest) {
-  return proxyRequest(request, 'GET')
+  return noStore(await proxyRequest(request, 'GET'))
 }
 
 export async function POST(request: NextRequest) {
-  return proxyRequest(request, 'POST')
+  return noStore(await proxyRequest(request, 'POST'))
 }
 
 export async function PUT(request: NextRequest) {
-  return proxyRequest(request, 'PUT')
+  return noStore(await proxyRequest(request, 'PUT'))
 }
 
 export async function PATCH(request: NextRequest) {
-  return proxyRequest(request, 'PATCH')
+  return noStore(await proxyRequest(request, 'PATCH'))
 }
 
 export async function DELETE(request: NextRequest) {
-  return proxyRequest(request, 'DELETE')
+  return noStore(await proxyRequest(request, 'DELETE'))
 }

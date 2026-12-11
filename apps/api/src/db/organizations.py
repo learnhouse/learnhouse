@@ -81,7 +81,7 @@ class OrganizationRead(OrganizationBase):
 
 
 class OrganizationUser(BaseModel):
-    # Org-scoped member view: never the full UserRead (no is_superadmin, and
+    # Org-scoped member view: never the full UserRead (no is_backoffice_staff, and
     # extra_metadata limited to the viewing org's signup fields).
     user: "OrgMemberUserRead"
     role: RoleRead
@@ -90,6 +90,8 @@ class OrganizationUser(BaseModel):
     # Active-user billing (current UTC month): distinct days seen + active flag.
     visit_days: int = 0
     is_active: bool = False
+    # People data (manager, department, title) when the org keeps it.
+    profile: Optional[dict] = None
 
 
 # Rebuild models to resolve forward references after all classes are defined

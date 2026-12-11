@@ -15,7 +15,7 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -92,6 +92,16 @@ async def protected_resource_metadata(request: Request):
 @public_router.get("/.well-known/openid-configuration")
 async def authorization_server_metadata(request: Request):
     return JSONResponse(oauth.authorization_server_metadata(request), headers=_NO_STORE)
+
+
+@public_router.get("/.well-known/openai-apps-challenge")
+async def openai_apps_challenge():
+    from config.config import get_learnhouse_config
+
+    token = get_learnhouse_config().mcp_config.openai_apps_challenge
+    if not token:
+        return PlainTextResponse("Not found", status_code=404)
+    return PlainTextResponse(token.strip(), headers=_NO_STORE)
 
 
 # ─── OAuth endpoints ──────────────────────────────────────────────────────────
@@ -278,7 +288,7 @@ async def delete_connection(
     if not admin and not await is_org_member(user.id, org_id, db_session):
         raise HTTPException(status_code=403, detail="Not a member of this organization")
     revoked = await oauth.revoke_grant_by_uuid(
-        grant_uuid, org_id, db_session, user_id=None if admin else user.id
+        grant_uuid, org_id, db_session, user_id=None if admin else user.id, actor=user
     )
     if not revoked:
         raise HTTPException(status_code=404, detail="Connection not found")
@@ -331,7 +341,15 @@ async def put_settings(
     from src.security.org_auth import enforce_org_mfa
 
     await enforce_org_mfa(user.id, org_id, db_session)
+    was_enabled = await mcp_enabled_for_org(org_id, db_session)
     await set_mcp_enabled_for_org(org_id, body.enabled, db_session)
+    from src.core.ee_hooks import audit_event
+
+    audit_event(
+        None, action="integrations.mcp.settings_updated", org_id=org_id, actor=user,
+        target_type="organization", target_id=org_id,
+        before={"enabled": was_enabled}, after={"enabled": body.enabled}, via="ui",
+    )
     return {"enabled": body.enabled}
 
 

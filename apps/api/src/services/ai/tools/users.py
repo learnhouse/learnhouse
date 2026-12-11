@@ -12,10 +12,9 @@ organization.
 
 from __future__ import annotations
 
-import json
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import HTTPException
@@ -48,10 +47,10 @@ from src.services.orgs.invites import (
     get_invite_codes,
 )
 from src.services.orgs.orgs import rbac_check
+from src.services.orgs.invitations.service import InvitationCreate, create_invitations
 from src.services.orgs.users import (
     get_list_of_invited_users,
     get_organization_users,
-    invite_batch_users,
     remove_invited_user,
     remove_user_from_org,
     update_user_role,
@@ -135,7 +134,7 @@ def _role_ref(role) -> dict | None:
 
 
 async def _is_staff(ctx: ToolContext) -> bool:
-    """Admin or maintainer of this org (superadmins too), as the HTTP member
+    """Admin or maintainer of this org (backoffice staff too), as the HTTP member
     routes require. API tokens resolve to the person who made them."""
     return await is_org_admin(resolve_acting_user_id(ctx.user), ctx.org.id, ctx.db_session)
 
@@ -176,6 +175,93 @@ class ListMembersParams(Paging):
     usergroup_uuid: str | None = Field(
         None, max_length=80, description="Only members of this user group (usergroup_...). Active members only."
     )
+    inactive_days: int | None = Field(
+        None,
+        ge=1,
+        le=3650,
+        description=(
+            "Only members with no sign-in and no course progress in this many days (never active counts), "
+            "least recently active first, each with last_active_at."
+        ),
+    )
+
+
+# Members scanned for the inactive_days filter.
+MAX_INACTIVE_SCAN = 5000
+
+
+def _when(value) -> datetime | None:
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value))
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=None) if parsed.tzinfo is None else parsed.astimezone(timezone.utc).replace(tzinfo=None)
+
+
+async def _list_inactive(ctx: ToolContext, p: ListMembersParams, role_id: int | None, usergroup_id: int | None):
+    """Members whose last sign-in and last course progress are both older
+    than inactive_days, oldest first."""
+    from src.db.roles import Role
+    from src.db.trail_steps import TrailStep
+
+    stmt = (
+        select(User, Role)
+        .join(UserOrganization, UserOrganization.user_id == User.id)
+        .join(Role, Role.id == UserOrganization.role_id)
+        .where(UserOrganization.org_id == ctx.org.id)
+    )
+    if role_id:
+        stmt = stmt.where(UserOrganization.role_id == role_id)
+    if usergroup_id:
+        stmt = stmt.where(
+            select(UserGroupUser.id)
+            .where(UserGroupUser.user_id == User.id, UserGroupUser.usergroup_id == usergroup_id)
+            .exists()
+        )
+    if p.query and p.query.strip():
+        pattern = f"%{p.query.strip()}%"
+        stmt = stmt.where(
+            User.username.ilike(pattern) | User.email.ilike(pattern) | User.first_name.ilike(pattern) | User.last_name.ilike(pattern)
+        )
+    rows = (await ctx.db_session.execute(stmt.limit(MAX_INACTIVE_SCAN))).all()
+    progress = dict(
+        (
+            await ctx.db_session.execute(
+                select(TrailStep.user_id, func.max(TrailStep.update_date))
+                .where(TrailStep.org_id == ctx.org.id, TrailStep.user_id.in_([u.id for u, _r in rows]))
+                .group_by(TrailStep.user_id)
+            )
+        ).all()
+    ) if rows else {}
+    now = datetime.utcnow()
+    cutoff = now - timedelta(days=p.inactive_days or 0)
+    found = []
+    for user, role in rows:
+        seen = [t for t in (_when(user.last_login_at), _when(progress.get(user.id))) if t is not None]
+        last = max(seen) if seen else None
+        if last is not None and last >= cutoff:
+            continue
+        found.append((last, user, role))
+    found.sort(key=lambda x: (x[0] is not None, x[0] or now))
+    offset = offset_of(p.cursor)
+    role_url = await refs.web_url(ctx, "role")
+    items = [
+        {
+            "user_uuid": user.user_uuid,
+            "name": _name(user),
+            "username": user.username,
+            "email": user.email,
+            "role": refs.ref("role", role.role_uuid, role.name, role_url),
+            "last_active_at": last.isoformat(timespec="seconds") if last else None,
+            "days_inactive": (now - last).days if last else None,
+        }
+        for last, user, role in found[offset : offset + p.limit]
+    ]
+    out = page(items, offset=offset, limit=p.limit, total=len(found))
+    out["summary"] = f"{len(found)} member(s) with no activity in the last {p.inactive_days} days."
+    return untrusted(out, "items") if items else out
 
 
 async def _list_members(ctx: ToolContext, p: ListMembersParams):
@@ -187,6 +273,9 @@ async def _list_members(ctx: ToolContext, p: ListMembersParams):
         role_id = (await refs.load(ctx, "role", p.role_uuid)).id
     if p.usergroup_uuid:
         usergroup_id = (await refs.load(ctx, "usergroup", p.usergroup_uuid)).id
+
+    if p.inactive_days:
+        return await _list_inactive(ctx, p, role_id, usergroup_id)
 
     offset = offset_of(p.cursor)
     if offset % p.limit:
@@ -343,43 +432,33 @@ class InviteMembersParams(BaseModel):
     usergroup_uuid: str | None = Field(
         None,
         max_length=80,
-        description=(
-            "Put people who sign up from this invitation into this user group "
-            "(usergroup_...). Needs an invite link for that group (create_invite_code)."
-        ),
+        description="Add the invited people to this user group when they join (usergroup_...).",
+    )
+    role_uuid: str | None = Field(
+        None,
+        max_length=80,
+        description="The role they join with (role_..., from list_roles). Default: User.",
     )
 
 
 _INVITE_STATUS = {
     "sent": "invited",
     "email_failed": "email_failed",
-    "already_invited": "already_invited",
+    # A pending invitation for the address got a fresh email.
+    "resent": "already_invited",
+    "already_member": "already_member",
     "invalid_email": "invalid_email",
 }
 
 
-async def _invite_code_for_group(ctx: ToolContext, usergroup_uuid: str) -> str:
-    group = await refs.load(ctx, "usergroup", usergroup_uuid)
-    codes = await get_invite_codes(ctx.request, ctx.org.id, ctx.user, ctx.db_session)
-    for code in codes:
-        if code.get("usergroup_id") == group.id and code.get("invite_code_uuid"):
-            return code["invite_code_uuid"]
-    raise HTTPException(
-        status_code=400,
-        detail=(
-            f"No invite link puts people into '{group.name}'. Create one with "
-            "create_invite_code(usergroup_uuid=...) first, then invite again."
-        ),
-    )
-
-
 async def _invite_members(ctx: ToolContext, p: InviteMembersParams):
-    # The permission check invite_batch_users makes, run first: the lookups
+    # The permission check create_invitations makes, run first: the lookups
     # below would otherwise tell anyone which addresses already belong.
     await rbac_check(ctx.request, ctx.org.org_uuid, ctx.user, "create", ctx.db_session)
-    code_uuid = None
-    if p.usergroup_uuid:
-        code_uuid = await _invite_code_for_group(ctx, p.usergroup_uuid)
+    # The invitation itself carries the group and the role (no invite link,
+    # whose other groups, courses, expiry or use cap don't belong here).
+    group = await refs.load(ctx, "usergroup", p.usergroup_uuid) if p.usergroup_uuid else None
+    role = await refs.load(ctx, "role", p.role_uuid) if p.role_uuid else None
 
     emails = list(dict.fromkeys(str(e).strip().lower() for e in p.emails))
     # People who already belong are not mailed again.
@@ -399,8 +478,14 @@ async def _invite_members(ctx: ToolContext, p: InviteMembersParams):
     results = [{"email": e, "result": "already_member"} for e in emails if e in existing]
     if to_invite:
         try:
-            outcome = await invite_batch_users(
-                ctx.request, ctx.org.id, ",".join(to_invite), code_uuid, ctx.db_session, ctx.user
+            outcome = await create_invitations(
+                ctx.request, ctx.db_session, ctx.org.id,
+                InvitationCreate(
+                    emails=to_invite,
+                    usergroup_ids=[group.id] if group else [],
+                    role_id=role.id if role else None,
+                ),
+                ctx.user,
             )
         except HTTPException as e:
             # Rate, batch and member limits answer with a structured detail.
@@ -417,7 +502,7 @@ async def _invite_members(ctx: ToolContext, p: InviteMembersParams):
     failed = counts.get("email_failed", 0)
     parts = [f"Sent {sent} of {len(emails)} invitation(s)"]
     if counts.get("already_invited"):
-        parts.append(f"{counts['already_invited']} already had a pending invitation")
+        parts.append(f"{counts['already_invited']} already had a pending invitation, sent again")
     if counts.get("already_member"):
         parts.append(f"{counts['already_member']} already belong to the organization")
     if counts.get("invalid_email"):
@@ -468,7 +553,9 @@ async def _code_item(ctx: ToolContext, code: dict, group_url: str | None) -> dic
         "code_uuid": code.get("invite_code_uuid"),
         "usergroup": group,
         "created_at": _iso(code.get("created_at")),
-        "expires_at": _expires_at(code.get("created_at"), code.get("invite_code_expires")),
+        "expires_at": code.get("expires_at") or _expires_at(code.get("created_at"), code.get("invite_code_expires")),
+        # active, expired or used_up (an older link, kept until it expires: active).
+        "status": code.get("status") or "active",
     }
 
 
@@ -477,14 +564,17 @@ async def _list_invite_codes(ctx: ToolContext, _p: ListInviteCodesParams):
     group_url = await refs.web_url(ctx, "usergroup")
     items = [await _code_item(ctx, c, group_url) for c in codes if isinstance(c, dict)]
     items.sort(key=lambda i: i["created_at"] or "", reverse=True)
+    # Only live links take one of the slots; expired or used-up ones don't.
+    active = sum(1 for i in items if i["status"] == "active")
     # The codes themselves are join secrets: they stay on the signups page.
     return page(
         items,
         offset=0,
-        limit=MAX_INVITE_CODES,
+        limit=max(MAX_INVITE_CODES, len(items)),
         total=len(items),
         max_links=MAX_INVITE_CODES,
-        remaining=max(0, MAX_INVITE_CODES - len(items)),
+        active=active,
+        remaining=max(0, MAX_INVITE_CODES - active),
         manage_url=await _dash_url(ctx, "/dash/users/settings/signups"),
     )
 
@@ -500,28 +590,19 @@ class CreateInviteCodeParams(BaseModel):
     )
 
 
-def _shorten_code_ttl(ctx: ToolContext, code: dict, days: int) -> dict:
-    """The service always issues one-year links; shorten the stored key."""
-    from config.config import get_learnhouse_config
-    from src.services.orgs.invites import _get_redis
-
-    ttl = days * 86400
-    conn = get_learnhouse_config().redis_config.redis_connection_string
-    r = _get_redis(conn)
-    key = f"{code['invite_code_uuid']}:org:{ctx.org.org_uuid}:code:{code['invite_code']}"
-    updated = dict(code, invite_code_expires=ttl)
-    r.set(key, json.dumps(updated), ex=ttl)
-    return updated
-
-
 async def _create_invite_code(ctx: ToolContext, p: CreateInviteCodeParams):
     group = None
     if p.usergroup_uuid:
         group = await refs.load(ctx, "usergroup", p.usergroup_uuid)
+    from src.services.orgs.invitations.codes import InviteCodeCreate
+
     try:
         code = await create_invite_code(
             ctx.request, ctx.org.id, ctx.user, ctx.db_session,
-            usergroup_id=group.id if group else None,
+            settings=InviteCodeCreate(
+                usergroup_ids=[group.id] if group else [],
+                expires_in_days=p.expires_in_days or 365,
+            ),
         )
     except HTTPException as e:
         if e.status_code == 400 and "maximum" in _service_detail(e).lower():
@@ -533,9 +614,6 @@ async def _create_invite_code(ctx: ToolContext, p: CreateInviteCodeParams):
                 ),
             )
         raise
-    if p.expires_in_days and p.expires_in_days < 365:
-        code = _shorten_code_ttl(ctx, code, p.expires_in_days)
-
     base = await refs.web_base(ctx)
     join_link = f"{base}/signup?inviteCode={code['invite_code']}" if base else None
     group_ref = (
@@ -552,7 +630,7 @@ async def _create_invite_code(ctx: ToolContext, p: CreateInviteCodeParams):
         join_link=join_link,
         invite_code=None if join_link else code["invite_code"],
         usergroup=group_ref,
-        expires_at=_expires_at(code.get("created_at"), code.get("invite_code_expires")),
+        expires_at=code.get("expires_at"),
     )
 
 
@@ -678,7 +756,8 @@ SPECS: list[ToolSpec] = [
         name="list_members",
         description=(
             "List the organization's members with role, user groups, join date and email "
-            "(admins and maintainers only), filtered by name/email, role or group. "
+            "(admins and maintainers only), filtered by name/email, role or group. inactive_days lists "
+            "who has not been active (no sign-in, no course progress) for that long, in one call. "
             "status='invited' lists email invitations not yet accepted."
         ),
         params_model=ListMembersParams,
@@ -725,7 +804,9 @@ SPECS: list[ToolSpec] = [
         open_world=True,
         summarize=lambda p: f"Email {len(p.emails)} invitation(s) to join the organization: "
         + ", ".join(str(e) for e in p.emails[:5])
-        + (" and more" if len(p.emails) > 5 else ""),
+        + (" and more" if len(p.emails) > 5 else "")
+        + (f", as {_role_label(p.role_uuid)}" if p.role_uuid else "")
+        + (f", into group {p.usergroup_uuid}" if p.usergroup_uuid else ""),
         title="Invite members",
     ),
     ToolSpec(
@@ -750,7 +831,8 @@ SPECS: list[ToolSpec] = [
         params_model=ListInviteCodesParams,
         tier=ActionTier.READ,
         rights_bucket="organizations",
-        access_action=AccessAction.UPDATE,
+        # The invite service's own check: the org write ("create") right.
+        access_action=AccessAction.CREATE,
         execute=_list_invite_codes,
         access="admin",
         title="List invite links",
@@ -765,7 +847,7 @@ SPECS: list[ToolSpec] = [
         params_model=CreateInviteCodeParams,
         tier=ActionTier.CREATE,
         rights_bucket="organizations",
-        access_action=AccessAction.UPDATE,
+        access_action=AccessAction.CREATE,
         execute=_create_invite_code,
         access="admin",
         approval=True,

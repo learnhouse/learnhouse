@@ -4,6 +4,15 @@ import { useEffect } from 'react'
 import { getAPIUrl } from '@services/config/config'
 import { dispatchAuthExpired, dispatchAuthRefreshed } from '@/lib/auth/events'
 import { hasSessionMarker } from '@services/auth/sessionMarker'
+import { LICENSE_LOCKED_STATUS, dispatchLicenseLocked, isLicenseLockedBody } from '@/lib/license/lock'
+import {
+  activeImpersonation,
+  dispatchImpersonationEnded,
+  dispatchImpersonationRefused,
+  fetchAuthRefresh,
+  impersonationRefreshGone,
+  impersonationRefusal,
+} from '@/lib/auth/impersonation'
 
 const AUTH_RETRY_HEADER = 'X-LH-Auth-Retry'
 
@@ -29,7 +38,7 @@ function isAuthRoute(url: string): boolean {
 
 function getLoginCallbackUrl(): string {
   if (typeof window === 'undefined') return '/login'
-  return window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login'
+  return window.location.pathname.startsWith('/backoffice') ? '/backoffice/login' : '/login'
 }
 
 export default function AuthFetchInterceptor() {
@@ -44,13 +53,12 @@ export default function AuthFetchInterceptor() {
 
       refreshPromise = (async () => {
         try {
-          const response = await originalFetch('/api/auth/refresh', {
-            method: 'GET',
-            credentials: 'include',
-            headers: {
-              [AUTH_RETRY_HEADER]: '1',
-            },
-          })
+          const response = await fetchAuthRefresh(originalFetch, { [AUTH_RETRY_HEADER]: '1' })
+
+          if (response.status === 410) {
+            impersonationRefreshGone(await response.json().catch(() => null))
+            return null
+          }
 
           if (!response.ok) {
             return null
@@ -85,6 +93,32 @@ export default function AuthFetchInterceptor() {
       const hasRetried = headers.get(AUTH_RETRY_HEADER) === '1'
 
       const response = await originalFetch(input, init)
+
+      // Self-hosted license locked: show the lock screen instead of whatever
+      // error the caller would render (see LicenseLockGate).
+      if (response.status === LICENSE_LOCKED_STATUS && url && isApiRequest(url)) {
+        const body = await response.clone().json().catch(() => null)
+        if (isLicenseLockedBody(body)) dispatchLicenseLocked()
+        return response
+      }
+
+      // Inside an impersonation: a refused page or write shows the banner's
+      // notice, and only a spent session goes back to the console (never a
+      // sign-out).
+      if (
+        activeImpersonation()
+        && url
+        && isApiRequest(url)
+        && (response.status === 403 || response.status === 401)
+      ) {
+        const body = await response.clone().json().catch(() => null)
+        const refusal = impersonationRefusal(response.status, body, init?.method)
+        if (refusal?.kind === 'end') {
+          dispatchImpersonationEnded(refusal.reason)
+          return response
+        }
+        if (refusal?.kind === 'notice') dispatchImpersonationRefused(refusal.code)
+      }
 
       if (
         !url ||

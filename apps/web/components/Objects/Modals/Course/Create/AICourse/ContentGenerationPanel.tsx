@@ -1,11 +1,10 @@
 'use client'
 import React from 'react'
-import { Loader2, BookOpen, FileText, Sparkles, Check, ChevronDown, ChevronRight, Play, RotateCcw } from 'lucide-react'
+import { CircleNotch, BookOpen, FileText, Check, CaretDown, CaretRight, Play, ArrowCounterClockwise } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import toast from 'react-hot-toast'
-import Image from 'next/image'
-import lrnaiIcon from 'public/lrnai_icon.png'
+import { AIMark } from '@components/Objects/AI/AIBrand'
 import type { CreatedChapter } from '@services/ai/courseplanning'
 import {
   generateActivityContent,
@@ -21,6 +20,9 @@ interface ContentGenerationPanelProps {
   courseName: string
   courseDescription: string
 }
+
+// Activities written at the same time by "Generate all".
+const GENERATE_ALL_CONCURRENCY = 3
 
 interface ActivityGenerationState {
   isGenerating: boolean
@@ -190,22 +192,30 @@ function ContentGenerationPanel({
     }
   }
 
+  // A few activities at a time, in course order: one after the other (with a
+  // pause between) made a 20-lesson course wait for 20 generations back to back.
   const handleGenerateAllContent = async () => {
-    for (const chapter of chapters) {
-      for (const activity of chapter.activities) {
-        const state = activityStates[activity.activity_uuid]
-        if (!state?.isGenerated && !state?.isGenerating) {
-          await handleGenerateContent(
-            activity.activity_uuid,
-            activity.name,
-            activity.description,
-            chapter.name
-          )
-          // Small delay between generations to avoid rate limits
-          await new Promise((resolve) => setTimeout(resolve, 1000))
-        }
+    const queue = chapters.flatMap((chapter) =>
+      chapter.activities
+        .filter((activity) => {
+          const state = activityStates[activity.activity_uuid]
+          return !state?.isGenerated && !state?.isGenerating
+        })
+        .map((activity) => ({ chapter, activity }))
+    )
+    const worker = async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        await handleGenerateContent(
+          job.activity.activity_uuid,
+          job.activity.name,
+          job.activity.description,
+          job.chapter.name
+        )
       }
     }
+    await Promise.all(
+      Array.from({ length: Math.min(GENERATE_ALL_CONCURRENCY, queue.length) }, worker)
+    )
   }
 
   const totalActivities = chapters.reduce((sum, ch) => sum + ch.activities.length, 0)
@@ -239,9 +249,9 @@ function ContentGenerationPanel({
             )}
           >
             {isAnyGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <CircleNotch className="w-4 h-4 animate-spin" />
             ) : (
-              <Sparkles className="w-4 h-4" />
+              <AIMark size={16} alt="" />
             )}
             {t('courses.create.ai.generate_all')}
           </button>
@@ -261,9 +271,9 @@ function ContentGenerationPanel({
               onClick={() => toggleChapter(chapterIndex)}
             >
               {expandedChapters.has(chapterIndex) ? (
-                <ChevronDown className="w-4 h-4 text-white/50" />
+                <CaretDown className="w-4 h-4 text-white/50" />
               ) : (
-                <ChevronRight className="w-4 h-4 text-white/50" />
+                <CaretRight className="w-4 h-4 text-white/50" />
               )}
               <BookOpen className="w-4 h-4 text-purple-400" />
               <span className="flex-1 text-sm font-medium text-white">
@@ -325,7 +335,7 @@ function ContentGenerationPanel({
                         </div>
                       ) : isGenerating ? (
                         <div className="flex items-center gap-1 text-purple-400">
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <CircleNotch className="w-4 h-4 animate-spin" />
                           <span className="text-xs">{t('courses.create.ai.generating_short')}</span>
                         </div>
                       ) : hasError ? (
@@ -338,7 +348,7 @@ function ContentGenerationPanel({
                           )}
                           className="flex items-center gap-1 px-3 py-1.5 bg-red-500/10 hover:bg-red-500/20 rounded-lg text-xs text-red-300 hover:text-red-200 transition-colors ring-1 ring-inset ring-red-500/20"
                         >
-                          <RotateCcw className="w-3 h-3" />
+                          <ArrowCounterClockwise className="w-3 h-3" />
                           {t('courses.create.ai.retry')}
                         </button>
                       ) : (

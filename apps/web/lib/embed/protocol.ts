@@ -10,12 +10,23 @@ export const EMBED_PROTOCOL_VERSION = 1
 
 export type EmbedEventType = 'ready' | 'resize' | 'complete' | 'media' | 'link_click' | 'unavailable'
 
+/** What a resource embed shows; activity embeds send no `kind`. */
+export type EmbeddedKind = 'play' | 'podcast'
+
 export interface EmbedMessage {
   source: typeof EMBED_SOURCE
   version: typeof EMBED_PROTOCOL_VERSION
   type: EmbedEventType
+  /** The embedded activity, or the resource of a resource embed. */
   activityId: string
+  kind?: EmbeddedKind
   [key: string]: unknown
+}
+
+/** A message from an embed (checks the shape only; callers check `event.source`). */
+export function isEmbedMessage(data: unknown): data is EmbedMessage {
+  return !!data && typeof data === 'object' && (data as { source?: unknown }).source === EMBED_SOURCE &&
+    typeof (data as { type?: unknown }).type === 'string'
 }
 
 export function embedMessage(type: EmbedEventType, activityId: string, data: Record<string, unknown> = {}): EmbedMessage {

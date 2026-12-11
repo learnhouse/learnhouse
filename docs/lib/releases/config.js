@@ -17,10 +17,6 @@ export const NPM_PACKAGES = ['@learnhouse/sdk', '@learnhouse/react', '@learnhous
 
 export const APP_IMAGE = 'ghcr.io/learnhouse/app'
 
-/** ISR window for every /releases page and for the underlying fetches. */
-export const RELEASES_REVALIDATE_SECONDS = 3600
-export const RELEASES_CACHE_TAG = 'releases'
-
 /** CLI releases are tagged `cli-x.y.z`; everything else is an app release. */
 export const CLI_TAG_PREFIX = 'cli-'
 

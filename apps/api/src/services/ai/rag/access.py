@@ -169,9 +169,12 @@ async def readable_activity_ids(
         )
 
     readable: set[int] = set()
+    # Retrieved rows often share chapters: work out each chapter's drip
+    # release once, not once per activity.
+    drip_locked: dict[int, bool] = {}
     for activity_id, (activity, chapter) in activities.items():
         grant = scope.courses[activity.course_id]
-        if await _activity_readable(activity, chapter, grant, scope, accessible, db_session):
+        if await _activity_readable(activity, chapter, grant, scope, accessible, db_session, drip_locked):
             readable.add(activity_id)
     for other in scope.co_readers:
         if not readable:
@@ -225,6 +228,7 @@ async def _activity_readable(
     scope: RagAccessScope,
     accessible: set[str],
     db_session: AsyncSession,
+    drip_locked: Optional[dict[int, bool]] = None,
 ) -> bool:
     if not activity.published and not (grant.is_admin or grant.is_author):
         return False
@@ -250,11 +254,17 @@ async def _activity_readable(
     # Chapters the course's drip schedule hasn't released yet stay out of the
     # assistant's answers, like they stay out of the course page.
     if chapter is not None and not (grant.is_admin or grant.is_author):
-        course = await db_session.get(Course, activity.course_id)
-        if course is not None:
-            drip = await chapter_drip_state(course, chapter, scope.current_user, db_session)
-            if drip is not None and drip.locked:
-                return False
+        if drip_locked is None:
+            drip_locked = {}
+        if chapter.id not in drip_locked:
+            course = await db_session.get(Course, activity.course_id)
+            drip = (
+                await chapter_drip_state(course, chapter, scope.current_user, db_session)
+                if course is not None else None
+            )
+            drip_locked[chapter.id] = drip is not None and drip.locked
+        if drip_locked[chapter.id]:
+            return False
 
     return await check_ee_activity_paid_access(
         request=scope.request,

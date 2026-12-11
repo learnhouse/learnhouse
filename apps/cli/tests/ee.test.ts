@@ -87,9 +87,9 @@ describe('EE helpers', () => {
 describe('generateEeDockerCompose (single)', () => {
   const yml = generateEeDockerCompose(baseEe())
   it('uses the EE registry images', () => {
-    expect(yml).toContain('images.learnhouse.app/enterprise-backend:${EE_IMAGE_TAG:-prod}')
-    expect(yml).toContain('images.learnhouse.app/enterprise-frontend:${EE_IMAGE_TAG:-prod}')
-    expect(yml).toContain('images.learnhouse.app/enterprise-collab:${EE_IMAGE_TAG:-prod}')
+    expect(yml).toContain('container-images.learnhouse.app/enterprise-backend:${EE_IMAGE_TAG:-prod}')
+    expect(yml).toContain('container-images.learnhouse.app/enterprise-frontend:${EE_IMAGE_TAG:-prod}')
+    expect(yml).toContain('container-images.learnhouse.app/enterprise-collab:${EE_IMAGE_TAG:-prod}')
   })
   it('namespaces project by deploymentId', () => {
     expect(yml).toContain('name: learnhouse-abcd1234')

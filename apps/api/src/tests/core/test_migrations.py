@@ -183,6 +183,7 @@ class TestHelpers:
     @pytest.mark.parametrize("url,expected", [
         ("postgresql+asyncpg://u:p@h/db", "postgresql://u:p@h/db"),
         ("postgresql+psycopg2://u:p@h/db", "postgresql://u:p@h/db"),
+        ("postgresql+psycopg://u:p@h/db", "postgresql://u:p@h/db"),
         ("postgres://u:p@h/db", "postgresql://u:p@h/db"),
         ("postgresql://u:p@h/db", "postgresql://u:p@h/db"),
         ("sqlite:///x.db", "sqlite:///x.db"),
@@ -247,6 +248,23 @@ class TestDeferredIndexes:
         assert 'DROP INDEX CONCURRENTLY IF EXISTS "ix_a"' in statements
         assert "Could not build index ix_a" in caplog.text
 
+    def test_unique_partial_index_runs_its_preparation_first(self, caplog):
+        engine, connection = self._engine()
+        built = migrations.build_indexes_concurrently(
+            engine, [("uq_a", "t", ["a", "b"], {"unique": True, "where": "status = 'pending'", "before": ["DELETE FROM t"]})]
+        )
+        assert built == ["uq_a"]
+        statements = [str(call.args[0]) for call in connection.execute.call_args_list]
+        assert statements == [
+            "DELETE FROM t",
+            'CREATE UNIQUE INDEX CONCURRENTLY IF NOT EXISTS "uq_a" ON "t" ("a", "b") WHERE status = \'pending\'',
+        ]
+        # A unique index that can't be built is an error in the log.
+        engine, _ = self._engine([RuntimeError("duplicate"), None])
+        with caplog.at_level(logging.WARNING):
+            assert migrations.build_indexes_concurrently(engine, [("uq_b", "t", ["a"], {"unique": True})]) == []
+        assert any(r.levelno == logging.ERROR and "uq_b" in r.getMessage() for r in caplog.records)
+
     def test_failed_drop_only_logs(self, caplog):
         engine, _ = self._engine([RuntimeError("canceled"), RuntimeError("gone")])
         with caplog.at_level(logging.WARNING):
@@ -265,6 +283,65 @@ class TestDeferredIndexes:
             ensure_schema(db_url, metadata=_models())
         assert build.call_args.args[1] == [("ix_x", "widget", ["name"])]
         assert "Built indexes concurrently: ix_x" in caplog.text
+
+    def test_builds_give_up_quickly_instead_of_stalling_startup(self):
+        engine, connection = self._engine()
+        migrations.build_indexes_concurrently(engine, [("ix_a", "t", ["c"])])
+        assert [c.args[0] for c in connection.exec_driver_sql.call_args_list] == [
+            f"SET lock_timeout = '{migrations.BUILD_LOCK_TIMEOUT}'",
+            f"SET statement_timeout = '{migrations.BUILD_STATEMENT_TIMEOUT}'",
+        ]
+
+    def test_guarded_unique_indexes_missing_or_invalid_are_queued(self):
+        connection = MagicMock()
+        connection.dialect.name = "postgresql"
+        connection.dialect.identifier_preparer.quote = lambda name: f'"{name}"'
+        # The membership index was left invalid; the invitation one is fine.
+        connection.execute.return_value.all.return_value = [
+            ("uq_userorganization_user_org", False), ("uq_org_invitation_pending_email", True),
+        ]
+        inspector = MagicMock()
+        inspector.has_table.return_value = True
+        with patch.object(migrations, "inspect", return_value=inspector):
+            todo = migrations.guarded_indexes_to_build(connection)
+        assert [t[0] for t in todo] == ["uq_userorganization_user_org"]
+        name, table, columns, options = todo[0]
+        assert options["unique"] is True
+        assert options["before"][0] == 'DROP INDEX CONCURRENTLY IF EXISTS "uq_userorganization_user_org"'
+        assert "DELETE FROM userorganization" in options["before"][1]
+
+        # Missing (no row) on a table that exists: queued without a drop; a
+        # table that doesn't exist yet: skipped.
+        connection.execute.return_value.all.return_value = []
+        inspector.has_table.side_effect = lambda table: table == "org_invitation"
+        with patch.object(migrations, "inspect", return_value=inspector):
+            todo = migrations.guarded_indexes_to_build(connection)
+        assert [t[0] for t in todo] == ["uq_org_invitation_pending_email"]
+        assert not todo[0][3]["before"][0].startswith("DROP")
+
+        sqlite = MagicMock()
+        sqlite.dialect.name = "sqlite"
+        assert migrations.guarded_indexes_to_build(sqlite) == []
+
+    def test_runner_queues_guarded_indexes_once(self, db_url):
+        ensure_schema(db_url, metadata=_models())
+        guard = ("uq_x", "widget", ["name"], {"unique": True})
+
+        def upgrade(config, target):
+            config.attributes[migrations.DEFERRED_INDEXES].append(guard)
+
+        with patch.object(migrations.command, "upgrade", side_effect=upgrade), \
+             patch.object(migrations, "guarded_indexes_to_build", return_value=[guard, ("uq_y", "widget", ["id"], {})]), \
+             patch.object(migrations, "build_indexes_concurrently", return_value=[]) as build:
+            ensure_schema(db_url, metadata=_models())
+        assert [entry[0] for entry in build.call_args.args[1]] == ["uq_x", "uq_y"]
+
+    def test_guard_check_failure_does_not_block_startup(self, db_url):
+        ensure_schema(db_url, metadata=_models())
+        with patch.object(migrations, "guarded_indexes_to_build", side_effect=RuntimeError("boom")), \
+             patch.object(migrations, "build_indexes_concurrently", return_value=[]) as build:
+            ensure_schema(db_url, metadata=_models())
+        assert build.call_args.args[1] == []
 
     def test_hand_run_alembic_has_no_deferral_list(self):
         assert migrations.DEFERRED_INDEXES not in migrations.alembic_config().attributes
@@ -299,20 +376,98 @@ class TestPostgresOnlyParts:
         assert "SELECT pg_advisory_lock(:k)" in conn.statements
         assert "waiting" in caplog.text
 
-    def test_pgvector_missing_only_warns(self, caplog):
+    def test_pgvector_missing_only_warns(self, caplog, monkeypatch):
+        monkeypatch.setattr(migrations, "_pgvector_missing", False)
         engine = MagicMock()
         engine.dialect.name = "postgresql"
         engine.begin.side_effect = RuntimeError("no vector")
         with caplog.at_level(logging.WARNING):
-            migrations._ensure_extensions(engine)
+            assert migrations._ensure_extensions(engine) is False
         assert "pgvector extension not available" in caplog.text
+        assert migrations.pgvector_available() is False
 
-    def test_pgvector_created(self):
+    def test_pgvector_created(self, monkeypatch):
+        monkeypatch.setattr(migrations, "_pgvector_missing", True)
         engine = MagicMock()
         engine.dialect.name = "postgresql"
-        migrations._ensure_extensions(engine)
+        assert migrations._ensure_extensions(engine) is True
         executed = engine.begin.return_value.__enter__.return_value.execute.call_args.args[0]
         assert "CREATE EXTENSION IF NOT EXISTS vector" in str(executed)
+        assert migrations.pgvector_available() is True
+
+    def test_non_postgres_has_no_extension_step(self):
+        engine = MagicMock()
+        engine.dialect.name = "sqlite"
+        assert migrations._ensure_extensions(engine) is True
+        engine.begin.assert_not_called()
+
+
+def _models_with_vector() -> MetaData:
+    from pgvector.sqlalchemy import Vector
+
+    md = _models()
+    Table(
+        "embedding", md,
+        Column("id", Integer, primary_key=True),
+        Column("widget_id", Integer),
+        Column("vec", Vector(3)),
+        Index("ix_embedding_widget", "widget_id"),
+    )
+    return md
+
+
+class TestWithoutPgvector:
+    """A database without pgvector still gets every other table."""
+
+    @pytest.fixture(autouse=True)
+    def _no_pgvector(self, monkeypatch):
+        monkeypatch.setattr(migrations, "_ensure_extensions", lambda engine: False)
+
+    def test_vector_tables_are_found(self):
+        assert migrations._vector_tables(_models_with_vector()) == {"embedding"}
+
+    def test_empty_database_skips_the_vector_table(self, db_url):
+        report = ensure_schema(db_url, metadata=_models_with_vector())
+        assert report.state == "empty"
+        tables = set(_tables(db_url))
+        assert {"widget", "gadget"} <= tables
+        assert "embedding" not in tables
+
+    def test_unstamped_and_stamped_paths_skip_it_too(self, db_url):
+        ensure_schema(db_url, metadata=_models())
+        engine = create_engine(db_url)
+        with engine.begin() as c:
+            c.execute(text("DROP TABLE alembic_version"))
+        engine.dispose()
+        report = ensure_schema(db_url, metadata=_models_with_vector())
+        assert report.state == "unstamped" and report.reconciled == []
+        with patch.object(migrations.command, "upgrade"):
+            report = ensure_schema(db_url, metadata=_models_with_vector())
+        assert report.state == "stamped" and report.reconciled == []
+        assert "embedding" not in _tables(db_url)
+
+    def test_reconcile_leaves_excluded_columns_and_indexes(self, db_url):
+        from pgvector.sqlalchemy import Vector
+
+        engine = create_engine(db_url)
+        with engine.begin() as c:
+            c.execute(text("CREATE TABLE embedding (id INTEGER PRIMARY KEY, widget_id INTEGER)"))
+        md = MetaData()
+        Table(
+            "embedding", md,
+            Column("id", Integer, primary_key=True),
+            Column("widget_id", Integer),
+            Column("vec", Vector(3)),
+            Index("ix_embedding_widget", "widget_id"),
+        )
+        with engine.begin() as c:
+            applied, _ = reconcile(c, md, exclude_tables=frozenset({"embedding"}))
+        engine.dispose()
+        assert applied == []
+
+    @pytest.mark.parametrize("diff", [["modify_type"], ("remove_table",), ("remove_table", MagicMock())])
+    def test_diff_table_of_other_kinds(self, diff):
+        assert migrations._diff_table(diff) is None
 
 
 class TestStartupHook:

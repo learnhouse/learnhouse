@@ -19,11 +19,25 @@ import { safeRedirectUrl } from '@services/auth/redirects'
 import i18n from '@/lib/i18n'
 import { safeExternalUrl } from '@services/security/url'
 import { AUTH_EXPIRED_EVENT, AUTH_REFRESHED_EVENT } from '@/lib/auth/events'
+import { buildGoogleAuthorizeBody } from '@/lib/auth/googleAuthorizeBody'
+import { clearOAuthContextCookies, setOAuthContextCookies } from '@/lib/auth/oauthCookiesClient'
+import { isSafeNextPath } from '@/lib/auth/signup'
+import {
+  activeImpersonation,
+  dispatchImpersonationEnded,
+  fetchAuthRefresh,
+  impersonationRefreshGone,
+  setActiveImpersonation,
+  type ImpersonationSession,
+} from '@/lib/auth/impersonation'
+import { readDocumentCookie, writeDocumentCookie } from '@/lib/cookies'
 
 // Types matching NextAuth's session structure
 export interface Session {
   user: any | undefined
   roles?: string[] | undefined
+  // Set while an impersonation acts as this user (see lib/auth/impersonation).
+  impersonation?: ImpersonationSession | null
   tokens?: {
     access_token?: string | undefined
     refresh_token?: string | undefined
@@ -128,10 +142,13 @@ interface AuthContextValue {
   // throws on the generic 200. `completeMagicLink` consumes the token from the
   // link and either establishes a session or (for 2FA accounts) returns an
   // mfa_token the login page can pick up, mirroring completeMfaLogin.
-  requestMagicLink: (_email: string, _orgSlug?: string) => Promise<MagicLinkRequestResult>
+  // `next` (an internal path) is where the link signs them in to.
+  requestMagicLink: (_email: string, _orgSlug?: string, _next?: string | null) => Promise<MagicLinkRequestResult>
   completeMagicLink: (
     _token: string,
-    _options?: { callbackUrl?: string; redirect?: boolean }
+    // lookupSession: false skips the follow-up roles lookup, for a caller that
+    // leaves the page right after (the next page restores the session anyway).
+    _options?: { callbackUrl?: string; redirect?: boolean; lookupSession?: boolean }
   ) => Promise<SignInResult>
 }
 
@@ -180,12 +197,12 @@ function setOAuthStateCookie(csrf: string): void {
   // 5 minute expiry matching the state validation window
   const expires = new Date(Date.now() + 5 * 60 * 1000).toUTCString()
   const value = JSON.stringify({ csrf, timestamp: Date.now() })
-  document.cookie = `${OAUTH_STATE_COOKIE}=${encodeURIComponent(value)}; path=/${sameSiteAttr}${secureAttr}${domainAttr}; expires=${expires}`
+  writeDocumentCookie(`${OAUTH_STATE_COOKIE}=${encodeURIComponent(value)}; path=/${sameSiteAttr}${secureAttr}${domainAttr}; expires=${expires}`)
 }
 
 function getOAuthStateCookie(): { csrf: string; timestamp: number } | null {
   try {
-    const cookies = document.cookie.split(';')
+    const cookies = readDocumentCookie().split(';')
     for (const cookie of cookies) {
       const [name, ...rest] = cookie.trim().split('=')
       if (name === OAUTH_STATE_COOKIE) {
@@ -198,9 +215,63 @@ function getOAuthStateCookie(): { csrf: string; timestamp: number } | null {
   return null
 }
 
+/**
+ * Start the Google OAuth redirect. Shared by the context `signIn` (login page)
+ * and the standalone `signIn` export (signup pages) so both send the payload
+ * /api/auth/google/authorize validates: `state` is an object the server signs,
+ * not a pre-encoded string. Resolves with an error result instead of throwing,
+ * so callers can show it; on success it navigates away.
+ */
+export async function startGoogleOAuth(callbackUrl: string): Promise<SignInResult | void> {
+  const csrfToken = generateSecureToken()
+
+  // Store CSRF token in cookie for validation on callback
+  setOAuthStateCookie(csrfToken)
+
+  const body = buildGoogleAuthorizeBody({
+    // Always use main domain for redirect URI; only one URI registered with Google
+    redirectUri: `${window.location.protocol}//${getLEARNHOUSE_DOMAIN_VAL()}/auth/callback/google`,
+    callbackUrl,
+    csrf: csrfToken,
+    // For custom domains, ask for returnOrigin so the main domain callback can bounce back
+    returnOrigin: isCustomDomain() ? window.location.origin : undefined,
+  })
+
+  try {
+    // Get Google OAuth URL from server (client ID lives server-side only)
+    const authResponse = await fetch('/api/auth/google/authorize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+
+    if (!authResponse.ok) {
+      const errorData = await authResponse.json().catch(() => ({}))
+      console.error('Google OAuth initiation failed:', errorData)
+      return {
+        ok: false,
+        error: errorData.error || i18n.t('auth.errors.google_not_configured'),
+        url: null,
+        status: authResponse.status,
+      }
+    }
+
+    const { url: googleAuthUrl } = await authResponse.json()
+    const safeGoogleUrl = safeExternalUrl(googleAuthUrl)
+    if (safeGoogleUrl) {
+      window.location.href = safeGoogleUrl
+      return
+    }
+    return { ok: false, error: i18n.t('auth.errors.google_not_configured'), url: null, status: 500 }
+  } catch (error) {
+    console.error('Google OAuth initiation failed:', error)
+    return { ok: false, error: i18n.t('common.something_went_wrong'), url: null, status: 0 }
+  }
+}
+
 function clearOAuthStateCookie(): void {
   const { secureAttr, domainAttr, sameSiteAttr } = getCookieAttributes()
-  document.cookie = `${OAUTH_STATE_COOKIE}=; path=/${sameSiteAttr}${secureAttr}${domainAttr}; expires=Thu, 01 Jan 1970 00:00:00 GMT`
+  writeDocumentCookie(`${OAUTH_STATE_COOKIE}=; path=/${sameSiteAttr}${secureAttr}${domainAttr}; expires=Thu, 01 Jan 1970 00:00:00 GMT`)
 }
 
 function clearSessionMarker(): void {
@@ -208,8 +279,8 @@ function clearSessionMarker(): void {
 
   const { secureAttr, domainAttr, sameSiteAttr } = getCookieAttributes()
   const expired = 'expires=Thu, 01 Jan 1970 00:00:00 GMT'
-  document.cookie = `LH_session=; path=/${sameSiteAttr}${secureAttr}${domainAttr}; ${expired}`
-  document.cookie = `LH_session=; path=/${sameSiteAttr}${secureAttr}; ${expired}`
+  writeDocumentCookie(`LH_session=; path=/${sameSiteAttr}${secureAttr}${domainAttr}; ${expired}`)
+  writeDocumentCookie(`LH_session=; path=/${sameSiteAttr}${secureAttr}; ${expired}`)
 }
 
 // Session Provider Component
@@ -324,9 +395,11 @@ export function SessionProvider({
     }
 
     const data = await response.json()
+    setActiveImpersonation(data.impersonation)
     return {
       user: data.user,
       roles: data.roles,
+      impersonation: data.impersonation ?? null,
       tokens: {
         access_token: token,
         refresh_token: undefined, // Stored in httpOnly cookie
@@ -340,7 +413,7 @@ export function SessionProvider({
   // names like `LH_session_backup`, falsely reporting a session.
   const hasSessionMarker = useCallback((): boolean => {
     if (typeof document === 'undefined') return false
-    return document.cookie.split('; ').some((c) => c.startsWith('LH_session='))
+    return readDocumentCookie().split('; ').some((c) => c.startsWith('LH_session='))
   }, [])
 
   // Refresh access token using refresh token cookie.
@@ -361,10 +434,15 @@ export function SessionProvider({
     refreshPromiseRef.current = (async () => {
       try {
         // Use Next.js API route to ensure cookies are set correctly
-        const response = await fetch('/api/auth/refresh', {
-          method: 'GET',
-          credentials: 'include',
-        })
+        const response = await fetchAuthRefresh((input, init) => fetch(input, init))
+
+        if (response.status === 410) {
+          // The impersonation this tab ran on is over; the backoffice staff
+          // member's own session is untouched. The banner takes the tab back to
+          // the console and says why (only a tab that ran on it).
+          impersonationRefreshGone(await response.json().catch(() => null))
+          return { status: 'transient' } as const
+        }
 
         if (!response.ok) {
           // 401/403 are the only statuses that mean the refresh cookie itself
@@ -605,7 +683,7 @@ export function SessionProvider({
   // Shared by password login and by second-factor completion so the two cannot
   // drift apart: a session established one way must be identical to the other.
   const establishSession = useCallback(
-    async (data: any, callbackUrl: string, redirect: boolean): Promise<SignInResult> => {
+    async (data: any, callbackUrl: string, redirect: boolean, lookupSession = true): Promise<SignInResult> => {
       // A refresh still in flight for whoever was signed in before must not
       // write its (older) session over this one when it resolves.
       authEpochRef.current++
@@ -627,15 +705,18 @@ export function SessionProvider({
       // Fetch full session with roles. The sign-in already succeeded (cookies
       // are set), so a failed lookup only means the roles arrive on the next
       // session fetch; reporting it as a failed sign-in would misdescribe it.
-      try {
-        const fullSession = await fetchUserSession(data.tokens.access_token, data.tokens.expiry)
-        if (fullSession) {
-          fullSession.tokens = newSession.tokens
-          setSession(fullSession)
-          sessionCacheRef.current = { data: fullSession, timestamp: Date.now() }
+      // Skipped (lookupSession: false) when the caller navigates away next.
+      if (lookupSession) {
+        try {
+          const fullSession = await fetchUserSession(data.tokens.access_token, data.tokens.expiry)
+          if (fullSession) {
+            fullSession.tokens = newSession.tokens
+            setSession(fullSession)
+            sessionCacheRef.current = { data: fullSession, timestamp: Date.now() }
+          }
+        } catch (error) {
+          console.warn('[auth] session lookup after sign-in failed, keeping session:', error)
         }
-      } catch (error) {
-        console.warn('[auth] session lookup after sign-in failed, keeping session:', error)
       }
 
       // Notify other tabs
@@ -714,12 +795,16 @@ export function SessionProvider({
   // generic detail (never revealing whether the account exists), except for a
   // 429 rate-limit, so this never throws on the happy path.
   const requestMagicLink = useCallback(
-    async (email: string, orgSlug?: string): Promise<MagicLinkRequestResult> => {
+    async (email: string, orgSlug?: string, next?: string | null): Promise<MagicLinkRequestResult> => {
       try {
         const response = await fetch('/api/auth/magic-link/request', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, ...(orgSlug ? { org_slug: orgSlug } : {}) }),
+          body: JSON.stringify({
+            email,
+            ...(orgSlug ? { org_slug: orgSlug } : {}),
+            ...(isSafeNextPath(next) ? { next } : {}),
+          }),
           credentials: 'include',
         })
 
@@ -759,9 +844,9 @@ export function SessionProvider({
   const completeMagicLink = useCallback(
     async (
       token: string,
-      options: { callbackUrl?: string; redirect?: boolean } = {}
+      options: { callbackUrl?: string; redirect?: boolean; lookupSession?: boolean } = {}
     ): Promise<SignInResult> => {
-      const { callbackUrl = '/', redirect = true } = options
+      const { callbackUrl = '/', redirect = true, lookupSession = true } = options
 
       try {
         const response = await fetch('/api/auth/magic-link/verify', {
@@ -813,7 +898,7 @@ export function SessionProvider({
         }
 
         return {
-          ...(await establishSession(data, callbackUrl, redirect)),
+          ...(await establishSession(data, callbackUrl, redirect, lookupSession)),
           redirect_to: data.redirect_to ?? null,
         }
       } catch (error) {
@@ -956,60 +1041,13 @@ export function SessionProvider({
         }
 
         if (provider === 'google') {
-          // Store org context in cookies before OAuth redirect
-          const { secureAttr, domainAttr, sameSiteAttr } = getCookieAttributes()
-          const baseAttributes = `; path=/${sameSiteAttr}${secureAttr}`
+          // Store org context in cookies before OAuth redirect (and drop any
+          // left from an earlier attempt).
+          setOAuthContextCookies({ orgSlug: options.orgSlug, orgId: options.orgId })
 
-          if (options.orgSlug || options.orgId) {
-            if (options.orgSlug) {
-              document.cookie = `LH_oauth_orgslug=${options.orgSlug}${baseAttributes}${domainAttr}`
-            }
-            if (options.orgId) {
-              document.cookie = `LH_oauth_org_id=${options.orgId}${baseAttributes}${domainAttr}`
-            }
-          }
-
-          // Generate CSRF token for state parameter. The server signs the final
-          // state (with returnOrigin pinned to this request's origin) so the
-          // callback can trust where it bounces the code.
-          const csrfToken = generateSecureToken()
-          const stateData = {
-            callbackUrl,
-            csrf: csrfToken,
-            timestamp: Date.now(),
-          }
-
-          // For custom domains, ask for returnOrigin so the main domain callback can bounce back
-          const returnOrigin = isCustomDomain() ? window.location.origin : undefined
-
-          // Store CSRF token in cookie for validation on callback
-          setOAuthStateCookie(csrfToken)
-
-          // Always use main domain for redirect URI; only one URI registered with Google
-          const redirectUri = `${window.location.protocol}//${getLEARNHOUSE_DOMAIN_VAL()}/auth/callback/google`
-
-          // Get Google OAuth URL from server (client ID lives server-side only)
-          const authResponse = await fetch('/api/auth/google/authorize', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ redirect_uri: redirectUri, state: stateData, returnOrigin }),
-          })
-
-          if (!authResponse.ok) {
-            const errorData = await authResponse.json().catch(() => ({}))
-            console.error('Google OAuth initiation failed:', errorData)
-            return {
-              ok: false,
-              error: errorData.error || i18n.t('auth.errors.google_not_configured'),
-              url: null,
-              status: authResponse.status,
-            }
-          }
-
-          const { url: googleAuthUrl } = await authResponse.json()
-          const safeGoogleUrl = safeExternalUrl(googleAuthUrl)
-          if (safeGoogleUrl) window.location.href = safeGoogleUrl
-          return
+          // The server signs the final state (with returnOrigin pinned to this
+          // request's origin) so the callback can trust where it bounces the code.
+          return startGoogleOAuth(callbackUrl)
         }
 
         // Unknown provider
@@ -1035,6 +1073,12 @@ export function SessionProvider({
   // Sign out function
   const handleSignOut = useCallback(async (options: SignOutOptions = {}) => {
     const { callbackUrl = '/', redirect = true } = options
+    // "Sign out" inside an impersonation ends the session (back to the
+    // console); the backoffice staff member behind it stays signed in.
+    if (activeImpersonation()) {
+      dispatchImpersonationEnded('ended')
+      return
+    }
 
     let logoutSuccess = false
     try {
@@ -1063,10 +1107,7 @@ export function SessionProvider({
     isRefreshingRef.current = false
 
     // Clear any auth cookies on client side
-    const { secureAttr, domainAttr } = getCookieAttributes()
-    const expireAttr = '; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-    document.cookie = `LH_oauth_orgslug=; path=/${expireAttr}${secureAttr}${domainAttr}`
-    document.cookie = `LH_oauth_org_id=; path=/${expireAttr}${secureAttr}${domainAttr}`
+    clearOAuthContextCookies()
 
     // Clear OAuth state
     clearOAuthStateCookie()
@@ -1098,7 +1139,7 @@ export function SessionProvider({
 
       const detail = (event as CustomEvent<{ callbackUrl?: string }>).detail
       const callbackUrl = detail?.callbackUrl
-        || (window.location.pathname.startsWith('/admin') ? '/admin/login' : '/login')
+        || (window.location.pathname.startsWith('/backoffice') ? '/backoffice/login' : '/login')
 
       handleSignOut({ callbackUrl, redirect: true }).catch((error) => {
         console.error('Forced sign-out failed:', error)
@@ -1257,53 +1298,11 @@ export async function signIn(
   // For now, we'll handle it differently for Google OAuth which needs redirect
 
   if (provider === 'google') {
-    // Store org context from cookies if present (for compatibility)
-    // The options should contain orgSlug and orgId if needed
-
-    // Generate CSRF token for state parameter
-    const csrfToken = generateSecureToken()
-    const callbackUrl = options?.callbackUrl || '/'
-    const stateData: Record<string, any> = {
-      callbackUrl,
-      csrf: csrfToken,
-      timestamp: Date.now(),
-    }
-
-    // For custom domains, embed returnOrigin so the main domain callback can bounce back
-    if (isCustomDomain()) {
-      stateData.returnOrigin = window.location.origin
-    }
-
-    const state = btoa(JSON.stringify(stateData))
-
-    // Store CSRF token in cookie for validation on callback
-    setOAuthStateCookie(csrfToken)
-
-    // Always use main domain for redirect URI; only one URI registered with Google
-    const redirectUri = `${window.location.protocol}//${getLEARNHOUSE_DOMAIN_VAL()}/auth/callback/google`
-
-    // Get Google OAuth URL from server (client ID lives server-side only)
-    const authResponse = await fetch('/api/auth/google/authorize', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ redirect_uri: redirectUri, state, scope: 'openid email profile' }),
-    })
-
-    if (!authResponse.ok) {
-      const errorData = await authResponse.json().catch(() => ({}))
-      console.error('Google OAuth initiation failed:', errorData)
-      return {
-        ok: false,
-        error: errorData.error || i18n.t('auth.errors.google_not_configured'),
-        url: null,
-        status: authResponse.status,
-      }
-    }
-
-    const { url: googleAuthUrl } = await authResponse.json()
-    const safeGoogleUrl = safeExternalUrl(googleAuthUrl)
-    if (safeGoogleUrl) window.location.href = safeGoogleUrl
-    return
+    // Org context travels in LH_oauth_* cookies the caller sets beforehand.
+    // This used to send a pre-encoded string `state`, which the authorize route
+    // rejects with 400 since it started signing state itself, so Google sign-up
+    // from the signup pages silently did nothing.
+    return startGoogleOAuth(options?.callbackUrl || '/')
   }
 
   // For credentials, we need context - this will be handled by the component
@@ -1319,6 +1318,10 @@ export async function signIn(
 // signOut function - matches NextAuth's API
 export async function signOut(options?: SignOutOptions): Promise<void> {
   const { callbackUrl = '/', redirect = true } = options || {}
+  if (activeImpersonation()) {
+    dispatchImpersonationEnded('ended')
+    return
+  }
 
   try {
     // Use Next.js API route to ensure cookies are cleared correctly
@@ -1331,10 +1334,7 @@ export async function signOut(options?: SignOutOptions): Promise<void> {
   }
 
   // Clear cookies
-  const { secureAttr, domainAttr } = getCookieAttributes()
-  const expireAttr = '; expires=Thu, 01 Jan 1970 00:00:00 GMT'
-  document.cookie = `LH_oauth_orgslug=; path=/${expireAttr}${secureAttr}${domainAttr}`
-  document.cookie = `LH_oauth_org_id=; path=/${expireAttr}${secureAttr}${domainAttr}`
+  clearOAuthContextCookies()
 
   // Clear OAuth state
   clearOAuthStateCookie()

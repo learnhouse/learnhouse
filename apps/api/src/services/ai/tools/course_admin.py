@@ -179,7 +179,7 @@ async def _creator_name(ctx: ToolContext, course: Course) -> str:
 
 async def _certificate_view(ctx: ToolContext, course: Course, *, with_issued: bool) -> dict:
     try:
-        await check_org_plan(course.org_id, "pro", "Certifications", ctx.db_session)
+        await check_org_plan(course.org_id, "pro", "Certifications", ctx.db_session, feature="certifications")
     except HTTPException as e:
         return {"available": False, "reason": str(e.detail)}
     try:
@@ -351,7 +351,7 @@ async def _set_course_certificate(ctx: ToolContext, p: SetCourseCertificateParam
 
     # Same gates as the certification routes: the plan, then the caller's
     # rights on this course (the certifications bucket for API tokens).
-    await check_org_plan(course.org_id, "pro", "Certifications", ctx.db_session)
+    await check_org_plan(course.org_id, "pro", "Certifications", ctx.db_session, feature="certifications")
     action = AccessAction.DELETE if p.enabled is False else AccessAction.UPDATE
     await _check_certification_access(ctx.request, ctx.db_session, ctx.user, course.course_uuid, action)
 

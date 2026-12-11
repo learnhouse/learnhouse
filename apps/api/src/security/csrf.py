@@ -14,7 +14,6 @@ server-to-server call (Next.js route handlers, collab, cron, integrations).
 
 import hmac
 import logging
-import os
 import re
 import time
 from typing import Callable
@@ -22,13 +21,14 @@ from urllib.parse import urlparse
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
-from config.config import get_learnhouse_config
+from config.config import get_learnhouse_config, shared_secret_from_env
 from src.core.middleware.cors import (
     _host_from,
     _single_tenancy_origin_regex,
     effective_allowed_regexp,
 )
 from src.security.auth import JWT_COOKIE_NAME, JWT_REFRESH_COOKIE_NAME
+from src.security.impersonation import IMPERSONATION_COOKIE
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,7 @@ _CUSTOM_DOMAIN_CACHE_MAX = 2048
 
 # Cookies that authenticate a browser session. Only requests carrying one of
 # these can be forged cross-site with the victim's credentials.
-AUTH_COOKIE_NAMES = (JWT_COOKIE_NAME, JWT_REFRESH_COOKIE_NAME)
+AUTH_COOKIE_NAMES = (JWT_COOKIE_NAME, JWT_REFRESH_COOKIE_NAME, IMPERSONATION_COOKIE)
 
 
 def _cors_origin_regex(config) -> str | None:
@@ -75,13 +75,13 @@ def _cors_origin_regex(config) -> str | None:
 
 
 def _matches_any_key(provided: str | None, env_names: tuple[str, ...]) -> bool:
-    """Constant-time compare of ``provided`` against each non-empty env key."""
+    """Constant-time compare of ``provided`` against each set, non-example env key."""
     if not provided:
         return False
     provided_b = provided.encode()
     matched = False
     for name in env_names:
-        expected = os.getenv(name, "")
+        expected = shared_secret_from_env(name)
         if expected and hmac.compare_digest(provided_b, expected.encode()):
             matched = True
     return matched
@@ -119,6 +119,22 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
                     "Regex-based origin matching is DISABLED.",
                     self.allowed_regexp, e,
                 )
+
+    async def __call__(self, scope, receive, send) -> None:
+        # Reads (GET/HEAD/OPTIONS) and websockets are never checked, so they
+        # skip BaseHTTPMiddleware's per-request task and body streams and go
+        # straight to the app. dispatch() would only have passed them through.
+        if scope["type"] != "http" or scope.get("method") not in STATE_CHANGING_METHODS:
+            await self.app(scope, receive, send)
+            return
+        # MCP is bearer-only (its auth middleware never reads a cookie), and a
+        # POST there can stream SSE, which BaseHTTPMiddleware breaks ("No
+        # response returned"). Nothing to forge, so it skips CSRF entirely.
+        path = scope.get("path", "")
+        if path == "/mcp" or path.startswith("/mcp/"):
+            await self.app(scope, receive, send)
+            return
+        await super().__call__(scope, receive, send)
 
     def _extract_origin_from_url(self, url: str) -> str | None:
         """Extract origin (scheme + host) from a URL."""

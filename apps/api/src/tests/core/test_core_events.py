@@ -153,6 +153,22 @@ def test_init_logging_attaches_a_stdout_handler():
         root.handlers = before
 
 
+def test_init_logging_keeps_request_urls_out_of_the_log():
+    """httpx logs each request URL at INFO; webhook tokens and OAuth access
+    tokens travel in those URLs, so it only logs warnings."""
+    root = logging.getLogger()
+    before = list(root.handlers)
+    try:
+        root.handlers = []
+        logging.getLogger("httpx").setLevel(logging.NOTSET)
+        logs.init_logging()
+        assert logging.getLogger("httpx").level == logging.WARNING
+        assert not logging.getLogger("httpx").isEnabledFor(logging.INFO)
+        assert logging.getLogger("httpcore").level == logging.WARNING
+    finally:
+        root.handlers = before
+
+
 def test_init_logging_is_idempotent():
     """Startup can run more than once in a process; a second call must not
     double every log line."""
@@ -394,13 +410,17 @@ async def test_startup_runs_and_shutdown_closes_the_mcp_session_manager(monkeypa
     calls = []
 
     class _Manager:
+        def __init__(self, name="mcp"):
+            self.name = name
+
         @asynccontextmanager
         async def run(self):
-            calls.append("mcp-start")
+            calls.append(f"{self.name}-start")
             yield
-            calls.append("mcp-stop")
+            calls.append(f"{self.name}-stop")
 
-    app = SimpleNamespace(state=SimpleNamespace(mcp_session_manager=_Manager()))
+    app = SimpleNamespace(state=SimpleNamespace(
+        mcp_session_manager=_Manager(), platform_mcp_session_manager=_Manager("platform")))
     monkeypatch.setattr(events, "get_learnhouse_config", lambda: SimpleNamespace(name="cfg"))
     for name in ("connect_to_db", "close_database"):
         monkeypatch.setattr(events, name, AsyncMock())
@@ -427,9 +447,10 @@ async def test_startup_runs_and_shutdown_closes_the_mcp_session_manager(monkeypa
     monkeypatch.setattr(events.asyncio, "create_task", create_task)
 
     await events.startup_app(app)()
-    assert calls == ["mcp-start"] and events._mcp_lifespan_stack is not None
+    assert calls == ["mcp-start", "platform-start"] and events._mcp_lifespan_stack is not None
     await events.shutdown_app(app)()
-    assert calls == ["mcp-start", "mcp-stop"] and events._mcp_lifespan_stack is None
+    assert calls == ["mcp-start", "platform-start", "platform-stop", "mcp-stop"]
+    assert events._mcp_lifespan_stack is None
 
 
 @pytest.mark.asyncio
@@ -496,3 +517,16 @@ async def test_periodic_migration_cleanup_logs_and_exits(monkeypatch, caplog):
             await events._periodic_migration_cleanup()
 
     assert "Periodic migration cleanup failed" in caplog.text
+
+
+async def test_paid_locked_activity_ids_many_uses_the_bulk_hook_when_there(monkeypatch):
+    monkeypatch.setattr(ee_hooks, "get_ee_hooks", lambda: None)
+    assert await ee_hooks.get_ee_paid_locked_activity_ids_many(None, [1, 2], None, None) is None
+
+    monkeypatch.setattr(ee_hooks, "get_ee_hooks", lambda: SimpleNamespace())
+    assert await ee_hooks.get_ee_paid_locked_activity_ids_many(None, [1, 2], None, None) is None
+
+    bulk = AsyncMock(return_value={1: {5}, 2: set()})
+    monkeypatch.setattr(ee_hooks, "get_ee_hooks", lambda: SimpleNamespace(paid_locked_activity_ids_many=bulk))
+    assert await ee_hooks.get_ee_paid_locked_activity_ids_many("req", [1, 2], "user", "db") == {1: {5}, 2: set()}
+    bulk.assert_awaited_once_with("req", [1, 2], "user", "db")

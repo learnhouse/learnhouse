@@ -18,7 +18,6 @@ The request endpoint never reveals whether an address has an account (always a
 200), so it cannot be used to enumerate users.
 """
 
-import html
 import logging
 import secrets
 from datetime import timedelta
@@ -32,7 +31,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.organizations import Organization
 from src.db.users import UserRead
 from src.security.auth import create_access_token, decode_jwt
-from src.services.email.utils import send_email
+from src.services.email.safe_text import email_user_name
 
 logger = logging.getLogger(__name__)
 
@@ -42,8 +41,12 @@ MAGIC_LOGIN_PURPOSE = "magic_login"
 MAGIC_LOGIN_TTL = timedelta(minutes=15)
 
 
-def issue_magic_login_token(email: str, org_id: Optional[int]) -> str:
-    """Mint a single-use magic-login JWT for ``email`` (optionally org-bound)."""
+def issue_magic_login_token(email: str, org_id: Optional[int], next_path: Optional[str] = None) -> str:
+    """Mint a single-use magic-login JWT for ``email`` (optionally org-bound).
+    ``next_path``, a same-host relative path (anything else is dropped), is
+    where signing in lands (such as an invitation page)."""
+    from src.services.users.email_verification import safe_next_path
+
     payload = {
         "sub": email,
         "purpose": MAGIC_LOGIN_PURPOSE,
@@ -51,6 +54,9 @@ def issue_magic_login_token(email: str, org_id: Optional[int]) -> str:
     }
     if org_id is not None:
         payload["org_id"] = org_id
+    safe_next = safe_next_path(next_path)
+    if safe_next:
+        payload["next"] = safe_next
     return create_access_token(data=payload, expires_delta=MAGIC_LOGIN_TTL)
 
 
@@ -67,6 +73,7 @@ def send_magic_login_email(
     email: str,
     base_url: str,
     token: str,
+    next_path: str | None = None,
     lang: str = "en",
     org_name: str | None = None,
     sender_name: str | None = None,
@@ -81,53 +88,20 @@ def send_magic_login_email(
     subject and copy, its logo (or name) in the header, its color on the
     button, its From display name. Without one it is a platform email.
     """
-    from src.services.email.translations import t
-    from src.services.users.emails import (
-        LOGO_SVG,
-        STYLES,
-        _brand_logo_html,
-        _button_style,
-        _email_layout,
-    )
+    from src.services.email.pipeline import send_email
+    from src.services.users.emails import org_brand
 
-    from src.services.email.safe_text import email_org_name, email_user_name
+    url = f"{base_url.rstrip('/')}/auth/magic?token={quote(token, safe='')}"
+    from src.services.users.email_verification import safe_next_path
 
-    # Names are attacker-controllable; never relay a link or header break.
-    org_name = email_org_name(org_name) if org_name else None
-    safe_token = quote(token, safe="")
-    login_url = html.escape(f"{base_url.rstrip('/')}/auth/magic?token={safe_token}")
-    safe_name = html.escape(email_user_name(user.username) if user.username else user.email)
-    white_label = bool(org_name)
-    brand = html.escape(org_name) if org_name else "LearnHouse"
-
-    heading = t(lang, "magic_login.heading", brand=brand)
-    body_text = t(lang, "magic_login.body", username=safe_name)
-    cta = t(lang, "magic_login.cta")
-    copy_paste = t(lang, "email_verification.copy_paste")
-
-    body_content = f"""
-        <h1 style="{STYLES['h1']}">{heading}</h1>
-        <p style="{STYLES['p']}">
-            {body_text}
-        </p>
-        <a href="{login_url}" style="{_button_style(brand_color if white_label else None)}">{cta}</a>
-        <p style="{STYLES['link_text']}">
-            {copy_paste}<br />{login_url}
-        </p>
-    """
+    safe_next = safe_next_path(next_path)
+    if safe_next:
+        # Where signing in lands (the same path is in the token, for verify).
+        url += f"&next={quote(safe_next, safe='')}"
+    username = email_user_name(user.username) if user.username else user.email
     return send_email(
-        to=email,
-        # Plain-text subject: the org name must not arrive HTML-escaped.
-        subject=t(lang, "magic_login.subject", brand=org_name or "LearnHouse"),
-        body=_email_layout(
-            title=heading,
-            body_content=body_content,
-            footer_note=t(lang, "magic_login.footer", brand=brand),
-            logo_html=_brand_logo_html(logo_url, org_name) if white_label else LOGO_SVG,
-            powered_by=white_label and powered_by,
-            lang=lang,
-        ),
-        sender_name=sender_name,
+        "account.magic_login", email, {"username": username, "url": url},
+        org=org_brand(org_name, lang, sender_name, logo_url, brand_color, powered_by), lang=lang,
     )
 
 

@@ -34,13 +34,14 @@ from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup, UserGroupRead
 from src.db.user_organizations import UserOrganization
 from src.db.users import (
+    AnonymousUser,
     APITokenUser,
     OrgMemberUserRead,
-    SuperadminAPITokenUser,
+    BackofficeAPITokenUser,
     User,
     UserRead,
 )
-from src.services.trail.trail import _build_trail_read
+from src.services.trail.trail import _build_trail_read, get_or_create_trail
 from src.core.ee_hooks import notify_ee_learner_progress
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
@@ -79,7 +80,17 @@ from src.services.security.profile_validation import validate_profile_fields
 
 
 def _require_api_token(current_user) -> APITokenUser:
-    """Ensure the current user is an API token."""
+    """Ensure the current user is an API token.
+
+    No credentials at all is a 401 (as everywhere else in the API); a user
+    session, which is authenticated but the wrong kind, is a 403.
+    """
+    if isinstance(current_user, AnonymousUser):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="This endpoint requires API token authentication",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if not isinstance(current_user, APITokenUser):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -91,17 +102,29 @@ def _require_api_token(current_user) -> APITokenUser:
 _TOKEN_ACTIONS = frozenset({"create", "read", "update", "delete"})
 
 
+async def _dispatch_learner_event(event_name: str, user: User, course: Course, extra: Optional[dict] = None) -> None:
+    """Fire a learning-progress webhook with the payload the learner-side
+    routes (src.services.trail.trail) send, so a headless integration that
+    drives progress through this API gets the same events as the app."""
+    data = {
+        "user": {"user_uuid": user.user_uuid, "email": user.email, "username": user.username},
+        **(extra or {}),
+        "course": {"course_uuid": course.course_uuid, "name": course.name},
+    }
+    await dispatch_webhooks(event_name=event_name, org_id=course.org_id, data=data)
+
+
 def _require_token_right(token_user, resource: str, action: str) -> None:
     """Refuse unless the token's rights grant ``action`` on ``resource``.
 
     Passing the org boundary only says which org a token may touch; what it
     may do there is its ``rights`` (``{"users": {"action_read": true, ...}}``,
     stored as a dict or a ``Rights`` model). A missing bucket or flag denies.
-    Superadmin tokens are not org-scoped rights holders and keep full access.
+    Backoffice tokens are not org-scoped rights holders and keep full access.
     """
     if action not in _TOKEN_ACTIONS:
         raise ValueError(f"Unknown token action: {action}")
-    if isinstance(token_user, SuperadminAPITokenUser):
+    if isinstance(token_user, BackofficeAPITokenUser):
         return
     rights = getattr(token_user, "rights", None) or {}
     bucket = rights.get(resource) if isinstance(rights, dict) else getattr(rights, resource, None)
@@ -227,14 +250,14 @@ async def _check_token_can_impersonate(
 
     Same reasoning as :func:`_check_token_can_assign_role`: elevated authority
     only comes from an interactive admin flow, so a leaked token cannot borrow
-    an org Admin/Maintainer's (or a platform superadmin's) session and inherit
+    an org Admin/Maintainer's (or a platform backoffice staff member's) session and inherit
     every check that trusts it.
     """
     org_id = token_user.org_id
-    if user.is_superadmin:
+    if user.is_backoffice_staff:
         raise HTTPException(
             status_code=403,
-            detail="API tokens cannot issue tokens for superadmin accounts",
+            detail="API tokens cannot issue tokens for backoffice accounts",
         )
 
     membership = (await db_session.execute(
@@ -308,10 +331,10 @@ async def _check_token_can_edit_account(
     The ``User`` row is shared by every org it belongs to, so a token may only
     rewrite it when the account is an ordinary member of the token's org alone.
     """
-    if user.is_superadmin:
+    if user.is_backoffice_staff:
         raise HTTPException(
             status_code=403,
-            detail="API tokens cannot modify superadmin accounts",
+            detail="API tokens cannot modify backoffice accounts",
         )
     await _check_token_can_manage_membership(user.id, org_id, db_session)
     await _check_not_member_elsewhere(
@@ -522,7 +545,7 @@ async def enroll_user(
     """Enroll a user in a course on their behalf."""
     _require_token_right(token_user, "courses", "update")
 
-    await _get_user_in_org(user_id, token_user.org_id, db_session)
+    user = await _get_user_in_org(user_id, token_user.org_id, db_session)
 
     course = (await db_session.execute(
         select(Course).where(
@@ -533,21 +556,8 @@ async def enroll_user(
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
 
-    # Ensure trail exists
-    trail = (await db_session.execute(
-        select(Trail).where(Trail.org_id == token_user.org_id, Trail.user_id == user_id)
-    )).scalars().first()
-    if not trail:
-        trail = Trail(
-            org_id=token_user.org_id,
-            user_id=user_id,
-            trail_uuid=f"trail_{uuid4()}",
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
-        )
-        db_session.add(trail)
-        await db_session.commit()
-        await db_session.refresh(trail)
+    # Ensure trail exists (race-safe against a parallel first enrollment)
+    trail = await get_or_create_trail(db_session, token_user.org_id, user_id)
 
     # Check for existing enrollment
     existing = (await db_session.execute(
@@ -578,6 +588,7 @@ async def enroll_user(
         user_id=user_id,
         properties={"course_uuid": course.course_uuid},
     )
+    await _dispatch_learner_event(analytics_events.COURSE_ENROLLED, user, course)
 
     trail_runs_raw = list((await db_session.execute(
         select(TrailRun).where(TrailRun.trail_id == trail.id, TrailRun.user_id == user_id)
@@ -652,6 +663,7 @@ async def get_user_enrollments(
 
     trail = (await db_session.execute(
         select(Trail).where(Trail.org_id == token_user.org_id, Trail.user_id == user_id)
+        .order_by(Trail.id)  # type: ignore[arg-type]
     )).scalars().first()
     if not trail:
         return TrailRead(
@@ -726,7 +738,7 @@ async def complete_activity(
     """Mark an activity as completed on behalf of a user."""
     _require_token_right(token_user, "courses", "update")
 
-    await _get_user_in_org(user_id, token_user.org_id, db_session)
+    user = await _get_user_in_org(user_id, token_user.org_id, db_session)
 
     activity = (await db_session.execute(
         select(Activity).where(Activity.activity_uuid == activity_uuid)
@@ -738,21 +750,8 @@ async def complete_activity(
     if not course or course.org_id != token_user.org_id:
         raise HTTPException(status_code=404, detail="Activity not found")
 
-    # Ensure trail exists
-    trail = (await db_session.execute(
-        select(Trail).where(Trail.org_id == token_user.org_id, Trail.user_id == user_id)
-    )).scalars().first()
-    if not trail:
-        trail = Trail(
-            org_id=token_user.org_id,
-            user_id=user_id,
-            trail_uuid=f"trail_{uuid4()}",
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
-        )
-        db_session.add(trail)
-        await db_session.commit()
-        await db_session.refresh(trail)
+    # Ensure trail exists (race-safe against a parallel first enrollment)
+    trail = await get_or_create_trail(db_session, token_user.org_id, user_id)
 
     # Ensure trail run exists
     trailrun = (await db_session.execute(
@@ -813,6 +812,10 @@ async def complete_activity(
                 "activity_type": activity.activity_type if activity.activity_type else "",
             },
         )
+        await _dispatch_learner_event(
+            analytics_events.ACTIVITY_COMPLETED, user, course,
+            {"activity": {"activity_uuid": activity_uuid, "activity_type": activity.activity_type or ""}},
+        )
 
     # Check course completion. The completion signal must come from actual
     # completion (is_course_fully_completed), NOT from the certificate helper's
@@ -837,6 +840,10 @@ async def complete_activity(
             user_id=user_id,
             properties={"course_uuid": course.course_uuid},
         )
+        # Only on the completion that finished the course, as in the app;
+        # re-marking a done activity must not re-announce the course.
+        if is_new:
+            await _dispatch_learner_event(analytics_events.COURSE_COMPLETED, user, course)
 
     notify_ee_learner_progress(user_id, course.id)
 
@@ -904,7 +911,7 @@ async def complete_course(
     """Mark all activities in a course as completed for a user."""
     _require_token_right(token_user, "courses", "update")
 
-    await _get_user_in_org(user_id, token_user.org_id, db_session)
+    user = await _get_user_in_org(user_id, token_user.org_id, db_session)
 
     course = (await db_session.execute(
         select(Course).where(
@@ -915,21 +922,8 @@ async def complete_course(
     if not course:
         raise HTTPException(status_code=404, detail="Course not found")
 
-    # Ensure trail exists
-    trail = (await db_session.execute(
-        select(Trail).where(Trail.org_id == token_user.org_id, Trail.user_id == user_id)
-    )).scalars().first()
-    if not trail:
-        trail = Trail(
-            org_id=token_user.org_id,
-            user_id=user_id,
-            trail_uuid=f"trail_{uuid4()}",
-            creation_date=str(datetime.now()),
-            update_date=str(datetime.now()),
-        )
-        db_session.add(trail)
-        await db_session.commit()
-        await db_session.refresh(trail)
+    # Ensure trail exists (race-safe against a parallel first enrollment)
+    trail = await get_or_create_trail(db_session, token_user.org_id, user_id)
 
     # Ensure trail run exists
     trailrun = (await db_session.execute(
@@ -1019,6 +1013,8 @@ async def complete_course(
             user_id=user_id,
             properties={"course_uuid": course.course_uuid},
         )
+        if new_count:
+            await _dispatch_learner_event(analytics_events.COURSE_COMPLETED, user, course)
 
     notify_ee_learner_progress(user_id, course.id)
 
@@ -1132,7 +1128,7 @@ async def get_user_trail_detail(
         select(Trail).where(
             Trail.org_id == token_user.org_id,
             Trail.user_id == user_id,
-        )
+        ).order_by(Trail.id)  # type: ignore[arg-type]
     )).scalars().first()
 
     empty_shell = {
@@ -1305,10 +1301,12 @@ async def provision_user(
 ) -> UserRead:
     """Create a user and attach them to the token's org in one call.
 
-    Designed for SSO/JIT provisioning: email is auto-verified and the user
-    bypasses the normal email-verification flow.
+    Designed for SSO/JIT provisioning: the user can sign in to the org at once
+    (no email-verification step), but the inbox counts as unproven until its
+    owner proves it, so the account can't claim invitations elsewhere.
     """
     _require_token_right(token_user, "users", "create")
+    from src.services.users.users import _INBOX_UNPROVEN
 
     name_check = validate_profile_fields({
         "username": username,
@@ -1360,7 +1358,9 @@ async def provision_user(
 
     # Never attach an existing global account: the token's org would gain
     # control of someone else's identity without their consent.
-    existing_user = (await db_session.execute(select(User).where(User.email == email))).scalars().first()
+    existing_user = (await db_session.execute(
+        select(User.id).where(func.lower(User.email) == email.strip().lower()).limit(1)
+    )).first()
     if existing_user:
         raise HTTPException(
             status_code=409,
@@ -1377,8 +1377,13 @@ async def provision_user(
         last_name=last_name,
         password=security_hash_password(password) if password else "",
         user_uuid=f"user_{uuid4()}",
+        # Verified for this org's sign-in, but nothing proved the owner holds
+        # the inbox (the token holder chose the address and the password): the
+        # unproven marker keeps other orgs' invitations to it out of reach
+        # until the owner proves it (an emailed link, Google, a verification
+        # email, a password reset or a magic link).
         email_verified=True,
-        email_verified_at=now.isoformat(),
+        email_verified_at=_INBOX_UNPROVEN,
         signup_method="admin_api",
         creation_date=str(now),
         update_date=str(now),
@@ -1397,6 +1402,12 @@ async def provision_user(
     )
     db_session.add(membership)
     await db_session.commit()
+    # Added with a role chosen here: invitations left for the address close.
+    from src.services.orgs.invitations.apply import close_pending_invitations
+
+    # The org's own admin added this person with a role of its choosing, so
+    # its invitations to the address are settled (whoever owns the inbox).
+    await close_pending_invitations(request, db_session, token_user.org_id, email, actor=token_user, owner_proven=True)
 
     await increase_feature_usage("members", token_user.org_id, db_session)
 
@@ -1471,6 +1482,10 @@ async def remove_user_from_org_admin(
     from src.services.mcp.oauth import revoke_member_grants
 
     await revoke_member_grants(db_session, user_id, token_user.org_id)
+    # Private notes live as long as the membership does.
+    from src.services.courses.activities.learner_notes import purge_member_notes
+
+    await purge_member_notes(db_session, token_user.org_id, [user_id])
     await db_session.commit()
 
     try:
@@ -1510,7 +1525,8 @@ async def get_user_by_email(
         select(User)
         .join(UserOrganization, UserOrganization.user_id == User.id)  # type: ignore
         .where(
-            User.email == email,
+            # Addresses are unique case-insensitively (signup, provisioning).
+            func.lower(User.email) == email.strip().lower(),
             UserOrganization.org_id == token_user.org_id,
         )
     )).scalars().first()
@@ -1648,7 +1664,7 @@ async def issue_magic_link(
     # link mints a full session for the target, so leaving it off made the
     # magic-link route a way around the impersonation rules rather than a
     # variation on them. A token that may not mint a session for an Admin,
-    # Maintainer or superadmin directly must not be able to mail itself one.
+    # Maintainer or backoffice directly must not be able to mail itself one.
     await _check_token_can_impersonate(user, token_user, db_session)
 
     safe_redirect = _validate_magic_link_redirect(redirect_to)
@@ -1908,33 +1924,23 @@ async def bulk_enroll_users(
         return {"enrolled": enrolled, "already_enrolled": already_enrolled, "skipped": skipped}
 
     now = datetime.now()
-    trails_by_user: dict[int, Trail] = {
-        t.user_id: t
-        for t in (await db_session.execute(
-            select(Trail).where(
-                Trail.org_id == token_user.org_id,
-                Trail.user_id.in_(to_enroll),
-            )
-        )).scalars().all()
-    }
+    trails_by_user: dict[int, Trail] = {}
+    for t in (await db_session.execute(
+        select(Trail).where(
+            Trail.org_id == token_user.org_id,
+            Trail.user_id.in_(to_enroll),
+        ).order_by(Trail.id)  # type: ignore[arg-type]
+    )).scalars().all():
+        trails_by_user.setdefault(t.user_id, t)  # oldest wins on legacy duplicates
 
-    # Create missing trails in one flush
-    new_trails = []
-    for user_id in to_enroll:
+    # Create missing trails (each under its creation lock, flushed; the lock
+    # is held until this transaction commits). Locks are taken in id order so
+    # two overlapping bulk enrolls can't deadlock each other.
+    for user_id in sorted(to_enroll):
         if user_id not in trails_by_user:
-            t = Trail(
-                org_id=token_user.org_id,
-                user_id=user_id,
-                trail_uuid=f"trail_{uuid4()}",
-                creation_date=str(now),
-                update_date=str(now),
+            trails_by_user[user_id] = await get_or_create_trail(
+                db_session, token_user.org_id, user_id, commit=False
             )
-            new_trails.append(t)
-            db_session.add(t)
-    if new_trails:
-        await db_session.flush()
-        for t in new_trails:
-            trails_by_user[t.user_id] = t
 
     # Batch-insert all trail runs
     for user_id in to_enroll:
@@ -1951,6 +1957,10 @@ async def bulk_enroll_users(
 
     await db_session.commit()
 
+    enrolled_users = {
+        u.id: u
+        for u in (await db_session.execute(select(User).where(User.id.in_(enrolled)))).scalars().all()
+    }
     for user_id in enrolled:
         await track(
             event_name=analytics_events.COURSE_ENROLLED,
@@ -1958,6 +1968,7 @@ async def bulk_enroll_users(
             user_id=user_id,
             properties={"course_uuid": course.course_uuid},
         )
+        await _dispatch_learner_event(analytics_events.COURSE_ENROLLED, enrolled_users[user_id], course)
 
     return {
         "enrolled": enrolled,
@@ -2005,7 +2016,7 @@ async def list_course_enrollments(
         .limit(limit)
     )).all()
 
-    # SECURITY: org-scoped member view (no is_superadmin, extra_metadata cut
+    # SECURITY: org-scoped member view (no is_backoffice_staff, extra_metadata cut
     # down to this org's signup fields), not the global UserRead.
     meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
     return [
@@ -2206,47 +2217,63 @@ async def add_usergroup_member(
     user_id: int,
     db_session: AsyncSession,
 ) -> dict:
-    """Add a user to a user group. User and group must both be in the token's org."""
+    """Add a user to a user group by hand. User and group must both be in the
+    token's org.
+
+    Goes through the same membership model as the dashboard: a ``manual``
+    source is added to the person's row (a member through rules or a
+    sub-group gets the manual reason on top), then parent groups' inherited
+    membership is refreshed. 400 when they are already a direct member."""
+    from src.services.usergroups.membership import (
+        DIRECT_SOURCES,
+        add_source,
+        notify_members,
+        refresh_ancestors,
+        rows_for,
+        sources_of,
+    )
+
     _require_token_right(token_user, "usergroups", "update")
 
     await _get_user_in_org(user_id, token_user.org_id, db_session)
     group = await _get_usergroup_in_org(usergroup_uuid, token_user.org_id, db_session)
 
-    existing = (await db_session.execute(
-        select(UserGroupUser).where(
-            UserGroupUser.usergroup_id == group.id,
-            UserGroupUser.user_id == user_id,
-        )
-    )).scalars().first()
-    if existing:
+    row = (await rows_for(db_session, group.id)).get(user_id)
+    if row is not None and set(sources_of(row)) & set(DIRECT_SOURCES):
         raise HTTPException(status_code=400, detail="User is already in this group")
 
-    now = datetime.now()
-    member = UserGroupUser(
-        usergroup_id=group.id if group.id is not None else 0,
-        user_id=user_id,
-        org_id=token_user.org_id,
-        creation_date=str(now),
-        update_date=str(now),
+    status = await add_source(
+        db_session, group, user_id, "manual", actor_id=token_user.created_by_user_id or None,
+        row=row, lookup=False,
     )
-    db_session.add(member)
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_added",
-        org_id=token_user.org_id,
-        data={
-            "usergroup_id": group.id,
-            "usergroup_uuid": group.usergroup_uuid,
-            "user_ids": [user_id],
-        },
-    )
+    if status == "added":
+        await refresh_ancestors(db_session, group)
+        await notify_members(db_session, group, [user_id], "joined")
+        await dispatch_webhooks(
+            event_name="usergroup_users_added",
+            org_id=token_user.org_id,
+            data={
+                "usergroup_id": group.id,
+                "usergroup_uuid": group.usergroup_uuid,
+                "user_ids": [user_id],
+            },
+        )
 
     return {
         "detail": "User added to group",
         "usergroup_uuid": usergroup_uuid,
         "user_id": user_id,
+        "status": status,
     }
+
+
+_REMOVE_DETAILS = {
+    "removed": "User removed from group",
+    "kept": "User stays in the group through its rules or a sub-group",
+    "absent": "User is not a member of this group",
+}
 
 
 async def remove_usergroup_member(
@@ -2255,39 +2282,52 @@ async def remove_usergroup_member(
     user_id: int,
     db_session: AsyncSession,
 ) -> dict:
-    """Remove a user from a user group."""
+    """Remove a user's direct membership of a user group. Idempotent.
+
+    Like the dashboard, only the direct reasons (manual, code, import, domain)
+    are dropped: someone the group's rules or a sub-group still put there
+    stays (``kept``), so the next sync can't bring back a removal that never
+    really happened. ``status`` is ``removed``, ``kept`` or ``absent``; a
+    retry of an already-applied removal gets ``absent`` with a 200. 404 only
+    for an unknown user or group."""
+    from src.services.usergroups.membership import (
+        DIRECT_SOURCES,
+        refresh_ancestors,
+        remove_sources,
+        rows_for,
+        sources_of,
+    )
+
     _require_token_right(token_user, "usergroups", "update")
 
     await _get_user_in_org(user_id, token_user.org_id, db_session)
     group = await _get_usergroup_in_org(usergroup_uuid, token_user.org_id, db_session)
 
-    member = (await db_session.execute(
-        select(UserGroupUser).where(
-            UserGroupUser.usergroup_id == group.id,
-            UserGroupUser.user_id == user_id,
-        )
-    )).scalars().first()
-    if not member:
-        raise HTTPException(status_code=404, detail="User is not a member of this group")
-
-    await db_session.delete(member)
-    await db_session.commit()
-
-    await dispatch_webhooks(
-        event_name="usergroup_users_removed",
-        org_id=token_user.org_id,
-        data={
-            "usergroup_id": group.id,
-            "usergroup_uuid": group.usergroup_uuid,
-            "user_ids": [user_id],
-        },
-    )
-
-    return {
-        "detail": "User removed from group",
+    row = (await rows_for(db_session, group.id)).get(user_id)
+    status = await remove_sources(db_session, group, user_id, DIRECT_SOURCES, row=row, lookup=False)
+    result: dict = {
+        "detail": _REMOVE_DETAILS[status],
         "usergroup_uuid": usergroup_uuid,
         "user_id": user_id,
+        "status": status,
     }
+    if status == "kept":
+        result["sources"] = sources_of(row)
+    await db_session.commit()
+
+    if status == "removed":
+        await refresh_ancestors(db_session, group)
+        await dispatch_webhooks(
+            event_name="usergroup_users_removed",
+            org_id=token_user.org_id,
+            data={
+                "usergroup_id": group.id,
+                "usergroup_uuid": group.usergroup_uuid,
+                "user_ids": [user_id],
+            },
+        )
+
+    return result
 
 # -- Certification endpoints (read-only) --------------------------------------
 
@@ -2366,9 +2406,14 @@ async def update_user_profile(
     user = await _get_user_in_org(user_id, token_user.org_id, db_session)
     await _check_token_can_edit_account(user, token_user.org_id, db_session)
 
-    if "email" in updates and updates["email"] != user.email:
+    if "email" in updates and updates["email"] is not None and updates["email"] != user.email:
+        # Case-insensitive, like signup and provisioning: otherwise a token
+        # could give this account another user's address in different case.
         existing = (await db_session.execute(
-            select(User).where(User.email == updates["email"], User.id != user_id)
+            select(User).where(
+                func.lower(User.email) == str(updates["email"]).strip().lower(),
+                User.id != user_id,
+            )
         )).scalars().first()
         if existing:
             raise HTTPException(status_code=400, detail="Email already in use")
@@ -2480,6 +2525,13 @@ async def change_user_role(
     membership.update_date = str(datetime.now())
     db_session.add(membership)
     await db_session.commit()
+
+    # Same event and payload as a role change made in the dashboard.
+    await dispatch_webhooks(
+        event_name="user_role_changed",
+        org_id=token_user.org_id,
+        data={"user_id": user_id, "org_id": token_user.org_id, "new_role_uuid": role.role_uuid},
+    )
 
     try:
         from src.routers.users import _invalidate_session_cache
@@ -2683,6 +2735,7 @@ async def add_course_to_usergroup(
         event_name="usergroup_resources_added",
         org_id=token_user.org_id,
         data={
+            "usergroup_id": group.id,
             "usergroup_uuid": group.usergroup_uuid,
             "resource_uuids": [course.course_uuid],
         },
@@ -2722,6 +2775,7 @@ async def remove_course_from_usergroup(
         event_name="usergroup_resources_removed",
         org_id=token_user.org_id,
         data={
+            "usergroup_id": group.id,
             "usergroup_uuid": group.usergroup_uuid,
             "resource_uuids": [course_uuid],
         },

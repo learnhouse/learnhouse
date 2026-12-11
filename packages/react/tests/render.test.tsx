@@ -36,11 +36,12 @@ const meta = {
 }
 
 describe('LearnHouseActivity with a raw document', () => {
+  // The heading, not its table-of-contents entry, which shows the same text.
   // Block code is lazy-loaded; the first render in a fresh jsdom pays for it.
   beforeAll(async () => {
     mockFetch({ [`/courses/${COURSE}/meta`]: meta })
     const { unmount } = renderDoc()
-    await screen.findByText('Getting paid', {}, { timeout: 30000 })
+    await screen.findByText('Getting paid', { selector: 'h2' }, { timeout: 30000 })
     await screen.findByText('How long does your first payout take to arrive?', {}, { timeout: 30000 })
     unmount()
   }, 60000)
@@ -48,7 +49,7 @@ describe('LearnHouseActivity with a raw document', () => {
   it('renders the schema nodes and marks', async () => {
     mockFetch({ [`/courses/${COURSE}/meta`]: meta })
     const { container } = renderDoc()
-    await screen.findByText('Getting paid')
+    await screen.findByText('Getting paid', { selector: 'h2' })
     expect(container.querySelector('h2')?.id).toBe('heading-getting-paid')
     expect(container.querySelector('strong')?.textContent).toBe('weekly')
     expect(container.querySelector('em')?.textContent).toBe('automatic')
@@ -56,6 +57,12 @@ describe('LearnHouseActivity with a raw document', () => {
     expect(container.querySelector('ol.ordered-list li')).toBeTruthy()
     expect(container.querySelector('blockquote')?.textContent).toContain('Money in')
     expect(container.querySelector('table th')?.textContent).toBe('Plan')
+    // Typed table cells: the value stays in the text, the visual comes from the schema.
+    const progress = container.querySelector('td[data-cell-type="progress"]')
+    expect(progress?.textContent).toBe('100')
+    expect(progress?.getAttribute('data-lh-display')).toBe('100%')
+    expect(container.querySelector('td[data-cell-type="checkbox"]')?.getAttribute('data-lh-state')).toBe('on')
+    expect(container.querySelector('.lh-table-sortbar select')).toBeTruthy()
     expect(container.querySelector('hr')).toBeTruthy()
     const link = container.querySelector('a[href="https://example.com/fees"]')
     expect(link?.getAttribute('rel')).toContain('noopener')
@@ -64,7 +71,7 @@ describe('LearnHouseActivity with a raw document', () => {
   it('highlights code blocks like the editor', async () => {
     mockFetch({ [`/courses/${COURSE}/meta`]: meta })
     const { container } = renderDoc()
-    await screen.findByText('Getting paid')
+    await screen.findByText('Getting paid', { selector: 'h2' })
     const code = container.querySelector('pre code.language-javascript')
     expect(code?.textContent).toContain('amount * 0.029')
     expect(code?.querySelector('.hljs-keyword')?.textContent).toBe('const')
@@ -94,6 +101,16 @@ describe('LearnHouseActivity with a raw document', () => {
     )
   })
 
+  it('frames a video embed from a provider it has no player for, trim kept in the URL', async () => {
+    mockFetch({ [`/courses/${COURSE}/meta`]: meta })
+    const { container } = renderDoc()
+    const selector = 'iframe[src^="https://fast.wistia.net/embed/"]'
+    await waitFor(() => expect(container.querySelector(selector)).toBeTruthy(), { timeout: 10000 })
+    expect(container.querySelector(selector)!.getAttribute('src')).toBe(
+      'https://fast.wistia.net/embed/iframe/7127f2d70e?t=30',
+    )
+  })
+
   it('keeps the text of blocks it does not know', async () => {
     mockFetch({ [`/courses/${COURSE}/meta`]: meta })
     renderDoc()
@@ -120,7 +137,7 @@ describe('customization', () => {
     mockFetch({ [`/courses/${COURSE}/meta`]: meta })
     const Bold = ({ children }: any) => <b className="brand-bold">{children}</b>
     const { container } = renderDoc({ marks: { bold: Bold } })
-    await screen.findByText('Getting paid')
+    await screen.findByText('Getting paid', { selector: 'h2' })
     expect(container.querySelector('b.brand-bold')?.textContent).toBe('weekly')
   })
 
@@ -130,9 +147,12 @@ describe('customization', () => {
       hideBlocks: ['blockQuiz', 'table'],
       transformContent: (d: any) => ({ ...d, content: d.content.filter((n: any) => n.type !== 'blockquote') }),
     })
-    await screen.findByText('Getting paid')
-    expect(container.querySelector('table')).toBeNull()
-    expect(container.querySelector('blockquote')).toBeNull()
+    await screen.findByText('Getting paid', { selector: 'h2' })
+    // Hidden table blocks: an Experiences block's own table (property grid) and a chart's
+    // data table are not ones.
+    expect([...container.querySelectorAll('table')].filter((t) => !t.closest('[data-experience], .lh-chart'))).toHaveLength(0)
+    // The quote block draws its own <blockquote>; only the stock one is gone.
+    expect([...container.querySelectorAll('blockquote')].filter((b) => !b.closest('.node-quoteBlock'))).toHaveLength(0)
     expect(screen.queryByText('How long does your first payout take to arrive?')).toBeNull()
   })
 
@@ -145,7 +165,7 @@ describe('customization', () => {
       header: <p>Header slot</p>,
       footer: () => <p>Footer slot</p>,
     })
-    await screen.findByText('Getting paid')
+    await screen.findByText('Getting paid', { selector: 'h2' })
     const root = container.querySelector('.lh-activity') as HTMLElement
     expect(root.classList.contains('dark')).toBe(true)
     expect(root.classList.contains('mine')).toBe(true)
@@ -159,7 +179,7 @@ describe('customization', () => {
   it('translates block UI and accepts message overrides', async () => {
     mockFetch({ [`/courses/${COURSE}/meta`]: meta })
     const { container } = renderDoc({ locale: 'ar' })
-    await screen.findByText('Getting paid')
+    await screen.findByText('Getting paid', { selector: 'h2' })
     const root = container.querySelector('.lh-activity') as HTMLElement
     expect(root.getAttribute('lang')).toBe('ar')
     expect(root.getAttribute('dir')).toBe('rtl')
@@ -225,6 +245,60 @@ describe('fetching from an instance', () => {
     await screen.findByText('Fetched body')
   })
 
+  const imageDoc = {
+    type: 'doc',
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: 'Body with an image' }] },
+      { type: 'blockImage', attrs: { blockObject: { block_uuid: 'block_img', content: { file_id: 'chart', file_format: 'png' } }, size: { width: 400 }, alignment: 'center' } },
+    ],
+  }
+  const imageSrcs = () => Array.from(document.querySelectorAll('img')).map((img) => img.getAttribute('src') ?? '')
+
+  it('renders a prefetched activity at once, and media URLs carry the org once the course loads', async () => {
+    let releaseMeta!: () => void
+    const metaGate = new Promise<void>((resolve) => (releaseMeta = resolve))
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input instanceof Request ? input.url : input)
+      if (url.includes(`/courses/${COURSE}/meta`)) {
+        await metaGate
+        return new Response(JSON.stringify(meta), { status: 200, headers: { 'content-type': 'application/json' } })
+      }
+      return new Response(JSON.stringify({ detail: 'Not Found' }), { status: 404 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<LearnHouseActivity baseUrl={BASE} activity={{ ...activity, content: imageDoc }} courseId={COURSE} />)
+    expect(screen.getByText('Body with an image')).toBeTruthy()
+    releaseMeta()
+    await waitFor(() => expect(imageSrcs().some((src) => src.includes(`/orgs/${ORG}/courses/${COURSE}/`))).toBe(true))
+  })
+
+  it('server-renders a prefetched activity', async () => {
+    const { renderToString } = await import('react-dom/server')
+    const html = renderToString(<LearnHouseActivity baseUrl={BASE} activity={activity} courseId={COURSE} />)
+    expect(html).toContain('Fetched body')
+  })
+
+  it('resolves the course of a prefetched activity passed without courseId', async () => {
+    const fetchMock = mockFetch({ '/courses/id/11': { course_uuid: COURSE }, [`/courses/${COURSE}/meta`]: meta })
+    render(<LearnHouseActivity baseUrl={BASE} activity={{ ...activity, content: imageDoc }} />)
+    await screen.findByText('Body with an image')
+    await waitFor(() => expect(imageSrcs().some((src) => src.includes(`/orgs/${ORG}/courses/${COURSE}/`))).toBe(true))
+    const urls = fetchMock.mock.calls.map(([u]) => String(u instanceof Request ? u.url : u))
+    expect(urls.some((u) => u.includes('/courses/id/11'))).toBe(true)
+  })
+
+  it('still renders a prefetched activity when its course cannot be read', async () => {
+    mockFetch({})
+    render(<LearnHouseActivity baseUrl={BASE} activity={{ ...activity, content: imageDoc }} />)
+    await screen.findByText('Body with an image')
+  })
+
+  it('renders a prefetched activity at once when orgId is given', async () => {
+    mockFetch({ [`/courses/${COURSE}/meta`]: meta })
+    render(<LearnHouseActivity baseUrl={BASE} activity={{ ...activity, content: imageDoc }} courseId={COURSE} orgId={ORG} />)
+    expect(screen.getByText('Body with an image')).toBeTruthy()
+  })
+
   it('shows errorFallback with retry on failure', async () => {
     mockFetch({})
     const onError = vi.fn()
@@ -240,7 +314,8 @@ describe('fetching from an instance', () => {
       />,
     )
     await screen.findByText('failed: yes')
-    expect(onError).toHaveBeenCalled()
+    // onError fires from an effect, which can land just after the fallback paints.
+    await waitFor(() => expect(onError).toHaveBeenCalled())
   })
 
   it('sends the user token', async () => {

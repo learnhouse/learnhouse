@@ -23,8 +23,38 @@ DeploymentMode = Literal['saas', 'oss', 'ee']
 
 # Features blocked in OSS mode but available in EE and plan-gated in SaaS
 EE_ONLY_FEATURES: frozenset[str] = frozenset({
-    'sso', 'audit_logs', 'payments', 'analytics_advanced', 'scorm', 'lti', 'live_sessions', 'messaging'
+    'sso', 'audit_logs', 'payments', 'analytics_advanced', 'scorm', 'lti', 'xapi', 'live_sessions', 'messaging',
+    'playgrounds', 'scim', 'required_training', 'company_seats', 'newsletter', 'boards',
+    'crm', 'crm_salesforce',
 })
+
+# Blocked in OSS mode only. EE_ONLY_FEATURES plus features whose code is EE but
+# that no EE license leaves out, so they must never reach the EE license check:
+# - analytics: the org and course analytics routers are mounted by EE only.
+# - custom_domains: only the multi-tenant (EE) resolver routes a custom domain;
+#   OSS always runs single tenancy, so a domain added there could never serve.
+OSS_BLOCKED_FEATURES: frozenset[str] = EE_ONLY_FEATURES | frozenset({'analytics', 'custom_domains'})
+
+
+def is_ee_feature_licensed(feature: str) -> bool:
+    """Whether the self-hosted EE license includes ``feature``.
+
+    Only meaningful in 'ee' mode, where the license decides. SaaS gates by
+    plan elsewhere and OSS has no EE features, so both answer True here and
+    leave the decision to their own rules. Fails open when the EE hooks
+    module predates feature entitlements (older EE builds licensed everything).
+    """
+    if get_deployment_mode() != 'ee':
+        return True
+    hooks = get_ee_hooks()
+    checker = getattr(hooks, 'is_feature_licensed', None) if hooks is not None else None
+    if checker is None:
+        return True
+    try:
+        return bool(checker(feature))
+    except Exception:
+        logger.exception("EE feature license check failed for %s; allowing", feature)
+        return True
 
 
 def get_deployment_mode() -> DeploymentMode:

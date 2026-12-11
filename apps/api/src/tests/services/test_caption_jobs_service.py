@@ -451,3 +451,48 @@ def test_valid_targets_skips_malformed_and_duplicate_entries():
     assert cj._valid_targets(languages) == [
         {"code": "fr", "name": "French"}, {"code": "de"},
     ]
+
+
+@pytest.fixture(autouse=True)
+def _ai_credit_store(ai_credit_spy):
+    """Fake credit store + usage ledger for metered AI charges (conftest)."""
+    yield ai_credit_spy
+
+
+async def test_generate_captions_translates_languages_concurrently(monkeypatch, db, org, course, chapter, activity):
+    """Target languages are translated a few at a time, and every language's
+    status still ends up recorded (status writes are serialised)."""
+    import asyncio
+
+    _bind_session(monkeypatch, db)
+    _mock_engine(monkeypatch)
+    state = {"running": 0, "peak": 0}
+
+    async def _slow_trans(vtt, label, model):
+        state["running"] += 1
+        state["peak"] = max(state["peak"], state["running"])
+        await asyncio.sleep(0.01)
+        state["running"] -= 1
+        if label == "German":
+            raise RuntimeError("translation failed")
+        return "WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHola\n"
+
+    monkeypatch.setattr(cj.cap, "translate_vtt", _slow_trans)
+    langs = [
+        {"code": c, "label": label, "status": "queued"}
+        for c, label in (("fr", "French"), ("es", "Spanish"), ("de", "German"), ("it", "Italian"), ("pt", "Portuguese"))
+    ]
+    await _add_caption_activity(
+        db, org, course, "capPar", captions={"enabled": True, "source_language": "auto", "languages": langs},
+    )
+    assert await cj.generate_activity_captions("capPar") is True
+    assert state["peak"] == cj.TRANSLATE_CONCURRENCY
+
+    from sqlmodel import select
+    from src.db.courses.activities import Activity
+
+    db.expire_all()
+    row = (await db.execute(select(Activity).where(Activity.activity_uuid == "capPar"))).scalars().one()
+    statuses = {x["code"]: x["status"] for x in row.extra_metadata["captions"]["languages"]}
+    assert statuses == {"fr": "ready", "es": "ready", "de": "failed", "it": "ready", "pt": "ready"}
+    assert row.extra_metadata["captions"]["status"] == "partial"

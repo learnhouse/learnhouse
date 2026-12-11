@@ -17,13 +17,15 @@ Access Rules:
 """
 
 import logging
+from datetime import datetime, timezone
 from typing import Union, Optional
 from fastapi import HTTPException, Request, status
 from sqlalchemy import inspect as sa_inspect
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.db.users import AnonymousUser, PublicUser, APITokenUser, SuperadminAPITokenUser
+from src.db.users import AnonymousUser, PublicUser, APITokenUser, BackofficeAPITokenUser
+from src.security.backoffice import backoffice_org_bypass_blocked
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
@@ -36,6 +38,14 @@ from src.security.rbac.rbac import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _window_open(starts_at, expires_at, now: datetime) -> bool:
+    """Is a group link's access window open? (No dates = always.)"""
+    def aware(dt):
+        return dt if dt is None or dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    starts_at, expires_at = aware(starts_at), aware(expires_at)
+    return (starts_at is None or starts_at <= now) and (expires_at is None or expires_at > now)
 
 
 class ResourceAccessChecker:
@@ -179,14 +189,18 @@ class ResourceAccessChecker:
                     context=context.value,
                 )
 
-        # Superadmin bypass: platform admins act on any tenant without an org
+        # Backoffice bypass: platform admins act on any tenant without an org
         # membership row. The flag is loaded onto PublicUser by get_current_user
         # so this is a free attribute read, no DB hit. API tokens and anonymous
-        # users carry no superadmin flag and continue through the normal path.
-        if isinstance(self.current_user, PublicUser) and self.current_user.is_superadmin:
+        # users carry no backoffice flag and continue through the normal path.
+        if (
+            isinstance(self.current_user, PublicUser)
+            and self.current_user.is_backoffice_staff
+            and not backoffice_org_bypass_blocked(self.current_user.id)
+        ):
             return AccessDecision(
                 allowed=True,
-                reason="Superadmin access",
+                reason="Backoffice access",
                 via_admin=True,
                 resource_uuid=resource_uuid,
                 user_id=self.current_user.id,
@@ -194,14 +208,14 @@ class ResourceAccessChecker:
                 context=context.value,
             )
 
-        # Superadmin API tokens are cross-org by design and re-check at auth
-        # time that their minter is still a superadmin. Their id is the token
+        # Backoffice API tokens are cross-org by design and re-check at auth
+        # time that their minter is still a backoffice staff member. Their id is the token
         # row id, so they must never fall through to the user-id based checks
         # below, where that id would be read as some unrelated user's.
-        if isinstance(self.current_user, SuperadminAPITokenUser):
+        if isinstance(self.current_user, BackofficeAPITokenUser):
             return AccessDecision(
                 allowed=True,
-                reason="Superadmin API token access",
+                reason="Backoffice API token access",
                 via_admin=True,
                 resource_uuid=resource_uuid,
                 user_id=self.current_user.created_by_user_id,
@@ -233,7 +247,7 @@ class ResourceAccessChecker:
             return await self._check_api_token_access(resource_uuid, action, config)
 
         # Org-wide "require two-factor" policy. Applies only to real signed-in
-        # users: anonymous public browsing is unaffected, superadmins bypassed
+        # users: anonymous public browsing is unaffected, backoffice staff bypassed
         # above, and API tokens are a separate credential class handled above.
         # Raises rather than returning a denial so the structured error code
         # survives to the client; the UI needs to tell "enable 2FA" apart from
@@ -728,7 +742,7 @@ class ResourceAccessChecker:
 
     def _get_user_id(self) -> int:
         """Get the current user's ID."""
-        if isinstance(self.current_user, (APITokenUser, SuperadminAPITokenUser)):
+        if isinstance(self.current_user, (APITokenUser, BackofficeAPITokenUser)):
             return 0  # token ids are not user ids
         return self.current_user.id if self.current_user else 0
 
@@ -890,26 +904,10 @@ class ResourceAccessChecker:
         if cached is not None:
             return cached
 
-        statement = select(ResourceAuthor).where(
-            ResourceAuthor.resource_uuid == resource_uuid,
-            ResourceAuthor.user_id == user_id
-        )
-        resource_author = (await self.db_session.execute(statement)).scalars().first()
+        # Shared with the paywall's manager check and the role fallback.
+        from src.security.rbac.rbac import user_is_active_author
 
-        if not resource_author:
-            self._author_cache[resource_uuid] = False
-            return False
-
-        valid_authorships = [
-            ResourceAuthorshipEnum.CREATOR,
-            ResourceAuthorshipEnum.MAINTAINER,
-            ResourceAuthorshipEnum.CONTRIBUTOR,
-        ]
-
-        is_valid = (
-            resource_author.authorship in valid_authorships and
-            resource_author.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
-        )
+        is_valid = await user_is_active_author(user_id, resource_uuid, self.db_session)
         # Authorship is an org-scoped grant: someone removed from the org must
         # not keep editing its content through a leftover author row.
         if is_valid:
@@ -1003,13 +1001,24 @@ class ResourceAccessChecker:
             self._usergroup_cache[cache_key] = allowed
             return allowed
 
-        # Check if user is a member of any linked UserGroup
-        usergroup_ids = [ugr.usergroup_id for ugr in usergroup_resources]
-        membership_stmt = select(UserGroupUser).where(
-            UserGroupUser.usergroup_id.in_(usergroup_ids),
-            UserGroupUser.user_id == user_id
-        )
-        membership = (await self.db_session.execute(membership_stmt)).scalars().first()
+        # Check if user is a member of any linked UserGroup. Every link keeps
+        # the resource restricted, but only links whose access window is open
+        # grant access, and only to memberships that have not expired.
+        from src.services.usergroups.windows import ugu_current
+
+        now = datetime.now(timezone.utc)
+        usergroup_ids = [
+            ugr.usergroup_id for ugr in usergroup_resources
+            if _window_open(getattr(ugr, "starts_at", None), getattr(ugr, "expires_at", None), now)
+        ]
+        membership = None
+        if usergroup_ids:
+            membership_stmt = select(UserGroupUser).where(
+                UserGroupUser.usergroup_id.in_(usergroup_ids),
+                UserGroupUser.user_id == user_id,
+                ugu_current(now),
+            )
+            membership = (await self.db_session.execute(membership_stmt)).scalars().first()
 
         result = membership is not None and await self._is_member_of_resource_org(
             resource_uuid, user_id
@@ -1093,11 +1102,13 @@ def _resource_model(resource_type: str):
         from src.db.media.media import Media
         return Media, "media_uuid"
     if resource_type == "boards":
-        from src.db.boards import Board
-        return Board, "board_uuid"
+        from src.core.ee_hooks import get_ee_module
+        boards = get_ee_module("ee.db.boards")  # Boards are EE-only
+        return (boards.Board, "board_uuid") if boards is not None else None
     if resource_type == "playgrounds":
-        from src.db.playgrounds import Playground
-        return Playground, "playground_uuid"
+        from src.core.ee_hooks import get_ee_module
+        playgrounds = get_ee_module("ee.db.playgrounds")  # Plays are EE-only
+        return (playgrounds.Playground, "playground_uuid") if playgrounds is not None else None
     # Child resources
     if resource_type == "coursechapters":
         from src.db.courses.chapters import Chapter

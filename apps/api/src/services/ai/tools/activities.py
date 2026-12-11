@@ -58,7 +58,9 @@ _PAGE_MARKDOWN = (
     "Optional page content in Markdown: headings, lists, tables, code, > [!NOTE] callouts, "
     "$$ math $$, images (![alt](https://...) on their own line, fetched and stored), and "
     "```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```video / ```pdf fences "
-    "for rich blocks (describe_activity_blocks shows their syntax)."
+    "for rich blocks (describe_activity_blocks shows their syntax). Interactive blocks (sort, "
+    "sequence, fill_gaps, myth_fact, speed_round, venn, word_guess, reflection, ...) are added "
+    "afterwards with add_blocks."
 )
 
 _ACTIVITY_UUID = Field(..., max_length=100, description="The activity (activity_...).")
@@ -118,8 +120,9 @@ class CreateMediaActivityParams(BaseModel):
     kind: Literal["youtube", "video", "pdf"] = Field(
         ...,
         description=(
-            "youtube: a YouTube video shown in the video player; video: an mp4/webm file, "
-            "fetched and stored (up to 200 MB); pdf: a PDF document, fetched and stored (up to 50 MB)."
+            "youtube: a YouTube video shown in the video player; "
+            "video: an mp4/webm file, fetched and stored (up to 200 MB); pdf: a PDF document, "
+            "fetched and stored (up to 50 MB)."
         ),
     )
     url: str = Field(..., min_length=8, max_length=2048, description="The YouTube link, or the public URL of the file itself.")
@@ -310,7 +313,7 @@ async def _create_media_activity(ctx: ToolContext, p: CreateMediaActivityParams)
     else:
         check_url(p.url)
         host = urlsplit(p.url).hostname
-        require_approval(ctx, f"Fetches a {p.kind} file from an outside link ({host}).")
+        require_approval(ctx, f"Fetches a {p.kind} file from an outside link ({host}).", person=True)
         fetched = await fetch(p.url, p.kind)
         try:
             upload = UploadFile(
@@ -348,6 +351,7 @@ async def _update_activity(ctx: ToolContext, p: UpdateActivityParams):
     patch = p.model_dump(include={"name", "published"}, exclude_none=True)
     if not patch:
         raise HTTPException(status_code=400, detail="Nothing to change: pass name or published.")
+    previous = {"name": activity.name, "published": bool(activity.published)}
     if p.published is not None and course.published:
         # Learners of a live course see the change at once. Inside a draft
         # course nobody does, so building one needs no approvals.
@@ -359,6 +363,7 @@ async def _update_activity(ctx: ToolContext, p: UpdateActivityParams):
         f"Updated activity '{updated.name}' ({', '.join(sorted(patch))}).",
         activity=await activity_ref(ctx, course.course_uuid, updated, published=bool(updated.published)),
         course=await course_ref(ctx, course),
+        undo={"tool": "update_activity", "args": {"activity_uuid": activity.activity_uuid, **{k: previous[k] for k in patch}}},
     )
 
 

@@ -2,7 +2,6 @@ import { DividerVerticalIcon } from '@radix-ui/react-icons'
 import {
   ArrowCounterClockwise,
   ArrowClockwise,
-  ArrowsClockwise,
   Books,
   BracketsCurly,
   CaretDown,
@@ -13,7 +12,6 @@ import {
   Cube,
   CursorClick,
   FileText,
-  GitBranch,
   Hash,
   Globe,
   Headphones,
@@ -29,7 +27,10 @@ import {
   RowsPlusBottom,
   SealQuestion,
   Sigma,
+  Sparkle,
   SquaresFour,
+  Layout,
+  FloppyDiskBack,
   Table,
   Tag,
   TextB,
@@ -43,6 +44,7 @@ import {
 } from '@phosphor-icons/react'
 import { SiYoutube } from '@icons-pack/react-simple-icons'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
+import { EDITOR_EVENTS, emitEditorEvent } from '../Templates/templateContent'
 import React from 'react'
 import Image from 'next/image'
 import LinkInputTooltip from './LinkInputTooltip'
@@ -52,6 +54,53 @@ import { useTranslation } from 'react-i18next'
 import dynamic from 'next/dynamic'
 import { useDynamicLookups } from '../Extensions/Dynamic/useDynamicLookups'
 import { useTaggableCommunities } from '@components/Objects/Communities/Tags/communityTags'
+import * as PopoverPrimitive from '@radix-ui/react-popover'
+
+const ExperiencesGallery = dynamic(() => import('../Extensions/Experiences/ExperiencesGallery'), { ssr: false })
+
+// The Experiences button: a gallery of the interactive blocks (Scenarios,
+// Flashcards, Sort it, Sequence…). Picking one inserts it, filled in.
+function ExperiencesButton({ editor, open, onOpenChange }: { editor: any; open: boolean; onOpenChange: (_open: boolean) => void }) {
+  const { t } = useTranslation()
+  const label = t('editor.experiences.toolbar_label')
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      <ToolTip content={label}>
+        <PopoverPrimitive.Trigger asChild>
+          <button
+            type="button"
+            aria-label={label}
+            aria-haspopup="dialog"
+            // Keep the editor selection so the block lands where the cursor was.
+            onMouseDown={(e) => e.preventDefault()}
+            className={`editor-tool-btn editor-tool-btn-interactive shrink-0 gap-1 ${open ? 'is-active' : ''}`}
+          >
+            <Sparkle size={15} weight="fill" />
+            <span className="hidden text-xs font-medium lg:inline">{label}</span>
+          </button>
+        </PopoverPrimitive.Trigger>
+      </ToolTip>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content
+          align="start"
+          sideOffset={8}
+          collisionPadding={12}
+          style={{ zIndex: 'var(--z-popover)' }}
+          className="w-[560px] max-w-[calc(100vw-24px)] rounded-2xl bg-white p-3 shadow-[0_12px_32px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.08)] outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          onOpenAutoFocus={(e) => {
+            const first = (e.currentTarget as HTMLElement)?.querySelector<HTMLElement>('[data-exp-card]')
+            if (first) {
+              e.preventDefault()
+              first.focus()
+            }
+          }}
+        >
+          <ExperiencesGallery editor={editor} onInserted={() => onOpenChange(false)} />
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  )
+}
 
 const VariablePicker = dynamic(() => import('../Extensions/Dynamic/VariablePicker'), { ssr: false })
 const CustomVariablesModal = dynamic(() => import('../Extensions/Dynamic/CustomVariablesModal'), { ssr: false })
@@ -63,6 +112,8 @@ type ToolbarMenuItem = {
   color?: string
   variant?: string
   active?: boolean
+  /** Section heading shown above the first item of each section. */
+  section?: string
   onSelect: () => void
 }
 
@@ -105,12 +156,21 @@ function ToolbarMenu({ id, openMenu, setOpenMenu, label, icon, variant = '', act
       <ToolTip content={label}>
         <div
           role="button"
+          tabIndex={0}
           aria-label={label}
           aria-haspopup="menu"
           aria-expanded={isOpen}
           // Keep the editor selection so inserts land where the cursor was.
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => setOpenMenu(isOpen ? null : id)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+              e.preventDefault()
+              setOpenMenu(id)
+              // Keyboard users land on the first item
+              requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('[role=menuitem]')?.focus())
+            }
+          }}
           className={`editor-tool-btn ${variant} ${isOpen || active ? 'is-active' : ''}`}
         >
           {icon}
@@ -118,15 +178,39 @@ function ToolbarMenu({ id, openMenu, setOpenMenu, label, icon, variant = '', act
         </div>
       </ToolTip>
       {isOpen && (
-        <div className="editor-menu-dropdown" role="menu">
-          {items.map((item) => (
+        <div
+          className="editor-menu-dropdown"
+          role="menu"
+          aria-label={label}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+            e.preventDefault()
+            const list = [...(ref.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
+            const at = list.indexOf(document.activeElement as HTMLElement)
+            list[(at + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus()
+          }}
+        >
+          {items.map((item, index) => (
+            <React.Fragment key={item.key}>
+            {item.section && item.section !== items[index - 1]?.section && (
+              <div role="presentation" className="px-2 pb-0.5 pt-1.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">
+                {item.section}
+              </div>
+            )}
             <div
-              key={item.key}
               role="menuitem"
+              tabIndex={-1}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
                 setOpenMenu(null)
                 item.onSelect()
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setOpenMenu(null)
+                  item.onSelect()
+                }
               }}
               className={`editor-menu-item ${item.active ? 'is-active' : ''}`}
             >
@@ -135,6 +219,7 @@ function ToolbarMenu({ id, openMenu, setOpenMenu, label, icon, variant = '', act
               </span>
               <span className="label">{item.label}</span>
             </div>
+            </React.Fragment>
           ))}
         </div>
       )}
@@ -158,40 +243,6 @@ function ToolbarButton({ label, icon, variant = '', active, onSelect }: ToolbarB
       </div>
     </ToolTip>
   )
-}
-
-const scenarioStarter = {
-  title: 'Interactive Scenario',
-  scenarios: [
-    {
-      id: '1',
-      text: 'Welcome to this interactive scenario. What would you like to do?',
-      imageUrl: '',
-      options: [
-        { id: 'opt1', text: 'Continue exploring', nextScenarioId: '2' },
-        { id: 'opt2', text: 'Learn more about the topic', nextScenarioId: '3' }
-      ]
-    },
-    {
-      id: '2',
-      text: 'Great choice! You are now exploring further. What\'s your next step?',
-      imageUrl: '',
-      options: [
-        { id: 'opt3', text: 'Go back to start', nextScenarioId: '1' },
-        { id: 'opt4', text: 'Finish scenario', nextScenarioId: null }
-      ]
-    },
-    {
-      id: '3',
-      text: 'Here\'s more information about the topic. This helps you understand better.',
-      imageUrl: '',
-      options: [
-        { id: 'opt5', text: 'Go back to start', nextScenarioId: '1' },
-        { id: 'opt6', text: 'Finish scenario', nextScenarioId: null }
-      ]
-    }
-  ],
-  currentScenarioId: '1'
 }
 
 export const ToolbarButtons = React.memo(({ editor }: any) => {
@@ -410,29 +461,6 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
       onSelect: insertBlock({ type: 'blockQuiz' })
     },
     {
-      key: 'flipcard',
-      label: t('editor.blocks.flipcard'),
-      icon: <ArrowsClockwise size={15} weight="fill" />,
-      variant: 'editor-tool-btn-interactive',
-      onSelect: insertBlock({
-        type: 'flipcard',
-        attrs: {
-          question: 'Click to reveal the answer',
-          answer: 'This is the answer',
-          color: 'blue',
-          alignment: 'center',
-          size: 'medium'
-        }
-      })
-    },
-    {
-      key: 'scenario',
-      label: t('editor.blocks.scenario'),
-      icon: <GitBranch size={15} weight="fill" />,
-      variant: 'editor-tool-btn-interactive',
-      onSelect: insertBlock({ type: 'scenarios', attrs: scenarioStarter })
-    },
-    {
       key: 'h5p',
       label: t('editor.blocks.h5p'),
       icon: <PuzzlePiece size={15} weight="fill" />,
@@ -471,9 +499,30 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
       onSelect: insertBlock({ type: 'blockUser' })
     }
   ]
+  // The {} menu holds templates and variables (it replaced the header's
+  // Templates button). The Templates modal itself is owned by Editor.tsx.
+  const templatesSection = t('editor.toolbar.templates_section', 'Templates')
+  const variablesSection = t('editor.toolbar.variables_section', 'Variables')
   const dynamicItems: ToolbarMenuItem[] = [
     {
+      key: 'templates-insert',
+      section: templatesSection,
+      label: t('editor.toolbar.templates_insert', 'Insert a template…'),
+      icon: <Layout size={15} weight="bold" />,
+      color: 'text-fuchsia-700',
+      onSelect: () => emitEditorEvent(EDITOR_EVENTS.openTemplates),
+    },
+    {
+      key: 'templates-save',
+      section: templatesSection,
+      label: t('editor.toolbar.templates_save', 'Save this page as a template…'),
+      icon: <FloppyDiskBack size={15} weight="bold" />,
+      color: 'text-fuchsia-700',
+      onSelect: () => emitEditorEvent(EDITOR_EVENTS.saveTemplate),
+    },
+    {
       key: 'variable',
+      section: variablesSection,
       label: t('editor.dynamic.toolbar.variable', { example: '{{', defaultValue: 'Insert a variable (or type {{example}})' }),
       icon: <BracketsCurly size={15} weight="bold" />,
       color: 'text-fuchsia-700',
@@ -481,6 +530,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
     },
     {
       key: 'conditional',
+      section: variablesSection,
       label: t('editor.dynamic.toolbar.conditional', 'Content only some learners see'),
       icon: <UsersThree size={15} weight="fill" />,
       color: 'text-fuchsia-700',
@@ -488,6 +538,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
     },
     {
       key: 'community',
+      section: variablesSection,
       label: t('editor.dynamic.toolbar.community', { example: '#', defaultValue: 'Link a community (or type {{example}})' }),
       icon: <Hash size={15} weight="bold" />,
       color: 'text-fuchsia-700',
@@ -658,6 +709,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
         items={codeItems}
       />
       {interactiveButtons.map(({ key, ...item }) => <ToolbarButton key={key} {...item} />)}
+      <ExperiencesButton editor={editor} open={openMenu === 'experiences'} onOpenChange={(o) => setOpenMenu(o ? 'experiences' : null)} />
       <ToolbarMenu
         id="elements"
         openMenu={openMenu}
@@ -672,7 +724,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
         id="dynamic"
         openMenu={openMenu}
         setOpenMenu={setOpenMenu}
-        label={t('editor.dynamic.toolbar.menu_label', 'Personalize')}
+        label={t('editor.toolbar.templates_variables', 'Templates & variables')}
         icon={<BracketsCurly size={15} weight="bold" />}
         variant="editor-tool-btn-dynamic"
         active={showVariables}

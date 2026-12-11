@@ -6,6 +6,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request, status
 
+from src.core.ee_hooks import audit_event
 from src.db.api_tokens import (
     APIToken,
     APITokenCreate,
@@ -24,7 +25,7 @@ from src.security.org_auth import (
     require_org_role_permission,
     get_user_org_role,
 )
-from src.security.superadmin import is_user_superadmin
+from src.security.backoffice import is_user_backoffice_staff
 from src.security.security import (
     security_hash_token,
     security_token_needs_rehash,
@@ -108,6 +109,17 @@ def verify_token(provided_token: str, stored_hash: str) -> bool:
     return security_verify_token(provided_token, stored_hash)
 
 
+
+def _audit_fields(token) -> dict:
+    """What an audit log entry compares on a token (never its hash)."""
+    return {
+        "name": token.name,
+        "description": token.description,
+        "rights": token.rights,
+        "expires_at": str(token.expires_at) if token.expires_at else None,
+        "is_active": token.is_active,
+    }
+
 async def create_api_token(
     request: Request,
     db_session: AsyncSession,
@@ -142,7 +154,7 @@ async def create_api_token(
             detail="Organization not found",
         )
 
-    # VERIFICATION 3+4: Membership + permission (superadmins bypass)
+    # VERIFICATION 3+4: Membership + permission (backoffice staff bypass)
     await require_org_role_permission(current_user.id, org_id, db_session, "roles", "action_create")
 
     # A token scoped to the shared demo is a key to the headless /admin surface
@@ -212,6 +224,11 @@ async def create_api_token(
     db_session.add(api_token)
     await db_session.commit()
     await db_session.refresh(api_token)
+    audit_event(
+        request, action="security.api_token.created", org_id=org_id, actor=current_user,
+        target_type="api_token", target_id=api_token.token_uuid, target_name=api_token.name,
+        before={}, after=_audit_fields(api_token),
+    )
 
     # Return the created response with the full token (only time it's shown!)
     return APITokenCreatedResponse(
@@ -249,7 +266,7 @@ async def list_api_tokens(
             detail="Organization not found",
         )
 
-    # VERIFICATION 3+4: Membership + permission (superadmins bypass)
+    # VERIFICATION 3+4: Membership + permission (backoffice staff bypass)
     await require_org_role_permission(current_user.id, org_id, db_session, "roles", "action_read")
 
     # Get all tokens for the organization
@@ -274,7 +291,7 @@ async def get_api_token(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(current_user.id)
 
-    # VERIFICATION 2+3: Membership + permission (superadmins bypass).
+    # VERIFICATION 2+3: Membership + permission (backoffice staff bypass).
     # Reading a token record must require the same 'roles' read permission as
     # listing them; otherwise any low-privilege org member could enumerate
     # token metadata (rights, creator, expiry) by guessing UUIDs.
@@ -309,7 +326,7 @@ async def update_api_token(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(current_user.id)
 
-    # VERIFICATION 2+3: Membership + permission (superadmins bypass)
+    # VERIFICATION 2+3: Membership + permission (backoffice staff bypass)
     await require_org_role_permission(current_user.id, org_id, db_session, "roles", "action_update")
 
     # VERIFICATION 4: Get the token
@@ -325,6 +342,42 @@ async def update_api_token(
             detail="API token not found",
         )
 
+    # A revoked token stays revoked; editing it would only mislead.
+    if not token.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot update a revoked token",
+        )
+
+    # Same name rules as creation: the column holds 100 characters (longer
+    # failed as a 500) and active names are unique within the org.
+    if token_data.name is not None:
+        name = token_data.name.strip()
+        if not name:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Token name is required and cannot be empty",
+            )
+        if len(name) > 100:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Token name cannot exceed 100 characters",
+            )
+        duplicate = (await db_session.execute(
+            select(APIToken).where(
+                APIToken.name == name,
+                APIToken.org_id == org_id,
+                APIToken.is_active == True,  # noqa: E712
+                APIToken.id != token.id,
+            )
+        )).scalars().first()
+        if duplicate:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"An active API token with the name '{name}' already exists in this organization",
+            )
+        token_data.name = name
+
     _validate_expires_at(token_data.expires_at)
 
     # VERIFICATION 5: Validate rights if being updated
@@ -333,10 +386,14 @@ async def update_api_token(
         user_rights = user_role.rights if user_role else None
         await validate_rights_structure(token_data.rights, user_rights)
 
-    # Update fields
+    before = _audit_fields(token)
+    # Update fields. ``null`` (or "") clears the two optional fields; for the
+    # others it means "leave as is", as before.
     update_data = token_data.model_dump(exclude_unset=True)
     for key, value in update_data.items():
-        if value is not None:
+        if key in ("expires_at", "description") and not value:
+            setattr(token, key, None)
+        elif value is not None:
             if key == "rights" and isinstance(value, Rights):
                 value = value.model_dump()
             setattr(token, key, value)
@@ -346,6 +403,11 @@ async def update_api_token(
     db_session.add(token)
     await db_session.commit()
     await db_session.refresh(token)
+    audit_event(
+        request, action="security.api_token.updated", org_id=org_id, actor=current_user,
+        target_type="api_token", target_id=token.token_uuid, target_name=token.name,
+        before=before, after=_audit_fields(token),
+    )
 
     return APITokenRead(**token.model_dump())
 
@@ -362,7 +424,7 @@ async def revoke_api_token(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(current_user.id)
 
-    # VERIFICATION 2+3: Membership + permission (superadmins bypass)
+    # VERIFICATION 2+3: Membership + permission (backoffice staff bypass)
     await require_org_role_permission(current_user.id, org_id, db_session, "roles", "action_delete")
 
     # VERIFICATION 4: Get the token
@@ -384,6 +446,10 @@ async def revoke_api_token(
 
     db_session.add(token)
     await db_session.commit()
+    audit_event(
+        request, action="security.api_token.revoked", org_id=org_id, actor=current_user,
+        target_type="api_token", target_id=token.token_uuid, target_name=token.name,
+    )
 
     return {"message": "API token revoked successfully"}
 
@@ -403,7 +469,7 @@ async def regenerate_api_token(
     # VERIFICATION 1: User must be authenticated
     await authorization_verify_if_user_is_anon(current_user.id)
 
-    # VERIFICATION 2+3: Membership + permission (superadmins bypass)
+    # VERIFICATION 2+3: Membership + permission (backoffice staff bypass)
     await require_org_role_permission(current_user.id, org_id, db_session, "roles", "action_update")
 
     # VERIFICATION 4: Get the token
@@ -427,7 +493,7 @@ async def regenerate_api_token(
 
     # A new secret is the token's full authority in the caller's hands, so only
     # its creator, or someone who already holds every right it carries, gets it.
-    if token.created_by_user_id != current_user.id and not await is_user_superadmin(
+    if token.created_by_user_id != current_user.id and not await is_user_backoffice_staff(
         current_user.id, db_session
     ):
         caller_role = await get_user_org_role(current_user.id, org_id, db_session)
@@ -448,6 +514,10 @@ async def regenerate_api_token(
     db_session.add(token)
     await db_session.commit()
     await db_session.refresh(token)
+    audit_event(
+        request, action="security.api_token.regenerated", org_id=org_id, actor=current_user,
+        target_type="api_token", target_id=token.token_uuid, target_name=token.name,
+    )
 
     # Return with the new full token
     return APITokenCreatedResponse(
@@ -475,7 +545,7 @@ async def _require_api_access_plan(org_id: int, db_session: AsyncSession) -> Non
 
     try:
         await check_org_plan(
-            org_id, FEATURE_PLAN_REQUIREMENTS["api_tokens"], "API Access", db_session
+            org_id, FEATURE_PLAN_REQUIREMENTS["api_tokens"], "API Access", db_session, feature="api_tokens"
         )
     except HTTPException as e:
         if e.status_code == status.HTTP_403_FORBIDDEN:
@@ -594,6 +664,27 @@ async def get_live_api_token(token_id: int, db_session: AsyncSession) -> Optiona
     return await _with_creator_capped_rights(api_token, db_session)
 
 
+# How often a busy token's last_used_at is written. Every request used to
+# write it, so an integration calling the API in a loop updated the same row
+# many times a second.
+LAST_USED_WRITE_INTERVAL_SECONDS = 300
+
+
+def last_used_is_stale(last_used_at: Optional[str], now: Optional[datetime] = None) -> bool:
+    """Whether ``last_used_at`` is old enough (or missing or unreadable) to write again."""
+    if not last_used_at:
+        return True
+    try:
+        last = datetime.fromisoformat(str(last_used_at))
+    except ValueError:
+        return True
+    now = now or datetime.now()
+    if last.tzinfo is not None:
+        # A naive ``now`` is local time, which astimezone() understands.
+        now = now.astimezone(last.tzinfo)
+    return (now - last).total_seconds() >= LAST_USED_WRITE_INTERVAL_SECONDS
+
+
 async def validate_api_token_for_auth(
     token: str,
     db_session: AsyncSession,
@@ -628,14 +719,17 @@ async def validate_api_token_for_auth(
     if not await _api_token_is_live(api_token, db_session):
         return None
 
-    # Update last_used_at and opportunistically upgrade legacy hashes.
+    # Update last_used_at (at most every few minutes) and opportunistically
+    # upgrade legacy hashes.
     try:
-        api_token.last_used_at = str(datetime.now())
-        if security_token_needs_rehash(api_token.token_hash):
-            api_token.token_hash = security_hash_token(token)
-        db_session.add(api_token)
-        await db_session.commit()
-        await db_session.refresh(api_token)
+        rehash = security_token_needs_rehash(api_token.token_hash)
+        if rehash or last_used_is_stale(api_token.last_used_at):
+            api_token.last_used_at = str(datetime.now())
+            if rehash:
+                api_token.token_hash = security_hash_token(token)
+            db_session.add(api_token)
+            await db_session.commit()
+            await db_session.refresh(api_token)
     except Exception:
         # Don't fail validation just because we couldn't update last_used_at
         pass
@@ -648,6 +742,13 @@ _TOKEN_BUCKET_CAPS = {
     "certifications": "courses",
     "payments": "organizations",
     "search": "courses",
+    # Newsletter lists, audiences and campaigns (EE): org-level data.
+    "newsletter": "organizations",
+    # CRM integrations (EE): status, mapping, syncs. Org-level data.
+    "crm": "organizations",
+    # Agent API (EE): conversations with Atlas and the copilot; "update" lets
+    # the token approve the agent's risky actions itself. Org-level.
+    "agent": "organizations",
 }
 
 

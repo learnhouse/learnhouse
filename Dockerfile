@@ -1,7 +1,7 @@
 # ───────────────────────────────────────────────
 # Stage 1: Frontend dependency install
 # ───────────────────────────────────────────────
-FROM oven/bun:1.4.4-alpine AS frontend-deps
+FROM oven/bun:1.4.5-alpine AS frontend-deps
 RUN apk upgrade --no-cache && apk add --no-cache libc6-compat
 WORKDIR /app
 
@@ -11,7 +11,7 @@ RUN bun install --frozen-lockfile
 # ───────────────────────────────────────────────
 # Stage 2: Frontend build
 # ───────────────────────────────────────────────
-FROM oven/bun:1.4.4-alpine AS frontend-builder
+FROM oven/bun:1.4.5-alpine AS frontend-builder
 WORKDIR /app
 COPY --from=frontend-deps /app/node_modules ./node_modules
 COPY apps/web .
@@ -35,7 +35,7 @@ RUN bun run build
 # ───────────────────────────────────────────────
 # Stage 3: Frontend production image
 # ───────────────────────────────────────────────
-FROM oven/bun:1.4.4-alpine AS frontend-runner
+FROM oven/bun:1.4.5-alpine AS frontend-runner
 WORKDIR /app
 
 RUN apk upgrade --no-cache && apk add --no-cache curl
@@ -61,7 +61,7 @@ RUN chmod +x server-wrapper.js
 # ───────────────────────────────────────────────
 # Stage 4: Collab server build
 # ───────────────────────────────────────────────
-FROM oven/bun:1.4.4-alpine AS collab-builder
+FROM oven/bun:1.4.5-alpine AS collab-builder
 WORKDIR /app
 
 COPY apps/collab/package.json apps/collab/bun.lock* ./
@@ -80,13 +80,13 @@ FROM python:3.14.7-alpine3.24 AS runner
 # Node (for pm2 and collab) comes from the official image, not Alpine's nodejs
 # package, which trails Node security releases by weeks. Pinned so Renovate
 # raises the bump alongside the collab image.
-COPY --from=node:26.13.0-alpine3.24 /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:26.13.0-alpine3.24 /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+COPY --from=node:26.14.0-alpine3.24 /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26.14.0-alpine3.24 /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
 
 # Apply the stable distribution's security updates at build time. The Python
 # image can be published before a newer package fix reaches Alpine's mirrors.
 RUN apk upgrade --no-cache \
-    && apk add --no-cache nginx curl netcat-openbsd ca-certificates bash libstdc++ libatomic \
+    && apk add --no-cache nginx curl netcat-openbsd ca-certificates bash libstdc++ libatomic ffmpeg \
     && ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && npm install -g pm2@7.1.0 \
     && rm -rf /root/.npm \

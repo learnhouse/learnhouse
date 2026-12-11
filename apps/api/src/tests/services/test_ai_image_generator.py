@@ -92,6 +92,18 @@ async def test_generate_image_success():
     assert out == b"IMG"
 
 
+async def test_generate_image_sets_a_client_timeout():
+    """The GenAI SDK has no client timeout by default: a hung call would hold
+    the request (and its credit) open forever."""
+    client = MagicMock()
+    client.aio.models.generate_content = AsyncMock(return_value=_image_response(b"IMG"))
+    with patch.object(gen, "get_learnhouse_config", return_value=_cfg()), patch(
+        "google.genai.Client", return_value=client
+    ) as client_cls:
+        await gen.generate_image("a cat")
+    assert client_cls.call_args.kwargs["http_options"].timeout == gen.REQUEST_TIMEOUT_SECONDS * 1000
+
+
 async def test_generate_image_with_input_images():
     client = MagicMock()
     client.aio.models.generate_content = AsyncMock(return_value=_image_response(b"EDITED"))

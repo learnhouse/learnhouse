@@ -1,6 +1,7 @@
 ---
 title: React Component in Next.js & Vite
 description: Use LearnHouseActivity in the Next.js App Router (including server rendering and fetching on the server) and in Vite apps.
+seoTitle: "Embed Courses in Next.js and Vite with React – LearnHouse"
 ---
 
 import { Callout, Tabs } from '@/components/mdx'
@@ -50,16 +51,17 @@ const lh = createClient({
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const activity = await lh.activities.get(id)
-  // Media blocks need the course uuid. Skip this call if you already store it.
-  const course = await lh.GET('/api/v1/courses/id/{course_id}', {
-    params: { path: { course_id: activity.course_id! } },
-  })
+  // Media blocks need the org and course uuids. Skip this call if you already store them.
+  // (The course meta carries both; orgs.get() refuses API tokens.)
+  const course = await lh.courses.getById(activity.course_id!)
+  const meta = await lh.courses.getMeta(course.course_uuid!, { slim: true })
 
   return (
     <LearnHouseActivity
       baseUrl={process.env.NEXT_PUBLIC_LEARNHOUSE_URL!}
       activity={activity}
-      courseId={course.course_uuid}
+      orgId={meta.org_uuid ?? undefined}
+      courseId={meta.course_uuid ?? undefined}
     />
   )
 }

@@ -21,6 +21,7 @@ from src.db.webhooks import WebhookEndpoint, WebhookDeliveryLog
 from src.services.utils.ssrf_guard import (
     SSRFBlockedError,
     assert_connected_peer_allowed,
+    pinned_transport,
     resolve_and_validate_url,
 )
 from src.services.webhooks.crypto import decrypt_secret, compute_signature
@@ -44,6 +45,9 @@ LOG_RETENTION_PER_ENDPOINT = 200
 # fire-and-forget in the shared worker, so an endless (or gzip-bombed) response
 # body must never be buffered or decompressed here.
 MAX_RESPONSE_BYTES = 8 * 1024
+# Delivery logs are shown to org admins; the guard's own message names the
+# resolved address, which would reveal internal IPs.
+_SSRF_BLOCKED_MESSAGE = "Blocked: the endpoint resolves to a non-public address"
 # Bound concurrent outbound requests across all orgs in this worker so an
 # event burst can't open thousands of sockets at once.
 MAX_CONCURRENT_DELIVERIES = 20
@@ -102,6 +106,7 @@ def _get_webhook_client() -> httpx.AsyncClient:
     global _webhook_client
     if _webhook_client is None:
         _webhook_client = httpx.AsyncClient(
+            transport=pinned_transport(),
             timeout=10.0,
             follow_redirects=False,
             headers={"User-Agent": "LearnHouse-Webhooks/1.0"},
@@ -169,6 +174,15 @@ async def dispatch_webhooks(
                      (used by the test/ping feature).
     """
     validate_event_data(event_name, data)
+    if not webhook_ids:
+        # Same events feed EE integrations (CRM sync); test pings don't.
+        from src.core.ee_hooks import notify_ee_event
+
+        notify_ee_event(event_name, org_id, data)
+        # Publish events also ping IndexNow for orgs that opted in (no-op otherwise).
+        from src.services.seo.indexnow import notify_event as notify_indexnow
+
+        notify_indexnow(event_name, org_id, data)
     if not webhook_ids and _active_cache_get(org_id) is False:
         return
     task = asyncio.create_task(
@@ -193,7 +207,7 @@ async def _org_plan_includes_webhooks(org_id: int, db_session) -> bool:
     from src.security.features_utils.plan_check import check_org_plan
 
     try:
-        await check_org_plan(org_id, "pro", "Webhooks", db_session)
+        await check_org_plan(org_id, "pro", "Webhooks", db_session, feature="webhooks")
     except HTTPException as exc:
         return exc.status_code != 403
     except Exception:
@@ -241,8 +255,11 @@ async def _deliver_webhooks(
                         events=ep.events or [],
                     ))
 
-        # All HTTP work happens outside the DB session.
-        for ep_info in endpoints:
+        # All HTTP work happens outside the DB session. Endpoints are served
+        # side by side (the semaphore still bounds open requests): one slow or
+        # failing endpoint, retried for up to ~35 s, must not hold back every
+        # other endpoint's delivery of the same event.
+        async def _deliver_one(ep_info: _EndpointInfo) -> None:
             try:
                 await _deliver_to_endpoint(ep_info, event_name, org_id, data)
             except Exception:
@@ -253,6 +270,8 @@ async def _deliver_webhooks(
                     org_id,
                     exc_info=True,
                 )
+
+        await asyncio.gather(*(_deliver_one(ep_info) for ep_info in endpoints))
 
     except Exception:
         logger.warning(
@@ -330,8 +349,9 @@ async def _deliver_to_endpoint(
                     try:
                         assert_connected_peer_allowed(resp, validated_ips)
                     except SSRFBlockedError as ssrf_exc:
+                        logger.warning("Webhook %s blocked by SSRF guard: %s", ep.id, ssrf_exc)
                         log_entry.success = False
-                        log_entry.error_message = f"SSRF guard: {ssrf_exc}"[:1000]
+                        log_entry.error_message = _SSRF_BLOCKED_MESSAGE
                     else:
                         body = await _read_capped_body(resp)
                         log_entry.response_status = resp.status_code
@@ -339,8 +359,9 @@ async def _deliver_to_endpoint(
                         log_entry.success = 200 <= resp.status_code < 300
 
             except SSRFBlockedError as e:
+                logger.warning("Webhook %s blocked by SSRF guard: %s", ep.id, e)
                 log_entry.success = False
-                log_entry.error_message = f"SSRF guard: {e}"[:1000]
+                log_entry.error_message = _SSRF_BLOCKED_MESSAGE
             except Exception as e:
                 log_entry.success = False
                 log_entry.error_message = str(e)[:1000]

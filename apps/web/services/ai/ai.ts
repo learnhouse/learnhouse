@@ -126,7 +126,13 @@ interface StreamErrorEvent {
   message: string
 }
 
-type StreamEvent = StreamStartEvent | StreamChunkEvent | StreamDoneEvent | StreamFollowUpsEvent | StreamSourcesEvent | StreamSessionTitleEvent | StreamErrorEvent
+// Credits the message charged, sent last (after the follow-ups; ai-credits).
+interface StreamCreditsEvent {
+  type: 'credits'
+  credits: number
+}
+
+type StreamEvent = StreamStartEvent | StreamChunkEvent | StreamDoneEvent | StreamFollowUpsEvent | StreamSourcesEvent | StreamSessionTitleEvent | StreamErrorEvent | StreamCreditsEvent
 
 export interface StreamSourceData {
   sources: CopilotSource[]
@@ -140,6 +146,14 @@ export interface StreamCallbacks {
   onSources?: (data: StreamSourceData) => void
   onSessionTitle?: (title: string) => void
   onError: (error: string) => void
+  /** Credits the message charged ("Used N credits"). */
+  onCredits?: (credits: number) => void
+  /** The caller aborted the request (its `signal`): not an error. */
+  onAbort?: () => void
+}
+
+function isAbort(error: unknown, signal?: AbortSignal): boolean {
+  return Boolean(signal?.aborted) || (error instanceof DOMException && error.name === 'AbortError')
 }
 
 /**
@@ -147,7 +161,8 @@ export interface StreamCallbacks {
  */
 async function processStream(
   response: Response,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const reader = response.body?.getReader()
   if (!reader) {
@@ -197,6 +212,9 @@ async function processStream(
               case 'session_title':
                 callbacks.onSessionTitle?.(event.title)
                 break
+              case 'credits':
+                callbacks.onCredits?.(event.credits)
+                break
               case 'error':
                 callbacks.onError(event.message)
                 break
@@ -208,7 +226,8 @@ async function processStream(
       }
     }
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Stream processing failed')
+    if (isAbort(error, signal)) callbacks.onAbort?.()
+    else callbacks.onError(error instanceof Error ? error.message : 'Stream processing failed')
   } finally {
     reader.releaseLock()
   }
@@ -221,7 +240,8 @@ export async function startActivityAIChatSessionStream(
   message: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const data = {
     message,
@@ -238,6 +258,7 @@ export async function startActivityAIChatSessionStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
+        signal,
       }
     )
 
@@ -247,9 +268,10 @@ export async function startActivityAIChatSessionStream(
       return
     }
 
-    await processStream(response, callbacks)
+    await processStream(response, callbacks, signal)
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Failed to start chat session')
+    if (isAbort(error, signal)) callbacks.onAbort?.()
+    else callbacks.onError(error instanceof Error ? error.message : 'Failed to start chat session')
   }
 }
 
@@ -261,7 +283,8 @@ export async function sendActivityAIChatMessageStream(
   aichat_uuid: string,
   activity_uuid: string,
   access_token: string,
-  callbacks: StreamCallbacks
+  callbacks: StreamCallbacks,
+  signal?: AbortSignal
 ): Promise<void> {
   const data = {
     aichat_uuid,
@@ -279,6 +302,7 @@ export async function sendActivityAIChatMessageStream(
           Authorization: `Bearer ${access_token}`,
         },
         body: JSON.stringify(data),
+        signal,
       }
     )
 
@@ -288,9 +312,10 @@ export async function sendActivityAIChatMessageStream(
       return
     }
 
-    await processStream(response, callbacks)
+    await processStream(response, callbacks, signal)
   } catch (error) {
-    callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
+    if (isAbort(error, signal)) callbacks.onAbort?.()
+    else callbacks.onError(error instanceof Error ? error.message : 'Failed to send message')
   }
 }
 
@@ -313,10 +338,13 @@ export interface EditorStreamCallbacks {
   onComplete: (data: { aichat_uuid: string; activity_uuid: string }) => void
   onFollowUps?: (suggestions: string[]) => void
   onError: (error: string) => void
+  /** Credits the message charged ("Used N credits"). */
+  onCredits?: (credits: number) => void
 }
 
 interface EditorStreamEvent {
-  type: 'start' | 'chat_chunk' | 'content_start' | 'content_chunk' | 'content_end' | 'done' | 'follow_ups' | 'error'
+  type: 'start' | 'chat_chunk' | 'content_start' | 'content_chunk' | 'content_end' | 'done' | 'follow_ups' | 'error' | 'credits'
+  credits?: number
   content?: string
   full_content?: string
   aichat_uuid?: string
@@ -378,6 +406,9 @@ async function processEditorStream(
                 break
               case 'follow_ups':
                 callbacks.onFollowUps?.(event.follow_up_suggestions || [])
+                break
+              case 'credits':
+                if (typeof event.credits === 'number') callbacks.onCredits?.(event.credits)
                 break
               case 'error':
                 callbacks.onError(event.message || 'Unknown error')

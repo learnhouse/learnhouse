@@ -20,9 +20,11 @@ import {
   fetchInvoices,
   billingFulfill,
 } from './_lib/billingClient'
-import { resolvePlanIdFromOrg } from './_lib/plans'
+import { resolvePlanIdFromOrg, withSubscriptionPrice } from './_lib/plans'
 import PlanUsage from './_components/PlanUsage'
 import SwitchWizard from './_components/SwitchWizard'
+import { getOrgTrial } from '@services/plans/trial'
+import { getPlanOverview } from '@services/orgs/planOverview'
 
 function resolveOrgActive(org: any): boolean {
   const cfg = org?.config?.config
@@ -103,6 +105,13 @@ function BillingClient() {
     staleTime: 30_000,
   })
 
+  // Retired plans (Personal, Family) are not in the price list: take their
+  // price from the org's own subscription.
+  const priceOverrides = useMemo(
+    () => withSubscriptionPrice(prices?.plans, subscription),
+    [prices?.plans, subscription],
+  )
+
   const { data: usage, isError: usageError } = useQuery({
     queryKey: ['billing', 'usage', orgId],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/usage`, access_token),
@@ -134,6 +143,24 @@ function BillingClient() {
     refetchInterval: 60_000,
   })
 
+  // The free trial (if one is running) and what a move to Free would change,
+  // for the trial card and the cancel confirmation.
+  const { data: trialData } = useQuery({
+    queryKey: ['org', orgId, 'trial'],
+    queryFn: () => getOrgTrial(orgId, access_token),
+    enabled: isAuthenticated && !!orgId,
+    staleTime: 60_000,
+    retry: false,
+  })
+  const { data: overview } = useQuery({
+    queryKey: ['org', orgId, 'plan-overview'],
+    queryFn: () => getPlanOverview(orgId, access_token),
+    enabled: isAuthenticated && !!orgId,
+    staleTime: 60_000,
+    retry: false,
+  })
+  const trial = trialData?.trial?.active ? trialData.trial : null
+
   // Invoice data is only meaningful once the org has a subscription, so both
   // queries wait for it rather than calling Stripe for free orgs.
   const { data: upcomingInvoice } = useQuery({
@@ -160,7 +187,15 @@ function BillingClient() {
     queryClient.invalidateQueries({ queryKey: ['billing', 'upcoming', orgId] })
     queryClient.invalidateQueries({ queryKey: ['billing', 'invoices', orgId] })
     queryClient.invalidateQueries({ queryKey: ['orgs', 'user'] })
+    queryClient.invalidateQueries({ queryKey: ['org', orgId] })
   }
+
+  // ?section=invoices (from Settings → Plan): scroll to the invoice history.
+  const sectionParam = searchParams?.get('section')
+  useEffect(() => {
+    if (sectionParam !== 'invoices' || !invoices) return
+    document.getElementById('billing-invoices')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [sectionParam, invoices])
 
   // React to Stripe's post-checkout redirect (success_url / cancel_url land here
   // with ?checkout=success|cancelled, ?session_id, ?pack_purchased). Refresh the
@@ -237,10 +272,13 @@ function BillingClient() {
     router.replace(qs ? `/billing?${qs}` : '/billing')
   }, [orgId, checkoutParam, packPurchased, checkoutSessionId, orgSlug, queryClient, router, searchParams, t])
 
-  const currentPlanId = resolvePlanIdFromOrg(org)
+  // Mid-trial nothing is bought yet: plans are chosen as from Free (checkout,
+  // not a subscription switch), with the trial shown on its own card.
+  const storedPlanId = resolvePlanIdFromOrg(org)
+  const currentPlanId = trial && !subscription ? 'free' : storedPlanId
   const isOrgActive = resolveOrgActive(org)
   const hasExistingSub = !!subscription
-  // Billing is org-management: only admins/superadmins may view/manage it, even
+  // Billing is org-management: only admins/backoffice staff may view/manage it, even
   // via a direct link (the menu entries are already hidden for non-admins).
   const canManage = canManageOrgFromSession(session, org?.id)
 
@@ -248,8 +286,8 @@ function BillingClient() {
   const showLoader = isLoading || (isAuthenticated && !orgsError && (orgsLoading || !org))
 
   return (
-    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto">
-      <Toaster />
+    <div className="fixed inset-0 z-[100] bg-white overflow-y-auto" data-billing-scroll>
+      <Toaster toastOptions={{ className: 'lh-toast' }} />
       <div className="relative min-h-screen">
         {/* Blueprint grid, fades in from bottom */}
         <div
@@ -267,8 +305,8 @@ function BillingClient() {
           }}
         />
 
-        <div className="relative z-10 min-h-screen px-4 py-8">
-          <div className="w-full max-w-4xl mx-auto">
+        <div className="relative z-10 min-h-screen px-4 sm:px-8 lg:px-12 py-8">
+          <div className={`w-full mx-auto ${view === 'switch' ? 'max-w-7xl' : 'max-w-4xl'}`}>
             {/* Top bar */}
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-3 min-w-0">
@@ -339,7 +377,7 @@ function BillingClient() {
               view === 'plan' ? (
                 <PlanUsage
                   org={org}
-                  currentPlanId={currentPlanId}
+                  currentPlanId={storedPlanId}
                   isOrgActive={isOrgActive}
                   subscription={subscription ?? null}
                   subLoading={subLoading}
@@ -350,9 +388,11 @@ function BillingClient() {
                   invoices={invoices}
                   aiCredits={aiCredits}
                   packsData={packsData}
-                  priceOverrides={prices?.plans}
+                  priceOverrides={priceOverrides}
                   packPrices={prices?.packs}
                   planLimits={prices?.limits}
+                  trial={trial}
+                  downgradePreview={overview?.downgrade_preview ?? null}
                   onSwitch={() => setView('switch')}
                   onChanged={handleChanged}
                 />
@@ -361,10 +401,14 @@ function BillingClient() {
                   org={org}
                   currentPlanId={currentPlanId}
                   hasExistingSub={hasExistingSub}
-                  priceOverrides={prices?.plans}
+                  currentBilling={subscription?.billing ?? null}
+                  currentPeriodEnd={subscription?.currentPeriodEnd ?? null}
+                  downgradePreview={overview?.downgrade_preview ?? null}
+                  priceOverrides={priceOverrides}
                   pricesLoading={isPricesLoading}
                   planLimits={prices?.limits}
                   initialPlanId={planParam}
+                  trialPlanId={trial?.plan ?? null}
                   onBack={() => setView('plan')}
                   onChanged={handleChanged}
                 />

@@ -57,7 +57,20 @@ from src.services.admin.admin import (
 )
 
 
-router = APIRouter()
+# Every route takes an lh_ API token for this org. Documented once here so
+# each operation lists the statuses it shares with the rest.
+router = APIRouter(
+    responses={
+        401: {"description": "No credentials, or an invalid, expired or revoked API token"},
+        403: {
+            "description": (
+                "Not an API token (user sessions are refused), the token's org does "
+                "not match org_slug, the org's plan lacks the Admin API, or the token "
+                "lacks the right this endpoint needs"
+            )
+        },
+    }
+)
 
 
 # ── Response models for OpenAPI documentation ────────────────────────────────
@@ -249,14 +262,20 @@ class UserGroupMemberResponse(BaseModel):
     detail: str
     usergroup_uuid: str
     user_id: int
+    # add: "added" (new member) or "source_added" (already in through rules
+    # or a sub-group, now also by hand). remove: "removed", "kept" (rules or a
+    # sub-group still hold them; see ``sources``) or "absent" (nothing to do).
+    status: Optional[str] = None
+    sources: Optional[List[str]] = None
 
 
 class UpdateUserRequest(BaseModel):
     """Fields that can be updated via the admin profile PATCH."""
-    username: Optional[str] = None
-    first_name: Optional[str] = None
-    last_name: Optional[str] = None
-    email: Optional[EmailStr] = None
+    # Same bounds as provisioning: an empty username broke the account.
+    username: Optional[str] = Field(default=None, min_length=1, max_length=150)
+    first_name: Optional[str] = Field(default=None, max_length=150)
+    last_name: Optional[str] = Field(default=None, max_length=150)
+    email: Optional[EmailStr] = Field(default=None, max_length=320)
     avatar_image: Optional[str] = None
     bio: Optional[str] = None
     details: Optional[Dict[str, Any]] = None
@@ -407,7 +426,7 @@ class UserTrailDetail(BaseModel):
     description=(
         "Issue a JWT access token on behalf of a user. The user must belong to "
         "the organization matching the org_slug. Requires `users.action_update` permission. "
-        "Privileged targets (org Admin/Maintainer, platform superadmin) are refused."
+        "Privileged targets (org Admin/Maintainer, platform backoffice staff member) are refused."
     ),
     responses={
         200: {"description": "Access token minted on behalf of the target user.", "model": TokenResponse},
@@ -438,7 +457,7 @@ async def api_admin_issue_token(
         "mint a new one when it expires. It only works inside this organization, only on the "
         "routes the embed components use, and never on account settings. "
         "Requires `users.action_update` permission. Privileged targets (org Admin/Maintainer, "
-        "platform superadmin) and accounts that belong to other organizations are refused."
+        "platform backoffice staff member) and accounts that belong to other organizations are refused."
     ),
     responses={
         200: {"description": "Embed session minted for the learner.", "model": EmbedSessionResponse},
@@ -970,7 +989,7 @@ async def api_admin_get_user_by_email(
         "The target must be an ordinary member. Consuming the link mints a full "
         "session, so the same rule as `/users/{user_id}/token` applies: an API "
         "token cannot sign in as an organization Admin or Maintainer, or as a "
-        "platform superadmin. "
+        "platform backoffice staff member. "
         "Requires `users.action_update` permission."
     ),
     responses={
@@ -979,7 +998,7 @@ async def api_admin_get_user_by_email(
         403: {
             "description": (
                 "User not in this org, or the target is an Admin, Maintainer or "
-                "superadmin; distinguish by the detail message before treating "
+                "backoffice; distinguish by the detail message before treating "
                 "it as a membership problem"
             )
         },
@@ -1230,12 +1249,14 @@ async def api_admin_add_usergroup_member(
     response_model=UserGroupMemberResponse,
     summary="Remove a user from a user group",
     description=(
-        "Remove a user's membership from a cohort/group. The user account itself is preserved. "
+        "Remove a user's direct membership of a cohort/group. The user account itself is preserved. "
+        "Idempotent: `status` is `removed`, `kept` (the group's rules or a sub-group still "
+        "include them) or `absent` (they were not a member). "
         "Requires `usergroups.action_update` permission."
     ),
     responses={
-        200: {"description": "User removed from the cohort.", "model": UserGroupMemberResponse},
-        404: {"description": "User, group, or membership not found"},
+        200: {"description": "Removal applied (see `status`).", "model": UserGroupMemberResponse},
+        404: {"description": "User or group not found"},
     },
 )
 async def api_admin_remove_usergroup_member(

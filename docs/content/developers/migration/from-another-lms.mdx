@@ -1,6 +1,7 @@
 ---
 title: Import from Another LMS
 description: Import a Moodle, Canvas, Blackboard, Brightspace, Open edX or Common Cartridge export into LearnHouse from the dashboard, the CLI or the API.
+seoTitle: "Import Courses from Moodle, Canvas, Blackboard and Open edX"
 ---
 
 import { Callout } from '@/components/mdx'
@@ -110,7 +111,7 @@ From a source checkout, run it from `apps/api`: `uv run python cli.py lms-import
 
 | Option | Commands | Meaning |
 | --- | --- | --- |
-| `--source` | all | `auto` (default), `moodle`, `canvas`, `blackboard`, `brightspace`, `openedx`, `common_cartridge` |
+| `--source` | all | `auto` (default), `moodle`, `canvas`, `blackboard`, `brightspace`, `openedx`, `common_cartridge`. A named source that finds nothing in the export is refused, with the format the export looks like. |
 | `--quiz-mode` | `convert`, `push` | `assignment` (default) or `page` |
 | `--skip-hidden` | `convert` | Leave out hidden sections and items instead of importing them unpublished |
 | `--unpublished` | `convert` | Import every activity unpublished |

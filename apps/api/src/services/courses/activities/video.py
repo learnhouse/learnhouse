@@ -174,10 +174,14 @@ async def create_video_activity(
     return ActivityRead.model_validate(activity)
 
 
+# Where an external video plays from.
+ExternalVideoType = Literal["youtube", "vimeo", "loom"]
+
+
 class ExternalVideo(BaseModel):
     name: str
     uri: str
-    type: Literal["youtube", "vimeo"]
+    type: ExternalVideoType
     chapter_id: int
     details: str = "{}"
     extra_metadata: Optional[dict] = None
@@ -431,6 +435,11 @@ async def configure_captions(
         from src.services.security.rate_limiting import enforce_ai_rate_limit
 
         await check_feature_enabled("ai", activity.org_id, db_session)
+        from src.security.features_utils.plan_check import check_org_feature_plan
+
+        await check_org_feature_plan(activity.org_id, "ai_captions", "AI captions", db_session)
+        from src.security.features_utils.ai_features import require_ai_feature
+        await require_ai_feature("video_ai", activity.org_id, db_session, include_master=False)
         # Each enabled save can enqueue a paid transcription job
         enforce_ai_rate_limit(resolve_acting_user_id(current_user), activity.org_id)
         summary = await get_ai_credits_summary(activity.org_id, db_session)
@@ -542,6 +551,8 @@ async def request_chapters_generation(
     from src.services.security.rate_limiting import enforce_ai_rate_limit
 
     await check_feature_enabled("ai", activity.org_id, db_session)
+    from src.security.features_utils.ai_features import require_ai_feature
+    await require_ai_feature("video_ai", activity.org_id, db_session, include_master=False)
     enforce_ai_rate_limit(resolve_acting_user_id(current_user), activity.org_id)
     summary = await get_ai_credits_summary(activity.org_id, db_session)
     remaining = summary.get("remaining_credits")
@@ -585,6 +596,7 @@ async def update_external_video_activity(
     uri: Optional[str] = None,
     name: Optional[str] = None,
     details: Optional[str] = None,
+    video_type: Optional[str] = None,
 ) -> ActivityRead:
     statement = select(Activity).where(Activity.activity_uuid == activity_uuid)
     activity = (await db_session.execute(statement)).scalars().first()
@@ -605,9 +617,12 @@ async def update_external_video_activity(
     if name is not None:
         activity.name = name
 
-    if uri:
+    if uri or video_type:
         content = dict(activity.content) if activity.content else {}
-        content["uri"] = uri
+        if uri:
+            content["uri"] = uri
+        if video_type:
+            content["type"] = video_type
         activity.content = content
         from sqlalchemy.orm.attributes import flag_modified
 

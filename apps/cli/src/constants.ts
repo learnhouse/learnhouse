@@ -1,4 +1,4 @@
-export const VERSION = '1.6.0'
+export const VERSION = '1.8.0'
 export const APP_IMAGE = 'ghcr.io/learnhouse/app:latest'
 export const DEV_IMAGE = 'ghcr.io/learnhouse/app:dev'
 // Third-party images are pinned to a minor line: patch releases (security
@@ -18,12 +18,14 @@ export const CONFIG_FILENAME = 'learnhouse.config.json'
 // ── Enterprise Edition ───────────────────────────────────────────────────────
 // EE images are pulled from the license-gated registry; the license key is the
 // docker-login password.
-export const EE_REGISTRY = 'images.learnhouse.app'
+export const EE_REGISTRY = 'container-images.learnhouse.app'
+// Former registry host. Still served; installs made before the move reference it.
+export const EE_LEGACY_REGISTRY = 'images.learnhouse.app'
 export const EE_REGISTRY_USERNAME = 'license'
-export const EE_BACKEND_IMAGE = 'images.learnhouse.app/enterprise-backend'
-export const EE_FRONTEND_IMAGE = 'images.learnhouse.app/enterprise-frontend'
-export const EE_COLLAB_IMAGE = 'images.learnhouse.app/enterprise-collab'
-export const EE_LICENSE_SERVER = 'https://partners.learnhouse.app'
+export const EE_BACKEND_IMAGE = 'container-images.learnhouse.app/enterprise-backend'
+export const EE_FRONTEND_IMAGE = 'container-images.learnhouse.app/enterprise-frontend'
+export const EE_COLLAB_IMAGE = 'container-images.learnhouse.app/enterprise-collab'
+export const EE_LICENSE_SERVER = 'https://enterprise.learnhouse.app'
 export const EE_DEFAULT_IMAGE_TAG = 'prod'
 export const INSTANCE_INFO_PATH = '/api/v1/instance/info'
 export const EE_READY_TIMEOUT_MS = 360_000 // 6 minutes (image pull + license activation)

@@ -94,12 +94,12 @@ def environment(fake_redis):
     """Redis, email, webhooks and links replaced by in-process fakes."""
     cfg = SimpleNamespace(redis_config=SimpleNamespace(redis_connection_string="redis://fake"))
     send = AsyncMock(return_value=True)
-    with patch("src.services.orgs.users.get_learnhouse_config", return_value=cfg), patch(
+    with patch(
         "src.services.orgs.invites.get_learnhouse_config", return_value=cfg
-    ), patch("src.services.orgs.users.redis.Redis.from_url", return_value=fake_redis), patch(
+    ), patch("src.core.redis.get_redis_client", return_value=fake_redis), patch(
         "src.services.orgs.invites._get_redis", return_value=fake_redis
-    ), patch("src.services.orgs.users.send_invite_email", send), patch(
-        "src.services.orgs.users.enforce_invite_rate_limit", Mock()
+    ), patch("src.services.orgs.invitations.service._send_email", send), patch("src.services.webhooks.dispatch.dispatch_webhooks", AsyncMock()), patch(
+        "src.services.security.rate_limiting.enforce_invite_rate_limit", Mock()
     ), patch("src.services.orgs.users.dispatch_webhooks", AsyncMock()), patch(
         "src.services.users.usergroups.dispatch_webhooks", AsyncMock()
     ), patch("src.services.orgs.orgs.dispatch_webhooks", AsyncMock()), patch(
@@ -383,24 +383,38 @@ async def test_invite_members_limits(registry, db, org, admin_user, regular_user
     denied(await call(registry, "invite_members", {"emails": ["not-an-email"]}, _ctx(db, org, admin_user, approved=True)), "invalid_args")
     denied(await call(registry, "invite_members", {"emails": ["c@x.com"]}, _ctx(db, org, _token(org.id), approved=True)), "not_for_api_tokens")
     denied(await call(registry, "invite_members", {"emails": ["c@x.com"]}, _ctx(db, org, regular_user, approved=True)), "http_403")
-    reason = denied(
-        await call(registry, "invite_members", {"emails": ["c@x.com"], "usergroup_uuid": "usergroup_a"}, _ctx(db, org, admin_user, approved=True)),
-        "http_400",
+    # A group goes on the invitation itself: no invite link needed.
+    out = ok(await call(
+        registry, "invite_members", {"emails": ["c@x.com"], "usergroup_uuid": "usergroup_a", "role_uuid": "role_user"},
+        _ctx(db, org, admin_user, approved=True),
+    ))
+    assert out["results"] == [{"email": "c@x.com", "result": "invited"}]
+    from src.db.org_invitations import OrgInvitation
+    from src.db.usergroups import UserGroup
+
+    group = (await db.execute(select(UserGroup).where(UserGroup.usergroup_uuid == "usergroup_a"))).scalars().one()
+    row = (await db.execute(select(OrgInvitation).where(OrgInvitation.email == "c@x.com"))).scalars().one()
+    assert row.usergroup_ids == [group.id] and row.role_id == 4
+    summary = registry.get("invite_members").summarize(
+        user_tools.InviteMembersParams(emails=["c@x.com"], usergroup_uuid="usergroup_a", role_uuid="role_user")
     )
-    assert "create_invite_code" in reason
+    assert "into group usergroup_a" in summary and ", as " in summary
     from fastapi import HTTPException
 
     limit = HTTPException(status_code=429, detail={"code": "RATE_LIMITED", "message": "Invite limit reached."})
-    with patch("src.services.orgs.users.enforce_invite_rate_limit", Mock(side_effect=limit)):
+    with patch("src.services.security.rate_limiting.enforce_invite_rate_limit", Mock(side_effect=limit)):
         reason = denied(await call(registry, "invite_members", {"emails": ["d@x.com"]}, _ctx(db, org, admin_user, approved=True)), "http_429")
     assert reason == "Invite limit reached."
 
 
 async def test_cancel_invitation(registry, db, org, admin_user, setup, fake_redis):
+    from src.db.org_invitations import OrgInvitation
+
     ok(await call(registry, "invite_members", {"emails": ["e@x.com"]}, _ctx(db, org, admin_user, approved=True)))
     denied(await call(registry, "cancel_invitation", {"email": "e@x.com"}, _ctx(db, org, admin_user)), "approval_required")
     ok(await call(registry, "cancel_invitation", {"email": "E@x.com"}, _ctx(db, org, admin_user, approved=True)))
-    assert not fake_redis.scan_iter(match="invited_user:e@x.com:*")
+    row = (await db.execute(select(OrgInvitation).where(OrgInvitation.email == "e@x.com"))).scalars().one()
+    assert row.status == "revoked"
 
 
 async def test_invite_links(registry, db, org, admin_user, regular_user, setup, fake_redis):
@@ -414,12 +428,17 @@ async def test_invite_links(registry, db, org, admin_user, regular_user, setup, 
     )
     assert out["join_link"].startswith(f"{BASE}/signup?inviteCode=")
     assert out["usergroup"]["uuid"] == "usergroup_a"
-    key = next(k for k in fake_redis.store if k.startswith(out["code_uuid"]))
-    assert fake_redis.ttl[key] == 7 * 86400
+    from src.db.org_invitations import OrgInviteCode
+    from src.services.orgs.invitations.policy import aware, utcnow
+
+    row = (await db.execute(select(OrgInviteCode).where(OrgInviteCode.code_uuid == out["code_uuid"]))).scalars().one()
+    assert 6 <= (aware(row.expires_at) - utcnow()).days <= 7
+    assert len(row.usergroup_ids) == 1
 
     listing = ok(await call(registry, "list_invite_codes", {}, _ctx(db, org, admin_user)))
-    assert listing["total"] == 1 and listing["remaining"] == 5
+    assert listing["total"] == 1 and listing["remaining"] == 5 and listing["active"] == 1
     item = listing["items"][0]
+    assert item["status"] == "active"
     assert item["code_uuid"] == out["code_uuid"] and item["usergroup"]["uuid"] == "usergroup_a"
     secret = out["join_link"].rsplit("=", 1)[1]
     assert secret not in json.dumps(listing)
@@ -428,7 +447,21 @@ async def test_invite_links(registry, db, org, admin_user, regular_user, setup, 
     denied(await call(registry, "list_invite_codes", {}, _ctx(db, org, regular_user)), "http_403")
     denied(await call(registry, "delete_invite_code", {"code_uuid": "org_invite_code_*"}, _ctx(db, org, admin_user, approved=True)), "http_400")
     ok(await call(registry, "delete_invite_code", {"code_uuid": out["code_uuid"]}, _ctx(db, org, admin_user, approved=True)))
-    assert not fake_redis.store
+    await db.refresh(row)
+    assert row.revoked_at is not None
+    gone = ok(await call(registry, "list_invite_codes", {}, _ctx(db, org, admin_user)))
+    assert gone["total"] == 0
+
+    # An expired link is listed with its status and doesn't take a slot.
+    out = ok(await call(registry, "create_invite_code", {}, _ctx(db, org, admin_user, approved=True)))
+    row = (await db.execute(select(OrgInviteCode).where(OrgInviteCode.code_uuid == out["code_uuid"]))).scalars().one()
+    from datetime import timedelta
+
+    row.expires_at = utcnow() - timedelta(days=1)
+    db.add(row)
+    await db.commit()
+    stale = ok(await call(registry, "list_invite_codes", {}, _ctx(db, org, admin_user)))
+    assert stale["items"][0]["status"] == "expired" and stale["active"] == 0 and stale["remaining"] == 6
 
 
 async def test_invite_link_cap_is_explained(registry, db, org, admin_user, setup):
@@ -693,7 +726,7 @@ async def test_get_org_settings(registry, db, org, admin_user, regular_user, set
     assert out["profile"]["name"] == "Test Org" and out["profile"]["email"] == "test@org.com"
     assert out["signup"]["mode"] == "open" and out["plan"] == "enterprise"
     assert out["branding"]["color"] == "#111111"
-    assert out["landing"]["sections"][0]["type"] == "hero"
+    assert out["landing"] == {"home_published": False, "home_sections": 0, "extra_pages": [], "edit_with": "get_landing_page and the other landing page tools"}
     assert "scripts" not in json.dumps(out["profile"])
     assert set(out["features"]) == set(org_tools._TOGGLES)
     denied(await call(registry, "get_org_settings", {}, _ctx(db, org, regular_user, can_admin=False)), "insufficient_scope")
@@ -733,8 +766,8 @@ async def test_update_org_settings_validation(registry, db, org, admin_user, set
         {"section": "mcp", "enabled": False},
         {"section": "security", "require_2fa": False},
         {"section": "menu", "items": [{"type": "custom", "url": "javascript:alert(1)"}]},
-        {"section": "landing", "sections": [{"type": "hero", "buttons": [{"link": "javascript:alert(1)"}]}]},
-        {"section": "landing", "sections": [{"type": "script"}]},
+        # Landing pages moved to the landing page tools.
+        {"section": "landing", "enabled": True},
     ):
         denied(await call(registry, "update_org_settings", {"settings": bad}, ctx), "invalid_args")
     config = await _org_config(db, org)
@@ -779,13 +812,6 @@ async def test_update_org_settings_sections(registry, db, org, admin_user, setup
     assert items[0]["enabled"] is False and len(items) == 2
     await apply({"section": "menu", "mode": "replace", "items": [{"type": "library"}]})
     assert [i["type"] for i in (await _org_config(db, org))["customization"]["menu"]["items"]] == ["library"]
-
-    await apply({"section": "landing", "enabled": True})
-    landing = (await _org_config(db, org))["customization"]["landing"]
-    assert landing["enabled"] is True and landing["sections"][0]["type"] == "hero"
-    await apply({"section": "landing", "mode": "replace", "sections": [{"type": "cta", "title": "Join"}]})
-    landing = (await _org_config(db, org))["customization"]["landing"]
-    assert landing == {"sections": [{"type": "cta", "title": "Join"}], "enabled": True}
 
     await apply({"section": "course_end", "message": "Well done", "button_link": "/courses"})
     assert (await _org_config(db, org))["customization"]["course_end"]["message"] == "Well done"

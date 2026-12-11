@@ -4,7 +4,7 @@ Central feature resolution logic (v2 config).
 4-layer resolution: deployment mode → plan config → overrides → purchased packs → admin toggles.
 """
 
-from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES
+from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, OSS_BLOCKED_FEATURES, is_ee_feature_licensed
 from src.security.features_utils.plans import (
     FEATURE_PLAN_REQUIREMENTS,
     get_plan_feature_config,
@@ -16,14 +16,18 @@ from src.security.features_utils.plans import (
 # Features an org admin can turn on/off from its Features settings.
 ORG_TOGGLEABLE_FEATURES = {
     "boards", "communities", "folders", "live_sessions", "paths", "payments",
-    "playgrounds", "podcasts",
+    "playgrounds", "podcasts", "newsletter",
 }
 
-# Features that are always on (no admin toggle, cannot be disabled)
-ALWAYS_ON_FEATURES = {"courses", "usergroups", "assignments"}
+# Features that are always on (no admin toggle, cannot be disabled).
+# User groups are not: they need the Standard plan (require_plan_for_usergroups
+# on the /usergroups routers), and resolving them as always-on made the web
+# offer them to Free orgs only for every call to come back 403.
+ALWAYS_ON_FEATURES = {"courses", "assignments"}
 
-# Always-on features that have plan-based limits (not unlimited)
-# These are always enabled but their limit comes from the plan config
+# Always-on features that have plan-based limits (not unlimited). These are
+# always enabled but their limit comes from the plan config. Every always-on
+# feature has one today.
 ALWAYS_ON_WITH_LIMITS = {"courses", "assignments"}
 
 # All known features
@@ -31,7 +35,8 @@ ALL_FEATURES = [
     "ai", "analytics", "api", "assignments", "audit_logs", "boards", "collaboration",
     "folders", "communities", "courses", "live_sessions",
     "lti", "members", "messaging", "paths", "payments", "playgrounds", "podcasts", "roles", "scorm",
-    "sso", "usergroups", "versioning",
+    "sso", "usergroups", "versioning", "scim", "required_training", "company_seats", "newsletter",
+    "crm", "crm_salesforce", "peer_review", "xapi",
 ]
 
 
@@ -146,7 +151,7 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
       plan makes usable), independent of any toggle.
     - "enabled" = whether it is actually ON after the toggles.
     - "disabled_by" = why an available feature is off: "org" (the org turned it
-      off in its Features settings) or "platform" (superadmin kill switch). None
+      off in its Features settings) or "platform" (backoffice kill switch). None
       when enabled or when it is simply not in the plan.
     - "upgrade_plan" = the cheapest plan that includes the feature when it is not
       available, so the UI can label it with the plan that actually unlocks it.
@@ -154,15 +159,11 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
 
     Two toggles live under admin_toggles[feature]:
     - "org_disabled": the org's own choice. Always honored.
-    - "disabled": the superadmin kill switch. It can never take away a feature a
+    - "disabled": the backoffice staff member kill switch. It can never take away a feature a
       PAID plan includes; it still governs free orgs and comp-granted extras.
     """
     mode = get_deployment_mode()
     required_plan = FEATURE_PLAN_REQUIREMENTS.get(feature)
-
-    # Always-on features without limits: enabled in all modes, unlimited, no admin toggle
-    if feature in ALWAYS_ON_FEATURES and feature not in ALWAYS_ON_WITH_LIMITS:
-        return _state(True, True, 0, required_plan)
 
     # Always-on features WITH plan limits: enabled in all modes, but limit comes from plan
     if feature in ALWAYS_ON_WITH_LIMITS:
@@ -183,14 +184,18 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
 
     admin_toggle = _get_admin_toggle(config, feature)
 
-    # EE mode: everything available & unlimited (toggles may still turn off)
+    # EE mode: everything the license includes is available & unlimited
+    # (toggles may still turn it off). EE features left out of the license
+    # behave as in OSS mode.
     if mode == "ee":
+        if feature in EE_ONLY_FEATURES and not is_ee_feature_licensed(feature):
+            return _state(False, False, 0, required_plan, upgrade_plan="enterprise")
         off_by = _toggle_off_reason(admin_toggle)
         return _state(off_by is None, True, 0, required_plan, off_by)
 
     # OSS mode: EE features unavailable, rest available & unlimited
     if mode == "oss":
-        if feature in EE_ONLY_FEATURES:
+        if feature in OSS_BLOCKED_FEATURES:
             return _state(False, False, 0, required_plan, upgrade_plan="enterprise")
         off_by = _toggle_off_reason(admin_toggle)
         return _state(off_by is None, True, 0, required_plan, off_by)
@@ -228,7 +233,7 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
             upgrade_plan=get_upgrade_plan(plan, feature),
         )
 
-    # Layer 5: Toggles. The superadmin kill switch never takes away a feature
+    # Layer 5: Toggles. The backoffice staff member kill switch never takes away a feature
     # the org is PAYING for; the org's own choice always applies.
     plan_guaranteed = plan_enabled and is_paying_plan(plan)
     off_by = _toggle_off_reason(admin_toggle, platform_applies=not plan_guaranteed)

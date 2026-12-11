@@ -1,10 +1,11 @@
+import re
 from typing import Dict, Any, Optional
 from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.organizations import Organization
-from src.security.features_utils.usage import reserve_ai_credit
+from src.services.ai import metering
 from src.db.courses.courses import Course, CourseRead
 from src.db.users import PublicUser
 from src.security.auth import resolve_acting_user_id
@@ -14,10 +15,72 @@ from src.db.courses.activities import Activity, ActivityRead
 from src.services.ai.base import chat_session_belongs_to_user, get_chat_session_history
 from src.services.ai.llm import model_for_tier
 from src.services.ai.schemas.editor import (
+    CONTENT_END_MARKER,
+    CONTENT_START_MARKER,
     StartEditorAIChatSession,
     SendEditorAIChatMessage,
     EDITOR_AI_SYSTEM_PROMPT,
 )
+
+# Characters of the page the model sees with each message (about 1k tokens).
+EDITOR_CONTEXT_CHARS = 4000
+_CUT = "[…]"
+# An earlier answer's content block: already in the editor, and the current
+# page rides on every message, so the model needs no copy of it.
+_CONTENT_BLOCK = re.compile(re.escape(CONTENT_START_MARKER) + r".*?(?:" + re.escape(CONTENT_END_MARKER) + r"|\Z)", re.S)
+CONTENT_PLACED = "[The content was placed in the editor; Current Editor Content shows the page as it is now.]"
+
+
+def _content_window(text: str, selected_text: Optional[str], limit: int = EDITOR_CONTEXT_CHARS) -> str:
+    """The part of a long page the model sees.
+
+    Around the selection when there is one (the text it rewrites, with what
+    comes before and after), else the start and the end of the page (where an
+    insert usually goes). The page used to be cut after its first 4,000
+    characters, so a selection or the end of a longer page was never seen.
+    """
+    if len(text) <= limit:
+        return text
+    probe = next((line.strip() for line in (selected_text or "").splitlines() if line.strip()), "")[:120]
+    at = text.find(probe) if probe else -1
+    if at != -1:
+        start = max(0, min(at - limit // 3, len(text) - limit))
+        end = start + limit
+        return ((_CUT + "\n") if start else "") + text[start:end] + (("\n" + _CUT) if end < len(text) else "")
+    half = limit // 2
+    return text[:half] + "\n" + _CUT + "\n" + text[-half:]
+
+
+def _history_for_model(history: Any) -> Any:
+    """Stored history with earlier content blocks replaced by a short note.
+
+    Each answer's TipTap JSON was replayed on every later message (up to ten
+    exchanges of block JSON) although the current page already rides on the
+    message; the explanations and the user's requests stay."""
+    if not isinstance(history, list):
+        return history
+    out = []
+    for msg in history:
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if isinstance(msg, dict) and msg.get("role") == "model" and isinstance(content, str) and CONTENT_START_MARKER in content:
+            msg = {**msg, "content": _CONTENT_BLOCK.sub(CONTENT_PLACED, content)}
+        out.append(msg)
+    return out
+
+
+def _editor_context(course_name: str, activity_name: str, chat_session_object: Any) -> str:
+    """The page context sent with a message: names, the page, the selection."""
+    content_text = _serialize_tiptap_content_to_text(chat_session_object.current_content)
+    context_parts = [
+        f"Course: {course_name}",
+        f"Lecture: {activity_name}",
+        f"\nCurrent Editor Content:\n{_content_window(content_text, chat_session_object.selected_text)}",
+    ]
+    if chat_session_object.selected_text:
+        context_parts.append(f"\n\nUser has selected this text (your content will REPLACE this selection): \"{chat_session_object.selected_text}\"")
+    else:
+        context_parts.append("\n\nNo text is selected. Your content will be INSERTED at the cursor position.")
+    return "\n".join(context_parts)
 
 
 # ProseMirror only defines heading levels 1-6.
@@ -255,32 +318,22 @@ async def editor_ai_start_chat_session_stream(
     from src.services.security.rate_limiting import enforce_ai_rate_limit
     enforce_ai_rate_limit(resolve_acting_user_id(current_user), org.id)
 
-    # Atomic credit reservation to prevent concurrent over-use.
-    await reserve_ai_credit(org.id, db_session)
-
-    # Serialize current content to text for AI context
-    content_text = _serialize_tiptap_content_to_text(chat_session_object.current_content)
-
-    # Build context with selected text if provided
-    context_parts = [
-        f"Course: {course.name}",
-        f"Lecture: {activity.name}",
-        f"\nCurrent Editor Content:\n{content_text[:4000]}"  # Limit content size
-    ]
-
-    if chat_session_object.selected_text:
-        context_parts.append(f"\n\nUser has selected this text (your content will REPLACE this selection): \"{chat_session_object.selected_text}\"")
-    else:
-        context_parts.append("\n\nNo text is selected. Your content will be INSERTED at the cursor position.")
-
-    ai_friendly_text = "\n".join(context_parts)
+    # The page (around the selection when it is long) and the selection
+    ai_friendly_text = _editor_context(course.name, activity.name, chat_session_object)
 
     chat_session = get_chat_session_history()
 
     # Default editor model (provider-agnostic; resolved from AI config)
     ai_model = model_for_tier("standard")
 
+    # Atomic credit reservation (last, so nothing above needs a refund); the
+    # stream settles it in src/routers/ai/ai.py, refunded if it produces nothing.
+    meter = await metering.start(
+        "editor_ai", org_id=org.id, db=db_session, user_id=resolve_acting_user_id(current_user)
+    )
+
     return {
+        "meter": meter,
         "chat_session": chat_session,
         "activity": activity,
         "course": course,
@@ -377,32 +430,23 @@ async def editor_ai_send_message_stream(
     from src.services.security.rate_limiting import enforce_ai_rate_limit
     enforce_ai_rate_limit(resolve_acting_user_id(current_user), org.id)
 
-    # Atomic credit reservation to prevent concurrent over-use.
-    await reserve_ai_credit(org.id, db_session)
-
-    # Serialize current content to text for AI context
-    content_text = _serialize_tiptap_content_to_text(chat_session_object.current_content)
-
-    # Build context with selected text if provided
-    context_parts = [
-        f"Course: {course.name}",
-        f"Lecture: {activity.name}",
-        f"\nCurrent Editor Content:\n{content_text[:4000]}"  # Limit content size
-    ]
-
-    if chat_session_object.selected_text:
-        context_parts.append(f"\n\nUser has selected this text (your content will REPLACE this selection): \"{chat_session_object.selected_text}\"")
-    else:
-        context_parts.append("\n\nNo text is selected. Your content will be INSERTED at the cursor position.")
-
-    ai_friendly_text = "\n".join(context_parts)
+    # The page (around the selection when it is long) and the selection
+    ai_friendly_text = _editor_context(course.name, activity.name, chat_session_object)
 
     chat_session = get_chat_session_history(chat_session_object.aichat_uuid)
+    chat_session["message_history"] = _history_for_model(chat_session["message_history"])
 
     # Default editor model (provider-agnostic; resolved from AI config)
     ai_model = model_for_tier("standard")
 
+    # Atomic credit reservation (last, so nothing above needs a refund); the
+    # stream settles it in src/routers/ai/ai.py, refunded if it produces nothing.
+    meter = await metering.start(
+        "editor_ai", org_id=org.id, db=db_session, user_id=resolve_acting_user_id(current_user)
+    )
+
     return {
+        "meter": meter,
         "chat_session": chat_session,
         "activity": activity,
         "course": course,

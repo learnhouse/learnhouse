@@ -3,12 +3,14 @@ from uuid import uuid4
 from sqlmodel import select, text
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
+from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import snapshot
 from src.security.rbac.rbac import (
     authorization_verify_based_on_roles_and_authorship,
     authorization_verify_if_user_is_anon,
 )
 from src.security.org_auth import require_org_role_permission, get_user_org_role
-from src.security.superadmin import is_user_superadmin
+from src.security.backoffice import is_user_backoffice_staff
 from src.db.users import AnonymousUser, APITokenUser, PublicUser
 from src.security.auth import resolve_acting_user_id
 from src.db.roles import Rights, Role, RoleCreate, RoleRead, RoleUpdate, RoleTypeEnum
@@ -17,6 +19,9 @@ from fastapi import HTTPException, Request
 from datetime import datetime
 from types import SimpleNamespace
 
+
+# Fields of a role compared in its audit log entries.
+_ROLE_AUDIT_FIELDS = ("name", "description", "rights")
 
 async def create_role(
     request: Request,
@@ -54,7 +59,7 @@ async def create_role(
         )
 
     # ============================================================================
-    # VERIFICATION 3+4: Membership + permission (superadmins bypass)
+    # VERIFICATION 3+4: Membership + permission (backoffice staff bypass)
     # ============================================================================
     await require_org_role_permission(resolve_acting_user_id(current_user), role.org_id, db_session, "roles", "action_create")
 
@@ -99,10 +104,10 @@ async def create_role(
 
     # ============================================================================
     # VERIFICATION 8: Ensure user cannot create a role with higher permissions than they have
-    # (superadmins skip this check; they can grant any permission)
+    # (backoffice staff skip this check; they can grant any permission)
     # ============================================================================
     create_role_user_id = resolve_acting_user_id(current_user)
-    if not await is_user_superadmin(create_role_user_id, db_session):
+    if not await is_user_backoffice_staff(create_role_user_id, db_session):
         await _enforce_rights_subset(
             role.rights,
             create_role_user_id,
@@ -155,6 +160,11 @@ async def create_role(
             # Re-raise the original exception if it's not the sequence issue
             raise e
 
+    audit_event(
+        request, action="roles.created", org_id=role.org_id, actor=current_user,
+        target_type="role", target_id=role.role_uuid, target_name=role.name,
+        before={}, after=snapshot(role, _ROLE_AUDIT_FIELDS),
+    )
     # Create RoleRead object with all required fields
     role_data = role.model_dump()
     # Ensure org_id is properly handled
@@ -199,7 +209,7 @@ async def get_roles_by_organization(
         )
 
     # ============================================================================
-    # VERIFICATION 2+3: Membership + permission (superadmins bypass)
+    # VERIFICATION 2+3: Membership + permission (backoffice staff bypass)
     # ============================================================================
     await require_org_role_permission(resolve_acting_user_id(current_user), org_id, db_session, "roles", "action_read")
 
@@ -322,10 +332,10 @@ async def update_role(
 
     # ============================================================================
     # VERIFICATION: Ensure user cannot escalate a role to have higher permissions
-    # than they themselves hold (superadmins skip this check).
+    # than they themselves hold (backoffice staff skip this check).
     # ============================================================================
     update_role_user_id = resolve_acting_user_id(current_user)
-    if 'rights' in update_data and not await is_user_superadmin(update_role_user_id, db_session):
+    if 'rights' in update_data and not await is_user_backoffice_staff(update_role_user_id, db_session):
         await _enforce_rights_subset(
             new_rights or {},
             update_role_user_id,
@@ -349,6 +359,7 @@ async def update_role(
         db_session=db_session,
     )
 
+    role_before = snapshot(role, _ROLE_AUDIT_FIELDS)
     # Complete the role object
     role.update_date = str(datetime.now())
     for key, value in update_data.items():
@@ -360,6 +371,11 @@ async def update_role(
     db_session.add(role)
     await db_session.commit()
     await db_session.refresh(role)
+    audit_event(
+        request, action="roles.updated", org_id=role.org_id, actor=current_user,
+        target_type="role", target_id=role.role_uuid, target_name=role.name,
+        before=role_before, after=snapshot(role, _ROLE_AUDIT_FIELDS),
+    )
 
     # Invalidate session cache for all users with this role
     from src.db.user_organizations import UserOrganization
@@ -412,8 +428,14 @@ async def delete_role(
     for uid in affected_users:
         _invalidate_session_cache(uid)
 
+    deleted = (role.org_id, role.role_uuid, role.name)
     await db_session.delete(role)
     await db_session.commit()
+    audit_event(
+        request, action="roles.deleted", org_id=deleted[0], actor=current_user,
+        target_type="role", target_id=deleted[1], target_name=deleted[2],
+        details={"members_affected": len(affected_users)},
+    )
 
     return "Role deleted"
 

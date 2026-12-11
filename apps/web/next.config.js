@@ -48,11 +48,51 @@ const turbopackRoot =
     ? commonAncestor(fs.realpathSync(__dirname), eeRealDir)
     : undefined
 
+// Split English into the strings every page ships and the admin-only ones
+// (scripts/split-en-locale.js). Runs on each dev start and build so the split
+// always matches locales/en.json. If the analysis ever fails, ship everything
+// in the core file: bigger pages, but never a missing label.
+{
+  const { splitEnLocale } = require('./scripts/split-en-locale')
+  try {
+    splitEnLocale({ webDir: __dirname })
+  } catch (err) {
+    console.warn('[i18n] English split failed; bundling all strings', err)
+    const out = path.join(__dirname, 'locales', 'generated')
+    fs.mkdirSync(out, { recursive: true })
+    fs.copyFileSync(path.join(__dirname, 'locales', 'en.json'), path.join(out, 'en.core.json'))
+    fs.writeFileSync(path.join(out, 'en.admin.json'), '{}')
+  }
+}
+
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
+  // Shown at the bottom of the dashboard sidebar (lib/version.ts). Inlined at
+  // build time: the release version from package.json and the commit CI builds
+  // from (BUILD_ID, also used for generateBuildId below).
+  env: {
+    NEXT_PUBLIC_LEARNHOUSE_VERSION: require('./package.json').version,
+    NEXT_PUBLIC_LEARNHOUSE_BUILD: process.env.BUILD_ID || '',
+  },
   // Required by PostHog's reverse-proxy rewrites below so the trailing-slash
   // handling on /lhrel/* doesn't 308-redirect ingestion requests.
   skipTrailingSlashRedirect: true,
+  // SEO: crawlers, link unfurlers, AI agents and Lighthouse get the page
+  // metadata (title, description, canonical, robots, Open Graph) blocking in
+  // <head>. People keep streaming metadata, so first paint is unaffected.
+  // Next's default list leaves out Googlebot itself (it reads streamed tags
+  // after rendering, but only from <head> on its first pass) and AI agents.
+  htmlLimitedBots:
+    /Googlebot|Google-InspectionTool|GoogleOther|Storebot-Google|[\w-]+-Google|Google-[\w-]+|bingbot|BingPreview|msnbot|Chrome-Lighthouse|Lighthouse|Slurp|DuckDuckBot|DuckAssistBot|baiduspider|yandex|sogou|Applebot|facebookexternalhit|facebookcatalog|meta-externalagent|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|SkypeUriPreview|redditbot|Pinterest|Embedly|vkShare|quora link preview|bitlybot|tumblr|ia_archiver|Yeti|SeznamBot|Naver|PetalBot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|anthropic-ai|PerplexityBot|Perplexity-User|CCBot|Amazonbot|MistralAI|cohere|YouBot|ImagesiftBot|Bytespider|googleweblight/i,
+  // Friendly route aliases. As a page-level redirect() they rendered inside the
+  // org layout, so the browser got a 200 that streamed a client redirect and a
+  // hydration error instead of a plain 307.
+  async redirects() {
+    return [
+      { source: '/plays', destination: '/playgrounds', permanent: false },
+      { source: '/copilot', destination: '/messages', permanent: false },
+    ]
+  },
   async rewrites() {
     return [
       // PostHog reverse proxy (EU cloud), served same-origin so adblockers
@@ -86,6 +126,17 @@ const nextConfig = {
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-Download-Options', value: 'noopen' },
         ],
+      },
+      // App chrome is never search content: dashboards, editors, auth, the
+      // backoffice console and embeds (shown inside other sites) are noindex
+      // even when a crawler ignores robots.txt or reaches them by a link.
+      {
+        source: '/:area(dash|editor|auth|admin|backoffice|embed|home|billing|account|messages|notifications|trail)/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/:area(dash|editor|auth|admin|backoffice|embed|home|billing|account|messages|notifications|trail)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
       // Un-hashed files from public/. Next serves them with max-age=0, so every
       // page view revalidated each logo and icon. They can change on deploy, so
@@ -125,6 +176,16 @@ const nextConfig = {
         ],
       },
       {
+        // Play and podcast embeds: what a lesson shows inline, and what the
+        // React package frames on other sites. Only things a learner takes in
+        // (see EMBED_KINDS in lib/library/resourceEmbed.ts).
+        source: '/embed/:orgslug/:kind(play|podcast)/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'ALLOWALL' },
+          { key: 'Content-Security-Policy', value: 'frame-ancestors *' },
+        ],
+      },
+      {
         // LTI: an LMS shows the course picker (deep linking) and the launch
         // landing page inside its own iframe, from whatever LMS host the org
         // registered. /lti/link stays unframeable — it asks a signed-in user to
@@ -146,6 +207,15 @@ const nextConfig = {
         headers: [
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
+        // The xAPI LRS proxy returns documents with client-chosen content
+        // types (the xAPI spec requires it): never let one render as a page.
+        source: '/api/xapi/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Content-Security-Policy', value: "sandbox; default-src 'none'; frame-ancestors 'none'" },
         ],
       },
       {
@@ -172,6 +242,14 @@ const nextConfig = {
       },
     ]
   },
+  // `bun run build` type-checks first with TypeScript 7 (the `typecheck`
+  // script), about 5× faster than the TypeScript 6 check next build runs, with
+  // the same results. Skip the second, slower pass.
+  typescript: { ignoreBuildErrors: true },
+  // Next's file-system cache plus cross-pod tag revalidation through Redis
+  // (cache-handler.js). Without LEARNHOUSE_REDIS_CONNECTION_STRING it is the
+  // default handler.
+  cacheHandler: require.resolve('./cache-handler.js'),
   reactStrictMode: false,
   turbopack: {
     ...(turbopackRoot ? { root: turbopackRoot } : {}),
@@ -187,7 +265,7 @@ const nextConfig = {
     return config
   },
   // `next dev` refuses cross-origin requests for its own chunks. A local
-  // multi-tenant run (DEMO_STACK.md) serves orgs from <slug>.lvh.me, so allow
+  // multi-tenant run serves orgs from <slug>.lvh.me, so allow
   // that family of hosts. Dev-only; ignored by `next build`/`next start`.
   allowedDevOrigins: ['lvh.me', '*.lvh.me'],
   output: 'standalone',

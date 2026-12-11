@@ -54,7 +54,7 @@ const { POST } = await import("../app/api/billing/delete-org/route.ts");
 // --- backend double ---------------------------------------------------------
 
 const ADMIN_SESSION = {
-  user: { id: 7, email: "admin@example.test", is_superadmin: false },
+  user: { id: 7, email: "admin@example.test", is_backoffice_staff: false },
   roles: [{ org: { id: 4242 }, role: { rights: { organizations: { action_delete: true } } } }],
 };
 
@@ -159,6 +159,16 @@ describe("POST /api/billing/delete-org", () => {
     const res = await POST(request({ orgId: 4242 }, { Authorization: "Bearer tok_header" }));
     expect(res.status).toBe(200);
     expect(deletes()[0].token).toBe("tok_header");
+  });
+
+  test("refuses an impersonation token sent as the bearer fallback", async () => {
+    cookieToken = null;
+    sessionFor.tok_imp = { ...ADMIN_SESSION, impersonation: { target_user_id: 7 } };
+    const res = await POST(request({ orgId: 4242 }, { Authorization: "Bearer tok_imp" }));
+    expect(res.status).toBe(403);
+    expect((await res.json()).code).toBe("IMPERSONATION_DENIED");
+    expect(lookups).toHaveLength(0);
+    expect(deletes()).toHaveLength(0);
   });
 
   test("rejects a missing or non-numeric org id", async () => {

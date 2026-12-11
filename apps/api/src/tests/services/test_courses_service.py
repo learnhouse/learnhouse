@@ -235,7 +235,7 @@ class TestGetCourseMeta:
             creation_date=str(datetime.now()),
             update_date=str(datetime.now()),
         )
-        fake_rows = [(course, None, None, org)]
+        fake_rows = [(course, None, None, org, False)]
         execute_result = MagicMock()
         execute_result.all.return_value = fake_rows
         fake_db = MagicMock()
@@ -336,7 +336,7 @@ class TestGetCoursesOrgslug:
         self, db, org, course, admin_user, mock_request, bypass_rbac
     ):
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=False
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=False
         ):
             result = await get_courses_orgslug(
                 mock_request, admin_user, "test-org", db
@@ -360,7 +360,7 @@ class TestGetCoursesOrgslug:
         self, db, other_org, admin_user, mock_request
     ):
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=False
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=False
         ):
             result = await get_courses_orgslug(
                 mock_request, admin_user, other_org.slug, db
@@ -401,7 +401,7 @@ class TestGetCoursesOrgslug:
         await _make_course(db, org, id=3, name="Course Three", course_uuid="course_3")
 
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=False
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=False
         ):
             result = await get_courses_orgslug(
                 mock_request, admin_user, "test-org", db, page=1, limit=2
@@ -424,7 +424,7 @@ class TestGetCoursesOrgslug:
         )
 
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=False
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=False
         ):
             result = await get_courses_orgslug(
                 mock_request,
@@ -439,21 +439,21 @@ class TestGetCoursesOrgslug:
         assert "course_draft" in uuids
 
     @pytest.mark.asyncio
-    async def test_get_courses_orgslug_include_unpublished_for_superadmin(
+    async def test_get_courses_orgslug_include_unpublished_for_backoffice(
         self, db, org, course, admin_user, mock_request, bypass_rbac
     ):
         await _make_course(
             db,
             org,
             id=13,
-            name="Superadmin Draft",
-            course_uuid="course_superadmin_draft",
+            name="Backoffice Draft",
+            course_uuid="course_backoffice_draft",
             public=False,
             published=False,
         )
 
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=True
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=True
         ):
             result = await get_courses_orgslug(
                 mock_request,
@@ -464,7 +464,7 @@ class TestGetCoursesOrgslug:
             )
 
         uuids = [c.course_uuid for c in result]
-        assert "course_superadmin_draft" in uuids
+        assert "course_backoffice_draft" in uuids
 
     @pytest.mark.asyncio
     async def test_get_courses_orgslug_groups_multiple_authors(
@@ -493,7 +493,7 @@ class TestGetCoursesOrgslug:
         await db.commit()
 
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=False
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=False
         ):
             result = await get_courses_orgslug(
                 mock_request, admin_user, "test-org", db
@@ -531,13 +531,13 @@ class TestGetCoursesCountOrgslug:
         assert count == 1
 
     @pytest.mark.asyncio
-    async def test_get_courses_count_orgslug_superadmin_counts_all(
+    async def test_get_courses_count_orgslug_backoffice_counts_all(
         self, db, org, course, admin_user, mock_request, bypass_rbac
     ):
         await _make_course(db, org, id=21, name="Hidden", course_uuid="course_hidden", public=False, published=False)
 
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=True
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=True
         ):
             count = await get_courses_count_orgslug(
                 mock_request, admin_user, "test-org", db
@@ -670,6 +670,76 @@ class TestDeleteCourse:
             {"sections": [None, {"type": "featured-courses", "courses": None}]}, "course_test"
         ) is False
 
+    async def _contributor_delete(self, db, course, user, mock_request, *, admin=False, role=False,
+                                  authorship=ResourceAuthorshipEnum.CONTRIBUTOR):
+        db.add(
+            ResourceAuthor(
+                resource_uuid=course.course_uuid,
+                user_id=user.id,
+                authorship=authorship,
+                authorship_status=ResourceAuthorshipStatusEnum.ACTIVE,
+                creation_date=str(datetime.now()),
+                update_date=str(datetime.now()),
+            )
+        )
+        await db.commit()
+        mod = "src.services.courses.courses"
+        with patch(f"{mod}.check_resource_access", new_callable=AsyncMock), \
+             patch(f"{mod}.authorization_verify_based_on_org_admin_status", new=AsyncMock(return_value=admin)), \
+             patch(f"{mod}.authorization_verify_based_on_roles", new=AsyncMock(return_value=role)) as roles, \
+             patch(f"{mod}.decrease_feature_usage"), \
+             patch(f"{mod}.delete_storage_directory", create=True):
+            try:
+                return await delete_course(mock_request, course.course_uuid, user, db), roles
+            except HTTPException as exc:
+                return exc, roles
+
+    @pytest.mark.asyncio
+    async def test_contributor_cannot_delete_the_course(
+        self, db, org, course, regular_user, mock_request, bypass_webhooks
+    ):
+        result, roles = await self._contributor_delete(db, course, regular_user, mock_request)
+        assert isinstance(result, HTTPException) and result.status_code == 403
+        assert "Contributors can't delete a course" in result.detail
+        # Only the role's general right counts, not the "own" right authorship gives.
+        assert roles.await_args.kwargs == {"ignore_authorship": True}
+        assert await db.get(Course, course.id) is not None
+
+    @pytest.mark.asyncio
+    async def test_contributor_who_is_org_admin_can_delete(
+        self, db, org, course, regular_user, mock_request, bypass_webhooks
+    ):
+        result, _ = await self._contributor_delete(db, course, regular_user, mock_request, admin=True)
+        assert result == {"detail": "Course deleted"}
+
+    @pytest.mark.asyncio
+    async def test_contributor_with_a_general_delete_role_can_delete(
+        self, db, org, course, regular_user, mock_request, bypass_webhooks
+    ):
+        result, _ = await self._contributor_delete(db, course, regular_user, mock_request, role=True)
+        assert result == {"detail": "Course deleted"}
+
+    @pytest.mark.asyncio
+    async def test_course_maintainer_can_delete(
+        self, db, org, course, regular_user, mock_request, bypass_webhooks
+    ):
+        result, roles = await self._contributor_delete(
+            db, course, regular_user, mock_request, authorship=ResourceAuthorshipEnum.MAINTAINER
+        )
+        assert result == {"detail": "Course deleted"}
+        roles.assert_not_awaited()
+
+    @pytest.mark.asyncio
+    async def test_api_token_delete_skips_the_contributor_check(self, db, org, course, mock_request):
+        from src.services.courses.courses import _refuse_contributor_course_delete
+
+        token = APITokenUser(
+            id=-1, user_uuid="apitoken_x", username="token", org_id=org.id, rights={}, token_name="t", created_by_user_id=1,
+        )
+        with patch("src.services.courses.courses.select") as select_mock:
+            await _refuse_contributor_course_delete(mock_request, db, token, course.course_uuid)
+        select_mock.assert_not_called()
+
     @pytest.mark.asyncio
     async def test_delete_course_not_found(
         self, db, org, admin_user, mock_request, bypass_rbac, bypass_webhooks
@@ -761,7 +831,7 @@ class TestCourseMutationsAndRights:
             )
 
         # Query as the owner: a user may see their own unpublished courses, while
-        # other non-superadmin users only see the author's published+public ones.
+        # other non-backoffice users only see the author's published+public ones.
         user_courses = await get_user_courses(
             mock_request, admin_user, admin_user.id, db
         )
@@ -1793,7 +1863,7 @@ class TestSearchCourses:
         await db.commit()
 
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=False
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=False
         ):
             result = await search_courses(
                 mock_request, regular_user, "test-org", "Draft Searchable", db
@@ -1803,11 +1873,11 @@ class TestSearchCourses:
         assert "course_draft_search" in uuids
 
     @pytest.mark.asyncio
-    async def test_search_courses_superadmin_uses_unbounded_branch(
+    async def test_search_courses_backoffice_uses_unbounded_branch(
         self, db, org, course, admin_user, mock_request
     ):
         with patch(
-            "src.services.courses.courses.is_user_superadmin", return_value=True
+            "src.services.courses.courses.is_user_backoffice_staff", return_value=True
         ):
             result = await search_courses(
                 mock_request, admin_user, "test-org", "Test", db, limit=500
@@ -2031,6 +2101,9 @@ class TestGetUserCoursesAndRights:
         assert maintainer_rights["permissions"]["manage_access"] is True
         assert contributor_rights["ownership"]["is_contributor"] is True
         assert contributor_rights["permissions"]["update"] is True
+        # Contributors edit the course but can't delete it; maintainers can.
+        assert contributor_rights["permissions"]["delete"] is False
+        assert maintainer_rights["permissions"]["delete"] is True
 
     @pytest.mark.asyncio
     async def test_get_course_user_rights_not_found(

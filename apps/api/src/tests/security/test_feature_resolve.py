@@ -89,6 +89,23 @@ class TestFeatureResolve:
                     "upgrade_plan": None,
                 }
 
+    def test_usergroups_follow_the_plan_on_saas(self):
+        """The /usergroups routers need Standard; resolution must say so, or the
+        web offers groups to Free orgs and every call comes back 403."""
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"):
+            free = resolve_feature("usergroups", {"config_version": "2.0", "plan": "free"}, 0)
+            assert free["available"] is False
+            assert free["enabled"] is False
+            assert free["required_plan"] == "standard"
+            assert free["upgrade_plan"] == "standard"
+
+            standard = resolve_feature("usergroups", {"config_version": "2.0", "plan": "standard"}, 0)
+            assert standard["available"] is True
+            assert standard["enabled"] is True
+
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"):
+            assert resolve_feature("usergroups", {}, 0)["enabled"] is True
+
     def test_saas_resolution_covers_overrides_limits_and_admin_toggles(self):
         config = {
             "config_version": "2.0",
@@ -134,9 +151,9 @@ class TestFeatureResolve:
             "enabled": False,
             "available": False,
             "limit": 0,
-            "required_plan": "personal",
+            # Pricing page: boards are in Pro and up.
+            "required_plan": "pro",
             "disabled_by": None,
-            # Standard does not include boards, so a free org is pointed at Pro.
             "upgrade_plan": "pro",
         }
         # AI is enabled on the free plan (metered by a starter credit allowance),
@@ -194,7 +211,7 @@ class TestFeatureResolve:
         config_allowed = {
             "config_version": "2.0",
             "admin_toggles": {
-                "analytics": {"disabled": False},
+                "communities": {"disabled": False},
             },
         }
 
@@ -203,7 +220,7 @@ class TestFeatureResolve:
 
         with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
             oss_blocked = resolve_feature("sso", config, org_id=0)
-            oss_allowed = resolve_feature("analytics", config_allowed, org_id=0)
+            oss_allowed = resolve_feature("communities", config_allowed, org_id=0)
 
         # EE: available (everything is), but the admin toggle still turned it off.
         assert ee_disabled == {
@@ -219,7 +236,7 @@ class TestFeatureResolve:
             "enabled": False,
             "available": False,
             "limit": 0,
-            "required_plan": "enterprise",
+            "required_plan": "business",
             "disabled_by": None,
             "upgrade_plan": "enterprise",
         }
@@ -231,6 +248,25 @@ class TestFeatureResolve:
             "disabled_by": None,
             "upgrade_plan": None,
         }
+
+    def test_oss_blocks_ee_backed_features_that_no_license_leaves_out(self):
+        # Analytics and custom domains have EE-only code (EE routers, the
+        # multi-tenant domain resolver), so OSS reports them unavailable...
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
+            for feature in ("analytics", "custom_domains"):
+                state = resolve_feature(feature, {"config_version": "2.0"}, org_id=0)
+                assert state["available"] is False
+                assert state["enabled"] is False
+                assert state["upgrade_plan"] == "enterprise"
+        # ...while an EE license that lists features explicitly keeps them:
+        # they are not license-gated.
+        with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"), patch(
+            "src.security.features_utils.resolve.is_ee_feature_licensed", return_value=False
+        ):
+            for feature in ("analytics", "custom_domains"):
+                state = resolve_feature(feature, {"config_version": "2.0"}, org_id=0)
+                assert state["available"] is True
+                assert state["enabled"] is True
 
     def test_paid_plan_feature_cannot_be_admin_disabled(self):
         # A feature INCLUDED in a paid plan must stay enabled even when an admin
@@ -264,7 +300,7 @@ class TestFeatureResolve:
 
     def test_org_toggle_turns_off_a_paid_plan_feature(self):
         # The org's own choice applies even to a feature its paid plan includes;
-        # only the superadmin kill switch is held back by the paid guarantee.
+        # only the backoffice staff member kill switch is held back by the paid guarantee.
         config = {
             "config_version": "2.0",
             "plan": "pro",
@@ -300,7 +336,9 @@ class TestFeatureResolve:
         with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"):
             standard = {"config_version": "2.0", "plan": "standard"}
             assert resolve_feature("boards", standard, org_id=0)["upgrade_plan"] == "pro"
-            assert resolve_feature("live_sessions", standard, org_id=0)["upgrade_plan"] == "pro"
+            assert resolve_feature("live_sessions", standard, org_id=0)["upgrade_plan"] == "business"
+            pro = {"config_version": "2.0", "plan": "pro"}
+            assert resolve_feature("live_sessions", pro, org_id=0)["upgrade_plan"] == "business"
             assert resolve_feature("communities", standard, org_id=0)["upgrade_plan"] is None
             free = {"config_version": "2.0", "plan": "free"}
             assert resolve_feature("communities", free, org_id=0)["upgrade_plan"] == "standard"
@@ -317,7 +355,10 @@ class TestFeatureResolve:
         # Unknown current plan starts from the bottom of the business line.
         assert get_upgrade_plan("oss", "communities") == "standard"
         # The personal line can move up through the business plans.
-        assert get_upgrade_plan("personal-family", "sso") == "enterprise"
+        assert get_upgrade_plan("personal-family", "sso") == "business"
+        # Business is the first plan that unlocks SSO from the business line.
+        assert get_upgrade_plan("pro", "sso") == "business"
+        assert get_upgrade_plan("business", "sso") is None
 
     def test_fetch_purchased_extras_returns_defaults_when_org_id_zero(self):
         result = _fetch_purchased_extras(0)
@@ -375,7 +416,7 @@ class TestFeatureResolve:
         ):
             result = resolve_all_features({"config_version": "2.0"}, org_id=0)
         mock_fetch.assert_not_called()
-        assert len(result) == 23
+        assert len(result) == 31
 
     def test_resolve_all_features_uses_resolve_feature_for_every_entry(self):
         calls = []
@@ -411,6 +452,14 @@ class TestFeatureResolve:
             "sso",
             "usergroups",
             "versioning",
+            "scim",
+            "required_training",
+            "company_seats",
+            "newsletter",
+            "crm",
+            "crm_salesforce",
+            "peer_review",
+            "xapi",
         ]
-        assert len(calls) == 23
+        assert len(calls) == 31
         assert calls[0] == ("ai", {"config_version": "2.0"}, 9)

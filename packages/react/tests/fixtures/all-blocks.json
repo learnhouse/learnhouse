@@ -245,6 +245,220 @@
    ]
   },
   {
+   "type": "table",
+   "attrs": {
+    "variant": "striped",
+    "caption": "Payout checklist",
+    "sortable": true,
+    "totals": "average"
+   },
+   "content": [
+    {
+     "type": "tableRow",
+     "content": [
+      {
+       "type": "tableHeader",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Step"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableHeader",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Done"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableHeader",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Status"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableHeader",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Progress"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "tableRow",
+     "content": [
+      {
+       "type": "tableCell",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Verify identity"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "cellType": "checkbox"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "yes"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "cellType": "status",
+        "tone": "green"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Done"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "cellType": "progress"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "100"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "tableRow",
+     "content": [
+      {
+       "type": "tableCell",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Add bank account"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "cellType": "checkbox"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "no"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "cellType": "status",
+        "tone": "blue"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "In progress"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "tableCell",
+       "attrs": {
+        "cellType": "progress"
+       },
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "40"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
    "type": "callout",
    "attrs": {
     "type": "tip"
@@ -382,7 +596,838 @@
    }
   },
   {
+   "type": "tableOfContents",
+   "attrs": {
+    "title": "On this page",
+    "maxLevel": 3,
+    "numbered": false
+   }
+  },
+  {
+   "type": "tabs",
+   "attrs": {
+    "blockId": "tabs_payouts",
+    "variant": "line"
+   },
+   "content": [
+    {
+     "type": "tabItem",
+     "attrs": {
+      "title": "Standard"
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Payouts arrive every Monday."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "tabItem",
+     "attrs": {
+      "title": "Instant"
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Instant payouts cost 1%."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "attrs": {
+    "layout": "1-1",
+    "gap": "md",
+    "stackOnMobile": true,
+    "verticalAlign": "top"
+   },
+   "content": [
+    {
+     "type": "column",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Bank transfer"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "column",
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Debit card"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "accordion",
+   "attrs": {
+    "single": true,
+    "variant": "default"
+   },
+   "content": [
+    {
+     "type": "toggleBlock",
+     "attrs": {
+      "summary": "When do payouts start?",
+      "defaultOpen": false
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "After your first sale clears."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "toggleBlock",
+     "attrs": {
+      "summary": "Can I change my bank?",
+      "defaultOpen": false
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Yes, from Settings."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "timeline",
+   "attrs": {
+    "variant": "steps",
+    "numbered": true,
+    "orientation": "vertical"
+   },
+   "content": [
+    {
+     "type": "timelineItem",
+     "attrs": {
+      "title": "Verify your identity",
+      "label": "Day 1"
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Upload an ID."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "timelineItem",
+     "attrs": {
+      "title": "Add a bank account",
+      "label": "Day 2"
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Enter your details."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "keyTakeaways",
+   "attrs": {
+    "title": "",
+    "tone": "amber",
+    "icon": null
+   },
+   "content": [
+    {
+     "type": "bulletList",
+     "content": [
+      {
+       "type": "listItem",
+       "content": [
+        {
+         "type": "paragraph",
+         "content": [
+          {
+           "type": "text",
+           "text": "Payouts are weekly by default"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "taskList",
+   "attrs": {
+    "blockId": "check_payouts",
+    "learnerCanCheck": true
+   },
+   "content": [
+    {
+     "type": "taskItem",
+     "attrs": {
+      "checked": false
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Verify your identity"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "taskItem",
+     "attrs": {
+      "checked": false
+     },
+     "content": [
+      {
+       "type": "paragraph",
+       "content": [
+        {
+         "type": "text",
+         "text": "Add a bank account"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "gallery",
+   "attrs": {
+    "blockId": "gal_1",
+    "layout": "grid",
+    "columns": 3,
+    "images": [
+     {
+      "id": "img_1",
+      "blockObject": {
+       "block_uuid": "block_gal1",
+       "block_type": "BLOCK_IMAGE",
+       "content": {
+        "file_id": "payout-flow",
+        "file_format": "png"
+       }
+      },
+      "caption": "The payout flow",
+      "alt": "Diagram of money moving from customer to bank"
+     },
+     {
+      "id": "img_2",
+      "url": "https://images.example.com/dashboard.png",
+      "alt": "The payouts dashboard"
+     }
+    ]
+   }
+  },
+  {
+   "type": "imageCompare",
+   "attrs": {
+    "before": {
+     "url": "https://images.example.com/old-dashboard.png",
+     "label": "Old dashboard"
+    },
+    "after": {
+     "url": "https://images.example.com/new-dashboard.png",
+     "label": "New dashboard"
+    },
+    "start": 50,
+    "orientation": "horizontal"
+   }
+  },
+  {
+   "type": "chart",
+   "attrs": {
+    "type": "column",
+    "title": "Payouts per week",
+    "data": {
+     "labels": [
+      "W1",
+      "W2",
+      "W3"
+     ],
+     "series": [
+      {
+       "name": "Card",
+       "values": [
+        120,
+        140,
+        160
+       ],
+       "tone": "blue"
+      },
+      {
+       "name": "Bank",
+       "values": [
+        80,
+        95,
+        90
+       ],
+       "tone": "teal"
+      }
+     ]
+    },
+    "showLegend": true,
+    "showValues": false,
+    "stacked": false
+   }
+  },
+  {
+   "type": "statHighlights",
+   "attrs": {
+    "items": [
+     {
+      "id": "s1",
+      "value": "2",
+      "suffix": " days",
+      "label": "Average payout time"
+     },
+     {
+      "id": "s2",
+      "value": "0.25",
+      "suffix": "%",
+      "label": "Payout fee",
+      "tone": "teal"
+     }
+    ],
+    "columns": 2,
+    "animate": true
+   }
+  },
+  {
+   "type": "fileCard",
+   "attrs": {
+    "blockObject": null,
+    "url": "https://files.example.com/payout-schedule.pdf",
+    "name": "Payout schedule.pdf",
+    "description": "Every cut-off date for the year.",
+    "sizeBytes": 184320,
+    "fileType": "pdf"
+   }
+  },
+  {
+   "type": "quoteBlock",
+   "attrs": {
+    "variant": "testimonial",
+    "author": "Ana Lopez",
+    "role": "Shop owner",
+    "avatarUrl": null
+   },
+   "content": [
+    {
+     "type": "paragraph",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weekly payouts changed how I plan stock."
+      }
+     ]
+    }
+   ]
+  },
+  {
    "type": "horizontalRule"
+  },
+  {
+   "type": "paragraph",
+   "attrs": {
+    "textAlign": "center"
+   },
+   "content": [
+    {
+     "type": "text",
+     "text": "A payout is the amount "
+    },
+    {
+     "type": "inlineMath",
+     "attrs": {
+      "latex": "A - 0.029A"
+     }
+    },
+    {
+     "type": "text",
+     "text": " after fees."
+    }
+   ]
+  },
+  {
+   "type": "buttonGroup",
+   "attrs": {
+    "alignment": "center"
+   },
+   "content": [
+    {
+     "type": "button",
+     "attrs": {
+      "emoji": "🚀",
+      "link": "https://example.com/start",
+      "color": "teal",
+      "alignment": "left"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Start selling"
+      }
+     ]
+    },
+    {
+     "type": "button",
+     "attrs": {
+      "emoji": "📘",
+      "link": "https://example.com/docs",
+      "color": "blue",
+      "alignment": "left",
+      "variant": "outline",
+      "size": "sm"
+     },
+     "content": [
+      {
+       "type": "text",
+       "text": "Read the docs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "expSort",
+   "attrs": {
+    "blockId": "exp-sort-1",
+    "title": "Renewable or not?",
+    "instructions": "Put each energy source in the right group.",
+    "categories": [
+     {
+      "id": "c1",
+      "label": "Renewable",
+      "color": "green"
+     },
+     {
+      "id": "c2",
+      "label": "Non-renewable",
+      "color": "orange"
+     }
+    ],
+    "items": [
+     {
+      "id": "i1",
+      "text": "Solar",
+      "categoryId": "c1"
+     },
+     {
+      "id": "i2",
+      "text": "Coal",
+      "categoryId": "c2",
+      "explanation": "Coal runs out."
+     }
+    ],
+    "shuffle": true
+   }
+  },
+  {
+   "type": "expSequence",
+   "attrs": {
+    "blockId": "exp-seq-1",
+    "title": "The water cycle",
+    "instructions": "Put the stages in order.",
+    "items": [
+     {
+      "id": "s1",
+      "text": "Evaporation"
+     },
+     {
+      "id": "s2",
+      "text": "Condensation"
+     },
+     {
+      "id": "s3",
+      "text": "Precipitation",
+      "detail": "rain"
+     }
+    ],
+    "variant": "list"
+   }
+  },
+  {
+   "type": "expMatch",
+   "attrs": {
+    "blockId": "exp-match-1",
+    "title": "Countries and capitals",
+    "instructions": "Match each country with its capital.",
+    "pairs": [
+     {
+      "id": "p1",
+      "left": "France",
+      "right": "Paris"
+     },
+     {
+      "id": "p2",
+      "left": "Japan",
+      "right": "Tokyo"
+     }
+    ],
+    "mode": "connect"
+   }
+  },
+  {
+   "type": "expHotspot",
+   "attrs": {
+    "blockId": "exp-hot-1",
+    "title": "Find the valve",
+    "instructions": "Click the valve.",
+    "imageUrl": "https://example.com/engine.png",
+    "spots": [
+     {
+      "id": "h1",
+      "x": 40,
+      "y": 55,
+      "r": 8,
+      "label": "Valve",
+      "explanation": "It controls flow.",
+      "correct": true
+     }
+    ],
+    "mode": "explore"
+   }
+  },
+  {
+   "type": "expGaps",
+   "attrs": {
+    "blockId": "exp-gaps-1",
+    "title": "Photosynthesis",
+    "text": "Plants use [[sunlight|light]] and release [[oxygen]].",
+    "mode": "type",
+    "caseSensitive": false
+   }
+  },
+  {
+   "type": "expMythFact",
+   "attrs": {
+    "blockId": "exp-myth-1",
+    "title": "Myth or fact?",
+    "statements": [
+     {
+      "id": "m1",
+      "text": "Bats are blind.",
+      "isTrue": false,
+      "explanation": "Bats can see."
+     },
+     {
+      "id": "m2",
+      "text": "Lightning can strike twice.",
+      "isTrue": true,
+      "explanation": "Tall buildings get hit often."
+     }
+    ],
+    "labels": {
+     "true": "Fact",
+     "false": "Myth"
+    }
+   }
+  },
+  {
+   "type": "expSpeedRound",
+   "attrs": {
+    "blockId": "exp-speed-1",
+    "title": "Quick maths",
+    "questions": [
+     {
+      "id": "q1",
+      "prompt": "7 × 8",
+      "options": [
+       "54",
+       "56",
+       "64"
+      ],
+      "answer": 1
+     },
+     {
+      "id": "q2",
+      "prompt": "12 + 15",
+      "options": [
+       "27",
+       "25"
+      ],
+      "answer": 0
+     }
+    ],
+    "secondsPerQuestion": 10,
+    "lives": 3
+   }
+  },
+  {
+   "type": "expEstimate",
+   "attrs": {
+    "blockId": "exp-est-1",
+    "question": "How many bones are in an adult human body?",
+    "min": 50,
+    "max": 400,
+    "step": 1,
+    "answer": 206,
+    "unit": "bones",
+    "tolerancePct": 10,
+    "explanation": "An adult has 206 bones."
+   }
+  },
+  {
+   "type": "expSpotMistake",
+   "attrs": {
+    "blockId": "exp-spot-1",
+    "title": "Spot the mistakes",
+    "instructions": "Click every sentence with a mistake.",
+    "segments": [
+     {
+      "id": "t1",
+      "text": "The Sun is a star.",
+      "isMistake": false
+     },
+     {
+      "id": "t2",
+      "text": "Mars is the closest planet to the Sun.",
+      "isMistake": true,
+      "correction": "Mercury is the closest planet to the Sun.",
+      "explanation": "Mars is fourth."
+     }
+    ],
+    "kind": "text"
+   }
+  },
+  {
+   "type": "expCodeLock",
+   "attrs": {
+    "blockId": "exp-lock-1",
+    "title": "Escape the lab",
+    "story": "The door is locked.",
+    "clues": [
+     {
+      "id": "k1",
+      "question": "How many sides does a hexagon have?",
+      "answer": "6",
+      "hint": "Honeycomb."
+     },
+     {
+      "id": "k2",
+      "question": "What is 3 squared?",
+      "answer": "9"
+     }
+    ],
+    "reward": "The door swings open."
+   }
+  },
+  {
+   "type": "expVenn",
+   "attrs": {
+    "blockId": "exp-venn-1",
+    "title": "Venn",
+    "instructions": "Compare",
+    "sets": {
+     "a": {
+      "label": "Cats",
+      "color": "sky"
+     },
+     "b": {
+      "label": "Dogs",
+      "color": "amber"
+     }
+    },
+    "items": [
+     {
+      "id": "i1",
+      "text": "Purrs",
+      "zone": "a"
+     },
+     {
+      "id": "i2",
+      "text": "Fur",
+      "zone": "both",
+      "explanation": "Both"
+     },
+     {
+      "id": "i3",
+      "text": "Barks",
+      "zone": "b"
+     },
+     {
+      "id": "i4",
+      "text": "Feathers",
+      "zone": "neither"
+     }
+    ],
+    "showNeither": true
+   }
+  },
+  {
+   "type": "expLabel",
+   "attrs": {
+    "blockId": "exp-label-1",
+    "title": "Label",
+    "instructions": "Name the parts",
+    "imageUrl": "https://example.com/plant.png",
+    "imageObject": null,
+    "pins": [
+     {
+      "id": "p1",
+      "x": 50,
+      "y": 20,
+      "label": "Flower"
+     },
+     {
+      "id": "p2",
+      "x": 40,
+      "y": 80,
+      "label": "Roots"
+     }
+    ],
+    "distractors": [
+     "Wing"
+    ]
+   }
+  },
+  {
+   "type": "expWordGuess",
+   "attrs": {
+    "blockId": "exp-wordguess-1",
+    "title": "Words",
+    "words": [
+     {
+      "id": "w1",
+      "answer": "atom",
+      "clue": "Smallest unit",
+      "explanation": "Why"
+     },
+     {
+      "id": "w2",
+      "answer": "red-shift",
+      "clue": "Light stretched"
+     }
+    ],
+    "maxGuesses": 6
+   }
+  },
+  {
+   "type": "expConfidence",
+   "attrs": {
+    "blockId": "exp-confidence-1",
+    "title": "Sure?",
+    "questions": [
+     {
+      "id": "q1",
+      "prompt": "2+2",
+      "options": [
+       "3",
+       "4"
+      ],
+      "answer": 1,
+      "explanation": "Count"
+     }
+    ]
+   }
+  },
+  {
+   "type": "expMatrix",
+   "attrs": {
+    "blockId": "exp-matrix-1",
+    "title": "Grid",
+    "instructions": "Tick",
+    "rows": [
+     {
+      "id": "r1",
+      "label": "Bat"
+     },
+     {
+      "id": "r2",
+      "label": "Hen"
+     }
+    ],
+    "columns": [
+     {
+      "id": "c1",
+      "label": "Flies"
+     },
+     {
+      "id": "c2",
+      "label": "Lays eggs"
+     }
+    ],
+    "cells": {
+     "r1:c1": true,
+     "r2:c2": true
+    },
+    "mode": "multi"
+   }
+  },
+  {
+   "type": "expReflect",
+   "attrs": {
+    "blockId": "exp-reflect-1",
+    "title": "Reflect",
+    "prompt": "What did you learn?",
+    "guidingQuestions": [
+     "Why?"
+    ],
+    "minWords": 30,
+    "modelAnswer": "A model answer.",
+    "checklist": [
+     "Point one",
+     "Point two"
+    ]
+   }
   },
   {
    "type": "futureBlock",
@@ -400,6 +1445,22 @@
      ]
     }
    ]
+  },
+  {
+   "type": "blockEmbed",
+   "attrs": {
+    "embedType": "url",
+    "embedUrl": "https://fast.wistia.net/embed/iframe/7127f2d70e?t=30",
+    "embedSourceUrl": "https://fast.wistia.com/medias/7127f2d70e",
+    "embedProvider": "wistia",
+    "embedAspectRatio": 1.7777777777777777,
+    "embedHeight": 300,
+    "embedWidth": "100%",
+    "alignment": "center",
+    "caption": "Recorded lecture",
+    "startTime": 30,
+    "endTime": 120
+   }
   }
  ]
 }

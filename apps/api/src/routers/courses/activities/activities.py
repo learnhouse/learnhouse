@@ -42,6 +42,7 @@ from src.services.courses.activities.video import (
     CaptionsConfigIn,
     ChaptersIn,
     ExternalVideo,
+    ExternalVideoType,
     configure_captions,
     request_chapters_generation,
     save_chapters,
@@ -49,6 +50,10 @@ from src.services.courses.activities.video import (
     create_video_activity,
     update_video_activity,
     update_external_video_activity,
+)
+from src.services.courses.activities.video_thumbnails import (
+    remove_video_thumbnail,
+    set_video_thumbnail,
 )
 from src.services.courses.lock_usergroups import (
     add_usergroup_to_activity,
@@ -62,6 +67,8 @@ router = APIRouter()
 class ExternalVideoUpdateBody(BaseModel):
     name: Optional[str] = None
     uri: Optional[str] = None
+    # Set when the new link is from another service than the old one.
+    type: Optional[ExternalVideoType] = None
     startTime: Optional[int] = None
     endTime: Optional[int] = None
     autoplay: Optional[bool] = None
@@ -369,6 +376,7 @@ async def api_list_dynamic_learners(
 async def api_get_activity(
     request: Request,
     activity_uuid: str,
+    lang: Optional[str] = Query(None, max_length=200, description="Preferred languages, most preferred first (e.g. fr,en). Serves the published translation."),
     current_user: PublicUser = Depends(get_current_user),
     db_session=Depends(get_db_session),
 ) -> ActivityRead:
@@ -376,7 +384,7 @@ async def api_get_activity(
     Get single activity by activity_id
     """
     return await get_activity(
-        request, activity_uuid, current_user=current_user, db_session=db_session
+        request, activity_uuid, current_user=current_user, db_session=db_session, lang=lang
     )
 
 
@@ -631,6 +639,43 @@ async def api_update_video_activity(
     )
 
 
+@router.put(
+    "/video/{activity_uuid}/thumbnail",
+    response_model=ActivityRead,
+    summary="Set a video activity's thumbnail",
+    description=(
+        "Upload an image (multipart field `thumbnail`) to stand for the video: the "
+        "player's poster, its card in lesson navigation and its image in search and "
+        "link previews. Works for uploaded and external videos and replaces any "
+        "previous thumbnail. The file name is returned in "
+        "`extra_metadata.thumbnail.filename`."
+    ),
+)
+async def api_set_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    thumbnail: UploadFile,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> ActivityRead:
+    return await set_video_thumbnail(request, activity_uuid, thumbnail, current_user, db_session)
+
+
+@router.delete(
+    "/video/{activity_uuid}/thumbnail",
+    response_model=ActivityRead,
+    summary="Remove a video activity's thumbnail",
+    description="Drop the video's thumbnail; players go back to their default image.",
+)
+async def api_remove_video_thumbnail(
+    request: Request,
+    activity_uuid: str,
+    current_user: PublicUser = Depends(get_current_user),
+    db_session=Depends(get_db_session),
+) -> ActivityRead:
+    return await remove_video_thumbnail(request, activity_uuid, current_user, db_session)
+
+
 @router.post(
     "/video/{activity_uuid}/captions",
     summary="Configure AI closed captions for a hosted video activity",
@@ -719,6 +764,7 @@ async def api_update_external_video_activity(
         body.uri,
         body.name,
         details_str,
+        body.type,
     )
 
 

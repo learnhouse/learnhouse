@@ -4,7 +4,9 @@
                      \\-> pending media -> transcribe -> run again
 
 Unchanged content (same hash) is not re-embedded; only the copied names are
-refreshed. Media without a transcript is indexed by name first; when the run
+refreshed. When content did change, chunks whose text is the same as before
+keep their stored vectors, so an edit only embeds the chunks it touched (not
+every PDF page and transcript window the activity carries). Media without a transcript is indexed by name first; when the run
 may transcribe, it is transcribed afterwards and the ref is indexed again with
 the transcript. Orgs that do not use AI search are not indexed at all.
 """
@@ -21,12 +23,13 @@ from sqlmodel import select
 from src.db.course_embeddings import CourseEmbedding
 from src.db.courses.activities import Activity
 from src.db.courses.courses import Course
+from src.services.ai import metering
 from src.services.ai.rag import media as media_stage
 from src.services.ai.rag import store
 from src.services.ai.rag.embedding_service import chunk_text, generate_embeddings
 from src.services.ai.rag.gating import orgs_using_ai
 from src.services.ai.rag.sources import Extraction, extract
-from src.services.ai.rag.types import ContentRef
+from src.services.ai.rag.types import ContentRef, SourceType
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +46,11 @@ async def _org_of(ref: ContentRef, db) -> int | None:
 
 
 async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
-    """Index one ref. Returns the number of chunks it now has."""
+    """Index one ref. Returns the number of chunks it now has.
+
+    No connection is held across a provider call: the reads (org gate,
+    extraction, current hash) use one short session, the embeddings call runs
+    with none open, and the row swap gets a fresh short session."""
     async with _session() as db:
         org_id = await _org_of(ref, db)
         if org_id is None:
@@ -55,7 +62,21 @@ async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
         if extraction is None:
             # Deleted since it was queued; its rows went with it (FK cascade).
             return 0
-        count = await _store(extraction, db)
+        chunks = _chunks(extraction)
+        content_hash = _hash(chunks)
+        unchanged = bool(chunks) and await store.current_hash(ref, db) == content_hash
+        reusable: dict = {}
+        if unchanged:
+            await store.rename(
+                ref, db,
+                course_id=extraction.course_id,
+                course_name=extraction.course_name,
+                activity_name=extraction.activity_name,
+                chapter_name=extraction.chapter_name,
+            )
+        elif chunks:
+            reusable = await store.vectors_by_text(ref, db)
+    count = len(chunks) if unchanged else await _store(extraction, chunks, content_hash, reusable)
 
     if transcribe and extraction.pending_media:
         transcribed = False
@@ -83,7 +104,12 @@ def _chunks(extraction: Extraction) -> list[tuple[str, int, object]]:
         (chunk, index, segment)
         for segment in extraction.segments
         # Postgres text cannot hold NUL bytes, and PDF extraction can produce them.
-        for index, chunk in enumerate(chunk_text(segment.text.replace("\x00", "")))
+        for index, chunk in enumerate(chunk_text(
+            segment.text.replace("\x00", ""),
+            # Page text keeps its headings as "#" lines; other sources are
+            # stitched back together from their rows, so they stay exact slices.
+            headings=segment.source_type == SourceType.PAGE,
+        ))
     ]
 
 
@@ -95,24 +121,42 @@ def _hash(chunks) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True, default=str).encode()).hexdigest()
 
 
-async def _store(extraction: Extraction, db) -> int:
+async def _embed(org_id: int, texts: list[str]) -> list:
+    """Embed under a "rag_indexing" charge. The meter's reads (feature gate,
+    reservation) use their own short session, closed before the provider call.
+    Same lifecycle as ``metering.charge``: refunded in full if the call fails."""
+    async with _session() as db:
+        meter = await metering.start("rag_indexing", org_id=org_id, db=db, units=len(texts))
+    with metering.use_meter(meter):
+        try:
+            vectors = await generate_embeddings(texts)
+        except BaseException:
+            await meter.settle(failed=True)
+            raise
+    await meter.settle()
+    return vectors
+
+
+async def _vectors(org_id: int, texts: list[str], reusable: dict) -> list:
+    """One vector per text: stored ones where the text was indexed before,
+    one embedding call for the rest (each distinct new text embedded once)."""
+    vectors = dict(reusable)
+    missing = list(dict.fromkeys(text for text in texts if text not in vectors))
+    if missing:
+        vectors.update(zip(missing, await _embed(org_id, missing)))
+    if len(missing) < len(texts):
+        logger.debug("RAG: reused %s of %s chunk vectors", len(texts) - len(missing), len(texts))
+    return [vectors[text] for text in texts]
+
+
+async def _store(extraction: Extraction, chunks: list, content_hash: str, reusable: dict | None = None) -> int:
     ref = extraction.ref
-    chunks = _chunks(extraction)
-    content_hash = _hash(chunks)
-
-    if chunks and await store.current_hash(ref, db) == content_hash:
-        await store.rename(
-            ref, db,
-            course_id=extraction.course_id,
-            course_name=extraction.course_name,
-            activity_name=extraction.activity_name,
-            chapter_name=extraction.chapter_name,
-        )
-        return len(chunks)
-
     # Embed before touching the table, so a provider failure leaves the
-    # previous rows searchable.
-    vectors = await generate_embeddings([text for text, _, _ in chunks]) if chunks else []
+    # previous rows searchable. Keeping the index fresh is platform work: its
+    # cost is metered for the reports but not charged ("rag_indexing").
+    vectors: list = []
+    if chunks:
+        vectors = await _vectors(extraction.org_id, [text for text, _, _ in chunks], reusable or {})
     now = str(datetime.now())
     rows = [
         CourseEmbedding(
@@ -135,6 +179,7 @@ async def _store(extraction: Extraction, db) -> int:
         )
         for (text, index, segment), vector in zip(chunks, vectors)
     ]
-    await store.replace(ref, rows, db)
+    async with _session() as db:
+        await store.replace(ref, rows, db)
     logger.info("RAG: indexed %s chunks for %s", len(rows), ref.key)
     return len(rows)

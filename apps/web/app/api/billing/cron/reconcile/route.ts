@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { reconcileAllOrgPlans } from "@services/billing/stripe";
+import { refreshAll as refreshAwsMarketplace } from "@ee/services/billing/awsMarketplace";
 import { guardBilling, requireCronSecret } from "../../_lib";
 
 // GET /api/billing/cron/reconcile  (requires header: x-cron-secret: $CRON_SECRET)
@@ -22,7 +23,17 @@ export async function GET(request: NextRequest) {
   try {
     const result = await reconcileAllOrgPlans();
     console.log("[billing/cron/reconcile]", JSON.stringify(result));
-    return NextResponse.json({ ok: true, ...result });
+    // AWS Marketplace subscriptions get the same backstop: re-read each
+    // active one's entitlement, in case an EventBridge event was missed.
+    // Best effort, so a Marketplace outage never fails the Stripe pass.
+    let awsMarketplace: unknown = null;
+    try {
+      awsMarketplace = await refreshAwsMarketplace();
+    } catch (err: any) {
+      console.error("[billing/cron/reconcile] aws marketplace refresh failed:", err);
+      awsMarketplace = { error: err?.message ?? "failed" };
+    }
+    return NextResponse.json({ ok: true, ...result, awsMarketplace });
   } catch (err: any) {
     console.error("[billing/cron/reconcile] failed:", err);
     return NextResponse.json({ ok: false, error: err?.message }, { status: 500 });

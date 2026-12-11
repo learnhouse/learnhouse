@@ -1,4 +1,4 @@
-import { getOrganizationContextInfo } from '@services/organizations/orgs'
+import { getOrgOr404 } from '@/lib/org.server'
 import { Metadata } from 'next'
 import { getServerSession } from '@/lib/auth/server'
 import { getOrgThumbnailMediaDirectory } from '@services/media/media'
@@ -10,13 +10,16 @@ type MetadataProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-const VALID_SUBPAGES = ['general', 'profile', 'security', 'purchases', 'ai-apps']
+const VALID_SUBPAGES = ['general', 'profile', 'security', 'notifications', 'appearance', 'notes', 'purchases', 'ai-apps']
 
 const getSubpageTitle = (subpage: string): string => {
   const titles: Record<string, string> = {
-    'general': 'General Settings',
-    'profile': 'Profile Builder',
+    'general': 'Profile',
+    'profile': 'Profile',
     'security': 'Security',
+    'notifications': 'Notifications',
+    'appearance': 'Appearance',
+    'notes': 'My notes',
     'purchases': 'Purchases',
     'ai-apps': 'AI apps',
   }
@@ -25,10 +28,7 @@ const getSubpageTitle = (subpage: string): string => {
 
 export async function generateMetadata(props: MetadataProps): Promise<Metadata> {
   const params = await props.params
-  const org = await getOrganizationContextInfo(params.orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  const org = await getOrgOr404(params.orgslug)
 
   const title = `${getSubpageTitle(params.subpage)} | ${org.name}`
   const description = `Manage your account settings at ${org.name}`
@@ -72,10 +72,13 @@ const AccountSubPage = async (props: { params: Promise<{ orgslug: string; subpag
     redirect('/account/general')
   }
 
-  const org = await getOrganizationContextInfo(params.orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  // The public profile builder is now the second sub-tab of the Profile
+  // section; keep the old URL working (header menu, search, bookmarks).
+  if (params.subpage === 'profile') {
+    redirect('/account/general?section=public')
+  }
+
+  const org = await getOrgOr404(params.orgslug)
 
   return (
     <AccountClient

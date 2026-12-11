@@ -5,8 +5,6 @@ import { getBreadcrumbs, getPage, getPages } from '@/lib/source'
 // docs' own neutral style. Generated at build time.
 const size = { width: 1200, height: 630 }
 
-export const dynamic = 'force-static'
-export const dynamicParams = false
 
 // Sections that aren't MDX pages get a card of their own.
 const EXTRA = {

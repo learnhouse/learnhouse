@@ -7,7 +7,6 @@ import { referenceMetadata } from '../../../../lib/reference/seo'
 import GuidePage, { GuideSection } from '../../../../components/reference/GuidePage'
 import CodePanel from '../../../../components/reference/CodePanel'
 
-export const revalidate = 3600
 
 const TITLE = 'Authentication'
 const LEDE =

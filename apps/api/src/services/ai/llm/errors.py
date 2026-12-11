@@ -39,19 +39,36 @@ def _is_429(exc: BaseException) -> bool:
     return 429 in (getattr(exc, "status_code", None), getattr(exc, "code", None))
 
 
+def _is_spend_cap(exc: BaseException) -> bool:
+    if isinstance(exc, ModelQuotaExceededError):
+        return True
+    return _is_429(exc) and any(marker in str(exc).lower() for marker in _SPEND_CAP_MARKERS)
+
+
+def _matches(exc: Optional[BaseException], test) -> bool:
+    """True if ``exc``, or an exception it was raised from, passes ``test``.
+
+    A model with a backup (a gateway and the configured provider) raises one
+    group of every model's error when all of them fail. The group counts only
+    when each of its errors does: a quota on the gateway and an outage on the
+    backup is still an outage.
+    """
+    for e in _chain(exc):
+        if isinstance(e, BaseExceptionGroup):
+            return all(_matches(member, test) for member in e.exceptions)
+        if test(e):
+            return True
+    return False
+
+
 def is_quota_error(exc: Optional[BaseException]) -> bool:
     """True if ``exc``, or any exception it was raised from, is a provider 429."""
-    return any(_is_429(e) for e in _chain(exc))
+    return _matches(exc, _is_429)
 
 
 def is_spend_cap_error(exc: Optional[BaseException]) -> bool:
     """True for a quota error that retrying will not fix."""
-    for e in _chain(exc):
-        if isinstance(e, ModelQuotaExceededError):
-            return True
-        if _is_429(e) and any(marker in str(e).lower() for marker in _SPEND_CAP_MARKERS):
-            return True
-    return False
+    return _matches(exc, _is_spend_cap)
 
 
 def log_ai_failure(log: logging.Logger, exc: BaseException, message: str, *args) -> None:

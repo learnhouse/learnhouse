@@ -14,7 +14,6 @@ from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.communities.communities import Community, CommunityRead
 from src.db.communities.discussions import Discussion, DiscussionRead
-from src.db.playgrounds import Playground, PlaygroundRead, PlaygroundAccessType
 from src.db.podcasts.podcasts import Podcast, PodcastRead
 from src.services.courses.courses import accessible_courses_filter, search_courses
 from src.services.search.normalization import (
@@ -26,7 +25,7 @@ from src.security.api_token_utils import require_token_content_read, token_has_r
 from src.security.auth import resolve_acting_user_id
 from src.services.orgs.auth_policy import viewer_for_org
 from src.security.org_auth import is_org_admin, is_org_member
-from src.security.superadmin import is_user_superadmin
+from src.security.backoffice import is_user_backoffice_staff
 from src.services.communities.communities import (
     accessible_community_ids_select,
     can_read_all_communities,
@@ -34,6 +33,7 @@ from src.services.communities.communities import (
 )
 from src.services.folders.folders import accessible_folder_ids_select
 from src.services.podcasts.podcasts import accessible_podcast_ids_query
+from src.services.courses.activities.video_thumbnails import thumbnail_filename
 
 
 class SearchDiscussionRead(DiscussionRead):
@@ -59,6 +59,8 @@ class SearchActivityRead(BaseModel):
     course_uuid: str
     course_name: str
     course_thumbnail_image: Optional[str] = None
+    # A video's own thumbnail; public, like the course's.
+    thumbnail_image: Optional[str] = None
     chapter_uuid: str = ""
     chapter_name: str = ""
 
@@ -77,12 +79,13 @@ class SearchResult(BaseModel):
     folders: List[FolderRead]
     # SECURITY: the stripped projection, never ``UserRead``. Search is open to
     # every org member, and ``UserRead`` carries email / signup_method /
-    # is_superadmin / extra_metadata (the answers to the org's custom signup
+    # is_backoffice_staff / extra_metadata (the answers to the org's custom signup
     # fields): PII the member directory deliberately restricts to admins.
     users: List[UserReadPublic]
     communities: List[CommunityRead]
     discussions: List[SearchDiscussionRead]
-    playgrounds: List[PlaygroundRead]
+    # Plays (EE): PlaygroundRead objects, empty without EE.
+    playgrounds: List[Any]
     podcasts: List[PodcastRead]
 
     total_courses: int = 0
@@ -279,7 +282,7 @@ async def search_across_org(
         activities: list = []
         total_activities = 0
     else:
-        is_superadmin = (not is_anon) and await is_user_superadmin(acting_user_id, db_session)
+        is_backoffice_staff = (not is_anon) and await is_user_backoffice_staff(acting_user_id, db_session)
         admin_for_locks = (not is_anon) and await is_org_admin(acting_user_id, org.id, db_session)
         activities_q = (
             select(Activity, Course, Chapter)
@@ -294,7 +297,7 @@ async def search_across_org(
                     acting_user_id,
                     is_anonymous=is_anon,
                     is_api_token=isinstance(current_user, APITokenUser),
-                    is_superadmin=is_superadmin,
+                    is_backoffice_staff=is_backoffice_staff,
                 )
             )
         )
@@ -411,30 +414,6 @@ async def search_across_org(
         db_session, discussions_q, page, limit
     )
 
-    # ── Playgrounds (published only; restricted are usergroup-gated elsewhere) ─
-    playgrounds_q = (
-        select(Playground)
-        .where(Playground.org_id == org.id)
-        .where(Playground.published == sa_true())
-        .where(_ilike_terms([Playground.name, Playground.description], patterns))
-    )
-    if only_public or (
-        is_token and not token_has_right(current_user, "playgrounds", "action_read")
-    ):
-        playgrounds_q = playgrounds_q.where(
-            Playground.access_type == PlaygroundAccessType.PUBLIC
-        )
-    else:
-        playgrounds_q = playgrounds_q.where(
-            Playground.access_type.in_([  # type: ignore[attr-defined]
-                PlaygroundAccessType.PUBLIC,
-                PlaygroundAccessType.AUTHENTICATED,
-            ])
-        )
-    playgrounds, total_playgrounds = await _paginate_and_count(
-        db_session, playgrounds_q, page, limit
-    )
-
     # ── Podcasts ─────────────────────────────────────────────────────────────
     podcasts_q = (
         select(Podcast)
@@ -465,6 +444,7 @@ async def search_across_org(
             course_uuid=course.course_uuid,
             course_name=course.name,
             course_thumbnail_image=course.thumbnail_image,
+            thumbnail_image=thumbnail_filename(activity),
             chapter_uuid=chapter.chapter_uuid or "",
             chapter_name=chapter.name or "",
         )
@@ -495,15 +475,24 @@ async def search_across_org(
         if not (community_uuid and await _locked(community_uuid))
     ]
 
-    playground_reads: list[PlaygroundRead] = []
-    for pg in playgrounds:
-        read = PlaygroundRead.model_validate(pg)
-        read.org_uuid = org.org_uuid
-        read.org_slug = org.slug
-        sold_as = pg.playground_uuid if pg.playground_uuid.startswith("playground_") else f"playground_{pg.playground_uuid}"
-        if await _locked(sold_as):
-            read.html_content = None
-        playground_reads.append(read)
+    # Plays are an EE feature; without EE there are none to search.
+    from src.core.ee_hooks import get_ee_module
+
+    playground_search = get_ee_module("ee.services.playgrounds.search")
+    playground_reads: list = []
+    total_playgrounds = 0
+    if playground_search is not None:
+        playground_reads, total_playgrounds = await playground_search.search_playgrounds(
+            db_session,
+            org,
+            patterns,
+            current_user=current_user,
+            only_public=only_public,
+            is_token=is_token,
+            page=page,
+            limit=limit,
+            is_locked=_locked,
+        )
 
     podcast_reads = [PodcastRead(**p.model_dump(), authors=[]) for p in podcasts]
 

@@ -47,7 +47,7 @@ const EXTERNAL_COMPOSE = 'name: learnhouse-dep1\nservices:\n  api:\n    image: a
 
 import {
   readEnvVar, setEnvVar, isExternalDbInstall, backupDatabase,
-  ensureAlembicBaseline, runAlembicUpgrade, updateEnterprise,
+  ensureAlembicBaseline, runAlembicUpgrade, updateEnterprise, eeRegistriesInUse,
 } from '../src/commands/update-ee.js'
 
 const LAYOUT = { appService: 'api', alembicCwd: '/app', dbService: 'db' }
@@ -310,5 +310,33 @@ describe('updateEnterprise command', () => {
   it('exits when the license key is missing from .env', async () => {
     fs.writeFileSync(path.join(dir, '.env'), 'EE_IMAGE_TAG=prod\n') // no license (223)
     await expect(updateEnterprise(cfg(), { interactive: false, backup: false, migrate: false })).rejects.toBeInstanceOf(ProcessExit)
+  })
+})
+
+describe('eeRegistriesInUse', () => {
+  let d: string
+  beforeEach(() => { d = fs.mkdtempSync(path.join(os.tmpdir(), 'lh-reg-')) })
+  afterEach(() => { fs.rmSync(d, { recursive: true, force: true }) })
+  const compose = (body: string) => fs.writeFileSync(path.join(d, 'docker-compose.yml'), body)
+
+  it('keeps the legacy host for installs made before the move', () => {
+    compose('services:\n  api:\n    image: images.learnhouse.app/enterprise-backend:${EE_IMAGE_TAG:-prod}\n')
+    expect(eeRegistriesInUse(d)).toEqual(['images.learnhouse.app'])
+  })
+
+  it('uses the new host for new installs', () => {
+    compose('services:\n  web:\n    image: "container-images.learnhouse.app/enterprise-frontend:prod"\n')
+    expect(eeRegistriesInUse(d)).toEqual(['container-images.learnhouse.app'])
+  })
+
+  it('returns every host when a compose mixes them', () => {
+    compose('services:\n  api:\n    image: images.learnhouse.app/enterprise-backend:prod\n  collab:\n    image: container-images.learnhouse.app/enterprise-collab:prod\n')
+    expect(eeRegistriesInUse(d).sort()).toEqual(['container-images.learnhouse.app', 'images.learnhouse.app'])
+  })
+
+  it('falls back to the default registry without EE images or a compose file', () => {
+    expect(eeRegistriesInUse(d)).toEqual(['container-images.learnhouse.app'])
+    compose('services:\n  db:\n    image: pgvector/pgvector:pg16\n')
+    expect(eeRegistriesInUse(d)).toEqual(['container-images.learnhouse.app'])
   })
 })

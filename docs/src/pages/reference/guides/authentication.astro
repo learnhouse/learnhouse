@@ -1,0 +1,9 @@
+---
+import Document from '../../../layouts/Document.astro';
+import { renderPage } from '../../../lh/render';
+import Layout from '@/app/reference/layout.jsx';
+import * as page from '@/app/reference/guides/authentication/page.jsx';
+
+const rendered = await renderPage({ page, layouts: [Layout], pathname: '/reference/guides/authentication' });
+---
+<Document page={rendered} />

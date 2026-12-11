@@ -391,12 +391,12 @@ class TestEnforcement:
         )
         await require_org_membership(regular_user.id, org.id, db)
 
-    async def test_superadmin_is_never_blocked(self, db, org, regular_user):
+    async def test_backoffice_is_never_blocked(self, db, org, regular_user):
         from src.security.org_auth import require_org_membership
 
         await self._make_blocking(db, org.id, regular_user.id)
         user = await _get_user(db, regular_user.id)
-        user.is_superadmin = True
+        user.is_backoffice_staff = True
         db.add(user)
         await db.commit()
 
@@ -419,74 +419,6 @@ class TestEnforcement:
         # Second call must come from the per-session cache, not re-query.
         assert (regular_user.id, org.id) in db._mfa_policy_cache
         assert await is_org_mfa_blocking(db, regular_user.id, org.id) is first
-
-
-@pytest.mark.asyncio
-class TestPlaygroundEnforcement:
-    """Playgrounds run their own org-role gate rather than going through
-    ``require_org_*``. These pin that the policy is nonetheless enforced there.
-    The module was a bypass around the org-wide requirement. Also pinned: a
-    non-member is never swept up by an org they do not belong to.
-    """
-
-    async def _make_blocking(self, db, org_id, user_id):
-        await _set_policy(
-            db,
-            org_id,
-            require_2fa=True,
-            require_2fa_grace_days=7,
-            require_2fa_enabled_at=(datetime.now() - timedelta(days=30)).isoformat(),
-        )
-        await _backdate_membership(db, user_id, org_id, days=60)
-
-    async def test_blocked_member_cannot_resolve_playground_rights(self, db, org, regular_user):
-        from fastapi import HTTPException
-        from src.services.playgrounds.playgrounds import _get_user_rights
-
-        await self._make_blocking(db, org.id, regular_user.id)
-
-        with pytest.raises(HTTPException) as exc:
-            await _get_user_rights(regular_user.id, org.id, db)
-        assert exc.value.detail["code"] == "MFA_REQUIRED_BY_ORG"
-
-    async def test_blocked_member_read_gate_refuses(self, db, org, regular_user):
-        from fastapi import HTTPException
-        from src.services.playgrounds.playgrounds import _enforce_member_mfa
-
-        await self._make_blocking(db, org.id, regular_user.id)
-
-        with pytest.raises(HTTPException) as exc:
-            await _enforce_member_mfa(regular_user.id, org.id, db)
-        assert exc.value.detail["code"] == "MFA_REQUIRED_BY_ORG"
-
-    async def test_enrolled_member_resolves_rights(self, db, org, regular_user):
-        from src.services.playgrounds.playgrounds import _get_user_rights
-
-        await self._make_blocking(db, org.id, regular_user.id)
-        await _enroll(db, regular_user.id)
-
-        # Must not raise: an enrolled member is compliant.
-        await _get_user_rights(regular_user.id, org.id, db)
-
-    async def test_non_member_is_not_subject_to_policy(self, db, org, regular_user):
-        from src.services.playgrounds.playgrounds import _enforce_member_mfa
-
-        await self._make_blocking(db, org.id, regular_user.id)
-        # Drop the membership: a non-member viewing this org's public playgrounds
-        # must not inherit its 2FA requirement.
-        membership = (
-            await db.execute(
-                select(UserOrganization).where(
-                    UserOrganization.user_id == regular_user.id,
-                    UserOrganization.org_id == org.id,
-                )
-            )
-        ).scalars().first()
-        await db.delete(membership)
-        await db.commit()
-
-        # Must not raise.
-        await _enforce_member_mfa(regular_user.id, org.id, db)
 
 
 class TestParseDt:

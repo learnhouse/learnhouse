@@ -26,6 +26,13 @@ async def _fake_embeddings(texts):
     return [[0.1] * 768 for _ in texts]
 
 
+
+@pytest.fixture(autouse=True)
+def _embeddings_configured():
+    """These tests stub the embedding calls; pretend a provider is configured."""
+    with patch("src.services.ai.llm.embeddings.embeddings_configured", return_value=True):
+        yield
+
 @pytest.fixture
 def embed():
     with patch.object(pipeline, "generate_embeddings", new=AsyncMock(side_effect=_fake_embeddings)) as mock:
@@ -153,6 +160,76 @@ class TestRun:
         assert total == len(await _rows(session, course_id=course.id)) == 2 + 2 + 2
 
 
+class TestVectorReuse:
+    """An edit embeds only the chunks it changed; the rest keep their vectors."""
+
+    async def test_edit_embeds_only_the_changed_chunk(self, session, embed, org, course, chapter):
+        activity = await _page_activity(session, org, course, chapter, 50, "Old paragraph.", name="Lesson")
+        await pipeline.run(ContentRef.activity(50))
+        summary_vector = next(
+            list(r.embedding) for r in await _rows(session, activity_id=50) if r.source_type == "activity"
+        )
+        embed.reset_mock()
+        embed.side_effect = lambda texts: [[0.5] * 768 for _ in texts]
+
+        activity.content = _page("New paragraph.")
+        session.add(activity)
+        await session.commit()
+        assert await pipeline.run(ContentRef.activity(50)) == 2
+
+        # Only the page text changed; the "Activity: Lesson" chunk kept its vector.
+        assert embed.await_args.args[0] == ["New paragraph."]
+        rows = {r.source_type: r for r in await _rows(session, activity_id=50)}
+        assert list(rows["activity"].embedding) == summary_vector
+        assert list(rows["dynamic_page"].embedding) == [0.5] * 768
+        assert len({r.content_hash for r in rows.values()}) == 1
+
+    async def test_vectors_reuse_stored_ones_and_embed_each_new_text_once(self):
+        with patch.object(pipeline, "_embed", new=AsyncMock(side_effect=lambda org_id, texts: [[len(t)] for t in texts])) as mock:
+            vectors = await pipeline._vectors(1, ["kept", "new", "new", "other"], {"kept": [9]})
+        mock.assert_awaited_once_with(1, ["new", "other"])
+        assert vectors == [[9], [3], [3], [5]]
+
+    async def test_nothing_new_means_no_embedding_call(self):
+        with patch.object(pipeline, "_embed", new=AsyncMock()) as mock:
+            assert await pipeline._vectors(1, ["a", "b"], {"a": [1], "b": [2]}) == [[1], [2]]
+        mock.assert_not_awaited()
+
+    async def test_stored_vectors_are_scoped_to_the_ref(self, db, org, course):
+        db.add_all([
+            CourseEmbedding(org_id=org.id, course_id=course.id, activity_id=None, source_type="course",
+                            chunk_text="course text", embedding=[0.2] * 768),
+            CourseEmbedding(org_id=org.id, course_id=course.id, activity_id=None, source_type="course",
+                            chunk_text="", embedding=[0.3] * 768),
+        ])
+        await db.commit()
+        found = await store.vectors_by_text(ContentRef.course(course.id), db)
+        assert list(found) == ["course text"] and list(found["course text"]) == [0.2] * 768
+        assert await store.vectors_by_text(ContentRef.activity(999), db) == {}
+
+
+class TestChunks:
+    def test_page_chunks_carry_their_headings_other_sources_stay_exact(self):
+        from src.services.ai.rag.sources import Extraction
+        from src.services.ai.rag.types import Segment, SourceType
+
+        body = " ".join(f"Point {i} about mitochondria and energy." for i in range(200))
+        text = f"# Cells\x00\n{body}"
+        extraction = Extraction(
+            ref=ContentRef.activity(1), org_id=1, course_id=1, course_name="C",
+            segments=[Segment(text, SourceType.PAGE), Segment(text, SourceType.VIDEO, locator={"start": 0})],
+        )
+        chunks = pipeline._chunks(extraction)
+        page = [c for c, _, seg in chunks if seg.source_type == SourceType.PAGE]
+        video = [c for c, _, seg in chunks if seg.source_type == SourceType.VIDEO]
+        assert len(page) == len(video) > 1
+        assert all("\x00" not in c for c in page + video)
+        assert all(c.startswith("# Cells\n") for c in page)
+        # Transcript/document rows stay exact slices (they are stitched back together).
+        assert not video[1].startswith("# Cells")
+        assert [i for _, i, seg in chunks if seg.source_type == SourceType.PAGE] == list(range(len(page)))
+
+
 class TestOrgGate:
     @pytest.mark.parametrize("toggles", [
         {"features": {"ai": {"enabled": False}}},
@@ -232,3 +309,49 @@ class TestStore:
         await db.commit()
         assert await store.current_hash(ContentRef.course(course.id), db) is None
         assert await store.current_hash(ContentRef.activity(1), db) is None
+
+
+class TestSessionScope:
+    """No connection is held across the embeddings call (Sentry: idle in
+    transaction, autoflush errors and pool exhaustion during indexing)."""
+
+    async def test_embeddings_run_with_no_session_open(self, db, org, course, chapter):
+        from contextlib import asynccontextmanager
+
+        open_sessions = []
+
+        @asynccontextmanager
+        async def tracked():
+            open_sessions.append(1)
+            try:
+                yield db
+            finally:
+                open_sessions.pop()
+
+        seen = []
+
+        async def embeddings(texts):
+            seen.append(len(open_sessions))
+            return await _fake_embeddings(texts)
+
+        await _page_activity(db, org, course, chapter, 40, "Scoped text")
+        with patch.object(pipeline, "_session", new=tracked), \
+             patch.object(pipeline, "generate_embeddings", new=AsyncMock(side_effect=embeddings)):
+            assert await pipeline.run(ContentRef.activity(40)) == 2
+        assert seen == [0]
+        assert open_sessions == []
+        assert len(await _rows(db, activity_id=40)) == 2
+
+    async def test_refused_charge_embeds_nothing_and_keeps_rows(self, session, embed, org, course, chapter):
+        activity = await _page_activity(session, org, course, chapter, 41, "Before")
+        await pipeline.run(ContentRef.activity(41))
+        activity.content = _page("After")
+        session.add(activity)
+        await session.commit()
+        embed.reset_mock()
+
+        with patch.object(pipeline.metering, "start", new=AsyncMock(side_effect=RuntimeError("gate"))):
+            with pytest.raises(RuntimeError, match="gate"):
+                await pipeline.run(ContentRef.activity(41))
+        embed.assert_not_awaited()
+        assert "Before" in [r.chunk_text for r in await _rows(session, activity_id=41)]

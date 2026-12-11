@@ -37,6 +37,12 @@ os.environ["LEARNHOUSE_DISABLE_EE"] = "1"
 # and nowhere else. Tests that need the feature on enable it themselves.
 os.environ["LEARNHOUSE_DEMO_ENABLED"] = "0"
 
+# The signup fake-email check does live DNS lookups; tests of it turn it on
+# themselves with a stubbed resolver.
+os.environ["LEARNHOUSE_FAKE_EMAIL_CHECK"] = "0"
+# Same for the test/demo org-name check: fixtures name orgs "Test Org".
+os.environ["LEARNHOUSE_ORG_NAME_CHECK"] = "0"
+
 # Set a valid JWT secret key for tests (must be at least 32 characters)
 os.environ["LEARNHOUSE_AUTH_JWT_SECRET_KEY"] = (
     "test-secret-key-for-unit-tests-32chars!"
@@ -82,6 +88,9 @@ from src.db.users import AnonymousUser, PublicUser, User
 # ---------------------------------------------------------------------------
 # Rights helpers
 # ---------------------------------------------------------------------------
+
+# Fixtures shared by the invitation tests (world, quiet).
+pytest_plugins = ["src.tests.fixtures.invitations"]
 
 def _full_permission() -> Permission:
     return Permission(
@@ -649,3 +658,63 @@ def bypass_analytics():
         new_callable=AsyncMock,
     ) as mock:
         yield mock
+
+
+class AICreditSpy:
+    """Records what AI charges reserve, refund and settle (see ``ai_credit_spy``)."""
+
+    def __init__(self):
+        self.reserved: list[tuple[int, int]] = []
+        self.refunded: list[tuple[int, int]] = []
+        self.extra: list[tuple[int, int]] = []
+        self.settled: list = []  # Meter objects, in settlement order
+        self.reserve_error: Exception | None = None
+
+    @property
+    def features(self) -> list[str]:
+        return [m.feature for m in self.settled]
+
+    @property
+    def last(self):
+        return self.settled[-1]
+
+    def charged(self, feature: str | None = None) -> int:
+        return sum(m.credits for m in self.settled if feature is None or m.feature == feature)
+
+
+@pytest.fixture
+def ai_credit_spy():
+    """Fakes the Redis credit store under ``src.services.ai.metering`` (reserve,
+    refund, settlement charge, limits, idempotency lock) and the usage ledger,
+    and records every settled charge. Set ``spy.reserve_error`` to make the
+    reservation fail (e.g. ``HTTPException(403)`` for "out of credits")."""
+    spy = AICreditSpy()
+
+    async def reserve(org_id, db_session=None, amount=1):
+        if spy.reserve_error is not None:
+            raise spy.reserve_error
+        spy.reserved.append((org_id, amount))
+        return amount
+
+    def refund(org_id, amount=1):
+        spy.refunded.append((org_id, amount))
+        return 0
+
+    def up_to(org_id, amount, limits=None):
+        spy.extra.append((org_id, amount))
+        return amount
+
+    async def limits(org_id, db_session):
+        return {"base": 0, "extra": 0, "unlimited": True}
+
+    async def ledger(meter):
+        spy.settled.append(meter)
+
+    with patch("src.security.features_utils.usage.reserve_ai_credit", reserve), \
+         patch("src.security.features_utils.usage.refund_ai_credit", refund), \
+         patch("src.security.features_utils.usage.charge_ai_credit_up_to", up_to), \
+         patch("src.security.features_utils.usage.ai_credit_limits", limits), \
+         patch("src.services.ai.metering._write_ledger", ledger), \
+         patch("src.services.ai.metering._take_lock", lambda key: None), \
+         patch("src.services.ai.metering._forget_lock", lambda key: None):
+        yield spy

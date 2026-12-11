@@ -10,6 +10,7 @@
  */
 
 import {
+  Buildings,
   BookOpen,
   ChalkboardSimple,
   ChartBar,
@@ -27,12 +28,16 @@ import {
   VideoCamera,
   LockKey,
   Microphone,
+  Newspaper,
   Path,
   PlugsConnected,
   Robot,
   ShieldCheck,
+  SealCheck,
+  ArrowsClockwise,
   Steps,
   UsersThree,
+  ChatsTeardrop,
 } from '@phosphor-icons/react'
 import type { IconProps } from '@phosphor-icons/react'
 import type { ComponentType } from 'react'
@@ -60,9 +65,15 @@ export type FeatureKey =
   | 'audit_logs'
   | 'sso'
   | 'lti'
+  | 'xapi'
   | 'scorm'
   | 'seo'
   | 'drip'
+  | 'peer_review'
+  | 'company_seats'
+  | 'scim'
+  | 'required_training'
+  | 'newsletter'
   // Features that are never plan-gated but can be admin-toggled off. Listed
   // here so FeatureGate can render the disabled card with the right icon.
   | 'courses'
@@ -95,8 +106,9 @@ export const FEATURE_METADATA: Record<FeatureKey, FeatureMeta> = {
   playgrounds: {
     titleKey: 'common.plans.feature_restricted.playgrounds.title',
     descriptionKey: 'common.plans.feature_restricted.playgrounds.description',
-    Icon: Cube,
-    upsellPlan: 'standard',
+    Icon: Lightning,
+    // Plays are EE and need Pro (FEATURE_PLAN_REQUIREMENTS in the API).
+    upsellPlan: 'pro',
   },
   communities: {
     titleKey: 'common.plans.feature_restricted.communities.title',
@@ -110,11 +122,17 @@ export const FEATURE_METADATA: Record<FeatureKey, FeatureMeta> = {
     Icon: Microphone,
     upsellPlan: 'standard',
   },
+  company_seats: {
+    titleKey: 'common.plans.feature_restricted.company_seats.title',
+    descriptionKey: 'common.plans.feature_restricted.company_seats.description',
+    Icon: Buildings,
+    upsellPlan: 'business',
+  },
   live_sessions: {
     titleKey: 'common.plans.feature_restricted.live_sessions.title',
     descriptionKey: 'common.plans.feature_restricted.live_sessions.description',
     Icon: VideoCamera,
-    upsellPlan: 'pro',
+    upsellPlan: 'business',
   },
   ai: {
     titleKey: 'common.plans.feature_restricted.ai.title',
@@ -192,25 +210,49 @@ export const FEATURE_METADATA: Record<FeatureKey, FeatureMeta> = {
     titleKey: 'common.plans.feature_restricted.audit_logs.title',
     descriptionKey: 'common.plans.feature_restricted.audit_logs.description',
     Icon: ListChecks,
-    upsellPlan: 'enterprise',
+    upsellPlan: 'business',
+  },
+  scim: {
+    titleKey: 'common.plans.feature_restricted.scim.title',
+    descriptionKey: 'common.plans.feature_restricted.scim.description',
+    Icon: ArrowsClockwise,
+    upsellPlan: 'business',
+  },
+  required_training: {
+    titleKey: 'common.plans.feature_restricted.required_training.title',
+    descriptionKey: 'common.plans.feature_restricted.required_training.description',
+    Icon: SealCheck,
+    upsellPlan: 'business',
+  },
+  newsletter: {
+    titleKey: 'common.plans.feature_restricted.newsletter.title',
+    descriptionKey: 'common.plans.feature_restricted.newsletter.description',
+    Icon: Newspaper,
+    upsellPlan: 'standard',
   },
   sso: {
     titleKey: 'common.plans.feature_restricted.sso.title',
     descriptionKey: 'common.plans.feature_restricted.sso.description',
     Icon: LockKey,
-    upsellPlan: 'enterprise',
+    upsellPlan: 'business',
   },
   lti: {
     titleKey: 'common.plans.feature_restricted.lti.title',
     descriptionKey: 'common.plans.feature_restricted.lti.description',
     Icon: PlugsConnected,
-    upsellPlan: 'enterprise',
+    upsellPlan: 'business',
+  },
+  xapi: {
+    titleKey: 'common.plans.feature_restricted.xapi.title',
+    descriptionKey: 'common.plans.feature_restricted.xapi.description',
+    Icon: PlugsConnected,
+    upsellPlan: 'business',
   },
   scorm: {
     titleKey: 'common.plans.feature_restricted.scorm.title',
     descriptionKey: 'common.plans.feature_restricted.scorm.description',
     Icon: Cube,
-    upsellPlan: 'enterprise',
+    upsellPlan: 'business',
   },
   seo: {
     titleKey: 'common.plans.feature_restricted.seo.title',
@@ -222,6 +264,12 @@ export const FEATURE_METADATA: Record<FeatureKey, FeatureMeta> = {
     titleKey: 'common.plans.feature_restricted.drip.title',
     descriptionKey: 'common.plans.feature_restricted.drip.description',
     Icon: CalendarDots,
+    upsellPlan: 'standard',
+  },
+  peer_review: {
+    titleKey: 'common.plans.feature_restricted.peer_review.title',
+    descriptionKey: 'common.plans.feature_restricted.peer_review.description',
+    Icon: ChatsTeardrop,
     upsellPlan: 'standard',
   },
   // Non-plan-gated; upsellPlan kept at 'free' so the upgrade card never fires.

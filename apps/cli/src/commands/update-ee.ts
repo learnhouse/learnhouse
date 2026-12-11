@@ -266,6 +266,53 @@ export function migrateBeforeBoot(dir: string, layout: EditionLayout, previousHe
   }
 }
 
+/** Rebuild indexes when the database container's C library changed underneath it.
+ *
+ *  `update` pulls every service, and the Postgres image tag floats
+ *  (pgvector/pgvector:pg16), so its OS base can move between updates. When it
+ *  went from Debian bookworm to trixie, glibc went from 2.36 to 2.41: Postgres
+ *  then warns on every connection that the collation version changed, and
+ *  indexes on text columns may still be ordered by the old rules. Reindex each
+ *  affected database (CONCURRENTLY, so the running app keeps writing) and record
+ *  the new version. Only for the in-compose database: an external one is
+ *  managed by its provider. Never fails the update; it warns with the commands
+ *  to run by hand instead. */
+export function refreshDatabaseCollation(dir: string, layout: EditionLayout, ui: UpdateLog): void {
+  if (isExternalDbInstall(dir)) return
+  const psql = (db: string, sql: string) =>
+    dockerComposeExec(dir, layout.dbService, `psql -X -v ON_ERROR_STOP=1 -U "\${POSTGRES_USER:-learnhouse}" -d ${db} -tAc "${sql}"`)
+  let stale: string[]
+  try {
+    stale = psql(
+      '"${POSTGRES_DB:-learnhouse}"',
+      'SELECT datname FROM pg_database WHERE datallowconn AND datcollversion IS DISTINCT FROM pg_database_collation_actual_version(oid)',
+    ).split('\n').map((l) => l.trim()).filter((l) => l && !/\s/.test(l))
+  } catch {
+    // Postgres before 15 tracks no per-database collation version: nothing to check.
+    return
+  }
+  if (stale.length === 0) return
+  ui.log(`Database OS library changed; rebuilding indexes for ${stale.join(', ')}`)
+  for (const db of stale) {
+    // Names go into SQL and a shell line unquoted; the CLI only ever creates plain ones.
+    if (!/^[a-z0-9_]+$/.test(db)) {
+      ui.warn(`Skipped database "${db}": run REINDEX DATABASE and ALTER DATABASE ... REFRESH COLLATION VERSION on it by hand.`)
+      continue
+    }
+    try {
+      psql(db, `REINDEX DATABASE CONCURRENTLY ${db}`)
+      psql(db, `ALTER DATABASE ${db} REFRESH COLLATION VERSION`)
+      ui.ok(`Rebuilt indexes and refreshed the collation version of ${db}`)
+    } catch (err) {
+      const e = err as { stderr?: { toString(): string }; message?: string }
+      const detail = (e.stderr?.toString() || e.message || '').trim()
+      if (detail) console.error(pc.dim(detail.slice(0, 400)))
+      ui.warn(`Could not rebuild the indexes of ${db}. Run by hand:`)
+      ui.warn(`  docker compose exec ${layout.dbService} psql -U learnhouse -d ${db} -c "REINDEX DATABASE CONCURRENTLY ${db}" -c "ALTER DATABASE ${db} REFRESH COLLATION VERSION"`)
+    }
+  }
+}
+
 // ── Enterprise upgrade flow (license re-auth + EE images) ────────────────────
 import {
   dockerLogin,
@@ -284,6 +331,19 @@ export interface EeUpdateOptions {
   migrate?: boolean
   backup?: boolean
   interactive: boolean
+}
+
+/**
+ * Registry hosts the install's compose file pulls EE images from. Installs made
+ * before the registry moved still reference the old host, so log in to the
+ * hosts actually in use rather than only the current default.
+ */
+export function eeRegistriesInUse(dir: string): string[] {
+  let compose = ''
+  try { compose = fs.readFileSync(path.join(dir, 'docker-compose.yml'), 'utf8') } catch { return [EE_REGISTRY] }
+  const hosts = new Set<string>()
+  for (const m of compose.matchAll(/^\s*image:\s*["']?([^/\s"']+)\/enterprise-(?:backend|frontend|collab)\b/gm)) hosts.add(m[1])
+  return hosts.size ? [...hosts] : [EE_REGISTRY]
 }
 
 export async function updateEnterprise(config: LearnHouseConfigJson, options: EeUpdateOptions): Promise<void> {
@@ -314,14 +374,16 @@ export async function updateEnterprise(config: LearnHouseConfigJson, options: Ee
 
   const license = readEnvVar(dir, 'LEARNHOUSE_LICENSE_KEY')
   if (!license) die('LEARNHOUSE_LICENSE_KEY not found in .env; cannot pull EE images.')
-  try { dockerLogin(EE_REGISTRY, EE_REGISTRY_USERNAME, license!); ui.ok('Authenticated to the EE registry') }
+  const registries = eeRegistriesInUse(dir)
+  const logoutAll = () => { for (const r of registries) dockerLogout(r) }
+  try { for (const r of registries) dockerLogin(r, EE_REGISTRY_USERNAME, license!); ui.ok('Authenticated to the EE registry') }
   catch (err) { die(`registry login failed (license expired?): ${(err as { stderr?: string })?.stderr ?? err}`) }
 
   setEnvVar(dir, 'EE_IMAGE_TAG', targetTag)
   // die() exits on the spot (no finally runs), so log out before it.
-  try { dockerComposePull(dir); dockerLogout(EE_REGISTRY); ui.ok(`Images pulled (${targetTag})`) }
+  try { dockerComposePull(dir); logoutAll(); ui.ok(`Images pulled (${targetTag})`) }
   catch (err) {
-    dockerLogout(EE_REGISTRY)
+    logoutAll()
     setEnvVar(dir, 'EE_IMAGE_TAG', currentTag)
     die(`image pull failed (tag reverted to ${currentTag}): ${(err as Error)?.message ?? err}`)
   }
@@ -356,6 +418,9 @@ export async function updateEnterprise(config: LearnHouseConfigJson, options: Ee
   } else {
     ui.warn('Skipped migrations (--no-migrate). Run later: docker compose exec api sh -c "cd /app && uv run alembic upgrade head"')
   }
+
+  // `pull` above may have moved the db image to a new OS base.
+  refreshDatabaseCollation(dir, EE_LAYOUT, ui)
 
   ui.ok(`LearnHouse Enterprise upgraded to ${targetTag}.`)
   ui.log(pc.dim(`  Rollback: EE_IMAGE_TAG=${currentTag} in ${dir}/.env, restore ./backups/, docker compose up -d`))

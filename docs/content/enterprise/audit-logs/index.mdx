@@ -1,6 +1,7 @@
 ---
 title: "Audit Logs"
 description: "Review who changed what in your LearnHouse organization with audit logs: what is recorded, how payloads are redacted, filters, CSV export and the API."
+seoTitle: "LMS Audit Logs: Track Changes and Export CSV – LearnHouse"
 ---
 
 import { Callout } from '@/components/mdx'
@@ -10,8 +11,8 @@ import { Callout } from '@/components/mdx'
 Audit logs record the changes people make in your organization, so administrators can see who did what and when. Use them for compliance, security reviews and troubleshooting.
 
 <Callout>
-Audit logs need the Enterprise plan on LearnHouse Cloud, or the [Enterprise Edition](/enterprise) when self-hosted. On a self-hosted EE instance every organization is logged, whatever its plan.
-<PlanCta plan="Enterprise" />
+Audit logs need the Business or Enterprise plan on LearnHouse Cloud, or the [Enterprise Edition](/enterprise) when self-hosted. On a self-hosted EE instance every organization is logged, whatever its plan.
+<PlanCta plan="Business" />
 </Callout>
 
 ## Where to find them
@@ -22,7 +23,7 @@ Go to **Users** → **Audit Logs** in the dashboard. Only the **Admin** role can
 
 ## What gets recorded
 
-LearnHouse records every `POST`, `PUT`, `PATCH` and `DELETE` request made by a signed-in member of the organization, by a superadmin, or by one of the organization's API tokens. Read-only requests are not recorded, and neither are anonymous requests or health checks.
+LearnHouse records every `POST`, `PUT`, `PATCH` and `DELETE` request made by a signed-in member of the organization, by a Backoffice staff member, or by one of the organization's API tokens. Read-only requests are not recorded, and neither are anonymous requests or health checks.
 
 | Field | Description |
 | --- | --- |

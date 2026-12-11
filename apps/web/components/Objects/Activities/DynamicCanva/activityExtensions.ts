@@ -4,6 +4,7 @@ import Youtube from '@tiptap/extension-youtube'
 // Custom Extensions
 import Callout from '@components/Objects/Editor/Extensions/Callout/Callout'
 import { normalizeCalloutContent } from '@components/Objects/Editor/Extensions/Callout/calloutContent'
+import { stripCommentMarks } from '@components/Objects/Editor/Comments/commentContent'
 import InfoCallout from '@components/Objects/Editor/Extensions/Callout/Info/InfoCallout'
 import WarningCallout from '@components/Objects/Editor/Extensions/Callout/Warning/WarningCallout'
 import ImageBlock from '@components/Objects/Editor/Extensions/Image/ImageBlock'
@@ -17,7 +18,12 @@ import QuizBlock from '@components/Objects/Editor/Extensions/Quiz/QuizBlock'
 import MagicBlock from '@components/Objects/Editor/Extensions/MagicBlocks/MagicBlock'
 // Lowlight with a slim grammar set; see editorLowlight.ts
 import { lowlight } from '@components/Objects/Editor/editorLowlight'
-import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight'
+// Straight from their files: the Blocks/extensions barrel also carries the
+// editor's table toolbar, which learners never need.
+import { LHCodeBlock as CodeBlockLowlight } from '@components/Objects/Editor/Blocks/extensions/CodeBlock'
+import { ToggleBlock } from '@components/Objects/Editor/Blocks/extensions/ToggleBlock'
+import { DividerStyle } from '@components/Objects/Editor/Blocks/extensions/DividerStyle'
+import { TEXT_MARKS } from '@components/Objects/Editor/Blocks/marks/textMarks'
 import { NoTextInput } from '@components/Objects/Editor/Extensions/NoTextInput/NoTextInput'
 import EmbedObjects from '@components/Objects/Editor/Extensions/EmbedObjects/EmbedObjects'
 import Badges from '@components/Objects/Editor/Extensions/Badges/Badges'
@@ -25,11 +31,9 @@ import Buttons from '@components/Objects/Editor/Extensions/Buttons/Buttons'
 import Flipcard from '@components/Objects/Editor/Extensions/Flipcard/Flipcard'
 import FlipcardGrid from '@components/Objects/Editor/Extensions/Flipcard/FlipcardGrid'
 import Scenarios from '@components/Objects/Editor/Extensions/Scenarios/Scenarios'
+import { experienceExtensions } from '@components/Objects/Editor/Extensions/Experiences/extensions'
 import CodePlayground from '@components/Objects/Editor/Extensions/CodePlayground/CodePlayground'
-import { Table } from '@tiptap/extension-table'
-import TableHeader from '@tiptap/extension-table-header'
-import TableRow from '@tiptap/extension-table-row'
-import TableCell from '@tiptap/extension-table-cell'
+import { plusExtensions } from '@components/Objects/Editor/Extensions/Plus'
 import UserBlock from '@components/Objects/Editor/Extensions/Users/UserBlock'
 import { getLinkExtension } from '@components/Objects/Editor/EditorConf'
 import { CustomHeading } from './CustomHeadingExtenstion'
@@ -82,6 +86,8 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
     ImageBlock.configure({
       editable: isEditable,
       activity: props.activity,
+      orgUuid: props.orgUuid,
+      courseUuid: props.courseUuid,
     }),
     VideoBlock.configure({
       editable: true,
@@ -123,6 +129,9 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
     EmbedObjects.configure({
       editable: isEditable,
       activity: props.activity,
+      // For video embeds: watch progress and the poster's URL.
+      orgUuid: props.orgUuid,
+      courseUuid: props.courseUuid,
     }),
     Badges.configure({
       editable: isEditable,
@@ -136,9 +145,7 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       editable: isEditable,
       activity: props.activity,
     }),
-    Table.configure({
-      resizable: true,
-    }),
+    ...plusExtensions({ mode: 'learner', activity: props.activity }),
     getLinkExtension(),
     WebPreview.configure({
       editable: true,
@@ -156,6 +163,7 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       editable: false,
       activity: props.activity,
     }),
+    ...experienceExtensions({ editable: false, activity: props.activity }),
     CodePlayground.configure({
       editable: false,
       activity: props.activity,
@@ -169,9 +177,9 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
     ConditionalBlock,
     DynamicVariable,
     CommunityTag,
-    TableRow,
-    TableHeader,
-    TableCell,
+    ToggleBlock,
+    DividerStyle,
+    ...TEXT_MARKS,
   ]
 }
 
@@ -198,14 +206,16 @@ function normalizeMarkTypes(content: any): any {
 }
 
 /**
- * Normalize stored content: fix AI-generated mark types (strong -> bold, em -> italic)
- * and wrap the inline text of callouts saved before they could hold lists.
+ * Normalize stored content: fix AI-generated mark types (strong -> bold, em -> italic),
+ * wrap the inline text of callouts saved before they could hold lists, and drop
+ * editor comment marks (never shown to readers, and this schema doesn't have
+ * them, so TipTap would drop the whole document).
  */
 export function normalizeActivityContent(content: any): any {
   if (!content) return content
   try {
     const parsed = typeof content === 'string' ? JSON.parse(content) : content
-    return normalizeCalloutContent(normalizeMarkTypes(parsed))
+    return normalizeCalloutContent(normalizeMarkTypes(stripCommentMarks(parsed)))
   } catch {
     return content
   }

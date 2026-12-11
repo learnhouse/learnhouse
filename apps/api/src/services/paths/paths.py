@@ -131,6 +131,7 @@ def _course_card(course: Course) -> dict:
     return {
         "id": course.id,
         "course_uuid": course.course_uuid,
+        "slug": course.slug,
         "org_id": course.org_id,
         "name": course.name,
         "description": course.description,
@@ -407,7 +408,7 @@ async def create_path(
     await _require_manage(current_user, path_object.org_id, db_session, "action_create")
     # The router gate can't see the org: it's in the body.
     from src.security.features_utils.plan_check import check_org_plan
-    await check_org_plan(path_object.org_id, "pro", "Paths", db_session)
+    await check_org_plan(path_object.org_id, "pro", "Paths", db_session, feature="paths")
     _validate(path_object.level, path_object.electives_required)
     name = (path_object.name or "").strip()
     if not name:
@@ -919,6 +920,9 @@ async def check_path_completion(
         )
     except Exception as e:
         logger.warning("path_completed webhook failed (non-critical): %s", e)
+    from src.services.feature_notifications import notify_path_completed
+
+    await notify_path_completed(db_session, path, user_id)
     return True
 
 
@@ -949,7 +953,7 @@ async def check_paths_for_completed_course(
         from src.security.features_utils.plan_check import check_org_plan
 
         try:
-            await check_org_plan(paths[0].org_id, "pro", "Paths", db_session)
+            await check_org_plan(paths[0].org_id, "pro", "Paths", db_session, feature="paths")
         except HTTPException:
             return
         for path in paths:

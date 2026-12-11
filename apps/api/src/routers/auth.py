@@ -1,9 +1,10 @@
 import contextlib
+import json
 import logging
 from datetime import timedelta, datetime, timezone
 from typing import Literal, Optional
 from fastapi import Depends, APIRouter, HTTPException, Response, status, Request, Form
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func
 from sqlmodel import select
 from src.db.users import AnonymousUser, APITokenUser, User, UserRead
@@ -24,14 +25,19 @@ from src.security.auth import (
     _mark_refresh_jti_used,
     _store_refresh_grace,
     _get_refresh_grace,
+    _record_refresh_successor,
+    _get_refresh_successor,
+    _mark_refresh_recovered,
+    refresh_token_jti,
     JWT_ACCESS_TOKEN_EXPIRES,
     JWT_REFRESH_TOKEN_EXPIRES,
     JWT_REFRESH_COOKIE_NAME,
     JWT_COOKIE_NAME,
 )
 from src.services.users.users import security_get_user
-from src.services.auth.utils import signWithGoogle, get_google_user_info
+from src.services.auth.utils import claim_account_on_inbox_proof, get_google_user_info, signWithGoogle
 from src.services.audit.audit import record_audit_event
+from src.core.ee_hooks import audit_event
 from src.db.user_audit_events import UserAuditEventType
 from src.services.dev.dev import isDevModeEnabled
 from src.services.security.rate_limiting import (
@@ -52,7 +58,16 @@ from src.services.users.email_verification import (
     resend_verification_email,
 )
 from src.services.auth.session import issue_session_or_challenge
+from src.security.impersonation import (
+    CODE_DENIED as IMPERSONATION_CODE_DENIED,
+    IMPERSONATION_PURPOSE,
+    end_impersonations_started_by,
+    error_detail as impersonation_error_detail,
+)
 from src.security.session_context import (
+    AMR_CLAIM,
+    AUTH_METHOD_API_TOKEN,
+    AUTH_METHOD_EMBED,
     AUTH_METHOD_GOOGLE,
     AUTH_METHOD_PASSWORD,
     carry_session_claims,
@@ -150,7 +165,7 @@ def get_cookie_domain_for_request(request: Request) -> str | None:
 # Set by the web app's auth proxy to the host the browser is on. The proxy
 # rebuilds request headers, so without it a sign-in made through the proxy only
 # shows the backend's own host here. A client can send it too, but it can only
-# narrow its own session (bind it to an org, or refuse a superadmin), never widen it.
+# narrow its own session (bind it to an org, or refuse a backoffice staff member), never widen it.
 CLIENT_HOST_HEADER = "x-learnhouse-client-host"
 
 
@@ -213,16 +228,16 @@ async def _bind_session_to_custom_domain(
 
     A sign-in on an org's custom domain goes through a host that org controls,
     so the session is bound to that org whatever the page said, and a platform
-    superadmin may not sign in there at all: their session would be readable by
+    backoffice may not sign in there at all: their session would be readable by
     one tenant and valid in every other.
     """
     domain_org_id = await custom_domain_org_id(request, db_session)
     if domain_org_id is None:
         return org_id, False
 
-    from src.security.superadmin import is_user_superadmin
+    from src.security.backoffice import is_user_backoffice_staff
 
-    if await is_user_superadmin(user_id, db_session):
+    if await is_user_backoffice_staff(user_id, db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -352,9 +367,10 @@ def _log_refresh_outcome(
     randomly signed out, there was no way to tell an expired token from a
     revocation from replay detection, and diagnosing it required reading the
     code instead of querying. Outcomes are a closed set:
-    ``ok``, ``grace_reused``, ``rate_limited``, ``cookie_missing``,
-    ``undecodable``, ``no_subject``, ``user_not_found``, ``password_changed``,
-    ``revoked_before``, ``replay_detected``, so they can be counted and alerted
+    ``ok``, ``grace_reused``, ``lost_rotation_recovered``, ``rate_limited``,
+    ``cookie_missing``, ``undecodable``, ``no_subject``, ``user_not_found``,
+    ``password_changed``, ``revoked_before``, ``replay_detected``, so they can
+    be counted and alerted
     on. A rising ``replay_detected`` or ``revoked_before`` rate is the signal
     that sessions are being destroyed rather than expiring.
 
@@ -488,6 +504,7 @@ async def refresh(
     #     theft: every session for the user is revoked.
     jti = payload.get("jti")
     reused_pair = None
+    recovered = False
     if jti:
         first_use = _mark_refresh_jti_used(user.id, jti)
         if not first_use:
@@ -500,6 +517,25 @@ async def refresh(
                     break
                 await _asyncio.sleep(0.1)
             if reused_pair is None:
+                # Past the grace window. If the token that replaced this one was
+                # never presented, the browser simply never received it (closed
+                # tab, sleep, dropped connection): recover instead of revoking.
+                # Claiming the successor is atomic, so two recoveries of the same
+                # token can't both mint; the loser picks up the winner's pair.
+                successor = _get_refresh_successor(user.id, jti)
+                if (
+                    successor
+                    and _mark_refresh_recovered(user.id, jti)
+                    and _mark_refresh_jti_used(user.id, successor)
+                ):
+                    recovered = True
+                elif successor:
+                    for _attempt in range(15):
+                        reused_pair = _get_refresh_grace(user.id, jti)
+                        if reused_pair is not None:
+                            break
+                        await _asyncio.sleep(0.1)
+            if reused_pair is None and not recovered:
                 # No live grace entry → replay outside the window → theft.
                 # This is the single most destructive outcome (it revokes every
                 # session on every device), so it is logged at WARNING with the
@@ -512,6 +548,19 @@ async def refresh(
                     level=logging.WARNING,
                 )
                 revoke_user_sessions_before(user.id)
+                audit_event(
+                    request,
+                    action="auth.session.replay_detected",
+                    org_id=payload.get("sorg"),
+                    actor=user.id,
+                    target_type="user",
+                    target_id=getattr(user, "user_uuid", None),
+                    target_name=getattr(user, "username", None),
+                    outcome="denied",
+                    reason="refresh_token_reused",
+                    details={"sessions_revoked": True, "token_age_seconds": _token_age_seconds(payload)},
+                    require_member=True,
+                )
                 raise credentials_exception
 
     if reused_pair is not None:
@@ -532,6 +581,9 @@ async def refresh(
             _store_refresh_grace(
                 user.id, jti, new_access_token, new_refresh_token
             )
+            new_jti = refresh_token_jti(new_refresh_token)
+            if new_jti:
+                _record_refresh_successor(user.id, jti, new_jti)
 
     cookie_domain = get_cookie_domain_for_request(request)
     is_secure = is_request_secure(request)
@@ -554,7 +606,7 @@ async def refresh(
         max_age=int(JWT_REFRESH_TOKEN_EXPIRES.total_seconds()),
     )
     _log_refresh_outcome(
-        "grace_reused" if reused_pair is not None else "ok",
+        "grace_reused" if reused_pair is not None else "lost_rotation_recovered" if recovered else "ok",
         user_id=user.id,
         token_age_seconds=_token_age_seconds(payload),
     )
@@ -629,11 +681,27 @@ async def login(
         user_record = (await db_session.execute(
             select(User).where(User.email == username)
         )).scalars().first()
+        # Resolved for known and unknown accounts alike (no timing tell).
+        failed_org_id = await _resolve_org_id_from_slug(org_slug, db_session) if org_slug else None
         if user_record:
             await record_failed_login(
                 user_record,
                 db_session,
                 ip_address=get_client_ip(request),
+            )
+            # The org's audit log, when the account is one of its members.
+            audit_event(
+                request,
+                action="auth.login.failed",
+                org_id=failed_org_id,
+                actor=user_record.id,
+                target_type="user",
+                target_id=user_record.user_uuid,
+                target_name=user_record.username,
+                outcome="failed",
+                reason="invalid_credentials",
+                details={"method": "password"},
+                require_member=True,
             )
 
         raise HTTPException(
@@ -651,6 +719,19 @@ async def login(
 
     # Step 4: Check email verification (required for SaaS login only)
     if not user.email_verified and get_deployment_mode() == 'saas':
+        audit_event(
+            request,
+            action="auth.login.failed",
+            org_id=await _resolve_org_id_from_slug(org_slug, db_session) if org_slug else None,
+            actor=user.id,
+            target_type="user",
+            target_id=user.user_uuid,
+            target_name=user.username,
+            outcome="denied",
+            reason="email_not_verified",
+            details={"method": "password"},
+            require_member=True,
+        )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -723,6 +804,95 @@ async def login(
     return result
 
 
+async def _apply_oauth_invites(
+    request: Request,
+    db_session: AsyncSession,
+    user_id: int,
+    org_id: int,
+    code_data: Optional[dict],
+    google_verified_email: Optional[str] = None,
+    *,
+    was_member: bool = False,
+    code_claimed: bool = False,
+) -> None:
+    """After a Google sign-in into ``org_id``. Someone who just joined: accept
+    the pending invitation for the Google-verified address (its role, groups
+    and courses), or apply the invite code they came through, then close any
+    invitation left for the address. Someone who was already a member: nothing
+    automatic happens (an invitation never changes a member's role behind
+    their back). Never turns a completed sign-in into an error."""
+    import logging
+
+    from src.db.organizations import Organization
+    from src.db.user_organizations import UserOrganization
+    from src.services.orgs.invitations.apply import (
+        accept_invitation,
+        apply_invite_code,
+        close_pending_invitations,
+        find_pending_invitation,
+    )
+
+    try:
+        user = await db_session.get(User, user_id)
+        org = await db_session.get(Organization, org_id)
+        member = (await db_session.execute(
+            select(UserOrganization.id).where(UserOrganization.user_id == user_id, UserOrganization.org_id == org_id)
+        )).first()
+        if was_member or user is None or org is None or member is None:
+            return
+        # Google vouching for this exact address proves ownership.
+        proven = bool(google_verified_email) and (user.email or "").strip().lower() == google_verified_email
+        inv = await find_pending_invitation(db_session, user.email, org_id) if proven else None
+        if inv is not None:
+            await accept_invitation(
+                request, db_session, user, org, inv, via="google_invite", ownership_proven=True, joined_now=True,
+            )
+        elif code_data:
+            await apply_invite_code(request, db_session, user, org, code_data, claimed=code_claimed)
+        # Only an owner who proved the address may close its invitations
+        # (Google vouching for it, or an already proven account).
+        from src.services.users.users import inbox_proven
+
+        await close_pending_invitations(
+            request, db_session, org_id, user.email, actor=user, owner_proven=proven or inbox_proven(user),
+        )
+    except Exception:
+        logging.getLogger(__name__).warning("Could not apply the invitation after Google sign-in", exc_info=True)
+
+
+def _verified_google_email(google_user: dict) -> str:
+    """The address Google vouches for, lower-cased, or 401."""
+    email = google_user.get("email")
+    if not email or not google_user.get("email_verified"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Google did not return a verified email for this account",
+        )
+    return email.strip().lower()
+
+
+async def _second_factor_pending(db_session: AsyncSession, email: Optional[str]) -> bool:
+    """The account for this address (the oldest when several differ only in
+    case) has a confirmed second factor, so its sign-in waits on a code."""
+    from src.services.auth.mfa import is_mfa_active
+
+    user_id = (await db_session.execute(
+        select(User.id).where(func.lower(User.email) == (email or "").lower()).order_by(User.id).limit(1)  # type: ignore[arg-type]
+    )).scalar()
+    return user_id is not None and await is_mfa_active(db_session, user_id)
+
+
+def _legacy_invite_pending(raw) -> bool:
+    """A Redis invitation record that is still pending (no flag = pending)."""
+    if not raw:
+        return False
+    try:
+        record = json.loads(raw)
+    except (TypeError, ValueError):
+        return False
+    return isinstance(record, dict) and bool(record.get("pending", True))
+
+
 class ThirdPartyLogin(BaseModel):
     email: EmailStr
     provider: Literal["google"]
@@ -747,7 +917,13 @@ class ThirdPartyLogin(BaseModel):
         },
         400: {"description": "Unknown org_id or unsupported provider"},
         401: {"description": "Third-party authentication failed"},
-        403: {"description": "Organization is invite-only and no valid invite was provided"},
+        403: {
+            "description": (
+                "Organization is invite-only and no valid invite was provided "
+                "(detail code INVITE_REQUIRED), or `invite_token` belongs to another "
+                "address (detail code INVITE_EMAIL_MISMATCH, with invited_email_hint)"
+            )
+        },
         503: {"description": "Invitation could not be verified; retry"},
     },
 )
@@ -757,6 +933,8 @@ async def third_party_login(
     body: ThirdPartyLogin,
     org_id: Optional[int] = None,
     invite_code: Optional[str] = None,
+    # The personal invitation link token (``/signup?invite=<token>``).
+    invite_token: Optional[str] = None,
     current_user: AnonymousUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
@@ -764,11 +942,44 @@ async def third_party_login(
     import redis as _redis
     _logger = logging.getLogger(__name__)
 
-    # Usergroup to attach the user to after sign-in, when they joined through an
-    # invite code that is linked to one (mirrors create_user_with_invite).
-    _invite_usergroup_id = None
+    # The invite code the user joined through, applied after sign-in (its
+    # role, groups and courses; mirrors create_user_with_invite).
+    _invite_code_data = None
     # Pending email invite to mark as consumed once the user actually joins.
     _consume_invite_key = None
+    # Whether the account already belonged to the org before this sign-in.
+    _was_member = False
+    # The address Google vouched for, when this is a Google sign-in.
+    _google_verified_email: Optional[str] = None
+    # Whether the invite code's use was already counted before sign-in.
+    _code_claimed = False
+    # Filled by signWithGoogle: whether this sign-in made the account a member.
+    _google_outcome: dict = {}
+    # The verified Google profile, fetched once when an invite needs it.
+    _google_user: Optional[dict] = None
+
+    # A personal invitation link the person followed: when it is still usable
+    # and Google vouches for the invited address, it lets them in (open or
+    # invite-only org) and is accepted after sign-in. Signed in as another
+    # address, the sign-in is refused with a hint of the invited one, so the
+    # invitation can't be spent on the wrong account. An unusable token is
+    # ignored (an accepted invitee who is now a member simply signs in).
+    _token_invite: Optional[dict] = None
+    if invite_token:
+        from src.services.onboarding.invite_links import email_mismatch_detail, resolve_invite_token
+
+        _token_invite = await resolve_invite_token(db_session, invite_token)
+        if _token_invite is not None and org_id is not None and _token_invite["org"].id != org_id:
+            _token_invite = None
+        if _token_invite is not None:
+            org_id = _token_invite["org"].id
+            _google_user = await get_google_user_info(body.access_token)
+            _google_verified_email = _verified_google_email(_google_user)
+            if _google_verified_email != _token_invite["email"]:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=email_mismatch_detail(_token_invite["email"]),
+                )
 
     # Validate org_id before passing it downstream. The rule must mirror the
     # email/password signup endpoints, otherwise the same person gets a
@@ -819,18 +1030,15 @@ async def third_party_login(
             # joined to an org they were never invited to. The invite must be
             # checked against the same email that will own the account.
             if body.provider == "google":
-                _google_user = await get_google_user_info(body.access_token)
-                _verified_email = _google_user.get("email")
-                if not _verified_email or not _google_user.get("email_verified"):
-                    raise HTTPException(
-                        status_code=status.HTTP_401_UNAUTHORIZED,
-                        detail="Google did not return a verified email for this account",
-                    )
-                _invite_email = _verified_email.strip().lower()
-            else:
+                if _google_user is None:
+                    _google_user = await get_google_user_info(body.access_token)
+                _invite_email = _verified_google_email(_google_user)
+                _google_verified_email = _invite_email
+            else:  # pragma: no cover - the request model only accepts "google"
                 _invite_email = body.email.strip().lower()
 
-            _authorized = False
+            # The invitation link was checked against this address above.
+            _authorized = _token_invite is not None
 
             # 0. Already a member: this is a plain sign-in, not a join. The org
             #    context cookie is set on the login page too, so requiring an
@@ -847,6 +1055,7 @@ async def third_party_login(
             )).scalars().first()
             if _existing_member:
                 _authorized = True
+                _was_member = True
 
             # 1. An invite code carried through the OAuth redirect, same code the
             #    form signup would have posted to /users/{org_id}/invite/{code}.
@@ -859,9 +1068,15 @@ async def third_party_login(
                     _code_data = None
                 if _code_data:
                     _authorized = True
-                    _invite_usergroup_id = _code_data.get("usergroup_id")
+                    _invite_code_data = _code_data
 
-            # 2. Or a pending invite sent to this address from the org dashboard.
+            # 2. Or a pending invitation sent to this address from the org
+            #    dashboard (database first, then the older Redis records).
+            if not _authorized:
+                from src.services.orgs.invitations.apply import find_pending_invitation
+
+                if await find_pending_invitation(db_session, _invite_email, org_id) is not None:
+                    _authorized = True
             if not _authorized:
                 _r = None
                 try:
@@ -870,7 +1085,9 @@ async def third_party_login(
                     if _redis_url:
                         _r = _redis.Redis.from_url(_redis_url)
                         _invite_key = f"invited_user:{_invite_email}:org:{org_record.org_uuid}"
-                        if _r.get(_invite_key):
+                        # Only a pending record: one already answered (or
+                        # unreadable) lets nobody in.
+                        if _legacy_invite_pending(_r.get(_invite_key)):
                             _authorized = True
                             _consume_invite_key = _invite_key
                 except Exception as e:
@@ -899,16 +1116,43 @@ async def third_party_login(
                 )
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
-                    detail="You need an invite to join this organization",
+                    detail={"code": "INVITE_REQUIRED", "message": "You need an invite to join this organization"},
                 )
 
+            # Joining through a capped code: count the use before the
+            # membership exists (it rides the sign-in's first commit), unless
+            # an invitation is what lets this person in.
+            if _invite_code_data and not _was_member and _token_invite is None:
+                from src.services.orgs.invitations.apply import claim_code_for_join, find_pending_invitation
+
+                if await find_pending_invitation(db_session, _invite_email, org_id) is None:
+                    _code_claimed = await claim_code_for_join(db_session, _invite_code_data)
+
+        elif invite_code:
+            # Open org, joined through an invite code link: its settings apply
+            # to someone this sign-in makes a member.
+            try:
+                _invite_code_data = await get_invite_code(
+                    request, org_id, invite_code, current_user, db_session
+                )
+            except HTTPException:
+                _invite_code_data = None
+
     user = None
+
+    # Signing in from an invitation link with a second factor still to
+    # complete: nothing joins yet. Once fully signed in, the person accepts the
+    # invitation from the link (invite_accepted: false).
+    _join_org_id = org_id
+    if _token_invite is not None and await _second_factor_pending(db_session, _google_verified_email):
+        _join_org_id = None
 
     # Google
     if body.provider == "google":
 
         user = await signWithGoogle(
-            request, body.access_token, body.email, org_id, current_user, db_session
+            request, body.access_token, body.email, _join_org_id, current_user, db_session,
+            outcome=_google_outcome,
         )
     else:
         raise HTTPException(
@@ -923,27 +1167,38 @@ async def third_party_login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Finish the invite the same way the form signup does: attach the usergroup
-    # the invite code is linked to, and stop showing the invite as pending.
-    # Neither of these ran on the OAuth path before, so a user invited by email
-    # stayed "pending" in the org's member list after joining, and an invite code
-    # carrying a usergroup silently didn't apply it.
-    if _invite_usergroup_id and user.id is not None:
-        from src.db.users import InternalUser
-        from src.services.users.usergroups import add_users_to_usergroup
+    # Finish the invite the same way the form signup does: apply the
+    # invitation addressed to this (Google-verified) address, or the invite
+    # code's role, groups and courses for someone who just joined, and stop
+    # showing a Redis invite as pending.
+    _token_accepted = False
+    _issue = None
+    if _token_invite is not None and user.id is not None:
+        # The session (or second-factor challenge) first: with a second
+        # factor to complete, the invitation waits. Once signed in, the
+        # person accepts it from the link (invite_accepted: false).
+        session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
+            request, db_session, user.id, org_id, AUTH_METHOD_GOOGLE
+        )
+        _issue = await issue_session_or_challenge(
+            db_session, user, amr=AUTH_METHOD_GOOGLE, org_id=session_org_id, custom_domain=on_custom_domain,
+        )
+        if not _issue.mfa_required:
+            from src.services.onboarding.invite_links import accept_after_google
 
-        try:
-            await add_users_to_usergroup(
-                request,
-                db_session,
-                InternalUser(id=0),
-                int(_invite_usergroup_id),
-                str(user.id),
+            _token_accepted = await accept_after_google(
+                request, db_session, user.id, _token_invite, joined_now=bool(_google_outcome.get("joined")),
             )
-        except Exception:
-            # The account exists and is in the org; a usergroup failure must not
-            # turn a completed sign-in into an error.
-            _logger.warning("Could not attach OAuth user to invite usergroup")
+    if org_id is not None and user.id is not None and not _token_accepted and not (_issue and _issue.mfa_required):
+        # signWithGoogle matched or created the account by the address Google
+        # verified, so that address is proven.
+        await _apply_oauth_invites(
+            request, db_session, user.id, org_id, _invite_code_data,
+            google_verified_email=_google_verified_email
+            or ((user.email or "").strip().lower() if body.provider == "google" else None),
+            was_member=_was_member or not _google_outcome.get("joined", False),
+            code_claimed=_code_claimed,
+        )
 
     if _consume_invite_key:
         _r = None
@@ -978,21 +1233,26 @@ async def third_party_login(
     # entirely, and the org-wide require_2fa policy did not catch it either,
     # because the factor exists and so the user counts as compliant. The
     # provenance (amr/sorg) is stamped either way for the org auth-method policy.
-    session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
-        request, db_session, user.id, org_id, AUTH_METHOD_GOOGLE
-    )
-    issue = await issue_session_or_challenge(
-        db_session,
-        user,
-        amr=AUTH_METHOD_GOOGLE,
-        org_id=session_org_id,
-        custom_domain=on_custom_domain,
-    )
+    issue = _issue
+    if issue is None:
+        session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
+            request, db_session, user.id, org_id, AUTH_METHOD_GOOGLE
+        )
+        issue = await issue_session_or_challenge(
+            db_session,
+            user,
+            amr=AUTH_METHOD_GOOGLE,
+            org_id=session_org_id,
+            custom_domain=on_custom_domain,
+        )
     if issue.mfa_required:
-        return {
+        out = {
             "mfa_required": True,
             "mfa_token": issue.mfa_token,
         }
+        if invite_token:
+            out["invite_accepted"] = _token_accepted
+        return out
 
     set_auth_cookies(response, issue.access_token, issue.refresh_token, request)
 
@@ -1006,12 +1266,19 @@ async def third_party_login(
             "expiry": get_token_expiry_ms(),
         },
     }
+    if invite_token:
+        # Whether the link's invitation was accepted (false: the token was
+        # unusable and ignored, or accepting it failed).
+        result["invite_accepted"] = _token_accepted
     return result
 
 
 class MagicLinkLoginRequest(BaseModel):
     email: EmailStr
     org_slug: Optional[str] = None
+    # Page to land on after signing in (relative path; validated server-side
+    # and carried in the link, returned by /magic-link/verify as ``next``).
+    next: Optional[str] = Field(default=None, max_length=512)
 
 
 MAGIC_LINK_MAX_PER_EMAIL = 5
@@ -1087,16 +1354,22 @@ async def magic_link_request(
     # The org's host and branding are only for its members; anyone else gets
     # the platform link, so an org cannot mail sign-in links for accounts it
     # has nothing to do with from (or to) a host it controls.
+    invitee_branding: dict = {}
     if org is not None:
         from src.security.org_auth import get_user_org
 
         if await get_user_org(user.id, org.id, db_session) is None:
+            # Someone the org invited still reads it in the org's language,
+            # under its name; the link stays the platform's.
+            from src.services.users.email_verification import invitee_email_branding
+
+            invitee_branding = await invitee_email_branding(request, db_session, user.email, org)
             org = None
 
     try:
-        token = issue_magic_login_token(user.email, org.id if org else None)
+        token = issue_magic_login_token(user.email, org.id if org else None, body.next)
         base_url = await get_member_link_base_url(request, db_session, user.id)
-        branding_kwargs: dict = {}
+        branding_kwargs: dict = dict(invitee_branding)
         if org is not None:
             # Org-scoped request: the link lands on the org's own host (its
             # verified custom domain when it has one) and the mail is branded
@@ -1120,6 +1393,7 @@ async def magic_link_request(
             user.email,
             base_url,
             token,
+            next_path=body.next,
             **branding_kwargs,
         )
     except Exception:
@@ -1202,6 +1476,12 @@ async def magic_link_verify(
         return await _verify_admin_magic_link(request, response, body.token, db_session)
 
     email, org_id = await consume_magic_login_token(body.token, db_session)
+    # Where the link was asked from (an invitation page): validated when the
+    # link was made and again here.
+    from src.services.users.email_verification import safe_next_path
+
+    next_path = safe_next_path(peek.get("next"))
+    landing = {"next": next_path, "redirect_to": next_path} if next_path else {}
 
     # A link issued before the org turned magic login off must not still work.
     await enforce_login_auth_method(db_session, org_id, AUTH_METHOD_MAGIC_LOGIN)
@@ -1215,16 +1495,15 @@ async def magic_link_verify(
             detail={"code": "MAGIC_LINK_INVALID", "message": "This login link is no longer valid."},
         )
 
+    # The emailed link proves the inbox, same as Google sign-in: a password or
+    # identity-provider link attached while the address was unproven goes.
+    # Admin-set passwords are left alone here: dropping those has only ever
+    # been a Google sign-in rule, and changing it would sign such members out.
+    await claim_account_on_inbox_proof(user, db_session, drop_admin_set_password=False)
+
     org_id, on_custom_domain = await _bind_session_to_custom_domain(
         request, db_session, user.id, org_id, AUTH_METHOD_MAGIC_LOGIN
     )
-
-    # The link proved the inbox: identity-provider links made while the
-    # address was unproven must not keep signing in as its owner.
-    if not user.email_verified:
-        from src.services.auth.utils import _drop_unverified_sso_links
-
-        await _drop_unverified_sso_links(user.id, db_session)
 
     # Issue first, then the bookkeeping: its rollback on failure expires
     # ``user``, which issuing reads.
@@ -1238,10 +1517,11 @@ async def magic_link_verify(
     )
     await _record_login_quietly(user, request, db_session)
     if issue.mfa_required:
-        return {"mfa_required": True, "mfa_token": issue.mfa_token}
+        return {"mfa_required": True, "mfa_token": issue.mfa_token, **landing}
 
     set_auth_cookies(response, issue.access_token, issue.refresh_token, request)
     return {
+        **landing,
         "user": user_read,
         "tokens": {
             "access_token": issue.access_token,
@@ -1281,6 +1561,14 @@ async def logout(
     # and not the other silently turned every logout into cookie-clearing only.
     token = extract_jwt_from_request(request)
     payload = decode_jwt(token) if token else None
+    if payload and payload.get("purpose") == IMPERSONATION_PURPOSE:
+        # An impersonation's token never signs the impersonated member out
+        # (the impersonation gate refuses this route for it; defense in depth).
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=impersonation_error_detail(IMPERSONATION_CODE_DENIED))
+    if payload and payload.get(AMR_CLAIM) in (AUTH_METHOD_EMBED, AUTH_METHOD_API_TOKEN):
+        # A session minted by a host app or an API token acts for the person
+        # without being them: it can't sign them out of their own sessions.
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This session can't log out the account")
     if not payload or not payload.get("sub"):
         refresh_token = request.cookies.get(JWT_REFRESH_COOKIE_NAME)
         if refresh_token:
@@ -1303,6 +1591,19 @@ async def logout(
             )
             if user_record is not None and user_record.id is not None:
                 revoke_user_sessions_before(user_record.id)
+                # Signing out also ends every impersonation this user opened.
+                await end_impersonations_started_by(db_session, user_record.id)
+                audit_event(
+                    request,
+                    action="auth.logout",
+                    org_id=payload.get("sorg"),
+                    actor=user_record.id,
+                    target_type="user",
+                    target_id=user_record.user_uuid,
+                    target_name=user_record.username,
+                    details={"sessions_revoked": True},
+                    require_member=True,
+                )
         except Exception:
             # Never block logout on a revocation-store hiccup; cookies are
             # still cleared below so the browser session ends.
@@ -1361,6 +1662,13 @@ async def api_verify_email(
 
     # On invalid/expired/mismatched tokens this raises (4xx) and no session is
     # issued; only a fresh, valid verification reaches the token-minting below.
+    # Where they were headed when they signed up (a course, a checkout), kept
+    # with the token. Read first: verifying consumes the token.
+    from src.services.users.email_verification import verification_next_path
+
+    next_path = verification_next_path(body.user_uuid, body.org_uuid, body.token)
+    landing = {"next": next_path} if next_path else {}
+
     user, message = await verify_email_token(
         request=request,
         db_session=db_session,
@@ -1368,6 +1676,13 @@ async def api_verify_email(
         user_uuid=body.user_uuid,
         org_uuid=body.org_uuid,
     )
+    # A password set before the inbox was proven was dropped: say so, so the
+    # page asks the person to set a new one.
+    from src.services.users.email_verification import INBOX_CLAIMED
+
+    if message == INBOX_CLAIMED:
+        # The page pre-fills the "set a password" (reset) form with it.
+        landing = {**landing, "set_password": True, "email": user.email}
 
     # Auto sign-in: issue a session exactly like /login (sub = email), and go
     # through the same second-factor gate. A brand-new user cannot have MFA yet,
@@ -1388,7 +1703,7 @@ async def api_verify_email(
 
     # The address is verified either way; the automatic sign-in is held to the
     # same gates as any other sign-in (account lockout, the org's allowed
-    # methods, no superadmin session on a custom domain). When one refuses, the
+    # methods, no backoffice session on a custom domain). When one refuses, the
     # user simply signs in normally afterwards.
     try:
         session_org_id, on_custom_domain = await _bind_session_to_custom_domain(
@@ -1399,11 +1714,11 @@ async def api_verify_email(
             AUTH_METHOD_MAGIC_LOGIN,
         )
     except HTTPException:
-        return {"message": message}
+        return {"message": message, **landing}
     if check_account_locked(user)[0] or not await is_login_method_allowed(
         db_session, session_org_id, AUTH_METHOD_MAGIC_LOGIN
     ):
-        return {"message": message}
+        return {"message": message, **landing}
 
     issue = await issue_session_or_challenge(
         db_session,
@@ -1415,6 +1730,7 @@ async def api_verify_email(
     if issue.mfa_required:  # pragma: no cover - same 2FA branch as /login, exercised there
         return {
             "message": message,
+            **landing,
             "mfa_required": True,
             "mfa_token": issue.mfa_token,
         }
@@ -1423,6 +1739,7 @@ async def api_verify_email(
 
     return {
         "message": message,
+        **landing,
         "user": UserRead.model_validate(user),
         "tokens": {
             "access_token": issue.access_token,
@@ -1435,6 +1752,8 @@ async def api_verify_email(
 class ResendVerificationRequest(BaseModel):
     email: EmailStr
     org_id: Optional[int] = None
+    # Page to land on after verifying (relative path; validated server-side).
+    next: Optional[str] = Field(default=None, max_length=512)
 
 
 @router.post(
@@ -1463,6 +1782,7 @@ async def api_resend_verification_email(
         db_session=db_session,
         email=body.email,
         org_id=body.org_id,
+        next_path=body.next,
     )
     return {"message": result}
 

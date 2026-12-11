@@ -13,7 +13,8 @@ since the editor stores pictures as uploaded files; with media=True, an image
 alone on a top-level line and ```image / ```video / ```audio / ```pdf fences
 are listed in Converted.media so the caller can fetch and store them (see
 content_assets.attach_media), each standing in as a link until then.
-Inline $math$ stays text: the editor has no inline math. Fenced blocks named
+Inline $math$ stays text, as it always has (an inline formula, inlineMath,
+is written as a raw node). Fenced blocks named
 quiz, flipcards, embed, button or badge become those rich blocks (see
 fences.py); a fence that cannot be read fails the call with the line number.
 
@@ -23,9 +24,12 @@ MAX_QUOTE_DEPTH (deeper markers are kept as text).
 
 Markdown out (`doc_to_markdown`): prose blocks render as Markdown, quizzes,
 flipcards, embeds, buttons and badges as their fences; blocks Markdown cannot
-express (media, scenarios, code exercises, ...) render as an HTML comment that
-names the block's path and type, with a readable summary. Writing that
-Markdown back with mode=replace keeps those blocks as they are.
+express (media, scenarios, code exercises, tabs, columns, charts, tables with
+typed cells, callouts with a title, text holding an inline formula, ...)
+render as an HTML comment that names
+the block's path and type, with a readable summary. Writing that Markdown back
+with mode=replace keeps those blocks as they are. Code block options travel in
+the fence's info string: ```python {lines wrap highlight=2,4-6}.
 """
 
 from __future__ import annotations
@@ -38,6 +42,7 @@ from typing import Any
 from fastapi import HTTPException
 
 from src.services.ai.tools import doc_ops as d
+from src.services.courses.activities import experiences as exp
 from src.services.ai.tools import fences
 
 MAX_CHARS = 200_000
@@ -81,6 +86,31 @@ _QUOTE = re.compile(r"^ {0,3}>[ \t]?(.*)$")
 _ALERT = re.compile(r"^\[!([A-Za-z]{2,12})\][ \t]*(.*)$")
 _KEEP = re.compile(r"^<!--\s*block\s+\[([\d,\s]{1,200})\]\s+([A-Za-z]{1,40})")
 _TABLE_CELL = re.compile(r"^:?-+:?$")
+
+
+_FENCE_OPTIONS = re.compile(r"\{([^{}]{0,300})\}\s*$")
+
+
+def code_options(info: str) -> dict:
+    """Code block options from a fence's info string: {lines wrap highlight=2,4-6}."""
+    found = _FENCE_OPTIONS.search(info or "")
+    out: dict[str, Any] = {}
+    for word in (found.group(1).split() if found else []):
+        key, _sep, value = word.partition("=")
+        if key == "lines":
+            out["showLineNumbers"] = True
+        elif key == "wrap":
+            out["wrap"] = True
+        elif key == "highlight" and d._highlight_lines(value) is None and value:
+            out["highlightLines"] = value
+    return out
+
+
+def _code_info(attrs: dict) -> str:
+    words = (["lines"] if attrs.get("showLineNumbers") is True else []) + (["wrap"] if attrs.get("wrap") is True else [])
+    if isinstance(attrs.get("highlightLines"), str) and attrs["highlightLines"].strip():
+        words.append("highlight=" + attrs["highlightLines"].replace(" ", ""))
+    return " {" + " ".join(words) + "}" if words else ""
 
 
 def _fence_open(line: str) -> tuple[str, str | None] | None:
@@ -169,6 +199,7 @@ def inline(text: str) -> list[dict]:
 
 
 # ─── inline ──────────────────────────────────────────────────────────────────
+
 
 
 def _is_space(c: str) -> bool:
@@ -779,7 +810,7 @@ class _Parser:
                     detail=f"In the ```{language} block starting at line {start + 1}: {e}.",
                 )
             return i
-        node: dict[str, Any] = {"type": "codeBlock", "attrs": {"language": language}}
+        node: dict[str, Any] = {"type": "codeBlock", "attrs": {"language": language, **code_options(lines[start])}}
         if body:
             node["content"] = [d.text_node(body)]
         out.append(node)
@@ -1009,7 +1040,7 @@ def inline_markdown(nodes: list, *, breaks: str = "\\\n") -> str:
     active: list[str] = []
     pending = ""
     i = 0
-    nodes = [n for n in nodes if isinstance(n, dict)]
+    nodes = [d.variable_as_text(n) for n in nodes if isinstance(n, dict)]
     while i < len(nodes):
         node = nodes[i]
         t = node.get("type")
@@ -1017,6 +1048,13 @@ def inline_markdown(nodes: list, *, breaks: str = "\\\n") -> str:
             while active:
                 out.append(_DELIM[active.pop()])
             out.append(pending + breaks)
+            pending = ""
+            i += 1
+            continue
+        if t == "inlineMath":
+            while active:
+                out.append(_DELIM[active.pop()])
+            out.append(pending + "$" + str((node.get("attrs") or {}).get("latex") or "") + "$")
             pending = ""
             i += 1
             continue
@@ -1104,13 +1142,18 @@ def block_comment(node: dict, path: list[int]) -> list[str]:
     elif t == "flipcard":
         body += [f"Flipcard. Q: {a.get('question') or ''}", f"A: {a.get('answer') or ''}"]
     elif t == "flipcardGrid":
-        body.append(f"Flipcard grid, {len(d.children(node))} cards:")
+        deck = f" \"{a['title']}\"" if a.get("title") else ""
+        study = " (study mode)" if a.get("mode") == "study" else ""
+        body.append(f"Flipcard grid{deck}{study}, {len(d.children(node))} cards:")
         for card in d.children(node)[:30]:
             ca = card.get("attrs") or {}
             body.append(f"- Q: {ca.get('question') or ''} / A: {ca.get('answer') or ''}")
     elif t == "scenarios":
         steps = a.get("scenarios") or []
-        body.append(f"Scenario \"{a.get('title') or ''}\", {len(steps)} steps.")
+        chat = " (chat)" if a.get("display") == "chat" else ""
+        body.append(f"Scenario \"{a.get('title') or ''}\"{chat}, {len(steps)} steps.")
+    elif t in exp.TEXT_PATHS:
+        body += experience_lines(t, a)
     elif t in d.MEDIA_TYPES:
         info = d.summary(node).get("media") or {}
         body.append(f"{t[5:]} file: {info.get('file') or info.get('src') or 'uploaded file'}")
@@ -1130,12 +1173,206 @@ def block_comment(node: dict, path: list[int]) -> list[str]:
         body.append("Member profile card.")
     elif t == "blockLibrary":
         body.append(f"Library item: {a.get('resourceType') or ''} {a.get('resourceUuid') or ''}".strip())
+    elif t in _PLUS_LABELS or t in d.PLUS_ATOMS:
+        body.extend(plus_comment(node))
     else:
         text = d.block_text(node)
         if text:
             body.append(d.clip(text, 500)[0])
     lines = [head] + [_comment_safe(line) for line in body] + ["-->"]
     return lines
+
+
+_EXPERIENCE_TITLES = {
+    "expSort": "Sort it", "expSequence": "Sequence", "expMatch": "Match pairs", "expHotspot": "Hotspot",
+    "expGaps": "Fill the gaps", "expMythFact": "Myth or fact", "expSpeedRound": "Speed round",
+    "expEstimate": "Estimate", "expSpotMistake": "Spot the mistake", "expCodeLock": "Code lock",
+    "expVenn": "Venn compare", "expLabel": "Label the diagram", "expWordGuess": "Word guess",
+    "expConfidence": "Confidence check", "expMatrix": "Property grid", "expReflect": "Reflection",
+}
+
+
+def _clip(value: Any, limit: int = 300) -> str:
+    return d.clip(" ".join(exp.text(value).split()), limit)[0]
+
+
+def _why(entry: dict, key: str = "explanation") -> str:
+    return f" ({_clip(entry.get(key), 200)})" if exp.text(entry.get(key)) else ""
+
+
+def experience_lines(t: str, a: dict) -> list[str]:  # noqa: C901 - one branch per block type
+    """An Experiences block as readable lines, answers included (what the
+    author wrote), for AI context and exports."""
+    title = _clip(a.get("title"), 200)
+    lines = [_EXPERIENCE_TITLES[t] + (f' "{title}"' if title else "")]
+    if exp.text(a.get("instructions")):
+        lines.append(_clip(a.get("instructions")))
+    limit = 40
+    if t == "expSort":
+        labels = {c.get("id"): _clip(c.get("label"), 120) for c in exp.items(a.get("categories"))}
+        lines.append("Categories: " + " | ".join(labels.values()))
+        for item in exp.items(a.get("items"))[:limit]:
+            lines.append(f"- {_clip(item.get('text'))} -> {labels.get(item.get('categoryId'), '?')}{_why(item)}")
+    elif t == "expSequence":
+        timeline = a.get("variant") == "timeline"
+        lines.append("Correct order" + (" (timeline):" if timeline else ":"))
+        for n, item in enumerate(exp.items(a.get("items"))[:limit], 1):
+            detail = f" [{_clip(item.get('detail'), 80)}]" if exp.text(item.get("detail")) else ""
+            lines.append(f"{n}. {_clip(item.get('text'))}{detail}")
+    elif t == "expMatch":
+        lines.append("Pairs" + (" (memory game):" if a.get("mode") == "memory" else ":"))
+        lines += [f"- {_clip(p.get('left'))} = {_clip(p.get('right'))}" for p in exp.items(a.get("pairs"))[:limit]]
+    elif t == "expHotspot":
+        lines.append(f"Image: {_clip(a.get('imageUrl'), 300) or 'none yet'}" + (" (explore)" if a.get("mode") == "explore" else ""))
+        for spot in exp.items(a.get("spots"))[:limit]:
+            mark = "x" if spot.get("correct", True) else " "
+            lines.append(f"[{mark}] {_clip(spot.get('label'), 120)} at {spot.get('x')}%, {spot.get('y')}%{_why(spot)}")
+    elif t == "expGaps":
+        lines.append(("Word bank. " if a.get("mode") == "bank" else "") + _clip(exp.gaps_text(a.get("text"), answers=True), 2000))
+    elif t == "expMythFact":
+        names = a.get("labels") if isinstance(a.get("labels"), dict) else {}
+        yes, no = exp.text(names.get("true")) or "Fact", exp.text(names.get("false")) or "Myth"
+        for st in exp.items(a.get("statements"))[:limit]:
+            lines.append(f"- [{yes if st.get('isTrue') is True else no}] {_clip(st.get('text'))}{_why(st)}")
+    elif t == "expSpeedRound":
+        seconds = a.get("secondsPerQuestion") or 10
+        lines.append(f"{seconds}s per question, lives: {a.get('lives', 3) or 'unlimited'}")
+        for n, q in enumerate(exp.items(a.get("questions"))[:limit], 1):
+            lines.append(f"{n}. {_clip(q.get('prompt'))}")
+            options = q.get("options") if isinstance(q.get("options"), list) else []
+            lines += [f"   [{'x' if k == q.get('answer') else ' '}] {_clip(o, 200)}" for k, o in enumerate(options)]
+    elif t == "expEstimate":
+        unit = f" {exp.text(a.get('unit'))}" if exp.text(a.get("unit")) else ""
+        lines[0] = f"Estimate: {_clip(a.get('question'))}"
+        lines.append(f"Range {a.get('min')} to {a.get('max')}{unit}, answer {a.get('answer')}{unit} (within {a.get('tolerancePct', 10)}%)")
+        if exp.text(a.get("explanation")):
+            lines.append(_clip(a.get("explanation"), 1000))
+    elif t == "expSpotMistake":
+        for seg in exp.items(a.get("segments"))[:60]:
+            if seg.get("isMistake"):
+                fix = f" -> {_clip(seg.get('correction'), 200)}" if exp.text(seg.get("correction")) else ""
+                lines.append(f"[mistake] {_clip(seg.get('text'))}{fix}{_why(seg)}")
+            else:
+                lines.append(f"- {_clip(seg.get('text'))}")
+    elif t == "expCodeLock":
+        if exp.text(a.get("story")):
+            lines.append(_clip(a.get("story"), 1000))
+        for n, clue in enumerate(exp.items(a.get("clues"))[:limit], 1):
+            hint = f" (hint: {_clip(clue.get('hint'), 200)})" if exp.text(clue.get("hint")) else ""
+            lines.append(f"{n}. {_clip(clue.get('question'))} = {_clip(clue.get('answer'), 60)}{hint}")
+        if exp.text(a.get("reward")):
+            lines.append(f"Reward: {_clip(a.get('reward'), 1000)}")
+    elif t == "expVenn":
+        sets = a.get("sets") if isinstance(a.get("sets"), dict) else {}
+        names = {k: _clip(v.get("label"), 120) if isinstance(v, dict) else "" for k, v in sets.items()}
+        zones = {"a": f"only {names.get('a') or 'A'}", "b": f"only {names.get('b') or 'B'}", "both": "both", "neither": "neither"}
+        lines.append(f"Sets: {names.get('a') or 'A'} | {names.get('b') or 'B'}" + (" (with an outside tray)" if a.get("showNeither") is True else ""))
+        for item in exp.items(a.get("items"))[:limit]:
+            lines.append(f"- {_clip(item.get('text'))} -> {zones.get(item.get('zone'), '?')}{_why(item)}")
+    elif t == "expLabel":
+        lines.append(f"Image: {_clip(a.get('imageUrl'), 300) or 'none yet'}")
+        for n, pin in enumerate(exp.items(a.get("pins"))[:limit], 1):
+            lines.append(f"{n}. {_clip(pin.get('label'), 120)} at {pin.get('x')}%, {pin.get('y')}%")
+        wrong = [_clip(x, 120) for x in a.get("distractors") or [] if exp.text(x)] if isinstance(a.get("distractors"), list) else []
+        if wrong:
+            lines.append("Distractors: " + " | ".join(wrong))
+    elif t == "expWordGuess":
+        lines.append(f"{a.get('maxGuesses') or 6} guesses per word")
+        for n, w in enumerate(exp.items(a.get("words"))[:limit], 1):
+            lines.append(f"{n}. {_clip(w.get('clue'))} = {_clip(w.get('answer'), 60)}{_why(w)}")
+    elif t == "expConfidence":
+        for n, q in enumerate(exp.items(a.get("questions"))[:limit], 1):
+            lines.append(f"{n}. {_clip(q.get('prompt'))}")
+            options = q.get("options") if isinstance(q.get("options"), list) else []
+            lines += [f"   [{'x' if k == q.get('answer') else ' '}] {_clip(o, 200)}" for k, o in enumerate(options)]
+            if exp.text(q.get("explanation")):
+                lines.append(f"   ({_clip(q.get('explanation'), 300)})")
+    elif t == "expMatrix":
+        columns = exp.items(a.get("columns"))
+        cells = a.get("cells") if isinstance(a.get("cells"), dict) else {}
+        lines.append("Columns: " + " | ".join(_clip(c.get("label"), 80) for c in columns) + (" (one per row)" if a.get("mode") == "single" else ""))
+        for row in exp.items(a.get("rows"))[:limit]:
+            ticks = [_clip(c.get("label"), 80) for c in columns if cells.get(f"{row.get('id')}:{c.get('id')}") is True]
+            lines.append(f"- {_clip(row.get('label'), 120)}: {', '.join(ticks) or 'none'}")
+    elif t == "expReflect":
+        lines.append(f"Prompt: {_clip(a.get('prompt'), 1000)}")
+        guiding = [x for x in a.get("guidingQuestions") or [] if exp.text(x)] if isinstance(a.get("guidingQuestions"), list) else []
+        lines += [f"- {_clip(x, 300)}" for x in guiding]
+        lines.append(f"At least {a.get('minWords', 30)} words.")
+        if exp.text(a.get("modelAnswer")):
+            lines.append(f"Model answer: {_clip(a.get('modelAnswer'), 2000)}")
+        points = [x for x in a.get("checklist") or [] if exp.text(x)] if isinstance(a.get("checklist"), list) else []
+        lines += [f"[key point] {_clip(x, 300)}" for x in points]
+    return lines
+_PLUS_LABELS = {
+    "toggleBlock": "Toggle", "tabs": "Tabs", "columns": "Columns", "accordion": "Accordion",
+    "timeline": "Timeline", "keyTakeaways": "Key takeaways", "taskList": "Checklist", "quoteBlock": "Quote",
+    "buttonGroup": "Buttons", "table": "Table", "callout": "Callout",
+}
+
+
+def _text_lines(node: dict, limit: int = 300) -> list[str]:
+    return [d.clip(line, limit)[0] for line in d.block_text(node).split("\n") if line.strip()]
+
+
+def plus_comment(node: dict) -> list[str]:
+    """Readable summary of a layout or data block (inside its block comment)."""
+    t = d.kind(node)
+    a = node.get("attrs") or {}
+    kids = d.children(node)
+    if t in d.PLUS_ATOMS:
+        label = {"tableOfContents": "Table of contents", "gallery": "Gallery", "imageCompare": "Image comparison",
+                 "chart": f"Chart ({a.get('type') or 'column'})", "statHighlights": "Stats", "fileCard": "File"}[t]
+        lines = d.plus_atom_lines(node)
+        if t == "fileCard" and a.get("url"):
+            lines.append(str(a["url"]))
+        return [f"{label}:"] + [f"- {x}" for x in lines[:40]]
+    head = _PLUS_LABELS[t]
+    if t == "toggleBlock":
+        return [f"{head}: {a.get('summary') or ''}".rstrip()] + _text_lines({"type": "doc", "content": kids})[:40]
+    if t == "callout":
+        look = a.get("kind") or a.get("type") or "info"
+        title = f" \"{a.get('title')}\"" if a.get("title") else ""
+        return [f"{head} ({look}){title}:"] + _text_lines({"type": "doc", "content": kids})[:40]
+    if t == "table":
+        return [f"{head}:"] + _text_lines(node)[:40]
+    if t in ("tabs", "accordion", "timeline", "columns"):
+        out = [f"{head}, {len(kids)} {'sections' if t != 'columns' else 'columns'}:"]
+        for k, item in enumerate(kids[:20], 1):
+            ia = item.get("attrs") or {}
+            title = ia.get("summary") if t == "accordion" else d.container_title(item)
+            out.append(f"{k}. {title or ''}".rstrip())
+            out.extend("   " + line for line in _text_lines({"type": "doc", "content": d.children(item)}, 200)[:10])
+        return out
+    if t == "taskList":
+        return [f"{head}:"] + [f"- [{'x' if (i.get('attrs') or {}).get('checked') else ' '}] {d.clip(d.block_text(i), 200)[0]}" for i in kids[:60]]
+    return [f"{head}:"] + _text_lines(node)[:40]
+
+
+def _has_math(node: dict) -> bool:
+    """Markdown has no inline formula (``$x$`` stays text), so text holding
+    one is kept as a block rather than flattened."""
+    return any(d.kind(c) == "inlineMath" for c in d.children(node))
+
+
+def has_plus_attrs(node: dict) -> bool:
+    """Whether a table or callout uses options Markdown cannot carry (typed
+    cells, a caption, a callout title...), so it renders as a kept block."""
+    t = d.kind(node)
+    a = node.get("attrs") or {}
+    if t == "callout":
+        return any(a.get(k) for k in ("title", "collapsible", "tone", "kind"))
+    if t == "table":
+        if any(a.get(k) not in (None, False, "", "default", "none") for k in d.TABLE_ATTRS):
+            return True
+        for row in d.children(node):
+            for cell in d.children(row):
+                ca = cell.get("attrs") or {}
+                if any(ca.get(k) not in (None, "", "text") for k in d.CELL_ATTRS):
+                    return True
+                if any(_has_math(b) for b in d.children(cell)):
+                    return True
+    return False
 
 
 def _prefix(lines: list[str], first: str, rest: str) -> list[str]:
@@ -1151,6 +1388,8 @@ def render_block(node: Any, path: list[int], depth: int = 0) -> list[str]:
     t = d.kind(node)
     a = node.get("attrs") or {}
     kids = d.children(node)
+    if t in ("paragraph", "heading") and _has_math(node):
+        return block_comment(node, path)
     if t == "paragraph":
         text = inline_markdown(kids)
         return [_line_safe(line) for line in text.split("\n")] if text else [""]
@@ -1172,6 +1411,8 @@ def render_block(node: Any, path: list[int], depth: int = 0) -> list[str]:
         return lines
     if t == "blockquote":
         return _prefix(_join_blocks(kids, path, depth), "> ", "> ")
+    if t in ("table", "callout") and has_plus_attrs(node):
+        return block_comment(node, path)
     if t in ("callout", "calloutInfo", "calloutWarning"):
         kind = a.get("type") if t == "callout" else ("info" if t == "calloutInfo" else "warning")
         if t == "callout":
@@ -1184,7 +1425,7 @@ def render_block(node: Any, path: list[int], depth: int = 0) -> list[str]:
         fence = "```"
         while fence in text:
             fence += "`"
-        return [fence + (a.get("language") or "")] + text.split("\n") + [fence]
+        return [fence + (a.get("language") or "") + _code_info(a)] + text.split("\n") + [fence]
     if t == "horizontalRule":
         return ["---"]
     if t == "blockMathEquation":
@@ -1231,10 +1472,14 @@ def is_prose(node: Any, depth: int = 0) -> bool:
     t = d.kind(node)
     if t in ("text", "hardBreak", "horizontalRule", "blockMathEquation", "codeBlock"):
         return True
-    if t in ("paragraph", "heading", "calloutInfo", "calloutWarning"):
+    if t in ("paragraph", "heading"):
+        return not _has_math(node)
+    if t in ("calloutInfo", "calloutWarning"):
         return True
     if fences.renders(node):
         return True
+    if t in ("table", "callout") and has_plus_attrs(node):
+        return False
     if t in ("bulletList", "orderedList", "listItem", "blockquote", "callout", "table", "tableRow", "tableCell", "tableHeader"):
         return all(is_prose(c, depth + 1) for c in d.children(node))
     return False

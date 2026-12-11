@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import ANY, AsyncMock, MagicMock, patch
 
 import httpx
 import pytest
@@ -117,6 +117,7 @@ class TestWebhookDispatchHelpers:
             assert first is fake_client
             assert second is fake_client
             mock_client_cls.assert_called_once_with(
+                transport=ANY,
                 timeout=10.0,
                 follow_redirects=False,
                 headers={"User-Agent": "LearnHouse-Webhooks/1.0"},
@@ -257,6 +258,37 @@ class TestWebhookDispatchHelpers:
             side_effect=RuntimeError("delivery failed"),
         ), patch("src.services.webhooks.dispatch.logger.error") as mock_error:
             await dispatch._deliver_webhooks("course_created", org.id, {}, None)
+        mock_error.assert_called_once()
+
+    @pytest.mark.asyncio
+    async def test_a_slow_endpoint_does_not_hold_back_the_others(self, db, org, admin_user):
+        import asyncio
+
+        await _make_endpoint(db, org, admin_user, webhook_uuid="slow", events=["course_created"])
+        await _make_endpoint(db, org, admin_user, webhook_uuid="fast", events=["course_created"])
+        fast_done = asyncio.Event()
+        failures = []
+
+        async def deliver(ep, *args):
+            if ep.webhook_uuid == "slow":
+                # Waits on the other endpoint: deadlocks if delivery is serial.
+                try:
+                    await asyncio.wait_for(fast_done.wait(), timeout=2)
+                except asyncio.TimeoutError:
+                    failures.append("fast endpoint waited for the slow one")
+                raise RuntimeError("slow endpoint gave up")
+            fast_done.set()
+
+        with patch(
+            "src.services.webhooks.dispatch._async_session_factory",
+            _make_fake_session_factory(db),
+        ), patch(
+            "src.services.webhooks.dispatch._deliver_to_endpoint", side_effect=deliver,
+        ), patch("src.services.webhooks.dispatch.logger.error") as mock_error:
+            await dispatch._deliver_webhooks("course_created", org.id, {}, None)
+
+        assert failures == []
+        assert fast_done.is_set()
         mock_error.assert_called_once()
 
     @pytest.mark.asyncio
@@ -439,7 +471,7 @@ class TestWebhookDispatchHelpers:
         ).scalars().all()
         assert len(ssrf_logs) == 3
         assert all(log.success is False for log in ssrf_logs)
-        assert all(log.error_message.startswith("SSRF guard: ") for log in ssrf_logs)
+        assert all(log.error_message == dispatch._SSRF_BLOCKED_MESSAGE for log in ssrf_logs)
 
     @pytest.mark.asyncio
     async def test_deliver_to_endpoint_handles_ssrf_resolution_failure(self, db):
@@ -492,7 +524,7 @@ class TestWebhookDispatchHelpers:
         ).scalars().all()
         assert len(logs) == 3
         assert all(log.success is False for log in logs)
-        assert all("SSRF guard: blocked hostname" == log.error_message for log in logs)
+        assert all(log.error_message == dispatch._SSRF_BLOCKED_MESSAGE for log in logs)
 
     @pytest.mark.asyncio
     async def test_deliver_to_endpoint_handles_generic_exception(self, db):

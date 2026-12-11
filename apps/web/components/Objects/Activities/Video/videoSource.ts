@@ -3,7 +3,9 @@ import {
   getActivityHlsMasterUrl,
   getActivityHlsThumbnailsUrl,
   getActivityCaptionUrl,
+  getActivityThumbnailMediaDirectory,
 } from '@services/media/media'
+import { youTubeId } from '@/lib/media/embedUrl'
 
 /**
  * Pure helpers for choosing a video activity's playback source.
@@ -66,10 +68,10 @@ export function resolveActivityVideoSource(args: VideoSourceArgs): VideoSource {
   if (!filename || !filename.trim()) return { src: '', isHls: false }
   if (!orgUuid || !courseUuid || !activityUuid) return { src: '', isHls: false }
   if (hlsReady) {
-    return { src: getActivityHlsMasterUrl(orgUuid, courseUuid, activityUuid), isHls: true }
+    return { src: getActivityHlsMasterUrl(orgUuid, courseUuid, activityUuid) ?? '', isHls: true }
   }
   return {
-    src: getActivityVideoStreamUrl(orgUuid, courseUuid, activityUuid, filename),
+    src: getActivityVideoStreamUrl(orgUuid, courseUuid, activityUuid, filename) ?? '',
     isHls: false,
   }
 }
@@ -113,8 +115,10 @@ export function resolveHlsThumbnails(
     return null
   }
   const rows = pos(t.rows) ? t.rows : 1
+  const url = getActivityHlsThumbnailsUrl(ids.orgUuid, ids.courseUuid, ids.activityUuid, t.url)
+  if (!url) return null
   return {
-    url: getActivityHlsThumbnailsUrl(ids.orgUuid, ids.courseUuid, ids.activityUuid, t.url),
+    url,
     interval: t.interval,
     width: t.width,
     height: t.height,
@@ -194,7 +198,7 @@ export function resolveActivityCaptions(
     .map((l) => ({
       code: l.code as string,
       label: l.label || (l.code as string),
-      url: getActivityCaptionUrl(ids.orgUuid, ids.courseUuid, ids.activityUuid, l.code as string),
+      url: getActivityCaptionUrl(ids.orgUuid, ids.courseUuid, ids.activityUuid, l.code as string) ?? '',
     }))
 }
 
@@ -315,4 +319,128 @@ export function parseClock(text: string): number {
   const parts = text.trim().split(':')
   if (!parts.length || parts.length > 3 || parts.some((p) => !/^\d+$/.test(p))) return NaN
   return parts.reduce((total, p) => total * 60 + Number(p), 0)
+}
+
+export interface ThumbnailActivityMeta {
+  activity_type?: string
+  activity_sub_type?: string
+  content?: { uri?: string; type?: string } | null
+  extra_metadata?: { thumbnail?: { filename?: unknown } | null } | null
+}
+
+/**
+ * The image the author chose to stand for a video activity (its poster in
+ * the player, its card elsewhere), or null when there is none.
+ */
+export function resolveActivityThumbnail(
+  activity: ThumbnailActivityMeta | null | undefined,
+  ids: Partial<ThumbnailArgs>
+): string | null {
+  const filename = activity?.extra_metadata?.thumbnail?.filename
+  if (typeof filename !== 'string' || !filename) return null
+  if (!ids.orgUuid || !ids.courseUuid || !ids.activityUuid) return null
+  return getActivityThumbnailMediaDirectory(ids.orgUuid, ids.courseUuid, ids.activityUuid, filename)
+}
+
+/**
+ * The picture for a video activity's card (outline, search, link previews):
+ * the author's thumbnail, else YouTube's own for a YouTube video, else null
+ * (callers fall back to the course thumbnail).
+ */
+export function resolveVideoCardImage(
+  activity: ThumbnailActivityMeta | null | undefined,
+  ids: Partial<ThumbnailArgs>
+): string | null {
+  const own = resolveActivityThumbnail(activity, ids)
+  if (own) return own
+  if (activity?.activity_sub_type !== 'SUBTYPE_VIDEO_YOUTUBE') return null
+  if ((activity.content?.type || 'youtube') !== 'youtube' || !activity.content?.uri) return null
+  const id = youTubeId(activity.content.uri)
+  return id && /^[\w-]{11}$/.test(id) ? youTubeThumbnailUrl(id, 'hq') : null
+}
+
+/** YouTube's own thumbnail for a video: `maxres` (1280px, not always present) or `hq` (480px, always). */
+export function youTubeThumbnailUrl(videoId: string, size: 'maxres' | 'hq' = 'maxres'): string {
+  const id = encodeURIComponent(videoId)
+  return `https://i.ytimg.com/vi/${id}/${size === 'maxres' ? 'maxresdefault' : 'hqdefault'}.jpg`
+}
+
+/** Origin of a URL (for preconnect hints), or null when it isn't absolute. */
+export function urlOrigin(url: string | null | undefined): string | null {
+  if (!url) return null
+  try {
+    const { origin } = new URL(url)
+    return origin && origin !== 'null' ? origin : null
+  } catch {
+    return null
+  }
+}
+
+export interface TranscriptCue {
+  start: number
+  end: number
+  text: string
+}
+
+function vttSeconds(stamp: string): number {
+  const parts = stamp.trim().split(':')
+  if (parts.length < 2 || parts.length > 3) return NaN
+  const [sec, ms = '0'] = parts[parts.length - 1].split(/[.,]/)
+  const nums = [...parts.slice(0, -1), sec].map((p) => (/^\d+$/.test(p) ? Number(p) : NaN))
+  const whole = nums.reduce((total, n) => total * 60 + n, 0)
+  return whole + Number(`0.${ms.replace(/\D/g, '') || '0'}`)
+}
+
+/**
+ * The cues of a WebVTT file as plain text, for a transcript: markup stripped,
+ * entities decoded, consecutive duplicates (roll-up captions) merged.
+ */
+export function parseVttCues(vtt: string): TranscriptCue[] {
+  if (!vtt) return []
+  const cues: TranscriptCue[] = []
+  const blocks = vtt.replace(/\r\n?/g, '\n').split(/\n{2,}/)
+  for (const block of blocks) {
+    const lines = block.split('\n')
+    const timing = lines.findIndex((l) => l.includes('-->'))
+    if (timing === -1) continue
+    const [from, rest] = lines[timing].split('-->')
+    const start = vttSeconds(from)
+    const end = vttSeconds((rest || '').trim().split(/\s+/)[0] || '')
+    if (!Number.isFinite(start) || !Number.isFinite(end)) continue
+    const text = lines
+      .slice(timing + 1)
+      .join(' ')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!text) continue
+    const prev = cues[cues.length - 1]
+    if (prev && prev.text === text) {
+      prev.end = Math.max(prev.end, end)
+      continue
+    }
+    cues.push({ start, end, text })
+  }
+  return cues
+}
+
+/** Index of the cue playing at `seconds` (the last one started), or -1. */
+export function cueIndexAt(cues: TranscriptCue[], seconds: number): number {
+  let lo = 0
+  let hi = cues.length - 1
+  let found = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (cues[mid].start <= seconds) {
+      found = mid
+      lo = mid + 1
+    } else {
+      hi = mid - 1
+    }
+  }
+  return found
 }

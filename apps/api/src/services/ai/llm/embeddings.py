@@ -23,6 +23,7 @@ from src.services.ai.llm.provider import (
     AINotConfiguredError,
     _GOOGLE_ALIASES,
     _OPENAI_ALIASES,
+    shared_provider,
 )
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,24 @@ def _resolve_embedding_provider(cfg) -> str:
     return (getattr(cfg, "provider", None) or "").strip().lower() or DEFAULT_PROVIDER
 
 
+def embeddings_configured() -> bool:
+    """Whether ``build_embedding_model`` has the credentials it needs. Mirrors
+    its provider resolution without building a client, so a self-host with no
+    AI key can skip embedding work instead of failing it."""
+    cfg = get_learnhouse_config().ai_config
+    prov = _resolve_embedding_provider(cfg)
+    main_provider = (getattr(cfg, "provider", None) or "").strip().lower() or DEFAULT_PROVIDER
+    api_key = getattr(cfg, "api_key", None)
+    gemini_key = getattr(cfg, "gemini_api_key", None)
+    if prov in _GOOGLE_ALIASES:
+        return bool(gemini_key or (api_key if main_provider in _GOOGLE_ALIASES else None))
+    if prov == "ollama":
+        return True
+    if prov in _OPENAI_ALIASES:
+        return bool(api_key)
+    return bool(gemini_key)
+
+
 def build_embedding_model() -> EmbeddingModel:
     """Build a Pydantic AI ``EmbeddingModel`` for the configured (embedding) provider."""
     cfg = get_learnhouse_config().ai_config
@@ -75,7 +94,7 @@ def build_embedding_model() -> EmbeddingModel:
             )
         return GoogleEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["google"],
-            provider=GoogleProvider(api_key=key),
+            provider=shared_provider(GoogleProvider, api_key=key),
             settings=settings,
         )
 
@@ -85,7 +104,7 @@ def build_embedding_model() -> EmbeddingModel:
 
         return OpenAIEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["ollama"],
-            provider=OllamaProvider(base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
+            provider=shared_provider(OllamaProvider, base_url=base_url or DEFAULT_OLLAMA_BASE_URL),
             settings=settings,
         )
 
@@ -99,7 +118,7 @@ def build_embedding_model() -> EmbeddingModel:
             )
         return OpenAIEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["openai"],
-            provider=OpenAIProvider(api_key=api_key, base_url=base_url),
+            provider=shared_provider(OpenAIProvider, api_key=api_key, base_url=base_url),
             settings=settings,
         )
 
@@ -115,7 +134,7 @@ def build_embedding_model() -> EmbeddingModel:
         )
         return GoogleEmbeddingModel(
             model_name or _DEFAULT_EMBEDDING_MODEL["google"],
-            provider=GoogleProvider(api_key=gemini_key),
+            provider=shared_provider(GoogleProvider, api_key=gemini_key),
             settings=settings,
         )
 
@@ -130,13 +149,33 @@ def _embedder() -> Embedder:
     return Embedder(build_embedding_model())
 
 
+def _record_embedding_usage(embedder: Embedder, texts: list[str], result: object) -> None:
+    """Meter an embedding call for AI credits (input tokens only)."""
+    from src.services.ai.metering import record_usage
+    from src.services.ai.pricing import Usage
+
+    name = getattr(result, "model_name", None) or getattr(embedder.model, "model_name", None) or "embedding"
+    if _resolve_embedding_provider(get_learnhouse_config().ai_config) == "ollama":
+        name = f"ollama:{name}"
+    usage = getattr(result, "usage", None)
+    tokens = int(getattr(usage, "input_tokens", 0) or 0) if usage is not None else 0
+    if not tokens:
+        # Providers that don't report usage: ~4 characters per token.
+        tokens = sum(len(t or "") for t in texts) // 4 + len(texts)
+    record_usage(Usage(model=name, input_tokens=tokens))
+
+
 async def embed_documents(texts: list[str]) -> list[list[float]]:
     """Embed a batch of documents; returns one vector per input."""
-    result = await _embedder().embed(texts, input_type="document")
+    embedder = _embedder()
+    result = await embedder.embed(texts, input_type="document")
+    _record_embedding_usage(embedder, texts, result)
     return [list(v) for v in result.embeddings]
 
 
 async def embed_query(text: str) -> list[float]:
     """Embed a single query string."""
-    result = await _embedder().embed(text, input_type="query")
+    embedder = _embedder()
+    result = await embedder.embed(text, input_type="query")
+    _record_embedding_usage(embedder, [text], result)
     return list(result.embeddings[0])

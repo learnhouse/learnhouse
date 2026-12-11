@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { switchSubscriptionPlan } from "@services/billing/stripe";
-import type { PlanId, Billing } from "@services/billing/plans";
+import { RETIRED_PLANS, type PlanId, type Billing } from "@services/billing/plans";
 import { guardBilling, badRequest, requireOrgBillingAccess } from "../_lib";
+import { isAwsBilled } from "@ee/services/billing/awsMarketplace";
 
 // POST /api/billing/switch
 // Body: { orgId, newPlan, newBilling, downgrade?, promotionCode? }
@@ -23,8 +24,19 @@ export async function POST(request: NextRequest) {
     return badRequest("Missing required fields: orgId, newPlan, newBilling");
   }
 
+  if (RETIRED_PLANS.has(String(newPlan))) {
+    return NextResponse.json({ error: "This plan is no longer available" }, { status: 400 });
+  }
+
   const access = await requireOrgBillingAccess(orgId);
   if ("error" in access) return access.error;
+
+  if (await isAwsBilled(orgId)) {
+    return NextResponse.json(
+      { error: "This organization's plan is billed through AWS Marketplace. Change it from your AWS account." },
+      { status: 409 },
+    );
+  }
 
   try {
     const result = await switchSubscriptionPlan(
@@ -40,7 +52,7 @@ export async function POST(request: NextRequest) {
     console.error("[billing/switch] failed:", err);
     return NextResponse.json(
       { error: err?.message ?? "Plan switch failed" },
-      { status: err?.status === 409 || err?.status === 400 ? err.status : 500 },
+      { status: err?.status === 409 || err?.status === 400 || err?.status === 403 ? err.status : 500 },
     );
   }
 }

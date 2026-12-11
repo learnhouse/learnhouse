@@ -327,7 +327,22 @@ class TestVideoUpdates:
             )
 
         assert resp.status_code == 200
-        assert svc.await_args.args[4:] == (None, "Only name", None)
+        assert svc.await_args.args[4:] == (None, "Only name", None, None)
+
+    async def test_external_video_update_changes_service(self, client, activity_read):
+        with _mock("update_external_video_activity", return_value=activity_read) as svc:
+            resp = await client.put(
+                f"{BASE}/external_video/activity_test",
+                json={"uri": "https://vimeo.com/123456789", "type": "vimeo"},
+            )
+
+        assert resp.status_code == 200
+        assert svc.await_args.args[7] == "vimeo"
+
+    async def test_external_video_update_rejects_unknown_service(self, client, activity_read):
+        with _mock("update_external_video_activity", return_value=activity_read):
+            resp = await client.put(f"{BASE}/external_video/activity_test", json={"type": "dailymotion"})
+        assert resp.status_code == 422
 
     async def test_configure_captions(self, client):
         stored = {"enabled": True, "languages": [{"code": "fr"}]}
@@ -341,6 +356,30 @@ class TestVideoUpdates:
         assert resp.json() == stored
         config = svc.await_args.args[4]
         assert [lang.code for lang in config.languages] == ["fr"]
+
+    async def test_set_video_thumbnail(self, client, activity_read):
+        with _mock("set_video_thumbnail", return_value=activity_read) as svc:
+            resp = await client.put(
+                f"{BASE}/video/activity_test/thumbnail",
+                files={"thumbnail": ("poster.png", b"\x89PNG", "image/png")},
+            )
+
+        assert resp.status_code == 200
+        args = svc.await_args.args
+        assert args[1] == "activity_test"
+        assert args[2].filename == "poster.png"
+
+    async def test_set_video_thumbnail_needs_a_file(self, client, activity_read):
+        with _mock("set_video_thumbnail", return_value=activity_read):
+            resp = await client.put(f"{BASE}/video/activity_test/thumbnail")
+        assert resp.status_code == 422
+
+    async def test_remove_video_thumbnail(self, client, activity_read):
+        with _mock("remove_video_thumbnail", return_value=activity_read) as svc:
+            resp = await client.delete(f"{BASE}/video/activity_test/thumbnail")
+
+        assert resp.status_code == 200
+        assert svc.await_args.args[1] == "activity_test"
 
     async def test_update_documentpdf(self, client, activity_read):
         with _mock("update_documentpdf_activity", return_value=activity_read) as svc:

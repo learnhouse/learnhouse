@@ -1,6 +1,7 @@
 ---
 title: API Tokens and Sessions
 description: Create and manage LearnHouse API tokens, choose their permissions, and sign in with user sessions, refresh cookies and two-factor codes.
+seoTitle: "LMS API Tokens: Create, Scope and Revoke – LearnHouse"
 ---
 
 import { Callout } from '@/components/mdx'
@@ -52,6 +53,8 @@ Logins are rate-limited by IP, and repeated failed attempts can temporarily lock
 | `POST` | `/api/v1/auth/resend-verification` | Resend the verification email |
 
 The two-factor management endpoints (`/api/v1/auth/mfa/...`) are listed in the [API Reference](/reference/auth).
+In TypeScript, each of these has an SDK method (`lh.auth.login`, `lh.auth.verifyMagicLink`, `lh.auth.mfa.setup`…); see
+[Accounts and sign-in](/developers/sdk/accounts).
 
 ### Embed sessions
 
@@ -71,6 +74,10 @@ can't change the account. Admins, maintainers and accounts in other organization
 they are exempt from the org's sign-in method and two-factor rules inside that org, since the server minting them
 vouches for the learner. See
 [Signed-in learners](/developers/react/learners).
+
+Like every Admin API route (`/api/v1/admin/{org_slug}/...`), it only takes an API token: a request without
+credentials gets `401`, and a user session gets `403`. The SDK wraps the whole Admin API as
+[`lh.admin`](/developers/sdk/admin).
 
 ## API tokens
 
@@ -121,7 +128,9 @@ A token can never do more than the user who created it. Its rights are capped by
 The **API Access** tab lists each token with its **Token Prefix**, **Status** (Active or Revoked), **Last Used** and **Expires** dates.
 
 - **Regenerate** issues a new secret for the same token. The old value stops working immediately.
-- **Revoke** disables the token immediately. This cannot be undone.
+- **Revoke** disables the token immediately. This cannot be undone, and a revoked token can no longer be edited or regenerated.
+
+Through the API, `PUT /api/v1/orgs/{org_id}/api-tokens/{token_uuid}` changes a token's name, description, rights or expiry. Omitted fields stay as they are; send `"expires_at": null` to remove the expiry. Names follow the same rules as at creation.
 
 Creating and regenerating tokens is limited to 10 per hour per IP address.
 

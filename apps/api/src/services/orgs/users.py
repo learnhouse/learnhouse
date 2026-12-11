@@ -3,19 +3,19 @@ import io
 import json
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Optional
 
-import redis
 from fastapi import HTTPException, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import aliased
 from sqlmodel import select, func
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from config.config import get_learnhouse_config
+from src.core.ee_hooks import audit_event
+from src.services.audit.org_log import role_name, user_label
 from src.db.organization_config import OrganizationConfig
-from src.db.organizations import Organization, OrganizationRead, OrganizationUser
+from src.db.organizations import Organization, OrganizationUser
 from src.db.roles import Role, RoleRead
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
@@ -27,19 +27,14 @@ from src.db.users import (
     OrgMemberUserRead,
     PublicUser,
     User,
-    UserRead,
 )
 from src.security.auth import resolve_acting_user_id
 from src.security.features_utils.usage import (
-    check_members_limit_with_pending,
     decrease_feature_usage,
     enforce_admin_seat_limit_for_role_change,
 )
-from src.services.security.account_age import enforce_free_tier_age_gate
 from src.services.security.rate_limiting import (
-    INVITE_MAX_BATCH_SIZE,
     enforce_batch_size_limit,
-    enforce_invite_rate_limit,
 )
 from src.security.org_auth import (
     enforce_org_mfa,
@@ -49,7 +44,6 @@ from src.security.org_auth import (
     require_org_role_permission,
 )
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, ADMIN_ROLE_ID
-from src.services.orgs.invites import send_invite_email
 from src.services.demo.guards import hide_other_visitors
 from src.services.orgs.orgs import is_org_admin_role, rbac_check
 from src.services.search.normalization import LIKE_ESCAPE_CHAR, build_like_pattern
@@ -77,13 +71,6 @@ def _csv_safe(value):
     return value
 
 
-# Deliberately permissive email shape check: exactly one "@", a dotted domain,
-# no whitespace/control chars, bounded length. The goal is to reject malformed
-# input (and ":"/whitespace that would shape the Redis invite key), not to
-# fully validate deliverability; the mail provider is the source of truth.
-_EMAIL_RE = re.compile(r"^[^@\s:]{1,64}@[^@\s:]{1,255}\.[a-zA-Z]{2,}$")
-
-
 def _hide_other_visitors(statement, org: Organization, acting_user_id: int):
     """Restrict a member listing to the seeded students plus the caller.
 
@@ -93,14 +80,6 @@ def _hide_other_visitors(statement, org: Organization, acting_user_id: int):
     if not org.is_demo:
         return statement
     return hide_other_visitors(statement, acting_user_id)
-
-
-def _looks_like_email(value: str) -> bool:
-    if not value or len(value) > 254:
-        return False
-    if any(ord(c) < 32 or ord(c) == 127 for c in value):
-        return False
-    return bool(_EMAIL_RE.match(value))
 
 
 def _rights_within(granted, held) -> bool:
@@ -129,7 +108,7 @@ async def _require_admin_to_touch_admins(
     current_user: PublicUser | AnonymousUser | APITokenUser,
     db_session: AsyncSession,
 ) -> None:
-    """Only Admins (or superadmins) may remove an Admin or Maintainer.
+    """Only Admins (or backoffice staff) may remove an Admin or Maintainer.
 
     rbac_check lets Maintainers remove ordinary members; removing staff also
     takes the users.delete right, which the seeded Maintainer role lacks.
@@ -160,10 +139,10 @@ async def _require_rights_over_members(
     """
     if isinstance(current_user, (InternalUser, APITokenUser)) or not user_ids:
         return
-    from src.security.superadmin import is_user_superadmin
+    from src.security.backoffice import is_user_backoffice_staff
 
     acting_user_id = resolve_acting_user_id(current_user)
-    if await is_user_superadmin(acting_user_id, db_session):
+    if await is_user_backoffice_staff(acting_user_id, db_session):
         return
     caller_membership = await get_user_org(acting_user_id, org.id, db_session)
     if caller_membership is not None and caller_membership.role_id == ADMIN_ROLE_ID:
@@ -199,8 +178,8 @@ async def _revoke_org_grants(
         return
     from sqlalchemy import delete, update, union_all
 
+    from src.core.ee_hooks import get_ee_module
     from src.db.api_tokens import APIToken
-    from src.db.boards import Board, BoardMember
     from src.db.courses.courses import Course
     from src.db.folders.folders import Folder
     from src.db.media.media import Media
@@ -208,10 +187,12 @@ async def _revoke_org_grants(
     from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipStatusEnum
 
     now = str(datetime.now())
+    # Boards are EE-only: without EE there are no boards or board members.
+    boards = get_ee_module("ee.db.boards")
     org_resource_uuids = union_all(
         select(Course.course_uuid).where(Course.org_id == org.id),
         select(Podcast.podcast_uuid).where(Podcast.org_id == org.id),
-        select(Board.board_uuid).where(Board.org_id == org.id),
+        *([select(boards.Board.board_uuid).where(boards.Board.org_id == org.id)] if boards is not None else []),
         select(Folder.folder_uuid).where(Folder.org_id == org.id),
         select(Media.media_uuid).where(Media.org_id == org.id),
     )
@@ -235,12 +216,14 @@ async def _revoke_org_grants(
             ),
         )
     )
-    await db_session.execute(
-        delete(BoardMember).where(
-            BoardMember.user_id.in_(user_ids),
-            BoardMember.board_id.in_(select(Board.id).where(Board.org_id == org.id)),
+    if boards is not None:
+        Board, BoardMember = boards.Board, boards.BoardMember
+        await db_session.execute(
+            delete(BoardMember).where(
+                BoardMember.user_id.in_(user_ids),
+                BoardMember.board_id.in_(select(Board.id).where(Board.org_id == org.id)),
+            )
         )
-    )
     await db_session.execute(
         update(APIToken)
         .where(
@@ -255,23 +238,45 @@ async def _revoke_org_grants(
 
     for user_id in user_ids:
         await revoke_member_grants(db_session, user_id, org.id)
+    # Private notes live as long as the membership does.
+    from src.services.courses.activities.learner_notes import purge_member_notes
+
+    await purge_member_notes(db_session, org.id, user_ids)
 
 
 async def _drop_accepted_invites(
     db_session: AsyncSession, org: Organization, user_ids: list[int]
 ) -> None:
     """Remove the invite records that would let a removed member rejoin an
-    invite-only org (the OAuth signup gate accepts any existing key)."""
+    invite-only org: their pending invitations to it are withdrawn, and the
+    older Redis records deleted (the OAuth signup gate accepts those)."""
     if not user_ids:
         return
     from src.core.redis import get_redis_client
+    from src.db.org_invitations import InvitationStatus, OrgInvitation
+    from src.services.orgs.invitations.policy import utcnow
 
-    r = get_redis_client()
-    if r is None:
-        return
     emails = (await db_session.execute(
         select(User.email).where(User.id.in_(user_ids))
     )).scalars().all()
+    normalized = sorted({e.strip().lower() for e in emails if e})
+    if normalized:
+        rows = (await db_session.execute(
+            select(OrgInvitation).where(
+                OrgInvitation.org_id == org.id,
+                OrgInvitation.email.in_(normalized),  # type: ignore[attr-defined]
+                OrgInvitation.status == InvitationStatus.PENDING.value,
+            )
+        )).scalars().all()
+        for inv in rows:
+            inv.status = InvitationStatus.REVOKED.value
+            inv.updated_at = utcnow()
+            db_session.add(inv)
+        if rows:
+            await db_session.commit()
+    r = get_redis_client()
+    if r is None:
+        return
     try:
         keys = [
             f"invited_user:{email.strip().lower()}:org:{org.org_uuid}"
@@ -297,6 +302,11 @@ async def get_organization_users(
     sort_order: str = "desc",
     role_id: int | None = None,
     status: str | None = None,
+    department: str | None = None,
+    manager_id: int | None = None,
+    no_manager: bool = False,
+    my_reports: bool = False,
+    attributes: dict[str, str] | None = None,
 ):
     """
     Get paginated list of users in an organization.
@@ -329,7 +339,7 @@ async def get_organization_users(
 
     acting_user_id = resolve_acting_user_id(current_user)
 
-    # Membership check (superadmins bypass)
+    # Membership check (backoffice staff bypass)
     if not await is_org_member(acting_user_id, org.id, db_session):
         raise HTTPException(
             status_code=403,
@@ -339,8 +349,8 @@ async def get_organization_users(
     # Org-wide two-factor policy, applied after the membership gate.
     await enforce_org_mfa(acting_user_id, org.id, db_session)
     # Only admins/maintainers can list organization members
-    from src.security.superadmin import is_user_superadmin
-    if not await is_user_superadmin(acting_user_id, db_session):
+    from src.security.backoffice import is_user_backoffice_staff
+    if not await is_user_backoffice_staff(acting_user_id, db_session):
         from src.security.org_auth import is_org_admin
         if not await is_org_admin(acting_user_id, org.id, db_session):
             raise HTTPException(
@@ -379,6 +389,15 @@ async def get_organization_users(
         base_statement = base_statement.where(User.email_verified == True)  # noqa: E712
     elif status == "unverified":
         base_statement = base_statement.where(User.email_verified == False)  # noqa: E712
+
+    # People data filters (department, manager's team, no manager, attributes).
+    from src.services.orgs.member_profiles import apply_profile_filters, profiles_for
+
+    base_statement = await apply_profile_filters(
+        base_statement, db_session, org_id, department=department,
+        manager_id=acting_user_id if my_reports else manager_id, no_manager=no_manager,
+        attributes=attributes,
+    )
 
     # Compute group membership counts when usergroup_id is provided (before applying filter)
     in_group_total = None
@@ -500,6 +519,12 @@ async def get_organization_users(
 
         from src.services.orgs.signup_fields import get_org_signup_fields
         member_meta_keys: set[str] | None = None  # loaded on first listed row
+        # People data columns: display-only, like visit days above.
+        profile_map: dict[int, dict] = {}
+        try:
+            profile_map = await profiles_for(db_session, org_id, user_ids)
+        except Exception:
+            logging.debug("profile enrichment unavailable", exc_info=True)
 
         for user in users:
             user_org = user_org_map.get(user.id)
@@ -513,7 +538,7 @@ async def get_organization_users(
                 continue
 
             # SECURITY: org admins get the org-scoped member view: no
-            # is_superadmin, and extra_metadata limited to THIS org's declared
+            # is_backoffice_staff, and extra_metadata limited to THIS org's declared
             # signup fields (the column holds answers from every org the
             # account joined).
             if member_meta_keys is None:
@@ -533,6 +558,7 @@ async def get_organization_users(
                 joined_at=user_org.creation_date,
                 visit_days=_days,
                 is_active=_days >= ACTIVE_DAYS_THRESHOLD,
+                profile=profile_map.get(user.id),
             )
 
             org_users_list.append(org_user)
@@ -592,8 +618,8 @@ async def export_organization_users_csv(
     # Org-wide two-factor policy, applied after the membership gate.
     await enforce_org_mfa(export_acting_user_id, org.id, db_session)
     # Only admins/maintainers can export organization members
-    from src.security.superadmin import is_user_superadmin
-    if not await is_user_superadmin(export_acting_user_id, db_session):
+    from src.security.backoffice import is_user_backoffice_staff
+    if not await is_user_backoffice_staff(export_acting_user_id, db_session):
         from src.security.org_auth import is_org_admin
         if not await is_org_admin(export_acting_user_id, org.id, db_session):
             raise HTTPException(
@@ -742,6 +768,17 @@ async def export_organization_users_csv(
             ] + custom_values)
 
     output.seek(0)
+    audit_event(
+        request, action="data.exported", org_id=org_id, actor=current_user,
+        target_type="users", target_name="Members",
+        details={
+            "export": "members", "format": "csv",
+            "filters": {k: v for k, v in {
+                "search": search, "usergroup_id": usergroup_id, "usergroup_filter": usergroup_filter,
+                "role_id": role_id, "status": status,
+            }.items() if v not in (None, "")} or None,
+        },
+    )
     return StreamingResponse(
         output,
         media_type="text/csv",
@@ -803,11 +840,18 @@ async def remove_user_from_org(
             detail="You can't remove the last admin of the organization",
         )
 
+    removed_role = await role_name(db_session, user_org.role_id)
     await db_session.delete(user_org)
     await _revoke_org_grants(db_session, org, [user_id])
     await _disconnect_ai_apps(db_session, user_id, org.id)
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, [user_id])
+    target_uuid, target_name = await user_label(db_session, user_id)
+    audit_event(
+        request, action="members.removed", org_id=org_id, actor=current_user,
+        target_type="user", target_id=target_uuid or user_id, target_name=target_name,
+        details={"role": removed_role},
+    )
 
     from src.routers.users import _invalidate_session_cache
     _invalidate_session_cache(user_id)
@@ -870,6 +914,10 @@ async def leave_org(
     await _disconnect_ai_apps(db_session, user_id, org.id)
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, [user_id])
+    audit_event(
+        request, action="members.left", org_id=org_id, actor=current_user,
+        target_type="user", target_id=current_user.user_uuid, target_name=current_user.username,
+    )
 
     from src.routers.users import _invalidate_session_cache
     _invalidate_session_cache(user_id)
@@ -950,10 +998,13 @@ async def remove_batch_users_from_org(
     for user_org in user_orgs_to_remove:
         await db_session.delete(user_org)
     await _revoke_org_grants(db_session, org, removed_user_ids)
-
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, removed_user_ids)
-
+    audit_event(
+        request, action="members.removed", org_id=org_id, actor=current_user,
+        target_type="organization", target_id=org.org_uuid, target_name=org.name,
+        details={"count": removed_count, "user_ids": removed_user_ids[:100]},
+    )
     from src.routers.users import _invalidate_session_cache
     for uid in user_ids:
         _invalidate_session_cache(uid)
@@ -1013,10 +1064,13 @@ async def remove_all_users_from_org(
     for user_org in user_orgs_to_remove:
         await db_session.delete(user_org)
     await _revoke_org_grants(db_session, org, removed_user_ids)
-
     await db_session.commit()
     await _drop_accepted_invites(db_session, org, removed_user_ids)
-
+    audit_event(
+        request, action="members.removed", org_id=org_id, actor=current_user,
+        target_type="organization", target_id=org.org_uuid, target_name=org.name,
+        details={"count": len(removed_user_ids), "all_members": True},
+    )
     from src.routers.users import _invalidate_session_cache
     for uid in removed_user_ids:
         _invalidate_session_cache(uid)
@@ -1065,11 +1119,11 @@ async def update_user_role(
 
     await rbac_check(request, org.org_uuid, current_user, "update", db_session)
 
-    from src.security.superadmin import is_user_superadmin
+    from src.security.backoffice import is_user_backoffice_staff
     if (
         not isinstance(current_user, (InternalUser, APITokenUser))
         and current_user.id == user_id
-        and not await is_user_superadmin(current_user.id, db_session)
+        and not await is_user_backoffice_staff(current_user.id, db_session)
     ):
         raise HTTPException(
             status_code=403,
@@ -1079,7 +1133,7 @@ async def update_user_role(
     # Below Admin, a caller may only hand out roles that grant nothing they
     # don't hold themselves, and may not touch an Admin's or Maintainer's role.
     acting_user_id = resolve_acting_user_id(current_user)
-    if not isinstance(current_user, InternalUser) and not await is_user_superadmin(
+    if not isinstance(current_user, InternalUser) and not await is_user_backoffice_staff(
         acting_user_id, db_session
     ):
         caller_membership = await get_user_org(acting_user_id, org.id, db_session)
@@ -1146,12 +1200,19 @@ async def update_user_role(
     # swaps are never blocked (see the helper).
     await enforce_admin_seat_limit_for_role_change(org.id, user_id, role, db_session)
 
+    previous_role_id = user_org.role_id
     if role_id is not None:
         user_org.role_id = role_id
 
     db_session.add(user_org)
     await db_session.commit()
     await db_session.refresh(user_org)
+    target_uuid, target_name = await user_label(db_session, user_id)
+    audit_event(
+        request, action="members.role_changed", org_id=org.id, actor=current_user,
+        target_type="user", target_id=target_uuid or user_id, target_name=target_name,
+        changes={"role": {"from": await role_name(db_session, previous_role_id), "to": role.name}},
+    )
 
     from src.routers.users import _invalidate_session_cache
     _invalidate_session_cache(user_org.user_id)
@@ -1229,218 +1290,57 @@ async def invite_batch_users(
     db_session: AsyncSession,
     current_user: PublicUser | AnonymousUser,
 ):
-    # Redis init
-    LH_CONFIG = get_learnhouse_config()
-    redis_conn_string = LH_CONFIG.redis_config.redis_connection_string
+    """Invite a comma-separated list of addresses as Users (the older API,
+    kept for API clients, Atlas and the CRM sync). An invite code's groups
+    and courses are carried over. The invitations themselves are the same
+    database records the dashboard sends (see ``orgs.invitations.service``)."""
+    from src.services.orgs.invitations.service import InvitationCreate, create_invitations
 
-    if not redis_conn_string:
-        raise HTTPException(
-            status_code=500,
-            detail="Redis connection string not found",
-        )
-
-    statement = select(Organization).where(Organization.id == org_id)
-    org = (await db_session.execute(statement)).scalars().first()
-
-    if not org:
-        raise HTTPException(
-            status_code=404,
-            detail="Organization not found",
-        )
-
-    # RBAC check
-    await rbac_check(request, org.org_uuid, current_user, "create", db_session)
-
-    # This is the endpoint that actually sends the mail, so it needs the demo
-    # guard even though create_invite_code already has one: an invite code is
-    # optional here, and without one send_invite_email still delivers, pointing
-    # at the org's /signup. Every visitor to the shared demo holds admin on it,
-    # and the free-tier age gate below exempts paid plans, which the demo is by
-    # design: an account minutes old could otherwise have the platform email 25
-    # strangers at a time under an organization name it controls.
-    from src.services.demo.guards import require_not_demo_org
-
-    await require_not_demo_org(org_id, db_session)
-
-    acting_user_id = resolve_acting_user_id(current_user)
-    # The sender: the member themselves, or whoever created the API token
-    # (a token's own id is not a user id).
-    user = await db_session.get(User, acting_user_id) if acting_user_id else None
-    if user is None:
-        raise HTTPException(status_code=403, detail="Invitations must come from a member")
-
-    # Free-tier abuse gate: the org AND the acting user must be at least
-    # FREE_TIER_MIN_AGE_DAYS old before invites can be sent. This stops a
-    # freshly-registered free org from being spun up purely to relay spam.
-    await enforce_free_tier_age_gate(
-        org.id, acting_user_id, db_session, action="invite members"
+    usergroup_ids: list[int] = []
+    course_uuids: list[str] = []
+    if invite_code_uuid:
+        usergroup_ids, course_uuids = await _invite_code_targets(org_id, invite_code_uuid, db_session)
+    outcome = await create_invitations(
+        request,
+        db_session,
+        org_id,
+        InvitationCreate(emails=emails, usergroup_ids=usergroup_ids, course_uuids=course_uuids),
+        current_user,
     )
-
-    # Connect to Redis
-    r = redis.Redis.from_url(redis_conn_string)
-
-    if not r:
-        raise HTTPException(
-            status_code=500,
-            detail="Could not connect to Redis",
-        )
-
-    # Normalize + dedupe requested emails up front, then cap the batch size so
-    # a single request cannot fan out unbounded email. Malformed addresses are
-    # rejected here (never sent), which also prevents ':'/whitespace-bearing
-    # input from shaping the ``invited_user:{email}:org:{uuid}`` Redis key.
-    seen_emails = set()
-    invite_list = []
-    invalid_results = []
-    for raw_email in emails.split(","):
-        candidate = raw_email.strip()
-        if not candidate or candidate.lower() in seen_emails:
-            continue
-        seen_emails.add(candidate.lower())
-        if not _looks_like_email(candidate):
-            invalid_results.append({"email": candidate, "status": "invalid_email"})
-            continue
-        # Key invites on the lower-cased address. Every reader lower-cases before
-        # looking the key up (the OAuth invite gate, signup's invite consumption),
-        # so storing the admin's typed casing made an invite to "Jane.Doe@x.com"
-        # permanently unmatchable: the invitee could never consume it, it stayed
-        # "Pending" in the dashboard forever, and it kept occupying a member seat.
-        invite_list.append(candidate.lower())
-
-    if len(invite_list) > INVITE_MAX_BATCH_SIZE:
-        raise HTTPException(
-            status_code=400,
-            detail={
-                "code": "INVITE_BATCH_TOO_LARGE",
-                "message": (
-                    f"You can invite at most {INVITE_MAX_BATCH_SIZE} people at "
-                    f"a time."
-                ),
-                "max_batch_size": INVITE_MAX_BATCH_SIZE,
-            },
-        )
-
-    # Which requested emails are genuinely new (not already pending)?
-    new_emails = [
-        e for e in invite_list
-        if not r.get(f"invited_user:{e}:org:{org.org_uuid}")
-    ]
-
-    # Count pending invites toward the member limit (not just joined members),
-    # so a free org can't queue invitations that would exceed its cap once
-    # accepted. Existing pending + new invites are both counted.
-    #
-    # Only the ones still PENDING, though. Accepted invites keep their Redis key
-    # (flipped to pending=False) for the full 60 day TTL, so counting every key
-    # charged an accepted invitee twice (once as a real member and once as a
-    # phantom pending invite), and an org that had filled its seats through
-    # invitations was told it had hit the member limit while well under it.
-    existing_pending = 0
-    for key in r.scan_iter(match=f"invited_user:*:org:{org.org_uuid}", count=1000):
-        try:
-            record = json.loads(r.get(key))
-            if record.get("pending", True):
-                existing_pending += 1
-        except Exception:
-            # Unreadable record: count it, so a corrupt entry can't be used to
-            # slip past the cap.
-            existing_pending += 1
-    await check_members_limit_with_pending(
-        org.id, existing_pending + len(new_emails), db_session
-    )
-
-    # Per-org AND per-user daily invite rate limit, reserving capacity for the
-    # new emails about to be sent.
-    if new_emails:
-        enforce_invite_rate_limit(org.id, acting_user_id, len(new_emails))
-
-    # invitations expire after 60 days
-    ttl = int(timedelta(days=60).total_seconds())
-
-    results = []
-
-    for email in invite_list:
-        # Check if user is already invited
-        invited_user = r.get(f"invited_user:{email}:org:{org.org_uuid}")
-
-        if invited_user:
-            results.append({"email": email, "status": "already_invited"})
-            continue
-
-        org = OrganizationRead.model_validate(org)
-        user = UserRead.model_validate(user)
-
-        isEmailSent = await send_invite_email(
-            org,
-            invite_code_uuid,
-            user,
-            email,
-            request,
-            db_session=db_session,
-        )
-
-        invited_user_object = {
-            "email": email,
-            "org_id": org.id,
-            "invite_code_uuid": invite_code_uuid,
-            "pending": True,
-            "email_sent": isEmailSent,
-            "expires": ttl,
-            "created_at": datetime.now().isoformat(),
-            "created_by": user.user_uuid,
-        }
-
-        r.set(
-            f"invited_user:{email}:org:{org.org_uuid}",
-            json.dumps(invited_user_object),
-            ex=ttl,
-        )
-
-        results.append({
-            "email": email,
-            "status": "sent" if isEmailSent else "email_failed",
-        })
-
-    # Surface malformed addresses that were rejected before sending.
-    results.extend(invalid_results)
-
-    sent = sum(1 for r in results if r["status"] == "sent")
-    failed = sum(1 for r in results if r["status"] == "email_failed")
-    skipped = sum(1 for r in results if r["status"] == "already_invited")
-    invalid = sum(1 for r in results if r["status"] == "invalid_email")
-
-    # One event per admin action. Failed emails still count: the invite is
-    # recorded and can be resent; already-pending and malformed ones don't.
-    if sent + failed:
-        await track(
-            event_name=analytics_events.USER_INVITED,
-            org_id=org_id,
-            user_id=acting_user_id,
-            properties={"invite_method": "email", "count": sent + failed},
-        )
-
-    await dispatch_webhooks(
-        event_name="user_invited_to_org",
-        org_id=org_id,
-        data={
-            "org_id": org_id,
-            "emails": invite_list,
-            "invite_code_uuid": invite_code_uuid,
-            "invited_by": user.user_uuid,
-        },
-    )
-
+    summary = outcome["summary"]
     return {
-        "detail": "Users invited",
-        "results": results,
+        **outcome,
         "summary": {
-            "total": len(results),
-            "sent": sent,
-            "failed": failed,
-            "already_invited": skipped,
-            "invalid_email": invalid,
+            **summary,
+            "failed": summary["email_failed"],
+            "already_invited": summary["resent"],
         },
     }
+
+
+async def _invite_code_targets(org_id: int, invite_code_uuid: str, db_session: AsyncSession) -> tuple[list[int], list[str]]:
+    """The groups and courses an invite code carries (database or Redis)."""
+    from src.db.org_invitations import OrgInviteCode
+
+    code = (await db_session.execute(
+        select(OrgInviteCode).where(OrgInviteCode.code_uuid == invite_code_uuid, OrgInviteCode.org_id == org_id)
+    )).scalars().first()
+    if code is not None:
+        return list(code.usergroup_ids or []), list(code.course_uuids or [])
+    if not re.fullmatch(r"org_invite_code_[0-9a-fA-F-]{36}", invite_code_uuid):
+        raise HTTPException(status_code=404, detail="Invite code not found")
+    org = await db_session.get(Organization, org_id)
+    from src.core.redis import get_redis_client
+
+    r = get_redis_client()
+    if org is None or r is None:
+        raise HTTPException(status_code=404, detail="Invite code not found")
+    for key in r.scan_iter(match=f"{invite_code_uuid}:org:{org.org_uuid}:code:*", count=10):
+        raw = r.get(key)
+        if raw:
+            group = json.loads(raw).get("usergroup_id")
+            return ([int(group)] if group else []), []
+    raise HTTPException(status_code=404, detail="Invite code not found")
 
 
 async def get_list_of_invited_users(
@@ -1449,16 +1349,6 @@ async def get_list_of_invited_users(
     db_session: AsyncSession,
     current_user: PublicUser | AnonymousUser,
 ):
-    # Redis init
-    LH_CONFIG = get_learnhouse_config()
-    redis_conn_string = LH_CONFIG.redis_config.redis_connection_string
-
-    if not redis_conn_string:
-        raise HTTPException(
-            status_code=500,
-            detail="Redis connection string not found",
-        )
-
     statement = select(Organization).where(Organization.id == org_id)
     org = (await db_session.execute(statement)).scalars().first()
 
@@ -1489,8 +1379,8 @@ async def get_list_of_invited_users(
     # Org-wide two-factor policy, applied after the membership gate.
     await enforce_org_mfa(acting_user_id, org.id, db_session)
 
-    from src.security.superadmin import is_user_superadmin
-    if not await is_user_superadmin(acting_user_id, db_session):
+    from src.security.backoffice import is_user_backoffice_staff
+    if not await is_user_backoffice_staff(acting_user_id, db_session):
         from src.security.org_auth import is_org_admin
         if not await is_org_admin(acting_user_id, org.id, db_session):
             raise HTTPException(
@@ -1498,26 +1388,39 @@ async def get_list_of_invited_users(
                 detail="Only administrators and maintainers can view organization invites",
             )
 
-    # Connect to Redis
-    r = redis.Redis.from_url(redis_conn_string)
+    from src.db.org_invitations import InvitationStatus, OrgInvitation
+    from src.services.orgs.invitations.policy import aware, effective_status, iso
 
-    if not r:
-        raise HTTPException(
-            status_code=500,
-            detail="Could not connect to Redis",
+    rows = (await db_session.execute(
+        select(OrgInvitation)
+        .where(
+            OrgInvitation.org_id == org.id,
+            OrgInvitation.status.in_([InvitationStatus.PENDING.value, InvitationStatus.ACCEPTED.value]),  # type: ignore[attr-defined]
         )
-
-    # Use scan_iter instead of keys() to avoid blocking Redis
-    invited_users = list(r.scan_iter(match=f"invited_user:*:org:{org.org_uuid}", count=100))
-
+        .order_by(OrgInvitation.created_at.desc())  # type: ignore[union-attr]
+    )).scalars().all()
     invited_users_list = []
+    for inv in rows:
+        status = effective_status(inv)
+        if status == InvitationStatus.EXPIRED.value:
+            continue
+        invited_users_list.append({
+            "email": inv.email,
+            "org_id": org.id,
+            "invitation_uuid": inv.invitation_uuid,
+            "status": status,
+            "pending": status == InvitationStatus.PENDING.value,
+            "email_sent": bool(inv.email_sent),
+            "created_at": iso(inv.created_at),
+            "expires_at": iso(inv.expires_at),
+            "expires": int((aware(inv.expires_at) - aware(inv.created_at)).total_seconds()),
+            "invite_code_uuid": None,
+        })
 
-    for user in invited_users:
-        invited_user = r.get(user)
-        if invited_user:
-            invited_user = json.loads(invited_user.decode("utf-8"))
-            invited_users_list.append(invited_user)
+    # Invitations sent before they moved to the database, until they expire.
+    from src.services.orgs.invitations.service import legacy_records
 
+    invited_users_list.extend(legacy_records(org))
     return invited_users_list
 
 
@@ -1528,16 +1431,6 @@ async def remove_invited_user(
     db_session: AsyncSession,
     current_user: PublicUser | AnonymousUser,
 ):
-    # Redis init
-    LH_CONFIG = get_learnhouse_config()
-    redis_conn_string = LH_CONFIG.redis_config.redis_connection_string
-
-    if not redis_conn_string:
-        raise HTTPException(
-            status_code=500,
-            detail="Redis connection string not found",
-        )
-
     statement = select(Organization).where(Organization.id == org_id)
     org = (await db_session.execute(statement)).scalars().first()
 
@@ -1547,31 +1440,37 @@ async def remove_invited_user(
             detail="Organization not found",
         )
 
-    # RBAC check
-    await rbac_check(request, org.org_uuid, current_user, "delete", db_session)
+    # The right that manages invitations (the org write right; an API token
+    # allowed to write the org too), as the invitations API checks it.
+    from src.services.orgs.invitations.policy import require_invite_manager
 
-    # Connect to Redis
-    r = redis.Redis.from_url(redis_conn_string)
+    await require_invite_manager(request, db_session, org, current_user)
 
-    if not r:
-        raise HTTPException(
-            status_code=500,
-            detail="Could not connect to Redis",
-        )
-
-    # Invites are keyed on the lower-cased address (see invite_batch_users), so
-    # normalise here too. Otherwise an admin who typed the address with any
-    # capitals could never withdraw the invitation they had just sent.
+    # Invites are keyed on the lower-cased address, so normalise here too.
+    # Otherwise an admin who typed the address with any capitals could never
+    # withdraw the invitation they had just sent.
     email = email.strip().lower()
 
-    invited_user = r.get(f"invited_user:{email}:org:{org.org_uuid}")
+    from src.services.orgs.invitations.service import revoke_by_email
 
-    if not invited_user:
+    if await revoke_by_email(request, db_session, org, email, current_user):
+        return {"detail": "User removed"}
+
+    # An invitation sent before they moved to the database (Redis).
+    from src.core.redis import get_redis_client
+
+    r = get_redis_client()
+    key = f"invited_user:{email}:org:{org.org_uuid}"
+    if r is None or not r.get(key):
         raise HTTPException(
             status_code=404,
             detail="User not found",
         )
 
-    r.delete(f"invited_user:{email}:org:{org.org_uuid}")
+    r.delete(key)
+    audit_event(
+        request, action="members.invite.cancelled", org_id=org_id, actor=current_user,
+        target_type="invite", target_name=email,
+    )
 
     return {"detail": "User removed"}

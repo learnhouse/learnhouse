@@ -9,8 +9,11 @@ import { OrgContext } from '@components/Contexts/OrgContext'
 import { SessionContext } from '@components/Contexts/LHSessionContext'
 import { LearnHouseInternalContext, useLearnHouseInternal } from './context'
 import { LearnHouseProvider, useLearnHouseDefaults } from './provider'
+import { normalizeSiteUrl, runtime } from './runtime'
+import { hasLibraryResource, useOrgSlug } from './orgSlug'
 import { Completion } from './completion'
 import { useActivitySource } from './data'
+import { PortalContainerContext } from './portal'
 import { useRendererEvents } from './events'
 import { applyLocale, createI18n, setCurrentI18n } from './i18n'
 import { isRtl, resolveMode, themeToStyle } from './theme'
@@ -102,7 +105,15 @@ function ActivityView(props: LearnHouseActivityProps) {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 60_000 } } }))
 
   const source = useActivitySource(props)
-  const { activity, course, org } = source
+  const { activity, course } = source
+
+  // Library resources link to and frame the LearnHouse site: the provider's
+  // siteUrl, else this activity's. Their addresses carry the org's slug.
+  if (!runtime.siteUrl && props.siteUrl) runtime.siteUrl = normalizeSiteUrl(props.siteUrl)
+  const showsResource = useMemo(() => hasLibraryResource(activity?.content), [activity?.content])
+  const needsOrgSlug = !!runtime.siteUrl && showsResource
+  const orgSlug = useOrgSlug(internal.client, source.org?.org_uuid, needsOrgSlug)
+  const org = useMemo(() => (orgSlug ? { ...source.org, slug: orgSlug } : source.org), [source.org, orgSlug])
 
   const isAssignment = activity?.activity_type === 'TYPE_ASSIGNMENT'
   // Completion is saved for a signed-in learner on activities that came from
@@ -112,6 +123,8 @@ function ActivityView(props: LearnHouseActivityProps) {
   const watchEnd = (props.trackCompletion ?? false) || completion === 'scroll'
 
   const rootRef = useRef<HTMLDivElement>(null)
+  // Dialogs and popovers mount here, inside the styled and themed root.
+  const [portalHost, setPortalHost] = useState<HTMLDivElement | null>(null)
   const { sentinelRef } = useRendererEvents(rootRef, internal.emit, {
     enabled: source.status === 'ready',
     activityId: activity?.activity_uuid,
@@ -167,7 +180,7 @@ function ActivityView(props: LearnHouseActivityProps) {
             internal.emit({ type: 'error', error })
           }}
         >
-          <OrgContext.Provider value={{ org, isUserPartOfTheOrg: signedIn, orgslug: org?.slug ?? '' }}>
+          <OrgContext.Provider value={{ org, isUserPartOfTheOrg: signedIn, orgslug: (org as any)?.slug ?? '' }}>
             <SessionContext.Provider value={internal.session}>
               {isAssignment ? (
                 <Suspense fallback={props.fallback ?? null}>
@@ -213,8 +226,11 @@ function ActivityView(props: LearnHouseActivityProps) {
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
         <div ref={rootRef} className={rootClass} style={rootStyle} dir={dir} lang={locale} data-lh-status={source.status}>
-          <div className="lh-activity-body">{body}</div>
-          {signedIn && <SharedToaster />}
+          <PortalContainerContext.Provider value={portalHost}>
+            <div className="lh-activity-body">{body}</div>
+            {signedIn && <SharedToaster />}
+          </PortalContainerContext.Provider>
+          <div ref={setPortalHost} className="lh-portal-host" />
         </div>
       </QueryClientProvider>
     </I18nextProvider>
@@ -232,7 +248,7 @@ export function LearnHouseActivity(props: LearnHouseActivityProps) {
   const { client } = useContext(LearnHouseInternalContext)
   if (!client && props.baseUrl) {
     return (
-      <LearnHouseProvider baseUrl={props.baseUrl} token={props.token} session={props.session} getSession={props.getSession}>
+      <LearnHouseProvider baseUrl={props.baseUrl} siteUrl={props.siteUrl} token={props.token} session={props.session} getSession={props.getSession}>
         <ActivityView {...props} />
       </LearnHouseProvider>
     )

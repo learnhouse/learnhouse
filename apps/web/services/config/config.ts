@@ -81,8 +81,9 @@ const getCookieValue = (name: string): string | null => {
 }
 
 // Dynamic config getters - these are functions to ensure runtime values are used
+// Case-insensitive: CLI installs before 1.7.0 wrote "True".
 const getLEARNHOUSE_HTTP_PROTOCOL = () =>
-  (getConfig('NEXT_PUBLIC_LEARNHOUSE_HTTPS') === 'true') ? 'https://' : 'http://'
+  (getConfig('NEXT_PUBLIC_LEARNHOUSE_HTTPS').toLowerCase() === 'true') ? 'https://' : 'http://'
 const getLEARNHOUSE_BACKEND_URL = () => getConfig('NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL', 'http://localhost/')
 const getLEARNHOUSE_DOMAIN = () => {
   // 1. Env var (backward compat for existing deploys)
@@ -181,6 +182,12 @@ export const getServerAPIUrl = () => {
 }
 
 export const getBackendUrl = () => getLEARNHOUSE_BACKEND_URL()
+
+// Server-side only: backend base without a trailing slash, over the internal
+// network when LEARNHOUSE_INTERNAL_API_URL is set. For route handlers that
+// proxy to the API; never use it for URLs sent to the browser.
+export const getServerBackendUrl = (fallback = 'http://localhost/'): string =>
+  getInternalBackendUrl() || (getConfig('NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL') || fallback).replace(/\/+$/, '')
 
 /**
  * Get the upgrade/plan URL for a given org.
@@ -438,7 +445,34 @@ export type DeploymentMode = 'saas' | 'oss' | 'ee'
  * Defaults to 'oss' when cookie is absent (safe fallback, blocks EE features).
  */
 export const getDeploymentMode = (): DeploymentMode => {
-  return (getCookieValue('LH_mode') as DeploymentMode) || 'oss'
+  if (typeof window === 'undefined') {
+    // Server render: there is no document.cookie, so use the instance mode the
+    // root layout resolved for this process (see setServerDeploymentMode).
+    // Falling back to 'oss' here made every mode/plan branch render one thing
+    // on the server and another in the browser (React #418 on sign-in pages).
+    return serverDeploymentMode() || 'oss'
+  }
+  // The same value the server rendered with, written on <html> by the root
+  // layout; the cookie is only a fallback (it can be blocked).
+  const fromHtml = asDeploymentMode(document.documentElement?.getAttribute('data-lh-mode'))
+  return fromHtml || asDeploymentMode(getCookieValue('LH_mode')) || 'oss'
+}
+
+function asDeploymentMode(v: unknown): DeploymentMode | null {
+  return v === 'saas' || v === 'ee' || v === 'oss' ? v : null
+}
+
+// The deployment mode is a property of the instance, not of the request, so a
+// process-wide value is safe to share across concurrent server renders.
+const SERVER_MODE_KEY = '__LH_SERVER_DEPLOYMENT_MODE__'
+
+function serverDeploymentMode(): DeploymentMode | null {
+  return asDeploymentMode((globalThis as any)[SERVER_MODE_KEY])
+}
+
+/** Record the instance mode for server renders. Called by the root layout. */
+export function setServerDeploymentMode(mode: DeploymentMode): void {
+  ;(globalThis as any)[SERVER_MODE_KEY] = mode
 }
 
 /**

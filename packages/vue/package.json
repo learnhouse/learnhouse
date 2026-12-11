@@ -1,6 +1,6 @@
 {
   "name": "@learnhouse/vue",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "description": "Render LearnHouse activities in any Vue 3 app, with the same blocks and styles as LearnHouse itself.",
   "type": "module",
   "module": "./dist/index.js",
@@ -50,19 +50,19 @@
     "vue": "^3.3.0"
   },
   "dependencies": {
-    "@learnhouse/react": "1.4.4",
-    "@learnhouse/sdk": "1.4.4",
+    "@learnhouse/react": "1.4.5",
+    "@learnhouse/sdk": "1.4.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@vue/test-utils": "^2.5.1",
-    "jsdom": "^31.0.0",
+    "@types/node": "^26.6.11",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.0.1",
     "tsup": "^9.0.0",
     "typescript": "6.0.3",
-    "vitest": "^5.1.0",
-    "vue": "^3.5.45"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
   },
   "publishConfig": {
     "access": "public"

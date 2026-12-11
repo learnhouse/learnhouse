@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.4-alpine AS base
+FROM oven/bun:1.4.5-alpine AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -27,10 +27,11 @@ RUN if [ "$LEARNHOUSE_PUBLIC" = "true" ] || { [ -L /app/ee ] && [ ! -e /app/ee ]
 # Commit sha from CI; lets Next tell deploys apart (see generateBuildId)
 ARG BUILD_ID
 ENV BUILD_ID=$BUILD_ID
-RUN bun run build
+# Type checking the whole app needs more than Node's default 4 GB heap.
+RUN NODE_OPTIONS=--max-old-space-size=6144 bun run build
 
 # Production image: the Next.js standalone server runs on Bun
-FROM oven/bun:1.4.4-alpine AS runner
+FROM oven/bun:1.4.5-alpine AS runner
 WORKDIR /app
 
 RUN apk upgrade --no-cache && apk add --no-cache curl

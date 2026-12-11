@@ -107,7 +107,7 @@ def sync_database_url(url: Optional[str] = None) -> str:
         from config.config import get_learnhouse_config
 
         url = str(get_learnhouse_config().database_config.sql_connection_string)
-    for prefix in ("postgresql+asyncpg://", "postgresql+psycopg2://", "postgres://"):
+    for prefix in ("postgresql+asyncpg://", "postgresql+psycopg2://", "postgresql+psycopg://", "postgres://"):
         if url.startswith(prefix):
             return "postgresql://" + url[len(prefix):]
     return url
@@ -152,24 +152,57 @@ def _migration_lock(connection: Connection) -> Iterator[None]:
         connection.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": ADVISORY_LOCK_KEY})
 
 
-def _ensure_extensions(engine) -> None:
+# Set once a startup finds the database without pgvector; AI search then
+# neither creates nor indexes into its vector table.
+_pgvector_missing = False
+
+
+def pgvector_available() -> bool:
+    """False when this process found the database without pgvector."""
+    return not _pgvector_missing
+
+
+def _ensure_extensions(engine) -> bool:
+    """Create the pgvector extension. Returns whether it is available."""
+    global _pgvector_missing
     if engine.dialect.name != "postgresql":
-        return
+        return True
     try:
         with engine.begin() as connection:
             connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     except Exception as exc:
+        _pgvector_missing = True
         logger.warning(
             "pgvector extension not available; RAG features will be disabled. "
             "Install pgvector on your PostgreSQL server to enable the course chatbot. Error: %s",
             exc,
         )
+        return False
+    _pgvector_missing = False
+    return True
 
 
-def reconcile(connection: Connection, metadata: MetaData, *, indexes: bool = True) -> tuple[list[str], list[str]]:
+def _vector_tables(metadata: MetaData) -> set[str]:
+    """Tables with a pgvector column; they can't exist without the extension."""
+    from pgvector.sqlalchemy import Vector
+
+    return {
+        table.name for table in metadata.tables.values()
+        if any(isinstance(column.type, Vector) for column in table.columns)
+    }
+
+
+def reconcile(
+    connection: Connection,
+    metadata: MetaData,
+    *,
+    indexes: bool = True,
+    exclude_tables: frozenset[str] = frozenset(),
+) -> tuple[list[str], list[str]]:
     """Add the tables, columns (and indexes) the models have and the database
     lacks. Returns (applied, skipped) descriptions; anything that could lose
-    data (drops, type or nullability changes) is only reported."""
+    data (drops, type or nullability changes) is only reported. Tables in
+    ``exclude_tables`` are left alone."""
     diffs = compare_metadata(MigrationContext.configure(connection), metadata)
     operations = Operations(MigrationContext.configure(connection))
     applied: list[str] = []
@@ -179,6 +212,8 @@ def reconcile(connection: Connection, metadata: MetaData, *, indexes: bool = Tru
     ordered = sorted(diffs, key=lambda d: 0 if isinstance(d, tuple) and d[0] == "add_table" else 1)
     for diff in ordered:
         kind = diff[0] if isinstance(diff, tuple) else None
+        if exclude_tables and _diff_table(diff) in exclude_tables:
+            continue
         if kind == "add_table":
             table = diff[1]
             table.create(connection, checkfirst=True)
@@ -212,28 +247,122 @@ def reconcile(connection: Connection, metadata: MetaData, *, indexes: bool = Tru
     return applied, skipped
 
 
-def build_indexes_concurrently(engine, indexes: list[tuple[str, str, list[str]]]) -> list[str]:
+def _diff_table(diff) -> Optional[str]:
+    """Name of the table an autogenerate diff is about, when it says."""
+    if not isinstance(diff, tuple) or len(diff) < 2:
+        return None
+    kind, target = diff[0], diff[1]
+    if kind == "add_table":
+        return target.name
+    if kind == "add_index":
+        return target.table.name
+    if kind == "add_column":
+        return diff[2]
+    return None
+
+
+# Unique indexes the app relies on that migrations build concurrently: each
+# startup checks they exist and are valid (a failed or killed concurrent build
+# leaves none, or an invalid one), and rebuilds them after removing the
+# duplicates they would refuse. (name, table, columns, options), see
+# ``build_indexes_concurrently``.
+UNIQUE_INDEX_GUARDS: tuple[tuple, ...] = (
+    ("uq_userorganization_user_org", "userorganization", ["user_id", "org_id"], {
+        "unique": True,
+        # One row per person and org: the strongest built-in role, then the oldest.
+        "before": [
+            "DELETE FROM userorganization WHERE id IN ("
+            "  SELECT id FROM ("
+            "    SELECT id, ROW_NUMBER() OVER ("
+            "      PARTITION BY user_id, org_id ORDER BY COALESCE(role_id, 2147483647), id"
+            "    ) AS rn FROM userorganization"
+            "  ) ranked WHERE rn > 1"
+            ")"
+        ],
+    }),
+    ("uq_org_invitation_pending_email", "org_invitation", ["org_id", "email"], {
+        "unique": True,
+        "where": "status = 'pending'",
+        # The newest pending invitation per org and address stays.
+        "before": [
+            "UPDATE org_invitation SET status = 'revoked' "
+            "WHERE status = 'pending' AND id NOT IN ("
+            "  SELECT MAX(id) FROM org_invitation WHERE status = 'pending' GROUP BY org_id, email"
+            ")"
+        ],
+    }),
+)
+
+# A concurrent build waits for every older transaction; under the migration
+# lock that would hold up every replica's startup. Give up quickly instead:
+# the guard above retries on the next start.
+BUILD_LOCK_TIMEOUT = "10s"
+BUILD_STATEMENT_TIMEOUT = "10min"
+
+
+def guarded_indexes_to_build(connection: Connection) -> list[tuple]:
+    """The ``UNIQUE_INDEX_GUARDS`` entries missing or invalid (Postgres only),
+    an invalid one dropped first."""
+    if connection.dialect.name != "postgresql":
+        return []
+    names = [guard[0] for guard in UNIQUE_INDEX_GUARDS]
+    valid = dict(connection.execute(
+        text(
+            "SELECT c.relname, i.indisvalid FROM pg_class c JOIN pg_index i ON i.indexrelid = c.oid "
+            "WHERE c.relname = ANY(:names)"
+        ),
+        {"names": names},
+    ).all())
+    inspector = inspect(connection)
+    todo = []
+    for name, table, columns, options in UNIQUE_INDEX_GUARDS:
+        if valid.get(name) is True or not inspector.has_table(table):
+            continue
+        before = list(options.get("before", ()))
+        if name in valid:
+            quote = connection.dialect.identifier_preparer.quote
+            before.insert(0, f"DROP INDEX CONCURRENTLY IF EXISTS {quote(name)}")
+        todo.append((name, table, columns, {**options, "before": before}))
+    return todo
+
+
+def build_indexes_concurrently(engine, indexes: list[tuple]) -> list[str]:
     """Build indexes that migrations deferred, outside any transaction.
 
     ``CREATE INDEX CONCURRENTLY`` can't run inside the migration transaction
     (it would also wait on that transaction forever), but unlike a plain build
-    it doesn't block writes to a live table while it runs. A failure is logged,
-    not raised: these indexes only speed reads up. Returns the names built.
+    it doesn't block writes to a live table while it runs. Each entry is
+    ``(name, table, columns)`` or ``(name, table, columns, options)`` with
+    options ``unique`` (bool), ``where`` (a partial index's predicate, trusted
+    SQL from the migration) and ``before`` (statements run just before the
+    build, such as removing duplicates a unique index would refuse). A failure
+    is logged, not raised: the app keeps working without the index (a unique
+    one is logged as an error, since it is what enforces the rule). Returns
+    the names built.
     """
     built: list[str] = []
     if not indexes:
         return built
     with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+        connection.exec_driver_sql(f"SET lock_timeout = '{BUILD_LOCK_TIMEOUT}'")
+        connection.exec_driver_sql(f"SET statement_timeout = '{BUILD_STATEMENT_TIMEOUT}'")
         quote = connection.dialect.identifier_preparer.quote
-        for name, table, columns in indexes:
+        for entry in indexes:
+            name, table, columns = entry[:3]
+            options = entry[3] if len(entry) > 3 else {}
             column_list = ", ".join(quote(column) for column in columns)
+            unique = "UNIQUE " if options.get("unique") else ""
+            where = f" WHERE {options['where']}" if options.get("where") else ""
             try:
+                for statement in options.get("before", ()):
+                    connection.execute(text(statement))
                 connection.execute(
-                    text(f"CREATE INDEX CONCURRENTLY IF NOT EXISTS {quote(name)} ON {quote(table)} ({column_list})")
+                    text(f"CREATE {unique}INDEX CONCURRENTLY IF NOT EXISTS {quote(name)} ON {quote(table)} ({column_list}){where}")
                 )
                 built.append(name)
             except Exception as exc:
-                logger.warning("Could not build index %s on %s, reads stay slower without it: %s", name, table, exc)
+                log = logger.error if unique else logger.warning
+                log("Could not build index %s on %s, reads stay slower without it: %s", name, table, exc)
                 # A failed concurrent build leaves an invalid index behind that
                 # writes still have to maintain.
                 try:
@@ -249,7 +378,7 @@ def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = N
     metadata = metadata if metadata is not None else load_models()
     engine = create_engine(sync_database_url(url), poolclass=NullPool)
     try:
-        _ensure_extensions(engine)
+        exclude = frozenset() if _ensure_extensions(engine) else frozenset(_vector_tables(metadata))
         heads = head_revisions()
         deferred: list[tuple[str, str, list[str]]] = []
         with engine.connect() as lock_connection, _migration_lock(lock_connection):
@@ -258,23 +387,36 @@ def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = N
                 has_tables = any(inspect(connection).has_table(name) for name in metadata.tables)
                 if not report.before and not has_tables:
                     report.state = "empty"
-                    metadata.create_all(connection)
+                    metadata.create_all(
+                        connection, tables=[t for t in metadata.sorted_tables if t.name not in exclude]
+                    )
                     command.stamp(alembic_config(connection), "heads")
                 elif not report.before:
                     report.state = "unstamped"
-                    report.reconciled, report.skipped = reconcile(connection, metadata)
+                    report.reconciled, report.skipped = reconcile(connection, metadata, exclude_tables=exclude)
                     command.stamp(alembic_config(connection), "heads")
                 else:
                     command.upgrade(alembic_config(connection, deferred), "heads")
                     # Safety net for a migration someone forgot. Indexes are
                     # left to migrations here: building one can lock a large
                     # table for a while on a live database.
-                    report.reconciled, report.skipped = reconcile(connection, metadata, indexes=False)
+                    report.reconciled, report.skipped = reconcile(
+                        connection, metadata, indexes=False, exclude_tables=exclude
+                    )
                 report.after = current_revisions(connection)
                 if report.after != heads:
                     raise SchemaMigrationError(f"database at {report.after} after migrating, expected {heads}")
             # Still under the lock, so another replica doesn't start the same
             # builds.
+            # Unique indexes a failed or killed build left missing or invalid
+            # (not already queued by a migration just now).
+            # Best effort: a failed check must never stop the API starting.
+            try:
+                with engine.connect() as connection:
+                    queued = {entry[0] for entry in deferred}
+                    deferred += [entry for entry in guarded_indexes_to_build(connection) if entry[0] not in queued]
+            except Exception:
+                logger.exception("Could not check the guarded unique indexes; skipping their rebuild")
             built = build_indexes_concurrently(engine, deferred)
     except SchemaMigrationError:
         raise

@@ -9,7 +9,6 @@ import { SIGNUP_URL } from '@/lib/cta'
 import '../demos.css'
 import { clampDescription, socialMetadata } from '../../../lib/seo'
 
-export const dynamicParams = false
 
 export function generateStaticParams() {
   return demos.map((d) => ({ id: d.id }))

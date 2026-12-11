@@ -1,21 +1,22 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
+import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
 import React from 'react'
 import toast from 'react-hot-toast'
 import {
-  ArrowLeftRight,
-  BookCopy,
-  Download,
-  ExternalLink,
-  Expand,
-  Gamepad2,
-  LayoutGrid,
-  Library,
-  Loader2,
-  Podcast,
-  Trash2,
-  Upload,
-  Users,
-} from 'lucide-react'
+  ArrowSquareOut,
+  ArrowsLeftRight,
+  ArrowsOut,
+  BookOpen,
+  Books,
+  ChalkboardSimple,
+  CircleNotch,
+  DownloadSimple,
+  Garage,
+  Headphones,
+  Lightning,
+  Trash,
+  UploadSimple,
+} from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
@@ -27,17 +28,18 @@ import ResourcePicker, {
   type SelectedResource,
 } from '@components/Dashboard/Library/ResourcePicker'
 import { createMedia, getMediaById, getMediaFileDirectory } from '@services/media/media-resource'
-import { buildEmbedUrl, buildResourceUrl, type ResourceKind } from '@/lib/library/resourceEmbed'
+import { isEmbedKind, resourceFrameUrl, resourceLinkUrl, type ResourceKind } from '@/lib/library/resourceEmbed'
+import ResourceFrame from '@components/Objects/Activities/Resource/ResourceFrame'
 
 const UPLOAD_ACCEPT =
   'image/*,video/*,audio/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip'
 
 const RESOURCE_ICONS: Partial<Record<ResourceKind, any>> = {
-  course: BookCopy,
-  podcast: Podcast,
-  community: Users,
-  board: LayoutGrid,
-  playground: Gamepad2,
+  course: BookOpen,
+  podcast: Headphones,
+  community: Garage,
+  board: ChalkboardSimple,
+  playground: Lightning,
 }
 
 /** The subset of a Media row the block caches so it can paint before refetching. */
@@ -65,11 +67,14 @@ function LibraryBlockComponent(props: NodeViewProps) {
   const resourceUuid: string | null = props.node.attrs.resourceUuid
   const resourceType: ResourceKind | null = props.node.attrs.resourceType
   const snapshot = props.node.attrs.snapshot
-  const display: string = props.node.attrs.display || 'inline'
+  // Resources show inside the lesson unless the author picked a card
+  // ('embed' is what older blocks saved for inline).
+  const showCard = props.node.attrs.display === 'card'
 
   const [pickerOpen, setPickerOpen] = React.useState(false)
   const [lightboxOpen, setLightboxOpen] = React.useState(false)
   const [uploading, setUploading] = React.useState(false)
+  const [unavailableUrl, setUnavailableUrl] = React.useState<string | null>(null)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   const isMedia = resourceType === 'media'
@@ -164,7 +169,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
       return (
         <NodeViewWrapper className="my-4">
           <div className="flex items-center justify-center gap-3 py-8 bg-white rounded-lg nice-shadow">
-            <Library className="text-slate-300" size={32} />
+            <Books className="text-slate-300" size={32} />
             <p className="text-slate-500">{t('library.no_resource_selected')}</p>
           </div>
         </NodeViewWrapper>
@@ -172,22 +177,23 @@ function LibraryBlockComponent(props: NodeViewProps) {
     }
     return (
       <NodeViewWrapper className="my-4">
+      <EditorBlockFrame editable={true} node={props.node} editor={props.editor} getPos={props.getPos} selected={props.selected} tone="document">
         <div
           className="flex flex-col items-center justify-center gap-4 py-8 bg-white rounded-lg text-slate-700 px-4 border-2 border-dashed border-slate-200 text-sm"
           contentEditable={false}
         >
           {uploading ? (
-            <Loader2 className="animate-spin text-slate-400" size={32} />
+            <CircleNotch className="animate-spin text-slate-400" size={32} />
           ) : (
             <>
-              <Library className="text-slate-300" size={40} />
+              <Books className="text-slate-300" size={40} />
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setPickerOpen(true)}
                   className="p-2 px-4 bg-slate-700 hover:bg-slate-800 rounded-lg text-white transition-colors gap-2 items-center flex text-sm font-medium"
                 >
-                  <Library size={16} />
+                  <Books size={16} />
                   <span>{t('library.choose_from_library')}</span>
                 </button>
                 <button
@@ -195,7 +201,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
                   onClick={() => fileInputRef.current?.click()}
                   className="p-2 px-4 bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-700 transition-colors gap-2 items-center flex text-sm font-medium"
                 >
-                  <Upload size={16} />
+                  <UploadSimple size={16} />
                   <span>{t('library.upload_to_library')}</span>
                 </button>
               </div>
@@ -211,6 +217,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
           />
         </div>
         {picker}
+      </EditorBlockFrame>
       </NodeViewWrapper>
     )
   }
@@ -231,7 +238,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
           title={t('library.preview')}
           className="p-1.5 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white nice-shadow text-slate-600"
         >
-          <Expand size={14} />
+          <ArrowsOut size={14} />
         </button>
       )}
       {downloadUrl && (
@@ -240,7 +247,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
           title={t('media.download')}
           className="p-1.5 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white nice-shadow text-slate-600"
         >
-          <Download size={14} />
+          <DownloadSimple size={14} />
         </a>
       )}
       {isEditable && (
@@ -251,7 +258,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
             title={t('library.replace_resource')}
             className="p-1.5 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white nice-shadow text-slate-600"
           >
-            <ArrowLeftRight size={14} />
+            <ArrowsLeftRight size={14} />
           </button>
           <button
             type="button"
@@ -259,7 +266,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
             title={t('library.remove_resource')}
             className="p-1.5 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white nice-shadow text-rose-600"
           >
-            <Trash2 size={14} />
+            <Trash size={14} />
           </button>
         </>
       )}
@@ -269,6 +276,7 @@ function LibraryBlockComponent(props: NodeViewProps) {
   if (isMedia) {
     return (
       <NodeViewWrapper className="my-4">
+      <EditorBlockFrame editable={isEditable} node={props.node} editor={props.editor} getPos={props.getPos} selected={props.selected} tone="document">
         <div className="group relative" contentEditable={false}>
           <div className="absolute top-2 end-2 z-10">{toolbar}</div>
           <MediaViewer
@@ -284,65 +292,84 @@ function LibraryBlockComponent(props: NodeViewProps) {
           onOpenChange={setLightboxOpen}
         />
         {picker}
+      </EditorBlockFrame>
       </NodeViewWrapper>
     )
   }
 
   // Other library resources (course, podcast, community, board, playground).
   const kind = (resourceType || 'course') as ResourceKind
-  const Icon = RESOURCE_ICONS[kind] || Library
-  const baseUrl = org?.slug ? buildResourceUrl(kind, resourceUuid, org.slug) : null
+  const Icon = RESOURCE_ICONS[kind] || Books
+  const orgslug: string = org?.slug || ''
+  const linkUrl = orgslug ? resourceLinkUrl(kind, resourceUuid, orgslug) : null
+  const inlineUrl = orgslug ? resourceFrameUrl(kind, resourceUuid, orgslug) : null
+  // An embed with nothing to show here (private, deleted...) becomes the card.
+  const frameUrl = showCard || unavailableUrl === inlineUrl ? null : inlineUrl
 
   return (
     <NodeViewWrapper className="my-4">
+    <EditorBlockFrame editable={isEditable} node={props.node} editor={props.editor} getPos={props.getPos} selected={props.selected} tone="document">
       <div className="group relative" contentEditable={false}>
-        <div className="absolute top-2 end-2 z-10">{toolbar}</div>
+        <div className="absolute top-2 end-2 z-10 flex items-center gap-1">
+          {frameUrl && linkUrl && (
+            <a
+              href={linkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t('library.open')}
+              className="p-1.5 rounded-md bg-white/90 backdrop-blur-sm hover:bg-white nice-shadow text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ArrowSquareOut size={14} />
+            </a>
+          )}
+          {toolbar}
+        </div>
 
-        {display === 'embed' && baseUrl ? (
-          <div className="w-full rounded-xl overflow-hidden nice-shadow bg-white" style={{ height: '70vh', minHeight: 420 }}>
-            <iframe
-              src={buildEmbedUrl(kind, baseUrl)}
-              title={name}
-              className="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-              allowFullScreen
-            />
-          </div>
+        {frameUrl ? (
+          // Plays and podcasts size themselves to what they show; whole pages
+          // (courses, communities, boards) get a tall scrolling frame.
+          <ResourceFrame
+            key={frameUrl}
+            src={frameUrl}
+            title={name}
+            autoHeight={isEmbedKind(kind)}
+            className="h-[70vh] min-h-[420px]"
+            onUnavailable={() => setUnavailableUrl(frameUrl)}
+          />
         ) : (
           <div className="flex items-center gap-3 bg-white rounded-xl nice-shadow px-4 py-3">
             <Icon size={22} className="text-slate-400 flex-shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-gray-900 truncate">{name}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+              <p className="text-[11px] font-semibold text-gray-500">
                 {t(`library.tabs.${kind}s`)}
               </p>
             </div>
-            {baseUrl && (
+            {linkUrl && (
               <a
-                href={baseUrl}
+                href={linkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-800 transition-colors"
               >
-                <ExternalLink size={14} /> {t('library.open')}
+                <ArrowSquareOut size={14} /> {t('library.open')}
               </a>
             )}
           </div>
         )}
 
-        {isEditable && baseUrl && (
+        {isEditable && inlineUrl && unavailableUrl !== inlineUrl && (
           <button
             type="button"
-            onClick={() =>
-              props.updateAttributes({ display: display === 'embed' ? 'card' : 'embed' })
-            }
+            onClick={() => props.updateAttributes({ display: showCard ? 'inline' : 'card' })}
             className="mt-2 text-xs font-medium text-gray-400 hover:text-gray-700 transition-colors"
           >
-            {display === 'embed' ? t('library.show_as_card') : t('library.show_inline')}
+            {showCard ? t('library.show_inline') : t('library.show_as_card')}
           </button>
         )}
       </div>
       {picker}
+    </EditorBlockFrame>
     </NodeViewWrapper>
   )
 }

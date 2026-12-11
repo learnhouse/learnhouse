@@ -41,6 +41,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.requests import Request
 
 from config.config import get_learnhouse_config
+from src.core.ee_hooks import audit_event
 from src.db.mcp_oauth import MCPOAuthClient, MCPOAuthCode, MCPOAuthGrant, MCPOAuthToken
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
@@ -135,6 +136,14 @@ def mcp_resource_url(request: Request) -> str:
     if configured:
         return configured.rstrip("/")
     return f"{_request_origin(request)}/mcp"
+
+
+def canonical_resource(value: str) -> str:
+    """A resource indicator without query, fragment or trailing slash, so
+    clients that send the endpoint URL with options (?toolsets=...) still
+    name the same server."""
+    parsed = urlparse(value)
+    return parsed._replace(query="", fragment="").geturl().rstrip("/")
 
 
 def issuer_url(request: Request) -> str:
@@ -313,7 +322,11 @@ async def register_client(payload: Any, db_session: AsyncSession) -> dict[str, A
     redirect_uris = [validate_redirect_uri(u) for u in redirect_uris]
 
     grant_types = payload.get("grant_types") or ["authorization_code", "refresh_token"]
-    if not isinstance(grant_types, list) or "authorization_code" not in grant_types:
+    if (
+        not isinstance(grant_types, list)
+        or not all(isinstance(g, str) for g in grant_types)
+        or "authorization_code" not in grant_types
+    ):
         raise OAuthError(
             "invalid_client_metadata", "grant_types must include authorization_code"
         )
@@ -484,8 +497,8 @@ async def start_authorization(
     except OAuthError as e:
         raise fail(e.error, e.description)
 
-    resource = params.get("resource") or mcp_resource_url(request)
-    if resource.rstrip("/") != mcp_resource_url(request):
+    resource = canonical_resource(params.get("resource") or mcp_resource_url(request))
+    if resource != mcp_resource_url(request):
         raise fail("invalid_target", "Tokens can only be issued for this server's MCP endpoint")
 
     signed = sign_authorization_request(
@@ -495,7 +508,7 @@ async def start_authorization(
             "state": state,
             "code_challenge": challenge,
             "scope": format_scope(scopes),
-            "resource": resource.rstrip("/"),
+            "resource": resource,
             "iss": issuer_url(request),
         }
     )
@@ -601,6 +614,12 @@ async def decide_authorization(
         raise OAuthError("invalid_client", "This app is no longer registered")
 
     if not approve:
+        if org_id is not None:
+            audit_event(
+                None, action="integrations.mcp.grant_denied", org_id=org_id, actor=user,
+                target_type="mcp_app", target_id=client.client_id, target_name=client.client_name,
+                outcome="denied", reason="declined_by_member", via="ui", require_member=True,
+            )
         return redirect_with(
             redirect_uri,
             {
@@ -611,7 +630,7 @@ async def decide_authorization(
             },
         )
 
-    # A real membership row: platform superadmins pass every org check, but an
+    # A real membership row: platform backoffice staff pass every org check, but an
     # app must only ever act where the member actually belongs.
     if org_id is None or not await _has_membership(user.id, org_id, db_session):
         raise OAuthError("access_denied", "Pick an organization you are a member of", 403)
@@ -674,6 +693,11 @@ async def decide_authorization(
         )
     )
     await db_session.commit()
+    audit_event(
+        None, action="integrations.mcp.grant_approved", org_id=org_id, actor=user,
+        target_type="mcp_app", target_id=grant.grant_uuid, target_name=client.client_name,
+        details={"scope": grant.scope, "replaced_connections": len(previous)}, via="ui",
+    )
     return redirect_with(redirect_uri, {"code": code, "state": state, "iss": issuer})
 
 
@@ -794,7 +818,7 @@ async def _exchange_code(
         raise OAuthError("invalid_grant", "redirect_uri does not match the authorization request")
     if not _pkce_ok(form.get("code_verifier"), challenge):
         raise OAuthError("invalid_grant", "PKCE verification failed")
-    asked_resource = (form.get("resource") or "").rstrip("/")
+    asked_resource = canonical_resource(form.get("resource") or "")
     if asked_resource and resource and asked_resource != resource:
         raise OAuthError("invalid_target", "resource does not match the authorization request")
 
@@ -821,15 +845,24 @@ async def _exchange_refresh(
     if grant is None or grant.client_id != client.client_id:
         raise OAuthError("invalid_grant", "refresh_token was not issued to this client")
 
+    if grant.revoked_at is not None:
+        # Disconnected (revoked, replaced or cut off): its tokens were revoked
+        # with it, which is not a replay.
+        raise OAuthError("invalid_grant", "refresh_token expired or was revoked")
     if token.revoked_at is not None:
         # A rotated-out refresh token came back: someone holds a copy. Kill the
         # whole grant so neither copy works (OAuth 2.1 section 4.3.1).
-        if grant.revoked_at is None:
-            logger.warning("mcp-oauth: refresh token replay, revoking grant %s", grant.grant_uuid)
-            await _revoke_grant(grant.id, db_session)
-            await db_session.commit()
+        logger.warning("mcp-oauth: refresh token replay, revoking grant %s", grant.grant_uuid)
+        await _revoke_grant(grant.id, db_session)
+        await db_session.commit()
+        audit_event(
+            request, action="integrations.mcp.refresh_replay", org_id=grant.org_id, actor=grant.user_id,
+            target_type="mcp_app", target_id=grant.grant_uuid, target_name=client.client_name,
+            outcome="denied", reason="refresh_token_reused", details={"connection_revoked": True},
+            via="system",
+        )
         raise OAuthError("invalid_grant", "refresh_token was already used")
-    if grant.revoked_at is not None or token.expires_at < _now():
+    if token.expires_at < _now():
         raise OAuthError("invalid_grant", "refresh_token expired or was revoked")
     if not await _grant_user_still_valid(grant, db_session):
         # Ended for good: a later reconnect starts a new connection rather
@@ -966,10 +999,10 @@ async def verify_access_token(
         )
         await db_session.commit()
 
-    # Never a superadmin through an app: the connection is bound to the org
+    # Never a backoffice staff member through an app: the connection is bound to the org
     # the member picked, and platform-wide power must not reach a third party.
     data = user.model_dump()
-    data["is_superadmin"] = False
+    data["is_backoffice_staff"] = False
     return OAuthPrincipal(
         user=PublicUser(**data),
         org_id=grant.org_id,
@@ -1034,7 +1067,8 @@ async def list_grants(
 
 
 async def revoke_grant_by_uuid(
-    grant_uuid: str, org_id: int, db_session: AsyncSession, user_id: Optional[int] = None
+    grant_uuid: str, org_id: int, db_session: AsyncSession, user_id: Optional[int] = None,
+    actor: Any = None,
 ) -> bool:
     query = select(MCPOAuthGrant).where(
         MCPOAuthGrant.grant_uuid == grant_uuid,
@@ -1048,6 +1082,13 @@ async def revoke_grant_by_uuid(
         return False
     await _revoke_grant(grant.id, db_session)
     await db_session.commit()
+    client = await get_client(grant.client_id, db_session)
+    audit_event(
+        None, action="integrations.mcp.grant_revoked", org_id=org_id, actor=actor,
+        target_type="mcp_app", target_id=grant.grant_uuid,
+        target_name=getattr(client, "client_name", None),
+        details={"owner_user_id": grant.user_id}, via="ui",
+    )
     return True
 
 

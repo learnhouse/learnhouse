@@ -1,12 +1,14 @@
-from typing import List
+from typing import List, Optional
 from uuid import uuid4
 import json
 import logging
 from sqlmodel import select, or_, and_, func
 from sqlalchemy import true as sa_true
 from sqlmodel.ext.asyncio.session import AsyncSession
+from src.core.ee_hooks import audit_event
 from src.core.ee_hooks import notify_ee_course_content_changed
 from src.db.usergroup_resources import UserGroupResource
+from src.services.usergroups.windows import ugr_granting, ugu_current
 from src.db.usergroup_user import UserGroupUser
 from src.db.organizations import Organization
 from src.db.organization_config import OrganizationConfig
@@ -21,6 +23,7 @@ from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, Reso
 from src.db.users import PublicUser, AnonymousUser, User, UserReadAuthor, APITokenUser
 from src.db.courses.courses import (
     Course,
+    CourseCompletionConfig,
     CourseCreate,
     CourseRead,
     CourseUpdate,
@@ -35,6 +38,7 @@ from src.security.org_auth import require_org_create_permission
 from src.security.rbac.rbac import (
     authorization_verify_if_user_is_anon,
     authorization_verify_based_on_org_admin_status,
+    authorization_verify_based_on_roles,
 )
 from src.security.rbac import (
     AccessAction,
@@ -42,7 +46,7 @@ from src.security.rbac import (
     check_resource_access,
 )
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
-from src.security.superadmin import is_user_superadmin
+from src.security.backoffice import is_user_backoffice_staff
 from src.services.ai.rag.queue import enqueue_course, index_course
 from src.services.courses.thumbnails import upload_thumbnail
 from src.services.search.normalization import LIKE_ESCAPE_CHAR, build_like_patterns
@@ -50,9 +54,45 @@ from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track
 from fastapi import HTTPException, Request, UploadFile, status
+from pydantic import ValidationError
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+
+def _validate_course_extra_metadata(meta: dict) -> dict:
+    """Validate the keys of a course's extra_metadata that the app renders.
+
+    ``course_end`` drives the learner's completion screen (links included), so
+    it goes through the same allowlist as the org-level config: unsafe links
+    are a 400, strings are stripped and unknown keys dropped. ``None`` is left
+    alone (it clears the key on update). Other keys stay free-form headless
+    metadata.
+    """
+    course_end = meta.get("course_end")
+    if course_end is None:
+        return meta
+    try:
+        config = CourseCompletionConfig.model_validate(course_end)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid course_end: {exc.errors()[0]['msg']}",
+        )
+    return {**meta, "course_end": config.model_dump()}
+
+
+def _validate_course_seo(seo: dict) -> dict:
+    """Validate ``course.seo`` against the shared SEO schema (400 on bad input)."""
+    from src.db.seo import clean_seo
+
+    try:
+        return clean_seo(seo)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid seo: {exc.errors()[0]['msg']}",
+        )
 
 
 def _is_bare_filename(value: str) -> bool:
@@ -64,6 +104,15 @@ def _is_bare_filename(value: str) -> bool:
         return False
     return value not in (".", "..") and not value.startswith(".")
 
+
+
+def _audit_value(value):
+    """A course attribute as an audit log diff value (JSON-friendly)."""
+    if hasattr(value, "model_dump"):
+        return value.model_dump(mode="json")
+    if isinstance(value, (str, int, float, bool, dict, list)) or value is None:
+        return value
+    return str(value)
 
 async def get_course(
     request: Request,
@@ -177,8 +226,15 @@ async def get_course_meta(
     from src.services.courses.chapters import get_course_chapters
 
     # Get course with authors and organization in a single query using joins
+    from src.services.courses.translations.learner import (
+        has_published_translation,
+        note_published_translations,
+    )
+
+    # Whether it has a published language version rides along too: the
+    # router localizes the read next, and most courses have none.
     course_statement = (
-        select(Course, ResourceAuthor, User, Organization)
+        select(Course, ResourceAuthor, User, Organization, has_published_translation(Course.id))
         .outerjoin(ResourceAuthor, ResourceAuthor.resource_uuid == Course.course_uuid)  # type: ignore
         .outerjoin(User, ResourceAuthor.user_id == User.id)  # type: ignore
         .join(Organization, Organization.id == Course.org_id)  # type: ignore
@@ -196,7 +252,16 @@ async def get_course_meta(
     # Extract course, authors, and organization from results
     course = results[0][0]  # First result's Course
     org = results[0][3]  # First result's Organization
-    author_results = [(ra, u) for _, ra, u, _ in results if ra is not None and u is not None]
+    author_results = [(ra, u) for _, ra, u, _, _ in results if ra is not None and u is not None]
+    note_published_translations(db_session, course.id, results[0][4])
+    # Every author row of the course came along, which answers the access
+    # check's "is the reader an author" too.
+    from src.security.rbac.rbac import remember_resource_authors
+
+    remember_resource_authors(
+        db_session, course.course_uuid, resolve_acting_user_id(current_user) or 0,
+        [ra for _, ra, _, _, _ in results if ra is not None],
+    )
 
     # DASHBOARD context lets authors/admins/usergroup members access unpublished
     # courses; regular users still fall back to public view rules.
@@ -287,9 +352,15 @@ async def get_courses_orgslug(
     page: int = 1,
     limit: int = 10,
     include_unpublished: bool = False,
+    language: Optional[str] = None,
 ) -> List[CourseRead]:
-    # Cap limit to prevent excessive DB reads
-    limit = min(limit, 100)
+    # Cap limit to prevent excessive DB reads; never let a caller produce a
+    # negative OFFSET or LIMIT (Postgres rejects both).
+    limit = max(0, min(limit, 100))
+    page = max(1, page)
+    from src.services.courses.translations.locales import normalize_locale
+
+    language = normalize_locale(language) if language else None
 
     # Resolve API tokens to their creator so membership / ResourceAuthor
     # filters run against a real user_id rather than the token id (0).
@@ -297,7 +368,7 @@ async def get_courses_orgslug(
 
     # For anonymous users viewing public courses, try Redis cache first
     is_anon = isinstance(current_user, AnonymousUser)
-    if is_anon and not include_unpublished:
+    if is_anon and not include_unpublished and not language:
         from src.services.courses.cache import get_cached_courses_list
         cached = get_cached_courses_list(org_slug, page, limit)
         if cached is not None:
@@ -323,8 +394,8 @@ async def get_courses_orgslug(
         # org one by one, published or not (check_resource_access).
         can_view_unpublished = include_unpublished
     elif include_unpublished and not isinstance(current_user, AnonymousUser):
-        # Superadmins can always view unpublished courses
-        if await is_user_superadmin(acting_user_id, db_session):
+        # Backoffice staff can always view unpublished courses
+        if await is_user_backoffice_staff(acting_user_id, db_session):
             can_view_unpublished = True
         else:
             # Check if user has admin/editor role in this organization
@@ -374,7 +445,9 @@ async def get_courses_orgslug(
                 .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
                 .outerjoin(UserGroupUser, and_(
                     UserGroupUser.usergroup_id == UserGroupResource.usergroup_id,
-                    UserGroupUser.user_id == acting_user_id
+                    UserGroupUser.user_id == acting_user_id,
+                    ugr_granting(),
+                    ugu_current(),
                 ))
                 .outerjoin(ResourceAuthor, and_(
                     ResourceAuthor.resource_uuid == Course.course_uuid,
@@ -395,6 +468,13 @@ async def get_courses_orgslug(
                     ResourceAuthor.user_id.isnot(None)  # Courses where user is an ACTIVE resource author
                 ))
             )
+
+    if language:
+        # Courses available in that language: written in it, or with a
+        # published language version in it (same base language counts).
+        from src.services.courses.translations.filters import available_in_language
+
+        query = query.where(available_in_language(language))
 
     # Apply ordering and pagination; only use DISTINCT when outerjoins may produce duplicates
     query = query.order_by(Course.creation_date.desc()).offset(offset).limit(limit)
@@ -447,7 +527,7 @@ async def get_courses_orgslug(
         course_reads.append(course_read)
 
     # Cache the result for anonymous public views
-    if is_anon and not include_unpublished and course_reads:
+    if is_anon and not include_unpublished and not language and course_reads:
         from src.services.courses.cache import set_cached_courses_list
         set_cached_courses_list(
             org_slug, page, limit,
@@ -486,8 +566,8 @@ async def get_courses_count_orgslug(
             return 0
         _require_token_course_listing(current_user, org_id)
         query = query.where(Course.published == True)
-    elif await is_user_superadmin(acting_user_id, db_session):
-        # Superadmins see all courses (no additional filter)
+    elif await is_user_backoffice_staff(acting_user_id, db_session):
+        # Backoffice staff see all courses (no additional filter)
         pass
     else:
         # For authenticated users, count:
@@ -500,7 +580,9 @@ async def get_courses_count_orgslug(
             .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
             .outerjoin(UserGroupUser, and_(
                 UserGroupUser.usergroup_id == UserGroupResource.usergroup_id,
-                UserGroupUser.user_id == acting_user_id
+                UserGroupUser.user_id == acting_user_id,
+                ugr_granting(),
+                ugu_current(),
             ))
             .outerjoin(ResourceAuthor, and_(
                 ResourceAuthor.resource_uuid == Course.course_uuid,
@@ -531,7 +613,7 @@ def accessible_courses_filter(
     *,
     is_anonymous: bool,
     is_api_token: bool,
-    is_superadmin: bool,
+    is_backoffice_staff: bool,
 ):
     """SQL boolean selecting the courses ``acting_user_id`` may see in a listing.
 
@@ -543,7 +625,7 @@ def accessible_courses_filter(
     - Anonymous: published and public courses only.
     - API tokens: every published course in their org (the org scope is the
       caller's job).
-    - Superadmins: everything.
+    - Backoffice staff: everything.
     - Members: published public courses; published courses not attached to
       any usergroup, when they belong to the course's org; published courses
       in a usergroup they are in; and any course (drafts included) they are an
@@ -553,7 +635,7 @@ def accessible_courses_filter(
         return and_(Course.public == True, Course.published == True)  # noqa: E712
     if is_api_token:
         return Course.published == True  # noqa: E712
-    if is_superadmin:
+    if is_backoffice_staff:
         return sa_true()
 
     in_any_usergroup = (
@@ -570,6 +652,8 @@ def accessible_courses_filter(
         .where(
             UserGroupResource.resource_uuid == Course.course_uuid,
             UserGroupUser.user_id == acting_user_id,
+            ugr_granting(),
+            ugu_current(),
         )
         .exists()
     )
@@ -627,8 +711,28 @@ async def search_courses(
         Course.learnings,
         Course.tags,
     ]
+    # Published language versions are searched too (multilingual courses),
+    # so a learner finds a course by its title in their language.
+    from src.db.courses.translations import CourseTranslation, TranslationStatus
+
+    translated_columns = [
+        CourseTranslation.name, CourseTranslation.description, CourseTranslation.about,
+        CourseTranslation.learnings, CourseTranslation.tags,
+    ]
+
+    def _translated_match(pattern: str):
+        return Course.id.in_(  # type: ignore[union-attr]
+            select(CourseTranslation.course_id).where(
+                CourseTranslation.status == TranslationStatus.PUBLISHED.value,
+                or_(*(c.ilike(pattern, escape=LIKE_ESCAPE_CHAR) for c in translated_columns)),  # type: ignore[union-attr]
+            )
+        )
+
     term_filters = [
-        or_(*(column.ilike(pattern, escape=LIKE_ESCAPE_CHAR) for column in searched_columns))  # type: ignore[attr-defined]
+        or_(
+            *(column.ilike(pattern, escape=LIKE_ESCAPE_CHAR) for column in searched_columns),  # type: ignore[attr-defined]
+            _translated_match(pattern),
+        )
         for pattern in patterns
     ]
 
@@ -657,17 +761,17 @@ async def search_courses(
             return []
         _require_token_course_listing(current_user, org_id)
 
-    is_superadmin = (
+    is_backoffice_staff = (
         not is_anonymous
         and not is_api_token
-        and await is_user_superadmin(search_acting_user_id, db_session)
+        and await is_user_backoffice_staff(search_acting_user_id, db_session)
     )
     query = query.where(
         accessible_courses_filter(
             search_acting_user_id,
             is_anonymous=is_anonymous,
             is_api_token=is_api_token,
-            is_superadmin=is_superadmin,
+            is_backoffice_staff=is_backoffice_staff,
         )
     )
 
@@ -733,6 +837,8 @@ async def create_course(
     - Course creation is subject to organization limits and permissions
     """
     course = Course.model_validate(course_object)
+    if course.extra_metadata:
+        course.extra_metadata = _validate_course_extra_metadata(course.extra_metadata)
 
     # SECURITY: Check if user has permission to create courses in this organization
     # Since this is a new course, we need to check organization-level permissions
@@ -799,6 +905,11 @@ async def create_course(
         await db_session.rollback()
         raise
     index_course(course.id)
+    audit_event(
+        request, action="course.created", org_id=course.org_id, actor=current_user,
+        target_type="course", target_id=course.course_uuid, target_name=course.name,
+        details={"published": bool(course.published)},
+    )
 
     # Get course authors with their roles
     authors_statement = (
@@ -929,6 +1040,38 @@ async def update_course_thumbnail(
     return course
 
 
+async def _enforce_public_course_cap(course: Course, db_session: AsyncSession) -> None:
+    """Refuse making ``course`` public when its org already has as many public
+    courses as its plan allows (SaaS; the Free plan allows one)."""
+    from src.security.features_utils.plan_check import get_org_plan
+    from src.security.features_utils.plans import get_plan_limit
+
+    cap = get_plan_limit(await get_org_plan(course.org_id, db_session), "courses")
+    if not cap:
+        return
+    public = (
+        await db_session.execute(
+            select(func.count(Course.id)).where(
+                Course.org_id == course.org_id,
+                Course.public == True,  # noqa: E712
+                Course.id != course.id,
+            )
+        )
+    ).scalar_one()
+    if public >= cap:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "PUBLIC_COURSE_LIMIT",
+                "message": (
+                    f"Your plan allows {cap} public course{'s' if cap != 1 else ''}. "
+                    "Make another course private first, or upgrade to make every course public."
+                ),
+                "limit": cap,
+            },
+        )
+
+
 async def update_course(
     request: Request,
     course_object: CourseUpdate,
@@ -1011,13 +1154,36 @@ async def update_course(
                 detail=f"Invalid {field}",
             )
 
+    # Validate before touching the row so a bad completion screen config
+    # rejects the whole update.
+    incoming_metadata = (
+        _validate_course_extra_metadata(course_object.extra_metadata)
+        if course_object.extra_metadata is not None
+        else None
+    )
+    if course_object.seo is not None:
+        course_object.seo = _validate_course_seo(course_object.seo)
+
+    # The Free plan allows one public course; a downgraded org keeps its
+    # other courses, privately, until it upgrades.
+    if course_object.public and not course.public:
+        await _enforce_public_course_cap(course, db_session)
+
     # Track published state before update for webhook
     old_published = course.published
+    audit_fields = [k for k, v in vars(course_object).items() if v is not None]
+    course_before = {k: _audit_value(getattr(course, k, None)) for k in audit_fields}
 
     # Update only the fields that were passed in
     for var, value in vars(course_object).items():
-        if value is not None:
+        if value is not None and var != "extra_metadata":
             setattr(course, var, value)
+
+    # extra_metadata is merged key by key so saving one key (say the
+    # completion screen) keeps the others. A None value removes its key.
+    if incoming_metadata is not None:
+        merged = {**(course.extra_metadata or {}), **incoming_metadata}
+        course.extra_metadata = {k: v for k, v in merged.items() if v is not None} or None
 
     # Complete the course object
     course.update_date = str(datetime.now())
@@ -1027,6 +1193,15 @@ async def update_course(
     await db_session.refresh(course)
     index_course(course.id)
     notify_ee_course_content_changed(course.id)
+    publish_changed = course_object.published is not None and course.published != old_published
+    audit_event(
+        request,
+        action=("course.published" if course.published else "course.unpublished") if publish_changed else "course.updated",
+        org_id=course.org_id, actor=current_user,
+        target_type="course", target_id=course.course_uuid, target_name=course.name,
+        before=course_before,
+        after={k: _audit_value(getattr(course, k, None)) for k in audit_fields},
+    )
 
     # Dispatch webhook if published state changed
     if course_object.published is not None and course.published != old_published:
@@ -1125,6 +1300,47 @@ async def _remove_course_from_org_landing(
         invalidate_org_cache(org_slug)
 
 
+async def _refuse_contributor_course_delete(
+    request: Request,
+    db_session: AsyncSession,
+    current_user: PublicUser | AnonymousUser,
+    course_uuid: str,
+) -> None:
+    """A contributor edits a course but may not delete it.
+
+    The generic write check lets any active author through, which includes
+    contributors, and the same check guards chapter and activity deletes that
+    contributors do need. So deleting the whole course gets this extra step:
+    a user whose only claim is a contributor row needs to be an org
+    admin/maintainer or hold a role with the general course delete right.
+    """
+    user_id = getattr(current_user, "id", None)
+    if isinstance(current_user, APITokenUser) or not user_id:
+        return
+    author = (await db_session.execute(
+        select(ResourceAuthor).where(
+            ResourceAuthor.resource_uuid == course_uuid,
+            ResourceAuthor.user_id == user_id,
+        )
+    )).scalars().first()
+    if not (
+        author
+        and author.authorship == ResourceAuthorshipEnum.CONTRIBUTOR
+        and author.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
+    ):
+        return
+    if await authorization_verify_based_on_org_admin_status(request, user_id, "delete", course_uuid, db_session):
+        return
+    if await authorization_verify_based_on_roles(
+        request, user_id, "delete", course_uuid, db_session, ignore_authorship=True
+    ):
+        return
+    raise HTTPException(
+        status_code=403,
+        detail="Contributors can't delete a course. Ask its creator or an org admin.",
+    )
+
+
 async def delete_course(
     request: Request,
     course_uuid: str,
@@ -1142,6 +1358,7 @@ async def delete_course(
 
     # RBAC check
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.DELETE)
+    await _refuse_contributor_course_delete(request, db_session, current_user, course.course_uuid)
 
     # Clean up content files from storage
     org_statement = select(Organization).where(Organization.id == course.org_id)
@@ -1158,6 +1375,10 @@ async def delete_course(
 
     await db_session.delete(course)
     await db_session.commit()
+    audit_event(
+        request, action="course.deleted", org_id=course_org_id, actor=current_user,
+        target_type="course", target_id=course_uuid_val, target_name=course_name_val,
+    )
 
     # Best effort: the course is already gone, a failed landing cleanup must not
     # turn the delete into a 500.
@@ -1203,11 +1424,11 @@ async def get_user_courses(
     # visibility filter, any logged-in user could enumerate another user's
     # UNPUBLISHED / private courses just by passing their id (IDOR / content
     # disclosure). A caller may only see another user's unpublished courses if
-    # they are that user or a superadmin; everyone else is limited to the
+    # they are that user or a backoffice staff member; everyone else is limited to the
     # published + public courses that user authored.
     can_see_unpublished = (
         int(current_user.id) == int(user_id)
-        or await is_user_superadmin(int(current_user.id), db_session)
+        or await is_user_backoffice_staff(int(current_user.id), db_session)
     )
 
     # Fetch courses the user has authored using a single JOIN query with pagination
@@ -1342,6 +1563,16 @@ def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
             shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
 
 
+def _storage_directory_exists(dir_path: str) -> bool:
+    """Whether anything is stored under ``dir_path`` (S3 or local)."""
+    import os
+    from src.services.courses.transfer.storage_utils import is_s3_enabled, list_directory
+
+    if is_s3_enabled():
+        return bool(list_directory(dir_path))
+    return os.path.isdir(dir_path)
+
+
 async def clone_activity(
     db_session: AsyncSession,
     original_activity,
@@ -1368,6 +1599,7 @@ async def clone_activity(
         list_directory,
         rewrite_sqlite_db_paths,
     )
+    from src.services.courses.activities.comment_marks import strip_comment_marks
     from src.db.courses.activities import Activity
     from src.db.courses.blocks import Block
     from src.db.courses.chapter_activities import ChapterActivity
@@ -1375,7 +1607,8 @@ async def clone_activity(
     new_activity_uuid = f"activity_{uuid4()}"
 
     # Clone activity content (will update file references for blocks)
-    new_content = dict(original_activity.content) if original_activity.content else {}
+    # A copy starts without the original's comment threads, so drop their anchors.
+    new_content = dict(strip_comment_marks(original_activity.content)) if original_activity.content else {}
     new_details = dict(original_activity.details) if original_activity.details else {}
     # Code blocks keep their SQLite database's full storage key.
     new_content = rewrite_sqlite_db_paths(
@@ -1421,6 +1654,16 @@ async def clone_activity(
     # Copy entire activity directory structure if it exists
     # This handles all activity types: videos, documents, SCORM, assignments, etc.
     _copy_storage_directory(original_activity_path, new_activity_path)
+
+    # A SCORM activity plays a package kept once per course, outside its own
+    # folder: a copy into another course takes the package along (once).
+    from src.services.courses.transfer.scorm_packages import scorm_package_dir, scorm_package_uuid
+
+    package_uuid = scorm_package_uuid(original_activity.activity_type, original_activity.content)
+    if package_uuid and source_course_path != new_course_path:
+        target = scorm_package_dir(new_course_path, package_uuid)
+        if not _storage_directory_exists(target):
+            _copy_storage_directory(scorm_package_dir(source_course_path, package_uuid), target)
 
     # Identifiers the activity's own content JSON may reference. The
     # editor document embeds each media block's uuid, file id and owning
@@ -1790,6 +2033,11 @@ async def clone_course(
     ]
 
     course_read = CourseRead(**new_course.model_dump(), authors=authors)
+    audit_event(
+        request, action="course.cloned", org_id=new_course.org_id, actor=current_user,
+        target_type="course", target_id=new_course.course_uuid, target_name=new_course.name,
+        details={"source_course_uuid": course_uuid},
+    )
 
     return CourseRead.model_validate(course_read)
 
@@ -1933,8 +2181,10 @@ async def get_course_user_rights(
     if is_course_owner or is_admin or is_maintainer_role:
         rights["permissions"]["update"] = True
 
-    # DELETE permissions (course deletion)
-    if is_course_owner or is_admin or is_maintainer_role:
+    # DELETE permissions (course deletion). Contributors edit the course but
+    # can't delete it; delete_course refuses them too.
+    can_delete_as_author = rights["ownership"]["is_creator"] or rights["ownership"]["is_maintainer"]
+    if can_delete_as_author or is_admin or is_maintainer_role:
         rights["permissions"]["delete"] = True
 
     # CONTENT CREATION permissions (activities, assignments, chapters, etc.)
