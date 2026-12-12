@@ -121,20 +121,23 @@ def _is_author(
 
 
 async def _comment_counts(
-    db_session: AsyncSession, discussion_ids: List[int]
+    db_session: AsyncSession, discussion_ids: List[int], viewer_id: int = 0
 ) -> dict[int, int]:
     """Comment totals per discussion, in one grouped query.
 
     Counts exactly what ``get_comment_count`` counts: every comment row on the
-    discussion. Discussions without comments are absent from the map.
+    discussion, minus replies from people ``viewer_id`` blocked (the comment
+    list hides those). Discussions without comments are absent from the map.
     """
     if not discussion_ids:
         return {}
     statement = (
         select(DiscussionComment.discussion_id, func.count(DiscussionComment.id))
         .where(DiscussionComment.discussion_id.in_(discussion_ids))  # type: ignore
-        .group_by(DiscussionComment.discussion_id)
     )
+    if viewer_id:
+        statement = statement.where(not_blocked_by(DiscussionComment.author_id, viewer_id))
+    statement = statement.group_by(DiscussionComment.discussion_id)
     rows = (await db_session.execute(statement)).all()
     return {discussion_id: count for discussion_id, count in rows}
 
@@ -303,7 +306,7 @@ async def get_discussion(
         vote = (await db_session.execute(vote_statement)).scalars().first()
         has_voted = vote is not None
 
-    comment_counts = await _comment_counts(db_session, [discussion.id])
+    comment_counts = await _comment_counts(db_session, [discussion.id], viewer_id)
 
     return DiscussionReadWithCounts(
         **discussion.model_dump(),
@@ -436,7 +439,7 @@ async def get_discussions_by_community(
         user_votes = {v.discussion_id for v in votes}
 
     # Batch fetch comment counts for the page
-    comment_counts = await _comment_counts(db_session, discussion_ids)
+    comment_counts = await _comment_counts(db_session, discussion_ids, viewer_id)
 
     # Build response
     result = []
