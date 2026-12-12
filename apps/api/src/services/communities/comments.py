@@ -435,6 +435,10 @@ async def get_comment_count(
     count_statement = select(func.count(DiscussionComment.id)).where(
         DiscussionComment.discussion_id == discussion.id
     )
+    # Match the comment list: replies from people the viewer blocked are hidden.
+    viewer_id = resolve_acting_user_id(current_user)
+    if viewer_id:
+        count_statement = count_statement.where(not_blocked_by(DiscussionComment.author_id, viewer_id))
     count = (await db_session.execute(count_statement)).scalar_one_or_none()
 
     return count or 0

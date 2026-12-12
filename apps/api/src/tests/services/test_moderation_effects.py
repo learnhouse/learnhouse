@@ -89,11 +89,14 @@ def open_community():
         yield
 
 
-async def _titles(mock_request, viewer, db, **kw):
+async def _list(mock_request, viewer, db, **kw):
     from src.services.communities.discussions import get_discussions_by_community
 
-    listed = await get_discussions_by_community(mock_request, "community_club", viewer, db, **kw)
-    return [d.title for d in listed]
+    return await get_discussions_by_community(mock_request, "community_club", viewer, db, **kw)
+
+
+async def _titles(mock_request, viewer, db, **kw):
+    return [d.title for d in await _list(mock_request, viewer, db, **kw)]
 
 
 async def test_discussion_list_hides_blocked_authors(db, threads, open_community, mock_request, regular_user, carol, admin_user):
@@ -128,6 +131,24 @@ async def test_comment_list_hides_blocked_authors(db, threads, open_community, m
     assert [c.comment_uuid for c in theirs] == ["comment_admin", "comment_carol"]
     anon = await get_comments_by_discussion(mock_request, "discussion_3", AnonymousUser(), db)
     assert len(anon) == 2
+
+
+async def test_comment_counts_leave_out_blocked_authors(db, threads, open_community, mock_request, regular_user, carol):
+    from src.services.communities.comments import get_comment_count
+    from src.services.communities.discussions import get_discussion
+
+    async def counts(viewer):
+        total = await get_comment_count(mock_request, "discussion_3", viewer, db)
+        detail = await get_discussion(mock_request, "discussion_3", viewer, db)
+        listed = {d.discussion_uuid: d.comment_count for d in await _list(mock_request, viewer, db)}
+        return total, detail.comment_count, listed["discussion_3"]
+
+    assert await counts(regular_user) == (2, 2, 2)
+    await _block(db, regular_user, carol)
+    # The counts match the comment list the viewer gets.
+    assert await counts(regular_user) == (1, 1, 1)
+    assert await counts(carol) == (2, 2, 2)
+    assert await counts(AnonymousUser()) == (2, 2, 2)
 
 
 async def test_search_hides_blocked_authors(db, org, threads, mock_request, regular_user, carol):
