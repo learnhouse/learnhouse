@@ -344,6 +344,28 @@ async def serialize_messages(
     return out
 
 
+async def publish_message_event(
+    org_id: int, conversation_uuid: str, recipients: list[int], event_type: str, message: Message, db: AsyncSession
+) -> dict:
+    """Send a live ``message.new`` / ``message.updated`` event and return its
+    payload. Members who blocked the person a message quotes get the quote
+    without its text, the same as when they load the thread."""
+    payload = await serialize_message(message, conversation_uuid, None, db)
+    hidden: set[int] = set()
+    if message.reply_to_id and payload.get("reply_to"):
+        quoted_sender = (await db.execute(
+            select(Message.sender_user_id).where(Message.id == message.reply_to_id)
+        )).scalar()
+        if quoted_sender:
+            hidden = set((await db.execute(blockers_of(quoted_sender))).scalars().all()) & set(recipients)
+    event = {"type": event_type, "conversation_uuid": conversation_uuid, "message": payload}
+    if hidden:
+        blank = {**payload, "reply_to": {**payload["reply_to"], "content": ""}}
+        realtime.publish_to_users(org_id, [i for i in recipients if i in hidden], {**event, "message": blank})
+    realtime.publish_to_users(org_id, [i for i in recipients if i not in hidden], event)
+    return payload
+
+
 async def serialize_message(message: Message, conversation_uuid: str, viewer_id: Optional[int], db: AsyncSession) -> dict:
     return (await serialize_messages([message], conversation_uuid, viewer_id, db))[0]
 
@@ -868,11 +890,9 @@ async def post_message(
     await db.commit()
     await db.refresh(msg)
 
-    payload = await serialize_message(msg, conv.conversation_uuid, None, db)
     blockers = set((await db.execute(blockers_of(user.id))).scalars().all()) if conv.kind == "group" else set()
-    realtime.publish_to_users(conv.org_id,
-        [m.user_id for m in members if m.user_id not in blockers],
-        {"type": "message.new", "conversation_uuid": conv.conversation_uuid, "message": payload},
+    await publish_message_event(
+        conv.org_id, conv.conversation_uuid, [m.user_id for m in members if m.user_id not in blockers], "message.new", msg, db,
     )
     from src.services.notifications.events import notify_new_message
 
@@ -934,8 +954,7 @@ async def edit_message(message_uuid: str, body: MessageEdit, user: User, db: Asy
     db.add(msg)
     await db.commit()
     await db.refresh(msg)
-    payload = await serialize_message(msg, conv.conversation_uuid, None, db)
-    realtime.publish_to_users(conv.org_id, await _audience(conv, user.id, db), {"type": "message.updated", "conversation_uuid": conv.conversation_uuid, "message": payload})
+    await publish_message_event(conv.org_id, conv.conversation_uuid, await _audience(conv, user.id, db), "message.updated", msg, db)
     return await serialize_message(msg, conv.conversation_uuid, user.id, db)
 
 

@@ -375,3 +375,24 @@ async def test_group_messages_from_blocked_people_stay_out_of_view(db, org, admi
 
     assert await quoted(regular_user) == ""
     assert await quoted(admin_user) == "ruder"
+
+
+async def test_live_quotes_of_blocked_people_have_no_text(db, org, admin_user, regular_user, carol):
+    group = await msg_svc.create_conversation(
+        msg_svc.ConversationCreate(org_id=org.id, kind="group", user_uuids=[regular_user.user_uuid, carol.user_uuid]),
+        admin_user, db,
+    )
+    uuid = group["conversation_uuid"]
+    _, rude, _ = await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="rude"), carol, db)
+    await _block(db, regular_user, carol)
+
+    sent = []
+    with patch.object(msg_svc.realtime, "publish_to_users", side_effect=lambda org_id, ids, event: sent.append((set(ids), event))):
+        _, quoting, _ = await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="quoting", reply_to_uuid=rude.message_uuid), admin_user, db)
+        await msg_svc.edit_message(quoting.message_uuid, msg_svc.MessageEdit(content="quoting again"), admin_user, db)
+    for event_type in ("message.new", "message.updated"):
+        quotes = {
+            uid: event["message"]["reply_to"]["content"]
+            for ids, event in sent if event["type"] == event_type for uid in ids
+        }
+        assert quotes == {regular_user.id: "", carol.id: "rude", admin_user.id: "rude"}, event_type

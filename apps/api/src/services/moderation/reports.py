@@ -18,7 +18,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -312,7 +312,11 @@ async def list_reports(
     db: AsyncSession,
 ) -> dict:
     await require_org_moderator(user.id, org_id, db)
-    where = [ContentReport.org_id == org_id]
+    # Reports about the caller are for the other admins: who filed them stays private.
+    where = [
+        ContentReport.org_id == org_id,
+        or_(ContentReport.target_user_id.is_(None), ContentReport.target_user_id != user.id),  # type: ignore[union-attr]
+    ]
     if status != "all":
         where.append(ContentReport.status == status)
     total = (await db.execute(select(func.count(ContentReport.id)).where(*where))).scalar() or 0

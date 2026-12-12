@@ -563,3 +563,12 @@ async def test_review_applies_the_org_session_policy(client, caller, db, world, 
     with patch("src.services.moderation.reports.enforce_org_mfa", new=blocked):
         assert (await client.get(f"{B}/reports", params={"org_id": 1})).status_code == 403
     blocked.assert_awaited_once_with(admin_user.id, 1, db)
+
+
+async def test_admins_do_not_see_reports_about_themselves(client, caller, db, world, admin_user):
+    await _report(db, 2, target_type="user", target_uuid=admin_user.user_uuid, target_user_id=admin_user.id)
+    about_carol = await _report(db, 2)
+    caller.user = admin_user
+    listed = (await client.get(f"{B}/reports", params={"org_id": 1})).json()
+    assert [i["report_uuid"] for i in listed["items"]] == [about_carol.report_uuid]
+    assert listed["total"] == 1
