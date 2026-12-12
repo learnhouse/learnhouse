@@ -8868,7 +8868,8 @@
           "analytics": "Analitik",
           "sign_in": "Oturum açma",
           "two_factor": "İki adımlı doğrulama",
-          "signups_invite": "Kayıtlar & Davetler"
+          "signups_invite": "Kayıtlar & Davetler",
+          "reports": "Şikâyetler"
         },
         "pages": {
           "users": {
@@ -8910,12 +8911,71 @@
           "signups_invite": {
             "title": "Kayıtlar & Davetler",
             "subtitle": "Kişileri davet edin, nasıl katılabileceklerini seçin ve davet kodlarını paylaşın"
+          },
+          "reports": {
+            "title": "Şikâyetler",
+            "subtitle": "Üyelerin topluluklarda ve mesajlarda bildirdiklerini inceleyin"
           }
         },
         "mobile": {
           "title": "Sadece Masaüstü",
           "message1": "Bu sayfaya sadece masaüstü cihazlardan erişilebilir.",
           "message2": "Kullanıcı ayarlarını görüntülemek ve yönetmek için lütfen masaüstüne geçin."
+        },
+        "reports": {
+          "filter_label": "Şikâyet durumu",
+          "status": {
+            "open": "Açık",
+            "resolved": "Çözüldü",
+            "dismissed": "Reddedildi"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Taciz",
+            "hate": "Nefret",
+            "sexual": "Cinsel içerik",
+            "violence": "Şiddet",
+            "self_harm": "Kendine zarar",
+            "other": "Diğer"
+          },
+          "targets": {
+            "discussion": "Tartışma",
+            "comment": "Yanıt",
+            "message": "Mesaj",
+            "user": "Kişi"
+          },
+          "open_count": "Açık şikâyet: {{count}}",
+          "about_person": "Bir kişi hakkında şikâyet",
+          "no_snapshot": "Bu şikâyetle birlikte metin kaydedilmedi",
+          "details": "Şikâyet edenin notu:",
+          "reported_user": "Şikâyet edilen:",
+          "reporter": "Şikâyet eden:",
+          "unknown_user": "Silinmiş hesap",
+          "note": "Admin notu:",
+          "view_discussion": "Tartışmayı aç",
+          "actions": {
+            "resolve": "Çöz",
+            "dismiss": "Reddet",
+            "remove": "Kaldır ve çöz"
+          },
+          "remove_confirm_title": "Bu içerik kaldırılsın mı?",
+          "remove_confirm_body": "Şikâyet edilen içerik herkes için silinir ve hakkındaki tüm açık şikâyetler çözülür. Bu geri alınamaz.",
+          "toast": {
+            "resolved": "Şikâyet çözüldü",
+            "dismissed": "Şikâyet reddedildi",
+            "removed": "İçerik kaldırıldı, şikâyet çözüldü",
+            "error": "Şikâyet güncellenemedi"
+          },
+          "empty_open_title": "Açık şikâyet yok",
+          "empty_open_body": "Bir üye bir tartışmayı, yanıtı, mesajı veya kişiyi şikâyet ettiğinde burada görünür.",
+          "empty_closed_title": "Henüz bir şey yok",
+          "error_title": "Şikâyetler yüklenemedi",
+          "retry": "Tekrar dene",
+          "page_of": "Sayfa {{page}} / {{pages}}",
+          "previous": "Önceki",
+          "next": "Sonraki",
+          "not_admin_title": "Şikâyetleri yalnızca adminler inceleyebilir",
+          "not_admin_body": "Erişim için bu organizasyonun bir adminine başvurun."
         }
       },
       "analytics": {
@@ -31777,7 +31837,8 @@
       "suggestion_accepted": "Düzenleme kabul edildi",
       "suggestion_rejected": "Düzenleme reddedildi",
       "suggestion_changes_requested": "Değişiklik istendi",
-      "feedback_reply": "Geri bildiriminize yanıt"
+      "feedback_reply": "Geri bildiriminize yanıt",
+      "content_reported": "İçerik şikâyet edildi"
     },
     "copy": {
       "assignment_graded": "Notlandırıldı: {{assignment}}",
@@ -31851,7 +31912,9 @@
       "suggestion_rejected": "{{actor}}, {{activity}} için düzenlemenizi reddetti",
       "suggestion_changes_requested": "{{actor}}, {{activity}} için düzenlemenizde değişiklik istedi",
       "feedback_reply": "{{actor}}, {{activity}} için geri bildiriminize yanıt verdi",
-      "feedback_reply_many": "{{activity}} için geri bildiriminize {{count}} yeni yanıt"
+      "feedback_reply_many": "{{activity}} için geri bildiriminize {{count}} yeni yanıt",
+      "content_reported": "{{actor}} incelenmek üzere bir şikâyette bulundu",
+      "content_reported_many": "İncelenecek {{count}} yeni şikâyet"
     },
     "routing": {
       "short": "Kimlere bildirilir",

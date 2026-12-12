@@ -27,6 +27,7 @@ from src.services.communities.access import (
 from src.services.communities.discussions import _can_moderate
 from src.security.api_token_utils import token_has_right
 from src.security.auth import resolve_acting_user_id
+from src.services.moderation.user_blocks import not_blocked_by
 
 
 async def _is_comment_author(
@@ -193,10 +194,13 @@ async def get_comments_by_discussion(
 
     offset = (page - 1) * limit
 
-    # Get comments
+    # Get comments (replies from people the viewer blocked are left out)
+    query = select(DiscussionComment).where(DiscussionComment.discussion_id == discussion.id)
+    viewer_id = resolve_acting_user_id(current_user)
+    if viewer_id:
+        query = query.where(not_blocked_by(DiscussionComment.author_id, viewer_id))
     query = (
-        select(DiscussionComment)
-        .where(DiscussionComment.discussion_id == discussion.id)
+        query
         .order_by(DiscussionComment.creation_date.asc())  # type: ignore
         .offset(offset)
         .limit(limit)
@@ -212,9 +216,7 @@ async def get_comments_by_discussion(
 
     # Get user's votes for these comments
     comment_ids = [c.id for c in comments]
-    user_votes = await get_user_votes_for_comments(
-        comment_ids, resolve_acting_user_id(current_user), db_session
-    )
+    user_votes = await get_user_votes_for_comments(comment_ids, viewer_id, db_session)
 
     # Build response
     result = []

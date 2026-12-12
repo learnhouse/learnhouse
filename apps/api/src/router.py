@@ -21,6 +21,7 @@ from src.routers import api_tokens
 from src.routers import mcp_oauth
 from src.routers import calendar as calendar_router_module
 from src.routers import notifications as notifications_router_module
+from src.routers import moderation as moderation_router_module
 from src.routers import webhooks
 from src.routers.integrations import zapier as zapier_integration
 from src.routers.ai import ai, magicblocks, courseplanning, rag, images, quiz, assignment_gen, scenario, audio
@@ -347,6 +348,11 @@ v1_router.include_router(
 # Personal data only: every route needs a real session.
 v1_router.include_router(
     notifications_router_module.router, prefix="/notifications", tags=["notifications"]
+)
+# Reports and blocks: members report content or people to their org's admins
+# and block people. Personal actions, so a real session is required.
+v1_router.include_router(
+    moderation_router_module.router, prefix="/moderation", tags=["moderation"]
 )
 v1_router.include_router(
     communities_router_module.router,

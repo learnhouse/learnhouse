@@ -8868,7 +8868,8 @@
           "analytics": "تحلیل‌ها",
           "sign_in": "ورود",
           "two_factor": "دومرحله‌ای",
-          "signups_invite": "ثبت‌نام و دعوت"
+          "signups_invite": "ثبت‌نام و دعوت",
+          "reports": "گزارش‌ها"
         },
         "pages": {
           "users": {
@@ -8910,12 +8911,71 @@
           "signups_invite": {
             "title": "ثبت‌نام و دعوت",
             "subtitle": "افراد را دعوت کنید، نحوهٔ پیوستن آن‌ها را انتخاب کنید و کدهای دعوت را به اشتراک بگذارید"
+          },
+          "reports": {
+            "title": "گزارش‌ها",
+            "subtitle": "آنچه اعضا در انجمن‌ها و پیام‌ها گزارش کرده‌اند را بررسی کنید"
           }
         },
         "mobile": {
           "title": "فقط دسکتاپ",
           "message1": "این صفحه فقط از یک دستگاه دسکتاپ قابل دسترسی است.",
           "message2": "لطفاً برای مشاهده و مدیریت تنظیمات کاربر به دسکتاپ بروید."
+        },
+        "reports": {
+          "filter_label": "وضعیت گزارش",
+          "status": {
+            "open": "باز",
+            "resolved": "رسیدگی‌شده",
+            "dismissed": "ردشده"
+          },
+          "reasons": {
+            "spam": "هرزنامه",
+            "harassment": "آزار",
+            "hate": "نفرت‌پراکنی",
+            "sexual": "محتوای جنسی",
+            "violence": "خشونت",
+            "self_harm": "آسیب به خود",
+            "other": "سایر"
+          },
+          "targets": {
+            "discussion": "گفتگو",
+            "comment": "پاسخ",
+            "message": "پیام",
+            "user": "شخص"
+          },
+          "open_count": "گزارش‌های باز: {{count}}",
+          "about_person": "گزارش درباره یک شخص",
+          "no_snapshot": "متنی همراه این گزارش ذخیره نشده است",
+          "details": "یادداشت گزارش‌دهنده:",
+          "reported_user": "گزارش‌شده:",
+          "reporter": "گزارش‌دهنده:",
+          "unknown_user": "حساب حذف‌شده",
+          "note": "یادداشت مدیر:",
+          "view_discussion": "باز کردن گفتگو",
+          "actions": {
+            "resolve": "رسیدگی",
+            "dismiss": "رد",
+            "remove": "حذف و رسیدگی"
+          },
+          "remove_confirm_title": "این محتوا حذف شود؟",
+          "remove_confirm_body": "محتوای گزارش‌شده برای همه حذف می‌شود و همه گزارش‌های باز آن رسیدگی می‌شوند. این کار برگشت‌پذیر نیست.",
+          "toast": {
+            "resolved": "به گزارش رسیدگی شد",
+            "dismissed": "گزارش رد شد",
+            "removed": "محتوا حذف و به گزارش رسیدگی شد",
+            "error": "به‌روزرسانی گزارش ممکن نشد"
+          },
+          "empty_open_title": "گزارش بازی وجود ندارد",
+          "empty_open_body": "وقتی عضوی گفتگو، پاسخ، پیام یا شخصی را گزارش کند، اینجا نمایش داده می‌شود.",
+          "empty_closed_title": "هنوز چیزی اینجا نیست",
+          "error_title": "بارگیری گزارش‌ها ممکن نشد",
+          "retry": "تلاش دوباره",
+          "page_of": "صفحه {{page}} از {{pages}}",
+          "previous": "قبلی",
+          "next": "بعدی",
+          "not_admin_title": "فقط مدیران می‌توانند گزارش‌ها را بررسی کنند",
+          "not_admin_body": "از یکی از مدیران این سازمان دسترسی بخواهید."
         }
       },
       "analytics": {
@@ -31777,7 +31837,8 @@
       "suggestion_accepted": "ویرایش پذیرفته شد",
       "suggestion_rejected": "ویرایش رد شد",
       "suggestion_changes_requested": "تغییرات درخواست شد",
-      "feedback_reply": "پاسخ به بازخورد شما"
+      "feedback_reply": "پاسخ به بازخورد شما",
+      "content_reported": "گزارش محتوا"
     },
     "copy": {
       "assignment_graded": "نمره‌دهی شد: {{assignment}}",
@@ -31851,7 +31912,9 @@
       "suggestion_rejected": "{{actor}} ویرایش شما در {{activity}} را رد کرد",
       "suggestion_changes_requested": "{{actor}} برای ویرایش شما در {{activity}} درخواست تغییر داد",
       "feedback_reply": "{{actor}} به بازخورد شما در {{activity}} پاسخ داد",
-      "feedback_reply_many": "{{count}} پاسخ جدید به بازخورد شما در {{activity}}"
+      "feedback_reply_many": "{{count}} پاسخ جدید به بازخورد شما در {{activity}}",
+      "content_reported": "{{actor}} موردی را برای بررسی گزارش کرد",
+      "content_reported_many": "گزارش‌های جدید برای بررسی: {{count}}"
     },
     "routing": {
       "short": "چه کسانی مطلع می‌شوند",

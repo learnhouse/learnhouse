@@ -8987,7 +8987,8 @@
           "analytics": "Analíticas",
           "sign_in": "Inicio de sesión",
           "two_factor": "Dos factores",
-          "signups_invite": "Inscripciones e invitaciones"
+          "signups_invite": "Inscripciones e invitaciones",
+          "reports": "Reportes"
         },
         "pages": {
           "users": {
@@ -9029,12 +9030,71 @@
           "signups_invite": {
             "title": "Inscripciones e invitaciones",
             "subtitle": "Invita a personas, elige cómo pueden unirse y comparte códigos de invitación"
+          },
+          "reports": {
+            "title": "Reportes",
+            "subtitle": "Revisa lo que los miembros reportaron en comunidades y mensajes"
           }
         },
         "mobile": {
           "title": "Solo escritorio",
           "message1": "Esta página solo es accesible desde un dispositivo de escritorio.",
           "message2": "Por favor, cambia a un ordenador de escritorio para ver y gestionar los ajustes de usuario."
+        },
+        "reports": {
+          "filter_label": "Estado del reporte",
+          "status": {
+            "open": "Abiertos",
+            "resolved": "Resueltos",
+            "dismissed": "Descartados"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Acoso",
+            "hate": "Odio",
+            "sexual": "Contenido sexual",
+            "violence": "Violencia",
+            "self_harm": "Autolesión",
+            "other": "Otro"
+          },
+          "targets": {
+            "discussion": "Discusión",
+            "comment": "Respuesta",
+            "message": "Mensaje",
+            "user": "Persona"
+          },
+          "open_count": "{{count}} reportes abiertos",
+          "about_person": "Reporte sobre una persona",
+          "no_snapshot": "No se guardó texto con este reporte",
+          "details": "Nota de quien reportó:",
+          "reported_user": "Reportado:",
+          "reporter": "Reportado por:",
+          "unknown_user": "Cuenta eliminada",
+          "note": "Nota del admin:",
+          "view_discussion": "Abrir discusión",
+          "actions": {
+            "resolve": "Resolver",
+            "dismiss": "Descartar",
+            "remove": "Eliminar y resolver"
+          },
+          "remove_confirm_title": "¿Eliminar este contenido?",
+          "remove_confirm_body": "El contenido reportado se elimina para todos y se resuelven todos sus reportes abiertos. No se puede deshacer.",
+          "toast": {
+            "resolved": "Reporte resuelto",
+            "dismissed": "Reporte descartado",
+            "removed": "Contenido eliminado, reporte resuelto",
+            "error": "No se pudo actualizar el reporte"
+          },
+          "empty_open_title": "No hay reportes abiertos",
+          "empty_open_body": "Cuando un miembro reporta una discusión, respuesta, mensaje o persona, aparece aquí.",
+          "empty_closed_title": "Aún no hay nada",
+          "error_title": "No se pudieron cargar los reportes",
+          "retry": "Reintentar",
+          "page_of": "Página {{page}} de {{pages}}",
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "not_admin_title": "Solo los admins pueden revisar reportes",
+          "not_admin_body": "Pide acceso a un admin de esta organización."
         }
       },
       "analytics": {
@@ -32425,7 +32485,8 @@
       "suggestion_accepted": "Edición aceptada",
       "suggestion_rejected": "Edición rechazada",
       "suggestion_changes_requested": "Cambios solicitados",
-      "feedback_reply": "Respuesta a tus comentarios"
+      "feedback_reply": "Respuesta a tus comentarios",
+      "content_reported": "Contenido reportado"
     },
     "copy": {
       "assignment_graded": "Calificada: {{assignment}}",
@@ -32499,7 +32560,9 @@
       "suggestion_rejected": "{{actor}} rechazó tu edición en {{activity}}",
       "suggestion_changes_requested": "{{actor}} pidió cambios en tu edición en {{activity}}",
       "feedback_reply": "{{actor}} respondió a tus comentarios en {{activity}}",
-      "feedback_reply_many": "{{count}} nuevas respuestas a tus comentarios en {{activity}}"
+      "feedback_reply_many": "{{count}} nuevas respuestas a tus comentarios en {{activity}}",
+      "content_reported": "{{actor}} reportó algo para revisar",
+      "content_reported_many": "{{count}} reportes nuevos para revisar"
     },
     "routing": {
       "short": "A quién se avisa",

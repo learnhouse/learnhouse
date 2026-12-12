@@ -9404,7 +9404,8 @@
           "analytics": "التحليلات",
           "sign_in": "تسجيل الدخول",
           "two_factor": "التحقق بخطوتين",
-          "signups_invite": "التسجيلات والدعوات"
+          "signups_invite": "التسجيلات والدعوات",
+          "reports": "البلاغات"
         },
         "pages": {
           "users": {
@@ -9446,12 +9447,71 @@
           "signups_invite": {
             "title": "التسجيلات والدعوات",
             "subtitle": "ادعُ الأشخاص، واختر طريقة انضمامهم، وشارك أكواد الدعوة"
+          },
+          "reports": {
+            "title": "البلاغات",
+            "subtitle": "راجع ما أبلغ عنه الأعضاء في المجتمعات والرسائل"
           }
         },
         "mobile": {
           "title": "لأجهزة الكمبيوتر فقط",
           "message1": "هذه الصفحة متاحة فقط على أجهزة الكمبيوتر.",
           "message2": "يرجى التبديل لجهاز كمبيوتر لعرض وإدارة إعدادات المستخدمين."
+        },
+        "reports": {
+          "filter_label": "حالة البلاغ",
+          "status": {
+            "open": "مفتوحة",
+            "resolved": "تمت معالجتها",
+            "dismissed": "مرفوضة"
+          },
+          "reasons": {
+            "spam": "رسائل مزعجة",
+            "harassment": "تحرّش",
+            "hate": "كراهية",
+            "sexual": "محتوى جنسي",
+            "violence": "عنف",
+            "self_harm": "إيذاء النفس",
+            "other": "أخرى"
+          },
+          "targets": {
+            "discussion": "نقاش",
+            "comment": "رد",
+            "message": "رسالة",
+            "user": "شخص"
+          },
+          "open_count": "البلاغات المفتوحة: {{count}}",
+          "about_person": "بلاغ عن شخص",
+          "no_snapshot": "لم يُحفظ أي نص مع هذا البلاغ",
+          "details": "ملاحظة المُبلِّغ:",
+          "reported_user": "المُبلَّغ عنه:",
+          "reporter": "أبلغ عنه:",
+          "unknown_user": "حساب محذوف",
+          "note": "ملاحظة المشرف:",
+          "view_discussion": "فتح النقاش",
+          "actions": {
+            "resolve": "معالجة",
+            "dismiss": "رفض",
+            "remove": "حذف ومعالجة"
+          },
+          "remove_confirm_title": "حذف هذا المحتوى؟",
+          "remove_confirm_body": "سيُحذف المحتوى المُبلَّغ عنه للجميع وتُعالج كل البلاغات المفتوحة عليه. لا يمكن التراجع عن ذلك.",
+          "toast": {
+            "resolved": "تمت معالجة البلاغ",
+            "dismissed": "تم رفض البلاغ",
+            "removed": "تم حذف المحتوى ومعالجة البلاغ",
+            "error": "تعذّر تحديث البلاغ"
+          },
+          "empty_open_title": "لا توجد بلاغات مفتوحة",
+          "empty_open_body": "عندما يُبلغ عضو عن نقاش أو رد أو رسالة أو شخص، يظهر البلاغ هنا.",
+          "empty_closed_title": "لا شيء هنا بعد",
+          "error_title": "تعذّر تحميل البلاغات",
+          "retry": "إعادة المحاولة",
+          "page_of": "الصفحة {{page}} من {{pages}}",
+          "previous": "السابق",
+          "next": "التالي",
+          "not_admin_title": "يمكن للمشرفين فقط مراجعة البلاغات",
+          "not_admin_body": "اطلب الوصول من أحد مشرفي هذه المؤسسة."
         }
       },
       "analytics": {
@@ -34408,7 +34468,8 @@
       "suggestion_accepted": "تم قبول التعديل",
       "suggestion_rejected": "تم رفض التعديل",
       "suggestion_changes_requested": "مطلوب تغييرات",
-      "feedback_reply": "رد على ملاحظاتك"
+      "feedback_reply": "رد على ملاحظاتك",
+      "content_reported": "بلاغ عن محتوى"
     },
     "copy": {
       "assignment_graded": "تم التقييم: {{assignment}}",
@@ -34482,7 +34543,9 @@
       "suggestion_rejected": "رفض {{actor}} تعديلك على {{activity}}",
       "suggestion_changes_requested": "طلب {{actor}} تغييرات على تعديلك في {{activity}}",
       "feedback_reply": "رد {{actor}} على ملاحظاتك في {{activity}}",
-      "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}"
+      "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}",
+      "content_reported": "أبلغ {{actor}} عن شيء للمراجعة",
+      "content_reported_many": "بلاغات جديدة للمراجعة: {{count}}"
     },
     "routing": {
       "short": "من يُخطَر",

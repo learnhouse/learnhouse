@@ -3,7 +3,7 @@
   "info": {
     "title": "LearnHouse",
     "description": "LearnHouse is an open-source platform tailored for learning experiences.",
-    "version": "1.4.5"
+    "version": "2.0.0"
   },
   "paths": {
     "/content/{file_path}": {
@@ -31929,6 +31929,341 @@
                 "schema": {}
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports": {
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Report content or a person",
+        "description": "Report a discussion, a reply, a message or a member of the organization to its admins. Reporting the same thing again while your first report is still open returns that report (200).",
+        "operationId": "api_create_report_api_v1_moderation_reports_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "You already have an open report on this; it is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreated"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Report filed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You can't report yourself or your own content"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Content or person not found (or not visible to you)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many reports"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List reports",
+        "description": "Reports filed in an organization, newest first. Organization admins only.",
+        "operationId": "api_list_reports_api_v1_moderation_reports_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "resolved",
+                "dismissed",
+                "all"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of reports and the total.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not an admin of this organization"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports/{report_uuid}": {
+      "put": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Resolve or dismiss a report",
+        "description": "Close a report as resolved or dismissed, optionally removing the reported content. Every other open report on the same content is closed the same way. Organization admins only.",
+        "operationId": "api_update_report_api_v1_moderation_reports__report_uuid__put",
+        "parameters": [
+          {
+            "name": "report_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not an admin of this organization"
+          },
+          "404": {
+            "description": "Report not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/blocks": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "People I blocked",
+        "description": "Everyone you blocked, most recent first.",
+        "operationId": "api_list_blocks_api_v1_moderation_blocks_get",
+        "responses": {
+          "200": {
+            "description": "Your blocks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Block someone",
+        "description": "Stop seeing someone's discussions, replies and group messages, and stop direct messages in both directions. Blocking someone already blocked returns the block (200).",
+        "operationId": "api_block_user_api_v1_moderation_blocks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserBlockCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Already blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockRead"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You can't block yourself"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/blocks/{user_uuid}": {
+      "delete": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Unblock someone",
+        "description": "Remove a block. Succeeds even when the person was not blocked.",
+        "operationId": "api_unblock_user_api_v1_moderation_blocks__user_uuid__delete",
+        "parameters": [
+          {
+            "name": "user_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Not blocked anymore."
+          },
+          "401": {
+            "description": "Authentication required"
           },
           "422": {
             "description": "Validation Error",
@@ -69616,6 +69951,39 @@
         "title": "MigrationUploadResponse",
         "description": "Response from bulk file upload."
       },
+      "ModerationUser": {
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "title": "User Uuid"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "avatar_image": {
+            "type": "string",
+            "title": "Avatar Image",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_uuid",
+          "username",
+          "first_name",
+          "last_name"
+        ],
+        "title": "ModerationUser"
+      },
       "Move": {
         "properties": {
           "item_uuid": {
@@ -74723,6 +75091,296 @@
           "replace"
         ],
         "title": "Replacement"
+      },
+      "ReportContext": {
+        "properties": {
+          "community_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Uuid"
+          },
+          "discussion_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discussion Uuid"
+          }
+        },
+        "type": "object",
+        "title": "ReportContext"
+      },
+      "ReportCreate": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "discussion",
+              "comment",
+              "message",
+              "user"
+            ],
+            "title": "Target Type"
+          },
+          "target_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Target Uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "harassment",
+              "hate",
+              "sexual",
+              "violence",
+              "self_harm",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "target_type",
+          "target_uuid",
+          "reason"
+        ],
+        "title": "ReportCreate"
+      },
+      "ReportCreated": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "status",
+          "creation_date"
+        ],
+        "title": "ReportCreated"
+      },
+      "ReportItem": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "discussion",
+              "comment",
+              "message",
+              "user"
+            ],
+            "title": "Target Type"
+          },
+          "target_uuid": {
+            "type": "string",
+            "title": "Target Uuid"
+          },
+          "content_snapshot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Snapshot"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "reporter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ReportContext"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "status",
+          "reason",
+          "target_type",
+          "target_uuid",
+          "creation_date",
+          "report_count",
+          "context"
+        ],
+        "title": "ReportItem"
+      },
+      "ReportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ReportList"
+      },
+      "ReportUpdate": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "remove_content": {
+            "type": "boolean",
+            "title": "Remove Content",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReportUpdate"
       },
       "ResendVerificationRequest": {
         "properties": {
@@ -81486,6 +82144,72 @@
         ],
         "title": "UploadedFileInfo",
         "description": "Info about a single uploaded file."
+      },
+      "UserBlockCreate": {
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "User Uuid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_uuid"
+        ],
+        "title": "UserBlockCreate"
+      },
+      "UserBlockItem": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/ModerationUser"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "creation_date"
+        ],
+        "title": "UserBlockItem"
+      },
+      "UserBlockList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserBlockItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "UserBlockList"
+      },
+      "UserBlockRead": {
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "title": "User Uuid"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_uuid",
+          "creation_date"
+        ],
+        "title": "UserBlockRead"
       },
       "UserContributionCourse": {
         "properties": {

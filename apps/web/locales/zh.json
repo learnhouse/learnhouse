@@ -8840,7 +8840,8 @@
           "analytics": "分析",
           "sign_in": "登录",
           "two_factor": "两步验证",
-          "signups_invite": "注册与邀请"
+          "signups_invite": "注册与邀请",
+          "reports": "举报"
         },
         "pages": {
           "users": {
@@ -8882,12 +8883,71 @@
           "signups_invite": {
             "title": "注册与邀请",
             "subtitle": "邀请成员、选择加入方式并分享邀请码"
+          },
+          "reports": {
+            "title": "举报",
+            "subtitle": "审核成员在社区和消息中举报的内容"
           }
         },
         "mobile": {
           "title": "仅限桌面设备",
           "message1": "此页面仅在桌面设备上可用。",
           "message2": "请切换到桌面设备以查看和管理用户设置。"
+        },
+        "reports": {
+          "filter_label": "举报状态",
+          "status": {
+            "open": "待处理",
+            "resolved": "已处理",
+            "dismissed": "已驳回"
+          },
+          "reasons": {
+            "spam": "垃圾信息",
+            "harassment": "骚扰",
+            "hate": "仇恨",
+            "sexual": "色情内容",
+            "violence": "暴力",
+            "self_harm": "自残",
+            "other": "其他"
+          },
+          "targets": {
+            "discussion": "讨论",
+            "comment": "回复",
+            "message": "消息",
+            "user": "用户"
+          },
+          "open_count": "待处理举报：{{count}}",
+          "about_person": "针对用户的举报",
+          "no_snapshot": "此举报未保存任何文本",
+          "details": "举报人备注：",
+          "reported_user": "被举报：",
+          "reporter": "举报人：",
+          "unknown_user": "已删除的账户",
+          "note": "管理员备注：",
+          "view_discussion": "打开讨论",
+          "actions": {
+            "resolve": "处理",
+            "dismiss": "驳回",
+            "remove": "删除并处理"
+          },
+          "remove_confirm_title": "删除此内容？",
+          "remove_confirm_body": "被举报的内容将对所有人删除，相关的所有待处理举报都会被标记为已处理。此操作无法撤销。",
+          "toast": {
+            "resolved": "举报已处理",
+            "dismissed": "举报已驳回",
+            "removed": "内容已删除，举报已处理",
+            "error": "无法更新举报"
+          },
+          "empty_open_title": "没有待处理的举报",
+          "empty_open_body": "成员举报讨论、回复、消息或用户后，会显示在这里。",
+          "empty_closed_title": "暂无内容",
+          "error_title": "无法加载举报",
+          "retry": "重试",
+          "page_of": "第 {{page}} 页，共 {{pages}} 页",
+          "previous": "上一页",
+          "next": "下一页",
+          "not_admin_title": "只有管理员可以审核举报",
+          "not_admin_body": "请向此组织的管理员申请访问权限。"
         }
       },
       "analytics": {
@@ -31736,7 +31796,8 @@
       "suggestion_accepted": "修改已采纳",
       "suggestion_rejected": "修改已拒绝",
       "suggestion_changes_requested": "需要修改",
-      "feedback_reply": "对你反馈的回复"
+      "feedback_reply": "对你反馈的回复",
+      "content_reported": "内容被举报"
     },
     "copy": {
       "assignment_graded": "已批改：{{assignment}}",
@@ -31810,7 +31871,9 @@
       "suggestion_rejected": "{{actor}} 拒绝了你对 {{activity}} 的修改",
       "suggestion_changes_requested": "{{actor}} 要求修改你对 {{activity}} 的修改",
       "feedback_reply": "{{actor}} 回复了你在 {{activity}} 的反馈",
-      "feedback_reply_many": "你在 {{activity}} 的反馈有 {{count}} 条新回复"
+      "feedback_reply_many": "你在 {{activity}} 的反馈有 {{count}} 条新回复",
+      "content_reported": "{{actor}} 举报了需要审核的内容",
+      "content_reported_many": "{{count}} 条新举报待审核"
     },
     "routing": {
       "short": "通知对象",

@@ -8858,7 +8858,8 @@
           "analytics": "Analytics",
           "sign_in": "Sign-in",
           "two_factor": "Two-factor",
-          "signups_invite": "Signups and Invite"
+          "signups_invite": "Signups and Invite",
+          "reports": "Reports"
         },
         "pages": {
           "users": {
@@ -8900,12 +8901,71 @@
           "signups_invite": {
             "title": "Signups and Invite",
             "subtitle": "Invite people, choose how they can join and share invite codes"
+          },
+          "reports": {
+            "title": "Reports",
+            "subtitle": "Review what members reported in communities and messages"
           }
         },
         "mobile": {
           "title": "Desktop Only",
           "message1": "This page is only accessible from a desktop device.",
           "message2": "Please switch to a desktop to view and manage user settings."
+        },
+        "reports": {
+          "filter_label": "Report status",
+          "status": {
+            "open": "Open",
+            "resolved": "Resolved",
+            "dismissed": "Dismissed"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Harassment",
+            "hate": "Hate",
+            "sexual": "Sexual content",
+            "violence": "Violence",
+            "self_harm": "Self-harm",
+            "other": "Other"
+          },
+          "targets": {
+            "discussion": "Discussion",
+            "comment": "Reply",
+            "message": "Message",
+            "user": "Person"
+          },
+          "open_count": "{{count}} open reports",
+          "about_person": "Report about a person",
+          "no_snapshot": "No text was saved with this report",
+          "details": "Note from the reporter:",
+          "reported_user": "Reported:",
+          "reporter": "Reported by:",
+          "unknown_user": "Deleted account",
+          "note": "Admin note:",
+          "view_discussion": "Open discussion",
+          "actions": {
+            "resolve": "Resolve",
+            "dismiss": "Dismiss",
+            "remove": "Remove and resolve"
+          },
+          "remove_confirm_title": "Remove this content?",
+          "remove_confirm_body": "The reported content is deleted for everyone and every open report on it is resolved. This can't be undone.",
+          "toast": {
+            "resolved": "Report resolved",
+            "dismissed": "Report dismissed",
+            "removed": "Content removed, report resolved",
+            "error": "Couldn't update the report"
+          },
+          "empty_open_title": "No open reports",
+          "empty_open_body": "When members report a discussion, reply, message or person, it shows up here.",
+          "empty_closed_title": "Nothing here yet",
+          "error_title": "Couldn't load reports",
+          "retry": "Try again",
+          "page_of": "Page {{page}} of {{pages}}",
+          "previous": "Previous",
+          "next": "Next",
+          "not_admin_title": "Only admins can review reports",
+          "not_admin_body": "Ask an admin of this organization for access."
         }
       },
       "analytics": {
@@ -31788,7 +31848,8 @@
       "suggestion_accepted": "Edit accepted",
       "suggestion_rejected": "Edit declined",
       "suggestion_changes_requested": "Changes requested",
-      "feedback_reply": "Reply to your feedback"
+      "feedback_reply": "Reply to your feedback",
+      "content_reported": "Content reported"
     },
     "copy": {
       "assignment_graded": "Graded: {{assignment}}",
@@ -31862,7 +31923,9 @@
       "suggestion_rejected": "{{actor}} declined your edit to {{activity}}",
       "suggestion_changes_requested": "{{actor}} asked for changes to your edit to {{activity}}",
       "feedback_reply": "{{actor}} replied to your feedback on {{activity}}",
-      "feedback_reply_many": "{{count}} new replies to your feedback on {{activity}}"
+      "feedback_reply_many": "{{count}} new replies to your feedback on {{activity}}",
+      "content_reported": "{{actor}} reported something for review",
+      "content_reported_many": "{{count}} new reports to review"
     },
     "routing": {
       "short": "Who's notified",

@@ -8868,7 +8868,8 @@
           "analytics": "एनालिटिक्स",
           "sign_in": "साइन-इन",
           "two_factor": "टू-फ़ैक्टर",
-          "signups_invite": "साइनअप और आमंत्रण"
+          "signups_invite": "साइनअप और आमंत्रण",
+          "reports": "रिपोर्ट"
         },
         "pages": {
           "users": {
@@ -8910,12 +8911,71 @@
           "signups_invite": {
             "title": "साइनअप और आमंत्रण",
             "subtitle": "लोगों को आमंत्रित करें, चुनें कि वे कैसे जुड़ सकते हैं और आमंत्रण कोड साझा करें"
+          },
+          "reports": {
+            "title": "रिपोर्ट",
+            "subtitle": "सदस्यों ने समुदायों और संदेशों में जो रिपोर्ट किया है, उसकी समीक्षा करें"
           }
         },
         "mobile": {
           "title": "केवल डेस्कटॉप",
           "message1": "यह पेज केवल डेस्कटॉप डिवाइस से एक्सेस किया जा सकता है।",
           "message2": "उपयोगकर्ता सेटिंग्स देखने और प्रबंधित करने के लिए कृपया डेस्कटॉप पर स्विच करें।"
+        },
+        "reports": {
+          "filter_label": "रिपोर्ट की स्थिति",
+          "status": {
+            "open": "खुली",
+            "resolved": "सुलझाई गई",
+            "dismissed": "खारिज"
+          },
+          "reasons": {
+            "spam": "स्पैम",
+            "harassment": "उत्पीड़न",
+            "hate": "नफ़रत",
+            "sexual": "यौन सामग्री",
+            "violence": "हिंसा",
+            "self_harm": "आत्म-हानि",
+            "other": "अन्य"
+          },
+          "targets": {
+            "discussion": "चर्चा",
+            "comment": "जवाब",
+            "message": "संदेश",
+            "user": "व्यक्ति"
+          },
+          "open_count": "खुली रिपोर्ट: {{count}}",
+          "about_person": "किसी व्यक्ति के बारे में रिपोर्ट",
+          "no_snapshot": "इस रिपोर्ट के साथ कोई टेक्स्ट सहेजा नहीं गया",
+          "details": "रिपोर्ट करने वाले का नोट:",
+          "reported_user": "रिपोर्ट किया गया:",
+          "reporter": "रिपोर्ट करने वाला:",
+          "unknown_user": "हटाया गया खाता",
+          "note": "एडमिन नोट:",
+          "view_discussion": "चर्चा खोलें",
+          "actions": {
+            "resolve": "सुलझाएँ",
+            "dismiss": "खारिज करें",
+            "remove": "हटाएँ और सुलझाएँ"
+          },
+          "remove_confirm_title": "यह सामग्री हटाएँ?",
+          "remove_confirm_body": "रिपोर्ट की गई सामग्री सभी के लिए हटा दी जाएगी और उस पर सभी खुली रिपोर्ट सुलझा दी जाएँगी। इसे पूर्ववत नहीं किया जा सकता।",
+          "toast": {
+            "resolved": "रिपोर्ट सुलझाई गई",
+            "dismissed": "रिपोर्ट खारिज की गई",
+            "removed": "सामग्री हटाई गई, रिपोर्ट सुलझाई गई",
+            "error": "रिपोर्ट अपडेट नहीं हो सकी"
+          },
+          "empty_open_title": "कोई खुली रिपोर्ट नहीं",
+          "empty_open_body": "जब कोई सदस्य किसी चर्चा, जवाब, संदेश या व्यक्ति की रिपोर्ट करता है, तो वह यहाँ दिखती है।",
+          "empty_closed_title": "अभी यहाँ कुछ नहीं है",
+          "error_title": "रिपोर्ट लोड नहीं हो सकीं",
+          "retry": "फिर से कोशिश करें",
+          "page_of": "पेज {{page}} / {{pages}}",
+          "previous": "पिछला",
+          "next": "अगला",
+          "not_admin_title": "केवल एडमिन रिपोर्ट की समीक्षा कर सकते हैं",
+          "not_admin_body": "पहुँच के लिए इस संगठन के किसी एडमिन से पूछें।"
         }
       },
       "analytics": {
@@ -31777,7 +31837,8 @@
       "suggestion_accepted": "बदलाव स्वीकार हुआ",
       "suggestion_rejected": "बदलाव अस्वीकार हुआ",
       "suggestion_changes_requested": "बदलाव माँगे गए",
-      "feedback_reply": "आपके फ़ीडबैक का जवाब"
+      "feedback_reply": "आपके फ़ीडबैक का जवाब",
+      "content_reported": "सामग्री रिपोर्ट की गई"
     },
     "copy": {
       "assignment_graded": "ग्रेड मिला: {{assignment}}",
@@ -31851,7 +31912,9 @@
       "suggestion_rejected": "{{actor}} ने {{activity}} में आपका बदलाव अस्वीकार किया",
       "suggestion_changes_requested": "{{actor}} ने {{activity}} में आपके बदलाव में सुधार माँगे",
       "feedback_reply": "{{actor}} ने {{activity}} पर आपके फ़ीडबैक का जवाब दिया",
-      "feedback_reply_many": "{{activity}} पर आपके फ़ीडबैक के {{count}} नए जवाब"
+      "feedback_reply_many": "{{activity}} पर आपके फ़ीडबैक के {{count}} नए जवाब",
+      "content_reported": "{{actor}} ने समीक्षा के लिए कुछ रिपोर्ट किया",
+      "content_reported_many": "समीक्षा के लिए नई रिपोर्ट: {{count}}"
     },
     "routing": {
       "short": "किसे सूचित किया जाए",
