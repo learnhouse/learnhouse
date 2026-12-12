@@ -119,7 +119,7 @@
     "lowlight": "^3.3.0",
     "lucide-react": "^1.89.0",
     "mailchecker": "^6.0.21",
-    "motion": "^14.14.0",
+    "motion": "^15.0.2",
     "next": "^16.5.1",
     "nextjs-toploader": "^3.9.17",
     "pdfjs-dist": "^6.5.438",
