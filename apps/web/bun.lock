@@ -29,7 +29,7 @@
         "@hocuspocus/provider": "^4.10.0",
         "@icons-pack/react-simple-icons": "^13.15.1",
         "@livekit/components-react": "^2.9.26",
-        "@marsidev/react-turnstile": "^1.6.4",
+        "@marsidev/react-turnstile": "^1.7.0",
         "@phosphor-icons/react": "^2.1.10",
         "@radix-ui/react-aspect-ratio": "^1.2.3",
         "@radix-ui/react-checkbox": "^1.4.4",
@@ -103,7 +103,7 @@
         "jspdf": "^4.2.1",
         "jspdf-html2canvas": "^1.7.0",
         "katex": "^0.19.1",
-        "livekit-client": "^2.26.2",
+        "livekit-client": "^2.26.3",
         "loops": "^8.1.0",
         "lowlight": "^3.3.0",
         "lucide-react": "^1.89.0",
@@ -113,7 +113,7 @@
         "nextjs-toploader": "^3.9.17",
         "pdfjs-dist": "^6.5.438",
         "perfect-freehand": "1.2.3",
-        "posthog-js": "^1.457.14",
+        "posthog-js": "^1.458.0",
         "prosemirror-state": "^1.4.4",
         "qrcode": "^1.5.4",
         "rbush": "4.0.1",
@@ -134,17 +134,17 @@
         "remark-gfm": "^4.0.1",
         "remark-math": "^6.0.0",
         "require-in-the-middle": "^8.0.1",
-        "resend": "^6.42.0",
+        "resend": "^6.43.0",
         "screenfull": "^6.0.2",
         "sharp": "^0.35.6",
-        "stripe": "^23.2.0",
+        "stripe": "^23.3.0",
         "swr": "^2.5.1",
         "tailwind-merge": "^3.7.3",
         "tailwindcss-animate": "^1.0.7",
         "tippy.js": "^6.3.7",
         "usehooks-ts": "^3.1.1",
         "uuid": "^14.0.3",
-        "wavesurfer.js": "^8.1.1",
+        "wavesurfer.js": "^8.1.2",
         "y-prosemirror": "^1.3.7",
         "yjs": "^13.6.33",
         "yup": "^1.7.1",
@@ -2254,7 +2254,7 @@
 
     "strip-json-comments": ["strip-json-comments@3.1.1", "", {}, "sha512-6fPc+R4ihwqP6N/aIv2f1gMH8lOVtWQHoqC4yK6oSDVVocumAsfCqjkXnqiYMhmMwS/mEHLp7Vehlt3ql6lEig=="],
 
-    "stripe": ["stripe@23.2.0", "", { "peerDependencies": { "@types/node": ">=20" }, "optionalPeers": ["@types/node"] }, "sha512-0W0J4yA9qFO2rnF61v8Y62OiO2SmAR+Cv04VJaFUMpCxiq8lG5bxEYbeSMSpMDR9ofFZGd+Z/iUIgSFbOolmUw=="],
+    "stripe": ["stripe@23.3.0", "", { "peerDependencies": { "@types/node": ">=20" }, "optionalPeers": ["@types/node"] }, "sha512-bRi5Ow6G0/d+S+lOhlLnpMUqg5j0ZmW/64/GO+Y37VuJghaRctpF0ypnUcC9WKlFczzyFOgZImZsEfR6PPXG6w=="],
 
     "style-mod": ["style-mod@4.1.4", "", {}, "sha512-XXWIQt633/EpAFx8aZDOTjBzrCaGmhvEQlQo6MVPfa2OzO2cWo+4hV9h+6UkHYlXGfy+ODXKUdP7Pthmcu5ATw=="],
 
@@ -2380,7 +2380,7 @@
 
     "w3c-keyname": ["w3c-keyname@2.2.8", "", {}, "sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ=="],
 
-    "wavesurfer.js": ["wavesurfer.js@8.1.1", "", {}, "sha512-Bcs4PqL9FKO6UfKBYW2VdDA0uK14TIYMZ2qEouyGKJNRQq4f0Xk9gMHZVyvCTRFtm0lDa16s54C21sAHmZTk+g=="],
+    "wavesurfer.js": ["wavesurfer.js@8.1.2", "", {}, "sha512-c/hjdqWqoWTleFKJCnS4Ip0k0mvEDnT+mLpn3SGAcMUEn29rWCdYeFiZ5y4w4WCzImPjnU5xiQzKJMKkOBXFgg=="],
 
     "web-namespaces": ["web-namespaces@2.0.1", "", {}, "sha512-bKr1DkiNa2krS7qxNtdrtHAmzuYGFQLiQ13TsorsdT6ULTkPLKuu5+GsFpDlg6JFjUTwX2DyhMPG2be8uPrqsQ=="],
 

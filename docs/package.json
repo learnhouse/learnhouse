@@ -21,9 +21,9 @@
     "@xyflow/react": "^13.0.3",
     "astro": "^7.4.14",
     "estree-util-value-to-estree": "^3.5.0",
-    "fumadocs-core": "16.20.0",
+    "fumadocs-core": "16.20.1",
     "fumadocs-mdx": "15.6.6",
-    "posthog-js": "^1.457.14",
+    "posthog-js": "^1.458.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "satori": "0.64.3",
@@ -39,7 +39,7 @@
     "pagefind": "^1.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.172.1"
   },
   "overrides": {
     "@xmldom/xmldom": "^0.9.12",
