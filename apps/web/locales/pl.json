@@ -9136,7 +9136,8 @@
           "analytics": "Analityka",
           "sign_in": "Logowanie",
           "two_factor": "Dwuskładnikowe",
-          "signups_invite": "Rejestracje i zaproszenia"
+          "signups_invite": "Rejestracje i zaproszenia",
+          "reports": "Zgłoszenia"
         },
         "pages": {
           "users": {
@@ -9178,12 +9179,71 @@
           "signups_invite": {
             "title": "Rejestracje i zaproszenia",
             "subtitle": "Zapraszaj osoby, wybierz, jak mogą dołączyć, i udostępniaj kody zaproszeń"
+          },
+          "reports": {
+            "title": "Zgłoszenia",
+            "subtitle": "Przeglądaj, co członkowie zgłosili w społecznościach i wiadomościach"
           }
         },
         "mobile": {
           "title": "Tylko dla komputerów",
           "message1": "Ta strona jest dostępna tylko na urządzeniach stacjonarnych.",
           "message2": "Przełącz się na komputer, aby przeglądać i zarządzać ustawieniami użytkowników."
+        },
+        "reports": {
+          "filter_label": "Status zgłoszenia",
+          "status": {
+            "open": "Otwarte",
+            "resolved": "Rozwiązane",
+            "dismissed": "Odrzucone"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Nękanie",
+            "hate": "Mowa nienawiści",
+            "sexual": "Treści seksualne",
+            "violence": "Przemoc",
+            "self_harm": "Samookaleczenie",
+            "other": "Inne"
+          },
+          "targets": {
+            "discussion": "Dyskusja",
+            "comment": "Odpowiedź",
+            "message": "Wiadomość",
+            "user": "Osoba"
+          },
+          "open_count": "Otwarte zgłoszenia: {{count}}",
+          "about_person": "Zgłoszenie dotyczące osoby",
+          "no_snapshot": "Do tego zgłoszenia nie zapisano tekstu",
+          "details": "Uwaga zgłaszającego:",
+          "reported_user": "Zgłoszono:",
+          "reporter": "Zgłosił(a):",
+          "unknown_user": "Usunięte konto",
+          "note": "Notatka admina:",
+          "view_discussion": "Otwórz dyskusję",
+          "actions": {
+            "resolve": "Rozwiąż",
+            "dismiss": "Odrzuć",
+            "remove": "Usuń i rozwiąż"
+          },
+          "remove_confirm_title": "Usunąć tę treść?",
+          "remove_confirm_body": "Zgłoszona treść zostanie usunięta dla wszystkich, a wszystkie otwarte zgłoszenia jej dotyczące zostaną rozwiązane. Tego nie można cofnąć.",
+          "toast": {
+            "resolved": "Zgłoszenie rozwiązane",
+            "dismissed": "Zgłoszenie odrzucone",
+            "removed": "Treść usunięta, zgłoszenie rozwiązane",
+            "error": "Nie udało się zaktualizować zgłoszenia"
+          },
+          "empty_open_title": "Brak otwartych zgłoszeń",
+          "empty_open_body": "Gdy członek zgłosi dyskusję, odpowiedź, wiadomość lub osobę, pojawi się to tutaj.",
+          "empty_closed_title": "Jeszcze nic tu nie ma",
+          "error_title": "Nie udało się wczytać zgłoszeń",
+          "retry": "Spróbuj ponownie",
+          "page_of": "Strona {{page}} z {{pages}}",
+          "previous": "Poprzednia",
+          "next": "Następna",
+          "not_admin_title": "Tylko admini mogą przeglądać zgłoszenia",
+          "not_admin_body": "Poproś admina tej organizacji o dostęp."
         }
       },
       "analytics": {
@@ -33197,7 +33257,8 @@
       "suggestion_accepted": "Zmiana zaakceptowana",
       "suggestion_rejected": "Zmiana odrzucona",
       "suggestion_changes_requested": "Poproszono o zmiany",
-      "feedback_reply": "Odpowiedź na Twoją opinię"
+      "feedback_reply": "Odpowiedź na Twoją opinię",
+      "content_reported": "Zgłoszono treść"
     },
     "copy": {
       "assignment_graded": "Oceniono: {{assignment}}",
@@ -33271,7 +33332,9 @@
       "suggestion_rejected": "{{actor}} odrzucił(a) Twoją zmianę w: {{activity}}",
       "suggestion_changes_requested": "{{actor}} poprosił(a) o poprawki do Twojej zmiany w: {{activity}}",
       "feedback_reply": "{{actor}} odpowiedział(a) na Twoją opinię w: {{activity}}",
-      "feedback_reply_many": "{{count}} nowych odpowiedzi na Twoją opinię w: {{activity}}"
+      "feedback_reply_many": "{{count}} nowych odpowiedzi na Twoją opinię w: {{activity}}",
+      "content_reported": "{{actor}} zgłosił(a) coś do przejrzenia",
+      "content_reported_many": "Nowe zgłoszenia do przejrzenia: {{count}}"
     },
     "routing": {
       "short": "Kto dostaje powiadomienia",

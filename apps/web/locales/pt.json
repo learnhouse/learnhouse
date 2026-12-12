@@ -8987,7 +8987,8 @@
           "analytics": "Análises",
           "sign_in": "Login",
           "two_factor": "Dois fatores",
-          "signups_invite": "Cadastros e Convites"
+          "signups_invite": "Cadastros e Convites",
+          "reports": "Denúncias"
         },
         "pages": {
           "users": {
@@ -9029,12 +9030,71 @@
           "signups_invite": {
             "title": "Cadastros e Convites",
             "subtitle": "Convide pessoas, escolha como elas podem entrar e compartilhe códigos de convite"
+          },
+          "reports": {
+            "title": "Denúncias",
+            "subtitle": "Revise o que os membros denunciaram em comunidades e mensagens"
           }
         },
         "mobile": {
           "title": "Apenas Desktop",
           "message1": "Esta página só é acessível a partir de um dispositivo desktop.",
           "message2": "Mude para um desktop para visualizar e gerenciar as configurações do usuário."
+        },
+        "reports": {
+          "filter_label": "Status da denúncia",
+          "status": {
+            "open": "Abertas",
+            "resolved": "Resolvidas",
+            "dismissed": "Descartadas"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Assédio",
+            "hate": "Ódio",
+            "sexual": "Conteúdo sexual",
+            "violence": "Violência",
+            "self_harm": "Autolesão",
+            "other": "Outro"
+          },
+          "targets": {
+            "discussion": "Discussão",
+            "comment": "Resposta",
+            "message": "Mensagem",
+            "user": "Pessoa"
+          },
+          "open_count": "{{count}} denúncias abertas",
+          "about_person": "Denúncia sobre uma pessoa",
+          "no_snapshot": "Nenhum texto foi salvo com esta denúncia",
+          "details": "Nota de quem denunciou:",
+          "reported_user": "Denunciado:",
+          "reporter": "Denunciado por:",
+          "unknown_user": "Conta excluída",
+          "note": "Nota do admin:",
+          "view_discussion": "Abrir discussão",
+          "actions": {
+            "resolve": "Resolver",
+            "dismiss": "Descartar",
+            "remove": "Remover e resolver"
+          },
+          "remove_confirm_title": "Remover este conteúdo?",
+          "remove_confirm_body": "O conteúdo denunciado é excluído para todos e todas as denúncias abertas sobre ele são resolvidas. Não é possível desfazer.",
+          "toast": {
+            "resolved": "Denúncia resolvida",
+            "dismissed": "Denúncia descartada",
+            "removed": "Conteúdo removido, denúncia resolvida",
+            "error": "Não foi possível atualizar a denúncia"
+          },
+          "empty_open_title": "Nenhuma denúncia aberta",
+          "empty_open_body": "Quando um membro denuncia uma discussão, resposta, mensagem ou pessoa, ela aparece aqui.",
+          "empty_closed_title": "Nada por aqui ainda",
+          "error_title": "Não foi possível carregar as denúncias",
+          "retry": "Tentar novamente",
+          "page_of": "Página {{page}} de {{pages}}",
+          "previous": "Anterior",
+          "next": "Próxima",
+          "not_admin_title": "Apenas admins podem revisar denúncias",
+          "not_admin_body": "Peça acesso a um admin desta organização."
         }
       },
       "analytics": {
@@ -32425,7 +32485,8 @@
       "suggestion_accepted": "Edição aceita",
       "suggestion_rejected": "Edição recusada",
       "suggestion_changes_requested": "Alterações solicitadas",
-      "feedback_reply": "Resposta ao seu feedback"
+      "feedback_reply": "Resposta ao seu feedback",
+      "content_reported": "Conteúdo denunciado"
     },
     "copy": {
       "assignment_graded": "Corrigida: {{assignment}}",
@@ -32499,7 +32560,9 @@
       "suggestion_rejected": "{{actor}} recusou sua edição em {{activity}}",
       "suggestion_changes_requested": "{{actor}} pediu alterações na sua edição em {{activity}}",
       "feedback_reply": "{{actor}} respondeu ao seu feedback em {{activity}}",
-      "feedback_reply_many": "{{count}} novas respostas ao seu feedback em {{activity}}"
+      "feedback_reply_many": "{{count}} novas respostas ao seu feedback em {{activity}}",
+      "content_reported": "{{actor}} denunciou algo para revisão",
+      "content_reported_many": "{{count}} novas denúncias para revisar"
     },
     "routing": {
       "short": "Quem é avisado",

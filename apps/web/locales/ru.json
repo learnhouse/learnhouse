@@ -9136,7 +9136,8 @@
           "analytics": "Аналитика",
           "sign_in": "Вход",
           "two_factor": "Двухфакторная",
-          "signups_invite": "Регистрации и приглашения"
+          "signups_invite": "Регистрации и приглашения",
+          "reports": "Жалобы"
         },
         "pages": {
           "users": {
@@ -9178,12 +9179,71 @@
           "signups_invite": {
             "title": "Регистрации и приглашения",
             "subtitle": "Приглашайте людей, выбирайте, как они могут присоединиться, и делитесь инвайт-кодами"
+          },
+          "reports": {
+            "title": "Жалобы",
+            "subtitle": "Проверяйте, на что участники пожаловались в сообществах и сообщениях"
           }
         },
         "mobile": {
           "title": "Только для ПК",
           "message1": "Эта страница доступна только с десктопного устройства.",
           "message2": "Пожалуйста, переключитесь на ПК, чтобы просматривать и управлять настройками пользователей."
+        },
+        "reports": {
+          "filter_label": "Статус жалобы",
+          "status": {
+            "open": "Открытые",
+            "resolved": "Решённые",
+            "dismissed": "Отклонённые"
+          },
+          "reasons": {
+            "spam": "Спам",
+            "harassment": "Травля",
+            "hate": "Ненависть",
+            "sexual": "Сексуальный контент",
+            "violence": "Насилие",
+            "self_harm": "Самоповреждение",
+            "other": "Другое"
+          },
+          "targets": {
+            "discussion": "Обсуждение",
+            "comment": "Ответ",
+            "message": "Сообщение",
+            "user": "Человек"
+          },
+          "open_count": "Открытых жалоб: {{count}}",
+          "about_person": "Жалоба на человека",
+          "no_snapshot": "Текст с этой жалобой не сохранён",
+          "details": "Комментарий автора жалобы:",
+          "reported_user": "На кого:",
+          "reporter": "От кого:",
+          "unknown_user": "Удалённый аккаунт",
+          "note": "Заметка админа:",
+          "view_discussion": "Открыть обсуждение",
+          "actions": {
+            "resolve": "Решить",
+            "dismiss": "Отклонить",
+            "remove": "Удалить и решить"
+          },
+          "remove_confirm_title": "Удалить этот контент?",
+          "remove_confirm_body": "Контент будет удалён для всех, а все открытые жалобы на него будут решены. Это нельзя отменить.",
+          "toast": {
+            "resolved": "Жалоба решена",
+            "dismissed": "Жалоба отклонена",
+            "removed": "Контент удалён, жалоба решена",
+            "error": "Не удалось обновить жалобу"
+          },
+          "empty_open_title": "Нет открытых жалоб",
+          "empty_open_body": "Когда участник пожалуется на обсуждение, ответ, сообщение или человека, это появится здесь.",
+          "empty_closed_title": "Пока ничего нет",
+          "error_title": "Не удалось загрузить жалобы",
+          "retry": "Повторить",
+          "page_of": "Страница {{page}} из {{pages}}",
+          "previous": "Назад",
+          "next": "Далее",
+          "not_admin_title": "Жалобы могут проверять только админы",
+          "not_admin_body": "Попросите доступ у админа этой организации."
         }
       },
       "analytics": {
@@ -33197,7 +33257,8 @@
       "suggestion_accepted": "Правка принята",
       "suggestion_rejected": "Правка отклонена",
       "suggestion_changes_requested": "Запрошены изменения",
-      "feedback_reply": "Ответ на ваш отзыв"
+      "feedback_reply": "Ответ на ваш отзыв",
+      "content_reported": "Жалоба на контент"
     },
     "copy": {
       "assignment_graded": "Оценено: {{assignment}}",
@@ -33271,7 +33332,9 @@
       "suggestion_rejected": "{{actor}} отклонил(а) вашу правку в «{{activity}}»",
       "suggestion_changes_requested": "{{actor}} попросил(а) доработать вашу правку в «{{activity}}»",
       "feedback_reply": "{{actor}} ответил(а) на ваш отзыв в «{{activity}}»",
-      "feedback_reply_many": "Новых ответов на ваш отзыв в «{{activity}}»: {{count}}"
+      "feedback_reply_many": "Новых ответов на ваш отзыв в «{{activity}}»: {{count}}",
+      "content_reported": "{{actor}} отправил(а) жалобу на проверку",
+      "content_reported_many": "Новых жалоб на проверку: {{count}}"
     },
     "routing": {
       "short": "Кого уведомлять",

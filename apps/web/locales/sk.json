@@ -9136,7 +9136,8 @@
           "analytics": "Analytika",
           "sign_in": "Prihlásenie",
           "two_factor": "Dvojfaktorové",
-          "signups_invite": "Registrácie a pozývanie"
+          "signups_invite": "Registrácie a pozývanie",
+          "reports": "Nahlásenia"
         },
         "pages": {
           "users": {
@@ -9178,12 +9179,71 @@
           "signups_invite": {
             "title": "Registrácie a pozývanie",
             "subtitle": "Pozývajte ľudí, vyberte, ako sa môžu pripojiť, a zdieľajte kódy pozvánok"
+          },
+          "reports": {
+            "title": "Nahlásenia",
+            "subtitle": "Skontrolujte, čo členovia nahlásili v komunitách a správach"
           }
         },
         "mobile": {
           "title": "Len pre počítač",
           "message1": "Táto stránka je prístupná len z počítača.",
           "message2": "Prepnite na počítač pre zobrazenie a správu nastavení používateľov."
+        },
+        "reports": {
+          "filter_label": "Stav nahlásenia",
+          "status": {
+            "open": "Otvorené",
+            "resolved": "Vyriešené",
+            "dismissed": "Zamietnuté"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Obťažovanie",
+            "hate": "Nenávisť",
+            "sexual": "Sexuálny obsah",
+            "violence": "Násilie",
+            "self_harm": "Sebapoškodzovanie",
+            "other": "Iné"
+          },
+          "targets": {
+            "discussion": "Diskusia",
+            "comment": "Odpoveď",
+            "message": "Správa",
+            "user": "Osoba"
+          },
+          "open_count": "Otvorené nahlásenia: {{count}}",
+          "about_person": "Nahlásenie osoby",
+          "no_snapshot": "S týmto nahlásením sa neuložil žiadny text",
+          "details": "Poznámka nahlasujúceho:",
+          "reported_user": "Nahlásený:",
+          "reporter": "Nahlásil(a):",
+          "unknown_user": "Odstránený účet",
+          "note": "Poznámka admina:",
+          "view_discussion": "Otvoriť diskusiu",
+          "actions": {
+            "resolve": "Vyriešiť",
+            "dismiss": "Zamietnuť",
+            "remove": "Odstrániť a vyriešiť"
+          },
+          "remove_confirm_title": "Odstrániť tento obsah?",
+          "remove_confirm_body": "Nahlásený obsah sa odstráni pre všetkých a všetky jeho otvorené nahlásenia sa vyriešia. Nedá sa to vrátiť späť.",
+          "toast": {
+            "resolved": "Nahlásenie vyriešené",
+            "dismissed": "Nahlásenie zamietnuté",
+            "removed": "Obsah odstránený, nahlásenie vyriešené",
+            "error": "Nahlásenie sa nepodarilo aktualizovať"
+          },
+          "empty_open_title": "Žiadne otvorené nahlásenia",
+          "empty_open_body": "Keď člen nahlási diskusiu, odpoveď, správu alebo osobu, zobrazí sa to tu.",
+          "empty_closed_title": "Zatiaľ tu nič nie je",
+          "error_title": "Nahlásenia sa nepodarilo načítať",
+          "retry": "Skúsiť znova",
+          "page_of": "Strana {{page}} z {{pages}}",
+          "previous": "Predchádzajúca",
+          "next": "Ďalšia",
+          "not_admin_title": "Nahlásenia môžu kontrolovať iba admini",
+          "not_admin_body": "Požiadajte admina tejto organizácie o prístup."
         }
       },
       "analytics": {
@@ -33197,7 +33257,8 @@
       "suggestion_accepted": "Úprava schválená",
       "suggestion_rejected": "Úprava zamietnutá",
       "suggestion_changes_requested": "Vyžiadané zmeny",
-      "feedback_reply": "Odpoveď na vašu spätnú väzbu"
+      "feedback_reply": "Odpoveď na vašu spätnú väzbu",
+      "content_reported": "Nahlásený obsah"
     },
     "copy": {
       "assignment_graded": "Ohodnotené: {{assignment}}",
@@ -33271,7 +33332,9 @@
       "suggestion_rejected": "{{actor}} zamietol(a) vašu úpravu v aktivite {{activity}}",
       "suggestion_changes_requested": "{{actor}} požiadal(a) o zmeny vo vašej úprave v aktivite {{activity}}",
       "feedback_reply": "{{actor}} odpovedal(a) na vašu spätnú väzbu k aktivite {{activity}}",
-      "feedback_reply_many": "{{count}} nových odpovedí na vašu spätnú väzbu k aktivite {{activity}}"
+      "feedback_reply_many": "{{count}} nových odpovedí na vašu spätnú väzbu k aktivite {{activity}}",
+      "content_reported": "{{actor}} nahlásil(a) niečo na kontrolu",
+      "content_reported_many": "Nové nahlásenia na kontrolu: {{count}}"
     },
     "routing": {
       "short": "Koho upozorniť",

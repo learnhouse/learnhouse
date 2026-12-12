@@ -8840,7 +8840,8 @@
           "analytics": "アナリティクス",
           "sign_in": "ログイン",
           "two_factor": "2段階認証",
-          "signups_invite": "登録と招待"
+          "signups_invite": "登録と招待",
+          "reports": "通報"
         },
         "pages": {
           "users": {
@@ -8882,12 +8883,71 @@
           "signups_invite": {
             "title": "登録と招待",
             "subtitle": "メンバーを招待し、参加方法を選び、招待コードを共有します"
+          },
+          "reports": {
+            "title": "通報",
+            "subtitle": "メンバーがコミュニティやメッセージで通報した内容を確認します"
           }
         },
         "mobile": {
           "title": "デスクトップ専用",
           "message1": "このページはデスクトップデバイスからのみアクセス可能です。",
           "message2": "ユーザー設定を表示および管理するには、デスクトップに切り替えてください。"
+        },
+        "reports": {
+          "filter_label": "通報のステータス",
+          "status": {
+            "open": "未対応",
+            "resolved": "対応済み",
+            "dismissed": "却下"
+          },
+          "reasons": {
+            "spam": "スパム",
+            "harassment": "嫌がらせ",
+            "hate": "ヘイト",
+            "sexual": "性的なコンテンツ",
+            "violence": "暴力",
+            "self_harm": "自傷",
+            "other": "その他"
+          },
+          "targets": {
+            "discussion": "ディスカッション",
+            "comment": "返信",
+            "message": "メッセージ",
+            "user": "ユーザー"
+          },
+          "open_count": "未対応の通報: {{count}}件",
+          "about_person": "ユーザーに関する通報",
+          "no_snapshot": "この通報にはテキストが保存されていません",
+          "details": "通報者のメモ:",
+          "reported_user": "通報対象:",
+          "reporter": "通報者:",
+          "unknown_user": "削除されたアカウント",
+          "note": "管理者メモ:",
+          "view_discussion": "ディスカッションを開く",
+          "actions": {
+            "resolve": "対応済みにする",
+            "dismiss": "却下",
+            "remove": "削除して対応済みにする"
+          },
+          "remove_confirm_title": "このコンテンツを削除しますか?",
+          "remove_confirm_body": "通報されたコンテンツは全員に対して削除され、未対応の通報はすべて対応済みになります。元に戻せません。",
+          "toast": {
+            "resolved": "通報を対応済みにしました",
+            "dismissed": "通報を却下しました",
+            "removed": "コンテンツを削除し、通報を対応済みにしました",
+            "error": "通報を更新できませんでした"
+          },
+          "empty_open_title": "未対応の通報はありません",
+          "empty_open_body": "メンバーがディスカッション、返信、メッセージ、ユーザーを通報すると、ここに表示されます。",
+          "empty_closed_title": "まだ何もありません",
+          "error_title": "通報を読み込めませんでした",
+          "retry": "再試行",
+          "page_of": "{{page}} / {{pages}} ページ",
+          "previous": "前へ",
+          "next": "次へ",
+          "not_admin_title": "通報を確認できるのは管理者のみです",
+          "not_admin_body": "この組織の管理者にアクセスを依頼してください。"
         }
       },
       "analytics": {
@@ -31736,7 +31796,8 @@
       "suggestion_accepted": "編集が承認されました",
       "suggestion_rejected": "編集が却下されました",
       "suggestion_changes_requested": "変更の依頼",
-      "feedback_reply": "フィードバックへの返信"
+      "feedback_reply": "フィードバックへの返信",
+      "content_reported": "コンテンツが通報されました"
     },
     "copy": {
       "assignment_graded": "採点されました：{{assignment}}",
@@ -31810,7 +31871,9 @@
       "suggestion_rejected": "{{actor}}さんが{{activity}}へのあなたの編集を却下しました",
       "suggestion_changes_requested": "{{actor}}さんが{{activity}}へのあなたの編集に変更を依頼しました",
       "feedback_reply": "{{actor}}さんが{{activity}}でのあなたのフィードバックに返信しました",
-      "feedback_reply_many": "{{activity}}でのあなたのフィードバックに新しい返信が{{count}}件あります"
+      "feedback_reply_many": "{{activity}}でのあなたのフィードバックに新しい返信が{{count}}件あります",
+      "content_reported": "{{actor}}さんが確認待ちの通報をしました",
+      "content_reported_many": "確認待ちの新しい通報が{{count}}件あります"
     },
     "routing": {
       "short": "通知先",

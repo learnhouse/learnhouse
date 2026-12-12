@@ -8868,7 +8868,8 @@
           "analytics": "Analysen",
           "sign_in": "Anmeldung",
           "two_factor": "Zwei-Faktor",
-          "signups_invite": "Anmeldungen & Einladungen"
+          "signups_invite": "Anmeldungen & Einladungen",
+          "reports": "Meldungen"
         },
         "pages": {
           "users": {
@@ -8910,12 +8911,71 @@
           "signups_invite": {
             "title": "Anmeldungen & Einladungen",
             "subtitle": "Lade Personen ein, lege fest, wie sie beitreten können, und teile Einladungscodes"
+          },
+          "reports": {
+            "title": "Meldungen",
+            "subtitle": "Prüfe, was Mitglieder in Communities und Nachrichten gemeldet haben"
           }
         },
         "mobile": {
           "title": "Nur Desktop",
           "message1": "Diese Seite ist nur von einem Desktop-Gerät aus zugänglich.",
           "message2": "Bitte wechseln Sie zu einem Desktop, um die Benutzereinstellungen anzuzeigen und zu verwalten."
+        },
+        "reports": {
+          "filter_label": "Meldestatus",
+          "status": {
+            "open": "Offen",
+            "resolved": "Erledigt",
+            "dismissed": "Abgelehnt"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Belästigung",
+            "hate": "Hass",
+            "sexual": "Sexuelle Inhalte",
+            "violence": "Gewalt",
+            "self_harm": "Selbstverletzung",
+            "other": "Sonstiges"
+          },
+          "targets": {
+            "discussion": "Diskussion",
+            "comment": "Antwort",
+            "message": "Nachricht",
+            "user": "Person"
+          },
+          "open_count": "{{count}} offene Meldungen",
+          "about_person": "Meldung über eine Person",
+          "no_snapshot": "Zu dieser Meldung wurde kein Text gespeichert",
+          "details": "Hinweis der meldenden Person:",
+          "reported_user": "Gemeldet:",
+          "reporter": "Gemeldet von:",
+          "unknown_user": "Gelöschtes Konto",
+          "note": "Admin-Notiz:",
+          "view_discussion": "Diskussion öffnen",
+          "actions": {
+            "resolve": "Erledigen",
+            "dismiss": "Ablehnen",
+            "remove": "Entfernen und erledigen"
+          },
+          "remove_confirm_title": "Diesen Inhalt entfernen?",
+          "remove_confirm_body": "Der gemeldete Inhalt wird für alle gelöscht und alle offenen Meldungen dazu werden erledigt. Das lässt sich nicht rückgängig machen.",
+          "toast": {
+            "resolved": "Meldung erledigt",
+            "dismissed": "Meldung abgelehnt",
+            "removed": "Inhalt entfernt, Meldung erledigt",
+            "error": "Meldung konnte nicht aktualisiert werden"
+          },
+          "empty_open_title": "Keine offenen Meldungen",
+          "empty_open_body": "Wenn Mitglieder eine Diskussion, Antwort, Nachricht oder Person melden, erscheint das hier.",
+          "empty_closed_title": "Noch nichts hier",
+          "error_title": "Meldungen konnten nicht geladen werden",
+          "retry": "Erneut versuchen",
+          "page_of": "Seite {{page}} von {{pages}}",
+          "previous": "Zurück",
+          "next": "Weiter",
+          "not_admin_title": "Nur Admins können Meldungen prüfen",
+          "not_admin_body": "Bitte einen Admin dieser Organisation um Zugriff."
         }
       },
       "analytics": {
@@ -31777,7 +31837,8 @@
       "suggestion_accepted": "Änderung angenommen",
       "suggestion_rejected": "Änderung abgelehnt",
       "suggestion_changes_requested": "Änderungen angefragt",
-      "feedback_reply": "Antwort auf dein Feedback"
+      "feedback_reply": "Antwort auf dein Feedback",
+      "content_reported": "Inhalt gemeldet"
     },
     "copy": {
       "assignment_graded": "Bewertet: {{assignment}}",
@@ -31851,7 +31912,9 @@
       "suggestion_rejected": "{{actor}} hat deine Änderung an {{activity}} abgelehnt",
       "suggestion_changes_requested": "{{actor}} hat Änderungen an deiner Änderung an {{activity}} angefragt",
       "feedback_reply": "{{actor}} hat auf dein Feedback zu {{activity}} geantwortet",
-      "feedback_reply_many": "{{count}} neue Antworten auf dein Feedback zu {{activity}}"
+      "feedback_reply_many": "{{count}} neue Antworten auf dein Feedback zu {{activity}}",
+      "content_reported": "{{actor}} hat etwas zur Prüfung gemeldet",
+      "content_reported_many": "{{count}} neue Meldungen zu prüfen"
     },
     "routing": {
       "short": "Wer benachrichtigt wird",

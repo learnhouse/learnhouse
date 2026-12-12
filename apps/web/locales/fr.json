@@ -8987,7 +8987,8 @@
           "analytics": "Analytique",
           "sign_in": "Connexion",
           "two_factor": "Deux facteurs",
-          "signups_invite": "Inscriptions et invitations"
+          "signups_invite": "Inscriptions et invitations",
+          "reports": "Signalements"
         },
         "pages": {
           "users": {
@@ -9029,12 +9030,71 @@
           "signups_invite": {
             "title": "Inscriptions et invitations",
             "subtitle": "Invitez des personnes, choisissez comment elles peuvent rejoindre et partagez des codes d'invitation"
+          },
+          "reports": {
+            "title": "Signalements",
+            "subtitle": "Examinez ce que les membres ont signalé dans les communautés et les messages"
           }
         },
         "mobile": {
           "title": "Bureau uniquement",
           "message1": "Cette page n'est accessible que depuis un appareil de bureau.",
           "message2": "Veuillez passer à un ordinateur de bureau pour afficher et gérer les paramètres utilisateur."
+        },
+        "reports": {
+          "filter_label": "Statut du signalement",
+          "status": {
+            "open": "Ouverts",
+            "resolved": "Résolus",
+            "dismissed": "Rejetés"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Harcèlement",
+            "hate": "Haine",
+            "sexual": "Contenu sexuel",
+            "violence": "Violence",
+            "self_harm": "Automutilation",
+            "other": "Autre"
+          },
+          "targets": {
+            "discussion": "Discussion",
+            "comment": "Réponse",
+            "message": "Message",
+            "user": "Personne"
+          },
+          "open_count": "{{count}} signalements ouverts",
+          "about_person": "Signalement d'une personne",
+          "no_snapshot": "Aucun texte n'a été enregistré avec ce signalement",
+          "details": "Note de l'auteur du signalement :",
+          "reported_user": "Signalé :",
+          "reporter": "Signalé par :",
+          "unknown_user": "Compte supprimé",
+          "note": "Note de l'admin :",
+          "view_discussion": "Ouvrir la discussion",
+          "actions": {
+            "resolve": "Résoudre",
+            "dismiss": "Rejeter",
+            "remove": "Supprimer et résoudre"
+          },
+          "remove_confirm_title": "Supprimer ce contenu ?",
+          "remove_confirm_body": "Le contenu signalé est supprimé pour tout le monde et tous ses signalements ouverts sont résolus. Action irréversible.",
+          "toast": {
+            "resolved": "Signalement résolu",
+            "dismissed": "Signalement rejeté",
+            "removed": "Contenu supprimé, signalement résolu",
+            "error": "Impossible de mettre à jour le signalement"
+          },
+          "empty_open_title": "Aucun signalement ouvert",
+          "empty_open_body": "Quand un membre signale une discussion, une réponse, un message ou une personne, il apparaît ici.",
+          "empty_closed_title": "Rien pour l'instant",
+          "error_title": "Impossible de charger les signalements",
+          "retry": "Réessayer",
+          "page_of": "Page {{page}} sur {{pages}}",
+          "previous": "Précédent",
+          "next": "Suivant",
+          "not_admin_title": "Seuls les admins peuvent examiner les signalements",
+          "not_admin_body": "Demandez l'accès à un admin de cette organisation."
         }
       },
       "analytics": {
@@ -32451,7 +32511,8 @@
       "suggestion_accepted": "Modification acceptée",
       "suggestion_rejected": "Modification refusée",
       "suggestion_changes_requested": "Changements demandés",
-      "feedback_reply": "Réponse à votre retour"
+      "feedback_reply": "Réponse à votre retour",
+      "content_reported": "Contenu signalé"
     },
     "copy": {
       "assignment_graded": "Noté : {{assignment}}",
@@ -32525,7 +32586,9 @@
       "suggestion_rejected": "{{actor}} a refusé votre modification de {{activity}}",
       "suggestion_changes_requested": "{{actor}} a demandé des changements à votre modification de {{activity}}",
       "feedback_reply": "{{actor}} a répondu à votre retour sur {{activity}}",
-      "feedback_reply_many": "{{count}} nouvelles réponses à votre retour sur {{activity}}"
+      "feedback_reply_many": "{{count}} nouvelles réponses à votre retour sur {{activity}}",
+      "content_reported": "{{actor}} a signalé un contenu à examiner",
+      "content_reported_many": "{{count}} nouveaux signalements à examiner"
     },
     "routing": {
       "short": "Qui est notifié",

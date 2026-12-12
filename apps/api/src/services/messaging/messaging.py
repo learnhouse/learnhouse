@@ -43,6 +43,12 @@ from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track
 from src.services.messaging import realtime
+from src.services.moderation.user_blocks import (
+    blocked_by,
+    blockers_of,
+    is_blocked_either_way,
+    not_blocked_by,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -554,6 +560,8 @@ async def create_conversation(body: ConversationCreate, user: User, db: AsyncSes
         if len(others) != 1:
             raise HTTPException(status_code=400, detail="A direct message is between exactly two people")
         other = others[0]
+        if await is_blocked_either_way(user.id, other.id, db):
+            raise HTTPException(status_code=403, detail="You can't message this person")
         key = _dm_key(user.id, other.id)
         existing = (await db.execute(
             select(Conversation).where(
@@ -728,6 +736,9 @@ async def list_messages(
     conv, _ = await get_conversation_for_member(conversation_uuid, user.id, db)
     limit = max(1, min(limit, MESSAGES_PAGE_MAX))
     stmt = select(Message).where(Message.conversation_id == conv.id)
+    if conv.kind == "group":
+        # People the viewer blocked disappear from group history.
+        stmt = stmt.where(not_blocked_by(Message.sender_user_id, user.id))
     if before_id:
         stmt = stmt.where(Message.id < before_id)
     rows = list((await db.execute(stmt.order_by(Message.id.desc()).limit(limit + 1))).scalars().all())  # type: ignore[union-attr]
@@ -853,6 +864,10 @@ async def send_message(conversation_uuid: str, body: MessageCreate, user: User, 
     conv, me = await get_conversation_for_member(conversation_uuid, user.id, db)
     if not await _can_post(conv, me, db):
         raise HTTPException(status_code=403, detail="Only the course team can post in this channel")
+    if conv.kind == "dm":
+        other_ids = [i for i in await member_ids(conv.id, db) if i != user.id]
+        if other_ids and await is_blocked_either_way(user.id, other_ids[0], db):
+            raise HTTPException(status_code=403, detail="You can't message this person")
     enforce_send_rate(user.id)
     msg = await post_message(conv, user, body, db)
     await track(
@@ -899,13 +914,20 @@ async def delete_message(message_uuid: str, user: User, db: AsyncSession) -> dic
         is_moderator = me is not None and me.role in ("owner", "admin")
     if not (is_own or is_moderator):
         raise HTTPException(status_code=403, detail="You can only delete your own messages")
+    await soft_delete_message(msg, conv, db)
+    return {"deleted": True}
+
+
+async def soft_delete_message(msg: Message, conv: Conversation, db: AsyncSession) -> None:
+    """Blank a message for everyone in the conversation (it stays as a
+    "message deleted" placeholder). Callers check who may do it: the sender,
+    a group or channel moderator, or an org admin acting on a report."""
     msg.deleted_at = now_iso()
     db.add(msg)
     await db.commit()
     realtime.publish_to_users(conv.org_id, await member_ids(conv.id, db), {
         "type": "message.deleted", "conversation_uuid": conv.conversation_uuid, "message_uuid": msg.message_uuid,
     })
-    return {"deleted": True}
 
 
 async def toggle_reaction(message_uuid: str, body: ReactionToggle, user: User, db: AsyncSession) -> dict:
@@ -1026,6 +1048,7 @@ async def search_messages(org_id: int, q: str, user: User, db: AsyncSession) -> 
             Message.deleted_at.is_(None),  # type: ignore[union-attr]
             Message.kind != "system",
             Message.content.ilike(f"%{q.replace('%', '').replace('_', '')}%"),  # type: ignore[union-attr]
+            or_(Conversation.kind != "group", not_blocked_by(Message.sender_user_id, user.id)),
         )
         .order_by(Message.id.desc())
         .limit(30)
@@ -1095,6 +1118,8 @@ async def directory(org_id: int, q: str, user: User, db: AsyncSession, limit: in
         select(User)
         .join(UserOrganization, UserOrganization.user_id == User.id)
         .where(UserOrganization.org_id == org_id, User.id != user.id)
+        # Neither side of a block shows up for the other.
+        .where(User.id.not_in(blocked_by(user.id)), User.id.not_in(blockers_of(user.id)))  # type: ignore[union-attr]
     )
     q = (q or "").strip()
     if q:

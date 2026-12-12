@@ -8868,7 +8868,8 @@
           "analytics": "Analyses",
           "sign_in": "Inloggen",
           "two_factor": "Tweefactorauthenticatie",
-          "signups_invite": "Aanmeldingen & Uitnodigingen"
+          "signups_invite": "Aanmeldingen & Uitnodigingen",
+          "reports": "Meldingen"
         },
         "pages": {
           "users": {
@@ -8910,12 +8911,71 @@
           "signups_invite": {
             "title": "Aanmeldingen & Uitnodigingen",
             "subtitle": "Nodig mensen uit, kies hoe ze lid kunnen worden en deel uitnodigingscodes"
+          },
+          "reports": {
+            "title": "Meldingen",
+            "subtitle": "Bekijk wat leden hebben gemeld in community's en berichten"
           }
         },
         "mobile": {
           "title": "Alleen voor Desktop",
           "message1": "Deze pagina is alleen toegankelijk op desktop-apparaten.",
           "message2": "Schakel over naar een desktop om gebruikersinstellingen te bekijken en te beheren."
+        },
+        "reports": {
+          "filter_label": "Status van melding",
+          "status": {
+            "open": "Open",
+            "resolved": "Afgehandeld",
+            "dismissed": "Afgewezen"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Intimidatie",
+            "hate": "Haat",
+            "sexual": "Seksuele inhoud",
+            "violence": "Geweld",
+            "self_harm": "Zelfbeschadiging",
+            "other": "Overig"
+          },
+          "targets": {
+            "discussion": "Discussie",
+            "comment": "Reactie",
+            "message": "Bericht",
+            "user": "Persoon"
+          },
+          "open_count": "{{count}} open meldingen",
+          "about_person": "Melding over een persoon",
+          "no_snapshot": "Er is geen tekst opgeslagen bij deze melding",
+          "details": "Toelichting van melder:",
+          "reported_user": "Gemeld:",
+          "reporter": "Gemeld door:",
+          "unknown_user": "Verwijderd account",
+          "note": "Notitie van admin:",
+          "view_discussion": "Discussie openen",
+          "actions": {
+            "resolve": "Afhandelen",
+            "dismiss": "Afwijzen",
+            "remove": "Verwijderen en afhandelen"
+          },
+          "remove_confirm_title": "Deze inhoud verwijderen?",
+          "remove_confirm_body": "De gemelde inhoud wordt voor iedereen verwijderd en alle open meldingen erover worden afgehandeld. Dit kan niet ongedaan worden gemaakt.",
+          "toast": {
+            "resolved": "Melding afgehandeld",
+            "dismissed": "Melding afgewezen",
+            "removed": "Inhoud verwijderd, melding afgehandeld",
+            "error": "Melding kon niet worden bijgewerkt"
+          },
+          "empty_open_title": "Geen open meldingen",
+          "empty_open_body": "Als leden een discussie, reactie, bericht of persoon melden, verschijnt dat hier.",
+          "empty_closed_title": "Nog niets hier",
+          "error_title": "Meldingen konden niet worden geladen",
+          "retry": "Opnieuw proberen",
+          "page_of": "Pagina {{page}} van {{pages}}",
+          "previous": "Vorige",
+          "next": "Volgende",
+          "not_admin_title": "Alleen admins kunnen meldingen bekijken",
+          "not_admin_body": "Vraag een admin van deze organisatie om toegang."
         }
       },
       "analytics": {
@@ -31777,7 +31837,8 @@
       "suggestion_accepted": "Wijziging geaccepteerd",
       "suggestion_rejected": "Wijziging afgewezen",
       "suggestion_changes_requested": "Wijzigingen gevraagd",
-      "feedback_reply": "Antwoord op je feedback"
+      "feedback_reply": "Antwoord op je feedback",
+      "content_reported": "Inhoud gemeld"
     },
     "copy": {
       "assignment_graded": "Beoordeeld: {{assignment}}",
@@ -31851,7 +31912,9 @@
       "suggestion_rejected": "{{actor}} wees je wijziging in {{activity}} af",
       "suggestion_changes_requested": "{{actor}} vroeg om aanpassingen aan je wijziging in {{activity}}",
       "feedback_reply": "{{actor}} antwoordde op je feedback bij {{activity}}",
-      "feedback_reply_many": "{{count}} nieuwe antwoorden op je feedback bij {{activity}}"
+      "feedback_reply_many": "{{count}} nieuwe antwoorden op je feedback bij {{activity}}",
+      "content_reported": "{{actor}} heeft iets gemeld om te bekijken",
+      "content_reported_many": "{{count}} nieuwe meldingen om te bekijken"
     },
     "routing": {
       "short": "Wie een melding krijgt",

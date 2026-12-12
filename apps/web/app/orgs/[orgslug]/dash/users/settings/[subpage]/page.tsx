@@ -45,6 +45,7 @@ const OrgRoles = dynamic(() => import('@components/Dashboard/Pages/Users/OrgRole
 const OrgAuditLogs = dynamic(() => import('@components/Dashboard/Pages/Org/OrgAuditLogs/OrgAuditLogs'), { loading })
 const OrgTwoFactorPolicy = dynamic(() => import('@components/Dashboard/Pages/Users/Security/OrgTwoFactorPolicy'), { loading })
 const OrgSignInMethods = dynamic(() => import('@components/Dashboard/Pages/Users/Security/OrgSignInMethods'), { loading })
+const OrgReports = dynamic(() => import('@components/Dashboard/Pages/Users/Reports/OrgReports'), { loading })
 const ScimProvisioningPage = dynamic(() => import('@ee/components/HR/Provisioning/ScimProvisioningPage'), { loading })
 
 // The other tabs' code, fetched while the browser is idle (see usePreloadOnIdle).
@@ -56,6 +57,7 @@ const TAB_CHUNKS = [
   () => import('@components/Dashboard/Pages/Org/OrgAuditLogs/OrgAuditLogs'),
   () => import('@components/Dashboard/Pages/Users/Security/OrgTwoFactorPolicy'),
   () => import('@components/Dashboard/Pages/Users/Security/OrgSignInMethods'),
+  () => import('@components/Dashboard/Pages/Users/Reports/OrgReports'),
 ]
 
 export type SettingsParams = {
@@ -72,6 +74,7 @@ const PAGES: Record<string, React.ComponentType> = {
   'sign-in': OrgSignInMethods,
   'two-factor': OrgTwoFactorPolicy,
   provisioning: ScimProvisioningPage,
+  reports: OrgReports,
 }
 
 function UsersSettingsPage(props: { params: Promise<SettingsParams> }) {

@@ -2,7 +2,7 @@ from typing import List, Union, Optional
 from uuid import uuid4
 from datetime import datetime, timezone
 from enum import Enum
-from sqlalchemy import func
+from sqlalchemy import func, true
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request
@@ -40,6 +40,7 @@ from src.services.communities.access import (
     require_token_in_community_org,
 )
 from src.security.api_token_utils import token_has_right
+from src.services.moderation.user_blocks import not_blocked_by
 
 
 class DiscussionSortBy(str, Enum):
@@ -343,12 +344,9 @@ async def get_discussions_by_community(
 
     offset = (page - 1) * limit
 
-    # Base query
-    query = select(Discussion).where(Discussion.community_id == community.id)
-
-    # Apply label filter if specified
-    if label:
-        query = query.where(Discussion.label == label)
+    # Threads started by people the viewer blocked are left out of the list.
+    viewer_id = resolve_acting_user_id(current_user)
+    visible = not_blocked_by(Discussion.author_id, viewer_id) if viewer_id else true()
 
     # For first page, get pinned discussions first
     pinned_discussions = []
@@ -356,6 +354,7 @@ async def get_discussions_by_community(
         pinned_query = select(Discussion).where(
             Discussion.community_id == community.id,
             Discussion.is_pinned == True,
+            visible,
         )
         if label:
             pinned_query = pinned_query.where(Discussion.label == label)
@@ -365,6 +364,7 @@ async def get_discussions_by_community(
     non_pinned_query = select(Discussion).where(
         Discussion.community_id == community.id,
         Discussion.is_pinned == False,
+        visible,
     )
     if label:
         non_pinned_query = non_pinned_query.where(Discussion.label == label)
@@ -387,6 +387,7 @@ async def get_discussions_by_community(
         pinned_total_query = select(func.count()).select_from(Discussion).where(
             Discussion.community_id == community.id,
             Discussion.is_pinned == True,
+            visible,
         )
         if label:
             pinned_total_query = pinned_total_query.where(Discussion.label == label)
@@ -426,7 +427,6 @@ async def get_discussions_by_community(
 
     # Batch fetch user votes
     user_votes = set()
-    viewer_id = resolve_acting_user_id(current_user)
     if viewer_id != 0 and discussion_ids:
         votes_query = select(DiscussionVote).where(
             DiscussionVote.discussion_id.in_(discussion_ids),  # type: ignore

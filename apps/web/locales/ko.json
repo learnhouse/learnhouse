@@ -8837,7 +8837,8 @@
           "analytics": "분석",
           "sign_in": "로그인",
           "two_factor": "2단계 인증",
-          "signups_invite": "가입 및 초대"
+          "signups_invite": "가입 및 초대",
+          "reports": "신고"
         },
         "pages": {
           "users": {
@@ -8879,12 +8880,71 @@
           "signups_invite": {
             "title": "가입 및 초대",
             "subtitle": "사람들을 초대하고, 참여 방식을 선택하고, 초대 코드를 공유하세요"
+          },
+          "reports": {
+            "title": "신고",
+            "subtitle": "멤버가 커뮤니티와 메시지에서 신고한 내용을 검토하세요"
           }
         },
         "mobile": {
           "title": "데스크톱 전용",
           "message1": "이 페이지는 데스크톱 기기에서만 액세스할 수 있습니다.",
           "message2": "사용자 설정을 보고 관리하려면 데스크톱으로 전환해 주세요."
+        },
+        "reports": {
+          "filter_label": "신고 상태",
+          "status": {
+            "open": "열림",
+            "resolved": "처리됨",
+            "dismissed": "기각됨"
+          },
+          "reasons": {
+            "spam": "스팸",
+            "harassment": "괴롭힘",
+            "hate": "혐오",
+            "sexual": "성적인 콘텐츠",
+            "violence": "폭력",
+            "self_harm": "자해",
+            "other": "기타"
+          },
+          "targets": {
+            "discussion": "토론",
+            "comment": "답글",
+            "message": "메시지",
+            "user": "사용자"
+          },
+          "open_count": "열린 신고: {{count}}건",
+          "about_person": "사용자에 대한 신고",
+          "no_snapshot": "이 신고와 함께 저장된 텍스트가 없습니다",
+          "details": "신고자 메모:",
+          "reported_user": "신고 대상:",
+          "reporter": "신고자:",
+          "unknown_user": "삭제된 계정",
+          "note": "관리자 메모:",
+          "view_discussion": "토론 열기",
+          "actions": {
+            "resolve": "처리",
+            "dismiss": "기각",
+            "remove": "삭제 후 처리"
+          },
+          "remove_confirm_title": "이 콘텐츠를 삭제할까요?",
+          "remove_confirm_body": "신고된 콘텐츠가 모두에게서 삭제되고 이에 대한 열린 신고가 모두 처리됩니다. 되돌릴 수 없습니다.",
+          "toast": {
+            "resolved": "신고를 처리했습니다",
+            "dismissed": "신고를 기각했습니다",
+            "removed": "콘텐츠를 삭제하고 신고를 처리했습니다",
+            "error": "신고를 업데이트할 수 없습니다"
+          },
+          "empty_open_title": "열린 신고가 없습니다",
+          "empty_open_body": "멤버가 토론, 답글, 메시지 또는 사용자를 신고하면 여기에 표시됩니다.",
+          "empty_closed_title": "아직 아무것도 없습니다",
+          "error_title": "신고를 불러올 수 없습니다",
+          "retry": "다시 시도",
+          "page_of": "{{page}} / {{pages}} 페이지",
+          "previous": "이전",
+          "next": "다음",
+          "not_admin_title": "관리자만 신고를 검토할 수 있습니다",
+          "not_admin_body": "이 조직의 관리자에게 접근 권한을 요청하세요."
         }
       },
       "analytics": {
@@ -31733,7 +31793,8 @@
       "suggestion_accepted": "수정 수락됨",
       "suggestion_rejected": "수정 거절됨",
       "suggestion_changes_requested": "변경 요청됨",
-      "feedback_reply": "내 피드백에 대한 답장"
+      "feedback_reply": "내 피드백에 대한 답장",
+      "content_reported": "콘텐츠 신고됨"
     },
     "copy": {
       "assignment_graded": "채점 완료: {{assignment}}",
@@ -31807,7 +31868,9 @@
       "suggestion_rejected": "{{actor}}님이 {{activity}}에 대한 내 수정을 거절했어요",
       "suggestion_changes_requested": "{{actor}}님이 {{activity}}에 대한 내 수정에 변경을 요청했어요",
       "feedback_reply": "{{actor}}님이 {{activity}}의 내 피드백에 답장했어요",
-      "feedback_reply_many": "{{activity}}의 내 피드백에 새 답장이 {{count}}개 있어요"
+      "feedback_reply_many": "{{activity}}의 내 피드백에 새 답장이 {{count}}개 있어요",
+      "content_reported": "{{actor}}님이 검토할 항목을 신고했습니다",
+      "content_reported_many": "검토할 새 신고 {{count}}건"
     },
     "routing": {
       "short": "알림 대상",

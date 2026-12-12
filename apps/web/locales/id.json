@@ -8837,7 +8837,8 @@
           "analytics": "Analitik",
           "sign_in": "Masuk",
           "two_factor": "Dua faktor",
-          "signups_invite": "Pendaftaran & Undangan"
+          "signups_invite": "Pendaftaran & Undangan",
+          "reports": "Laporan"
         },
         "pages": {
           "users": {
@@ -8879,12 +8880,71 @@
           "signups_invite": {
             "title": "Pendaftaran & Undangan",
             "subtitle": "Undang orang, pilih cara mereka bergabung, dan bagikan kode undangan"
+          },
+          "reports": {
+            "title": "Laporan",
+            "subtitle": "Tinjau apa yang dilaporkan anggota di komunitas dan pesan"
           }
         },
         "mobile": {
           "title": "Hanya Desktop",
           "message1": "Halaman ini hanya dapat diakses dari perangkat desktop.",
           "message2": "Silakan beralih ke desktop untuk melihat dan mengelola pengaturan pengguna."
+        },
+        "reports": {
+          "filter_label": "Status laporan",
+          "status": {
+            "open": "Terbuka",
+            "resolved": "Selesai",
+            "dismissed": "Ditolak"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Pelecehan",
+            "hate": "Kebencian",
+            "sexual": "Konten seksual",
+            "violence": "Kekerasan",
+            "self_harm": "Menyakiti diri",
+            "other": "Lainnya"
+          },
+          "targets": {
+            "discussion": "Diskusi",
+            "comment": "Balasan",
+            "message": "Pesan",
+            "user": "Orang"
+          },
+          "open_count": "Laporan terbuka: {{count}}",
+          "about_person": "Laporan tentang seseorang",
+          "no_snapshot": "Tidak ada teks yang disimpan dengan laporan ini",
+          "details": "Catatan pelapor:",
+          "reported_user": "Dilaporkan:",
+          "reporter": "Dilaporkan oleh:",
+          "unknown_user": "Akun dihapus",
+          "note": "Catatan admin:",
+          "view_discussion": "Buka diskusi",
+          "actions": {
+            "resolve": "Selesaikan",
+            "dismiss": "Tolak",
+            "remove": "Hapus dan selesaikan"
+          },
+          "remove_confirm_title": "Hapus konten ini?",
+          "remove_confirm_body": "Konten yang dilaporkan dihapus untuk semua orang dan semua laporan terbuka tentangnya diselesaikan. Ini tidak dapat dibatalkan.",
+          "toast": {
+            "resolved": "Laporan diselesaikan",
+            "dismissed": "Laporan ditolak",
+            "removed": "Konten dihapus, laporan diselesaikan",
+            "error": "Tidak dapat memperbarui laporan"
+          },
+          "empty_open_title": "Tidak ada laporan terbuka",
+          "empty_open_body": "Saat anggota melaporkan diskusi, balasan, pesan, atau orang, laporannya muncul di sini.",
+          "empty_closed_title": "Belum ada apa-apa",
+          "error_title": "Tidak dapat memuat laporan",
+          "retry": "Coba lagi",
+          "page_of": "Halaman {{page}} dari {{pages}}",
+          "previous": "Sebelumnya",
+          "next": "Berikutnya",
+          "not_admin_title": "Hanya admin yang dapat meninjau laporan",
+          "not_admin_body": "Minta akses kepada admin organisasi ini."
         }
       },
       "analytics": {
@@ -31733,7 +31793,8 @@
       "suggestion_accepted": "Suntingan diterima",
       "suggestion_rejected": "Suntingan ditolak",
       "suggestion_changes_requested": "Perlu perubahan",
-      "feedback_reply": "Balasan atas umpan balik Anda"
+      "feedback_reply": "Balasan atas umpan balik Anda",
+      "content_reported": "Konten dilaporkan"
     },
     "copy": {
       "assignment_graded": "Dinilai: {{assignment}}",
@@ -31807,7 +31868,9 @@
       "suggestion_rejected": "{{actor}} menolak suntingan Anda pada {{activity}}",
       "suggestion_changes_requested": "{{actor}} meminta perubahan pada suntingan Anda di {{activity}}",
       "feedback_reply": "{{actor}} membalas umpan balik Anda pada {{activity}}",
-      "feedback_reply_many": "{{count}} balasan baru atas umpan balik Anda pada {{activity}}"
+      "feedback_reply_many": "{{count}} balasan baru atas umpan balik Anda pada {{activity}}",
+      "content_reported": "{{actor}} melaporkan sesuatu untuk ditinjau",
+      "content_reported_many": "Laporan baru untuk ditinjau: {{count}}"
     },
     "routing": {
       "short": "Siapa yang diberi tahu",

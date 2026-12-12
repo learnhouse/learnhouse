@@ -8987,7 +8987,8 @@
           "analytics": "Analisi",
           "sign_in": "Accesso",
           "two_factor": "Due fattori",
-          "signups_invite": "Iscrizioni e inviti"
+          "signups_invite": "Iscrizioni e inviti",
+          "reports": "Segnalazioni"
         },
         "pages": {
           "users": {
@@ -9029,12 +9030,71 @@
           "signups_invite": {
             "title": "Iscrizioni e inviti",
             "subtitle": "Invita persone, scegli come possono unirsi e condividi i codici invito"
+          },
+          "reports": {
+            "title": "Segnalazioni",
+            "subtitle": "Esamina ciò che i membri hanno segnalato nelle community e nei messaggi"
           }
         },
         "mobile": {
           "title": "Solo desktop",
           "message1": "Questa pagina è accessibile solo da un dispositivo desktop.",
           "message2": "Passa a un computer desktop per visualizzare e gestire le impostazioni utente."
+        },
+        "reports": {
+          "filter_label": "Stato della segnalazione",
+          "status": {
+            "open": "Aperte",
+            "resolved": "Risolte",
+            "dismissed": "Respinte"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Molestie",
+            "hate": "Odio",
+            "sexual": "Contenuti sessuali",
+            "violence": "Violenza",
+            "self_harm": "Autolesionismo",
+            "other": "Altro"
+          },
+          "targets": {
+            "discussion": "Discussione",
+            "comment": "Risposta",
+            "message": "Messaggio",
+            "user": "Persona"
+          },
+          "open_count": "{{count}} segnalazioni aperte",
+          "about_person": "Segnalazione su una persona",
+          "no_snapshot": "Nessun testo salvato con questa segnalazione",
+          "details": "Nota di chi ha segnalato:",
+          "reported_user": "Segnalato:",
+          "reporter": "Segnalato da:",
+          "unknown_user": "Account eliminato",
+          "note": "Nota dell'admin:",
+          "view_discussion": "Apri discussione",
+          "actions": {
+            "resolve": "Risolvi",
+            "dismiss": "Respingi",
+            "remove": "Rimuovi e risolvi"
+          },
+          "remove_confirm_title": "Rimuovere questo contenuto?",
+          "remove_confirm_body": "Il contenuto segnalato viene eliminato per tutti e tutte le sue segnalazioni aperte vengono risolte. Non si può annullare.",
+          "toast": {
+            "resolved": "Segnalazione risolta",
+            "dismissed": "Segnalazione respinta",
+            "removed": "Contenuto rimosso, segnalazione risolta",
+            "error": "Impossibile aggiornare la segnalazione"
+          },
+          "empty_open_title": "Nessuna segnalazione aperta",
+          "empty_open_body": "Quando un membro segnala una discussione, risposta, messaggio o persona, compare qui.",
+          "empty_closed_title": "Ancora niente qui",
+          "error_title": "Impossibile caricare le segnalazioni",
+          "retry": "Riprova",
+          "page_of": "Pagina {{page}} di {{pages}}",
+          "previous": "Precedente",
+          "next": "Successiva",
+          "not_admin_title": "Solo gli admin possono esaminare le segnalazioni",
+          "not_admin_body": "Chiedi l'accesso a un admin di questa organizzazione."
         }
       },
       "analytics": {
@@ -32425,7 +32485,8 @@
       "suggestion_accepted": "Modifica accettata",
       "suggestion_rejected": "Modifica rifiutata",
       "suggestion_changes_requested": "Modifiche richieste",
-      "feedback_reply": "Risposta al tuo feedback"
+      "feedback_reply": "Risposta al tuo feedback",
+      "content_reported": "Contenuto segnalato"
     },
     "copy": {
       "assignment_graded": "Valutato: {{assignment}}",
@@ -32499,7 +32560,9 @@
       "suggestion_rejected": "{{actor}} ha rifiutato la tua modifica a {{activity}}",
       "suggestion_changes_requested": "{{actor}} ha chiesto modifiche alla tua modifica a {{activity}}",
       "feedback_reply": "{{actor}} ha risposto al tuo feedback su {{activity}}",
-      "feedback_reply_many": "{{count}} nuove risposte al tuo feedback su {{activity}}"
+      "feedback_reply_many": "{{count}} nuove risposte al tuo feedback su {{activity}}",
+      "content_reported": "{{actor}} ha segnalato qualcosa da esaminare",
+      "content_reported_many": "{{count}} nuove segnalazioni da esaminare"
     },
     "routing": {
       "short": "Chi riceve le notifiche",

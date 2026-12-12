@@ -8837,7 +8837,8 @@
           "analytics": "Phân tích",
           "sign_in": "Đăng nhập",
           "two_factor": "Xác thực hai yếu tố",
-          "signups_invite": "Đăng ký & Lời mời"
+          "signups_invite": "Đăng ký & Lời mời",
+          "reports": "Báo cáo"
         },
         "pages": {
           "users": {
@@ -8879,12 +8880,71 @@
           "signups_invite": {
             "title": "Đăng ký & Lời mời",
             "subtitle": "Mời mọi người, chọn cách họ có thể tham gia và chia sẻ mã mời"
+          },
+          "reports": {
+            "title": "Báo cáo",
+            "subtitle": "Xem xét những gì thành viên đã báo cáo trong cộng đồng và tin nhắn"
           }
         },
         "mobile": {
           "title": "Chỉ dành cho máy tính",
           "message1": "Trang này chỉ có thể truy cập qua thiết bị máy tính.",
           "message2": "Vui lòng chuyển sang máy tính để xem và quản lý cài đặt người dùng."
+        },
+        "reports": {
+          "filter_label": "Trạng thái báo cáo",
+          "status": {
+            "open": "Đang mở",
+            "resolved": "Đã xử lý",
+            "dismissed": "Đã bỏ qua"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Quấy rối",
+            "hate": "Thù ghét",
+            "sexual": "Nội dung tình dục",
+            "violence": "Bạo lực",
+            "self_harm": "Tự gây hại",
+            "other": "Khác"
+          },
+          "targets": {
+            "discussion": "Thảo luận",
+            "comment": "Trả lời",
+            "message": "Tin nhắn",
+            "user": "Người"
+          },
+          "open_count": "Báo cáo đang mở: {{count}}",
+          "about_person": "Báo cáo về một người",
+          "no_snapshot": "Không có văn bản nào được lưu với báo cáo này",
+          "details": "Ghi chú của người báo cáo:",
+          "reported_user": "Bị báo cáo:",
+          "reporter": "Người báo cáo:",
+          "unknown_user": "Tài khoản đã xóa",
+          "note": "Ghi chú của admin:",
+          "view_discussion": "Mở thảo luận",
+          "actions": {
+            "resolve": "Xử lý",
+            "dismiss": "Bỏ qua",
+            "remove": "Xóa và xử lý"
+          },
+          "remove_confirm_title": "Xóa nội dung này?",
+          "remove_confirm_body": "Nội dung bị báo cáo sẽ bị xóa với mọi người và mọi báo cáo đang mở về nó sẽ được xử lý. Không thể hoàn tác.",
+          "toast": {
+            "resolved": "Đã xử lý báo cáo",
+            "dismissed": "Đã bỏ qua báo cáo",
+            "removed": "Đã xóa nội dung, báo cáo đã xử lý",
+            "error": "Không thể cập nhật báo cáo"
+          },
+          "empty_open_title": "Không có báo cáo đang mở",
+          "empty_open_body": "Khi thành viên báo cáo một thảo luận, câu trả lời, tin nhắn hoặc người, báo cáo sẽ hiện ở đây.",
+          "empty_closed_title": "Chưa có gì",
+          "error_title": "Không thể tải báo cáo",
+          "retry": "Thử lại",
+          "page_of": "Trang {{page}} / {{pages}}",
+          "previous": "Trước",
+          "next": "Tiếp",
+          "not_admin_title": "Chỉ admin mới có thể xem xét báo cáo",
+          "not_admin_body": "Hãy xin quyền truy cập từ admin của tổ chức này."
         }
       },
       "analytics": {
@@ -31733,7 +31793,8 @@
       "suggestion_accepted": "Chỉnh sửa đã được chấp nhận",
       "suggestion_rejected": "Chỉnh sửa đã bị từ chối",
       "suggestion_changes_requested": "Cần thay đổi",
-      "feedback_reply": "Trả lời phản hồi của bạn"
+      "feedback_reply": "Trả lời phản hồi của bạn",
+      "content_reported": "Nội dung bị báo cáo"
     },
     "copy": {
       "assignment_graded": "Đã chấm điểm: {{assignment}}",
@@ -31807,7 +31868,9 @@
       "suggestion_rejected": "{{actor}} đã từ chối chỉnh sửa của bạn cho {{activity}}",
       "suggestion_changes_requested": "{{actor}} đã yêu cầu thay đổi chỉnh sửa của bạn cho {{activity}}",
       "feedback_reply": "{{actor}} đã trả lời phản hồi của bạn về {{activity}}",
-      "feedback_reply_many": "{{count}} câu trả lời mới cho phản hồi của bạn về {{activity}}"
+      "feedback_reply_many": "{{count}} câu trả lời mới cho phản hồi của bạn về {{activity}}",
+      "content_reported": "{{actor}} đã báo cáo một nội dung cần xem xét",
+      "content_reported_many": "Báo cáo mới cần xem xét: {{count}}"
     },
     "routing": {
       "short": "Ai nhận thông báo",

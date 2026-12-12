@@ -494,6 +494,24 @@ async def test_unread_email_skips_read_and_opted_out(db, org, admin_user, regula
     assert member.last_emailed_message_id == msg.id
 
 
+
+async def test_unread_email_skips_blocked_sender(db, org, admin_user, regular_user):
+    from src.db.moderation import UserBlock
+
+    conv = await _dm(db, org, admin_user, regular_user)
+    msg, _ = await _send(db, conv["conversation_uuid"], admin_user, "hello")
+    await _age(db, msg, 120)
+    # The recipient blocks the sender after the message landed.
+    db.add(UserBlock(blocker_user_id=regular_user.id, blocked_user_id=admin_user.id, creation_date="2026-01-01T00:00:00+00:00"))
+    await db.commit()
+    sender = MagicMock()
+    with patch("src.services.users.emails.send_unread_messages_email", sender):
+        stats = await notify.run_unread_emails(db)
+    assert stats.emails == 0
+    sender.assert_not_called()
+    member = (await db.execute(select(ConversationMember).where(ConversationMember.user_id == regular_user.id))).scalars().first()
+    assert member.last_emailed_message_id == msg.id
+
 def test_wants_email_modes():
     user = User(id=2, username="sam", first_name="Sam", last_name="", email="s@x.com", password="")
     dm = MagicMock(kind="dm")
