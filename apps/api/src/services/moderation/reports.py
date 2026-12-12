@@ -22,7 +22,7 @@ from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
+from src.core.ee_hooks import audit_event, require_ee_resource_paid_access
 from src.db.communities.communities import Community
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
@@ -30,7 +30,8 @@ from src.db.messaging import Conversation, ConversationMember, Message
 from src.db.moderation import ContentReport
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
-from src.security.org_auth import is_org_member
+from src.security.org_auth import enforce_org_mfa, is_org_member
+from src.security.rbac import AccessAction, check_resource_access
 from src.security.rbac.rbac import authorization_verify_org_admin_by_id
 from src.services.moderation.user_blocks import now_iso, user_card
 
@@ -88,6 +89,7 @@ def enforce_report_rate(user_id: int) -> None:
 async def require_org_moderator(user_id: int, org_id: int, db: AsyncSession) -> None:
     if not await authorization_verify_org_admin_by_id(user_id, org_id, db):
         raise HTTPException(status_code=403, detail="Only organization admins can review reports")
+    await enforce_org_mfa(user_id, org_id, db)
 
 
 # ---------------------------------------------------------------------------
@@ -104,8 +106,20 @@ async def _community_uuid(community_id: int, db: AsyncSession) -> Optional[str]:
     )).scalars().first()
 
 
+async def _readable_community(request: Request, community_id: int, user: User, db: AsyncSession) -> Optional[str]:
+    """The community's uuid when the reporter may read it, else 404: content
+    in a community they can't open can't be reported (or probed for)."""
+    community_uuid = await _community_uuid(community_id, db)
+    try:
+        await check_resource_access(request, db, user, community_uuid, AccessAction.READ)
+        await require_ee_resource_paid_access(request, db, user, community_uuid)
+    except HTTPException:
+        raise _NOT_FOUND from None
+    return community_uuid
+
+
 async def _resolve_target(
-    body: ReportCreate, user: User, db: AsyncSession
+    request: Request, body: ReportCreate, user: User, db: AsyncSession
 ) -> tuple[Optional[int], Optional[str], Optional[dict]]:
     """(author id, text snapshot, context) of what is being reported, or 404
     when the reporter can't see it in this org."""
@@ -117,7 +131,7 @@ async def _resolve_target(
             raise _NOT_FOUND
         snapshot = _clip(f"{discussion.title}\n\n{_plain(discussion.content)}")
         context = {
-            "community_uuid": await _community_uuid(discussion.community_id, db),
+            "community_uuid": await _readable_community(request, discussion.community_id, user, db),
             "discussion_uuid": discussion.discussion_uuid,
         }
         return discussion.author_id, snapshot, context
@@ -132,7 +146,7 @@ async def _resolve_target(
             raise _NOT_FOUND
         comment, discussion = row
         context = {
-            "community_uuid": await _community_uuid(discussion.community_id, db),
+            "community_uuid": await _readable_community(request, discussion.community_id, user, db),
             "discussion_uuid": discussion.discussion_uuid,
         }
         return comment.author_id, _clip(_plain(comment.content)), context
@@ -243,12 +257,12 @@ async def _notify_reviewers(report: ContentReport, reporter: User, db: AsyncSess
     )
 
 
-async def create_report(body: ReportCreate, user: User, db: AsyncSession) -> tuple[dict, bool]:
+async def create_report(request: Request, body: ReportCreate, user: User, db: AsyncSession) -> tuple[dict, bool]:
     """File a report. Returns it and whether it is new: reporting the same
     thing again while the first report is open returns that report."""
     if not await is_org_member(user.id, body.org_id, db):
         raise _NOT_FOUND
-    target_user_id, snapshot, context = await _resolve_target(body, user, db)
+    target_user_id, snapshot, context = await _resolve_target(request, body, user, db)
     if target_user_id == user.id:
         raise HTTPException(status_code=400, detail="You can't report yourself or your own content")
 
@@ -351,6 +365,9 @@ async def update_report(
     if report is None:
         raise HTTPException(status_code=404, detail="Report not found")
     await require_org_moderator(user.id, report.org_id, db)
+    if report.target_user_id == user.id:
+        # A report about an admin is settled by another admin.
+        raise HTTPException(status_code=403, detail="Another admin has to review reports about you")
 
     if body.remove_content and report.target_type != "user":
         await _remove_target(request, report, user, db)

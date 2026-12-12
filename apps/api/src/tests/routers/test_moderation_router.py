@@ -533,3 +533,33 @@ async def test_block_double_tap_race(db, world, regular_user, carol):
     with patch.object(db, "execute", new=first_lookup_misses), patch.object(db, "commit", new=commit_once_fails):
         block, created = await user_blocks.block_user(user_blocks.UserBlockCreate(user_uuid=carol.user_uuid), regular_user, db)
     assert created is False and block["creation_date"] == NOW
+
+
+async def test_reports_in_communities_you_cannot_open_read_as_missing(client, db, world):
+    from fastapi import HTTPException
+
+    denied = AsyncMock(side_effect=HTTPException(status_code=403, detail="no"))
+    with patch("src.services.moderation.reports.check_resource_access", new=denied):
+        for target_type, target_uuid in (("discussion", "discussion_spam"), ("comment", "comment_rude")):
+            r = await client.post(f"{B}/reports", json=_body(target_type, target_uuid))
+            assert r.status_code == 404, target_type
+    assert (await db.execute(select(ContentReport))).scalars().all() == []
+
+
+async def test_admins_cannot_settle_reports_about_themselves(client, caller, db, world, admin_user):
+    report = await _report(db, 2, target_type="user", target_uuid=admin_user.user_uuid, target_user_id=admin_user.id)
+    caller.user = admin_user
+    r = await client.put(f"{B}/reports/{report.report_uuid}", json={"status": "dismissed"})
+    assert r.status_code == 403
+    await db.refresh(report)
+    assert report.status == "open"
+
+
+async def test_review_applies_the_org_session_policy(client, caller, db, world, admin_user):
+    from fastapi import HTTPException
+
+    caller.user = admin_user
+    blocked = AsyncMock(side_effect=HTTPException(status_code=403, detail="two-factor required"))
+    with patch("src.services.moderation.reports.enforce_org_mfa", new=blocked):
+        assert (await client.get(f"{B}/reports", params={"org_id": 1})).status_code == 403
+    blocked.assert_awaited_once_with(admin_user.id, 1, db)

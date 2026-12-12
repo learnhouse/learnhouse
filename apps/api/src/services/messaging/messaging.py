@@ -16,7 +16,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, func, or_
+from sqlalchemy import and_, func, or_, true
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -45,6 +45,7 @@ from src.services.analytics.analytics import track
 from src.services.messaging import realtime
 from src.services.moderation.user_blocks import (
     blocked_by,
+    blocked_pairs,
     blockers_of,
     is_blocked_either_way,
     not_blocked_by,
@@ -294,6 +295,9 @@ async def serialize_messages(
         [m.sender_agent_id for m in messages] + [m.sender_agent_id for m in replies.values()], db
     )
     reactions = await _reactions_for([m.id for m in messages], db)
+    hidden_senders: set[int] = set()
+    if viewer_id and replies:
+        hidden_senders = set((await db.execute(blocked_by(viewer_id))).scalars().all())
     # Copies, so live reminder statuses never write back into the ORM rows.
     attachments = {m.id: dict(m.attachment) if m.attachment else None for m in messages}
     from src.services.messaging.reminders import refresh_statuses
@@ -313,9 +317,11 @@ async def serialize_messages(
         reply = None
         if m.reply_to_id and m.reply_to_id in replies:
             rm = replies[m.reply_to_id]
+            # A quote of someone the viewer blocked shows no text.
+            hidden = rm.deleted_at is not None or rm.sender_user_id in hidden_senders
             reply = {
                 "message_uuid": rm.message_uuid,
-                "content": "" if rm.deleted_at else rm.content[:200],
+                "content": "" if hidden else rm.content[:200],
                 "kind": rm.kind,
                 "deleted": rm.deleted_at is not None,
                 "sender": sender(rm),
@@ -370,11 +376,19 @@ async def serialize_conversations(
         return []
     conv_ids = [c.id for c in conversations]
     members = await _members_of(conv_ids, db)
+    # Group messages from people the viewer blocked are hidden from history,
+    # so they don't count as unread or show as the last message either.
+    group_ids = [c.id for c in conversations if c.kind == "group"]
+    visible = or_(
+        Message.conversation_id.not_in(group_ids),  # type: ignore[attr-defined]
+        not_blocked_by(Message.sender_user_id, viewer_id),
+    ) if group_ids else true()
 
     # Last message per conversation.
     last_ids = (await db.execute(
         select(func.max(Message.id)).where(
             Message.conversation_id.in_(conv_ids),  # type: ignore[attr-defined]
+            visible,
         ).group_by(Message.conversation_id)
     )).scalars().all()
     last_msgs = (await db.execute(select(Message).where(Message.id.in_(last_ids)))).scalars().all() if last_ids else []  # type: ignore[union-attr]
@@ -397,6 +411,7 @@ async def serialize_conversations(
                 .where(or_(*conds))
                 .where(or_(Message.sender_user_id.is_(None), Message.sender_user_id != viewer_id))  # type: ignore[union-attr]
                 .where(Message.deleted_at.is_(None))  # type: ignore[union-attr]
+                .where(visible)
                 .group_by(Message.conversation_id)
             )).all()
             for c_id, count in rows:
@@ -538,9 +553,13 @@ def _dm_key(a: int, b: int) -> str:
 
 
 async def _require_accepting(people: list[User], actor: User, org_id: int, db: AsyncSession) -> None:
-    """People who turned off new messages can't be pulled into a chat, except by an admin."""
+    """People who turned off new messages can't be pulled into a chat, except
+    by an admin. Nobody can pull in someone they blocked or who blocked them."""
     if not people:
         return
+    pairs = {(actor.id, u.id) for u in people} | {(u.id, actor.id) for u in people}
+    if await blocked_pairs(pairs, db):
+        raise HTTPException(status_code=403, detail="You can't add someone you blocked or who blocked you")
     closed = set((await db.execute(select(MessagingProfile.user_id).where(
         MessagingProfile.user_id.in_([u.id for u in people]),  # type: ignore[attr-defined]
         MessagingProfile.allow_dms == False,  # noqa: E712
@@ -850,8 +869,9 @@ async def post_message(
     await db.refresh(msg)
 
     payload = await serialize_message(msg, conv.conversation_uuid, None, db)
-    realtime.publish_to_users(conv.org_id, 
-        [m.user_id for m in members],
+    blockers = set((await db.execute(blockers_of(user.id))).scalars().all()) if conv.kind == "group" else set()
+    realtime.publish_to_users(conv.org_id,
+        [m.user_id for m in members if m.user_id not in blockers],
         {"type": "message.new", "conversation_uuid": conv.conversation_uuid, "message": payload},
     )
     from src.services.notifications.events import notify_new_message
@@ -860,14 +880,30 @@ async def post_message(
     return msg
 
 
+async def require_dm_open(conv: Conversation, user_id: int, db: AsyncSession) -> None:
+    """A DM with a block on either side is read-only: no messages, edits,
+    reactions or typing."""
+    if conv.kind != "dm":
+        return
+    other_ids = [i for i in await member_ids(conv.id, db) if i != user_id]
+    if other_ids and await is_blocked_either_way(user_id, other_ids[0], db):
+        raise HTTPException(status_code=403, detail="You can't message this person")
+
+
+async def _audience(conv: Conversation, sender_id: int, db: AsyncSession) -> list[int]:
+    """Members who receive a sender's live group events: not those who blocked them."""
+    ids = await member_ids(conv.id, db)
+    if conv.kind != "group":
+        return ids
+    blockers = set((await db.execute(blockers_of(sender_id))).scalars().all())
+    return [i for i in ids if i not in blockers]
+
+
 async def send_message(conversation_uuid: str, body: MessageCreate, user: User, db: AsyncSession) -> tuple[Conversation, Message, dict]:
     conv, me = await get_conversation_for_member(conversation_uuid, user.id, db)
     if not await _can_post(conv, me, db):
         raise HTTPException(status_code=403, detail="Only the course team can post in this channel")
-    if conv.kind == "dm":
-        other_ids = [i for i in await member_ids(conv.id, db) if i != user.id]
-        if other_ids and await is_blocked_either_way(user.id, other_ids[0], db):
-            raise HTTPException(status_code=403, detail="You can't message this person")
+    await require_dm_open(conv, user.id, db)
     enforce_send_rate(user.id)
     msg = await post_message(conv, user, body, db)
     await track(
@@ -892,13 +928,14 @@ async def edit_message(message_uuid: str, body: MessageEdit, user: User, db: Asy
     msg, conv = await _own_message(message_uuid, user, db)
     if msg.sender_user_id != user.id or msg.kind == "system" or msg.deleted_at:
         raise HTTPException(status_code=403, detail="You can only edit your own messages")
+    await require_dm_open(conv, user.id, db)
     msg.content = body.content.strip()
     msg.edited_at = now_iso()
     db.add(msg)
     await db.commit()
     await db.refresh(msg)
     payload = await serialize_message(msg, conv.conversation_uuid, None, db)
-    realtime.publish_to_users(conv.org_id, await member_ids(conv.id, db), {"type": "message.updated", "conversation_uuid": conv.conversation_uuid, "message": payload})
+    realtime.publish_to_users(conv.org_id, await _audience(conv, user.id, db), {"type": "message.updated", "conversation_uuid": conv.conversation_uuid, "message": payload})
     return await serialize_message(msg, conv.conversation_uuid, user.id, db)
 
 
@@ -934,6 +971,7 @@ async def toggle_reaction(message_uuid: str, body: ReactionToggle, user: User, d
     msg, conv = await _own_message(message_uuid, user, db)
     if msg.deleted_at:
         raise HTTPException(status_code=400, detail="Message was deleted")
+    await require_dm_open(conv, user.id, db)
     existing = (await db.execute(select(MessageReaction).where(
         MessageReaction.message_id == msg.id,
         MessageReaction.user_id == user.id,
@@ -950,7 +988,7 @@ async def toggle_reaction(message_uuid: str, body: ReactionToggle, user: User, d
         db.add(MessageReaction(message_id=msg.id, user_id=user.id, emoji=body.emoji, creation_date=now_iso()))
     await db.commit()
     rows = (await _reactions_for([msg.id], db)).get(msg.id, [])
-    realtime.publish_to_users(conv.org_id, await member_ids(conv.id, db), {
+    realtime.publish_to_users(conv.org_id, await _audience(conv, user.id, db), {
         "type": "reaction",
         "conversation_uuid": conv.conversation_uuid,
         "message_uuid": msg.message_uuid,
@@ -964,10 +1002,11 @@ async def toggle_reaction(message_uuid: str, body: ReactionToggle, user: User, d
 
 async def set_typing(conversation_uuid: str, body: TypingUpdate, user: User, db: AsyncSession) -> dict:
     conv, _ = await get_conversation_for_member(conversation_uuid, user.id, db)
+    await require_dm_open(conv, user.id, db)
     profile = await _profile(user.id, db)
     if profile is not None and not profile.typing_indicators:
         return {"ok": True}
-    ids = [i for i in await member_ids(conv.id, db) if i != user.id]
+    ids = [i for i in await _audience(conv, user.id, db) if i != user.id]
     realtime.publish_to_users(conv.org_id, ids, {
         "type": "typing",
         "conversation_uuid": conv.conversation_uuid,
@@ -1028,6 +1067,8 @@ async def unread_total(org_id: int, user: User, db: AsyncSession) -> dict:
         .where(or_(*conds))
         .where(or_(Message.sender_user_id.is_(None), Message.sender_user_id != user.id))  # type: ignore[union-attr]
         .where(Message.deleted_at.is_(None))  # type: ignore[union-attr]
+        .where(or_(Conversation.kind != "group", not_blocked_by(Message.sender_user_id, user.id)))
+        .join(Conversation, Conversation.id == Message.conversation_id)
         .group_by(Message.conversation_id)
     )).all()
     return {"unread": sum(c for _, c in counts), "conversations": len(counts)}

@@ -106,12 +106,13 @@ class UserBlockList(BaseModel):
     },
 )
 async def api_create_report(
+    request: Request,
     body: reports_service.ReportCreate,
     response: Response,
     current_user: PublicUser = CurrentUser,
     db_session: AsyncSession = Depends(get_db_session),
 ):
-    report, created = await reports_service.create_report(body, current_user, db_session)
+    report, created = await reports_service.create_report(request, body, current_user, db_session)
     if not created:
         response.status_code = 200
     return report

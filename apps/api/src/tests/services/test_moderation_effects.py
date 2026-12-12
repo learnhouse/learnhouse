@@ -298,3 +298,80 @@ async def test_blocked_pairs_helper(db, regular_user, carol, admin_user):
     assert await user_blocks.blocked_pairs(pairs, db) == {(regular_user.id, carol.id)}
     assert await user_blocks.is_blocked_either_way(carol.id, regular_user.id, db)
     assert not await user_blocks.is_blocked_either_way(admin_user.id, regular_user.id, db)
+
+
+async def test_blocked_dm_refuses_edits_reactions_and_typing(db, org, regular_user, carol):
+    conv = await msg_svc.create_conversation(_dm_body(org, carol), regular_user, db)
+    uuid = conv["conversation_uuid"]
+    _, theirs, _ = await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="hi"), carol, db)
+    _, mine, _ = await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="yo"), regular_user, db)
+
+    await _block(db, carol, regular_user)
+    attempts = (
+        msg_svc.edit_message(mine.message_uuid, msg_svc.MessageEdit(content="edited"), regular_user, db),
+        msg_svc.toggle_reaction(theirs.message_uuid, msg_svc.ReactionToggle(emoji="👍"), regular_user, db),
+        msg_svc.set_typing(uuid, msg_svc.TypingUpdate(), regular_user, db),
+    )
+    for attempt in attempts:
+        with pytest.raises(HTTPException) as exc:
+            await attempt
+        assert exc.value.status_code == 403
+    await db.refresh(mine)
+    assert mine.content == "yo"
+
+
+async def test_nobody_is_put_in_a_group_across_a_block(db, org, admin_user, regular_user, carol):
+    await _block(db, regular_user, carol)
+    # Neither side can start a group with the other.
+    for a, b in ((regular_user, carol), (carol, regular_user)):
+        with pytest.raises(HTTPException) as exc:
+            await msg_svc.create_conversation(
+                msg_svc.ConversationCreate(org_id=org.id, kind="group", user_uuids=[b.user_uuid, admin_user.user_uuid]),
+                a, db,
+            )
+        assert exc.value.status_code == 403
+    # Or add the other to a group.
+    group = await msg_svc.create_conversation(
+        msg_svc.ConversationCreate(org_id=org.id, kind="group", user_uuids=[admin_user.user_uuid]), carol, db,
+    )
+    with pytest.raises(HTTPException) as exc:
+        await msg_svc.add_members(group["conversation_uuid"], msg_svc.MembersAdd(user_uuids=[regular_user.user_uuid]), carol, db)
+    assert exc.value.status_code == 403
+    # Someone else still can: shared groups are allowed, the blocker just stops seeing the other.
+    await msg_svc.add_members(group["conversation_uuid"], msg_svc.MembersAdd(user_uuids=[regular_user.user_uuid]), admin_user, db)
+
+
+async def test_group_messages_from_blocked_people_stay_out_of_view(db, org, admin_user, regular_user, carol):
+    group = await msg_svc.create_conversation(
+        msg_svc.ConversationCreate(org_id=org.id, kind="group", user_uuids=[regular_user.user_uuid, carol.user_uuid]),
+        admin_user, db,
+    )
+    uuid = group["conversation_uuid"]
+    await _block(db, regular_user, carol)
+
+    sent = []
+    with patch.object(msg_svc.realtime, "publish_to_users", side_effect=lambda org_id, ids, event: sent.append((set(ids), event["type"]))):
+        _, hello, _ = await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="hello"), admin_user, db)
+        _, rude, _ = await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="rude"), carol, db)
+        await msg_svc.edit_message(rude.message_uuid, msg_svc.MessageEdit(content="ruder"), carol, db)
+        await msg_svc.toggle_reaction(hello.message_uuid, msg_svc.ReactionToggle(emoji="👎"), carol, db)
+        await msg_svc.set_typing(uuid, msg_svc.TypingUpdate(), carol, db)
+        await msg_svc.send_message(uuid, msg_svc.MessageCreate(content="quoting", reply_to_uuid=rude.message_uuid), admin_user, db)
+    by_carol = [ids for ids, _ in sent[1:5]]
+    assert all(regular_user.id not in ids for ids in by_carol)
+    assert regular_user.id in sent[0][0] and regular_user.id in sent[5][0]
+
+    # Unread counts and the list preview skip carol for regular: the group
+    # notice, "hello" and "quoting" count, "rude" does not.
+    listed = {c["conversation_uuid"]: c for c in await msg_svc.list_conversations(org.id, regular_user.id, db)}
+    assert listed[uuid]["unread_count"] == 3
+    assert listed[uuid]["last_message"]["content"] == "quoting"
+    assert (await msg_svc.unread_total(org.id, regular_user, db))["unread"] == 3
+
+    # A quote of carol reads as empty for regular only.
+    async def quoted(viewer):
+        page = (await msg_svc.list_messages(uuid, viewer, db))["messages"]
+        return next(m for m in page if m["content"] == "quoting")["reply_to"]["content"]
+
+    assert await quoted(regular_user) == ""
+    assert await quoted(admin_user) == "ruder"
