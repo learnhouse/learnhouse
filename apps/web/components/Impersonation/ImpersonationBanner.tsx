@@ -391,7 +391,7 @@ export default function ImpersonationBanner() {
 
   const orgView = imp.scope === 'org'
   const readOnly = orgView || imp.mode !== 'full'
-  const isRole = imp.target?.kind === 'role'
+  const isPreview = imp.target?.kind === 'role' && !imp.target.stand_in
   const roleLabel = imp.target?.role_label ?? ''
   const name = imp.target?.label ?? ''
   const members = (targets?.members ?? []).filter((m) => !(imp.target.kind === 'user' && m.user_id === imp.target.user_id))
@@ -448,7 +448,7 @@ export default function ImpersonationBanner() {
           <span className="min-w-0 max-w-[10rem] truncate font-semibold sm:max-w-[16rem]" data-testid="impersonation-target">
             {name}
           </span>
-          {roleLabel && !isRole && <span className="hidden shrink-0 text-white/70 md:inline">· {roleLabel}</span>}
+          {roleLabel && !isPreview && <span className="hidden shrink-0 text-white/70 md:inline">· {roleLabel}</span>}
           {imp.org?.name && (
             <span className="hidden min-w-0 max-w-[12rem] truncate text-white/70 lg:inline" data-testid="impersonation-org">
               · {imp.org.name}
@@ -498,7 +498,7 @@ export default function ImpersonationBanner() {
             <p className="truncate font-semibold text-neutral-900">{t('impersonation.viewing_as_name', { name })}</p>
             <p className="truncate text-[12px] text-neutral-500">
               {imp.org?.name}
-              {roleLabel && !isRole ? ` · ${roleLabel}` : ''}
+              {roleLabel && !isPreview ? ` · ${roleLabel}` : ''}
             </p>
           </div>
 
@@ -539,7 +539,7 @@ export default function ImpersonationBanner() {
           <p className="px-2.5 pb-1 pt-1 text-[11px] font-semibold text-neutral-500">{t('impersonation.switch_role')}</p>
           <div className="flex flex-wrap gap-1 px-2 pb-1.5">
             {(targets?.roles ?? []).map((r) => {
-              const current = isRole && imp.target.role_id === r.id
+              const current = isPreview && imp.target.role_id === r.id
               return (
                 <button
                   key={r.id}
@@ -568,7 +568,7 @@ export default function ImpersonationBanner() {
           )}
           <Toggle
             on={readOnly}
-            disabled={busy || isRole || (readOnly && imp.can_full === false)}
+            disabled={busy || isPreview || (readOnly && imp.can_full === false)}
             onClick={() => void doSwitch({ mode: readOnly ? 'full' : 'read_only' })}
             label={t('impersonation.read_only')}
             icon={<Eye size={15} />}

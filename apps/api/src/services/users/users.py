@@ -43,6 +43,7 @@ from src.db.users import (
 )
 from src.db.user_organizations import UserOrganization
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, ADMIN_ROLE_ID
+from src.security.impersonation import is_shadow_email
 from src.security.security import security_hash_password, security_verify_password
 from src.services.security.password_validation import validate_password_complexity
 from src.services.security.profile_validation import validate_profile_fields
@@ -1382,6 +1383,11 @@ async def security_get_user(request: Request, db_session: AsyncSession, email: s
     user = (await db_session.execute(statement)).scalars().first()
 
     if not user:
+        return None
+
+    # SECURITY: a shadow member is only ever acted as through an impersonation
+    # token, never signed in to, whatever minted a session for its address.
+    if is_shadow_email(user.email):
         return None
 
     user = User(**user.model_dump())
