@@ -30,6 +30,13 @@ VERSION_FILES=(
   "apps/collab/package.json"
   "apps/api/pyproject.toml"
   "apps/api/uv.lock"
+  "packages/sdk/package.json"
+  "packages/sdk/src/version.ts"
+  "packages/react/package.json"
+  "packages/react/src/version.ts"
+  "packages/vue/package.json"
+  "packages/vue/src/version.ts"
+  "packages/bun.lock"
 )
 
 echo ""
@@ -47,6 +54,7 @@ echo "  🔎 Running preflight checks..."
 # Tooling + auth
 command -v gh >/dev/null 2>&1 || die "GitHub CLI 'gh' is not installed."
 command -v uv >/dev/null 2>&1 || die "'uv' is not installed (needed to refresh apps/api/uv.lock)."
+command -v bun >/dev/null 2>&1 || die "'bun' is not installed (needed to check packages/bun.lock)."
 gh auth status >/dev/null 2>&1 || die "GitHub CLI is not authenticated. Run: gh auth login"
 [ -n "$REPO" ] || die "Could not determine the GitHub repo (gh repo view)."
 
@@ -86,25 +94,44 @@ sed -i '' "s/\"version\": \"[^\"]*\"/\"version\": \"${VERSION}\"/" "$REPO_ROOT/a
 # uv.lock pins the project's own version; refresh it or the Lockfiles check fails on dev.
 (cd "$REPO_ROOT/apps/api" && uv lock --quiet) || die "uv lock failed; aborting before any commit."
 
-echo "  ✅ Version bumped in web, collab, api, ee/info"
+# The npm packages ship at the same version as apps/web. Edit every version and every
+# @learnhouse/* pin together: if bun resolves them half-bumped, it locks the published
+# npm copies instead of the workspaces.
+for pkg in sdk react vue; do
+  sed -i '' -E \
+    -e "s/^(  \"version\": )\"[^\"]*\"/\1\"${VERSION}\"/" \
+    -e "s/^( +\"@learnhouse\/(sdk|react|vue)\": )\"[^\"]*\"/\1\"${VERSION}\"/" \
+    "$REPO_ROOT/packages/$pkg/package.json"
+  sed -i '' -E "s/(VERSION = )'[^']*'/\1'${VERSION}'/" "$REPO_ROOT/packages/$pkg/src/version.ts"
+done
+sed -i '' -E \
+  -e "s/^(      \"version\": )\"[^\"]*\"/\1\"${VERSION}\"/" \
+  -e "s/^( +\"@learnhouse\/(sdk|react|vue)\": )\"[^\"]*\"/\1\"${VERSION}\"/" \
+  "$REPO_ROOT/packages/bun.lock"
+(cd "$REPO_ROOT/packages" && bun install --frozen-lockfile >/dev/null) \
+  || die "packages/bun.lock does not match the bumped packages; aborting before any commit."
+
+echo "  ✅ Version bumped in web, collab, api, ee/info, packages"
 
 # Verify the bump actually landed in every tracked version file before we commit/push.
 for vf in "${VERSION_FILES[@]}"; do
   grep -q "$VERSION" "$REPO_ROOT/$vf" \
     || die "Version bump did not apply to $vf (format may have changed); aborting before any push."
 done
+# These files hold several versions each, and a frozen install accepts stale ones in
+# bun.lock, so also check that none was left behind.
+STALE="$(cd "$REPO_ROOT/packages" \
+  && grep -nE '^ {2}"version": "|^ {6}"version": "|"@learnhouse/(sdk|react|vue)": "' \
+    sdk/package.json react/package.json vue/package.json bun.lock \
+  | grep -vF "\"${VERSION}\"" || true)"
+[ -z "$STALE" ] || die "Version bump missed some entries in packages/; aborting before any push."$'\n'"$STALE"
 
 # ─── Commit version bump on dev ─────────────────────────────
 echo "  📦 Committing version bump on dev..."
 
 # If apps/api/ee is a symlink, the EE codebase lives in a separate repo:
 # the sed bump already updated it there, but we can't stage it here.
-FILES_TO_ADD=(
-  "$REPO_ROOT/apps/web/package.json"
-  "$REPO_ROOT/apps/collab/package.json"
-  "$REPO_ROOT/apps/api/pyproject.toml"
-  "$REPO_ROOT/apps/api/uv.lock"
-)
+FILES_TO_ADD=("${VERSION_FILES[@]/#/$REPO_ROOT/}")
 if [ -L "$REPO_ROOT/apps/api/ee" ]; then
   echo "  ℹ️  apps/api/ee is a symlink; EE info.py bumped in linked repo, skipping git add here"
 else
