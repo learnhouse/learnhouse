@@ -1,6 +1,8 @@
 """Router tests for the HLS endpoint in src/routers/stream.py."""
 
+import boto3
 import pytest
+from botocore.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
@@ -8,6 +10,7 @@ from src.core.events.database import get_db_session
 from src.routers import stream as stream_mod
 from src.routers.stream import router as stream_router
 from src.security.auth import get_current_user
+from src.services.courses.transfer import storage_utils
 
 
 def _make_app(db, user):
@@ -178,6 +181,30 @@ def test_redirect_to_storage_sets_cacheable_header(monkeypatch):
     # Must be cacheable (not no-store) so the browser stops re-resolving per range.
     assert "no-store" not in cc
     assert "max-age=21600" in cc and "private" in cc
+
+
+@pytest.mark.parametrize(
+    "session_token, max_age",
+    [(None, 21600), ("temporary-token", 300)],
+)
+def test_redirect_reuse_window_follows_credential_type(monkeypatch, session_token, max_age):
+    """Links signed with a role die with its credentials, so reuse them briefly."""
+    client = boto3.client(
+        "s3",
+        region_name="eu-west-1",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",
+        aws_session_token=session_token,
+        config=Config(signature_version="s3v4"),
+    )
+    monkeypatch.setattr(storage_utils, "is_s3_enabled", lambda: True)
+    monkeypatch.setattr(storage_utils, "get_storage_client", lambda: client)
+    monkeypatch.setattr(storage_utils, "get_s3_bucket_name", lambda: "bucket")
+    monkeypatch.setattr(stream_mod, "is_s3_enabled", lambda: True)
+
+    resp = stream_mod._redirect_to_storage("content/x.mp4")
+
+    assert resp.headers["cache-control"] == f"private, max-age={max_age}"
 
 
 async def test_activity_video_redirects_to_presigned_with_cache(

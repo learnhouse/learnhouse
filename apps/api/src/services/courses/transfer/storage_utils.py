@@ -124,6 +124,22 @@ def is_s3_enabled() -> bool:
 # an already-expired URL. 24h TTL + 6h cache leaves ≥18h of validity margin.
 PRESIGNED_URL_TTL_SECONDS = 24 * 60 * 60
 
+# Reuse window for a link signed with temporary credentials (an IAM role).
+# Such a link stops working when the credentials expire, whatever its own
+# lifetime says. botocore renews them at least 10 minutes before they expire,
+# so a fresh link always has longer than this left.
+TEMPORARY_LINK_REUSE_SECONDS = 5 * 60
+
+
+def presigned_url_reuse_seconds(url: str, default: int) -> int:
+    """
+    How long a browser may reuse a presigned URL: ``default`` for fixed access
+    keys, a short window when the URL was signed with temporary credentials.
+    """
+    if "X-Amz-Security-Token=" in url:
+        return min(default, TEMPORARY_LINK_REUSE_SECONDS)
+    return default
+
 
 def generate_presigned_get_url(
     s3_key: str, expires_in: int = PRESIGNED_URL_TTL_SECONDS
