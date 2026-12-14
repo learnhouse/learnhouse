@@ -1298,6 +1298,10 @@ async def delete_user_by_id(
         )
     )).scalars().all()
 
+    # Returned to the caller: billing lives outside this API, and whoever runs it
+    # has to stop charging for these organizations.
+    deleted_org_ids: list[int] = []
+
     for org_id in admin_org_ids:
         other_admins = (await db_session.execute(
             select(func.count()).select_from(UserOrganization).where(
@@ -1334,6 +1338,7 @@ async def delete_user_by_id(
 
         await db_session.delete(org)
         await db_session.flush()
+        deleted_org_ids.append(org_id)
 
         for member_id in member_ids:
             _invalidate_session_cache(member_id)
@@ -1364,7 +1369,7 @@ async def delete_user_by_id(
         except Exception:
             logging.exception("send_account_deleted_email failed")
 
-    return {"detail": "User deleted successfully"}
+    return {"detail": "User deleted successfully", "deleted_org_ids": deleted_org_ids}
 
 
 # Utils & Security functions
