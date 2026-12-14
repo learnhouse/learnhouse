@@ -641,7 +641,8 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     const video = mediaEl
     if (!video || !loadedCaptions.length) return
     // With accessible mode's captions on, one track starts showing: the page
-    // language if there is one, else the first.
+    // language if there is one, else the first. Only `default` is set: setting
+    // the track's mode here as well makes Chrome turn on a second language.
     const lang = (i18n.language || '').split('-')[0]
     const showIndex = a11y.captions
       ? Math.max(0, loadedCaptions.findIndex((c) => c.code.split('-')[0] === lang))
@@ -654,7 +655,6 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
       el.label = c.label
       if (i === showIndex) el.default = true
       video.appendChild(el)
-      if (i === showIndex && el.track) el.track.mode = 'showing'
       return el
     })
     return () => els.forEach((el) => el.remove())
