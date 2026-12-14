@@ -115,13 +115,14 @@ async def _require_admin_to_touch_admins(
     """
     if isinstance(current_user, (InternalUser, APITokenUser)):
         return
-    if not await is_org_admin_role(current_user.id, org.id, db_session):
+    acting_user_id = resolve_acting_user_id(current_user)
+    if not await is_org_admin_role(acting_user_id, org.id, db_session):
         raise HTTPException(
             status_code=403,
             detail="Only organization administrators can remove an administrator or maintainer",
         )
     await require_org_role_permission(
-        current_user.id, org.id, db_session, "users", "action_delete"
+        acting_user_id, org.id, db_session, "users", "action_delete"
     )
 
 
@@ -1122,8 +1123,8 @@ async def update_user_role(
     from src.security.backoffice import is_user_backoffice_staff
     if (
         not isinstance(current_user, (InternalUser, APITokenUser))
-        and current_user.id == user_id
-        and not await is_user_backoffice_staff(current_user.id, db_session)
+        and resolve_acting_user_id(current_user) == user_id
+        and not await is_user_backoffice_staff(user_id, db_session)
     ):
         raise HTTPException(
             status_code=403,
@@ -1168,10 +1169,11 @@ async def update_user_role(
     )
     admins = (await db_session.execute(statement)).scalars().all()
 
-    if not admins:
+    # Without an admin the only way forward is to make someone one.
+    if not admins and role_id != ADMIN_ROLE_ID:
         raise HTTPException(
             status_code=400,
-            detail="There is no admin in the organization",
+            detail="There is no admin in the organization. Make someone an admin first",
         )
 
     if (
