@@ -543,7 +543,7 @@ class TestScheduleService:
                     mock_request, course.course_uuid, DripScheduleUpdate(settings=_settings()), admin_user, db,
                 )
             assert exc.value.status_code == 403
-            denied.assert_awaited_once_with(course.org_id, "standard", "Drip content", db)
+            denied.assert_awaited_once_with(course.org_id, "standard", "Drip content", db, feature="drip")
 
             off = await update_drip_schedule(
                 mock_request, course.course_uuid, DripScheduleUpdate(settings=CourseDripSettings()), admin_user, db,

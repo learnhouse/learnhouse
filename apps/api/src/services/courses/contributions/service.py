@@ -129,7 +129,7 @@ async def _plan_allows(org_id: int, db_session: AsyncSession) -> bool:
     from src.security.features_utils.plan_check import check_org_plan
 
     try:
-        return await check_org_plan(org_id, FEATURE_PLAN_REQUIREMENTS["contributions"], "Contributions", db_session)
+        return await check_org_plan(org_id, FEATURE_PLAN_REQUIREMENTS["contributions"], "Contributions", db_session, feature="contributions")
     except HTTPException:
         return False
 

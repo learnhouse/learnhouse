@@ -130,6 +130,13 @@ async def run_unread_emails(db: AsyncSession, now: Optional[datetime] = None) ->
 
     opted_out = await get_opted_out_user_ids(db, user_ids)
 
+    from src.services.moderation.user_blocks import blocked_pairs
+
+    # A recipient who blocked the sender gets no email for that message.
+    blocked = await blocked_pairs(
+        {(m.user_id, msg.sender_user_id) for m, msg, _ in rows if msg.sender_user_id}, db
+    )
+
     # (user_id, org_id) -> conversation_id -> summary
     digests: dict[tuple[int, int], dict[int, dict]] = {}
     # member row -> highest message id now considered
@@ -147,6 +154,8 @@ async def run_unread_emails(db: AsyncSession, now: Optional[datetime] = None) ->
 
         recipient = users.get(member.user_id)
         if recipient is None or member.user_id in opted_out or not recipient.email:
+            continue
+        if msg.sender_user_id and (member.user_id, msg.sender_user_id) in blocked:
             continue
         if not wants_email(profile, conv, msg, recipient, reply_authors.get(msg.reply_to_id)):
             continue

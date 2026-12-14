@@ -33,6 +33,7 @@ from src.services.courses.activities.access import verify_activity_reader_access
 from src.security.submission_file_access import (
     enforce_solution_file_access,
     enforce_submission_file_access,
+    is_activity_thumbnail_file,
     is_solution_file,
     is_submission_file,
     split_content_path,
@@ -146,6 +147,7 @@ async def _check_content_access(
     served after a per-user check.
 
     Path patterns:
+    - orgs/{uuid}/courses/{uuid}/activities/{uuid}/thumbnails/{file} → public
     - orgs/{uuid}/courses/{uuid}/activities/{uuid}/... → check course access
     - orgs/{uuid}/courses/{uuid}/thumbnails/...        → course thumbnail (public)
     - orgs/{uuid}/courses/{uuid}/{file}                → course metadata (public)
@@ -164,6 +166,11 @@ async def _check_content_access(
         and parts[4] == 'activities'
     ):
         await _verify_course_in_org(parts[1], parts[3], db_session)
+
+    # A video activity's thumbnail is public, like a course thumbnail: outlines
+    # and link previews show it to people who can't open the lesson yet.
+    if is_activity_thumbnail_file(parts):
+        return True
 
     # Assignment submission files must be gated to the owner or an instructor,
     # not the generic activity-content grant below (which would let any org

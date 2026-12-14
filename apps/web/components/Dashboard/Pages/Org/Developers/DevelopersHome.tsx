@@ -72,6 +72,8 @@ export default function DevelopersHome() {
   const domains = useResolvedFeature('custom_domains')
   const sso = useResolvedFeature('sso')
   const ssoAvailable = isFeatureAvailable('sso')
+  // Custom domains only route in multi tenancy (EE); OSS hides the step.
+  const domainsAvailable = isFeatureAvailable('custom_domains')
 
   const tokensQ = useQuery<APIToken[]>({
     queryKey: orgId ? ['org', orgId, 'api-tokens'] : ['api-tokens-disabled'],
@@ -90,7 +92,7 @@ export default function DevelopersHome() {
   const domainsQ = useQuery<CustomDomain[]>({
     queryKey: orgId ? ['org', orgId, 'domains'] : ['domains-disabled'],
     queryFn: () => listCustomDomains(orgId as number, accessToken as string),
-    enabled: ready && !domains.reason && !domains.loading,
+    enabled: ready && domainsAvailable && !domains.reason && !domains.loading,
     staleTime: 60_000,
     retry: false,
   })
@@ -169,20 +171,24 @@ export default function DevelopersHome() {
       state: stateFor(webhooks, webhooksQ, hooks.length > 0),
       requiredPlan: webhooks.reason === 'plan' ? 'pro' : undefined,
     },
-    {
-      key: 'domain',
-      icon: <Globe size={16} />,
-      title: t('dashboard.developers.home.steps.domain.title'),
-      description: t('dashboard.developers.home.steps.domain.description'),
-      href: `${base}/domains`,
-      state: verifiedDomain
-        ? 'done'
-        : pendingDomain && !domains.reason
-          ? 'pending'
-          : stateFor(domains, domainsQ, false),
-      requiredPlan: domains.reason === 'plan' ? 'pro' : undefined,
-      note: !verifiedDomain && pendingDomain ? t('dashboard.developers.home.steps.domain.pending') : undefined,
-    },
+    ...(domainsAvailable
+      ? ([
+          {
+            key: 'domain',
+            icon: <Globe size={16} />,
+            title: t('dashboard.developers.home.steps.domain.title'),
+            description: t('dashboard.developers.home.steps.domain.description'),
+            href: `${base}/domains`,
+            state: verifiedDomain
+              ? 'done'
+              : pendingDomain && !domains.reason
+                ? 'pending'
+                : stateFor(domains, domainsQ, false),
+            requiredPlan: domains.reason === 'plan' ? 'pro' : undefined,
+            note: !verifiedDomain && pendingDomain ? t('dashboard.developers.home.steps.domain.pending') : undefined,
+          },
+        ] satisfies Step[])
+      : []),
     ...(ssoAvailable
       ? [
           {

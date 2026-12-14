@@ -545,7 +545,7 @@ async def _require_api_access_plan(org_id: int, db_session: AsyncSession) -> Non
 
     try:
         await check_org_plan(
-            org_id, FEATURE_PLAN_REQUIREMENTS["api_tokens"], "API Access", db_session
+            org_id, FEATURE_PLAN_REQUIREMENTS["api_tokens"], "API Access", db_session, feature="api_tokens"
         )
     except HTTPException as e:
         if e.status_code == status.HTTP_403_FORBIDDEN:

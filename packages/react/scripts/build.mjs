@@ -51,6 +51,8 @@ export const SHIMS = {
 // app's analytics hook reaches PostHog; blocks import it from several places.
 const SHIM_FILES = {
   'services/analytics/useLHAnalytics': `${shims}/analytics.ts`,
+  // Resource links and frames point at the provider's siteUrl.
+  'lib/library/resourceSite': `${shims}/resource-site.ts`,
 }
 const shimForFile = (file) => {
   const rel = path.relative(webDir, file).replace(/\.(tsx?|jsx?)$/, '')

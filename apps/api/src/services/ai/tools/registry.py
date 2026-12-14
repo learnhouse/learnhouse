@@ -439,7 +439,9 @@ def _feature_denial(feature: str, state: dict | None, config: dict) -> str:
         plan = config.get("plan", "free")
     else:
         plan = config.get("cloud", {}).get("plan", "free")
-    required = state.get("required_plan")
+    # upgrade_plan is the cheapest plan that really includes it (boards skip
+    # Standard, for one); required_plan is the business-line minimum.
+    required = state.get("upgrade_plan") or state.get("required_plan")
     if required and not plan_meets_requirement(plan, required):
         return f"{label} is not included in the {plan} plan; it is available from the {required} plan."
     return f"{label} is not included in this organization's {plan} plan."

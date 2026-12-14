@@ -1,5 +1,5 @@
-"""V2 plans: unlimited members, the Business tier, and the grace period that
-keeps pre-V2 Pro orgs on the features that moved to Business."""
+"""V2 plans: unlimited members, the Business tier, and plan gates that follow
+the plan tables (plus Backoffice overrides) with no Pro grace period."""
 
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -11,18 +11,13 @@ from fastapi import HTTPException
 from src.security.features_utils.plans import (
     ATLAS_REQUIRED_PLAN,
     FEATURE_PLAN_REQUIREMENTS,
-    LEGACY_PRO_FEATURES,
     PLAN_LIMITS,
 )
-from src.security.features_utils.resolve import _legacy_pro_grant, resolve_feature
+from src.security.features_utils.resolve import resolve_feature
 
 
 def _future(days=30):
     return (datetime.now(timezone.utc) + timedelta(days=days)).isoformat()
-
-
-def _past(days=1):
-    return (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
 
 
 def _saas(plan, **extra):
@@ -45,102 +40,103 @@ class TestCatalog:
         assert ATLAS_REQUIRED_PLAN == "free"
 
 
-class TestLegacyProGrant:
-    def test_pro_org_inside_its_grace_period(self):
-        for feature in LEGACY_PRO_FEATURES:
-            assert _legacy_pro_grant({"legacy_pro_until": _future()}, "pro", feature)
-
-    def test_naive_dates_count_as_utc(self):
-        naive = (datetime.now(timezone.utc) + timedelta(days=2)).replace(tzinfo=None).isoformat()
-        assert _legacy_pro_grant({"legacy_pro_until": naive}, "pro", "live_sessions")
-
-    def test_date_only_values(self):
-        tomorrow = (datetime.now(timezone.utc) + timedelta(days=2)).date().isoformat()
-        assert _legacy_pro_grant({"legacy_pro_until": tomorrow}, "pro", "live_sessions")
-
-    @pytest.mark.parametrize(
-        "config, plan, feature",
-        [
-            ({"legacy_pro_until": _past()}, "pro", "live_sessions"),  # expired
-            ({}, "pro", "live_sessions"),  # never stamped
-            ({"legacy_pro_until": "not a date"}, "pro", "live_sessions"),
-            ({"legacy_pro_until": _future()}, "standard", "live_sessions"),  # not Pro
-            ({"legacy_pro_until": _future()}, "pro", "sso"),  # never was Pro
-        ],
-    )
-    def test_no_grant(self, config, plan, feature):
-        assert _legacy_pro_grant(config, plan, feature) is False
-
-    def test_resolve_keeps_the_feature_for_a_grandfathered_pro_org(self):
+class TestNoProGrace:
+    def test_resolve_follows_the_plan_for_old_pro_orgs(self):
+        """A pre-V2 stamp no longer keeps Business features on Pro."""
         with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"), patch(
             "src.security.features_utils.resolve._get_purchased_extra", return_value=0
         ):
-            kept = resolve_feature("live_sessions", _saas("pro", legacy_pro_until=_future()), 0)
-            lost = resolve_feature("live_sessions", _saas("pro", legacy_pro_until=_past()), 0)
-            new_pro = resolve_feature("live_sessions", _saas("pro"), 0)
+            stamped = resolve_feature("live_sessions", _saas("pro", legacy_pro_until=_future()), 0)
             business = resolve_feature("live_sessions", _saas("business"), 0)
-        assert kept["available"] and kept["enabled"]
-        assert not lost["available"] and lost["upgrade_plan"] == "business"
-        assert not new_pro["available"]
+        assert not stamped["available"] and stamped["upgrade_plan"] == "business"
         assert business["available"]
 
 
-class TestPlanCheckGrace:
-    async def test_grandfathered_pro_org_passes_a_business_check(self):
+def _gate(plan, config):
+    from src.security.features_utils import plan_check
+
+    return (
+        patch.object(plan_check, "_check_mode_bypass", return_value=None),
+        patch.object(plan_check, "get_org_plan", AsyncMock(return_value=plan)),
+        patch("src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=config)),
+    )
+
+
+class TestFeatureGates:
+    async def test_old_pro_org_fails_a_business_feature(self):
         from src.security.features_utils import plan_check
 
         config = SimpleNamespace(config=_saas("pro", legacy_pro_until=_future()))
-        with patch.object(plan_check, "_check_mode_bypass", return_value=None), patch.object(
-            plan_check, "get_org_plan", AsyncMock(return_value="pro")
-        ), patch("src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=config)):
-            assert await plan_check.check_org_plan(1, "business", "company_seats", object()) is True
+        a, b, c = _gate("pro", config)
+        with a, b, c:
+            with pytest.raises(HTTPException) as exc:
+                await plan_check.check_org_plan(1, None, "Company seats", object(), feature="company_seats")
+        assert exc.value.status_code == 403
+        assert "Business plan" in exc.value.detail and "currently on the Pro plan" in exc.value.detail
 
-    async def test_other_features_and_plans_still_need_business(self):
+    async def test_backoffice_override_grants_the_feature(self):
         from src.security.features_utils import plan_check
 
-        config = SimpleNamespace(config=_saas("pro", legacy_pro_until=_future()))
-        with patch.object(plan_check, "_check_mode_bypass", return_value=None), patch(
-            "src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=config)
-        ):
-            with patch.object(plan_check, "get_org_plan", AsyncMock(return_value="pro")):
-                with pytest.raises(HTTPException) as exc:
-                    await plan_check.check_org_plan(1, "business", "SSO", object())
-                assert exc.value.status_code == 403
-            with patch.object(plan_check, "get_org_plan", AsyncMock(return_value="standard")):
-                with pytest.raises(HTTPException):
-                    await plan_check.check_org_plan(1, "business", "company_seats", object())
+        config = SimpleNamespace(config=_saas("pro", overrides={"company_seats": {"force_enabled": True}}))
+        a, b, c = _gate("pro", config)
+        with a, b, c:
+            assert await plan_check.check_org_plan(1, None, "Company seats", object(), feature="company_seats") is True
 
-    async def test_expired_or_missing_config(self):
+    async def test_override_for_another_feature_or_missing_config(self):
         from src.security.features_utils import plan_check
 
-        with patch.object(plan_check, "_check_mode_bypass", return_value=None), patch.object(
-            plan_check, "get_org_plan", AsyncMock(return_value="pro")
-        ):
-            with patch("src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=None)):
+        config = SimpleNamespace(config=_saas("pro", overrides={"sso": {"force_enabled": True}}))
+        for cfg in (config, None, SimpleNamespace(config=None)):
+            a, b, c = _gate("pro", cfg)
+            with a, b, c:
                 with pytest.raises(HTTPException):
-                    await plan_check.check_org_plan(1, "business", "live_sessions", object())
-            expired = SimpleNamespace(config=_saas("pro", legacy_pro_until=_past()))
-            with patch("src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=expired)):
-                with pytest.raises(HTTPException):
-                    await plan_check.check_org_plan(1, "business", "live_sessions", object())
+                    await plan_check.check_org_plan(1, None, "Live sessions", object(), feature="live_sessions")
 
-    async def test_router_dependency_uses_the_grace_period(self):
+    async def test_plan_that_includes_the_feature_passes_without_a_config_read(self):
+        from src.security.features_utils import plan_check
+
+        lookup = AsyncMock(return_value=None)
+        with patch.object(plan_check, "_check_mode_bypass", return_value=None), patch.object(
+            plan_check, "get_org_plan", AsyncMock(return_value="business")
+        ), patch("src.services.orgs.org_config_lookup.get_session_org_config", lookup):
+            assert await plan_check.check_org_plan(1, None, "Live sessions", object(), feature="live_sessions") is True
+        lookup.assert_not_called()
+
+    async def test_without_a_feature_key_the_hierarchy_decides(self):
+        from src.security.features_utils import plan_check
+
+        a, b, c = _gate("pro", None)
+        with a, b, c:
+            assert await plan_check.check_org_plan(1, "pro", "Something", object()) is True
+            with pytest.raises(HTTPException):
+                await plan_check.check_org_plan(1, "business", "Something", object())
+
+    async def test_router_dependency_by_feature_key(self):
         from starlette.requests import Request
 
         from src.security.features_utils import plan_check
 
-        dep = plan_check.require_plan("business", "required_training")
+        dep = plan_check.require_feature_plan("required_training", "Required training")
         request = Request({"type": "http", "path_params": {"org_id": "7"}, "query_string": b"", "headers": []})
-        config = SimpleNamespace(config=_saas("pro", legacy_pro_until=_future()))
-        with patch.object(plan_check, "_check_mode_bypass", return_value=None), patch.object(
-            plan_check, "get_org_plan", AsyncMock(return_value="pro")
-        ), patch("src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=config)):
+        a, b, c = _gate("business", None)
+        with a, b, c:
             assert await dep(request, object()) is True
-        with patch.object(plan_check, "_check_mode_bypass", return_value=None), patch.object(
-            plan_check, "get_org_plan", AsyncMock(return_value="pro")
-        ), patch("src.services.orgs.org_config_lookup.get_session_org_config", AsyncMock(return_value=None)):
-            with pytest.raises(HTTPException):
+        a, b, c = _gate("pro", SimpleNamespace(config=_saas("pro")))
+        with a, b, c:
+            with pytest.raises(HTTPException) as exc:
                 await dep(request, object())
+        assert "Business plan" in exc.value.detail
+
+    def test_upgrade_names_the_cheapest_plan_with_the_feature(self):
+        from src.security.features_utils.plan_check import _plan_to_buy, plan_error
+
+        assert _plan_to_buy("standard", "free", feature="boards") == "pro"
+        assert _plan_to_buy("standard", "pro", feature="sso") == "business"
+        # Already entitled or unknown: fall back to the table, then the given plan.
+        assert _plan_to_buy("standard", "enterprise", feature="boards") == "pro"
+        assert _plan_to_buy("standard", "free", feature="not_a_feature") == "standard"
+        err = plan_error("Boards", None, "standard", feature="boards")
+        assert err.status_code == 403 and err.detail.startswith("Boards requires a Pro plan or higher.")
 
 
 def test_upgrade_message_never_names_a_personal_plan_to_an_org():

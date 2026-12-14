@@ -6,9 +6,11 @@ import {
   EMBED_PROTOCOL_VERSION,
   embedMessage,
   embedSnippet,
+  isEmbedMessage,
   isHostMessage,
   parseEmbedOptions,
 } from "../lib/embed/protocol.ts";
+import { embedIdFromParam } from "../lib/embed/embedIds.ts";
 
 const params = (query) => new URLSearchParams(query);
 const LOCALES = ["en", "fr", "de"];
@@ -74,6 +76,22 @@ describe("messages", () => {
     expect(isHostMessage("hello")).toBe(false);
   });
 
+  test("isEmbedMessage accepts only messages from an embed", () => {
+    expect(isEmbedMessage(embedMessage("resize", "playground_1", { height: 10, kind: "play" }))).toBe(true);
+    expect(isEmbedMessage({ source: "learnhouse-host", type: "hello" })).toBe(false);
+    expect(isEmbedMessage({ source: "learnhouse" })).toBe(false);
+    expect(isEmbedMessage(null)).toBe(false);
+    expect(isEmbedMessage("resize")).toBe(false);
+  });
+
+  test("resource embeds say what they show", () => {
+    expect(embedMessage("complete", "podcast_1", { reason: "media_ended", kind: "podcast" })).toMatchObject({
+      type: "complete",
+      activityId: "podcast_1",
+      kind: "podcast",
+    });
+  });
+
   test("embedSnippet includes the iframe marker and the helper script", () => {
     const code = embedSnippet("https://acme.test/embed/acme/course/1/activity/2", "https://acme.test");
     expect(code).toContain('src="https://acme.test/embed/acme/course/1/activity/2"');
@@ -102,8 +120,9 @@ function loadHostScript() {
     return frame;
   };
   let observerCallback = null;
+  const selectors = [];
   const context = {
-    document: { querySelectorAll: () => frames, documentElement: {} },
+    document: { querySelectorAll: (selector) => (selectors.push(selector), frames), documentElement: {} },
     CustomEvent: class {
       constructor(type, init) {
         this.type = type;
@@ -125,6 +144,7 @@ function loadHostScript() {
   vm.runInContext(readFileSync(new URL("../public/embed.js", import.meta.url), "utf8"), context);
   return {
     context,
+    selectors,
     makeFrame,
     message: (data, source) => listeners.message({ data, source }),
     rescan: () => observerCallback?.(),
@@ -181,6 +201,19 @@ describe("public/embed.js", () => {
     expect(frame.events[0].detail.reason).toBe("scrolled_to_end");
   });
 
+  test("finds activity, play and podcast embeds without the data attribute", () => {
+    const host = loadHostScript();
+    const selector = host.selectors[0];
+    for (const part of [
+      "iframe[data-learnhouse-embed]",
+      'iframe[src*="/embed/"][src*="/activity/"]',
+      'iframe[src*="/embed/"][src*="/play/"]',
+      'iframe[src*="/embed/"][src*="/podcast/"]',
+    ]) {
+      expect(selector).toContain(part);
+    }
+  });
+
   test("loading the script twice installs one listener", () => {
     const host = loadHostScript();
     host.context.window.__learnhouseEmbed = true;
@@ -190,5 +223,46 @@ describe("public/embed.js", () => {
     vm.runInContext(readFileSync(new URL("../public/embed.js", import.meta.url), "utf8"), host.context);
     expect(added).toBe(0);
     host.context.window.addEventListener = before;
+  });
+});
+
+describe("embed ids in URLs", () => {
+  test("uuids pass, prefixed or not, after decoding", () => {
+    expect(embedIdFromParam("playground_abc-123")).toBe("playground_abc-123");
+    expect(embedIdFromParam("abc%5F1")).toBe("abc_1");
+  });
+
+  test("anything else is refused", () => {
+    for (const raw of [undefined, "", "..%2F..%2Fadmin", "a/b", "a b", "%E0%A4%A", "x".repeat(121), "a?b"]) {
+      expect(embedIdFromParam(raw)).toBeNull();
+    }
+  });
+});
+
+// public/embed-bg.js paints embed pages before the first paint.
+describe("public/embed-bg.js", () => {
+  function paint(url) {
+    const u = new URL(url);
+    const head = [];
+    const context = {
+      location: { pathname: u.pathname, search: u.search },
+      URLSearchParams,
+      document: { head: { appendChild: (el) => head.push(el.textContent) }, createElement: () => ({ textContent: "" }) },
+    };
+    vm.createContext(context);
+    vm.runInContext(readFileSync(new URL("../public/embed-bg.js", import.meta.url), "utf8"), context);
+    return head[0] ?? null;
+  }
+
+  test("plays and podcasts are white, activities dark, other pages untouched", () => {
+    expect(paint("https://a.test/embed/acme/play/playground_1")).toBe("html,body{background-color:#ffffff!important}");
+    expect(paint("https://a.test/embed/acme/podcast/1")).toBe("html,body{background-color:#ffffff!important}");
+    expect(paint("https://a.test/embed/acme/course/1/activity/2")).toBe("html,body{background-color:#09090b!important}");
+    expect(paint("https://a.test/course/1")).toBeNull();
+  });
+
+  test("a valid bgcolor wins; anything else is ignored", () => {
+    expect(paint("https://a.test/embed/acme/play/p?bgcolor=f5f5f5")).toBe("html,body{background-color:#f5f5f5!important}");
+    expect(paint("https://a.test/embed/acme/play/p?bgcolor=red;x")).toBe("html,body{background-color:#ffffff!important}");
   });
 });

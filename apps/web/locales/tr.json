@@ -4430,7 +4430,18 @@
     "video_open_original": "Videoyu aç",
     "video_transcript": "Döküm",
     "video_transcript_language": "Döküm dili",
-    "video_transcript_failed": "Döküm yüklenemedi."
+    "video_transcript_failed": "Döküm yüklenemedi.",
+    "thumbnail": {
+      "title": "Küçük resim",
+      "hint": "Video oynatılmadan önce ve kurstaki kartında gösterilir. En iyi sonuç için 16:9 bir görsel kullanın.",
+      "upload": "Görsel yükle",
+      "replace": "Değiştir",
+      "remove": "Kaldır",
+      "default": "Varsayılan",
+      "saved": "Küçük resim kaydedildi",
+      "removed": "Küçük resim kaldırıldı",
+      "failed": "Küçük resim kaydedilemedi"
+    }
   },
   "embed": {
     "not_supported_title": "Bu etkinlik desteklenmiyor",
@@ -8561,6 +8572,7 @@
           "days_n": "{{count}} gün"
         },
         "extended_locked": "Verileri bir yıldan uzun saklamak Enterprise planında kullanılabilir.",
+        "extended_locked_plan": "Verileri bu kadar uzun süre saklamak {{plan}} planında kullanılabilir.",
         "privacy_title": "Gizlilik",
         "track_anonymous": "Oturum açmamış ziyaretçileri say",
         "track_anonymous_description": "Hesabı olmayan kişilerin sayfa ve kurs görüntülemelerini dahil edin. Çerez kullanılmadan, her gün değişen anonim bir kimlikle sayılırlar.",
@@ -8856,7 +8868,8 @@
           "analytics": "Analitik",
           "sign_in": "Oturum açma",
           "two_factor": "İki adımlı doğrulama",
-          "signups_invite": "Kayıtlar & Davetler"
+          "signups_invite": "Kayıtlar & Davetler",
+          "reports": "Şikâyetler"
         },
         "pages": {
           "users": {
@@ -8898,12 +8911,71 @@
           "signups_invite": {
             "title": "Kayıtlar & Davetler",
             "subtitle": "Kişileri davet edin, nasıl katılabileceklerini seçin ve davet kodlarını paylaşın"
+          },
+          "reports": {
+            "title": "Şikâyetler",
+            "subtitle": "Üyelerin topluluklarda ve mesajlarda bildirdiklerini inceleyin"
           }
         },
         "mobile": {
           "title": "Sadece Masaüstü",
           "message1": "Bu sayfaya sadece masaüstü cihazlardan erişilebilir.",
           "message2": "Kullanıcı ayarlarını görüntülemek ve yönetmek için lütfen masaüstüne geçin."
+        },
+        "reports": {
+          "filter_label": "Şikâyet durumu",
+          "status": {
+            "open": "Açık",
+            "resolved": "Çözüldü",
+            "dismissed": "Reddedildi"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Taciz",
+            "hate": "Nefret",
+            "sexual": "Cinsel içerik",
+            "violence": "Şiddet",
+            "self_harm": "Kendine zarar",
+            "other": "Diğer"
+          },
+          "targets": {
+            "discussion": "Tartışma",
+            "comment": "Yanıt",
+            "message": "Mesaj",
+            "user": "Kişi"
+          },
+          "open_count": "Açık şikâyet: {{count}}",
+          "about_person": "Bir kişi hakkında şikâyet",
+          "no_snapshot": "Bu şikâyetle birlikte metin kaydedilmedi",
+          "details": "Şikâyet edenin notu:",
+          "reported_user": "Şikâyet edilen:",
+          "reporter": "Şikâyet eden:",
+          "unknown_user": "Silinmiş hesap",
+          "note": "Admin notu:",
+          "view_discussion": "Tartışmayı aç",
+          "actions": {
+            "resolve": "Çöz",
+            "dismiss": "Reddet",
+            "remove": "Kaldır ve çöz"
+          },
+          "remove_confirm_title": "Bu içerik kaldırılsın mı?",
+          "remove_confirm_body": "Şikâyet edilen içerik herkes için silinir ve hakkındaki tüm açık şikâyetler çözülür. Bu geri alınamaz.",
+          "toast": {
+            "resolved": "Şikâyet çözüldü",
+            "dismissed": "Şikâyet reddedildi",
+            "removed": "İçerik kaldırıldı, şikâyet çözüldü",
+            "error": "Şikâyet güncellenemedi"
+          },
+          "empty_open_title": "Açık şikâyet yok",
+          "empty_open_body": "Bir üye bir tartışmayı, yanıtı, mesajı veya kişiyi şikâyet ettiğinde burada görünür.",
+          "empty_closed_title": "Henüz bir şey yok",
+          "error_title": "Şikâyetler yüklenemedi",
+          "retry": "Tekrar dene",
+          "page_of": "Sayfa {{page}} / {{pages}}",
+          "previous": "Önceki",
+          "next": "Sonraki",
+          "not_admin_title": "Şikâyetleri yalnızca adminler inceleyebilir",
+          "not_admin_body": "Erişim için bu organizasyonun bir adminine başvurun."
         }
       },
       "analytics": {
@@ -15415,7 +15487,8 @@
       "end_at": "Şurada durdur",
       "end_time": "Bitiş zamanı",
       "trim_hint": "Örneğin 1:30. Sonuna kadar oynatmak için boş bırakın.",
-      "trim": "Kırp"
+      "trim": "Kırp",
+      "video_thumbnail_hint": "Video oynatılmadan önce gösterilir."
     },
     "history": {
       "named": "Sürüm adlandırıldı",
@@ -19759,9 +19832,9 @@
       "top_referrers": "En Çok Yönlendirenler",
       "direct": "Doğrudan",
       "plan_free_desc": "Küçük ekipler için temel özellikler",
-      "plan_standard_desc": "Özel alan adları, daha fazla depolama",
-      "plan_pro_desc": "Gelişmiş analitik, API erişimi",
-      "plan_enterprise_desc": "Çoklu organizasyon, her şey sınırsız",
+      "plan_standard_desc": "Ödemeler, topluluklar, yapay zekâ ve analizler",
+      "plan_pro_desc": "Özel alan adları, sertifikalar, API ve MCP",
+      "plan_enterprise_desc": "Hub’lar, kendi sunucunda barındırma, sınırsız yönetici",
       "failed_update_plan": "Plan güncellenemedi ({{status}})",
       "network_error": "Ağ hatası",
       "save_plan": "Planı Kaydet",
@@ -19960,7 +20033,9 @@
       "logo_failed": "Kuruluş oluşturuldu ama logo yüklenemedi.",
       "color": "Marka rengi",
       "color_invalid": "#1d4ed8 gibi bir hex renk kullanın",
-      "language": "Varsayılan dil"
+      "language": "Varsayılan dil",
+      "send_link": "Yönetici giriş bağlantısı gönder",
+      "send_link_hint": "Yukarıdaki adrese, kişiyi bu kuruluşun yöneticisi yapan bir bağlantı gönderir."
     },
     "org_list": {
       "na": "yok",
@@ -19975,8 +20050,10 @@
       "plan_all": "Tümü",
       "plan_free": "Ücretsiz",
       "plan_paid": "Ücretli",
+      "plan_trial": "Deneme",
       "plan_standard": "Standart",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sırala:",
       "sort_id": "Varsayılan",
@@ -20160,7 +20237,9 @@
       "open_menu": "Menüyü aç",
       "close_menu": "Menüyü kapat",
       "more": "Daha fazla",
-      "account_menu": "Hesap menüsü"
+      "account_menu": "Hesap menüsü",
+      "page_not_found": "Sayfa bulunamadı",
+      "page_not_found_desc": "Bu sayfa bu Backoffice'in parçası değil."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20257,7 +20336,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (eski)",
+      "personal-family": "Family (eski)",
+      "trial": "Deneme",
+      "trial_of": "{{plan}} denemesi"
     },
     "lifecycle": {
       "active": "Aktif",
@@ -20333,6 +20417,7 @@
         "users_new_other": "Yeni kullanıcılar ({{count}} gün)",
         "active_orgs_7d": "Aktif organizasyonlar (7 gün)",
         "paid_orgs": "Ücretli organizasyonlar",
+        "trial_orgs": "Denemedeki organizasyonlar",
         "pocs_active": "Aktif POC'ler",
         "pocs_ending_7d": "7 gün içinde biten POC'ler"
       },
@@ -20381,6 +20466,7 @@
     "orgs": {
       "title": "Organizasyonlar",
       "subtitle": "Platformdaki tüm organizasyonlar; plan, yaşam döngüsü ve sağlık durumuyla birlikte.",
+      "subtitle_install": "Platformdaki tüm kuruluşlar, planları ve durumlarıyla.",
       "create_desc": "Boş bir organizasyon oluşturur. Yöneticilerini sonradan davet edebilirsiniz.",
       "export": "CSV olarak dışa aktar",
       "export_failed": "Dışa aktarma başarısız oldu.",
@@ -20512,6 +20598,10 @@
       "plan_confirm_desc": "{{name}} organizasyonunu {{from}} planından {{to}} planına taşır. Limitler ve özellikler hemen değişir. Veriler korunur.",
       "plan_confirm_free": "{{name}} organizasyonunu {{from}} planından ücretsiz plana taşır. Ücretli özellikler ve yüksek limitler hemen kapanır. Veriler korunur.",
       "plan_confirm": "{{plan}} planına geç",
+      "plan_keep": "{{plan}} planını koru",
+      "plan_keep_title": "Denemeden sonra {{plan}} korunsun mu?",
+      "plan_keep_desc": "Ücretsiz denemeyi şimdi bitirir ve {{name}} kuruluşunu bitiş tarihi olmadan {{plan}} planında tutar. Kimseden ücret alınmaz.",
+      "plan_keep_done": "Deneme sona erdi. Kuruluş {{plan}} planında kalıyor.",
       "reset_credits_title": "Kullanılan yapay zekâ kredileri sıfırlansın mı?",
       "reset_credits_desc": "Bu organizasyonun kullanılan yapay zekâ kredilerini 0'a döndürür. Satın alınan ve plan kredileri olduğu gibi kalır.",
       "limits_desc": "Geçerli plan ve yapılandırmanın her özellik için ne sonuç verdiği.",
@@ -20559,7 +20649,7 @@
       "tags": "Etiketler",
       "tags_hint": "Küçük harf, en fazla 20",
       "no_tags": "Etiket yok",
-      "tag_placeholder": "ör. enterprise-lead",
+      "tag_placeholder": "ör. eu-region",
       "add_tag": "Ekle",
       "remove_tag": "{{tag}} etiketini kaldır",
       "tags_max": "Bir organizasyonun en fazla 20 etiketi olabilir.",
@@ -20767,7 +20857,9 @@
         "banner_hint": "Herhangi bir giriş veya içerik değişikliği de bunu iptal eder.",
         "keep": "Organizasyonu tut",
         "kept_toast": "Silme iptal edildi. Organizasyon kalıyor."
-      }
+      },
+      "tags_only": "Etiketler",
+      "tags_only_desc": "Kuruluşu daha sonra bulmak için etiketleyin."
     },
     "pocs": {
       "title": "POC'ler",
@@ -20863,7 +20955,9 @@
       "restores": "Sonrasında {{plan}} planına döner",
       "end_desc_paid": "{{plan}} planına döner ve aktif kalır. Veriler korunur.",
       "converted_label": "Dönüştürüldü",
-      "converted_on": "{{date}} tarihinde dönüştürüldü"
+      "converted_on": "{{date}} tarihinde dönüştürüldü",
+      "send_link": "İletişim kişisine yönetici giriş bağlantısı gönder",
+      "send_link_hint": "İletişim kişisine, onu kuruluşun yöneticisi yapan bir bağlantı gönderir."
     },
     "automations": {
       "title": "Otomasyonlar",
@@ -21347,7 +21441,8 @@
       "emails_send": "Organizasyonlara e-posta gönder ve kampanyaları çalıştır",
       "orgs_config": "Ham organizasyon yapılandırmasını düzenle",
       "impersonation_readonly": "Üyelerin kimliğine bürün (salt okunur)",
-      "impersonation_full": "Üyelerin kimliğine tam erişimle bürün"
+      "impersonation_full": "Üyelerin kimliğine tam erişimle bürün",
+      "orgs_access": "Yönetici erişim bağlantıları gönderme"
     },
     "system": {
       "title": "Sistem",
@@ -22269,7 +22364,58 @@
       "bulk_errors": "Başarısız: {{count}}",
       "bulk_running_banner": "Toplu silme sürüyor: {{done}} / {{total}} denetlendi",
       "bulk_view": "İlerlemeyi gör",
-      "deleted_many_toast": "Silinen kuruluşlar: {{count}}"
+      "deleted_many_toast": "Silinen kuruluşlar: {{count}}",
+      "force": {
+        "cta": "Zorla sil",
+        "row_desc": "Temizlik korumaları ne derse desin şimdi sil. Yedek bir yıl saklanır ve geri yüklenebilir.",
+        "title_one": "{{count}} organizasyon zorla silinsin mi?",
+        "title_other": "{{count}} organizasyon zorla silinsin mi?",
+        "desc": "Bekleme süresi olmadan ve temizlik korumaları ne derse desin şimdi silinirler.",
+        "more_one": "ve {{count}} tane daha",
+        "more_other": "ve {{count}} tane daha",
+        "now": "Organizasyon ve içindeki her şey hemen kaybolur: kurslar, üyelerin erişimi, ayarlar ve adresi.",
+        "backup_one": "Her biri önce yedeklenir ve {{count}} gün boyunca özel depolamada saklanır, Silmeler › Yedekler bölümünden geri yüklenebilir. Sonra yedek ve organizasyonun dosyaları otomatik olarak silinir.",
+        "backup_other": "Her biri önce yedeklenir ve {{count}} gün boyunca özel depolamada saklanır, Silmeler › Yedekler bölümünden geri yüklenebilir. Sonra yedek ve organizasyonun dosyaları otomatik olarak silinir.",
+        "skips": "Atlananlar: demo organizasyon, korumalı organizasyonlar ve ücretli planı olanlar (önce aboneliği iptal edin ya da Ücretsiz plana alın).",
+        "not_configured": "Bu kurulumda yedekleme ayarlı değil, bu yüzden zorla silme kapalı. LEARNHOUSE_ORG_BACKUP_BUCKET (özel bir bucket) veya LEARNHOUSE_ORG_BACKUP_DIR ayarlayın.",
+        "too_many": "Aynı anda en fazla {{max}} organizasyon. Daha azını seçin.",
+        "reason": "Neden siliniyorlar?",
+        "reason_placeholder": "Spam kayıtlar, bir test organizasyonu, müşteri talebi…",
+        "confirm_one": "{{count}} tanesini zorla sil",
+        "confirm_other": "{{count}} tanesini zorla sil",
+        "running_title": "{{count}} organizasyon yedekleniyor ve siliniyor",
+        "done": "Zorla silme tamamlandı",
+        "stopped": "Zorla silme durduruldu",
+        "deleted": "Yedeklenip silinen: {{count}}",
+        "skipped": "Atlanan: {{count}}",
+        "left": "İşlenmeyen (başka bir şey silinmedi): {{count}}"
+      },
+      "backups": {
+        "tab": "Yedekler",
+        "search": "Ada, slug’a veya kimliğe göre ara",
+        "status_filter": "Yedek durumu",
+        "status_all": "Tüm yedekler",
+        "status_kept": "Geri yüklenebilir",
+        "status_restored": "Geri yüklendi",
+        "status_expired": "Süresi doldu",
+        "kept_bucket_one": "Zorla silinen organizasyonlar {{count}} gün boyunca özel bir bucket’ta saklanır, sonra otomatik olarak silinir.",
+        "kept_bucket_other": "Zorla silinen organizasyonlar {{count}} gün boyunca özel bir bucket’ta saklanır, sonra otomatik olarak silinir.",
+        "kept_directory_one": "Zorla silinen organizasyonlar {{count}} gün boyunca özel bir dizinde saklanır, sonra otomatik olarak silinir.",
+        "kept_directory_other": "Zorla silinen organizasyonlar {{count}} gün boyunca özel bir dizinde saklanır, sonra otomatik olarak silinir.",
+        "empty": "Henüz yedek yok",
+        "empty_desc": "Zorla sildiğiniz organizasyonlar burada yedeklenir ve yedeğin süresi dolana kadar geri yüklenebilir.",
+        "deleted_by": "{{when}} {{who}} tarafından silindi",
+        "size": "{{rows}} satır · {{size}}",
+        "expires": "{{date}} tarihine kadar geri yüklenebilir",
+        "restored_on": "{{date}} tarihinde {{who}} tarafından geri yüklendi",
+        "expired_on": "{{date}} tarihinde süresi doldu",
+        "restore": "Geri yükle",
+        "restore_title": "{{name}} geri yüklensin mi?",
+        "restore_desc": "Organizasyon, silindiği andaki haline döner: içerik, ayarlar, üyeler ve dosyalar.",
+        "restore_members": "Sonradan hesabı silinen üyeler geri gelmez.",
+        "restore_billing": "İptal edilmiş bir abonelik yeniden başlamaz: ödeme yapıyorlarsa planı yeniden ayarlayın.",
+        "restored_toast": "{{name}} geri geldi"
+      }
     },
     "settings": {
       "title": "Platform ayarları",
@@ -23131,6 +23277,43 @@
         "admin_logged_in": "Bir yönetici kayıttan sonra tekrar giriş yaptı",
         "has_content": "Oluşturulan içerik öğeleri: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Yönetici erişimi",
+      "desc": "Birine, bu kuruluşun yöneticisi olarak kaydolması veya giriş yapması için bir bağlantı gönderin.",
+      "email": "E-posta",
+      "send": "Bağlantı gönder",
+      "send_again": "Yeniden gönder",
+      "copy_instead": "Bağlantıyı kopyala",
+      "note": "Not",
+      "note_placeholder": "E-postada gösterilir, ör. “Çalışma alanınız hazır.”",
+      "add_note": "Not ekle",
+      "how": "Kişi bir şifre belirler veya giriş yapar, ardından yönetici olarak panele gelir. Bağlantılar {{days}} gün geçerlidir.",
+      "empty": "Henüz bağlantı gönderilmedi.",
+      "copy": "Kopyala",
+      "resend": "Yeniden gönder",
+      "revoke": "Geri çek",
+      "revoke_title": "Bu bağlantı geri çekilsin mi?",
+      "revoke_desc": "{{email}} adresine gönderilen bağlantı artık çalışmayacak. Daha sonra yenisini gönderebilirsiniz.",
+      "copied_toast": "Bağlantı kopyalandı",
+      "sent_toast": "Bağlantı {{email}} adresine gönderildi",
+      "email_failed": "{{email}} için bağlantı oluşturuldu ancak e-posta gönderilemedi. Bunun yerine bağlantıyı kopyalayın.",
+      "send_failed": "Bağlantı oluşturulamadı",
+      "revoked_toast": "Bağlantı geri çekildi",
+      "accepted_meta": "{{name}}, {{date}} tarihinde katıldı",
+      "sent_meta": "{{date}} tarihinde gönderildi",
+      "created_meta": "{{date}} tarihinde oluşturuldu",
+      "by": "gönderen: {{name}}",
+      "not_delivered": "e-posta teslim edilmedi",
+      "status": {
+        "pending": "Bekliyor",
+        "accepted": "Katıldı",
+        "expired": "Süresi doldu",
+        "revoked": "Geri çekildi",
+        "declined": "Reddedildi"
+      },
+      "expires_in_one": "{{count}} gün içinde sona eriyor",
+      "expires_in_other": "{{count}} gün içinde sona eriyor"
     }
   },
   "background_tasks": {
@@ -31658,7 +31841,8 @@
       "suggestion_accepted": "Düzenleme kabul edildi",
       "suggestion_rejected": "Düzenleme reddedildi",
       "suggestion_changes_requested": "Değişiklik istendi",
-      "feedback_reply": "Geri bildiriminize yanıt"
+      "feedback_reply": "Geri bildiriminize yanıt",
+      "content_reported": "İçerik şikâyet edildi"
     },
     "copy": {
       "assignment_graded": "Notlandırıldı: {{assignment}}",
@@ -31732,7 +31916,9 @@
       "suggestion_rejected": "{{actor}}, {{activity}} için düzenlemenizi reddetti",
       "suggestion_changes_requested": "{{actor}}, {{activity}} için düzenlemenizde değişiklik istedi",
       "feedback_reply": "{{actor}}, {{activity}} için geri bildiriminize yanıt verdi",
-      "feedback_reply_many": "{{activity}} için geri bildiriminize {{count}} yeni yanıt"
+      "feedback_reply_many": "{{activity}} için geri bildiriminize {{count}} yeni yanıt",
+      "content_reported": "{{actor}} incelenmek üzere bir şikâyette bulundu",
+      "content_reported_many": "İncelenecek {{count}} yeni şikâyet"
     },
     "routing": {
       "short": "Kimlere bildirilir",
@@ -31959,6 +32145,7 @@
     "viewing_as": "Şu kişi olarak görüntüleniyor",
     "viewing_as_name": "{{name}} olarak görüntüleniyor",
     "menu": "Kimliğe bürünme menüsü",
+    "move": "Çubuğu taşı (sürükleyin veya ok tuşlarını kullanın)",
     "read_only": "Salt okunur",
     "end": "Sonlandır",
     "end_long": "Kimliğe bürünmeyi sonlandır",

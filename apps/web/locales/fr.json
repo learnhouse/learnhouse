@@ -4493,7 +4493,18 @@
     "video_open_original": "Ouvrir la vidéo",
     "video_transcript": "Transcription",
     "video_transcript_language": "Langue de la transcription",
-    "video_transcript_failed": "Impossible de charger la transcription."
+    "video_transcript_failed": "Impossible de charger la transcription.",
+    "thumbnail": {
+      "title": "Miniature",
+      "hint": "Affichée avant la lecture de la vidéo et sur sa carte dans le cours. Une image en 16:9 rend le mieux.",
+      "upload": "Importer une image",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "default": "Par défaut",
+      "saved": "Miniature enregistrée",
+      "removed": "Miniature retirée",
+      "failed": "Impossible d’enregistrer la miniature"
+    }
   },
   "embed": {
     "not_supported_title": "Cette activité n'est pas prise en charge",
@@ -8674,6 +8685,7 @@
           "days_n": "{{count}} jours"
         },
         "extended_locked": "Conserver les données plus d'un an est disponible avec l'offre Enterprise.",
+        "extended_locked_plan": "Conserver les données aussi longtemps est disponible avec le plan {{plan}}.",
         "privacy_title": "Confidentialité",
         "track_anonymous": "Compter les visiteurs non connectés",
         "track_anonymous_description": "Inclure les vues de pages et de cours des personnes sans compte. Elles sont comptées sans cookies, avec un identifiant anonyme qui change chaque jour.",
@@ -8975,7 +8987,8 @@
           "analytics": "Analytique",
           "sign_in": "Connexion",
           "two_factor": "Deux facteurs",
-          "signups_invite": "Inscriptions et invitations"
+          "signups_invite": "Inscriptions et invitations",
+          "reports": "Signalements"
         },
         "pages": {
           "users": {
@@ -9017,12 +9030,71 @@
           "signups_invite": {
             "title": "Inscriptions et invitations",
             "subtitle": "Invitez des personnes, choisissez comment elles peuvent rejoindre et partagez des codes d'invitation"
+          },
+          "reports": {
+            "title": "Signalements",
+            "subtitle": "Examinez ce que les membres ont signalé dans les communautés et les messages"
           }
         },
         "mobile": {
           "title": "Bureau uniquement",
           "message1": "Cette page n'est accessible que depuis un appareil de bureau.",
           "message2": "Veuillez passer à un ordinateur de bureau pour afficher et gérer les paramètres utilisateur."
+        },
+        "reports": {
+          "filter_label": "Statut du signalement",
+          "status": {
+            "open": "Ouverts",
+            "resolved": "Résolus",
+            "dismissed": "Rejetés"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Harcèlement",
+            "hate": "Haine",
+            "sexual": "Contenu sexuel",
+            "violence": "Violence",
+            "self_harm": "Automutilation",
+            "other": "Autre"
+          },
+          "targets": {
+            "discussion": "Discussion",
+            "comment": "Réponse",
+            "message": "Message",
+            "user": "Personne"
+          },
+          "open_count": "{{count}} signalements ouverts",
+          "about_person": "Signalement d'une personne",
+          "no_snapshot": "Aucun texte n'a été enregistré avec ce signalement",
+          "details": "Note de l'auteur du signalement :",
+          "reported_user": "Signalé :",
+          "reporter": "Signalé par :",
+          "unknown_user": "Compte supprimé",
+          "note": "Note de l'admin :",
+          "view_discussion": "Ouvrir la discussion",
+          "actions": {
+            "resolve": "Résoudre",
+            "dismiss": "Rejeter",
+            "remove": "Supprimer et résoudre"
+          },
+          "remove_confirm_title": "Supprimer ce contenu ?",
+          "remove_confirm_body": "Le contenu signalé est supprimé pour tout le monde et tous ses signalements ouverts sont résolus. Action irréversible.",
+          "toast": {
+            "resolved": "Signalement résolu",
+            "dismissed": "Signalement rejeté",
+            "removed": "Contenu supprimé, signalement résolu",
+            "error": "Impossible de mettre à jour le signalement"
+          },
+          "empty_open_title": "Aucun signalement ouvert",
+          "empty_open_body": "Quand un membre signale une discussion, une réponse, un message ou une personne, il apparaît ici.",
+          "empty_closed_title": "Rien pour l'instant",
+          "error_title": "Impossible de charger les signalements",
+          "retry": "Réessayer",
+          "page_of": "Page {{page}} sur {{pages}}",
+          "previous": "Précédent",
+          "next": "Suivant",
+          "not_admin_title": "Seuls les admins peuvent examiner les signalements",
+          "not_admin_body": "Demandez l'accès à un admin de cette organisation."
         }
       },
       "analytics": {
@@ -15662,7 +15734,8 @@
       "end_at": "Arrêter à",
       "end_time": "Fin",
       "trim_hint": "Par exemple 1:30. Laissez vide pour lire jusqu’au bout.",
-      "trim": "Découper"
+      "trim": "Découper",
+      "video_thumbnail_hint": "Affichée avant la lecture de la vidéo."
     },
     "history": {
       "named": "Version nommée",
@@ -18897,6 +18970,32 @@
         "support_setup": "Priority + setup call",
         "support_sla": "SLA + account manager"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "Impossible de rattacher l'abonnement. Réessayez dans une minute.",
+      "create_failed": "Impossible de créer l'organisation. Essayez un autre nom.",
+      "title": "Finalisez la configuration de LearnHouse",
+      "signin_body": "Votre abonnement AWS est prêt. Connectez-vous ou créez un compte LearnHouse, puis choisissez l'organisation qu'il finance.",
+      "sign_in": "Se connecter",
+      "create_account": "Créer un compte",
+      "done_title": "Tout est prêt",
+      "done_body": "{{org}} est sur l'offre {{plan}}, facturée via AWS Marketplace.",
+      "your_plan": "payante",
+      "open_org": "Ouvrir {{org}}",
+      "none_title": "Aucun abonnement AWS à configurer",
+      "unavailable": "AWS Marketplace est indisponible pour le moment. Réessayez dans une minute.",
+      "none_body": "Ouvrez LearnHouse depuis la page de vos abonnements AWS Marketplace (« Set up your account ») et vous reviendrez ici. Le lien reste valable 24 heures.",
+      "help": "Besoin d'aide ? Écrivez à {{email}}.",
+      "pick_title": "Choisissez l'organisation",
+      "pick_body_plan": "Votre abonnement AWS (compte se terminant par {{hint}}) paie l'offre {{plan}}. Choisissez l'organisation concernée.",
+      "pick_body_pending": "AWS confirme encore votre abonnement (compte se terminant par {{hint}}). Cela prend en général une minute : patientez un instant, puis choisissez l'organisation.",
+      "use_org": "Choisir",
+      "or_create": "Ou créez une nouvelle organisation",
+      "create": "Nommez votre organisation",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Créer",
+      "err_invalid": "Ce lien AWS a expiré. Ouvrez à nouveau LearnHouse depuis la page de vos abonnements AWS Marketplace.",
+      "err_missing": "Cette page attend un lien venant d'AWS Marketplace."
     }
   },
   "hub_new": {
@@ -20097,9 +20196,9 @@
       "top_referrers": "Principaux référents",
       "direct": "Direct",
       "plan_free_desc": "Fonctionnalités de base pour les petites équipes",
-      "plan_standard_desc": "Domaines personnalisés, plus de stockage",
-      "plan_pro_desc": "Analytique avancée, accès API",
-      "plan_enterprise_desc": "Multi-organisations, tout illimité",
+      "plan_standard_desc": "Paiements, communautés, IA et statistiques",
+      "plan_pro_desc": "Domaines personnalisés, certificats, API et MCP",
+      "plan_enterprise_desc": "Hubs, auto-hébergement, admins illimités",
       "failed_update_plan": "Échec de la mise à jour de l'offre ({{status}})",
       "network_error": "Erreur réseau",
       "save_plan": "Enregistrer l'offre",
@@ -20299,7 +20398,9 @@
       "logo_failed": "L'organisation a été créée, mais l'envoi du logo a échoué.",
       "color": "Couleur de marque",
       "color_invalid": "Utilisez une couleur hexadécimale comme #1d4ed8",
-      "language": "Langue par défaut"
+      "language": "Langue par défaut",
+      "send_link": "Lui envoyer un lien de connexion administrateur",
+      "send_link_hint": "Envoie à l'adresse ci-dessus un lien qui en fait l'administrateur de cette organisation."
     },
     "org_list": {
       "na": "n/d",
@@ -20316,8 +20417,10 @@
       "plan_all": "Toutes",
       "plan_free": "Gratuite",
       "plan_paid": "Payante",
+      "plan_trial": "Essai",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Tri :",
       "sort_id": "Par défaut",
@@ -20505,7 +20608,9 @@
       "open_menu": "Ouvrir le menu",
       "close_menu": "Fermer le menu",
       "more": "Plus",
-      "account_menu": "Menu du compte"
+      "account_menu": "Menu du compte",
+      "page_not_found": "Page introuvable",
+      "page_not_found_desc": "Cette page ne fait pas partie de ce Backoffice."
     },
     "nav": {
       "group_platform": "Plateforme",
@@ -20602,7 +20707,12 @@
       "free": "Gratuit",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (ancien)",
+      "personal-family": "Family (ancien)",
+      "trial": "Essai",
+      "trial_of": "Essai {{plan}}"
     },
     "lifecycle": {
       "active": "Actif",
@@ -20681,6 +20791,7 @@
         "users_new_many": "Nouveaux utilisateurs ({{count}} jours)",
         "active_orgs_7d": "Organisations actives (7 jours)",
         "paid_orgs": "Organisations payantes",
+        "trial_orgs": "Organisations en essai",
         "pocs_active": "POC actifs",
         "pocs_ending_7d": "POC se terminant sous 7 jours"
       },
@@ -20732,6 +20843,7 @@
     "orgs": {
       "title": "Organisations",
       "subtitle": "Toutes les organisations de la plateforme, avec offre, statut et santé.",
+      "subtitle_install": "Toutes les organisations de la plateforme, avec leur forfait et leur statut.",
       "create_desc": "Crée une organisation vide. Vous pourrez ensuite inviter ses admins.",
       "export": "Exporter en CSV",
       "export_failed": "L'export a échoué.",
@@ -20870,6 +20982,10 @@
       "plan_confirm_desc": "Fait passer {{name}} de {{from}} à {{to}}. Les limites et fonctionnalités changent immédiatement. Les données sont conservées.",
       "plan_confirm_free": "Fait passer {{name}} de {{from}} à l'offre gratuite. Les fonctionnalités payantes et les limites supérieures sont désactivées immédiatement. Les données sont conservées.",
       "plan_confirm": "Passer à {{plan}}",
+      "plan_keep": "Conserver {{plan}}",
+      "plan_keep_title": "Conserver {{plan}} après l'essai ?",
+      "plan_keep_desc": "Met fin à l'essai gratuit maintenant et maintient {{name}} sur {{plan}} sans date de fin. Personne n'est facturé.",
+      "plan_keep_done": "Essai terminé. L'organisation reste sur {{plan}}.",
       "reset_credits_title": "Réinitialiser les crédits IA utilisés ?",
       "reset_credits_desc": "Remet à 0 les crédits IA utilisés de cette organisation. Les crédits achetés et ceux de l'offre restent inchangés.",
       "limits_desc": "Ce que l'offre et la configuration actuelles donnent pour chaque fonctionnalité.",
@@ -20917,7 +21033,7 @@
       "tags": "Tags",
       "tags_hint": "En minuscules, 20 maximum",
       "no_tags": "Aucun tag",
-      "tag_placeholder": "p. ex. enterprise-lead",
+      "tag_placeholder": "p. ex. eu-region",
       "add_tag": "Ajouter",
       "remove_tag": "Retirer le tag {{tag}}",
       "tags_max": "Une organisation peut avoir jusqu'à 20 tags.",
@@ -21135,7 +21251,9 @@
         "guards_blocked_many": "{{count}} contrôles bloquent la suppression :",
         "schedule_cta_many": "Supprimer dans {{count}} jours",
         "banner_many": "Sera supprimée le {{date}} ({{count}} jours restants)"
-      }
+      },
+      "tags_only": "Étiquettes",
+      "tags_only_desc": "Étiquetez l'organisation pour la retrouver plus tard."
     },
     "pocs": {
       "title": "POC",
@@ -21235,7 +21353,9 @@
       "restores": "Retour à {{plan}} après",
       "end_desc_paid": "Revient à l’offre {{plan}} et reste active. Les données sont conservées.",
       "converted_label": "Converti",
-      "converted_on": "Converti le {{date}}"
+      "converted_on": "Converti le {{date}}",
+      "send_link": "Envoyer au contact un lien de connexion administrateur",
+      "send_link_hint": "Envoie au contact un lien qui en fait un administrateur de l'organisation."
     },
     "automations": {
       "title": "Automatisations",
@@ -21724,7 +21844,8 @@
       "emails_send": "Écrire aux organisations et lancer des campagnes",
       "orgs_config": "Modifier la configuration brute des organisations",
       "impersonation_readonly": "Emprunter l'identité des membres (lecture seule)",
-      "impersonation_full": "Emprunter l'identité des membres avec accès complet"
+      "impersonation_full": "Emprunter l'identité des membres avec accès complet",
+      "orgs_access": "Envoyer des liens d'accès administrateur"
     },
     "system": {
       "title": "Système",
@@ -22679,7 +22800,64 @@
       "bulk_errors": "Échecs : {{count}}",
       "bulk_running_banner": "Suppression groupée en cours : {{done}} sur {{total}} vérifiées",
       "bulk_view": "Voir la progression",
-      "deleted_many_toast": "Organisations supprimées : {{count}}"
+      "deleted_many_toast": "Organisations supprimées : {{count}}",
+      "force": {
+        "cta": "Forcer la suppression",
+        "row_desc": "Supprimer maintenant, quoi que disent les protections de nettoyage. Une sauvegarde est conservée un an et peut être restaurée.",
+        "title_one": "Forcer la suppression de {{count}} organisation ?",
+        "title_many": "Forcer la suppression de {{count}} d’organisations ?",
+        "title_other": "Forcer la suppression de {{count}} organisations ?",
+        "desc": "Elles sont supprimées maintenant, sans délai de grâce et quoi que disent les protections de nettoyage.",
+        "more_one": "et {{count}} de plus",
+        "more_many": "et {{count}} de plus",
+        "more_other": "et {{count}} de plus",
+        "now": "L’organisation et tout son contenu disparaissent immédiatement : cours, accès des membres, paramètres et adresse.",
+        "backup_one": "Chacune est d’abord sauvegardée et conservée dans un stockage privé pendant {{count}} jour, restaurable depuis Suppressions › Sauvegardes. Ensuite, la sauvegarde et les fichiers de l’organisation sont supprimés automatiquement.",
+        "backup_many": "Chacune est d’abord sauvegardée et conservée dans un stockage privé pendant {{count}} de jours, restaurable depuis Suppressions › Sauvegardes. Ensuite, la sauvegarde et les fichiers de l’organisation sont supprimés automatiquement.",
+        "backup_other": "Chacune est d’abord sauvegardée et conservée dans un stockage privé pendant {{count}} jours, restaurable depuis Suppressions › Sauvegardes. Ensuite, la sauvegarde et les fichiers de l’organisation sont supprimés automatiquement.",
+        "skips": "Ignorées : l’organisation de démo, les organisations protégées et celles avec une offre payante (annulez l’abonnement ou passez-les d’abord en Gratuit).",
+        "not_configured": "Les sauvegardes ne sont pas configurées sur ce déploiement, la suppression forcée est donc désactivée. Définissez LEARNHOUSE_ORG_BACKUP_BUCKET (un bucket privé) ou LEARNHOUSE_ORG_BACKUP_DIR.",
+        "too_many": "{{max}} organisations maximum à la fois. Sélectionnez-en moins.",
+        "reason": "Pourquoi les supprimer ?",
+        "reason_placeholder": "Inscriptions spam, organisation de test, demande client…",
+        "confirm_one": "Forcer la suppression de {{count}}",
+        "confirm_many": "Forcer la suppression de {{count}}",
+        "confirm_other": "Forcer la suppression de {{count}}",
+        "running_title": "Sauvegarde et suppression de {{count}} organisations",
+        "done": "Suppression forcée terminée",
+        "stopped": "Suppression forcée arrêtée",
+        "deleted": "Sauvegardées et supprimées : {{count}}",
+        "skipped": "Ignorées : {{count}}",
+        "left": "Non traitées (rien d’autre n’a été supprimé) : {{count}}"
+      },
+      "backups": {
+        "tab": "Sauvegardes",
+        "search": "Rechercher par nom, slug ou ID",
+        "status_filter": "Statut de la sauvegarde",
+        "status_all": "Toutes les sauvegardes",
+        "status_kept": "Restaurables",
+        "status_restored": "Restaurées",
+        "status_expired": "Expirées",
+        "kept_bucket_one": "Les organisations supprimées de force sont conservées dans un bucket privé pendant {{count}} jour, puis supprimées automatiquement.",
+        "kept_bucket_many": "Les organisations supprimées de force sont conservées dans un bucket privé pendant {{count}} de jours, puis supprimées automatiquement.",
+        "kept_bucket_other": "Les organisations supprimées de force sont conservées dans un bucket privé pendant {{count}} jours, puis supprimées automatiquement.",
+        "kept_directory_one": "Les organisations supprimées de force sont conservées dans un répertoire privé pendant {{count}} jour, puis supprimées automatiquement.",
+        "kept_directory_many": "Les organisations supprimées de force sont conservées dans un répertoire privé pendant {{count}} de jours, puis supprimées automatiquement.",
+        "kept_directory_other": "Les organisations supprimées de force sont conservées dans un répertoire privé pendant {{count}} jours, puis supprimées automatiquement.",
+        "empty": "Aucune sauvegarde pour l’instant",
+        "empty_desc": "Les organisations supprimées de force sont sauvegardées ici et restaurables jusqu’à l’expiration de la sauvegarde.",
+        "deleted_by": "Supprimée {{when}} par {{who}}",
+        "size": "{{rows}} lignes · {{size}}",
+        "expires": "Restaurable jusqu’au {{date}}",
+        "restored_on": "Restaurée le {{date}} par {{who}}",
+        "expired_on": "Expirée le {{date}}",
+        "restore": "Restaurer",
+        "restore_title": "Restaurer {{name}} ?",
+        "restore_desc": "L’organisation revient telle qu’elle était à sa suppression : contenu, paramètres, membres et fichiers.",
+        "restore_members": "Les membres dont le compte a été supprimé depuis ne reviennent pas.",
+        "restore_billing": "Un abonnement annulé n’est pas relancé : redéfinissez l’offre s’ils paient.",
+        "restored_toast": "{{name}} est de retour"
+      }
     },
     "settings": {
       "title": "Paramètres de la plateforme",
@@ -23557,6 +23735,44 @@
         "admin_logged_in": "Un administrateur s’est reconnecté après l’inscription",
         "has_content": "Contenus créés : {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Accès administrateur",
+      "desc": "Envoyez un lien qui permet à une personne de s'inscrire ou de se connecter en tant qu'administrateur de cette organisation.",
+      "email": "E-mail",
+      "send": "Envoyer le lien",
+      "send_again": "Renvoyer",
+      "copy_instead": "Copier le lien",
+      "note": "Note",
+      "note_placeholder": "Affichée dans l'e-mail, par ex. « Votre espace est prêt. »",
+      "add_note": "Ajouter une note",
+      "how": "La personne définit un mot de passe ou se connecte, puis arrive sur le tableau de bord en tant qu'administrateur. Les liens restent valables {{days}} jours.",
+      "empty": "Aucun lien envoyé pour l'instant.",
+      "copy": "Copier",
+      "resend": "Renvoyer",
+      "revoke": "Retirer",
+      "revoke_title": "Retirer ce lien ?",
+      "revoke_desc": "Le lien envoyé à {{email}} ne fonctionnera plus. Vous pourrez en envoyer un nouveau plus tard.",
+      "copied_toast": "Lien copié",
+      "sent_toast": "Lien envoyé à {{email}}",
+      "email_failed": "Le lien pour {{email}} a été créé, mais l'e-mail n'a pas pu être envoyé. Copiez plutôt le lien.",
+      "send_failed": "Impossible de créer le lien",
+      "revoked_toast": "Lien retiré",
+      "accepted_meta": "{{name}} a rejoint le {{date}}",
+      "sent_meta": "Envoyé le {{date}}",
+      "created_meta": "Créé le {{date}}",
+      "by": "par {{name}}",
+      "not_delivered": "e-mail non distribué",
+      "status": {
+        "pending": "En attente",
+        "accepted": "A rejoint",
+        "expired": "Expiré",
+        "revoked": "Retiré",
+        "declined": "Refusé"
+      },
+      "expires_in_many": "expire dans {{count}} jours",
+      "expires_in_one": "expire dans {{count}} jour",
+      "expires_in_other": "expire dans {{count}} jours"
     }
   },
   "background_tasks": {
@@ -32299,7 +32515,8 @@
       "suggestion_accepted": "Modification acceptée",
       "suggestion_rejected": "Modification refusée",
       "suggestion_changes_requested": "Changements demandés",
-      "feedback_reply": "Réponse à votre retour"
+      "feedback_reply": "Réponse à votre retour",
+      "content_reported": "Contenu signalé"
     },
     "copy": {
       "assignment_graded": "Noté : {{assignment}}",
@@ -32373,7 +32590,9 @@
       "suggestion_rejected": "{{actor}} a refusé votre modification de {{activity}}",
       "suggestion_changes_requested": "{{actor}} a demandé des changements à votre modification de {{activity}}",
       "feedback_reply": "{{actor}} a répondu à votre retour sur {{activity}}",
-      "feedback_reply_many": "{{count}} nouvelles réponses à votre retour sur {{activity}}"
+      "feedback_reply_many": "{{count}} nouvelles réponses à votre retour sur {{activity}}",
+      "content_reported": "{{actor}} a signalé un contenu à examiner",
+      "content_reported_many": "{{count}} nouveaux signalements à examiner"
     },
     "routing": {
       "short": "Qui est notifié",
@@ -32600,6 +32819,7 @@
     "viewing_as": "Vue en tant que",
     "viewing_as_name": "Vue en tant que {{name}}",
     "menu": "Menu d'emprunt d'identité",
+    "move": "Déplacer la barre (faites-la glisser ou utilisez les flèches du clavier)",
     "read_only": "Lecture seule",
     "end": "Terminer",
     "end_long": "Terminer l'emprunt d'identité",

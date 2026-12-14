@@ -176,6 +176,16 @@ const nextConfig = {
         ],
       },
       {
+        // Play and podcast embeds: what a lesson shows inline, and what the
+        // React package frames on other sites. Only things a learner takes in
+        // (see EMBED_KINDS in lib/library/resourceEmbed.ts).
+        source: '/embed/:orgslug/:kind(play|podcast)/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'ALLOWALL' },
+          { key: 'Content-Security-Policy', value: 'frame-ancestors *' },
+        ],
+      },
+      {
         // LTI: an LMS shows the course picker (deep linking) and the launch
         // landing page inside its own iframe, from whatever LMS host the org
         // registered. /lti/link stays unframeable — it asks a signed-in user to

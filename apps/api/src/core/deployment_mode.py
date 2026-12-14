@@ -28,6 +28,13 @@ EE_ONLY_FEATURES: frozenset[str] = frozenset({
     'crm', 'crm_salesforce',
 })
 
+# Blocked in OSS mode only. EE_ONLY_FEATURES plus features whose code is EE but
+# that no EE license leaves out, so they must never reach the EE license check:
+# - analytics: the org and course analytics routers are mounted by EE only.
+# - custom_domains: only the multi-tenant (EE) resolver routes a custom domain;
+#   OSS always runs single tenancy, so a domain added there could never serve.
+OSS_BLOCKED_FEATURES: frozenset[str] = EE_ONLY_FEATURES | frozenset({'analytics', 'custom_domains'})
+
 
 def is_ee_feature_licensed(feature: str) -> bool:
     """Whether the self-hosted EE license includes ``feature``.

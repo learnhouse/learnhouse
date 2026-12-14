@@ -5,7 +5,12 @@
  */
 import { test, expect } from '../../../core/fixtures'
 import { ADMIN_EMAIL, ADMIN_PASSWORD, API_URL } from '../../../core/instance'
-import { login, getOrg, seedScorm } from '../api'
+import { login, getOrg, seedScorm, scormAvailable } from '../api'
+
+// SCORM is Enterprise-only: a community instance has no /scorm routes.
+test.beforeEach(async () => {
+  test.skip(!(await scormAvailable()), 'SCORM needs Enterprise')
+})
 
 async function assertContentLoads(token: string, activityUuid: string, path: string) {
   const res = await fetch(`${API_URL}/scorm/${activityUuid}/content/${path}`, {

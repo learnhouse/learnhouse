@@ -149,7 +149,7 @@ async def redeem(request: Request, db: AsyncSession, user: Any, code: str) -> di
         raise invalid
     from src.security.features_utils.plan_check import check_org_plan
 
-    await check_org_plan(group.org_id, "standard", "User Groups", db)
+    await check_org_plan(group.org_id, "standard", "User Groups", db, feature="usergroups")
     member = (await db.execute(select(UserOrganization.id).where(
         UserOrganization.user_id == uid, UserOrganization.org_id == group.org_id
     ))).first()

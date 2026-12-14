@@ -186,6 +186,21 @@ async def enforce_submission_file_access(
     raise HTTPException(status_code=403, detail="Access denied")
 
 
+def is_activity_thumbnail_file(parts: list[str]) -> bool:
+    """True when the split path points at a video activity's thumbnail
+    (``orgs/{org}/courses/{course}/activities/{act}/thumbnails/{file}``).
+    Like course thumbnails these are public: outlines and link previews show
+    them to people who can't open the lesson yet."""
+    return (
+        len(parts) == 8
+        and parts[0] == "orgs"
+        and parts[2] == "courses"
+        and parts[4] == "activities"
+        and parts[6] == "thumbnails"
+        and bool(parts[7])
+    )
+
+
 def is_solution_file(parts: list[str]) -> bool:
     """True when the split path points at an assignment model-answer file
     (``.../activities/{act}/assignments/{asgn}/solution/{file}``)."""

@@ -1,6 +1,6 @@
 /**
  * Goal: prove a teacher can AUTHOR task content through the editor UI (not just
- * "Add Task"): set a task's General fields (title/hint) and its Content
+ * "Add Task"): set a task's in-place fields (title/hint) and its content
  * (a short-answer prompt + accepted answer + match mode), and DELETE a task,
  * each verified against the persisted API state. Uses the shared admin session.
  */
@@ -41,26 +41,35 @@ test('teacher authors a short-answer task (general + content) through the editor
   const bare = a.assignmentUuid.replace(/^assignment_/, '')
   await page.goto(`${BASE_URL}/dash/assignments/${bare}?subpage=editor`)
 
-  // Create the task via the picker.
-  await page.getByRole('button', { name: 'Add Task' }).click()
+  // Create the task via the picker (the task list column's "Add Task"; an
+  // empty editor shows a second one in its empty state).
+  await page.getByRole('complementary').getByRole('button', { name: 'Add Task' }).click()
   await page
     .getByRole('dialog', { name: 'Add an Assignment Task' })
     .getByRole('button', { name: /^Short answer/ })
     .click()
 
-  // General tab (default): title + hint, then Submit.
-  await page.getByRole('textbox', { name: 'Title' }).fill('Capital question')
-  await page.getByRole('textbox', { name: 'Hint' }).fill('It is a European capital')
-  await page.getByRole('button', { name: 'Submit' }).click()
-  await page.waitForTimeout(800)
+  // The new task opens in the editor, where title and hint are edited in
+  // place and each commits on blur. Wait for each save before the next edit.
+  const taskSave = () =>
+    page.waitForResponse(
+      (r) => /\/tasks\/[^/]+$/.test(new URL(r.url()).pathname) && r.request().method() === 'PUT',
+      { timeout: 10_000 },
+    )
+  const title = page.getByRole('textbox', { name: 'Title', exact: true })
+  await title.fill('Capital question')
+  await Promise.all([taskSave(), title.press('Enter')])
 
-  // Content tab: prompt + accepted answer + match mode, then Save.
-  await page.getByText('Content', { exact: true }).first().click()
+  await page.getByRole('button', { name: 'Add a hint' }).click()
+  const hint = page.getByRole('textbox', { name: 'Hint', exact: true })
+  await hint.fill('It is a European capital')
+  await Promise.all([taskSave(), hint.blur()])
+
+  // Content: prompt + accepted answer + match mode, then Save.
   await page.getByPlaceholder('What is the capital of Morocco?').fill('Capital of France?')
   await page.getByPlaceholder('Rabat').fill('Paris')
   await page.getByRole('combobox').selectOption('Exact match')
-  await page.getByText('Save', { exact: true }).first().click()
-  await page.waitForTimeout(1000)
+  await Promise.all([taskSave(), page.getByRole('button', { name: 'Save', exact: true }).click()])
 
   // Verify the authored task persisted exactly as entered.
   await expect

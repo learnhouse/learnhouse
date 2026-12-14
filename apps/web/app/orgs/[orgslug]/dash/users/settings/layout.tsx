@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowsClockwise,
   ClipboardText,
+  Flag,
   Key,
   Shield,
   ShieldCheck,
@@ -15,7 +16,8 @@ import {
 import { getUriWithOrg } from '@services/config/config'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
-import type { PlanLevel } from '@services/plans/plans'
+import { isFeatureAvailable, type PlanLevel } from '@services/plans/plans'
+import useAdminStatus from '@components/Hooks/useAdminStatus'
 
 type LayoutParams = { orgslug: string }
 
@@ -43,6 +45,10 @@ const TAB_COPY: Record<string, { title: string; subtitle: string; titleFallback?
     subtitleFallback: 'Choose how members are allowed to sign in to this organization',
   },
   provisioning: { title: 'hr.scim.page_title', subtitle: 'hr.scim.page_subtitle' },
+  reports: {
+    title: 'dashboard.users.settings.pages.reports.title',
+    subtitle: 'dashboard.users.settings.pages.reports.subtitle',
+  },
   'two-factor': {
     title: 'dashboard.users.settings.pages.two_factor.title',
     subtitle: 'dashboard.users.settings.pages.two_factor.subtitle',
@@ -56,6 +62,8 @@ const TAB_COPY: Record<string, { title: string; subtitle: string; titleFallback?
 export default function UsersSettingsLayout(props: { children: React.ReactNode; params: Promise<LayoutParams> }) {
   const { t } = useTranslation()
   const params = use(props.params)
+  // Reports are for the org's admins and maintainers only (the API agrees).
+  const { canManageOrg } = useAdminStatus()
   const raw = useSelectedLayoutSegment() ?? 'users'
   // The old Invite tab redirects here; show the merged tab meanwhile.
   const segment = raw === 'add' ? 'signups' : raw
@@ -75,9 +83,12 @@ export default function UsersSettingsLayout(props: { children: React.ReactNode; 
     tab('roles', t('dashboard.users.settings.tabs.roles'), <Shield size={16} />, 'pro'),
     tab('signups', t('dashboard.users.settings.tabs.signups_invite'), <UserPlus size={16} />),
     tab('sign-in', t('dashboard.users.settings.tabs.sign_in', { defaultValue: 'Sign-in' }), <Key size={16} />),
-    tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business'),
+    // SCIM provisioning and audit logs are Enterprise code: hidden in OSS
+    // (getUpgradeUrl() is null there, so their upgrade card would be a dead end).
+    ...(isFeatureAvailable('scim') ? [tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business')] : []),
+    ...(canManageOrg ? [tab('reports', t('dashboard.users.settings.tabs.reports'), <Flag size={16} />)] : []),
     tab('two-factor', t('dashboard.users.settings.tabs.two_factor', { defaultValue: 'Two-factor' }), <ShieldCheck size={16} />),
-    tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business'),
+    ...(isFeatureAvailable('audit_logs') ? [tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business')] : []),
   ]
 
   return (

@@ -202,7 +202,7 @@ SCHEMA: dict[str, Spec] = {
          "unsplash_photographer_url", "unsplash_photo_url", "alt", "caption", "href", "lightbox", "frame"),
         authorable=False, why_not=_MEDIA,
     ),
-    "blockVideo": Spec(BLOCK, None, ("blockObject", "caption", "startTime", "chapters"), authorable=False, why_not=_MEDIA),
+    "blockVideo": Spec(BLOCK, None, ("blockObject", "caption", "startTime", "chapters", "poster"), authorable=False, why_not=_MEDIA),
     "blockAudio": Spec(BLOCK, None, ("blockObject", "caption", "transcript"), authorable=False, why_not=_MEDIA),
     "blockPDF": Spec(BLOCK, None, ("blockObject", "pdfHeight", "caption"), authorable=False, why_not=_MEDIA),
     "blockUser": Spec(

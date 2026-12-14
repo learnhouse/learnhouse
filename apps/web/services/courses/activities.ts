@@ -302,6 +302,26 @@ export async function updateHostedVideoActivity(
   return getResponseMetadata(result)
 }
 
+/** Upload an image as a video activity's thumbnail (any kind of video). */
+export async function setVideoThumbnail(activityUuid: string, file: File, access_token: string) {
+  const formData = new FormData()
+  formData.append('thumbnail', file)
+  const result = await fetch(
+    `${getAPIUrl()}activities/video/${activityUuid}/thumbnail`,
+    RequestBodyFormWithAuthHeader('PUT', formData, null, access_token)
+  )
+  return getResponseMetadata(result)
+}
+
+/** Drop a video activity's thumbnail; players go back to their default image. */
+export async function removeVideoThumbnail(activityUuid: string, access_token: string) {
+  const result = await fetch(
+    `${getAPIUrl()}activities/video/${activityUuid}/thumbnail`,
+    RequestBodyWithAuthHeader('DELETE', null, null, access_token)
+  )
+  return getResponseMetadata(result)
+}
+
 export interface CaptionsConfigPayload {
   enabled: boolean
   source_language: string

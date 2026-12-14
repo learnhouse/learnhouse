@@ -156,7 +156,7 @@ export async function fetchInvoices(
   return res.json();
 }
 
-// GET /api/billing/prices → { plans, packs, limits }
+// GET /api/billing/prices → { plans, packs, limits, region }: plans on sale only.
 export async function fetchPrices(): Promise<PricesResponse | null> {
   const res = await fetch("/api/billing/prices");
   if (!res.ok) return null;

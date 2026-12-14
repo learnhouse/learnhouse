@@ -1,6 +1,6 @@
 /*
- * LearnHouse embed helper. Add once to a page that shows LearnHouse activity
- * iframes:
+ * LearnHouse embed helper. Add once to a page that shows LearnHouse activity,
+ * play or podcast iframes:
  *
  *   <iframe src="https://<org>/embed/<org>/course/<course>/activity/<activity>" data-learnhouse-embed></iframe>
  *   <script src="https://<org>/embed.js" async></script>
@@ -17,7 +17,9 @@
   if (typeof window === 'undefined' || window.__learnhouseEmbed) return
   window.__learnhouseEmbed = true
 
-  var SELECTOR = 'iframe[data-learnhouse-embed], iframe[src*="/embed/"][src*="/activity/"]'
+  var SELECTOR =
+    'iframe[data-learnhouse-embed], iframe[src*="/embed/"][src*="/activity/"], ' +
+    'iframe[src*="/embed/"][src*="/play/"], iframe[src*="/embed/"][src*="/podcast/"]'
 
   function frames() {
     return document.querySelectorAll(SELECTOR)

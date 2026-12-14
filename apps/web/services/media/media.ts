@@ -145,6 +145,19 @@ export function getCourseThumbnailMediaDirectory(
 }
 
 /**
+ * The image an author chose to stand for a video activity (its poster and
+ * card). Public, like course thumbnails.
+ */
+export function getActivityThumbnailMediaDirectory(
+  orgUUID: string | null | undefined,
+  courseUUID: string | null | undefined,
+  activityUUID: string | null | undefined,
+  fileId: string | null | undefined
+) {
+  return `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/activities/${activityUUID}/thumbnails/${fileId}`
+}
+
+/**
  * Absolute URL for an AI-generated image (nano banana). Stored per-org under
  * content/orgs/{orgUUID}/ai_images/{fileId}, mirroring the other media helpers.
  */
@@ -212,6 +225,22 @@ export function getOrgLandingMediaDirectory(orgUUID: string, fileId: string) {
 export function getUserAvatarMediaDirectory(userUUID: string, fileId: string) {
   let uri = `${getMediaUrl()}content/users/${userUUID}/avatars/${fileId}`
   return uri
+}
+
+/**
+ * A video or video-embed block's poster: an uploaded image block stored on
+ * the node. Null until it has a file and the ids to build its URL.
+ */
+export function getBlockPosterUrl(
+  poster: { block_uuid?: string; content?: { file_id?: string; file_format?: string; activity_uuid?: string } } | null | undefined,
+  orgUUID: string | null | undefined,
+  courseUUID: string | null | undefined,
+  activityUUID: string | null | undefined
+): string | null {
+  const content = poster?.content
+  const activity = content?.activity_uuid || activityUUID
+  if (!poster?.block_uuid || !content?.file_id || !orgUUID || !courseUUID || !activity) return null
+  return `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/activities/${activity}/dynamic/blocks/imageBlock/${poster.block_uuid}/${content.file_id}.${content.file_format}`
 }
 
 export function getActivityBlockMediaDirectory(

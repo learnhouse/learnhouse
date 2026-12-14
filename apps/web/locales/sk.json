@@ -4574,7 +4574,18 @@
     "video_open_original": "Otvoriť video",
     "video_transcript": "Prepis",
     "video_transcript_language": "Jazyk prepisu",
-    "video_transcript_failed": "Prepis sa nepodarilo načítať."
+    "video_transcript_failed": "Prepis sa nepodarilo načítať.",
+    "thumbnail": {
+      "title": "Miniatúra",
+      "hint": "Zobrazí sa pred prehratím videa a na jeho karte v kurze. Najlepšie funguje obrázok 16:9.",
+      "upload": "Nahrať obrázok",
+      "replace": "Nahradiť",
+      "remove": "Odstrániť",
+      "default": "Predvolená",
+      "saved": "Miniatúra uložená",
+      "removed": "Miniatúra odstránená",
+      "failed": "Miniatúru sa nepodarilo uložiť"
+    }
   },
   "embed": {
     "not_supported_title": "Táto aktivita nie je podporovaná",
@@ -8809,6 +8820,7 @@
           "days_n": "{{count}} dní"
         },
         "extended_locked": "Uchovávanie údajov dlhšie ako rok je dostupné v pláne Enterprise.",
+        "extended_locked_plan": "Uchovávanie údajov takto dlho je dostupné v pláne {{plan}}.",
         "privacy_title": "Súkromie",
         "track_anonymous": "Počítať neprihlásených návštevníkov",
         "track_anonymous_description": "Zahrnúť zobrazenia stránok a kurzov od ľudí bez účtu. Počítajú sa bez cookies, s anonymným identifikátorom, ktorý sa mení každý deň.",
@@ -9124,7 +9136,8 @@
           "analytics": "Analytika",
           "sign_in": "Prihlásenie",
           "two_factor": "Dvojfaktorové",
-          "signups_invite": "Registrácie a pozývanie"
+          "signups_invite": "Registrácie a pozývanie",
+          "reports": "Nahlásenia"
         },
         "pages": {
           "users": {
@@ -9166,12 +9179,71 @@
           "signups_invite": {
             "title": "Registrácie a pozývanie",
             "subtitle": "Pozývajte ľudí, vyberte, ako sa môžu pripojiť, a zdieľajte kódy pozvánok"
+          },
+          "reports": {
+            "title": "Nahlásenia",
+            "subtitle": "Skontrolujte, čo členovia nahlásili v komunitách a správach"
           }
         },
         "mobile": {
           "title": "Len pre počítač",
           "message1": "Táto stránka je prístupná len z počítača.",
           "message2": "Prepnite na počítač pre zobrazenie a správu nastavení používateľov."
+        },
+        "reports": {
+          "filter_label": "Stav nahlásenia",
+          "status": {
+            "open": "Otvorené",
+            "resolved": "Vyriešené",
+            "dismissed": "Zamietnuté"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Obťažovanie",
+            "hate": "Nenávisť",
+            "sexual": "Sexuálny obsah",
+            "violence": "Násilie",
+            "self_harm": "Sebapoškodzovanie",
+            "other": "Iné"
+          },
+          "targets": {
+            "discussion": "Diskusia",
+            "comment": "Odpoveď",
+            "message": "Správa",
+            "user": "Osoba"
+          },
+          "open_count": "Otvorené nahlásenia: {{count}}",
+          "about_person": "Nahlásenie osoby",
+          "no_snapshot": "S týmto nahlásením sa neuložil žiadny text",
+          "details": "Poznámka nahlasujúceho:",
+          "reported_user": "Nahlásený:",
+          "reporter": "Nahlásil(a):",
+          "unknown_user": "Odstránený účet",
+          "note": "Poznámka admina:",
+          "view_discussion": "Otvoriť diskusiu",
+          "actions": {
+            "resolve": "Vyriešiť",
+            "dismiss": "Zamietnuť",
+            "remove": "Odstrániť a vyriešiť"
+          },
+          "remove_confirm_title": "Odstrániť tento obsah?",
+          "remove_confirm_body": "Nahlásený obsah sa odstráni pre všetkých a všetky jeho otvorené nahlásenia sa vyriešia. Nedá sa to vrátiť späť.",
+          "toast": {
+            "resolved": "Nahlásenie vyriešené",
+            "dismissed": "Nahlásenie zamietnuté",
+            "removed": "Obsah odstránený, nahlásenie vyriešené",
+            "error": "Nahlásenie sa nepodarilo aktualizovať"
+          },
+          "empty_open_title": "Žiadne otvorené nahlásenia",
+          "empty_open_body": "Keď člen nahlási diskusiu, odpoveď, správu alebo osobu, zobrazí sa to tu.",
+          "empty_closed_title": "Zatiaľ tu nič nie je",
+          "error_title": "Nahlásenia sa nepodarilo načítať",
+          "retry": "Skúsiť znova",
+          "page_of": "Strana {{page}} z {{pages}}",
+          "previous": "Predchádzajúca",
+          "next": "Ďalšia",
+          "not_admin_title": "Nahlásenia môžu kontrolovať iba admini",
+          "not_admin_body": "Požiadajte admina tejto organizácie o prístup."
         }
       },
       "analytics": {
@@ -15939,7 +16011,8 @@
       "end_at": "Zastaviť v",
       "end_time": "Čas konca",
       "trim_hint": "Napríklad 1:30. Nechajte prázdne, ak sa má prehrať do konca.",
-      "trim": "Orezať"
+      "trim": "Orezať",
+      "video_thumbnail_hint": "Zobrazí sa pred prehratím videa."
     },
     "history": {
       "named": "Verzia pomenovaná",
@@ -20475,9 +20548,9 @@
       "top_referrers": "Najlepšie zdroje návštevnosti",
       "direct": "Priamo",
       "plan_free_desc": "Základné funkcie pre malé tímy",
-      "plan_standard_desc": "Vlastné domény, viac úložiska",
-      "plan_pro_desc": "Pokročilá analytika, prístup k API",
-      "plan_enterprise_desc": "Viac organizácií, všetko neobmedzené",
+      "plan_standard_desc": "Platby, komunity, AI a analytika",
+      "plan_pro_desc": "Vlastné domény, certifikáty, API a MCP",
+      "plan_enterprise_desc": "Huby, vlastný hosting, neobmedzení správcovia",
       "failed_update_plan": "Plán sa nepodarilo aktualizovať ({{status}})",
       "network_error": "Chyba siete",
       "save_plan": "Uložiť plán",
@@ -20678,7 +20751,9 @@
       "logo_failed": "Organizácia bola vytvorená, ale nahranie loga zlyhalo.",
       "color": "Farba značky",
       "color_invalid": "Použite hex farbu, napríklad #1d4ed8",
-      "language": "Predvolený jazyk"
+      "language": "Predvolený jazyk",
+      "send_link": "Poslať prihlasovací odkaz správcu",
+      "send_link_hint": "Pošle na adresu vyššie odkaz, ktorý z osoby urobí správcu tejto organizácie."
     },
     "org_list": {
       "na": "n/a",
@@ -20697,8 +20772,10 @@
       "plan_all": "Všetky",
       "plan_free": "Free",
       "plan_paid": "Platené",
+      "plan_trial": "Skúšobná verzia",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Zoradiť:",
       "sort_id": "Predvolené",
@@ -20890,7 +20967,9 @@
       "open_menu": "Otvoriť ponuku",
       "close_menu": "Zavrieť ponuku",
       "more": "Viac",
-      "account_menu": "Ponuka účtu"
+      "account_menu": "Ponuka účtu",
+      "page_not_found": "Stránka sa nenašla",
+      "page_not_found_desc": "Táto stránka nie je súčasťou tohto Backoffice."
     },
     "nav": {
       "group_platform": "Platforma",
@@ -20987,7 +21066,12 @@
       "free": "Zadarmo",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (starý)",
+      "personal-family": "Family (starý)",
+      "trial": "Skúšobná verzia",
+      "trial_of": "Skúšobná verzia {{plan}}"
     },
     "lifecycle": {
       "active": "Aktívna",
@@ -21069,6 +21153,7 @@
         "users_new_other": "Noví používatelia ({{count}} dní)",
         "active_orgs_7d": "Aktívne organizácie (7 dní)",
         "paid_orgs": "Platiace organizácie",
+        "trial_orgs": "Organizácie v skúšobnej verzii",
         "pocs_active": "Aktívne POC",
         "pocs_ending_7d": "POC končiace do 7 dní"
       },
@@ -21123,6 +21208,7 @@
     "orgs": {
       "title": "Organizácie",
       "subtitle": "Všetky organizácie na platforme s plánom, stavom účtu a skóre stavu.",
+      "subtitle_install": "Všetky organizácie na platforme s ich plánom a stavom.",
       "create_desc": "Vytvorí prázdnu organizáciu. Jej administrátorov môžete pozvať neskôr.",
       "export": "Exportovať CSV",
       "export_failed": "Export zlyhal.",
@@ -21268,6 +21354,10 @@
       "plan_confirm_desc": "Presunie {{name}} z {{from}} na {{to}}. Limity a funkcie sa zmenia okamžite. Údaje zostanú zachované.",
       "plan_confirm_free": "Presunie {{name}} z {{from}} na bezplatný plán. Platené funkcie a vyššie limity sa okamžite vypnú. Údaje zostanú zachované.",
       "plan_confirm": "Prepnúť na {{plan}}",
+      "plan_keep": "Ponechať {{plan}}",
+      "plan_keep_title": "Ponechať {{plan}} po skúšobnom období?",
+      "plan_keep_desc": "Ukončí bezplatné skúšobné obdobie teraz a ponechá {{name}} na pláne {{plan}} bez dátumu ukončenia. Nikomu sa nič neúčtuje.",
+      "plan_keep_done": "Skúšobné obdobie sa skončilo. Organizácia zostáva na pláne {{plan}}.",
       "reset_credits_title": "Vynulovať použité AI kredity?",
       "reset_credits_desc": "Nastaví použité AI kredity tejto organizácie späť na 0. Zakúpené kredity a kredity plánu zostanú nezmenené.",
       "limits_desc": "Na čo sa aktuálny plán a konfigurácia premietajú pri každej funkcii.",
@@ -21315,7 +21405,7 @@
       "tags": "Štítky",
       "tags_hint": "Malé písmená, najviac 20",
       "no_tags": "Žiadne štítky",
-      "tag_placeholder": "napr. enterprise-lead",
+      "tag_placeholder": "napr. eu-region",
       "add_tag": "Pridať",
       "remove_tag": "Odstrániť štítok {{tag}}",
       "tags_max": "Organizácia môže mať najviac 20 štítkov.",
@@ -21543,7 +21633,9 @@
         "banner_hint": "Zruší ho aj akékoľvek prihlásenie alebo zmena obsahu.",
         "keep": "Zachovať organizáciu",
         "kept_toast": "Odstránenie zrušené. Organizácia zostáva."
-      }
+      },
+      "tags_only": "Štítky",
+      "tags_only_desc": "Označte organizáciu štítkami, aby ste ju neskôr ľahko našli."
     },
     "pocs": {
       "title": "POC",
@@ -21647,7 +21739,9 @@
       "restores": "Späť na {{plan}} po",
       "end_desc_paid": "Vráti sa na plán {{plan}} a zostane aktívna. Údaje sa zachovajú.",
       "converted_label": "Konvertované",
-      "converted_on": "Konvertované {{date}}"
+      "converted_on": "Konvertované {{date}}",
+      "send_link": "Poslať kontaktu prihlasovací odkaz správcu",
+      "send_link_hint": "Pošle kontaktu odkaz, ktorý z neho urobí správcu organizácie."
     },
     "automations": {
       "title": "Automatizácie",
@@ -22141,7 +22235,8 @@
       "emails_send": "Posielať e-maily organizáciám a spúšťať kampane",
       "orgs_config": "Upravovať surovú konfiguráciu organizácie",
       "impersonation_readonly": "Konať za členov (len na čítanie)",
-      "impersonation_full": "Konať za členov s úplným prístupom"
+      "impersonation_full": "Konať za členov s úplným prístupom",
+      "orgs_access": "Posielať odkazy na prístup správcu"
     },
     "system": {
       "title": "Systém",
@@ -23129,7 +23224,70 @@
       "bulk_errors": "Zlyhalo: {{count}}",
       "bulk_running_banner": "Prebieha hromadné odstránenie: skontrolované {{done}} z {{total}}",
       "bulk_view": "Zobraziť priebeh",
-      "deleted_many_toast": "Odstránené organizácie: {{count}}"
+      "deleted_many_toast": "Odstránené organizácie: {{count}}",
+      "force": {
+        "cta": "Vynútiť odstránenie",
+        "row_desc": "Odstrániť hneď, nech hovoria kontroly čistenia čokoľvek. Záloha sa uchová rok a dá sa obnoviť.",
+        "title_one": "Vynútiť odstránenie: {{count}} organizácie?",
+        "title_few": "Vynútiť odstránenie: {{count}} organizácií?",
+        "title_many": "Vynútiť odstránenie: {{count}} organizácie?",
+        "title_other": "Vynútiť odstránenie: {{count}} organizácií?",
+        "desc": "Odstránia sa teraz, bez odkladnej lehoty a nech hovoria kontroly čistenia čokoľvek.",
+        "more_one": "a ďalšie: {{count}}",
+        "more_few": "a ďalšie: {{count}}",
+        "more_many": "a ďalšie: {{count}}",
+        "more_other": "a ďalšie: {{count}}",
+        "now": "Organizácia a všetko v nej zmizne hneď: kurzy, prístup členov, nastavenia aj adresa.",
+        "backup_one": "Z každej sa najprv urobí záloha, uchová sa v súkromnom úložisku {{count}} deň a dá sa obnoviť v časti Odstránenia › Zálohy. Potom sa záloha a súbory organizácie odstránia automaticky.",
+        "backup_few": "Z každej sa najprv urobí záloha, uchová sa v súkromnom úložisku {{count}} dni a dá sa obnoviť v časti Odstránenia › Zálohy. Potom sa záloha a súbory organizácie odstránia automaticky.",
+        "backup_many": "Z každej sa najprv urobí záloha, uchová sa v súkromnom úložisku {{count}} dňa a dá sa obnoviť v časti Odstránenia › Zálohy. Potom sa záloha a súbory organizácie odstránia automaticky.",
+        "backup_other": "Z každej sa najprv urobí záloha, uchová sa v súkromnom úložisku {{count}} dní a dá sa obnoviť v časti Odstránenia › Zálohy. Potom sa záloha a súbory organizácie odstránia automaticky.",
+        "skips": "Preskočia sa: demo organizácia, chránené organizácie a organizácie s plateným plánom (najprv zrušte predplatné alebo ich prepnite na Free).",
+        "not_configured": "Zálohy nie sú v tejto inštalácii nastavené, preto je vynútené odstránenie vypnuté. Nastavte LEARNHOUSE_ORG_BACKUP_BUCKET (súkromný bucket) alebo LEARNHOUSE_ORG_BACKUP_DIR.",
+        "too_many": "Najviac {{max}} organizácií naraz. Vyberte menej.",
+        "reason": "Prečo sa odstraňujú?",
+        "reason_placeholder": "Spamové registrácie, testovacia organizácia, požiadavka zákazníka…",
+        "confirm_one": "Vynútiť odstránenie: {{count}}",
+        "confirm_few": "Vynútiť odstránenie: {{count}}",
+        "confirm_many": "Vynútiť odstránenie: {{count}}",
+        "confirm_other": "Vynútiť odstránenie: {{count}}",
+        "running_title": "Zálohovanie a odstraňovanie organizácií: {{count}}",
+        "done": "Vynútené odstránenie dokončené",
+        "stopped": "Vynútené odstránenie zastavené",
+        "deleted": "Zálohované a odstránené: {{count}}",
+        "skipped": "Preskočené: {{count}}",
+        "left": "Nespracované (nič iné sa neodstránilo): {{count}}"
+      },
+      "backups": {
+        "tab": "Zálohy",
+        "search": "Hľadať podľa názvu, slugu alebo ID",
+        "status_filter": "Stav zálohy",
+        "status_all": "Všetky zálohy",
+        "status_kept": "Obnoviteľné",
+        "status_restored": "Obnovené",
+        "status_expired": "Vypršané",
+        "kept_bucket_one": "Násilne odstránené organizácie sa uchovávajú v súkromnom buckete {{count}} deň a potom sa automaticky odstránia.",
+        "kept_bucket_few": "Násilne odstránené organizácie sa uchovávajú v súkromnom buckete {{count}} dni a potom sa automaticky odstránia.",
+        "kept_bucket_many": "Násilne odstránené organizácie sa uchovávajú v súkromnom buckete {{count}} dňa a potom sa automaticky odstránia.",
+        "kept_bucket_other": "Násilne odstránené organizácie sa uchovávajú v súkromnom buckete {{count}} dní a potom sa automaticky odstránia.",
+        "kept_directory_one": "Násilne odstránené organizácie sa uchovávajú v súkromnom adresári {{count}} deň a potom sa automaticky odstránia.",
+        "kept_directory_few": "Násilne odstránené organizácie sa uchovávajú v súkromnom adresári {{count}} dni a potom sa automaticky odstránia.",
+        "kept_directory_many": "Násilne odstránené organizácie sa uchovávajú v súkromnom adresári {{count}} dňa a potom sa automaticky odstránia.",
+        "kept_directory_other": "Násilne odstránené organizácie sa uchovávajú v súkromnom adresári {{count}} dní a potom sa automaticky odstránia.",
+        "empty": "Zatiaľ žiadne zálohy",
+        "empty_desc": "Organizácie, ktoré odstránite násilne, sa zálohujú sem a dajú sa obnoviť, kým záloha nevyprší.",
+        "deleted_by": "Odstránené {{when}}, kým: {{who}}",
+        "size": "{{rows}} riadkov · {{size}}",
+        "expires": "Obnoviteľné do {{date}}",
+        "restored_on": "Obnovené {{date}}, kým: {{who}}",
+        "expired_on": "Vypršalo {{date}}",
+        "restore": "Obnoviť",
+        "restore_title": "Obnoviť {{name}}?",
+        "restore_desc": "Organizácia sa vráti taká, aká bola pri odstránení: obsah, nastavenia, členovia a súbory.",
+        "restore_members": "Členovia, ktorým sa medzitým odstránili účty, sa nevrátia.",
+        "restore_billing": "Zrušené predplatné sa neobnoví: ak platia, nastavte plán znova.",
+        "restored_toast": "{{name}} je späť"
+      }
     },
     "settings": {
       "title": "Nastavenia platformy",
@@ -24025,6 +24183,45 @@
         "admin_logged_in": "Administrátor sa po registrácii znova prihlásil",
         "has_content": "Vytvorené položky obsahu: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Prístup správcu",
+      "desc": "Pošlite niekomu odkaz, cez ktorý sa zaregistruje alebo prihlási ako správca tejto organizácie.",
+      "email": "E-mail",
+      "send": "Poslať odkaz",
+      "send_again": "Poslať znova",
+      "copy_instead": "Kopírovať odkaz",
+      "note": "Poznámka",
+      "note_placeholder": "Zobrazí sa v e-maile, napr. „Váš priestor je pripravený.“",
+      "add_note": "Pridať poznámku",
+      "how": "Osoba si nastaví heslo alebo sa prihlási a dostane sa na nástenku ako správca. Odkazy platia {{days}} dní.",
+      "empty": "Zatiaľ neboli poslané žiadne odkazy.",
+      "copy": "Kopírovať",
+      "resend": "Poslať znova",
+      "revoke": "Stiahnuť",
+      "revoke_title": "Stiahnuť tento odkaz?",
+      "revoke_desc": "Odkaz poslaný na {{email}} prestane fungovať. Neskôr môžete poslať nový.",
+      "copied_toast": "Odkaz skopírovaný",
+      "sent_toast": "Odkaz poslaný na {{email}}",
+      "email_failed": "Odkaz pre {{email}} bol vytvorený, ale e-mail sa nepodarilo poslať. Skopírujte odkaz.",
+      "send_failed": "Odkaz sa nepodarilo vytvoriť",
+      "revoked_toast": "Odkaz stiahnutý",
+      "accepted_meta": "{{name}} sa pripojil(a) {{date}}",
+      "sent_meta": "Poslané {{date}}",
+      "created_meta": "Vytvorené {{date}}",
+      "by": "od {{name}}",
+      "not_delivered": "e-mail nedoručený",
+      "status": {
+        "pending": "Čaká",
+        "accepted": "Pripojil(a) sa",
+        "expired": "Vypršal",
+        "revoked": "Stiahnutý",
+        "declined": "Odmietnutý"
+      },
+      "expires_in_few": "vyprší o {{count}} dni",
+      "expires_in_many": "vyprší o {{count}} dňa",
+      "expires_in_one": "vyprší o {{count}} deň",
+      "expires_in_other": "vyprší o {{count}} dní"
     }
   },
   "background_tasks": {
@@ -33064,7 +33261,8 @@
       "suggestion_accepted": "Úprava schválená",
       "suggestion_rejected": "Úprava zamietnutá",
       "suggestion_changes_requested": "Vyžiadané zmeny",
-      "feedback_reply": "Odpoveď na vašu spätnú väzbu"
+      "feedback_reply": "Odpoveď na vašu spätnú väzbu",
+      "content_reported": "Nahlásený obsah"
     },
     "copy": {
       "assignment_graded": "Ohodnotené: {{assignment}}",
@@ -33138,7 +33336,9 @@
       "suggestion_rejected": "{{actor}} zamietol(a) vašu úpravu v aktivite {{activity}}",
       "suggestion_changes_requested": "{{actor}} požiadal(a) o zmeny vo vašej úprave v aktivite {{activity}}",
       "feedback_reply": "{{actor}} odpovedal(a) na vašu spätnú väzbu k aktivite {{activity}}",
-      "feedback_reply_many": "{{count}} nových odpovedí na vašu spätnú väzbu k aktivite {{activity}}"
+      "feedback_reply_many": "{{count}} nových odpovedí na vašu spätnú väzbu k aktivite {{activity}}",
+      "content_reported": "{{actor}} nahlásil(a) niečo na kontrolu",
+      "content_reported_many": "Nové nahlásenia na kontrolu: {{count}}"
     },
     "routing": {
       "short": "Koho upozorniť",
@@ -33367,6 +33567,7 @@
     "viewing_as": "Zobrazenie ako",
     "viewing_as_name": "Zobrazenie ako {{name}}",
     "menu": "Ponuka konania za člena",
+    "move": "Presunúť lištu (potiahnite ju alebo použite šípky)",
     "read_only": "Len na čítanie",
     "end": "Ukončiť",
     "end_long": "Ukončiť konanie za člena",

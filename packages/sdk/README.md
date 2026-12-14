@@ -187,6 +187,20 @@ const activity = await lh.activities.resolve({ courseId: 'course_...', activityN
 return <LearnHouseActivity activity={activity} courseId="course_..." baseUrl={process.env.LEARNHOUSE_URL} />
 ```
 
+## Embed URLs
+
+Plays, podcasts and activities have embed pages any site can frame. These helpers
+build their addresses; add `<script src="{siteUrl}/embed.js" async>` to the page
+and its iframes follow their content's height.
+
+```ts
+import { resourceEmbedUrl, activityEmbedUrl } from '@learnhouse/sdk'
+
+resourceEmbedUrl({ siteUrl: 'https://learn.example.com', orgSlug: 'acme', kind: 'play', uuid: 'playground_...' })
+// https://learn.example.com/embed/acme/play/playground_...
+activityEmbedUrl({ siteUrl: 'https://learn.example.com', orgSlug: 'acme', courseUuid: 'course_...', activityUuid: 'activity_...' })
+```
+
 ## Webhooks
 
 ```ts

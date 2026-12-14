@@ -134,6 +134,20 @@ async def test_plan_gates_for_advanced_parts(db, world):
         assert (await groups.create_group(None, db, admin, 1, groups.GroupCreateBody(name="plain")))["kind"] == "manual"
 
 
+async def test_group_email_flag_needs_the_enterprise_newsletter(db):
+    # In-app announcements (messaging) stay on in OSS; emailing a group and
+    # manager digests go through the EE newsletter, so OSS turns email off.
+    with patch("src.services.usergroups.groups.advanced_enabled", AsyncMock(return_value=True)):
+        with patch("src.core.deployment_mode.get_deployment_mode", return_value="oss"):
+            f = await groups.features(db, 1)
+        assert f["messaging"] is True and f["email"] is False
+        with patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
+            assert (await groups.features(db, 1))["email"] is True
+    with patch("src.services.usergroups.groups.advanced_enabled", AsyncMock(return_value=False)), \
+         patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
+        assert (await groups.features(db, 1))["email"] is False
+
+
 async def test_rule_preview_and_options(db, world):
     admin = world["admin"]
     out = await groups.preview_rules(None, db, admin, 1, {"conditions": [{"type": "email_domain", "values": ["school.edu"]}]}, 10)

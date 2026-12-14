@@ -169,12 +169,27 @@ async def test_rights_flip_blocks_when_bulk_conversion_exceeds_limit():
          patch.object(usage, "_get_org_config", AsyncMock(return_value=object())), \
          patch.object(usage, "_get_org_plan", return_value="free"), \
          patch.object(usage, "get_plan_limit", return_value=1), \
-         patch.object(usage, "_get_actual_admin_seat_count", AsyncMock(return_value=1)):
+         patch.object(usage, "_get_actual_admin_seat_count", AsyncMock(return_value=1)), \
+         patch.object(usage, "_seat_cap_exempt", AsyncMock(return_value=False)):
         with pytest.raises(HTTPException) as exc:
             await enforce_admin_seat_limit_for_role_rights_change(
                 1, 5, will_grant_dashboard=True, currently_grants_dashboard=False, db_session=db
             )
     assert exc.value.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_rights_flip_never_caps_the_demo_org():
+    # The shared demo org joins every visitor as an admin.
+    db = _rights_db(5)
+    with patch.object(usage, "_is_non_saas", return_value=False), \
+         patch.object(usage, "_get_org_config", AsyncMock(return_value=object())), \
+         patch.object(usage, "_get_org_plan", return_value="pro"), \
+         patch.object(usage, "get_plan_limit", return_value=1), \
+         patch.object(usage, "_seat_cap_exempt", AsyncMock(return_value=True)):
+        await enforce_admin_seat_limit_for_role_rights_change(
+            1, 5, will_grant_dashboard=True, currently_grants_dashboard=False, db_session=db
+        )
 
 
 @pytest.mark.asyncio

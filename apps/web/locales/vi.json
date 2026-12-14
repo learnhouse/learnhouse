@@ -4409,7 +4409,18 @@
     "video_open_original": "Mở video",
     "video_transcript": "Bản ghi lời",
     "video_transcript_language": "Ngôn ngữ bản ghi lời",
-    "video_transcript_failed": "Không tải được bản ghi lời."
+    "video_transcript_failed": "Không tải được bản ghi lời.",
+    "thumbnail": {
+      "title": "Ảnh thu nhỏ",
+      "hint": "Hiển thị trước khi video phát và trên thẻ của video trong khóa học. Ảnh tỉ lệ 16:9 là phù hợp nhất.",
+      "upload": "Tải ảnh lên",
+      "replace": "Thay thế",
+      "remove": "Gỡ bỏ",
+      "default": "Mặc định",
+      "saved": "Đã lưu ảnh thu nhỏ",
+      "removed": "Đã gỡ ảnh thu nhỏ",
+      "failed": "Không thể lưu ảnh thu nhỏ"
+    }
   },
   "embed": {
     "not_supported_title": "Hoạt động này không được hỗ trợ",
@@ -8538,6 +8549,7 @@
           "days_n": "{{count}} ngày"
         },
         "extended_locked": "Lưu dữ liệu hơn một năm có trong gói Enterprise.",
+        "extended_locked_plan": "Lưu dữ liệu lâu như vậy có trong gói {{plan}}.",
         "privacy_title": "Quyền riêng tư",
         "track_anonymous": "Đếm khách chưa đăng nhập",
         "track_anonymous_description": "Bao gồm lượt xem trang và khóa học từ người không có tài khoản. Họ được đếm mà không dùng cookie, với một ID ẩn danh thay đổi mỗi ngày.",
@@ -8825,7 +8837,8 @@
           "analytics": "Phân tích",
           "sign_in": "Đăng nhập",
           "two_factor": "Xác thực hai yếu tố",
-          "signups_invite": "Đăng ký & Lời mời"
+          "signups_invite": "Đăng ký & Lời mời",
+          "reports": "Báo cáo"
         },
         "pages": {
           "users": {
@@ -8867,12 +8880,71 @@
           "signups_invite": {
             "title": "Đăng ký & Lời mời",
             "subtitle": "Mời mọi người, chọn cách họ có thể tham gia và chia sẻ mã mời"
+          },
+          "reports": {
+            "title": "Báo cáo",
+            "subtitle": "Xem xét những gì thành viên đã báo cáo trong cộng đồng và tin nhắn"
           }
         },
         "mobile": {
           "title": "Chỉ dành cho máy tính",
           "message1": "Trang này chỉ có thể truy cập qua thiết bị máy tính.",
           "message2": "Vui lòng chuyển sang máy tính để xem và quản lý cài đặt người dùng."
+        },
+        "reports": {
+          "filter_label": "Trạng thái báo cáo",
+          "status": {
+            "open": "Đang mở",
+            "resolved": "Đã xử lý",
+            "dismissed": "Đã bỏ qua"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Quấy rối",
+            "hate": "Thù ghét",
+            "sexual": "Nội dung tình dục",
+            "violence": "Bạo lực",
+            "self_harm": "Tự gây hại",
+            "other": "Khác"
+          },
+          "targets": {
+            "discussion": "Thảo luận",
+            "comment": "Trả lời",
+            "message": "Tin nhắn",
+            "user": "Người"
+          },
+          "open_count": "Báo cáo đang mở: {{count}}",
+          "about_person": "Báo cáo về một người",
+          "no_snapshot": "Không có văn bản nào được lưu với báo cáo này",
+          "details": "Ghi chú của người báo cáo:",
+          "reported_user": "Bị báo cáo:",
+          "reporter": "Người báo cáo:",
+          "unknown_user": "Tài khoản đã xóa",
+          "note": "Ghi chú của admin:",
+          "view_discussion": "Mở thảo luận",
+          "actions": {
+            "resolve": "Xử lý",
+            "dismiss": "Bỏ qua",
+            "remove": "Xóa và xử lý"
+          },
+          "remove_confirm_title": "Xóa nội dung này?",
+          "remove_confirm_body": "Nội dung bị báo cáo sẽ bị xóa với mọi người và mọi báo cáo đang mở về nó sẽ được xử lý. Không thể hoàn tác.",
+          "toast": {
+            "resolved": "Đã xử lý báo cáo",
+            "dismissed": "Đã bỏ qua báo cáo",
+            "removed": "Đã xóa nội dung, báo cáo đã xử lý",
+            "error": "Không thể cập nhật báo cáo"
+          },
+          "empty_open_title": "Không có báo cáo đang mở",
+          "empty_open_body": "Khi thành viên báo cáo một thảo luận, câu trả lời, tin nhắn hoặc người, báo cáo sẽ hiện ở đây.",
+          "empty_closed_title": "Chưa có gì",
+          "error_title": "Không thể tải báo cáo",
+          "retry": "Thử lại",
+          "page_of": "Trang {{page}} / {{pages}}",
+          "previous": "Trước",
+          "next": "Tiếp",
+          "not_admin_title": "Chỉ admin mới có thể xem xét báo cáo",
+          "not_admin_body": "Hãy xin quyền truy cập từ admin của tổ chức này."
         }
       },
       "analytics": {
@@ -15379,7 +15451,8 @@
       "end_at": "Dừng tại",
       "end_time": "Thời điểm kết thúc",
       "trim_hint": "Ví dụ 1:30. Để trống để phát đến hết.",
-      "trim": "Cắt"
+      "trim": "Cắt",
+      "video_thumbnail_hint": "Hiển thị trước khi video phát."
     },
     "history": {
       "named": "Đã đặt tên phiên bản",
@@ -19712,9 +19785,9 @@
       "top_referrers": "Nguồn giới thiệu hàng đầu",
       "direct": "Trực tiếp",
       "plan_free_desc": "Các tính năng cơ bản cho nhóm nhỏ",
-      "plan_standard_desc": "Tên miền tùy chỉnh, nhiều dung lượng lưu trữ hơn",
-      "plan_pro_desc": "Phân tích nâng cao, truy cập API",
-      "plan_enterprise_desc": "Đa tổ chức, mọi thứ không giới hạn",
+      "plan_standard_desc": "Thanh toán, cộng đồng, AI và phân tích",
+      "plan_pro_desc": "Tên miền riêng, chứng chỉ, API và MCP",
+      "plan_enterprise_desc": "Hub, tự lưu trữ, quản trị viên không giới hạn",
       "failed_update_plan": "Không thể cập nhật gói ({{status}})",
       "network_error": "Lỗi mạng",
       "save_plan": "Lưu gói",
@@ -19918,7 +19991,9 @@
       "logo_failed": "Đã tạo tổ chức nhưng tải logo lên thất bại.",
       "color": "Màu thương hiệu",
       "color_invalid": "Dùng màu hex như #1d4ed8",
-      "language": "Ngôn ngữ mặc định"
+      "language": "Ngôn ngữ mặc định",
+      "send_link": "Gửi liên kết đăng nhập quản trị viên",
+      "send_link_hint": "Gửi tới địa chỉ ở trên một liên kết giúp người đó trở thành quản trị viên của tổ chức này."
     },
     "org_list": {
       "na": "không có",
@@ -19931,8 +20006,10 @@
       "plan_all": "Tất cả",
       "plan_free": "Miễn phí",
       "plan_paid": "Trả phí",
+      "plan_trial": "Dùng thử",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sắp xếp:",
       "sort_id": "Mặc định",
@@ -20118,7 +20195,9 @@
       "open_menu": "Mở menu",
       "close_menu": "Đóng menu",
       "more": "Thêm",
-      "account_menu": "Menu tài khoản"
+      "account_menu": "Menu tài khoản",
+      "page_not_found": "Không tìm thấy trang",
+      "page_not_found_desc": "Trang này không thuộc Backoffice này."
     },
     "nav": {
       "group_platform": "Nền tảng",
@@ -20215,7 +20294,12 @@
       "free": "Miễn phí",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (cũ)",
+      "personal-family": "Family (cũ)",
+      "trial": "Dùng thử",
+      "trial_of": "Dùng thử {{plan}}"
     },
     "lifecycle": {
       "active": "Đang hoạt động",
@@ -20291,6 +20375,7 @@
         "users_new_other": "Người dùng mới ({{count}} ngày)",
         "active_orgs_7d": "Tổ chức hoạt động (7 ngày)",
         "paid_orgs": "Tổ chức trả phí",
+        "trial_orgs": "Tổ chức đang dùng thử",
         "pocs_active": "POC đang hoạt động",
         "pocs_ending_7d": "POC kết thúc trong 7 ngày"
       },
@@ -20339,6 +20424,7 @@
     "orgs": {
       "title": "Tổ chức",
       "subtitle": "Mọi tổ chức trên nền tảng, kèm gói, trạng thái tài khoản và sức khỏe.",
+      "subtitle_install": "Mọi tổ chức trên nền tảng, kèm gói và trạng thái.",
       "create_desc": "Tạo một tổ chức trống. Bạn có thể mời quản trị viên của tổ chức sau.",
       "export": "Xuất CSV",
       "export_failed": "Xuất không thành công.",
@@ -20470,6 +20556,10 @@
       "plan_confirm_desc": "Chuyển {{name}} từ {{from}} sang {{to}}. Giới hạn và tính năng thay đổi ngay. Dữ liệu được giữ nguyên.",
       "plan_confirm_free": "Chuyển {{name}} từ {{from}} sang gói miễn phí. Các tính năng trả phí và giới hạn cao hơn sẽ tắt ngay. Dữ liệu được giữ nguyên.",
       "plan_confirm": "Chuyển sang {{plan}}",
+      "plan_keep": "Giữ {{plan}}",
+      "plan_keep_title": "Giữ {{plan}} sau khi dùng thử?",
+      "plan_keep_desc": "Kết thúc dùng thử miễn phí ngay và giữ {{name}} ở gói {{plan}} không có ngày kết thúc. Không ai bị tính phí.",
+      "plan_keep_done": "Đã kết thúc dùng thử. Tổ chức vẫn ở gói {{plan}}.",
       "reset_credits_title": "Đặt lại tín dụng AI đã dùng?",
       "reset_credits_desc": "Đặt tín dụng AI đã dùng của tổ chức này về 0. Tín dụng đã mua và tín dụng của gói giữ nguyên.",
       "limits_desc": "Kết quả của gói và cấu hình hiện tại cho từng tính năng.",
@@ -20517,7 +20607,7 @@
       "tags": "Thẻ",
       "tags_hint": "Chữ thường, tối đa 20",
       "no_tags": "Không có thẻ",
-      "tag_placeholder": "ví dụ: enterprise-lead",
+      "tag_placeholder": "ví dụ: eu-region",
       "add_tag": "Thêm",
       "remove_tag": "Xóa thẻ {{tag}}",
       "tags_max": "Một tổ chức có thể có tối đa 20 thẻ.",
@@ -20725,7 +20815,9 @@
         "banner_hint": "Bất kỳ lần đăng nhập hoặc thay đổi nội dung nào cũng hủy việc xóa.",
         "keep": "Giữ tổ chức",
         "kept_toast": "Đã hủy việc xóa. Tổ chức được giữ lại."
-      }
+      },
+      "tags_only": "Thẻ",
+      "tags_only_desc": "Gắn thẻ tổ chức để dễ tìm lại sau này."
     },
     "pocs": {
       "title": "POC",
@@ -20821,7 +20913,9 @@
       "restores": "Quay về {{plan}} sau",
       "end_desc_paid": "Quay về gói {{plan}} và vẫn hoạt động. Dữ liệu được giữ lại.",
       "converted_label": "Đã chuyển đổi",
-      "converted_on": "Chuyển đổi {{date}}"
+      "converted_on": "Chuyển đổi {{date}}",
+      "send_link": "Gửi cho người liên hệ liên kết đăng nhập quản trị viên",
+      "send_link_hint": "Gửi cho người liên hệ một liên kết giúp họ trở thành quản trị viên của tổ chức."
     },
     "automations": {
       "title": "Tự động hóa",
@@ -21305,7 +21399,8 @@
       "emails_send": "Gửi email cho tổ chức và chạy chiến dịch",
       "orgs_config": "Chỉnh sửa cấu hình thô của tổ chức",
       "impersonation_readonly": "Đóng vai thành viên (chỉ đọc)",
-      "impersonation_full": "Đóng vai thành viên với toàn quyền"
+      "impersonation_full": "Đóng vai thành viên với toàn quyền",
+      "orgs_access": "Gửi liên kết quyền quản trị"
     },
     "system": {
       "title": "Hệ thống",
@@ -22227,7 +22322,58 @@
       "bulk_errors": "Thất bại: {{count}}",
       "bulk_running_banner": "Đang xóa hàng loạt: đã kiểm tra {{done}} / {{total}}",
       "bulk_view": "Xem tiến độ",
-      "deleted_many_toast": "Tổ chức đã xóa: {{count}}"
+      "deleted_many_toast": "Tổ chức đã xóa: {{count}}",
+      "force": {
+        "cta": "Buộc xóa",
+        "row_desc": "Xóa ngay, bất kể các chốt bảo vệ dọn dẹp nói gì. Bản sao lưu được giữ một năm và có thể khôi phục.",
+        "title_one": "Buộc xóa {{count}} tổ chức?",
+        "title_other": "Buộc xóa {{count}} tổ chức?",
+        "desc": "Các tổ chức bị xóa ngay, không có thời gian gia hạn và bất kể các chốt bảo vệ dọn dẹp nói gì.",
+        "more_one": "và {{count}} tổ chức nữa",
+        "more_other": "và {{count}} tổ chức nữa",
+        "now": "Tổ chức và mọi thứ trong đó biến mất ngay: khóa học, quyền truy cập của thành viên, cài đặt và địa chỉ.",
+        "backup_one": "Mỗi tổ chức được sao lưu trước và giữ trong kho lưu trữ riêng trong {{count}} ngày, có thể khôi phục từ Xóa › Bản sao lưu. Sau đó bản sao lưu và các tệp của tổ chức được xóa tự động.",
+        "backup_other": "Mỗi tổ chức được sao lưu trước và giữ trong kho lưu trữ riêng trong {{count}} ngày, có thể khôi phục từ Xóa › Bản sao lưu. Sau đó bản sao lưu và các tệp của tổ chức được xóa tự động.",
+        "skips": "Bị bỏ qua: tổ chức demo, tổ chức được bảo vệ và tổ chức dùng gói trả phí (hãy hủy gói đăng ký hoặc chuyển về Miễn phí trước).",
+        "not_configured": "Sao lưu chưa được thiết lập trên bản triển khai này nên tính năng buộc xóa đang tắt. Hãy đặt LEARNHOUSE_ORG_BACKUP_BUCKET (một bucket riêng tư) hoặc LEARNHOUSE_ORG_BACKUP_DIR.",
+        "too_many": "Tối đa {{max}} tổ chức mỗi lần. Hãy chọn ít hơn.",
+        "reason": "Vì sao xóa chúng?",
+        "reason_placeholder": "Đăng ký spam, tổ chức thử nghiệm, yêu cầu của khách hàng…",
+        "confirm_one": "Buộc xóa {{count}}",
+        "confirm_other": "Buộc xóa {{count}}",
+        "running_title": "Đang sao lưu và xóa {{count}} tổ chức",
+        "done": "Buộc xóa đã xong",
+        "stopped": "Buộc xóa đã dừng",
+        "deleted": "Đã sao lưu và xóa: {{count}}",
+        "skipped": "Bỏ qua: {{count}}",
+        "left": "Chưa xử lý (không xóa thêm gì khác): {{count}}"
+      },
+      "backups": {
+        "tab": "Bản sao lưu",
+        "search": "Tìm theo tên, slug hoặc ID",
+        "status_filter": "Trạng thái sao lưu",
+        "status_all": "Tất cả bản sao lưu",
+        "status_kept": "Có thể khôi phục",
+        "status_restored": "Đã khôi phục",
+        "status_expired": "Đã hết hạn",
+        "kept_bucket_one": "Các tổ chức bị buộc xóa được giữ trong bucket riêng tư trong {{count}} ngày rồi tự động xóa.",
+        "kept_bucket_other": "Các tổ chức bị buộc xóa được giữ trong bucket riêng tư trong {{count}} ngày rồi tự động xóa.",
+        "kept_directory_one": "Các tổ chức bị buộc xóa được giữ trong thư mục riêng tư trong {{count}} ngày rồi tự động xóa.",
+        "kept_directory_other": "Các tổ chức bị buộc xóa được giữ trong thư mục riêng tư trong {{count}} ngày rồi tự động xóa.",
+        "empty": "Chưa có bản sao lưu",
+        "empty_desc": "Các tổ chức bạn buộc xóa được sao lưu tại đây và có thể khôi phục cho đến khi bản sao lưu hết hạn.",
+        "deleted_by": "Đã xóa {{when}} bởi {{who}}",
+        "size": "{{rows}} hàng · {{size}}",
+        "expires": "Có thể khôi phục đến {{date}}",
+        "restored_on": "Đã khôi phục ngày {{date}} bởi {{who}}",
+        "expired_on": "Hết hạn ngày {{date}}",
+        "restore": "Khôi phục",
+        "restore_title": "Khôi phục {{name}}?",
+        "restore_desc": "Tổ chức trở lại như lúc bị xóa: nội dung, cài đặt, thành viên và tệp.",
+        "restore_members": "Những thành viên có tài khoản đã bị xóa từ đó sẽ không quay lại.",
+        "restore_billing": "Gói đăng ký đã hủy không tự khởi động lại: hãy đặt lại gói nếu họ trả tiền.",
+        "restored_toast": "{{name}} đã quay lại"
+      }
     },
     "settings": {
       "title": "Cài đặt nền tảng",
@@ -23089,6 +23235,43 @@
         "admin_logged_in": "Một quản trị viên đã đăng nhập lại sau khi đăng ký",
         "has_content": "Số mục nội dung đã tạo: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Quyền quản trị",
+      "desc": "Gửi cho ai đó một liên kết để đăng ký hoặc đăng nhập với vai trò quản trị viên của tổ chức này.",
+      "email": "Email",
+      "send": "Gửi liên kết",
+      "send_again": "Gửi lại",
+      "copy_instead": "Sao chép liên kết",
+      "note": "Ghi chú",
+      "note_placeholder": "Hiển thị trong email, ví dụ “Không gian của bạn đã sẵn sàng.”",
+      "add_note": "Thêm ghi chú",
+      "how": "Người nhận đặt mật khẩu hoặc đăng nhập, rồi vào bảng điều khiển với vai trò quản trị viên. Liên kết có hiệu lực trong {{days}} ngày.",
+      "empty": "Chưa gửi liên kết nào.",
+      "copy": "Sao chép",
+      "resend": "Gửi lại",
+      "revoke": "Thu hồi",
+      "revoke_title": "Thu hồi liên kết này?",
+      "revoke_desc": "Liên kết đã gửi tới {{email}} sẽ không còn hoạt động. Bạn có thể gửi liên kết mới sau.",
+      "copied_toast": "Đã sao chép liên kết",
+      "sent_toast": "Đã gửi liên kết tới {{email}}",
+      "email_failed": "Đã tạo liên kết cho {{email}} nhưng không gửi được email. Hãy sao chép liên kết.",
+      "send_failed": "Không thể tạo liên kết",
+      "revoked_toast": "Đã thu hồi liên kết",
+      "accepted_meta": "{{name}} đã tham gia ngày {{date}}",
+      "sent_meta": "Đã gửi {{date}}",
+      "created_meta": "Đã tạo {{date}}",
+      "by": "bởi {{name}}",
+      "not_delivered": "email chưa được gửi tới",
+      "status": {
+        "pending": "Đang chờ",
+        "accepted": "Đã tham gia",
+        "expired": "Đã hết hạn",
+        "revoked": "Đã thu hồi",
+        "declined": "Đã từ chối"
+      },
+      "expires_in_one": "hết hạn sau {{count}} ngày",
+      "expires_in_other": "hết hạn sau {{count}} ngày"
     }
   },
   "background_tasks": {
@@ -31614,7 +31797,8 @@
       "suggestion_accepted": "Chỉnh sửa đã được chấp nhận",
       "suggestion_rejected": "Chỉnh sửa đã bị từ chối",
       "suggestion_changes_requested": "Cần thay đổi",
-      "feedback_reply": "Trả lời phản hồi của bạn"
+      "feedback_reply": "Trả lời phản hồi của bạn",
+      "content_reported": "Nội dung bị báo cáo"
     },
     "copy": {
       "assignment_graded": "Đã chấm điểm: {{assignment}}",
@@ -31688,7 +31872,9 @@
       "suggestion_rejected": "{{actor}} đã từ chối chỉnh sửa của bạn cho {{activity}}",
       "suggestion_changes_requested": "{{actor}} đã yêu cầu thay đổi chỉnh sửa của bạn cho {{activity}}",
       "feedback_reply": "{{actor}} đã trả lời phản hồi của bạn về {{activity}}",
-      "feedback_reply_many": "{{count}} câu trả lời mới cho phản hồi của bạn về {{activity}}"
+      "feedback_reply_many": "{{count}} câu trả lời mới cho phản hồi của bạn về {{activity}}",
+      "content_reported": "{{actor}} đã báo cáo một nội dung cần xem xét",
+      "content_reported_many": "Báo cáo mới cần xem xét: {{count}}"
     },
     "routing": {
       "short": "Ai nhận thông báo",
@@ -31914,6 +32100,7 @@
     "viewing_as": "Đang xem với tư cách",
     "viewing_as_name": "Đang xem với tư cách {{name}}",
     "menu": "Menu đóng vai",
+    "move": "Di chuyển thanh (kéo hoặc dùng các phím mũi tên)",
     "read_only": "Chỉ đọc",
     "end": "Kết thúc",
     "end_long": "Kết thúc đóng vai",

@@ -52,10 +52,12 @@ AI_FEATURES: tuple[AIFeature, ...] = (
     # Learners
     AIFeature("ask_ai", "learners", ("ask_ai", "media_indexing")),
     AIFeature("ai_grading", "learners", ("ai_grading",)),
-    AIFeature("messaging_agents", "learners", ("messaging_agent",)),
+    # Messaging is blocked in OSS mode (EE_ONLY_FEATURES), so its agents are too.
+    AIFeature("messaging_agents", "learners", ("messaging_agent",), "ee"),
     AIFeature("plays", "learners", ("plays_generation", "plays_step", "plays_copilot"), "ee"),
     # Content generation
-    AIFeature("translations", "content", ("translation",)),
+    # AI course translation runs through Atlas (EE).
+    AIFeature("translations", "content", ("translation",), "ee"),
     AIFeature("image_generation", "content", ("image_generation", "thumbnail")),
     AIFeature("voice", "content", ("podcast_script", "podcast_audio")),
     AIFeature("video_ai", "content", ("captions", "video_chapters")),

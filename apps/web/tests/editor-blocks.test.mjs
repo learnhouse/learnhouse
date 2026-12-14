@@ -19,7 +19,7 @@ import {
   parseEmbedUrl,
   parseYouTubeTime,
 } from "../components/Objects/Editor/Blocks/embeds/embedProviders.ts";
-import { resolveEmbedSrc } from "../components/Objects/Editor/Blocks/embeds/embedRender.ts";
+import { resolveEmbedSrc, withEmbedAutoplay } from "../components/Objects/Editor/Blocks/embeds/embedRender.ts";
 import {
   IMAGE_EXTRA_ATTRS,
   NEW_ATTR_DEFAULTS,
@@ -206,6 +206,16 @@ describe("URL → embed parsing", () => {
       "https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&start=42",
     );
   });
+
+  test("a pressed poster starts the embed playing", () => {
+    expect(withEmbedAutoplay("https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&start=42")).toBe(
+      "https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&start=42&autoplay=1",
+    );
+    // An embed that asked not to autoplay is overridden, not doubled.
+    expect(withEmbedAutoplay("https://www.youtube.com/embed/x?autoplay=0&rel=0")).toBe("https://www.youtube.com/embed/x?autoplay=1&rel=0");
+    expect(withEmbedAutoplay("https://player.vimeo.com/video/1")).toBe("https://player.vimeo.com/video/1?autoplay=1");
+    expect(withEmbedAutoplay("not a url")).toBe("not a url");
+  });
 });
 
 describe("URL import helpers", () => {
@@ -233,11 +243,12 @@ describe("new attribute defaults", () => {
   test("every new attr defaults to the old behaviour", () => {
     // frame (Editor Plus): null = no frame, the old image.
     expect(NEW_ATTR_DEFAULTS.blockImage).toEqual({ alt: "", caption: "", href: null, lightbox: true, frame: null });
-    expect(NEW_ATTR_DEFAULTS.blockVideo).toEqual({ caption: "", startTime: null, chapters: null });
+    // poster: null = no poster, the old player.
+    expect(NEW_ATTR_DEFAULTS.blockVideo).toEqual({ caption: "", startTime: null, chapters: null, poster: null });
     expect(NEW_ATTR_DEFAULTS.blockAudio).toEqual({ caption: "", transcript: "" });
     expect(NEW_ATTR_DEFAULTS.blockPDF).toEqual({ caption: "" });
     // startTime / endTime: video embeds only; null = no trim, the old embed.
-    expect(NEW_ATTR_DEFAULTS.blockEmbed).toEqual({ embedSourceUrl: null, embedProvider: null, caption: "", startTime: null, endTime: null });
+    expect(NEW_ATTR_DEFAULTS.blockEmbed).toEqual({ embedSourceUrl: null, embedProvider: null, caption: "", startTime: null, endTime: null, poster: null });
     // Editor Plus: no title, not foldable (open when it is), the type's own colours.
     expect(NEW_ATTR_DEFAULTS.callout).toEqual({ icon: null, title: "", collapsible: false, defaultOpen: true, tone: null, kind: null });
     // Editor Plus: no line numbers, no highlighted lines, no forced wrapping.

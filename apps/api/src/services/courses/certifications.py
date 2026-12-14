@@ -64,7 +64,7 @@ async def _certificates_in_plan(certification: Certifications, db_session: Async
     if course is None:
         return False
     try:
-        await check_org_plan(course.org_id, "pro", "Certifications", db_session)
+        await check_org_plan(course.org_id, "pro", "Certifications", db_session, feature="certifications")
     except HTTPException:
         return False
     return True
@@ -93,7 +93,7 @@ async def create_certification(
 
     # Plan gate: the router wrapper can't see the org (it's in the body)
     from src.security.features_utils.plan_check import check_org_plan
-    await check_org_plan(course.org_id, "pro", "Certifications", db_session)
+    await check_org_plan(course.org_id, "pro", "Certifications", db_session, feature="certifications")
 
     # Create certification
     certification = Certifications(

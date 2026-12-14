@@ -4409,7 +4409,18 @@
     "video_open_original": "Buka video",
     "video_transcript": "Transkrip",
     "video_transcript_language": "Bahasa transkrip",
-    "video_transcript_failed": "Transkrip tidak dapat dimuat."
+    "video_transcript_failed": "Transkrip tidak dapat dimuat.",
+    "thumbnail": {
+      "title": "Thumbnail",
+      "hint": "Ditampilkan sebelum video diputar dan di kartunya dalam kursus. Gambar 16:9 paling cocok.",
+      "upload": "Unggah gambar",
+      "replace": "Ganti",
+      "remove": "Hapus",
+      "default": "Bawaan",
+      "saved": "Thumbnail disimpan",
+      "removed": "Thumbnail dihapus",
+      "failed": "Thumbnail tidak dapat disimpan"
+    }
   },
   "embed": {
     "not_supported_title": "Aktivitas ini tidak didukung",
@@ -8538,6 +8549,7 @@
           "days_n": "{{count}} hari"
         },
         "extended_locked": "Menyimpan data lebih dari setahun tersedia di paket Enterprise.",
+        "extended_locked_plan": "Menyimpan data selama ini tersedia di paket {{plan}}.",
         "privacy_title": "Privasi",
         "track_anonymous": "Hitung pengunjung yang belum masuk",
         "track_anonymous_description": "Sertakan tampilan halaman dan kursus dari orang tanpa akun. Mereka dihitung tanpa cookie, dengan ID anonim yang berganti setiap hari.",
@@ -8825,7 +8837,8 @@
           "analytics": "Analitik",
           "sign_in": "Masuk",
           "two_factor": "Dua faktor",
-          "signups_invite": "Pendaftaran & Undangan"
+          "signups_invite": "Pendaftaran & Undangan",
+          "reports": "Laporan"
         },
         "pages": {
           "users": {
@@ -8867,12 +8880,71 @@
           "signups_invite": {
             "title": "Pendaftaran & Undangan",
             "subtitle": "Undang orang, pilih cara mereka bergabung, dan bagikan kode undangan"
+          },
+          "reports": {
+            "title": "Laporan",
+            "subtitle": "Tinjau apa yang dilaporkan anggota di komunitas dan pesan"
           }
         },
         "mobile": {
           "title": "Hanya Desktop",
           "message1": "Halaman ini hanya dapat diakses dari perangkat desktop.",
           "message2": "Silakan beralih ke desktop untuk melihat dan mengelola pengaturan pengguna."
+        },
+        "reports": {
+          "filter_label": "Status laporan",
+          "status": {
+            "open": "Terbuka",
+            "resolved": "Selesai",
+            "dismissed": "Ditolak"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Pelecehan",
+            "hate": "Kebencian",
+            "sexual": "Konten seksual",
+            "violence": "Kekerasan",
+            "self_harm": "Menyakiti diri",
+            "other": "Lainnya"
+          },
+          "targets": {
+            "discussion": "Diskusi",
+            "comment": "Balasan",
+            "message": "Pesan",
+            "user": "Orang"
+          },
+          "open_count": "Laporan terbuka: {{count}}",
+          "about_person": "Laporan tentang seseorang",
+          "no_snapshot": "Tidak ada teks yang disimpan dengan laporan ini",
+          "details": "Catatan pelapor:",
+          "reported_user": "Dilaporkan:",
+          "reporter": "Dilaporkan oleh:",
+          "unknown_user": "Akun dihapus",
+          "note": "Catatan admin:",
+          "view_discussion": "Buka diskusi",
+          "actions": {
+            "resolve": "Selesaikan",
+            "dismiss": "Tolak",
+            "remove": "Hapus dan selesaikan"
+          },
+          "remove_confirm_title": "Hapus konten ini?",
+          "remove_confirm_body": "Konten yang dilaporkan dihapus untuk semua orang dan semua laporan terbuka tentangnya diselesaikan. Ini tidak dapat dibatalkan.",
+          "toast": {
+            "resolved": "Laporan diselesaikan",
+            "dismissed": "Laporan ditolak",
+            "removed": "Konten dihapus, laporan diselesaikan",
+            "error": "Tidak dapat memperbarui laporan"
+          },
+          "empty_open_title": "Tidak ada laporan terbuka",
+          "empty_open_body": "Saat anggota melaporkan diskusi, balasan, pesan, atau orang, laporannya muncul di sini.",
+          "empty_closed_title": "Belum ada apa-apa",
+          "error_title": "Tidak dapat memuat laporan",
+          "retry": "Coba lagi",
+          "page_of": "Halaman {{page}} dari {{pages}}",
+          "previous": "Sebelumnya",
+          "next": "Berikutnya",
+          "not_admin_title": "Hanya admin yang dapat meninjau laporan",
+          "not_admin_body": "Minta akses kepada admin organisasi ini."
         }
       },
       "analytics": {
@@ -15379,7 +15451,8 @@
       "end_at": "Berhenti di",
       "end_time": "Waktu akhir",
       "trim_hint": "Misalnya 1:30. Biarkan kosong untuk memutar sampai selesai.",
-      "trim": "Potong"
+      "trim": "Potong",
+      "video_thumbnail_hint": "Ditampilkan sebelum video diputar."
     },
     "history": {
       "named": "Versi diberi nama",
@@ -19712,9 +19785,9 @@
       "top_referrers": "Perujuk Teratas",
       "direct": "Langsung",
       "plan_free_desc": "Fitur dasar untuk tim kecil",
-      "plan_standard_desc": "Domain kustom, penyimpanan lebih besar",
-      "plan_pro_desc": "Analitik lanjutan, akses API",
-      "plan_enterprise_desc": "Multi-organisasi, semuanya tanpa batas",
+      "plan_standard_desc": "Pembayaran, komunitas, AI, dan analitik",
+      "plan_pro_desc": "Domain kustom, sertifikat, API, dan MCP",
+      "plan_enterprise_desc": "Hub, hosting sendiri, admin tanpa batas",
       "failed_update_plan": "Gagal memperbarui paket ({{status}})",
       "network_error": "Kesalahan jaringan",
       "save_plan": "Simpan Paket",
@@ -19918,7 +19991,9 @@
       "logo_failed": "Organisasi sudah dibuat, tetapi unggahan logo gagal.",
       "color": "Warna merek",
       "color_invalid": "Gunakan warna hex seperti #1d4ed8",
-      "language": "Bahasa bawaan"
+      "language": "Bahasa bawaan",
+      "send_link": "Kirim tautan masuk sebagai admin",
+      "send_link_hint": "Mengirim tautan ke alamat di atas yang menjadikannya admin organisasi ini."
     },
     "org_list": {
       "na": "N/A",
@@ -19931,8 +20006,10 @@
       "plan_all": "Semua",
       "plan_free": "Gratis",
       "plan_paid": "Berbayar",
+      "plan_trial": "Uji coba",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Urutkan:",
       "sort_id": "Default",
@@ -20118,7 +20195,9 @@
       "open_menu": "Buka menu",
       "close_menu": "Tutup menu",
       "more": "Lainnya",
-      "account_menu": "Menu akun"
+      "account_menu": "Menu akun",
+      "page_not_found": "Halaman tidak ditemukan",
+      "page_not_found_desc": "Halaman ini bukan bagian dari Backoffice ini."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20215,7 +20294,12 @@
       "free": "Gratis",
       "standard": "Standar",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (lama)",
+      "personal-family": "Family (lama)",
+      "trial": "Uji coba",
+      "trial_of": "Uji coba {{plan}}"
     },
     "lifecycle": {
       "active": "Aktif",
@@ -20291,6 +20375,7 @@
         "users_new_other": "Pengguna baru ({{count}} hari)",
         "active_orgs_7d": "Org aktif (7 hari)",
         "paid_orgs": "Org berbayar",
+        "trial_orgs": "Org dalam uji coba",
         "pocs_active": "POC aktif",
         "pocs_ending_7d": "POC berakhir dalam 7 hari"
       },
@@ -20339,6 +20424,7 @@
     "orgs": {
       "title": "Organisasi",
       "subtitle": "Semua organisasi di platform, lengkap dengan paket, siklus hidup, dan kesehatan.",
+      "subtitle_install": "Semua organisasi di platform, beserta paket dan statusnya.",
       "create_desc": "Membuat organisasi kosong. Anda dapat mengundang admin-nya setelahnya.",
       "export": "Ekspor CSV",
       "export_failed": "Ekspor gagal.",
@@ -20470,6 +20556,10 @@
       "plan_confirm_desc": "Memindahkan {{name}} dari {{from}} ke {{to}}. Batas dan fitur berubah seketika. Data tetap dipertahankan.",
       "plan_confirm_free": "Memindahkan {{name}} dari {{from}} ke paket gratis. Fitur berbayar dan batas yang lebih tinggi langsung nonaktif. Data tetap dipertahankan.",
       "plan_confirm": "Beralih ke {{plan}}",
+      "plan_keep": "Pertahankan {{plan}}",
+      "plan_keep_title": "Pertahankan {{plan}} setelah uji coba?",
+      "plan_keep_desc": "Mengakhiri uji coba gratis sekarang dan mempertahankan {{name}} di {{plan}} tanpa tanggal berakhir. Tidak ada yang ditagih.",
+      "plan_keep_done": "Uji coba berakhir. Organisasi tetap di {{plan}}.",
       "reset_credits_title": "Reset kredit AI yang terpakai?",
       "reset_credits_desc": "Mengembalikan kredit AI yang terpakai milik organisasi ini ke 0. Kredit yang dibeli dan kredit paket tidak berubah.",
       "limits_desc": "Hasil akhir paket dan konfigurasi saat ini untuk setiap fitur.",
@@ -20517,7 +20607,7 @@
       "tags": "Tag",
       "tags_hint": "Huruf kecil, maksimal 20",
       "no_tags": "Tanpa tag",
-      "tag_placeholder": "mis. enterprise-lead",
+      "tag_placeholder": "mis. eu-region",
       "add_tag": "Tambah",
       "remove_tag": "Hapus tag {{tag}}",
       "tags_max": "Satu organisasi dapat memiliki hingga 20 tag.",
@@ -20725,7 +20815,9 @@
         "banner_hint": "Login atau perubahan konten apa pun juga membatalkannya.",
         "keep": "Pertahankan organisasi",
         "kept_toast": "Penghapusan dibatalkan. Organisasi tetap ada."
-      }
+      },
+      "tags_only": "Tag",
+      "tags_only_desc": "Beri tag pada organisasi agar mudah ditemukan nanti."
     },
     "pocs": {
       "title": "POC",
@@ -20821,7 +20913,9 @@
       "restores": "Kembali ke {{plan}} setelah",
       "end_desc_paid": "Kembali ke paket {{plan}} dan tetap aktif. Data disimpan.",
       "converted_label": "Dikonversi",
-      "converted_on": "Dikonversi {{date}}"
+      "converted_on": "Dikonversi {{date}}",
+      "send_link": "Kirim tautan masuk admin ke kontak",
+      "send_link_hint": "Mengirim tautan ke kontak yang menjadikannya admin organisasi."
     },
     "automations": {
       "title": "Otomatisasi",
@@ -21305,7 +21399,8 @@
       "emails_send": "Kirim email ke organisasi dan jalankan kampanye",
       "orgs_config": "Edit konfigurasi mentah organisasi",
       "impersonation_readonly": "Impersonasi anggota (hanya baca)",
-      "impersonation_full": "Impersonasi anggota dengan akses penuh"
+      "impersonation_full": "Impersonasi anggota dengan akses penuh",
+      "orgs_access": "Mengirim tautan akses admin"
     },
     "system": {
       "title": "Sistem",
@@ -22227,7 +22322,58 @@
       "bulk_errors": "Gagal: {{count}}",
       "bulk_running_banner": "Penghapusan massal berjalan: {{done}} dari {{total}} diperiksa",
       "bulk_view": "Lihat progres",
-      "deleted_many_toast": "Organisasi dihapus: {{count}}"
+      "deleted_many_toast": "Organisasi dihapus: {{count}}",
+      "force": {
+        "cta": "Paksa hapus",
+        "row_desc": "Hapus sekarang, apa pun kata pengaman pembersihan. Cadangan disimpan setahun dan bisa dipulihkan.",
+        "title_one": "Paksa hapus {{count}} organisasi?",
+        "title_other": "Paksa hapus {{count}} organisasi?",
+        "desc": "Organisasi dihapus sekarang, tanpa masa tenggang dan apa pun kata pengaman pembersihan.",
+        "more_one": "dan {{count}} lainnya",
+        "more_other": "dan {{count}} lainnya",
+        "now": "Organisasi dan seluruh isinya hilang seketika: kursus, akses anggota, pengaturan, dan alamatnya.",
+        "backup_one": "Setiap organisasi dicadangkan dulu dan disimpan di penyimpanan privat selama {{count}} hari, bisa dipulihkan dari Penghapusan › Cadangan. Setelah itu, cadangan dan file organisasi dihapus otomatis.",
+        "backup_other": "Setiap organisasi dicadangkan dulu dan disimpan di penyimpanan privat selama {{count}} hari, bisa dipulihkan dari Penghapusan › Cadangan. Setelah itu, cadangan dan file organisasi dihapus otomatis.",
+        "skips": "Dilewati: organisasi demo, organisasi yang dilindungi, dan organisasi dengan paket berbayar (batalkan langganan atau pindahkan ke Gratis dulu).",
+        "not_configured": "Pencadangan belum diatur di deployment ini, jadi hapus paksa dimatikan. Setel LEARNHOUSE_ORG_BACKUP_BUCKET (bucket privat) atau LEARNHOUSE_ORG_BACKUP_DIR.",
+        "too_many": "Maksimal {{max}} organisasi sekaligus. Pilih lebih sedikit.",
+        "reason": "Mengapa dihapus?",
+        "reason_placeholder": "Pendaftaran spam, organisasi uji coba, permintaan pelanggan…",
+        "confirm_one": "Paksa hapus {{count}}",
+        "confirm_other": "Paksa hapus {{count}}",
+        "running_title": "Mencadangkan dan menghapus {{count}} organisasi",
+        "done": "Hapus paksa selesai",
+        "stopped": "Hapus paksa dihentikan",
+        "deleted": "Dicadangkan dan dihapus: {{count}}",
+        "skipped": "Dilewati: {{count}}",
+        "left": "Belum diproses (tidak ada lagi yang dihapus): {{count}}"
+      },
+      "backups": {
+        "tab": "Cadangan",
+        "search": "Cari berdasarkan nama, slug, atau ID",
+        "status_filter": "Status cadangan",
+        "status_all": "Semua cadangan",
+        "status_kept": "Bisa dipulihkan",
+        "status_restored": "Dipulihkan",
+        "status_expired": "Kedaluwarsa",
+        "kept_bucket_one": "Organisasi yang dihapus paksa disimpan di bucket privat selama {{count}} hari, lalu dihapus otomatis.",
+        "kept_bucket_other": "Organisasi yang dihapus paksa disimpan di bucket privat selama {{count}} hari, lalu dihapus otomatis.",
+        "kept_directory_one": "Organisasi yang dihapus paksa disimpan di direktori privat selama {{count}} hari, lalu dihapus otomatis.",
+        "kept_directory_other": "Organisasi yang dihapus paksa disimpan di direktori privat selama {{count}} hari, lalu dihapus otomatis.",
+        "empty": "Belum ada cadangan",
+        "empty_desc": "Organisasi yang Anda hapus paksa dicadangkan di sini dan bisa dipulihkan sampai cadangan kedaluwarsa.",
+        "deleted_by": "Dihapus {{when}} oleh {{who}}",
+        "size": "{{rows}} baris · {{size}}",
+        "expires": "Bisa dipulihkan hingga {{date}}",
+        "restored_on": "Dipulihkan pada {{date}} oleh {{who}}",
+        "expired_on": "Kedaluwarsa pada {{date}}",
+        "restore": "Pulihkan",
+        "restore_title": "Pulihkan {{name}}?",
+        "restore_desc": "Organisasi kembali seperti saat dihapus: konten, pengaturan, anggota, dan file.",
+        "restore_members": "Anggota yang akunnya sudah dihapus sejak itu tidak ikut kembali.",
+        "restore_billing": "Langganan yang dibatalkan tidak dimulai lagi: atur paketnya ulang jika mereka membayar.",
+        "restored_toast": "{{name}} sudah kembali"
+      }
     },
     "settings": {
       "title": "Pengaturan platform",
@@ -23089,6 +23235,43 @@
         "admin_logged_in": "Seorang admin masuk lagi setelah mendaftar",
         "has_content": "Item konten yang dibuat: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Akses admin",
+      "desc": "Kirim tautan agar seseorang mendaftar atau masuk sebagai admin organisasi ini.",
+      "email": "Email",
+      "send": "Kirim tautan",
+      "send_again": "Kirim lagi",
+      "copy_instead": "Salin tautan",
+      "note": "Catatan",
+      "note_placeholder": "Ditampilkan di email, misalnya “Ruang kerja Anda sudah siap.”",
+      "add_note": "Tambahkan catatan",
+      "how": "Mereka membuat kata sandi atau masuk, lalu tiba di dasbor sebagai admin. Tautan berlaku {{days}} hari.",
+      "empty": "Belum ada tautan yang dikirim.",
+      "copy": "Salin",
+      "resend": "Kirim lagi",
+      "revoke": "Tarik",
+      "revoke_title": "Tarik tautan ini?",
+      "revoke_desc": "Tautan yang dikirim ke {{email}} tidak akan berfungsi lagi. Anda bisa mengirim yang baru nanti.",
+      "copied_toast": "Tautan disalin",
+      "sent_toast": "Tautan dikirim ke {{email}}",
+      "email_failed": "Tautan untuk {{email}} sudah dibuat, tetapi email gagal dikirim. Salin tautannya saja.",
+      "send_failed": "Tidak dapat membuat tautan",
+      "revoked_toast": "Tautan ditarik",
+      "accepted_meta": "{{name}} bergabung pada {{date}}",
+      "sent_meta": "Dikirim {{date}}",
+      "created_meta": "Dibuat {{date}}",
+      "by": "oleh {{name}}",
+      "not_delivered": "email tidak terkirim",
+      "status": {
+        "pending": "Menunggu",
+        "accepted": "Bergabung",
+        "expired": "Kedaluwarsa",
+        "revoked": "Ditarik",
+        "declined": "Ditolak"
+      },
+      "expires_in_one": "kedaluwarsa dalam {{count}} hari",
+      "expires_in_other": "kedaluwarsa dalam {{count}} hari"
     }
   },
   "background_tasks": {
@@ -31614,7 +31797,8 @@
       "suggestion_accepted": "Suntingan diterima",
       "suggestion_rejected": "Suntingan ditolak",
       "suggestion_changes_requested": "Perlu perubahan",
-      "feedback_reply": "Balasan atas umpan balik Anda"
+      "feedback_reply": "Balasan atas umpan balik Anda",
+      "content_reported": "Konten dilaporkan"
     },
     "copy": {
       "assignment_graded": "Dinilai: {{assignment}}",
@@ -31688,7 +31872,9 @@
       "suggestion_rejected": "{{actor}} menolak suntingan Anda pada {{activity}}",
       "suggestion_changes_requested": "{{actor}} meminta perubahan pada suntingan Anda di {{activity}}",
       "feedback_reply": "{{actor}} membalas umpan balik Anda pada {{activity}}",
-      "feedback_reply_many": "{{count}} balasan baru atas umpan balik Anda pada {{activity}}"
+      "feedback_reply_many": "{{count}} balasan baru atas umpan balik Anda pada {{activity}}",
+      "content_reported": "{{actor}} melaporkan sesuatu untuk ditinjau",
+      "content_reported_many": "Laporan baru untuk ditinjau: {{count}}"
     },
     "routing": {
       "short": "Siapa yang diberi tahu",
@@ -31914,6 +32100,7 @@
     "viewing_as": "Melihat sebagai",
     "viewing_as_name": "Melihat sebagai {{name}}",
     "menu": "Menu impersonasi",
+    "move": "Pindahkan bilah (seret, atau gunakan tombol panah)",
     "read_only": "Hanya baca",
     "end": "Akhiri",
     "end_long": "Akhiri impersonasi",

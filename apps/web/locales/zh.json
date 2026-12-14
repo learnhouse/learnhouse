@@ -4412,7 +4412,18 @@
     "video_open_original": "打开视频",
     "video_transcript": "文字稿",
     "video_transcript_language": "文字稿语言",
-    "video_transcript_failed": "无法加载文字稿。"
+    "video_transcript_failed": "无法加载文字稿。",
+    "thumbnail": {
+      "title": "缩略图",
+      "hint": "在视频播放前及课程中的视频卡片上显示。建议使用 16:9 的图片。",
+      "upload": "上传图片",
+      "replace": "替换",
+      "remove": "移除",
+      "default": "默认",
+      "saved": "缩略图已保存",
+      "removed": "缩略图已移除",
+      "failed": "无法保存缩略图"
+    }
   },
   "embed": {
     "not_supported_title": "不支持此活动",
@@ -8541,6 +8552,7 @@
           "days_n": "{{count}} 天"
         },
         "extended_locked": "保留数据超过一年需要 Enterprise 套餐。",
+        "extended_locked_plan": "保留这么长时间的数据需要 {{plan}} 套餐。",
         "privacy_title": "隐私",
         "track_anonymous": "统计未登录的访客",
         "track_anonymous_description": "包括没有账户的人对页面和课程的浏览。统计时不使用 Cookie，而是使用每天更换的匿名 ID。",
@@ -8828,7 +8840,8 @@
           "analytics": "分析",
           "sign_in": "登录",
           "two_factor": "两步验证",
-          "signups_invite": "注册与邀请"
+          "signups_invite": "注册与邀请",
+          "reports": "举报"
         },
         "pages": {
           "users": {
@@ -8870,12 +8883,71 @@
           "signups_invite": {
             "title": "注册与邀请",
             "subtitle": "邀请成员、选择加入方式并分享邀请码"
+          },
+          "reports": {
+            "title": "举报",
+            "subtitle": "审核成员在社区和消息中举报的内容"
           }
         },
         "mobile": {
           "title": "仅限桌面设备",
           "message1": "此页面仅在桌面设备上可用。",
           "message2": "请切换到桌面设备以查看和管理用户设置。"
+        },
+        "reports": {
+          "filter_label": "举报状态",
+          "status": {
+            "open": "待处理",
+            "resolved": "已处理",
+            "dismissed": "已驳回"
+          },
+          "reasons": {
+            "spam": "垃圾信息",
+            "harassment": "骚扰",
+            "hate": "仇恨",
+            "sexual": "色情内容",
+            "violence": "暴力",
+            "self_harm": "自残",
+            "other": "其他"
+          },
+          "targets": {
+            "discussion": "讨论",
+            "comment": "回复",
+            "message": "消息",
+            "user": "用户"
+          },
+          "open_count": "待处理举报：{{count}}",
+          "about_person": "针对用户的举报",
+          "no_snapshot": "此举报未保存任何文本",
+          "details": "举报人备注：",
+          "reported_user": "被举报：",
+          "reporter": "举报人：",
+          "unknown_user": "已删除的账户",
+          "note": "管理员备注：",
+          "view_discussion": "打开讨论",
+          "actions": {
+            "resolve": "处理",
+            "dismiss": "驳回",
+            "remove": "删除并处理"
+          },
+          "remove_confirm_title": "删除此内容？",
+          "remove_confirm_body": "被举报的内容将对所有人删除，相关的所有待处理举报都会被标记为已处理。此操作无法撤销。",
+          "toast": {
+            "resolved": "举报已处理",
+            "dismissed": "举报已驳回",
+            "removed": "内容已删除，举报已处理",
+            "error": "无法更新举报"
+          },
+          "empty_open_title": "没有待处理的举报",
+          "empty_open_body": "成员举报讨论、回复、消息或用户后，会显示在这里。",
+          "empty_closed_title": "暂无内容",
+          "error_title": "无法加载举报",
+          "retry": "重试",
+          "page_of": "第 {{page}} 页，共 {{pages}} 页",
+          "previous": "上一页",
+          "next": "下一页",
+          "not_admin_title": "只有管理员可以审核举报",
+          "not_admin_body": "请向此组织的管理员申请访问权限。"
         }
       },
       "analytics": {
@@ -15382,7 +15454,8 @@
       "end_at": "停止于",
       "end_time": "结束时间",
       "trim_hint": "例如 1:30。留空即播放到结尾。",
-      "trim": "裁剪"
+      "trim": "裁剪",
+      "video_thumbnail_hint": "在视频播放前显示。"
     },
     "history": {
       "named": "版本已命名",
@@ -19715,9 +19788,9 @@
       "top_referrers": "热门来源",
       "direct": "直接访问",
       "plan_free_desc": "适用于小型团队的基础功能",
-      "plan_standard_desc": "自定义域名、更多存储空间",
-      "plan_pro_desc": "高级分析、API 访问",
-      "plan_enterprise_desc": "多组织，一切无限制",
+      "plan_standard_desc": "支付、社区、AI 和数据分析",
+      "plan_pro_desc": "自定义域名、证书、API 和 MCP",
+      "plan_enterprise_desc": "Hub、自托管、管理员不限",
       "failed_update_plan": "更新方案失败（{{status}}）",
       "network_error": "网络错误",
       "save_plan": "保存方案",
@@ -19921,7 +19994,9 @@
       "logo_failed": "组织已创建,但标志上传失败。",
       "color": "品牌颜色",
       "color_invalid": "请使用 #1d4ed8 这样的十六进制颜色",
-      "language": "默认语言"
+      "language": "默认语言",
+      "send_link": "发送管理员登录链接",
+      "send_link_hint": "向上方地址发送一个链接，使其成为本组织的管理员。"
     },
     "org_list": {
       "na": "不适用",
@@ -19934,8 +20009,10 @@
       "plan_all": "全部",
       "plan_free": "免费版",
       "plan_paid": "付费",
+      "plan_trial": "试用",
       "plan_standard": "标准版",
       "plan_pro": "专业版",
+      "plan_business": "Business",
       "plan_enterprise": "企业版",
       "sort_label": "排序：",
       "sort_id": "默认",
@@ -20121,7 +20198,9 @@
       "open_menu": "打开菜单",
       "close_menu": "关闭菜单",
       "more": "更多",
-      "account_menu": "账户菜单"
+      "account_menu": "账户菜单",
+      "page_not_found": "找不到页面",
+      "page_not_found_desc": "此页面不属于这个 Backoffice。"
     },
     "nav": {
       "group_platform": "平台",
@@ -20218,7 +20297,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (旧版)",
+      "personal-family": "Family (旧版)",
+      "trial": "试用",
+      "trial_of": "{{plan}} 试用"
     },
     "lifecycle": {
       "active": "活跃",
@@ -20294,6 +20378,7 @@
         "users_new_other": "新增用户（{{count}} 天）",
         "active_orgs_7d": "活跃组织（7 天）",
         "paid_orgs": "付费组织",
+        "trial_orgs": "试用中的组织",
         "pocs_active": "进行中的 POC",
         "pocs_ending_7d": "7 天内结束的 POC"
       },
@@ -20342,6 +20427,7 @@
     "orgs": {
       "title": "组织",
       "subtitle": "平台上的每个组织，包含套餐、生命周期和健康状况。",
+      "subtitle_install": "平台上的所有组织及其套餐和状态。",
       "create_desc": "创建一个空组织。之后可以邀请其管理员。",
       "export": "导出 CSV",
       "export_failed": "导出失败。",
@@ -20473,6 +20559,10 @@
       "plan_confirm_desc": "将 {{name}} 从 {{from}} 改为 {{to}}。限额和功能会立即变化。数据会保留。",
       "plan_confirm_free": "将 {{name}} 从 {{from}} 改为免费套餐。付费功能和更高的限额会立即关闭。数据会保留。",
       "plan_confirm": "切换到 {{plan}}",
+      "plan_keep": "保留 {{plan}}",
+      "plan_keep_title": "试用后保留 {{plan}}？",
+      "plan_keep_desc": "立即结束免费试用，并让 {{name}} 继续使用 {{plan}}，不设结束日期。不会向任何人收费。",
+      "plan_keep_done": "试用已结束。该组织继续使用 {{plan}}。",
       "reset_credits_title": "重置已用 AI 额度？",
       "reset_credits_desc": "将此组织已用的 AI 额度重置为 0。已购买的额度和套餐额度保持不变。",
       "limits_desc": "当前套餐和配置对每项功能的实际生效结果。",
@@ -20520,7 +20610,7 @@
       "tags": "标签",
       "tags_hint": "小写，最多 20 个",
       "no_tags": "无标签",
-      "tag_placeholder": "例如 enterprise-lead",
+      "tag_placeholder": "例如 eu-region",
       "add_tag": "添加",
       "remove_tag": "移除标签 {{tag}}",
       "tags_max": "一个组织最多可以有 20 个标签。",
@@ -20728,7 +20818,9 @@
         "confirm_desc_other": "立即将预览的消息通过邮件发送给 {{name}} 的 {{count}} 位管理员，发送后无法撤回。",
         "sent_one": "已发送给 {{count}} 人",
         "sent_other": "已发送给 {{count}} 人"
-      }
+      },
+      "tags_only": "标签",
+      "tags_only_desc": "为组织添加标签，方便以后查找。"
     },
     "pocs": {
       "title": "POC",
@@ -20824,7 +20916,9 @@
       "restores": "结束后恢复为{{plan}}",
       "end_desc_paid": "将恢复为{{plan}}套餐并保持活跃，数据会保留。",
       "converted_label": "已转化",
-      "converted_on": "{{date}} 转化"
+      "converted_on": "{{date}} 转化",
+      "send_link": "向联系人发送管理员登录链接",
+      "send_link_hint": "向联系人发送一个链接，使其成为该组织的管理员。"
     },
     "automations": {
       "title": "自动化",
@@ -21308,7 +21402,8 @@
       "emails_send": "向组织发送邮件并运行营销活动",
       "orgs_config": "编辑组织的原始配置",
       "impersonation_readonly": "模拟成员（只读）",
-      "impersonation_full": "以完全访问权限模拟成员"
+      "impersonation_full": "以完全访问权限模拟成员",
+      "orgs_access": "发送管理员访问链接"
     },
     "system": {
       "title": "系统",
@@ -22230,7 +22325,58 @@
       "bulk_errors": "失败：{{count}}",
       "bulk_running_banner": "批量删除进行中：已检查 {{done}} / {{total}}",
       "bulk_view": "查看进度",
-      "deleted_many_toast": "已删除组织：{{count}}"
+      "deleted_many_toast": "已删除组织：{{count}}",
+      "force": {
+        "cta": "强制删除",
+        "row_desc": "立即删除，不管清理防护怎么说。备份会保留一年，可以恢复。",
+        "title_one": "强制删除 {{count}} 个组织？",
+        "title_other": "强制删除 {{count}} 个组织？",
+        "desc": "它们会立即删除，没有宽限期，不管清理防护怎么说。",
+        "more_one": "以及另外 {{count}} 个",
+        "more_other": "以及另外 {{count}} 个",
+        "now": "组织及其中的一切会立刻消失：课程、成员的访问权限、设置和地址。",
+        "backup_one": "每个组织都会先备份，并在私有存储中保留 {{count}} 天，可从 删除 › 备份 恢复。之后备份和组织的文件会自动删除。",
+        "backup_other": "每个组织都会先备份，并在私有存储中保留 {{count}} 天，可从 删除 › 备份 恢复。之后备份和组织的文件会自动删除。",
+        "skips": "会跳过：演示组织、受保护的组织，以及使用付费套餐的组织（请先取消订阅或改为免费版）。",
+        "not_configured": "此部署尚未设置备份，因此强制删除已关闭。请设置 LEARNHOUSE_ORG_BACKUP_BUCKET（私有存储桶）或 LEARNHOUSE_ORG_BACKUP_DIR。",
+        "too_many": "一次最多 {{max}} 个组织。请少选一些。",
+        "reason": "为什么删除它们？",
+        "reason_placeholder": "垃圾注册、测试组织、客户要求…",
+        "confirm_one": "强制删除 {{count}} 个",
+        "confirm_other": "强制删除 {{count}} 个",
+        "running_title": "正在备份并删除 {{count}} 个组织",
+        "done": "强制删除已完成",
+        "stopped": "强制删除已停止",
+        "deleted": "已备份并删除：{{count}}",
+        "skipped": "已跳过：{{count}}",
+        "left": "未处理（其余均未删除）：{{count}}"
+      },
+      "backups": {
+        "tab": "备份",
+        "search": "按名称、slug 或 ID 搜索",
+        "status_filter": "备份状态",
+        "status_all": "所有备份",
+        "status_kept": "可恢复",
+        "status_restored": "已恢复",
+        "status_expired": "已过期",
+        "kept_bucket_one": "被强制删除的组织会在私有存储桶中保留 {{count}} 天，然后自动删除。",
+        "kept_bucket_other": "被强制删除的组织会在私有存储桶中保留 {{count}} 天，然后自动删除。",
+        "kept_directory_one": "被强制删除的组织会在私有目录中保留 {{count}} 天，然后自动删除。",
+        "kept_directory_other": "被强制删除的组织会在私有目录中保留 {{count}} 天，然后自动删除。",
+        "empty": "还没有备份",
+        "empty_desc": "你强制删除的组织会在这里备份，备份过期前都可以恢复。",
+        "deleted_by": "{{who}} 于 {{when}} 删除",
+        "size": "{{rows}} 行 · {{size}}",
+        "expires": "可恢复至 {{date}}",
+        "restored_on": "{{who}} 于 {{date}} 恢复",
+        "expired_on": "{{date}} 已过期",
+        "restore": "恢复",
+        "restore_title": "恢复 {{name}}？",
+        "restore_desc": "组织会恢复成删除时的样子：内容、设置、成员和文件。",
+        "restore_members": "之后账户被删除的成员不会恢复。",
+        "restore_billing": "已取消的订阅不会重新开始：如果他们付费，请重新设置套餐。",
+        "restored_toast": "{{name}} 已恢复"
+      }
     },
     "settings": {
       "title": "平台设置",
@@ -23092,6 +23238,43 @@
         "admin_logged_in": "有管理员在注册后再次登录",
         "has_content": "已创建的内容项：{{count}}"
       }
+    },
+    "access_links": {
+      "title": "管理员访问",
+      "desc": "给某人发送一个链接，让其以本组织管理员身份注册或登录。",
+      "email": "邮箱",
+      "send": "发送链接",
+      "send_again": "重新发送",
+      "copy_instead": "复制链接",
+      "note": "备注",
+      "note_placeholder": "显示在邮件中，例如“你的工作区已准备好。”",
+      "add_note": "添加备注",
+      "how": "对方设置密码或登录后，会以管理员身份进入仪表板。链接有效期为 {{days}} 天。",
+      "empty": "尚未发送任何链接。",
+      "copy": "复制",
+      "resend": "重新发送",
+      "revoke": "撤回",
+      "revoke_title": "撤回此链接？",
+      "revoke_desc": "发送给 {{email}} 的链接将失效。你之后可以再发送新链接。",
+      "copied_toast": "链接已复制",
+      "sent_toast": "链接已发送至 {{email}}",
+      "email_failed": "已为 {{email}} 创建链接，但邮件发送失败。请改为复制链接。",
+      "send_failed": "无法创建链接",
+      "revoked_toast": "链接已撤回",
+      "accepted_meta": "{{name}} 于 {{date}} 加入",
+      "sent_meta": "发送于 {{date}}",
+      "created_meta": "创建于 {{date}}",
+      "by": "由 {{name}} 发送",
+      "not_delivered": "邮件未送达",
+      "status": {
+        "pending": "等待中",
+        "accepted": "已加入",
+        "expired": "已过期",
+        "revoked": "已撤回",
+        "declined": "已拒绝"
+      },
+      "expires_in_one": "{{count}} 天后过期",
+      "expires_in_other": "{{count}} 天后过期"
     }
   },
   "background_tasks": {
@@ -31617,7 +31800,8 @@
       "suggestion_accepted": "修改已采纳",
       "suggestion_rejected": "修改已拒绝",
       "suggestion_changes_requested": "需要修改",
-      "feedback_reply": "对你反馈的回复"
+      "feedback_reply": "对你反馈的回复",
+      "content_reported": "内容被举报"
     },
     "copy": {
       "assignment_graded": "已批改：{{assignment}}",
@@ -31691,7 +31875,9 @@
       "suggestion_rejected": "{{actor}} 拒绝了你对 {{activity}} 的修改",
       "suggestion_changes_requested": "{{actor}} 要求修改你对 {{activity}} 的修改",
       "feedback_reply": "{{actor}} 回复了你在 {{activity}} 的反馈",
-      "feedback_reply_many": "你在 {{activity}} 的反馈有 {{count}} 条新回复"
+      "feedback_reply_many": "你在 {{activity}} 的反馈有 {{count}} 条新回复",
+      "content_reported": "{{actor}} 举报了需要审核的内容",
+      "content_reported_many": "{{count}} 条新举报待审核"
     },
     "routing": {
       "short": "通知对象",
@@ -31917,6 +32103,7 @@
     "viewing_as": "正在以此身份查看",
     "viewing_as_name": "正在以 {{name}} 的身份查看",
     "menu": "模拟菜单",
+    "move": "移动栏（拖动或使用方向键）",
     "read_only": "只读",
     "end": "结束",
     "end_long": "结束模拟",

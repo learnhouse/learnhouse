@@ -47,6 +47,7 @@ from src.db.notifications import (
     audience_of_category,
     meta_for,
 )
+from src.services.moderation.user_blocks import blocked_pairs
 
 logger = logging.getLogger(__name__)
 
@@ -237,6 +238,11 @@ async def _write(session: AsyncSession, items: list[NotificationInput]) -> tuple
         select(NotificationPreference).where(NotificationPreference.user_id.in_(user_ids))  # type: ignore[attr-defined]
     )).scalars().all()}
     items = [i for i in items if wants_channel(prefs.get(i.user_id), meta_for(i.type).category, "in_app")]
+    # Nothing caused by someone the recipient blocked (replies, mentions, messages).
+    pairs = {(i.user_id, i.actor_id) for i in items if i.actor_id and i.actor_id != i.user_id}
+    if pairs:
+        blocked = await blocked_pairs(pairs, session)
+        items = [i for i in items if (i.user_id, i.actor_id) not in blocked]
     if not items:
         return [], []
 

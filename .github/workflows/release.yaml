@@ -188,7 +188,7 @@ jobs:
                 color: 3066993,
                 fields: [
                   {name: "Install", value: "`npx learnhouse setup`", inline: true},
-                  {name: "Upgrade", value: ("`npx learnhouse update --version " + $version + "`"), inline: true},
+                  {name: "Upgrade", value: ("`npx learnhouse update --to " + $version + "`"), inline: true},
                   {name: "Docker", value: ("`docker pull ghcr.io/learnhouse/app:" + $version + "`"), inline: false}
                 ],
                 thumbnail: {url: "https://github.com/learnhouse.png"},

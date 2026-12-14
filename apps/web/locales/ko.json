@@ -4409,7 +4409,18 @@
     "video_open_original": "동영상 열기",
     "video_transcript": "스크립트",
     "video_transcript_language": "스크립트 언어",
-    "video_transcript_failed": "스크립트를 불러오지 못했습니다."
+    "video_transcript_failed": "스크립트를 불러오지 못했습니다.",
+    "thumbnail": {
+      "title": "썸네일",
+      "hint": "동영상 재생 전과 강좌의 카드에 표시됩니다. 16:9 이미지가 가장 잘 맞습니다.",
+      "upload": "이미지 업로드",
+      "replace": "교체",
+      "remove": "제거",
+      "default": "기본값",
+      "saved": "썸네일을 저장했습니다",
+      "removed": "썸네일을 제거했습니다",
+      "failed": "썸네일을 저장하지 못했습니다"
+    }
   },
   "embed": {
     "not_supported_title": "이 활동은 지원되지 않습니다",
@@ -8538,6 +8549,7 @@
           "days_n": "{{count}}일"
         },
         "extended_locked": "1년이 넘는 데이터 보관은 Enterprise 플랜에서 사용할 수 있습니다.",
+        "extended_locked_plan": "이 기간 동안 데이터를 보관하려면 {{plan}} 요금제가 필요합니다.",
         "privacy_title": "개인정보 보호",
         "track_anonymous": "로그인하지 않은 방문자 집계",
         "track_anonymous_description": "계정이 없는 사람의 페이지 및 강좌 조회를 포함합니다. 쿠키 없이 매일 바뀌는 익명 ID로 집계됩니다.",
@@ -8825,7 +8837,8 @@
           "analytics": "분석",
           "sign_in": "로그인",
           "two_factor": "2단계 인증",
-          "signups_invite": "가입 및 초대"
+          "signups_invite": "가입 및 초대",
+          "reports": "신고"
         },
         "pages": {
           "users": {
@@ -8867,12 +8880,71 @@
           "signups_invite": {
             "title": "가입 및 초대",
             "subtitle": "사람들을 초대하고, 참여 방식을 선택하고, 초대 코드를 공유하세요"
+          },
+          "reports": {
+            "title": "신고",
+            "subtitle": "멤버가 커뮤니티와 메시지에서 신고한 내용을 검토하세요"
           }
         },
         "mobile": {
           "title": "데스크톱 전용",
           "message1": "이 페이지는 데스크톱 기기에서만 액세스할 수 있습니다.",
           "message2": "사용자 설정을 보고 관리하려면 데스크톱으로 전환해 주세요."
+        },
+        "reports": {
+          "filter_label": "신고 상태",
+          "status": {
+            "open": "열림",
+            "resolved": "처리됨",
+            "dismissed": "기각됨"
+          },
+          "reasons": {
+            "spam": "스팸",
+            "harassment": "괴롭힘",
+            "hate": "혐오",
+            "sexual": "성적인 콘텐츠",
+            "violence": "폭력",
+            "self_harm": "자해",
+            "other": "기타"
+          },
+          "targets": {
+            "discussion": "토론",
+            "comment": "답글",
+            "message": "메시지",
+            "user": "사용자"
+          },
+          "open_count": "열린 신고: {{count}}건",
+          "about_person": "사용자에 대한 신고",
+          "no_snapshot": "이 신고와 함께 저장된 텍스트가 없습니다",
+          "details": "신고자 메모:",
+          "reported_user": "신고 대상:",
+          "reporter": "신고자:",
+          "unknown_user": "삭제된 계정",
+          "note": "관리자 메모:",
+          "view_discussion": "토론 열기",
+          "actions": {
+            "resolve": "처리",
+            "dismiss": "기각",
+            "remove": "삭제 후 처리"
+          },
+          "remove_confirm_title": "이 콘텐츠를 삭제할까요?",
+          "remove_confirm_body": "신고된 콘텐츠가 모두에게서 삭제되고 이에 대한 열린 신고가 모두 처리됩니다. 되돌릴 수 없습니다.",
+          "toast": {
+            "resolved": "신고를 처리했습니다",
+            "dismissed": "신고를 기각했습니다",
+            "removed": "콘텐츠를 삭제하고 신고를 처리했습니다",
+            "error": "신고를 업데이트할 수 없습니다"
+          },
+          "empty_open_title": "열린 신고가 없습니다",
+          "empty_open_body": "멤버가 토론, 답글, 메시지 또는 사용자를 신고하면 여기에 표시됩니다.",
+          "empty_closed_title": "아직 아무것도 없습니다",
+          "error_title": "신고를 불러올 수 없습니다",
+          "retry": "다시 시도",
+          "page_of": "{{page}} / {{pages}} 페이지",
+          "previous": "이전",
+          "next": "다음",
+          "not_admin_title": "관리자만 신고를 검토할 수 있습니다",
+          "not_admin_body": "이 조직의 관리자에게 접근 권한을 요청하세요."
         }
       },
       "analytics": {
@@ -15379,7 +15451,8 @@
       "end_at": "정지 시간",
       "end_time": "종료 시간",
       "trim_hint": "예: 1:30. 끝까지 재생하려면 비워 두세요.",
-      "trim": "자르기"
+      "trim": "자르기",
+      "video_thumbnail_hint": "동영상 재생 전에 표시됩니다."
     },
     "history": {
       "named": "버전 이름이 지정되었습니다",
@@ -19712,9 +19785,9 @@
       "top_referrers": "상위 유입 경로",
       "direct": "직접",
       "plan_free_desc": "소규모 팀을 위한 기본 기능",
-      "plan_standard_desc": "사용자 지정 도메인, 더 많은 저장 공간",
-      "plan_pro_desc": "고급 분석, API 접근",
-      "plan_enterprise_desc": "멀티 조직, 모든 것 무제한",
+      "plan_standard_desc": "결제, 커뮤니티, AI, 분석",
+      "plan_pro_desc": "맞춤 도메인, 수료증, API, MCP",
+      "plan_enterprise_desc": "허브, 자체 호스팅, 관리자 무제한",
       "failed_update_plan": "플랜을 업데이트하지 못했습니다 ({{status}})",
       "network_error": "네트워크 오류",
       "save_plan": "플랜 저장",
@@ -19918,7 +19991,9 @@
       "logo_failed": "조직은 만들었지만 로고 업로드에 실패했습니다.",
       "color": "브랜드 색상",
       "color_invalid": "#1d4ed8 같은 16진수 색상을 사용하세요",
-      "language": "기본 언어"
+      "language": "기본 언어",
+      "send_link": "관리자 로그인 링크 보내기",
+      "send_link_hint": "위 주소로 이 조직의 관리자가 되는 링크를 보냅니다."
     },
     "org_list": {
       "na": "해당 없음",
@@ -19931,8 +20006,10 @@
       "plan_all": "전체",
       "plan_free": "무료",
       "plan_paid": "유료",
+      "plan_trial": "체험",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "정렬:",
       "sort_id": "기본",
@@ -20118,7 +20195,9 @@
       "open_menu": "메뉴 열기",
       "close_menu": "메뉴 닫기",
       "more": "더 보기",
-      "account_menu": "계정 메뉴"
+      "account_menu": "계정 메뉴",
+      "page_not_found": "페이지를 찾을 수 없습니다",
+      "page_not_found_desc": "이 페이지는 이 Backoffice에 없습니다."
     },
     "nav": {
       "group_platform": "플랫폼",
@@ -20215,7 +20294,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (이전)",
+      "personal-family": "Family (이전)",
+      "trial": "체험",
+      "trial_of": "{{plan}} 체험"
     },
     "lifecycle": {
       "active": "활성",
@@ -20291,6 +20375,7 @@
         "users_new_other": "신규 사용자({{count}}일)",
         "active_orgs_7d": "활성 조직(7일)",
         "paid_orgs": "유료 조직",
+        "trial_orgs": "체험 중인 조직",
         "pocs_active": "활성 POC",
         "pocs_ending_7d": "7일 내 종료되는 POC"
       },
@@ -20339,6 +20424,7 @@
     "orgs": {
       "title": "조직",
       "subtitle": "플랫폼의 모든 조직과 플랜, 라이프사이클, 상태.",
+      "subtitle_install": "플랫폼의 모든 조직과 플랜, 상태입니다.",
       "create_desc": "빈 조직을 만듭니다. 관리자는 나중에 초대할 수 있습니다.",
       "export": "CSV 내보내기",
       "export_failed": "내보내기에 실패했습니다.",
@@ -20470,6 +20556,10 @@
       "plan_confirm_desc": "{{name}}을(를) {{from}}에서 {{to}}(으)로 변경합니다. 한도와 기능이 즉시 바뀝니다. 데이터는 유지됩니다.",
       "plan_confirm_free": "{{name}}을(를) {{from}}에서 무료 플랜으로 변경합니다. 유료 기능과 높은 한도가 즉시 꺼집니다. 데이터는 유지됩니다.",
       "plan_confirm": "{{plan}}(으)로 전환",
+      "plan_keep": "{{plan}} 유지",
+      "plan_keep_title": "체험판 이후에도 {{plan}}을(를) 유지할까요?",
+      "plan_keep_desc": "무료 체험판을 지금 종료하고 {{name}}을(를) 종료일 없이 {{plan}}(으)로 유지합니다. 누구에게도 요금이 청구되지 않습니다.",
+      "plan_keep_done": "체험판이 종료되었습니다. 조직은 {{plan}}(으)로 유지됩니다.",
       "reset_credits_title": "사용한 AI 크레딧을 초기화할까요?",
       "reset_credits_desc": "이 조직의 사용한 AI 크레딧을 0으로 되돌립니다. 구매한 크레딧과 플랜 크레딧은 그대로 유지됩니다.",
       "limits_desc": "현재 플랜과 설정이 각 기능에 적용하는 내용.",
@@ -20517,7 +20607,7 @@
       "tags": "태그",
       "tags_hint": "소문자, 최대 20개",
       "no_tags": "태그 없음",
-      "tag_placeholder": "예: enterprise-lead",
+      "tag_placeholder": "예: eu-region",
       "add_tag": "추가",
       "remove_tag": "태그 {{tag}} 제거",
       "tags_max": "조직에는 태그를 최대 20개까지 지정할 수 있습니다.",
@@ -20725,7 +20815,9 @@
         "confirm_desc_other": "미리 본 메시지를 {{name}}의 관리자 {{count}}명에게 지금 이메일로 보냅니다. 보낸 후에는 취소할 수 없습니다.",
         "sent_one": "{{count}}명에게 보냈습니다",
         "sent_other": "{{count}}명에게 보냈습니다"
-      }
+      },
+      "tags_only": "태그",
+      "tags_only_desc": "나중에 쉽게 찾을 수 있도록 조직에 태그를 붙이세요."
     },
     "pocs": {
       "title": "POC",
@@ -20821,7 +20913,9 @@
       "restores": "종료 후 {{plan}}(으)로 복귀",
       "end_desc_paid": "{{plan}} 플랜으로 돌아가며 활성 상태를 유지합니다. 데이터는 보존됩니다.",
       "converted_label": "전환됨",
-      "converted_on": "{{date}}에 전환됨"
+      "converted_on": "{{date}}에 전환됨",
+      "send_link": "담당자에게 관리자 로그인 링크 보내기",
+      "send_link_hint": "담당자에게 조직의 관리자가 되는 링크를 보냅니다."
     },
     "automations": {
       "title": "자동화",
@@ -21305,7 +21399,8 @@
       "emails_send": "조직에 이메일 보내기 및 캠페인 실행",
       "orgs_config": "조직 원본 설정 편집",
       "impersonation_readonly": "멤버로 대리 접속(읽기 전용)",
-      "impersonation_full": "전체 권한으로 멤버 대리 접속"
+      "impersonation_full": "전체 권한으로 멤버 대리 접속",
+      "orgs_access": "관리자 접근 링크 보내기"
     },
     "system": {
       "title": "시스템",
@@ -22227,7 +22322,58 @@
       "bulk_errors": "실패: {{count}}",
       "bulk_running_banner": "일괄 삭제 진행 중: {{total}}개 중 {{done}}개 확인",
       "bulk_view": "진행 상황 보기",
-      "deleted_many_toast": "삭제된 조직: {{count}}"
+      "deleted_many_toast": "삭제된 조직: {{count}}",
+      "force": {
+        "cta": "강제 삭제",
+        "row_desc": "정리 가드와 상관없이 지금 삭제합니다. 백업은 1년간 보관되며 복원할 수 있습니다.",
+        "title_one": "조직 {{count}}개를 강제 삭제할까요?",
+        "title_other": "조직 {{count}}개를 강제 삭제할까요?",
+        "desc": "유예 기간 없이, 정리 가드와 상관없이 지금 삭제됩니다.",
+        "more_one": "외 {{count}}개",
+        "more_other": "외 {{count}}개",
+        "now": "조직과 그 안의 모든 것(코스, 멤버 접근 권한, 설정, 주소)이 즉시 사라집니다.",
+        "backup_one": "각 조직은 먼저 백업되어 비공개 저장소에 {{count}}일 보관되며, 삭제 › 백업에서 복원할 수 있습니다. 그 후 백업과 조직의 파일은 자동으로 삭제됩니다.",
+        "backup_other": "각 조직은 먼저 백업되어 비공개 저장소에 {{count}}일 보관되며, 삭제 › 백업에서 복원할 수 있습니다. 그 후 백업과 조직의 파일은 자동으로 삭제됩니다.",
+        "skips": "건너뜀: 데모 조직, 보호된 조직, 유료 요금제 조직(먼저 구독을 취소하거나 무료로 바꾸세요).",
+        "not_configured": "이 배포에는 백업이 설정되어 있지 않아 강제 삭제가 꺼져 있습니다. LEARNHOUSE_ORG_BACKUP_BUCKET(비공개 버킷) 또는 LEARNHOUSE_ORG_BACKUP_DIR을 설정하세요.",
+        "too_many": "한 번에 최대 {{max}}개까지 가능합니다. 더 적게 선택하세요.",
+        "reason": "삭제하는 이유가 무엇인가요?",
+        "reason_placeholder": "스팸 가입, 테스트 조직, 고객 요청…",
+        "confirm_one": "{{count}}개 강제 삭제",
+        "confirm_other": "{{count}}개 강제 삭제",
+        "running_title": "조직 {{count}}개를 백업하고 삭제하는 중",
+        "done": "강제 삭제 완료",
+        "stopped": "강제 삭제 중지됨",
+        "deleted": "백업 후 삭제됨: {{count}}",
+        "skipped": "건너뜀: {{count}}",
+        "left": "처리 안 됨(그 외에는 삭제되지 않음): {{count}}"
+      },
+      "backups": {
+        "tab": "백업",
+        "search": "이름, 슬러그 또는 ID로 검색",
+        "status_filter": "백업 상태",
+        "status_all": "모든 백업",
+        "status_kept": "복원 가능",
+        "status_restored": "복원됨",
+        "status_expired": "만료됨",
+        "kept_bucket_one": "강제 삭제된 조직은 비공개 버킷에 {{count}}일 보관된 뒤 자동으로 삭제됩니다.",
+        "kept_bucket_other": "강제 삭제된 조직은 비공개 버킷에 {{count}}일 보관된 뒤 자동으로 삭제됩니다.",
+        "kept_directory_one": "강제 삭제된 조직은 비공개 디렉터리에 {{count}}일 보관된 뒤 자동으로 삭제됩니다.",
+        "kept_directory_other": "강제 삭제된 조직은 비공개 디렉터리에 {{count}}일 보관된 뒤 자동으로 삭제됩니다.",
+        "empty": "아직 백업이 없습니다",
+        "empty_desc": "강제 삭제한 조직은 여기에 백업되며, 백업이 만료될 때까지 복원할 수 있습니다.",
+        "deleted_by": "{{who}}님이 {{when}} 삭제",
+        "size": "{{rows}}행 · {{size}}",
+        "expires": "{{date}}까지 복원 가능",
+        "restored_on": "{{who}}님이 {{date}}에 복원",
+        "expired_on": "{{date}}에 만료됨",
+        "restore": "복원",
+        "restore_title": "{{name}}을(를) 복원할까요?",
+        "restore_desc": "조직이 삭제 당시 상태 그대로 돌아옵니다: 콘텐츠, 설정, 멤버, 파일.",
+        "restore_members": "그 뒤에 계정이 삭제된 멤버는 돌아오지 않습니다.",
+        "restore_billing": "취소된 구독은 다시 시작되지 않습니다. 결제 중이라면 요금제를 다시 설정하세요.",
+        "restored_toast": "{{name}}이(가) 복원되었습니다"
+      }
     },
     "settings": {
       "title": "플랫폼 설정",
@@ -23089,6 +23235,43 @@
         "admin_logged_in": "관리자 한 명이 가입 후 다시 로그인함",
         "has_content": "만든 콘텐츠 항목: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "관리자 접근",
+      "desc": "이 조직의 관리자로 가입하거나 로그인할 수 있는 링크를 보냅니다.",
+      "email": "이메일",
+      "send": "링크 보내기",
+      "send_again": "다시 보내기",
+      "copy_instead": "링크 복사",
+      "note": "메모",
+      "note_placeholder": "이메일에 표시됩니다. 예: “워크스페이스가 준비되었습니다.”",
+      "add_note": "메모 추가",
+      "how": "받은 사람은 비밀번호를 설정하거나 로그인한 뒤 관리자로 대시보드에 들어갑니다. 링크는 {{days}}일 동안 유효합니다.",
+      "empty": "아직 보낸 링크가 없습니다.",
+      "copy": "복사",
+      "resend": "다시 보내기",
+      "revoke": "철회",
+      "revoke_title": "이 링크를 철회할까요?",
+      "revoke_desc": "{{email}}(으)로 보낸 링크가 더 이상 작동하지 않습니다. 나중에 새 링크를 보낼 수 있습니다.",
+      "copied_toast": "링크를 복사했습니다",
+      "sent_toast": "{{email}}(으)로 링크를 보냈습니다",
+      "email_failed": "{{email}}용 링크는 만들었지만 이메일을 보내지 못했습니다. 대신 링크를 복사하세요.",
+      "send_failed": "링크를 만들 수 없습니다",
+      "revoked_toast": "링크를 철회했습니다",
+      "accepted_meta": "{{name}}님이 {{date}}에 참여함",
+      "sent_meta": "{{date}}에 보냄",
+      "created_meta": "{{date}}에 만듦",
+      "by": "보낸 사람 {{name}}",
+      "not_delivered": "이메일 전달 안 됨",
+      "status": {
+        "pending": "대기 중",
+        "accepted": "참여함",
+        "expired": "만료됨",
+        "revoked": "철회됨",
+        "declined": "거절됨"
+      },
+      "expires_in_one": "{{count}}일 후 만료",
+      "expires_in_other": "{{count}}일 후 만료"
     }
   },
   "background_tasks": {
@@ -31614,7 +31797,8 @@
       "suggestion_accepted": "수정 수락됨",
       "suggestion_rejected": "수정 거절됨",
       "suggestion_changes_requested": "변경 요청됨",
-      "feedback_reply": "내 피드백에 대한 답장"
+      "feedback_reply": "내 피드백에 대한 답장",
+      "content_reported": "콘텐츠 신고됨"
     },
     "copy": {
       "assignment_graded": "채점 완료: {{assignment}}",
@@ -31688,7 +31872,9 @@
       "suggestion_rejected": "{{actor}}님이 {{activity}}에 대한 내 수정을 거절했어요",
       "suggestion_changes_requested": "{{actor}}님이 {{activity}}에 대한 내 수정에 변경을 요청했어요",
       "feedback_reply": "{{actor}}님이 {{activity}}의 내 피드백에 답장했어요",
-      "feedback_reply_many": "{{activity}}의 내 피드백에 새 답장이 {{count}}개 있어요"
+      "feedback_reply_many": "{{activity}}의 내 피드백에 새 답장이 {{count}}개 있어요",
+      "content_reported": "{{actor}}님이 검토할 항목을 신고했습니다",
+      "content_reported_many": "검토할 새 신고 {{count}}건"
     },
     "routing": {
       "short": "알림 대상",
@@ -31914,6 +32100,7 @@
     "viewing_as": "보는 중",
     "viewing_as_name": "{{name}}(으)로 보는 중",
     "menu": "대리 접속 메뉴",
+    "move": "막대 이동(드래그하거나 화살표 키 사용)",
     "read_only": "읽기 전용",
     "end": "종료",
     "end_long": "대리 접속 종료",

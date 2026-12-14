@@ -4430,7 +4430,18 @@
     "video_open_original": "Video openen",
     "video_transcript": "Transcript",
     "video_transcript_language": "Taal van het transcript",
-    "video_transcript_failed": "Het transcript kon niet worden geladen."
+    "video_transcript_failed": "Het transcript kon niet worden geladen.",
+    "thumbnail": {
+      "title": "Miniatuur",
+      "hint": "Wordt getoond voordat de video start en op de kaart in de cursus. Een afbeelding van 16:9 werkt het best.",
+      "upload": "Afbeelding uploaden",
+      "replace": "Vervangen",
+      "remove": "Verwijderen",
+      "default": "Standaard",
+      "saved": "Miniatuur opgeslagen",
+      "removed": "Miniatuur verwijderd",
+      "failed": "Miniatuur kon niet worden opgeslagen"
+    }
   },
   "embed": {
     "not_supported_title": "Deze activiteit wordt niet ondersteund",
@@ -8561,6 +8572,7 @@
           "days_n": "{{count}} dagen"
         },
         "extended_locked": "Gegevens langer dan een jaar bewaren is beschikbaar in het Enterprise-abonnement.",
+        "extended_locked_plan": "Gegevens zo lang bewaren is beschikbaar in het {{plan}}-abonnement.",
         "privacy_title": "Privacy",
         "track_anonymous": "Bezoekers tellen die niet zijn ingelogd",
         "track_anonymous_description": "Neem pagina- en cursusweergaven mee van mensen zonder account. Ze worden geteld zonder cookies, met een anonieme ID die elke dag verandert.",
@@ -8856,7 +8868,8 @@
           "analytics": "Analyses",
           "sign_in": "Inloggen",
           "two_factor": "Tweefactorauthenticatie",
-          "signups_invite": "Aanmeldingen & Uitnodigingen"
+          "signups_invite": "Aanmeldingen & Uitnodigingen",
+          "reports": "Meldingen"
         },
         "pages": {
           "users": {
@@ -8898,12 +8911,71 @@
           "signups_invite": {
             "title": "Aanmeldingen & Uitnodigingen",
             "subtitle": "Nodig mensen uit, kies hoe ze lid kunnen worden en deel uitnodigingscodes"
+          },
+          "reports": {
+            "title": "Meldingen",
+            "subtitle": "Bekijk wat leden hebben gemeld in community's en berichten"
           }
         },
         "mobile": {
           "title": "Alleen voor Desktop",
           "message1": "Deze pagina is alleen toegankelijk op desktop-apparaten.",
           "message2": "Schakel over naar een desktop om gebruikersinstellingen te bekijken en te beheren."
+        },
+        "reports": {
+          "filter_label": "Status van melding",
+          "status": {
+            "open": "Open",
+            "resolved": "Afgehandeld",
+            "dismissed": "Afgewezen"
+          },
+          "reasons": {
+            "spam": "Spam",
+            "harassment": "Intimidatie",
+            "hate": "Haat",
+            "sexual": "Seksuele inhoud",
+            "violence": "Geweld",
+            "self_harm": "Zelfbeschadiging",
+            "other": "Overig"
+          },
+          "targets": {
+            "discussion": "Discussie",
+            "comment": "Reactie",
+            "message": "Bericht",
+            "user": "Persoon"
+          },
+          "open_count": "{{count}} open meldingen",
+          "about_person": "Melding over een persoon",
+          "no_snapshot": "Er is geen tekst opgeslagen bij deze melding",
+          "details": "Toelichting van melder:",
+          "reported_user": "Gemeld:",
+          "reporter": "Gemeld door:",
+          "unknown_user": "Verwijderd account",
+          "note": "Notitie van admin:",
+          "view_discussion": "Discussie openen",
+          "actions": {
+            "resolve": "Afhandelen",
+            "dismiss": "Afwijzen",
+            "remove": "Verwijderen en afhandelen"
+          },
+          "remove_confirm_title": "Deze inhoud verwijderen?",
+          "remove_confirm_body": "De gemelde inhoud wordt voor iedereen verwijderd en alle open meldingen erover worden afgehandeld. Dit kan niet ongedaan worden gemaakt.",
+          "toast": {
+            "resolved": "Melding afgehandeld",
+            "dismissed": "Melding afgewezen",
+            "removed": "Inhoud verwijderd, melding afgehandeld",
+            "error": "Melding kon niet worden bijgewerkt"
+          },
+          "empty_open_title": "Geen open meldingen",
+          "empty_open_body": "Als leden een discussie, reactie, bericht of persoon melden, verschijnt dat hier.",
+          "empty_closed_title": "Nog niets hier",
+          "error_title": "Meldingen konden niet worden geladen",
+          "retry": "Opnieuw proberen",
+          "page_of": "Pagina {{page}} van {{pages}}",
+          "previous": "Vorige",
+          "next": "Volgende",
+          "not_admin_title": "Alleen admins kunnen meldingen bekijken",
+          "not_admin_body": "Vraag een admin van deze organisatie om toegang."
         }
       },
       "analytics": {
@@ -15415,7 +15487,8 @@
       "end_at": "Stoppen op",
       "end_time": "Eindtijd",
       "trim_hint": "Bijvoorbeeld 1:30. Laat leeg om tot het eind af te spelen.",
-      "trim": "Inkorten"
+      "trim": "Inkorten",
+      "video_thumbnail_hint": "Wordt getoond voordat de video start."
     },
     "history": {
       "named": "Versie benoemd",
@@ -19759,9 +19832,9 @@
       "top_referrers": "Top-referrers",
       "direct": "Direct",
       "plan_free_desc": "Basisfuncties voor kleine teams",
-      "plan_standard_desc": "Eigen domeinen, meer opslag",
-      "plan_pro_desc": "Geavanceerde analyses, API-toegang",
-      "plan_enterprise_desc": "Multi-org, alles onbeperkt",
+      "plan_standard_desc": "Betalingen, community’s, AI en analyses",
+      "plan_pro_desc": "Eigen domeinen, certificaten, API en MCP",
+      "plan_enterprise_desc": "Hubs, self-hosting, onbeperkt admins",
       "failed_update_plan": "Bijwerken van abonnement mislukt ({{status}})",
       "network_error": "Netwerkfout",
       "save_plan": "Abonnement opslaan",
@@ -19960,7 +20033,9 @@
       "logo_failed": "De organisatie is aangemaakt, maar het uploaden van het logo is mislukt.",
       "color": "Merkkleur",
       "color_invalid": "Gebruik een hexkleur zoals #1d4ed8",
-      "language": "Standaardtaal"
+      "language": "Standaardtaal",
+      "send_link": "Stuur een aanmeldlink als beheerder",
+      "send_link_hint": "Stuurt het adres hierboven een link die diegene beheerder van deze organisatie maakt."
     },
     "org_list": {
       "na": "n.v.t.",
@@ -19975,8 +20050,10 @@
       "plan_all": "Alle",
       "plan_free": "Gratis",
       "plan_paid": "Betaald",
+      "plan_trial": "Proefperiode",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "Sorteren:",
       "sort_id": "Standaard",
@@ -20160,7 +20237,9 @@
       "open_menu": "Menu openen",
       "close_menu": "Menu sluiten",
       "more": "Meer",
-      "account_menu": "Accountmenu"
+      "account_menu": "Accountmenu",
+      "page_not_found": "Pagina niet gevonden",
+      "page_not_found_desc": "Deze pagina hoort niet bij deze Backoffice."
     },
     "nav": {
       "group_platform": "Platform",
@@ -20257,7 +20336,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (oud)",
+      "personal-family": "Family (oud)",
+      "trial": "Proefperiode",
+      "trial_of": "{{plan}}-proefperiode"
     },
     "lifecycle": {
       "active": "Actief",
@@ -20333,6 +20417,7 @@
         "users_new_other": "Nieuwe gebruikers ({{count}} dagen)",
         "active_orgs_7d": "Actieve orgs (7 dagen)",
         "paid_orgs": "Betalende orgs",
+        "trial_orgs": "Orgs in proefperiode",
         "pocs_active": "Actieve POC's",
         "pocs_ending_7d": "POC's die binnen 7 dagen eindigen"
       },
@@ -20381,6 +20466,7 @@
     "orgs": {
       "title": "Organisaties",
       "subtitle": "Alle organisaties op het platform, met plan, status en gezondheid.",
+      "subtitle_install": "Alle organisaties op het platform, met hun abonnement en status.",
       "create_desc": "Maakt een lege organisatie aan. Je kunt daarna de beheerders uitnodigen.",
       "export": "CSV exporteren",
       "export_failed": "De export is mislukt.",
@@ -20512,6 +20598,10 @@
       "plan_confirm_desc": "Verplaatst {{name}} van {{from}} naar {{to}}. Limieten en functies veranderen direct. Gegevens blijven behouden.",
       "plan_confirm_free": "Verplaatst {{name}} van {{from}} naar het gratis plan. Betaalde functies en hogere limieten gaan direct uit. Gegevens blijven behouden.",
       "plan_confirm": "Overstappen naar {{plan}}",
+      "plan_keep": "{{plan}} behouden",
+      "plan_keep_title": "{{plan}} behouden na de proefperiode?",
+      "plan_keep_desc": "Beëindigt de gratis proefperiode nu en houdt {{name}} zonder einddatum op {{plan}}. Er wordt niemand iets in rekening gebracht.",
+      "plan_keep_done": "Proefperiode beëindigd. De organisatie blijft op {{plan}}.",
       "reset_credits_title": "Gebruikte AI-credits resetten?",
       "reset_credits_desc": "Zet de gebruikte AI-credits van deze organisatie terug naar 0. Gekochte credits en plancredits blijven zoals ze zijn.",
       "limits_desc": "Waar het huidige plan en de configuratie op uitkomen voor elke functie.",
@@ -20559,7 +20649,7 @@
       "tags": "Tags",
       "tags_hint": "Kleine letters, maximaal 20",
       "no_tags": "Geen tags",
-      "tag_placeholder": "bijv. enterprise-lead",
+      "tag_placeholder": "bijv. eu-region",
       "add_tag": "Toevoegen",
       "remove_tag": "Tag {{tag}} verwijderen",
       "tags_max": "Een organisatie kan maximaal 20 tags hebben.",
@@ -20767,7 +20857,9 @@
         "banner_hint": "Elke login of inhoudswijziging annuleert haar ook.",
         "keep": "Organisatie behouden",
         "kept_toast": "Verwijdering geannuleerd. De organisatie blijft bestaan."
-      }
+      },
+      "tags_only": "Tags",
+      "tags_only_desc": "Label de organisatie om haar later terug te vinden."
     },
     "pocs": {
       "title": "POC's",
@@ -20863,7 +20955,9 @@
       "restores": "Daarna terug naar {{plan}}",
       "end_desc_paid": "Gaat terug naar het abonnement {{plan}} en blijft actief. Gegevens blijven bewaard.",
       "converted_label": "Omgezet",
-      "converted_on": "Omgezet op {{date}}"
+      "converted_on": "Omgezet op {{date}}",
+      "send_link": "Stuur het contact een aanmeldlink als beheerder",
+      "send_link_hint": "Stuurt het contact een link die diegene beheerder van de organisatie maakt."
     },
     "automations": {
       "title": "Automatiseringen",
@@ -21347,7 +21441,8 @@
       "emails_send": "Organisaties mailen en campagnes uitvoeren",
       "orgs_config": "De ruwe organisatieconfiguratie bewerken",
       "impersonation_readonly": "Leden impersoneren (alleen-lezen)",
-      "impersonation_full": "Leden impersoneren met volledige toegang"
+      "impersonation_full": "Leden impersoneren met volledige toegang",
+      "orgs_access": "Beheerderstoegangslinks versturen"
     },
     "system": {
       "title": "Systeem",
@@ -22269,7 +22364,58 @@
       "bulk_errors": "Mislukt: {{count}}",
       "bulk_running_banner": "Bulkverwijdering bezig: {{done}} van {{total}} gecontroleerd",
       "bulk_view": "Voortgang bekijken",
-      "deleted_many_toast": "Verwijderde organisaties: {{count}}"
+      "deleted_many_toast": "Verwijderde organisaties: {{count}}",
+      "force": {
+        "cta": "Geforceerd verwijderen",
+        "row_desc": "Nu verwijderen, wat de opruimbeveiligingen ook zeggen. Een back-up wordt een jaar bewaard en kan worden hersteld.",
+        "title_one": "{{count}} organisatie geforceerd verwijderen?",
+        "title_other": "{{count}} organisaties geforceerd verwijderen?",
+        "desc": "Ze worden nu verwijderd, zonder uitstelperiode en wat de opruimbeveiligingen ook zeggen.",
+        "more_one": "en nog {{count}}",
+        "more_other": "en nog {{count}}",
+        "now": "De organisatie en alles erin is meteen weg: cursussen, toegang van leden, instellingen en het adres.",
+        "backup_one": "Van elke organisatie wordt eerst een back-up gemaakt, die {{count}} dag in privéopslag wordt bewaard en kan worden hersteld via Verwijderingen › Back-ups. Daarna worden de back-up en de bestanden van de organisatie automatisch verwijderd.",
+        "backup_other": "Van elke organisatie wordt eerst een back-up gemaakt, die {{count}} dagen in privéopslag wordt bewaard en kan worden hersteld via Verwijderingen › Back-ups. Daarna worden de back-up en de bestanden van de organisatie automatisch verwijderd.",
+        "skips": "Overgeslagen: de demo-organisatie, beschermde organisaties en organisaties met een betaald abonnement (zeg het abonnement op of zet ze eerst op Gratis).",
+        "not_configured": "Back-ups zijn niet ingesteld op deze installatie, dus geforceerd verwijderen staat uit. Stel LEARNHOUSE_ORG_BACKUP_BUCKET (een privébucket) of LEARNHOUSE_ORG_BACKUP_DIR in.",
+        "too_many": "Maximaal {{max}} organisaties tegelijk. Selecteer er minder.",
+        "reason": "Waarom worden ze verwijderd?",
+        "reason_placeholder": "Spam-aanmeldingen, een testorganisatie, verzoek van een klant…",
+        "confirm_one": "{{count}} geforceerd verwijderen",
+        "confirm_other": "{{count}} geforceerd verwijderen",
+        "running_title": "Back-up maken en {{count}} organisaties verwijderen",
+        "done": "Geforceerd verwijderen voltooid",
+        "stopped": "Geforceerd verwijderen gestopt",
+        "deleted": "Back-up gemaakt en verwijderd: {{count}}",
+        "skipped": "Overgeslagen: {{count}}",
+        "left": "Niet verwerkt (er is verder niets verwijderd): {{count}}"
+      },
+      "backups": {
+        "tab": "Back-ups",
+        "search": "Zoeken op naam, slug of ID",
+        "status_filter": "Back-upstatus",
+        "status_all": "Alle back-ups",
+        "status_kept": "Herstelbaar",
+        "status_restored": "Hersteld",
+        "status_expired": "Verlopen",
+        "kept_bucket_one": "Geforceerd verwijderde organisaties worden {{count}} dag in een privébucket bewaard en daarna automatisch verwijderd.",
+        "kept_bucket_other": "Geforceerd verwijderde organisaties worden {{count}} dagen in een privébucket bewaard en daarna automatisch verwijderd.",
+        "kept_directory_one": "Geforceerd verwijderde organisaties worden {{count}} dag in een privémap bewaard en daarna automatisch verwijderd.",
+        "kept_directory_other": "Geforceerd verwijderde organisaties worden {{count}} dagen in een privémap bewaard en daarna automatisch verwijderd.",
+        "empty": "Nog geen back-ups",
+        "empty_desc": "Organisaties die je geforceerd verwijdert, krijgen hier een back-up en zijn te herstellen tot de back-up verloopt.",
+        "deleted_by": "Verwijderd {{when}} door {{who}}",
+        "size": "{{rows}} rijen · {{size}}",
+        "expires": "Herstelbaar tot {{date}}",
+        "restored_on": "Hersteld op {{date}} door {{who}}",
+        "expired_on": "Verlopen op {{date}}",
+        "restore": "Herstellen",
+        "restore_title": "{{name}} herstellen?",
+        "restore_desc": "De organisatie komt terug zoals ze was toen ze werd verwijderd: inhoud, instellingen, leden en bestanden.",
+        "restore_members": "Leden van wie het account sindsdien is verwijderd, komen niet terug.",
+        "restore_billing": "Een opgezegd abonnement wordt niet hervat: stel het abonnement opnieuw in als ze betalen.",
+        "restored_toast": "{{name}} is terug"
+      }
     },
     "settings": {
       "title": "Platforminstellingen",
@@ -23131,6 +23277,43 @@
         "admin_logged_in": "Een beheerder heeft na de aanmelding opnieuw ingelogd",
         "has_content": "Aangemaakte content-items: {{count}}"
       }
+    },
+    "access_links": {
+      "title": "Beheerderstoegang",
+      "desc": "Stuur iemand een link waarmee die zich als beheerder van deze organisatie registreert of aanmeldt.",
+      "email": "E-mail",
+      "send": "Link versturen",
+      "send_again": "Opnieuw versturen",
+      "copy_instead": "Link kopiëren",
+      "note": "Notitie",
+      "note_placeholder": "Staat in de e-mail, bijv. “Je omgeving staat klaar.”",
+      "add_note": "Notitie toevoegen",
+      "how": "Diegene kiest een wachtwoord of meldt zich aan en komt als beheerder op het dashboard. Links zijn {{days}} dagen geldig.",
+      "empty": "Nog geen links verstuurd.",
+      "copy": "Kopiëren",
+      "resend": "Opnieuw versturen",
+      "revoke": "Intrekken",
+      "revoke_title": "Deze link intrekken?",
+      "revoke_desc": "De link naar {{email}} werkt dan niet meer. Je kunt later een nieuwe sturen.",
+      "copied_toast": "Link gekopieerd",
+      "sent_toast": "Link verstuurd naar {{email}}",
+      "email_failed": "De link voor {{email}} is aangemaakt, maar de e-mail kon niet worden verstuurd. Kopieer de link in plaats daarvan.",
+      "send_failed": "Link kon niet worden aangemaakt",
+      "revoked_toast": "Link ingetrokken",
+      "accepted_meta": "{{name}} werd lid op {{date}}",
+      "sent_meta": "Verstuurd op {{date}}",
+      "created_meta": "Aangemaakt op {{date}}",
+      "by": "door {{name}}",
+      "not_delivered": "e-mail niet afgeleverd",
+      "status": {
+        "pending": "In afwachting",
+        "accepted": "Lid geworden",
+        "expired": "Verlopen",
+        "revoked": "Ingetrokken",
+        "declined": "Afgewezen"
+      },
+      "expires_in_one": "verloopt over {{count}} dag",
+      "expires_in_other": "verloopt over {{count}} dagen"
     }
   },
   "background_tasks": {
@@ -31658,7 +31841,8 @@
       "suggestion_accepted": "Wijziging geaccepteerd",
       "suggestion_rejected": "Wijziging afgewezen",
       "suggestion_changes_requested": "Wijzigingen gevraagd",
-      "feedback_reply": "Antwoord op je feedback"
+      "feedback_reply": "Antwoord op je feedback",
+      "content_reported": "Inhoud gemeld"
     },
     "copy": {
       "assignment_graded": "Beoordeeld: {{assignment}}",
@@ -31732,7 +31916,9 @@
       "suggestion_rejected": "{{actor}} wees je wijziging in {{activity}} af",
       "suggestion_changes_requested": "{{actor}} vroeg om aanpassingen aan je wijziging in {{activity}}",
       "feedback_reply": "{{actor}} antwoordde op je feedback bij {{activity}}",
-      "feedback_reply_many": "{{count}} nieuwe antwoorden op je feedback bij {{activity}}"
+      "feedback_reply_many": "{{count}} nieuwe antwoorden op je feedback bij {{activity}}",
+      "content_reported": "{{actor}} heeft iets gemeld om te bekijken",
+      "content_reported_many": "{{count}} nieuwe meldingen om te bekijken"
     },
     "routing": {
       "short": "Wie een melding krijgt",
@@ -31959,6 +32145,7 @@
     "viewing_as": "Bekijken als",
     "viewing_as_name": "Bekijken als {{name}}",
     "menu": "Impersonatiemenu",
+    "move": "Balk verplaatsen (slepen of pijltjestoetsen gebruiken)",
     "read_only": "Alleen-lezen",
     "end": "Beëindigen",
     "end_long": "Impersonatie beëindigen",

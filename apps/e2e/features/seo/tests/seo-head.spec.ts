@@ -1,10 +1,13 @@
 import { expect, test, devices } from '@playwright/test'
+import { login, getOrg, req } from '../../../core/client'
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from '../../../core/instance'
 
 /**
  * Search/AI crawlers get every page's metadata and structured data in the
  * initial HTML <head> (no JavaScript needed), with a correct canonical and a
  * mobile viewport; people get the same page. URLs come from the org's own
- * sitemap, so the spec runs against any instance with some public content.
+ * sitemap, so the spec runs against any instance with some public content
+ * (an org without a real description gets one seeded first).
  */
 
 const GOOGLEBOT =
@@ -32,6 +35,18 @@ function head(html: string) {
 }
 
 test.describe('SEO: crawler-ready HTML', () => {
+  // The home page's meta description is the org description. A freshly booted
+  // e2e org only carries its name there ("E2E Org"), which is no description,
+  // so give it a real one the way an admin would. A real org keeps its own.
+  test.beforeAll(async () => {
+    const org = await getOrg()
+    if (((org as { description?: string }).description ?? '').trim().length >= 10) return
+    const token = await login(ADMIN_EMAIL, ADMIN_PASSWORD)
+    await req('PUT', `/orgs/${org.id}`, token, {
+      description: 'Courses and assignments used by the LearnHouse end-to-end suite.',
+    })
+  })
+
   test('robots.txt points to the sitemap and the sitemap is an index', async ({ request }) => {
     const robots = await request.get('/robots.txt')
     expect(robots.ok()).toBeTruthy()

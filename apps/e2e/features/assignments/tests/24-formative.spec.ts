@@ -3,9 +3,9 @@
  * document, that hand-in unlocks the model answer ("corrigé") for them right
  * away, and no grade exists anywhere in the process.
  *
- * The teacher configures it through the real Edit-Assignment form (formative
- * mode + model answer + "unlocks on hand-in"), which is the surface a customer
- * would use. The student then drives the activity, and the API is read back to
+ * The teacher configures it through the real assignment settings (General tab:
+ * formative mode + model answer + "unlocks on hand-in"), which is the surface a
+ * customer would use. The student then drives the activity, and the API is read back to
  * confirm the two invariants that matter:
  *   - the corrigé is withheld server-side until the learner hands in, so it is
  *     never merely hidden by the UI, and

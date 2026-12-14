@@ -74,7 +74,7 @@ class TestPlanCheck:
             "src.security.features_utils.plan_check.get_deployment_mode",
             return_value="oss",
         ), patch(
-            "src.security.features_utils.plan_check.EE_ONLY_FEATURES",
+            "src.security.features_utils.plan_check.OSS_BLOCKED_FEATURES",
             {"boards"},
         ):
             with pytest.raises(HTTPException) as exc:
@@ -86,10 +86,28 @@ class TestPlanCheck:
             "src.security.features_utils.plan_check.get_deployment_mode",
             return_value="oss",
         ), patch(
-            "src.security.features_utils.plan_check.EE_ONLY_FEATURES",
+            "src.security.features_utils.plan_check.OSS_BLOCKED_FEATURES",
             {"boards"},
         ):
             assert _check_mode_bypass("Analytics") is True
+
+        # Unpatched: custom domains only route in multi tenancy (EE), so OSS
+        # refuses them, while an EE license never leaves them out.
+        with patch(
+            "src.security.features_utils.plan_check.get_deployment_mode",
+            return_value="oss",
+        ):
+            with pytest.raises(HTTPException) as exc:
+                _check_mode_bypass("Custom Domains", feature="custom_domains")
+        assert exc.value.status_code == 403
+        with patch(
+            "src.security.features_utils.plan_check.get_deployment_mode",
+            return_value="ee",
+        ), patch(
+            "src.security.features_utils.plan_check.is_ee_feature_licensed",
+            return_value=False,
+        ):
+            assert _check_mode_bypass("Custom Domains", feature="custom_domains") is True
 
     @pytest.mark.asyncio
     async def test_get_org_plan_versions_and_missing_config(self, db, org):

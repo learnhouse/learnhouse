@@ -432,7 +432,7 @@ async def update_drip_schedule(
     # Turning drip on (or editing an active schedule) needs the plan; turning
     # it off never does, so a downgraded org can always release everything.
     if schedule.settings.enabled:
-        await check_org_plan(course.org_id, FEATURE_PLAN_REQUIREMENTS["drip"], "Drip content", db_session)
+        await check_org_plan(course.org_id, FEATURE_PLAN_REQUIREMENTS["drip"], "Drip content", db_session, feature="drip")
 
     chapters_by_uuid: dict[str, Chapter] = {}
     if schedule.chapters:

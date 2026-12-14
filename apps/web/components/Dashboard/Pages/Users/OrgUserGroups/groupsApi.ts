@@ -9,7 +9,8 @@ import { getAPIUrl } from '@services/config/config'
 import { detailMessage } from '@services/utils/ts/requests'
 
 export type GroupKind = 'manual' | 'smart' | 'hybrid'
-export type GroupFeatures = { smart: boolean; nesting: boolean; managers: boolean; space: boolean; messaging: boolean }
+// email: group emails and manager digests (EE newsletter). Missing on older APIs.
+export type GroupFeatures = { smart: boolean; nesting: boolean; managers: boolean; space: boolean; messaging: boolean; email?: boolean }
 export type Person = {
   id: number
   user_uuid: string

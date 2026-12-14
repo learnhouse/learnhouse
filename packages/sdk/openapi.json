@@ -3,7 +3,7 @@
   "info": {
     "title": "LearnHouse",
     "description": "LearnHouse is an open-source platform tailored for learning experiences.",
-    "version": "1.4.5"
+    "version": "2.0.0"
   },
   "paths": {
     "/content/{file_path}": {
@@ -23144,6 +23144,100 @@
         }
       }
     },
+    "/api/v1/activities/video/{activity_uuid}/thumbnail": {
+      "put": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Set a video activity's thumbnail",
+        "description": "Upload an image (multipart field `thumbnail`) to stand for the video: the player's poster, its card in lesson navigation and its image in search and link previews. Works for uploaded and external videos and replaces any previous thumbnail. The file name is returned in `extra_metadata.thumbnail.filename`.",
+        "operationId": "api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "activities"
+        ],
+        "summary": "Remove a video activity's thumbnail",
+        "description": "Drop the video's thumbnail; players go back to their default image.",
+        "operationId": "api_remove_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_delete",
+        "parameters": [
+          {
+            "name": "activity_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Activity Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivityRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/activities/video/{activity_uuid}/captions": {
       "post": {
         "tags": [
@@ -31835,6 +31929,341 @@
                 "schema": {}
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports": {
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Report content or a person",
+        "description": "Report a discussion, a reply, a message or a member of the organization to its admins. Reporting the same thing again while your first report is still open returns that report (200).",
+        "operationId": "api_create_report_api_v1_moderation_reports_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "You already have an open report on this; it is returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreated"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Report filed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You can't report yourself or your own content"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "Content or person not found (or not visible to you)"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many reports"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "List reports",
+        "description": "Reports filed in an organization, newest first. Organization admins only.",
+        "operationId": "api_list_reports_api_v1_moderation_reports_get",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "open",
+                "resolved",
+                "dismissed",
+                "all"
+              ],
+              "type": "string",
+              "default": "open",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of reports and the total.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not an admin of this organization"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/reports/{report_uuid}": {
+      "put": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Resolve or dismiss a report",
+        "description": "Close a report as resolved or dismissed, optionally removing the reported content. Every other open report on the same content is closed the same way. Organization admins only.",
+        "operationId": "api_update_report_api_v1_moderation_reports__report_uuid__put",
+        "parameters": [
+          {
+            "name": "report_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportItem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not an admin of this organization"
+          },
+          "404": {
+            "description": "Report not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/blocks": {
+      "get": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "People I blocked",
+        "description": "Everyone you blocked, most recent first.",
+        "operationId": "api_list_blocks_api_v1_moderation_blocks_get",
+        "responses": {
+          "200": {
+            "description": "Your blocks.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Block someone",
+        "description": "Stop seeing someone's discussions, replies and group messages, and stop direct messages in both directions. Blocking someone already blocked returns the block (200).",
+        "operationId": "api_block_user_api_v1_moderation_blocks_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserBlockCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Already blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockRead"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserBlockRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "You can't block yourself"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/blocks/{user_uuid}": {
+      "delete": {
+        "tags": [
+          "moderation"
+        ],
+        "summary": "Unblock someone",
+        "description": "Remove a block. Succeeds even when the person was not blocked.",
+        "operationId": "api_unblock_user_api_v1_moderation_blocks__user_uuid__delete",
+        "parameters": [
+          {
+            "name": "user_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "User Uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Not blocked anymore."
+          },
+          "401": {
+            "description": "Authentication required"
           },
           "422": {
             "description": "Validation Error",
@@ -54812,6 +55241,7 @@
         "properties": {
           "zip_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Zip File"
           }
@@ -54826,6 +55256,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -54886,6 +55317,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -54914,6 +55346,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -54951,6 +55384,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55005,6 +55439,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55017,6 +55452,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55036,6 +55472,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -55109,6 +55546,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55145,6 +55583,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -55208,6 +55647,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55253,6 +55693,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55273,6 +55714,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -55294,6 +55736,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55312,6 +55755,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55330,6 +55774,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55342,12 +55787,28 @@
         "type": "object",
         "title": "Body_api_put_assignment_task_sub_file_api_v1_assignments__assignment_uuid__tasks__assignment_task_uuid__sub_file_post"
       },
+      "Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put": {
+        "properties": {
+          "thumbnail": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "Thumbnail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "thumbnail"
+        ],
+        "title": "Body_api_set_video_thumbnail_api_v1_activities_video__activity_uuid__thumbnail_put"
+      },
       "Body_api_update_avatar_user_api_v1_users_update_avatar__user_id__put": {
         "properties": {
           "avatar_file": {
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55366,6 +55827,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55395,6 +55857,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55411,6 +55874,7 @@
         "properties": {
           "favicon_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Favicon File"
           }
@@ -55425,6 +55889,7 @@
         "properties": {
           "logo_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Logo File"
           }
@@ -55439,6 +55904,7 @@
         "properties": {
           "preview_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Preview File"
           }
@@ -55453,6 +55919,7 @@
         "properties": {
           "square_logo_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Square Logo File"
           }
@@ -55467,6 +55934,7 @@
         "properties": {
           "thumbnail_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail File"
           }
@@ -55481,6 +55949,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55552,6 +56021,7 @@
             "anyOf": [
               {
                 "type": "string",
+                "format": "binary",
                 "contentMediaType": "application/octet-stream"
               },
               {
@@ -55568,6 +56038,7 @@
         "properties": {
           "audio": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Audio"
           }
@@ -55582,6 +56053,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55596,6 +56068,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55611,6 +56084,7 @@
           "files": {
             "items": {
               "type": "string",
+              "format": "binary",
               "contentMediaType": "application/octet-stream"
             },
             "type": "array",
@@ -55627,6 +56101,7 @@
         "properties": {
           "background_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Background File"
           }
@@ -55641,6 +56116,7 @@
         "properties": {
           "content_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Content File"
           }
@@ -55655,6 +56131,7 @@
         "properties": {
           "og_image_file": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Og Image File"
           }
@@ -55669,6 +56146,7 @@
         "properties": {
           "thumbnail": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Thumbnail"
           }
@@ -55683,6 +56161,7 @@
         "properties": {
           "image": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "Image"
           }
@@ -55765,6 +56244,7 @@
           "attachments": {
             "items": {
               "type": "string",
+              "format": "binary",
               "contentMediaType": "application/octet-stream"
             },
             "type": "array",
@@ -55796,6 +56276,7 @@
         "properties": {
           "file_object": {
             "type": "string",
+            "format": "binary",
             "contentMediaType": "application/octet-stream",
             "title": "File Object"
           },
@@ -69470,6 +69951,39 @@
         "title": "MigrationUploadResponse",
         "description": "Response from bulk file upload."
       },
+      "ModerationUser": {
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "title": "User Uuid"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last_name": {
+            "type": "string",
+            "title": "Last Name"
+          },
+          "avatar_image": {
+            "type": "string",
+            "title": "Avatar Image",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_uuid",
+          "username",
+          "first_name",
+          "last_name"
+        ],
+        "title": "ModerationUser"
+      },
       "Move": {
         "properties": {
           "item_uuid": {
@@ -74578,6 +75092,296 @@
         ],
         "title": "Replacement"
       },
+      "ReportContext": {
+        "properties": {
+          "community_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Community Uuid"
+          },
+          "discussion_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discussion Uuid"
+          }
+        },
+        "type": "object",
+        "title": "ReportContext"
+      },
+      "ReportCreate": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "discussion",
+              "comment",
+              "message",
+              "user"
+            ],
+            "title": "Target Type"
+          },
+          "target_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Target Uuid"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spam",
+              "harassment",
+              "hate",
+              "sexual",
+              "violence",
+              "self_harm",
+              "other"
+            ],
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "target_type",
+          "target_uuid",
+          "reason"
+        ],
+        "title": "ReportCreate"
+      },
+      "ReportCreated": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "status",
+          "creation_date"
+        ],
+        "title": "ReportCreated"
+      },
+      "ReportItem": {
+        "properties": {
+          "report_uuid": {
+            "type": "string",
+            "title": "Report Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "discussion",
+              "comment",
+              "message",
+              "user"
+            ],
+            "title": "Target Type"
+          },
+          "target_uuid": {
+            "type": "string",
+            "title": "Target Uuid"
+          },
+          "content_snapshot": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Snapshot"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "reporter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "target_user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModerationUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_count": {
+            "type": "integer",
+            "title": "Report Count"
+          },
+          "context": {
+            "$ref": "#/components/schemas/ReportContext"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report_uuid",
+          "status",
+          "reason",
+          "target_type",
+          "target_uuid",
+          "creation_date",
+          "report_count",
+          "context"
+        ],
+        "title": "ReportItem"
+      },
+      "ReportList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ReportList"
+      },
+      "ReportUpdate": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "remove_content": {
+            "type": "boolean",
+            "title": "Remove Content",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ReportUpdate"
+      },
       "ResendVerificationRequest": {
         "properties": {
           "email": {
@@ -75687,6 +76491,17 @@
               }
             ],
             "title": "Course Thumbnail Image"
+          },
+          "thumbnail_image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Image"
           },
           "chapter_uuid": {
             "type": "string",
@@ -81329,6 +82144,72 @@
         ],
         "title": "UploadedFileInfo",
         "description": "Info about a single uploaded file."
+      },
+      "UserBlockCreate": {
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "User Uuid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_uuid"
+        ],
+        "title": "UserBlockCreate"
+      },
+      "UserBlockItem": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/ModerationUser"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "creation_date"
+        ],
+        "title": "UserBlockItem"
+      },
+      "UserBlockList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/UserBlockItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "UserBlockList"
+      },
+      "UserBlockRead": {
+        "properties": {
+          "user_uuid": {
+            "type": "string",
+            "title": "User Uuid"
+          },
+          "creation_date": {
+            "type": "string",
+            "title": "Creation Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_uuid",
+          "creation_date"
+        ],
+        "title": "UserBlockRead"
       },
       "UserContributionCourse": {
         "properties": {

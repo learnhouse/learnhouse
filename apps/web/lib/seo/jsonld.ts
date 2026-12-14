@@ -231,6 +231,8 @@ export function learningResourceJsonLd(input: {
   dateModified?: string | null
   inLanguage?: string
   isFree?: boolean
+  /** The lesson's own picture (a video's thumbnail). */
+  image?: string | null
 }): JsonLdObject {
   return compact({
     '@context': CONTEXT,
@@ -238,6 +240,7 @@ export function learningResourceJsonLd(input: {
     name: input.name,
     url: input.url,
     description: plainText(input.description, 500),
+    image: input.image || undefined,
     learningResourceType: input.type,
     inLanguage: input.inLanguage,
     dateModified: toIsoDate(input.dateModified),

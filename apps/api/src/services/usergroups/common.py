@@ -151,7 +151,7 @@ async def advanced_enabled(db: AsyncSession, org_id: int) -> bool:
     from src.security.features_utils.plan_check import check_org_plan
 
     try:
-        return bool(await check_org_plan(org_id, ADVANCED_PLAN, "Advanced user groups", db))
+        return bool(await check_org_plan(org_id, ADVANCED_PLAN, "Advanced user groups", db, feature="usergroups_advanced"))
     except HTTPException:
         return False
 
@@ -159,7 +159,7 @@ async def advanced_enabled(db: AsyncSession, org_id: int) -> bool:
 async def require_advanced(db: AsyncSession, org_id: int, feature: str) -> None:
     from src.security.features_utils.plan_check import check_org_plan
 
-    await check_org_plan(org_id, ADVANCED_PLAN, feature, db)
+    await check_org_plan(org_id, ADVANCED_PLAN, feature, db, feature="usergroups_advanced")
 
 
 # ── permissions ─────────────────────────────────────────────────────────

@@ -43,6 +43,10 @@ def _fake_resolver(records):
 def _clean(monkeypatch):
     cd._POINTS_AT_PLATFORM_CACHE.clear()
     monkeypatch.setattr(cd, "LEARNHOUSE_DOMAIN", "platform.test")
+    # Custom domains only route in EE/SaaS; OSS refuses them (see below).
+    monkeypatch.setattr(
+        "src.security.features_utils.plan_check.get_deployment_mode", lambda: "ee"
+    )
     monkeypatch.delenv("LEARNHOUSE_CUSTOM_DOMAIN_DEV_MODE", raising=False)
     yield
     cd._POINTS_AT_PLATFORM_CACHE.clear()
@@ -130,6 +134,14 @@ class TestResolveForAuth:
         ):
             res = await cd.resolve_org_by_domain(db, "learn.acme.com", for_auth=True)
             assert res is not None and res.org_id == org.id
+
+    async def test_oss_never_resolves_a_custom_domain(self, db, org, monkeypatch):
+        # OSS has no custom-domain routing, so a verified row must not resolve.
+        monkeypatch.setattr(
+            "src.security.features_utils.plan_check.get_deployment_mode", lambda: "oss"
+        )
+        await _verified_domain(db, org.id, "learn.acme.com")
+        assert await cd.resolve_org_by_domain(db, "learn.acme.com") is None
 
     async def test_router_for_auth_flag_returns_404(self, db, org):
         await _verified_domain(db, org.id, "learn.acme.com")

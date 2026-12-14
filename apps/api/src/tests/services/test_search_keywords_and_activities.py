@@ -228,6 +228,27 @@ class TestActivitySearch:
         assert hit.activity_type == "TYPE_DYNAMIC"
 
     @pytest.mark.asyncio
+    async def test_a_video_lesson_carries_its_own_thumbnail(
+        self, db, org, anonymous_user, mock_request
+    ):
+        course = await _make_course(db, org, id=405, name="Course V")
+        chapter = await _make_chapter(db, org, course, id=405)
+        video = await _make_activity(db, org, course, chapter, id=405, name="Intro video")
+        video.activity_type = ActivityTypeEnum.TYPE_VIDEO
+        video.extra_metadata = {"thumbnail": {"filename": "poster.png"}}
+        db.add(video)
+        await db.commit()
+        await _make_activity(db, org, course, chapter, id=406, name="Intro page")
+
+        with _no_course_search():
+            result = await search_across_org(
+                mock_request, anonymous_user, "test-org", "intro", db
+            )
+
+        thumbs = {hit.activity_uuid: hit.thumbnail_image for hit in result.activities}
+        assert thumbs == {"activity_405": "poster.png", "activity_406": None}
+
+    @pytest.mark.asyncio
     async def test_lesson_body_is_never_in_the_result(
         self, db, org, anonymous_user, mock_request
     ):

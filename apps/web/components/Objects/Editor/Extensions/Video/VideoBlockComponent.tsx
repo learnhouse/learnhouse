@@ -1,13 +1,15 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import { Node } from '@tiptap/core'
 import {
-  VideoCamera, ArrowsOut, ArrowsClockwise, ArrowsHorizontal, Trash, Timer, ListNumbers, Plus, X,
+  VideoCamera, ArrowsOut, ArrowsClockwise, ArrowsHorizontal, Trash, Timer, ListNumbers, Plus, X, ImageSquare,
 } from '@phosphor-icons/react'
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { getVideoBlock } from '../../../../../services/blocks/Video/video'
-import { getVideoBlockStreamUrl, getVideoBlockHlsMasterUrl, getVideoBlockHlsThumbnailsUrl } from '@services/media/media'
+import {
+  getBlockPosterUrl, getVideoBlockStreamUrl, getVideoBlockHlsMasterUrl, getVideoBlockHlsThumbnailsUrl,
+} from '@services/media/media'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse } from '@components/Contexts/CourseContext'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
@@ -20,6 +22,7 @@ import {
   BlockChrome, BlockPopover, BlockToolbarButton, BlockToolbarDivider, CommitInput, FIELD_CLASS, Segmented, SettingsField,
 } from '../../Blocks/ui/BlockChrome'
 import BlockCaption from '../../Blocks/ui/BlockCaption'
+import BlockPosterSettings from '../../Blocks/ui/BlockPosterSettings'
 import MediaSourcePicker from '../../Blocks/ui/MediaSourcePicker'
 import { useBlockUpload } from '../../Blocks/media/useBlockUpload'
 import { acceptFor } from '../../Blocks/media/mediaKinds'
@@ -116,7 +119,7 @@ function VideoBlockComponent(props: ExtendedNodeViewProps) {
   const chapters = React.useMemo(() => normalizeChapters(node.attrs.chapters), [node.attrs.chapters])
 
   const [isModalOpen, setIsModalOpen] = React.useState(false)
-  const [openPopover, setOpenPopover] = React.useState<null | 'size' | 'start' | 'chapters'>(null)
+  const [openPopover, setOpenPopover] = React.useState<null | 'size' | 'start' | 'chapters' | 'thumbnail'>(null)
   const [hlsMeta, setHlsMeta] = React.useState<any>(blockObject?.content?.hls ?? null)
 
   const upload = useBlockUpload({
@@ -130,6 +133,8 @@ function VideoBlockComponent(props: ExtendedNodeViewProps) {
   const orgUuid = extension.options.orgUuid || org?.org_uuid
   const courseUuid = extension.options.courseUuid || course?.courseStructure?.course_uuid
   const activityUuid = blockObject?.content?.activity_uuid || extension.options.activity?.activity_uuid
+
+  const posterUrl = getBlockPosterUrl(node.attrs.poster, orgUuid, courseUuid, activityUuid)
 
   const mp4Url = blockObject && orgUuid && courseUuid && activityUuid && fileId
     ? getVideoBlockStreamUrl(orgUuid, courseUuid, activityUuid, blockObject.block_uuid, fileId)
@@ -165,6 +170,7 @@ function VideoBlockComponent(props: ExtendedNodeViewProps) {
     fallbackSrc: hlsMasterUrl && mp4Url ? mp4Url : undefined,
     details: startTime ? { startTime } : undefined,
     chapters: chapters.length ? chapters : undefined,
+    thumbnailUrl: posterUrl,
     thumbnails:
       hlsReady && hlsMeta?.thumbnails?.url && blockObject && orgUuid && courseUuid && activityUuid
         ? {
@@ -282,7 +288,7 @@ function VideoBlockComponent(props: ExtendedNodeViewProps) {
   }
 
   // ─── Editor: video ───
-  const toggle = (which: 'size' | 'start' | 'chapters') => (open: boolean) => setOpenPopover(open ? which : null)
+  const toggle = (which: 'size' | 'start' | 'chapters' | 'thumbnail') => (open: boolean) => setOpenPopover(open ? which : null)
   const toolbar = (
     <>
       <BlockPopover
@@ -350,6 +356,24 @@ function VideoBlockComponent(props: ExtendedNodeViewProps) {
           {t('editor.blocks_v2.chapters_hint', 'Shown as segments on the player’s timeline.')}
         </p>
         <ChaptersEditor value={chapters} onCommit={(next) => updateAttributes({ chapters: next.length ? next : null })} />
+      </BlockPopover>
+      <BlockPopover
+        open={openPopover === 'thumbnail'}
+        onOpenChange={toggle('thumbnail')}
+        title={t('activities.thumbnail.title', 'Thumbnail')}
+        width={280}
+        trigger={
+          <BlockToolbarButton label={t('activities.thumbnail.title', 'Thumbnail')} active={!!posterUrl}>
+            <ImageSquare size={14} />
+          </BlockToolbarButton>
+        }
+      >
+        <BlockPosterSettings
+          posterUrl={posterUrl}
+          activityUuid={extension.options.activity?.activity_uuid}
+          accessToken={access_token}
+          onChange={(poster) => updateAttributes({ poster })}
+        />
       </BlockPopover>
       <BlockToolbarDivider />
       <BlockToolbarButton label={t('editor.blocks_v2.replace', 'Replace')} onClick={() => pickFile(acceptFor('video'), (f) => upload.start(f))}>

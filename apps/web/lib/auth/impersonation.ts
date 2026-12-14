@@ -13,7 +13,15 @@ export interface ImpersonationSession {
   session_uuid: string
   status: string
   impersonator?: { user_id: number | null; label: string }
-  target: { kind: 'user' | 'role'; user_id: number | null; label: string; role_id: number | null; role_label: string | null }
+  target: {
+    kind: 'user' | 'role'
+    user_id: number | null
+    label: string
+    role_id: number | null
+    role_label: string | null
+    /** Acting as "LearnHouse" in an org only staff belong to: unlike a role preview, it may have full access. */
+    stand_in?: boolean
+  }
   org: { id: number | null; name: string | null; slug: string | null }
   mode: ImpersonationMode
   /** "platform": staff support access. "org": an org admin viewing as one of their learners (read-only, no switching). */

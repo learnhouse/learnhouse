@@ -1,0 +1,129 @@
+---
+description: "Create multilingual courses: translate a course by hand or with AI, publish each language when it's ready, and keep one set of enrollments and progress."
+seoTitle: "Multilingual Courses: Translate a Course into Several Languages – LearnHouse"
+---
+
+import { Callout, Steps } from '@/components/mdx'
+
+# Multilingual Courses
+
+A multilingual course is one course with several language versions. Each learner reads it in their language, and their enrollment, progress, grades and certificate stay the same if they switch. You translate the texts yourself, with Atlas, or both, from the course's **Languages** tab.
+
+<Callout>
+Multilingual courses are available on every LearnHouse Cloud plan and on self-hosted instances. Translating with Atlas uses [AI credits](/platform/ai#ai-credits). Self-hosted installs without the [Enterprise Edition](/enterprise) don't include Atlas, so translations there are written by hand.
+</Callout>
+
+## Adding a language
+
+<Steps>
+
+### Check the source language
+
+Open a course from **Courses** in the dashboard and go to the **Languages** tab. Everyone who can edit the course sees it.
+
+The **Source language** is the language the course is written in. Translations are made from it, and learners see it when their language isn't available. A course that never had one set shows English: if yours is written in another language, click **Change** and pick it before you add translations. A language that already has a translation can't become the source until you remove that translation.
+
+### Add a language
+
+Click **Add language**. The 22 languages of the LearnHouse interface are listed first. Search by name, or type any language code, such as `pt-BR`, to add one that isn't listed.
+
+A course can have up to 40 languages besides its source. Each new language starts as a **Draft**: only editors see it.
+
+### Translate it
+
+Click **Edit** next to the language to translate it yourself, or **Translate with Atlas** to have AI draft it. You can combine the two: let Atlas draft, then review and correct.
+
+</Steps>
+
+## Translating by hand
+
+**Edit** puts the course editor in translation mode. A banner shows **Translating to** your language, and the **Editing language** menu in the editor header switches between the source and each translation. Three tabs hold the translation:
+
+| Tab | What you translate |
+| --- | --- |
+| **General** | **Name**, **Description**, **About**, **Tags** and **What learners will learn**, each next to the source text. |
+| **Content** | Chapter names and pages. Click **Translate** on a page to open it in the editor in that language. |
+| **SEO** | **Search title**, **Search description**, **Keywords**, **Image description**, the social sharing texts and an optional **URL slug**. |
+
+The other tabs hold settings that every language shares, such as access, schedule and certificate. Chapters and pages are added, moved and deleted in the source language only.
+
+A translated page keeps the exact structure of the original: every block, quiz, image and video stays in place, and only the text changes. That includes quiz questions, answers and explanations, image captions and alt text, flashcards and scenario texts. Code, math, link addresses, numbers and variables are never translated.
+
+To see where a language stands, open the **⋯** menu next to it and choose **Review pages**. Every chapter and page shows as **Translated**, **Outdated** or **Not translated**, and you can publish a single page or set it back to draft from there.
+
+## Translating with Atlas
+
+Atlas, the AI agent built into LearnHouse, can draft a translation for you.
+
+<Steps>
+
+### Fill in the glossary (optional)
+
+The **Glossary** at the bottom of the **Languages** tab tells Atlas how to handle your course's vocabulary: words to **Never translate**, such as product names, **Term translations** for words that must always be translated the same way, and **Notes for the translator** about tone or audience.
+
+### Start the translation
+
+Click **Translate with Atlas** next to a language, or **Translate all with Atlas** to translate every language at once. The confirmation shows how many items are missing or outdated, and the **Estimated AI credits**. Each translated item costs 1 AI credit. Click **Translate**.
+
+### Review the drafts
+
+Atlas only translates what is missing or outdated, and saves everything as drafts: nothing is published until you publish it. A progress bar follows the work, and the language gets a **By Atlas** badge.
+
+</Steps>
+
+You can also have Atlas translate a single chapter from **Review pages**, and draft the search texts with **Localize SEO** on the **SEO** tab.
+
+<Callout type="warning">
+Check AI translations before you publish them, especially quiz answers, accepted short answers and the terms of your field.
+</Callout>
+
+## Publishing a language
+
+<Steps>
+
+### Review the translation
+
+Go through **General**, **Content** and **SEO** in translation mode. The course **Name** must be translated before the language can be published. The rest can be partial.
+
+### Publish it
+
+Click **Publish** next to the language. Leave **Also publish every translated chapter and page** ticked to put all the translated pages live at the same time. Pages that aren't translated, or are still drafts, stay in the source language.
+
+### Keep it up to date
+
+When the source text changes, the translations made from it are marked **Outdated**, and the language shows how many pages are behind. Review and save a translation, or run Atlas again, to bring it up to date. A published translation stays live while it is outdated, so learners keep seeing the older text until you update it.
+
+</Steps>
+
+**Unpublish** takes a language offline: it goes back to draft, and learners get the source language again. **Remove language**, in the **⋯** menu, deletes every translated text in that language, including the comments on its pages.
+
+<Callout type="warning">
+Removing a language can't be undone.
+</Callout>
+
+## What stays shared
+
+All languages are the same course. Chapters, pages, quiz questions and answers keep the same IDs in every language, so a learner who switches language keeps their place and their progress.
+
+| Shared by every language | Translated per language |
+| --- | --- |
+| Enrollments and access | Course name, description, about text, tags and learning outcomes |
+| Progress, completion and grades | Chapter and page names |
+| Certificates, payments and analytics | Page content, including quizzes |
+| Structure, media and settings | Search and social texts |
+
+Certificates show the course name in the language the learner reads.
+
+## What learners see
+
+Learners get a published language without doing anything. LearnHouse looks, in this order, at the language they picked in the **Course language** menu or in a link with `?lang=`, the interface language they chose, and their browser languages. It serves the first one the course has published, matching the exact language first (`fr-CA`), then any version of the same language (`fr`). Otherwise learners get the source language.
+
+The **Course language** menu appears on the course page and in lessons once at least one language is published, with the source language marked **Original**. LearnHouse remembers the learner's choice.
+
+If a page isn't published in their language yet, learners see the original with a note saying so. Draft languages and draft pages never reach learners.
+
+Course cards show the languages a course is available in, and search also finds a course by its translated name and description.
+
+## Multilingual courses and search engines
+
+Each published language has its own address: the course page with `?lang=` and the language code, for example `?lang=fr`. That page is its own canonical URL, uses the translated search texts, and lists every language version in `hreflang` tags, with the source language as `x-default`. The sitemap lists every published version too. Robots, image and structured data settings are shared with the source.

@@ -4412,7 +4412,18 @@
     "video_open_original": "動画を開く",
     "video_transcript": "文字起こし",
     "video_transcript_language": "文字起こしの言語",
-    "video_transcript_failed": "文字起こしを読み込めませんでした。"
+    "video_transcript_failed": "文字起こしを読み込めませんでした。",
+    "thumbnail": {
+      "title": "サムネイル",
+      "hint": "動画の再生前と、コース内のカードに表示されます。16:9 の画像がおすすめです。",
+      "upload": "画像をアップロード",
+      "replace": "置き換え",
+      "remove": "削除",
+      "default": "デフォルト",
+      "saved": "サムネイルを保存しました",
+      "removed": "サムネイルを削除しました",
+      "failed": "サムネイルを保存できませんでした"
+    }
   },
   "embed": {
     "not_supported_title": "このアクティビティはサポートされていません",
@@ -8541,6 +8552,7 @@
           "days_n": "{{count}}日"
         },
         "extended_locked": "1年を超えるデータ保存は Enterprise プランで利用できます。",
+        "extended_locked_plan": "この期間データを保持するには {{plan}} プランが必要です。",
         "privacy_title": "プライバシー",
         "track_anonymous": "ログインしていない訪問者をカウントする",
         "track_anonymous_description": "アカウントを持たない人のページやコースの閲覧を含めます。Cookie を使わず、毎日変わる匿名 ID でカウントされます。",
@@ -8828,7 +8840,8 @@
           "analytics": "アナリティクス",
           "sign_in": "ログイン",
           "two_factor": "2段階認証",
-          "signups_invite": "登録と招待"
+          "signups_invite": "登録と招待",
+          "reports": "通報"
         },
         "pages": {
           "users": {
@@ -8870,12 +8883,71 @@
           "signups_invite": {
             "title": "登録と招待",
             "subtitle": "メンバーを招待し、参加方法を選び、招待コードを共有します"
+          },
+          "reports": {
+            "title": "通報",
+            "subtitle": "メンバーがコミュニティやメッセージで通報した内容を確認します"
           }
         },
         "mobile": {
           "title": "デスクトップ専用",
           "message1": "このページはデスクトップデバイスからのみアクセス可能です。",
           "message2": "ユーザー設定を表示および管理するには、デスクトップに切り替えてください。"
+        },
+        "reports": {
+          "filter_label": "通報のステータス",
+          "status": {
+            "open": "未対応",
+            "resolved": "対応済み",
+            "dismissed": "却下"
+          },
+          "reasons": {
+            "spam": "スパム",
+            "harassment": "嫌がらせ",
+            "hate": "ヘイト",
+            "sexual": "性的なコンテンツ",
+            "violence": "暴力",
+            "self_harm": "自傷",
+            "other": "その他"
+          },
+          "targets": {
+            "discussion": "ディスカッション",
+            "comment": "返信",
+            "message": "メッセージ",
+            "user": "ユーザー"
+          },
+          "open_count": "未対応の通報: {{count}}件",
+          "about_person": "ユーザーに関する通報",
+          "no_snapshot": "この通報にはテキストが保存されていません",
+          "details": "通報者のメモ:",
+          "reported_user": "通報対象:",
+          "reporter": "通報者:",
+          "unknown_user": "削除されたアカウント",
+          "note": "管理者メモ:",
+          "view_discussion": "ディスカッションを開く",
+          "actions": {
+            "resolve": "対応済みにする",
+            "dismiss": "却下",
+            "remove": "削除して対応済みにする"
+          },
+          "remove_confirm_title": "このコンテンツを削除しますか?",
+          "remove_confirm_body": "通報されたコンテンツは全員に対して削除され、未対応の通報はすべて対応済みになります。元に戻せません。",
+          "toast": {
+            "resolved": "通報を対応済みにしました",
+            "dismissed": "通報を却下しました",
+            "removed": "コンテンツを削除し、通報を対応済みにしました",
+            "error": "通報を更新できませんでした"
+          },
+          "empty_open_title": "未対応の通報はありません",
+          "empty_open_body": "メンバーがディスカッション、返信、メッセージ、ユーザーを通報すると、ここに表示されます。",
+          "empty_closed_title": "まだ何もありません",
+          "error_title": "通報を読み込めませんでした",
+          "retry": "再試行",
+          "page_of": "{{page}} / {{pages}} ページ",
+          "previous": "前へ",
+          "next": "次へ",
+          "not_admin_title": "通報を確認できるのは管理者のみです",
+          "not_admin_body": "この組織の管理者にアクセスを依頼してください。"
         }
       },
       "analytics": {
@@ -15382,7 +15454,8 @@
       "end_at": "停止位置",
       "end_time": "終了時間",
       "trim_hint": "例: 1:30。最後まで再生する場合は空欄にします。",
-      "trim": "トリミング"
+      "trim": "トリミング",
+      "video_thumbnail_hint": "動画の再生前に表示されます。"
     },
     "history": {
       "named": "バージョンに名前を付けました",
@@ -19715,9 +19788,9 @@
       "top_referrers": "上位の参照元",
       "direct": "ダイレクト",
       "plan_free_desc": "小規模チーム向けの基本機能",
-      "plan_standard_desc": "カスタムドメイン、ストレージ増量",
-      "plan_pro_desc": "高度なアナリティクス、APIアクセス",
-      "plan_enterprise_desc": "複数組織対応、すべて無制限",
+      "plan_standard_desc": "決済、コミュニティ、AI、分析",
+      "plan_pro_desc": "独自ドメイン、修了証、API、MCP",
+      "plan_enterprise_desc": "ハブ、セルフホスト、管理者無制限",
       "failed_update_plan": "プランを更新できませんでした（{{status}}）",
       "network_error": "ネットワークエラー",
       "save_plan": "プランを保存",
@@ -19921,7 +19994,9 @@
       "logo_failed": "組織は作成されましたが、ロゴのアップロードに失敗しました。",
       "color": "ブランドカラー",
       "color_invalid": "#1d4ed8 のような 16 進数の色を使ってください",
-      "language": "デフォルトの言語"
+      "language": "デフォルトの言語",
+      "send_link": "管理者サインインリンクを送信",
+      "send_link_hint": "上のアドレスに、この組織の管理者になれるリンクを送信します。"
     },
     "org_list": {
       "na": "該当なし",
@@ -19934,8 +20009,10 @@
       "plan_all": "すべて",
       "plan_free": "Free",
       "plan_paid": "有料",
+      "plan_trial": "トライアル",
       "plan_standard": "Standard",
       "plan_pro": "Pro",
+      "plan_business": "Business",
       "plan_enterprise": "Enterprise",
       "sort_label": "並べ替え：",
       "sort_id": "デフォルト",
@@ -20121,7 +20198,9 @@
       "open_menu": "メニューを開く",
       "close_menu": "メニューを閉じる",
       "more": "その他",
-      "account_menu": "アカウントメニュー"
+      "account_menu": "アカウントメニュー",
+      "page_not_found": "ページが見つかりません",
+      "page_not_found_desc": "このページはこの Backoffice にはありません。"
     },
     "nav": {
       "group_platform": "プラットフォーム",
@@ -20218,7 +20297,12 @@
       "free": "Free",
       "standard": "Standard",
       "pro": "Pro",
-      "enterprise": "Enterprise"
+      "business": "Business",
+      "enterprise": "Enterprise",
+      "personal": "Personal (旧)",
+      "personal-family": "Family (旧)",
+      "trial": "トライアル",
+      "trial_of": "{{plan}} トライアル"
     },
     "lifecycle": {
       "active": "アクティブ",
@@ -20294,6 +20378,7 @@
         "users_new_other": "新規ユーザー({{count}}日間)",
         "active_orgs_7d": "アクティブな組織(7日間)",
         "paid_orgs": "有料組織",
+        "trial_orgs": "トライアル中の組織",
         "pocs_active": "アクティブなPOC",
         "pocs_ending_7d": "7日以内に終了するPOC"
       },
@@ -20342,6 +20427,7 @@
     "orgs": {
       "title": "組織",
       "subtitle": "プラットフォーム上のすべての組織。プラン、ライフサイクル、ヘルスを表示します。",
+      "subtitle_install": "プラットフォーム上のすべての組織と、そのプランとステータス。",
       "create_desc": "空の組織を作成します。管理者は後から招待できます。",
       "export": "CSVをエクスポート",
       "export_failed": "エクスポートに失敗しました。",
@@ -20473,6 +20559,10 @@
       "plan_confirm_desc": "{{name}}を{{from}}から{{to}}に変更します。上限と機能はすぐに変わります。データは保持されます。",
       "plan_confirm_free": "{{name}}を{{from}}から無料プランに変更します。有料機能と上位の上限はすぐに無効になります。データは保持されます。",
       "plan_confirm": "{{plan}}に切り替える",
+      "plan_keep": "{{plan}}を継続",
+      "plan_keep_title": "トライアル後も{{plan}}を継続しますか？",
+      "plan_keep_desc": "無料トライアルを今すぐ終了し、{{name}}を期限なしで{{plan}}のままにします。請求は発生しません。",
+      "plan_keep_done": "トライアルを終了しました。組織は{{plan}}のままです。",
       "reset_credits_title": "使用済みAIクレジットをリセットしますか?",
       "reset_credits_desc": "この組織の使用済みAIクレジットを0に戻します。購入分とプラン付与分のクレジットは変わりません。",
       "limits_desc": "現在のプランと設定が各機能に適用する内容。",
@@ -20520,7 +20610,7 @@
       "tags": "タグ",
       "tags_hint": "小文字、最大20個",
       "no_tags": "タグなし",
-      "tag_placeholder": "例: enterprise-lead",
+      "tag_placeholder": "例: eu-region",
       "add_tag": "追加",
       "remove_tag": "タグ{{tag}}を削除",
       "tags_max": "1つの組織に付けられるタグは最大20個です。",
@@ -20728,7 +20818,9 @@
         "confirm_desc_other": "プレビューしたメッセージを、{{name}}の管理者{{count}}人に今すぐメールで送信します。送信は取り消せません。",
         "sent_one": "{{count}}人に送信しました",
         "sent_other": "{{count}}人に送信しました"
-      }
+      },
+      "tags_only": "タグ",
+      "tags_only_desc": "あとで見つけやすいように組織にタグを付けます。"
     },
     "pocs": {
       "title": "POC",
@@ -20824,7 +20916,9 @@
       "restores": "終了後に{{plan}}へ戻ります",
       "end_desc_paid": "{{plan}}プランに戻り、アクティブのままです。データは保持されます。",
       "converted_label": "転換済み",
-      "converted_on": "{{date}}に転換"
+      "converted_on": "{{date}}に転換",
+      "send_link": "担当者に管理者サインインリンクを送信",
+      "send_link_hint": "担当者に、組織の管理者になれるリンクを送信します。"
     },
     "automations": {
       "title": "自動化",
@@ -21308,7 +21402,8 @@
       "emails_send": "組織へのメール送信とキャンペーンの実行",
       "orgs_config": "組織の生の設定を編集",
       "impersonation_readonly": "メンバーになりすます（読み取り専用）",
-      "impersonation_full": "フルアクセスでメンバーになりすます"
+      "impersonation_full": "フルアクセスでメンバーになりすます",
+      "orgs_access": "管理者アクセスリンクの送信"
     },
     "system": {
       "title": "システム",
@@ -22230,7 +22325,58 @@
       "bulk_errors": "失敗: {{count}}件",
       "bulk_running_banner": "一括削除を実行中: {{total}}件中{{done}}件を確認済み",
       "bulk_view": "進捗を見る",
-      "deleted_many_toast": "{{count}}件の組織を削除しました"
+      "deleted_many_toast": "{{count}}件の組織を削除しました",
+      "force": {
+        "cta": "強制削除",
+        "row_desc": "クリーンアップのガードに関係なく、今すぐ削除します。バックアップは1年間保管され、復元できます。",
+        "title_one": "{{count}}件の組織を強制削除しますか？",
+        "title_other": "{{count}}件の組織を強制削除しますか？",
+        "desc": "猶予期間なしで、クリーンアップのガードに関係なく今すぐ削除されます。",
+        "more_one": "ほか{{count}}件",
+        "more_other": "ほか{{count}}件",
+        "now": "組織とその中身（コース、メンバーのアクセス、設定、アドレス）はすぐに消えます。",
+        "backup_one": "それぞれ先にバックアップを取り、非公開ストレージに{{count}}日間保管します。削除 › バックアップから復元できます。その後、バックアップと組織のファイルは自動的に削除されます。",
+        "backup_other": "それぞれ先にバックアップを取り、非公開ストレージに{{count}}日間保管します。削除 › バックアップから復元できます。その後、バックアップと組織のファイルは自動的に削除されます。",
+        "skips": "対象外：デモ組織、保護された組織、有料プランの組織（先に購読を解約するか、無料プランに変更してください）。",
+        "not_configured": "このデプロイではバックアップが設定されていないため、強制削除はオフです。LEARNHOUSE_ORG_BACKUP_BUCKET（非公開バケット）または LEARNHOUSE_ORG_BACKUP_DIR を設定してください。",
+        "too_many": "一度に{{max}}件までです。選択数を減らしてください。",
+        "reason": "削除する理由は？",
+        "reason_placeholder": "スパム登録、テスト用の組織、顧客からの依頼など",
+        "confirm_one": "{{count}}件を強制削除",
+        "confirm_other": "{{count}}件を強制削除",
+        "running_title": "{{count}}件の組織をバックアップして削除中",
+        "done": "強制削除が完了しました",
+        "stopped": "強制削除を停止しました",
+        "deleted": "バックアップして削除：{{count}}件",
+        "skipped": "スキップ：{{count}}件",
+        "left": "未処理（ほかは削除されていません）：{{count}}件"
+      },
+      "backups": {
+        "tab": "バックアップ",
+        "search": "名前、スラッグ、IDで検索",
+        "status_filter": "バックアップの状態",
+        "status_all": "すべてのバックアップ",
+        "status_kept": "復元可能",
+        "status_restored": "復元済み",
+        "status_expired": "期限切れ",
+        "kept_bucket_one": "強制削除された組織は非公開バケットに{{count}}日間保管され、その後自動的に削除されます。",
+        "kept_bucket_other": "強制削除された組織は非公開バケットに{{count}}日間保管され、その後自動的に削除されます。",
+        "kept_directory_one": "強制削除された組織は非公開ディレクトリに{{count}}日間保管され、その後自動的に削除されます。",
+        "kept_directory_other": "強制削除された組織は非公開ディレクトリに{{count}}日間保管され、その後自動的に削除されます。",
+        "empty": "バックアップはまだありません",
+        "empty_desc": "強制削除した組織はここにバックアップされ、期限が切れるまで復元できます。",
+        "deleted_by": "{{when}}に{{who}}が削除",
+        "size": "{{rows}}行 · {{size}}",
+        "expires": "{{date}}まで復元可能",
+        "restored_on": "{{date}}に{{who}}が復元",
+        "expired_on": "{{date}}に期限切れ",
+        "restore": "復元",
+        "restore_title": "{{name}}を復元しますか？",
+        "restore_desc": "組織は削除された時点の状態で戻ります：コンテンツ、設定、メンバー、ファイル。",
+        "restore_members": "その後にアカウントが削除されたメンバーは戻りません。",
+        "restore_billing": "解約された購読は再開されません。支払いがある場合はプランを設定し直してください。",
+        "restored_toast": "{{name}}が復元されました"
+      }
     },
     "settings": {
       "title": "プラットフォーム設定",
@@ -23092,6 +23238,43 @@
         "admin_logged_in": "管理者の1人がサインアップ後に再度サインイン",
         "has_content": "作成されたコンテンツ数：{{count}}"
       }
+    },
+    "access_links": {
+      "title": "管理者アクセス",
+      "desc": "この組織の管理者として登録またはサインインできるリンクを送信します。",
+      "email": "メールアドレス",
+      "send": "リンクを送信",
+      "send_again": "再送信",
+      "copy_instead": "リンクをコピー",
+      "note": "メモ",
+      "note_placeholder": "メールに表示されます（例:「ワークスペースの準備ができました。」）",
+      "add_note": "メモを追加",
+      "how": "受け取った人はパスワードを設定するかサインインし、管理者としてダッシュボードに移動します。リンクの有効期間は{{days}}日です。",
+      "empty": "まだリンクは送信されていません。",
+      "copy": "コピー",
+      "resend": "再送信",
+      "revoke": "取り消す",
+      "revoke_title": "このリンクを取り消しますか？",
+      "revoke_desc": "{{email}} に送信したリンクは使えなくなります。後で新しいリンクを送信できます。",
+      "copied_toast": "リンクをコピーしました",
+      "sent_toast": "{{email}} にリンクを送信しました",
+      "email_failed": "{{email}} 用のリンクは作成されましたが、メールを送信できませんでした。代わりにリンクをコピーしてください。",
+      "send_failed": "リンクを作成できませんでした",
+      "revoked_toast": "リンクを取り消しました",
+      "accepted_meta": "{{name}} が {{date}} に参加",
+      "sent_meta": "{{date}} に送信",
+      "created_meta": "{{date}} に作成",
+      "by": "送信者: {{name}}",
+      "not_delivered": "メール未配信",
+      "status": {
+        "pending": "保留中",
+        "accepted": "参加済み",
+        "expired": "期限切れ",
+        "revoked": "取り消し済み",
+        "declined": "辞退"
+      },
+      "expires_in_one": "あと{{count}}日で期限切れ",
+      "expires_in_other": "あと{{count}}日で期限切れ"
     }
   },
   "background_tasks": {
@@ -31617,7 +31800,8 @@
       "suggestion_accepted": "編集が承認されました",
       "suggestion_rejected": "編集が却下されました",
       "suggestion_changes_requested": "変更の依頼",
-      "feedback_reply": "フィードバックへの返信"
+      "feedback_reply": "フィードバックへの返信",
+      "content_reported": "コンテンツが通報されました"
     },
     "copy": {
       "assignment_graded": "採点されました：{{assignment}}",
@@ -31691,7 +31875,9 @@
       "suggestion_rejected": "{{actor}}さんが{{activity}}へのあなたの編集を却下しました",
       "suggestion_changes_requested": "{{actor}}さんが{{activity}}へのあなたの編集に変更を依頼しました",
       "feedback_reply": "{{actor}}さんが{{activity}}でのあなたのフィードバックに返信しました",
-      "feedback_reply_many": "{{activity}}でのあなたのフィードバックに新しい返信が{{count}}件あります"
+      "feedback_reply_many": "{{activity}}でのあなたのフィードバックに新しい返信が{{count}}件あります",
+      "content_reported": "{{actor}}さんが確認待ちの通報をしました",
+      "content_reported_many": "確認待ちの新しい通報が{{count}}件あります"
     },
     "routing": {
       "short": "通知先",
@@ -31917,6 +32103,7 @@
     "viewing_as": "表示中のユーザー",
     "viewing_as_name": "{{name}}として表示中",
     "menu": "なりすましメニュー",
+    "move": "バーを移動（ドラッグするか矢印キーを使用）",
     "read_only": "読み取り専用",
     "end": "終了",
     "end_long": "なりすましを終了",

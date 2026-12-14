@@ -10,13 +10,18 @@ import CaptionsSettings, {
   EMPTY_CAPTIONS,
 } from '@components/Objects/Activities/Video/CaptionsSettings'
 import ChaptersSettings, { type ChaptersMeta } from '@components/Objects/Activities/Video/ChaptersSettings'
+import VideoThumbnailField from '@components/Objects/Activities/Video/VideoThumbnailField'
+import { resolveActivityThumbnail, resolveVideoCardImage } from '@components/Objects/Activities/Video/videoSource'
 import {
   getActivity,
+  removeVideoThumbnail,
+  setVideoThumbnail,
   updateHostedVideoActivity,
   updateExternalVideoActivity,
   updateVideoCaptions,
 } from '@services/courses/activities'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { useOrg } from '@components/Contexts/OrgContext'
 import toast from 'react-hot-toast'
 import { mutate } from 'swr'
 import { useTranslation } from 'react-i18next'
@@ -41,8 +46,9 @@ interface EditVideoActivityModalProps {
   onClose: () => void
 }
 
-function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalProps) {
+function EditVideoActivityModal({ activity, courseUuid, onClose }: EditVideoActivityModalProps) {
   const { t } = useTranslation()
+  const org = useOrg() as any
   const { estimate: estimateCredits } = useAICreditPrices()
   const formId = useModalFormId()
   const session = useLHSession() as any
@@ -69,6 +75,7 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
   const [isSavingCaptions, setIsSavingCaptions] = useState(false)
   const [chaptersMeta, setChaptersMeta] = useState<ChaptersMeta | null>(null)
   const [hasReadyCaptions, setHasReadyCaptions] = useState(false)
+  const [thumbnailFile, setThumbnailFile] = useState<string | null>(null)
 
   useEffect(() => {
     async function loadActivity() {
@@ -86,6 +93,7 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
       }
       setStoredType(data?.content?.type || 'youtube')
       setChaptersMeta(data?.extra_metadata?.chapters || null)
+      setThumbnailFile(data?.extra_metadata?.thumbnail?.filename || null)
       const caps = data?.extra_metadata?.captions
       setHasReadyCaptions(!!caps?.languages?.some((l: any) => l?.status === 'ready'))
       if (caps) {
@@ -104,6 +112,27 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
     }
     loadActivity()
   }, [activity.activity_uuid])
+
+  // The thumbnail saves on its own, as soon as an image is picked or removed.
+  const thumbIds = {
+    orgUuid: org?.org_uuid,
+    courseUuid: courseUuid && !courseUuid.startsWith('course_') ? `course_${courseUuid}` : courseUuid,
+    activityUuid: activity.activity_uuid,
+  }
+  const thumbnailUrl = resolveActivityThumbnail({ extra_metadata: { thumbnail: { filename: thumbnailFile } } }, thumbIds)
+  const thumbnailFallback = isYouTube
+    ? resolveVideoCardImage({ activity_sub_type: activity.activity_sub_type, content: { uri: youtubeUrl, type: storedType } }, thumbIds)
+    : null
+  const saveThumbnail = async (job: () => Promise<any>, done: string) => {
+    const res = await job()
+    if (res?.success === false) {
+      toast.error(res?.data?.detail || t('activities.thumbnail.failed', 'Couldn’t save the thumbnail'))
+      return
+    }
+    setThumbnailFile(res?.data?.extra_metadata?.thumbnail?.filename || null)
+    toast.success(done)
+    mutate((key: string) => typeof key === 'string' && key.includes('/courses/org_slug/'))
+  }
 
   const saveCaptions = async () => {
     setIsSavingCaptions(true)
@@ -216,6 +245,19 @@ function EditVideoActivityModal({ activity, onClose }: EditVideoActivityModalPro
             />
           </div>
         )}
+      </div>
+
+      <div className="rounded-xl ring-1 ring-inset ring-neutral-200 p-4">
+        <VideoThumbnailField
+          value={thumbnailUrl}
+          fallbackUrl={thumbnailFallback}
+          onUpload={(file) =>
+            saveThumbnail(() => setVideoThumbnail(activity.activity_uuid, file, access_token), t('activities.thumbnail.saved', 'Thumbnail saved'))
+          }
+          onRemove={() =>
+            saveThumbnail(() => removeVideoThumbnail(activity.activity_uuid, access_token), t('activities.thumbnail.removed', 'Thumbnail removed'))
+          }
+        />
       </div>
 
       <div className="rounded-xl ring-1 ring-inset ring-neutral-200 p-4 space-y-4">

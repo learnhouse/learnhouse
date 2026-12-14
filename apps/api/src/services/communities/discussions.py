@@ -2,7 +2,7 @@ from typing import List, Union, Optional
 from uuid import uuid4
 from datetime import datetime, timezone
 from enum import Enum
-from sqlalchemy import func
+from sqlalchemy import func, true
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request
@@ -40,6 +40,7 @@ from src.services.communities.access import (
     require_token_in_community_org,
 )
 from src.security.api_token_utils import token_has_right
+from src.services.moderation.user_blocks import not_blocked_by
 
 
 class DiscussionSortBy(str, Enum):
@@ -120,20 +121,23 @@ def _is_author(
 
 
 async def _comment_counts(
-    db_session: AsyncSession, discussion_ids: List[int]
+    db_session: AsyncSession, discussion_ids: List[int], viewer_id: int = 0
 ) -> dict[int, int]:
     """Comment totals per discussion, in one grouped query.
 
     Counts exactly what ``get_comment_count`` counts: every comment row on the
-    discussion. Discussions without comments are absent from the map.
+    discussion, minus replies from people ``viewer_id`` blocked (the comment
+    list hides those). Discussions without comments are absent from the map.
     """
     if not discussion_ids:
         return {}
     statement = (
         select(DiscussionComment.discussion_id, func.count(DiscussionComment.id))
         .where(DiscussionComment.discussion_id.in_(discussion_ids))  # type: ignore
-        .group_by(DiscussionComment.discussion_id)
     )
+    if viewer_id:
+        statement = statement.where(not_blocked_by(DiscussionComment.author_id, viewer_id))
+    statement = statement.group_by(DiscussionComment.discussion_id)
     rows = (await db_session.execute(statement)).all()
     return {discussion_id: count for discussion_id, count in rows}
 
@@ -302,7 +306,7 @@ async def get_discussion(
         vote = (await db_session.execute(vote_statement)).scalars().first()
         has_voted = vote is not None
 
-    comment_counts = await _comment_counts(db_session, [discussion.id])
+    comment_counts = await _comment_counts(db_session, [discussion.id], viewer_id)
 
     return DiscussionReadWithCounts(
         **discussion.model_dump(),
@@ -343,12 +347,9 @@ async def get_discussions_by_community(
 
     offset = (page - 1) * limit
 
-    # Base query
-    query = select(Discussion).where(Discussion.community_id == community.id)
-
-    # Apply label filter if specified
-    if label:
-        query = query.where(Discussion.label == label)
+    # Threads started by people the viewer blocked are left out of the list.
+    viewer_id = resolve_acting_user_id(current_user)
+    visible = not_blocked_by(Discussion.author_id, viewer_id) if viewer_id else true()
 
     # For first page, get pinned discussions first
     pinned_discussions = []
@@ -356,6 +357,7 @@ async def get_discussions_by_community(
         pinned_query = select(Discussion).where(
             Discussion.community_id == community.id,
             Discussion.is_pinned == True,
+            visible,
         )
         if label:
             pinned_query = pinned_query.where(Discussion.label == label)
@@ -365,6 +367,7 @@ async def get_discussions_by_community(
     non_pinned_query = select(Discussion).where(
         Discussion.community_id == community.id,
         Discussion.is_pinned == False,
+        visible,
     )
     if label:
         non_pinned_query = non_pinned_query.where(Discussion.label == label)
@@ -387,6 +390,7 @@ async def get_discussions_by_community(
         pinned_total_query = select(func.count()).select_from(Discussion).where(
             Discussion.community_id == community.id,
             Discussion.is_pinned == True,
+            visible,
         )
         if label:
             pinned_total_query = pinned_total_query.where(Discussion.label == label)
@@ -426,7 +430,6 @@ async def get_discussions_by_community(
 
     # Batch fetch user votes
     user_votes = set()
-    viewer_id = resolve_acting_user_id(current_user)
     if viewer_id != 0 and discussion_ids:
         votes_query = select(DiscussionVote).where(
             DiscussionVote.discussion_id.in_(discussion_ids),  # type: ignore
@@ -436,7 +439,7 @@ async def get_discussions_by_community(
         user_votes = {v.discussion_id for v in votes}
 
     # Batch fetch comment counts for the page
-    comment_counts = await _comment_counts(db_session, discussion_ids)
+    comment_counts = await _comment_counts(db_session, discussion_ids, viewer_id)
 
     # Build response
     result = []

@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { getOptionalFeatureState } from '@services/features/optionalFeatures'
+import { getDeploymentMode } from '@services/config/config'
 import type { PlanLevel } from '@services/plans/plans'
 
 // Live sessions and SCORM authoring live in the Enterprise (ee) package (`@ee` resolves to a
@@ -219,12 +220,15 @@ function NewActivityModal({
   const liveSessionsEnabled = org?.config?.config?.resolved_features?.live_sessions?.enabled === true
   const plays = getOptionalFeatureState(org?.config?.config?.resolved_features?.playgrounds)
   const playsLocked = plays.status === 'locked'
+  // Plays is Enterprise code: OSS has no plan to upgrade to (getUpgradeUrl() is
+  // null), so the card is hidden there like Live sessions and SCORM.
+  const playsHidden = plays.status === 'off' || (playsLocked && getDeploymentMode() === 'oss')
 
   const visibleActivityTypes = [
     ...activityTypes,
     ...(liveSessionsEnabled ? [liveSessionActivityType] : []),
     ...(scormEnabled ? [scormActivityType] : []),
-    ...(plays.status !== 'off' ? [playActivityType] : []),
+    ...(!playsHidden ? [playActivityType] : []),
   ]
 
   return (

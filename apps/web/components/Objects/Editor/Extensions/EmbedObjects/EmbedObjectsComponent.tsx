@@ -1,10 +1,14 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import React, { useState, useRef, useEffect, useMemo } from 'react'
 import {
-  Link as LinkIcon, DotsSixVertical, DotsSix, TextAlignCenter, TextAlignLeft, Code, Trash, PencilSimple, Cube, Crop, ArrowSquareOut, Scissors, VideoCamera,
+  Link as LinkIcon, DotsSixVertical, DotsSix, TextAlignCenter, TextAlignLeft, Code, Trash, PencilSimple, Cube, Crop, ArrowSquareOut, Scissors, VideoCamera, ImageSquare,
 } from '@phosphor-icons/react'
 import toast from 'react-hot-toast'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
+import { useOrg } from '@components/Contexts/OrgContext'
+import { CourseContext } from '@components/Contexts/CourseContext'
+import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { getBlockPosterUrl } from '@services/media/media'
 import { sanitizeEmbedCode, urlEmbedSandboxFor } from '@/lib/media/embedSanitize'
 import { cn } from '@/lib/utils'
 import { useTranslation } from 'react-i18next'
@@ -16,11 +20,13 @@ import { formatTimecode, parseTimecode } from '../../Blocks/schema/blockAttrs'
 import { findVideoProvider, isVideoProvider, videoProviderLabel, withTrim } from '@components/Objects/Activities/Video/providers/registry'
 import { useVideoProgress } from '@services/analytics/useVideoProgress'
 import BlockCaption from '../../Blocks/ui/BlockCaption'
+import BlockPosterSettings from '../../Blocks/ui/BlockPosterSettings'
+import VideoCover from '@components/Objects/Activities/Video/VideoCover'
 import {
   ASPECT_PRESETS, aspectPresetFor, embedAttrsFor, normalizeUserUrl, parseEmbedUrl,
 } from '../../Blocks/embeds/embedProviders'
 import { deleteBlock } from '../../Blocks/nodeViewUtils'
-import { resolveEmbedSrc } from '../../Blocks/embeds/embedRender'
+import { resolveEmbedSrc, withEmbedAutoplay } from '../../Blocks/embeds/embedRender'
 
 // Registered video players (e.g. Enterprise ones) load only when a block uses one.
 const ExternalVideoPlayer = React.lazy(() => import('@components/Objects/Activities/Video/ExternalVideoPlayer'))
@@ -36,12 +42,14 @@ const SCRIPT_BASED_EMBEDS = {
 
 const PROVIDER_HINTS = ['YouTube', 'Vimeo', 'Loom', 'Figma', 'Google Docs', 'Slides', 'Sheets', 'Forms', 'CodePen', 'CodeSandbox', 'Spotify', 'Miro', 'Canva', 'Desmos', 'GeoGebra']
 
-const MemoizedEmbed = React.memo(({ embedUrl, sanitizedEmbedCode, embedType, provider, title }: {
+const MemoizedEmbed = React.memo(({ embedUrl, sanitizedEmbedCode, embedType, provider, title, autoplay = false }: {
   embedUrl: string
   sanitizedEmbedCode: string
   embedType: 'url' | 'code'
   provider: string | null
   title?: string
+  /** Start playing on load: the learner already pressed the poster. */
+  autoplay?: boolean
 }) => {
   useEffect(() => {
     if (embedType === 'code' && sanitizedEmbedCode) {
@@ -63,7 +71,8 @@ const MemoizedEmbed = React.memo(({ embedUrl, sanitizedEmbedCode, embedType, pro
   }, [embedType, sanitizedEmbedCode])
 
   if (embedType === 'url' && embedUrl) {
-    const processedUrl = resolveEmbedSrc(embedUrl, provider)
+    const resolved = resolveEmbedSrc(embedUrl, provider)
+    const processedUrl = autoplay ? withEmbedAutoplay(resolved) : resolved
     return (
       <iframe
         src={processedUrl}
@@ -158,6 +167,19 @@ function EmbedObjectsComponent(props: NodeViewProps) {
   const endTime: number | null = parseTimecode(attrs.endTime) || null
   const options = (props.extension as any)?.options || {}
   const activityUuid: string | undefined = options.activity?.activity_uuid
+  // Video embeds can show a poster until played.
+  const org = useOrg() as any
+  const course = React.useContext(CourseContext) as any
+  const session = useLHSession() as any
+  const [posterPressed, setPosterPressed] = useState(false)
+  const posterUrl = isVideo
+    ? getBlockPosterUrl(
+        attrs.poster,
+        options.orgUuid || org?.org_uuid,
+        options.courseUuid || course?.courseStructure?.course_uuid,
+        activityUuid,
+      )
+    : null
   const { report: reportProgress, complete: completeProgress } = useVideoProgress(
     nativePlayer ? options.courseUuid : undefined,
     nativePlayer ? activityUuid : undefined,
@@ -272,11 +294,20 @@ function EmbedObjectsComponent(props: NodeViewProps) {
             startTime={startTime || 0}
             endTime={endTime}
             activityUuid={activityUuid}
+            coverUrl={posterUrl}
             onProgress={reportProgress}
             onEnded={completeProgress}
           />
         </div>
       </React.Suspense>
+    ) : !isResizing && hasContent && posterUrl && !posterPressed ? (
+      // The service's iframe loads once the poster is pressed, already playing.
+      <VideoCover
+        imageUrl={posterUrl}
+        title={caption || undefined}
+        playLabel={caption ? `${t('activities.play_video', 'Play video')}: ${caption}` : t('activities.play_video', 'Play video')}
+        onPlay={() => setPosterPressed(true)}
+      />
     ) : !isResizing && hasContent ? (
       <MemoizedEmbed
         embedUrl={embedUrl}
@@ -284,11 +315,12 @@ function EmbedObjectsComponent(props: NodeViewProps) {
         embedType={embedType}
         provider={provider}
         title={caption || provider || undefined}
+        autoplay={posterPressed}
       />
     ) : (
       <div className="w-full h-full bg-neutral-100 rounded-lg" />
     )
-  ), [embedUrl, sanitizedEmbedCode, embedType, isResizing, hasContent, provider, caption, nativePlayer, startTime, endTime, activityUuid, reportProgress, completeProgress])
+  ), [embedUrl, sanitizedEmbedCode, embedType, isResizing, hasContent, provider, caption, nativePlayer, startTime, endTime, activityUuid, posterUrl, posterPressed, t, reportProgress, completeProgress])
 
   // ─── Editing state (local until applied) ───
   const [editing, setEditing] = useState<false | 'url' | 'code'>(false)
@@ -297,6 +329,7 @@ function EmbedObjectsComponent(props: NodeViewProps) {
   const [draftError, setDraftError] = useState<string | null>(null)
   const [aspectOpen, setAspectOpen] = useState(false)
   const [trimOpen, setTrimOpen] = useState(false)
+  const [posterOpen, setPosterOpen] = useState(false)
   const draftParsed = useMemo(() => (draftUrl.trim() ? parseEmbedUrl(draftUrl) : null), [draftUrl])
 
   const startEditing = (mode: 'url' | 'code') => {
@@ -496,6 +529,26 @@ function EmbedObjectsComponent(props: NodeViewProps) {
           />
         </BlockPopover>
       )}
+      {isVideo && (
+        <BlockPopover
+          open={posterOpen}
+          onOpenChange={setPosterOpen}
+          title={t('activities.thumbnail.title', 'Thumbnail')}
+          width={280}
+          trigger={
+            <BlockToolbarButton label={t('activities.thumbnail.title', 'Thumbnail')} active={!!posterUrl}>
+              <ImageSquare size={14} />
+            </BlockToolbarButton>
+          }
+        >
+          <BlockPosterSettings
+            posterUrl={posterUrl}
+            activityUuid={activityUuid}
+            accessToken={session?.data?.tokens?.access_token}
+            onChange={(poster) => props.updateAttributes({ poster })}
+          />
+        </BlockPopover>
+      )}
       {embedType === 'url' && (
         <BlockPopover
           open={aspectOpen}
@@ -537,7 +590,7 @@ function EmbedObjectsComponent(props: NodeViewProps) {
 
   return (
     <NodeViewWrapper className="embed-block w-full" ref={containerRef}>
-      <BlockChrome tone="embed" selected={props.selected} forceToolbar={aspectOpen || trimOpen || !!editing} label={label} toolbar={toolbar} className="p-1">
+      <BlockChrome tone="embed" selected={props.selected} forceToolbar={aspectOpen || trimOpen || posterOpen || !!editing} label={label} toolbar={toolbar} className="p-1">
         <div
           ref={resizeRef}
           className={cn('relative bg-white rounded-xl overflow-hidden nice-shadow', alignment === 'center' && 'mx-auto')}

@@ -28,7 +28,7 @@ export function formatTime(seconds: number): string {
   return `${m}:${r.toString().padStart(2, '0')}`
 }
 
-function InlineAudioPlayer({ src, title }: { src: string; title?: string }) {
+function InlineAudioPlayer({ src, title, autoPlay = false }: { src: string; title?: string; autoPlay?: boolean }) {
   const { t } = useTranslation()
   const audioRef = React.useRef<HTMLAudioElement>(null)
   const progressRef = React.useRef<HTMLDivElement>(null)
@@ -48,20 +48,28 @@ function InlineAudioPlayer({ src, title }: { src: string; title?: string }) {
       if (Number.isFinite(audio.duration)) setDuration(audio.duration)
     }
     const onEnded = () => setIsPlaying(false)
+    // Follow the element itself too, so a blocked autoplay never shows "playing".
+    const onPlay = () => setIsPlaying(true)
+    const onPause = () => setIsPlaying(false)
 
     audio.addEventListener('timeupdate', onTimeUpdate)
     audio.addEventListener('loadedmetadata', onLoadedMetadata)
     audio.addEventListener('durationchange', onLoadedMetadata)
     audio.addEventListener('ended', onEnded)
+    audio.addEventListener('play', onPlay)
+    audio.addEventListener('pause', onPause)
     // A cached file can finish loading its metadata before this effect runs.
     onLoadedMetadata()
+    if (autoPlay) safePlay(audio)
     return () => {
       audio.removeEventListener('timeupdate', onTimeUpdate)
       audio.removeEventListener('loadedmetadata', onLoadedMetadata)
       audio.removeEventListener('durationchange', onLoadedMetadata)
       audio.removeEventListener('ended', onEnded)
+      audio.removeEventListener('play', onPlay)
+      audio.removeEventListener('pause', onPause)
     }
-  }, [src])
+  }, [src, autoPlay])
 
   const togglePlay = () => {
     const audio = audioRef.current

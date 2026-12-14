@@ -9,6 +9,7 @@ import { breadcrumbJsonLd, learningResourceJsonLd } from '@/lib/seo/jsonld'
 import { prosemirrorText } from '@/lib/seo/meta'
 import { courseLanguageSeo } from '@/lib/seo/alternates'
 import { parseLangParam } from '@/lib/contentLanguage'
+import { resolveVideoCardImage } from '@components/Objects/Activities/Video/videoSource'
 
 const RESOURCE_TYPE: Record<string, string> = {
   TYPE_VIDEO: 'Video',
@@ -71,6 +72,11 @@ export default async function ActivitySeo({
           courseUrl,
           type: RESOURCE_TYPE[activity.activity_type],
           dateModified: activity.update_date,
+          image: resolveVideoCardImage(activity, {
+            orgUuid: ctx.org?.org_uuid,
+            courseUuid: course.course_uuid,
+            activityUuid: activity.activity_uuid,
+          }),
           inLanguage: lessonLang.translation || (lessonLang.languages ? lessonLang.locale : course.seo?.in_language || ctx.lang),
         }),
         breadcrumbJsonLd([

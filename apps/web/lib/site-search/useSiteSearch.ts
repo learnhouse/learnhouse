@@ -7,6 +7,7 @@ import { searchOrgContent } from '@services/search/search'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { getUriWithOrg } from '@services/config/config'
 import {
+  getActivityThumbnailMediaDirectory,
   getCourseThumbnailMediaDirectory,
   getUserAvatarMediaDirectory,
   getCommunityThumbnailMediaDirectory,
@@ -140,11 +141,14 @@ export function normalizeSiteResults(
       courseName: a.course_name || undefined,
       chapterName: a.chapter_name || undefined,
       href: link(`/course/${course}/activity/${activity}`),
-      imageUrl: orgUuid && a.course_thumbnail_image
-        ? safeImageSrc(
-            getCourseThumbnailMediaDirectory(orgUuid, a.course_uuid, a.course_thumbnail_image),
-          )
-        : undefined,
+      // A video's own thumbnail, else its course's cover.
+      imageUrl: !orgUuid
+        ? undefined
+        : a.thumbnail_image
+          ? safeImageSrc(getActivityThumbnailMediaDirectory(orgUuid, a.course_uuid, a.activity_uuid, a.thumbnail_image))
+          : a.course_thumbnail_image
+            ? safeImageSrc(getCourseThumbnailMediaDirectory(orgUuid, a.course_uuid, a.course_thumbnail_image))
+            : undefined,
     })
   }
   for (const f of asList(data.folders)) {

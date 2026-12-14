@@ -362,7 +362,7 @@ async def test_plan_gate_resolves_org_from_child(db, org, thread, course, params
         with pytest.raises(HTTPException) as exc:
             await discussions_router.require_communities_plan_by_child(_req(params), db)
     assert exc.value.status_code == 403
-    plan.assert_awaited_once_with(org.id, "standard", "Communities", db)
+    plan.assert_awaited_once_with(org.id, "standard", "Communities", db, feature="communities")
 
 
 @pytest.mark.parametrize(

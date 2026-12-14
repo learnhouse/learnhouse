@@ -21,6 +21,7 @@ from src.routers import api_tokens
 from src.routers import mcp_oauth
 from src.routers import calendar as calendar_router_module
 from src.routers import notifications as notifications_router_module
+from src.routers import moderation as moderation_router_module
 from src.routers import webhooks
 from src.routers.integrations import zapier as zapier_integration
 from src.routers.ai import ai, magicblocks, courseplanning, rag, images, quiz, assignment_gen, scenario, audio
@@ -93,7 +94,7 @@ v1_router.include_router(
     tags=["usergroups"],
     dependencies=[
         Depends(require_authenticated_user_or_api_token),
-        Depends(require_plan_for_usergroups("standard", "User Groups")),
+        Depends(require_plan_for_usergroups("standard", "User Groups", feature="usergroups")),
     ],
 )
 v1_router.include_router(
@@ -110,7 +111,7 @@ v1_router.include_router(
     # explicit token org-boundary check in the service layer.
     dependencies=[
         Depends(require_authenticated_user_or_api_token),
-        Depends(require_plan_for_usergroups("standard", "User Groups")),
+        Depends(require_plan_for_usergroups("standard", "User Groups", feature="usergroups")),
     ],
 )
 v1_router.include_router(auth.router, prefix="/auth", tags=["auth"])
@@ -163,14 +164,14 @@ v1_router.include_router(
     api_tokens.router,
     prefix="/orgs",
     tags=["api-tokens"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "API Access"))]
+    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "API Access", feature="api_tokens"))]
 )
 v1_router.include_router(mcp_oauth.router, prefix="/mcp", tags=["mcp"])
 v1_router.include_router(
     webhooks.router,
     prefix="/orgs",
     tags=["webhooks"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "Webhooks"))]
+    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "Webhooks", feature="webhooks"))]
 )
 v1_router.include_router(
     zapier_integration.router,
@@ -181,7 +182,7 @@ v1_router.include_router(
     custom_domains.router,
     prefix="/orgs",
     tags=["custom-domains"],
-    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "Custom Domains"))]
+    dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "Custom Domains", feature="custom_domains"))]
 )
 # Public domain resolution endpoint (no auth required)
 v1_router.include_router(
@@ -336,7 +337,7 @@ v1_router.include_router(
     paths_router_module.router,
     prefix="/paths",
     tags=["paths"],
-    dependencies=[Depends(require_plan_for_paths("pro", "Paths"))],
+    dependencies=[Depends(require_plan_for_paths("pro", "Paths", feature="paths"))],
 )
 # Messaging gates itself per org (feature + membership) inside the service,
 # since most routes only name a conversation, message or agent.
@@ -348,16 +349,21 @@ v1_router.include_router(
 v1_router.include_router(
     notifications_router_module.router, prefix="/notifications", tags=["notifications"]
 )
+# Reports and blocks: members report content or people to their org's admins
+# and block people. Personal actions, so a real session is required.
+v1_router.include_router(
+    moderation_router_module.router, prefix="/moderation", tags=["moderation"]
+)
 v1_router.include_router(
     communities_router_module.router,
     prefix="/communities",
     tags=["communities"],
-    dependencies=[Depends(require_plan_for_community("standard", "Communities"))]
+    dependencies=[Depends(require_plan_for_community("standard", "Communities", feature="communities"))]
 )
 v1_router.include_router(
     discussions_router_module.router,
     tags=["discussions"],
-    dependencies=[Depends(require_plan_for_community("standard", "Communities"))]
+    dependencies=[Depends(require_plan_for_community("standard", "Communities", feature="communities"))]
 )
 v1_router.include_router(
     podcasts_router_module.router,
@@ -373,7 +379,7 @@ v1_router.include_router(
     certifications.router,
     prefix="/certifications",
     tags=["certifications"],
-    dependencies=[Depends(require_plan_for_certifications("pro", "Certifications"))]
+    dependencies=[Depends(require_plan_for_certifications("pro", "Certifications", feature="certifications"))]
 )
 v1_router.include_router(
     calendar_router_module.router,

@@ -487,7 +487,7 @@ async def get_activityby_id(
     )
 
 
-_SERVER_OWNED_METADATA_KEYS = ("captions", "chapters", "hls")
+_SERVER_OWNED_METADATA_KEYS = ("captions", "chapters", "hls", "thumbnail")
 
 
 def keep_server_owned_metadata(incoming: dict | None, current: dict | None) -> dict:

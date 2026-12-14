@@ -663,26 +663,31 @@ GATED = [f for f in FEATURE_PLAN_REQUIREMENTS if f in PLAN_FEATURE_CONFIGS["ente
 
 
 class TestGateMatrix:
-    """For every plan and every plan-gated feature: the router gate (plan
-    hierarchy), the resolved feature the UI reads and the plan config agree.
-    Boards are the documented exception: the hierarchy lets Standard through
-    the outer gate, and the boards routers' feature check (plan config) blocks
-    it, which is what the UI shows."""
+    """For every plan and every plan-gated feature: the router gate
+    (plan_includes), the resolved feature the UI reads and the plan config
+    agree, with no exception. The retired Personal plans included boards
+    while Standard doesn't: the gate reads the plan's config first, so each
+    plan is read as it was sold."""
 
     @pytest.mark.parametrize("plan", PLAN_HIERARCHY)
     @pytest.mark.parametrize("feature", GATED)
     def test_api_and_ui_agree(self, plan, feature):
+        from src.security.features_utils.plans import plan_includes
         from src.security.features_utils.resolve import resolve_feature
 
         with saas():
             resolved = resolve_feature(feature, {"config_version": "2.0", "plan": plan})
-            hierarchy = plan_meets_requirement(plan, FEATURE_PLAN_REQUIREMENTS[feature])
         configured = PLAN_FEATURE_CONFIGS[plan]["features"][feature]["enabled"]
         assert resolved["available"] == configured, (plan, feature)
-        if feature == "boards" and plan == "standard":
-            assert hierarchy and not configured
-            return
-        assert hierarchy == configured, (plan, feature)
+        assert plan_includes(plan, feature) == configured, (plan, feature)
+
+    def test_business_line_follows_the_hierarchy(self):
+        """On the plans sold today a feature is in from its required plan up."""
+        with saas():
+            for feature in GATED:
+                for plan in ("standard", "pro", "business", "enterprise"):
+                    configured = PLAN_FEATURE_CONFIGS[plan]["features"][feature]["enabled"]
+                    assert plan_meets_requirement(plan, FEATURE_PLAN_REQUIREMENTS[feature]) == configured, (plan, feature)
 
     def test_trial_plan_unlocks_every_feature_up_to_pro(self):
         for feature in GATED:

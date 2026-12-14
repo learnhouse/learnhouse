@@ -92,7 +92,7 @@ async def require_communities_plan_by_child(
         return
     org_id = (await db_session.execute(statement)).scalars().first()
     if org_id is not None:
-        await check_org_plan(org_id, "standard", "Communities", db_session)
+        await check_org_plan(org_id, "standard", "Communities", db_session, feature="communities")
 
 
 router = APIRouter(dependencies=[Depends(require_communities_plan_by_child)])

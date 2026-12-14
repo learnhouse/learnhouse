@@ -207,7 +207,7 @@ async def _org_plan_includes_webhooks(org_id: int, db_session) -> bool:
     from src.security.features_utils.plan_check import check_org_plan
 
     try:
-        await check_org_plan(org_id, "pro", "Webhooks", db_session)
+        await check_org_plan(org_id, "pro", "Webhooks", db_session, feature="webhooks")
     except HTTPException as exc:
         return exc.status_code != 403
     except Exception:

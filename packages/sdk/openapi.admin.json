@@ -3,7 +3,7 @@
   "info": {
     "title": "LearnHouse",
     "description": "LearnHouse is an open-source platform tailored for learning experiences.",
-    "version": "1.4.5"
+    "version": "2.0.0"
   },
   "paths": {
     "/api/v1/admin/{org_slug}/auth/token": {

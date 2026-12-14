@@ -41,7 +41,7 @@ from src.services.messaging.messaging import (
     now_iso,
     require_messaging,
     serialize_conversation,
-    serialize_message,
+    publish_message_event,
 )
 
 logger = logging.getLogger(__name__)
@@ -610,9 +610,8 @@ async def _launch_reply(conv, agent, trigger, user, db, scope, meter, tz) -> dic
         },
     )
 
-    payload = await serialize_message(placeholder, conv.conversation_uuid, None, db)
     recipients = await member_ids(conv.id, db)
-    realtime.publish_to_users(conv.org_id, recipients, {"type": "message.new", "conversation_uuid": conv.conversation_uuid, "message": payload})
+    payload = await publish_message_event(conv.org_id, conv.conversation_uuid, recipients, "message.new", placeholder, db)
 
     question = _clean_mention(trigger.content, agent.name)
     if trigger.attachment and trigger.attachment.get("course"):
@@ -793,8 +792,7 @@ async def _stream_reply(
             db.add(msg)
             await db.commit()
             await db.refresh(msg)
-            payload = await serialize_message(msg, conversation_uuid, None, db)
-            realtime.publish_to_users(org_id, recipients, {"type": "message.updated", "conversation_uuid": conversation_uuid, "message": payload})
+            await publish_message_event(org_id, conversation_uuid, recipients, "message.updated", msg, db)
             if msg.status == "complete":
                 from src.services.notifications.events import notify_new_message
 

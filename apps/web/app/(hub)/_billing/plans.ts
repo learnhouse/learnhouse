@@ -91,6 +91,40 @@ export interface PricesResponse {
   plans?: PriceOverrides;
   packs?: PackPrices;
   limits?: PlanLimits;
+  region?: string;
+}
+
+/** What the price fallback needs from GET /api/billing/subscription. */
+export interface SubscriptionPrice {
+  plan?: string;
+  /** Stripe unit_amount, in cents. */
+  amount?: number;
+  currency?: string;
+  interval?: string;
+}
+
+/**
+ * The price list holds only plans on sale. An org still on a retired plan
+ * (Personal, Family) gets its real price from its own subscription, so its
+ * billing page shows what it actually pays instead of a static fallback.
+ */
+export function withSubscriptionPrice(
+  plans: PriceOverrides | undefined,
+  sub: SubscriptionPrice | null | undefined,
+): PriceOverrides | undefined {
+  const planId = sub?.plan;
+  if (!planId || !sub?.amount || plans?.[planId]) return plans;
+  const total = sub.amount / 100;
+  const yearly = sub.interval === "year";
+  return {
+    ...plans,
+    [planId]: {
+      monthly: yearly ? 0 : total,
+      annualPerMonth: yearly ? total / 12 : 0,
+      annualTotal: yearly ? total : 0,
+      currency: sub.currency ?? "usd",
+    },
+  };
 }
 
 const BADGE = {
@@ -142,9 +176,11 @@ export const GENERAL_PLANS: Plan[] = [
       { label: "Unlimited Courses" },
       { label: "No Watermark" },
       { label: "Payments", badge: "0% fees" },
-      { label: "Code" },
+      { label: "Drip content" },
       { label: "Communities" },
       { label: "Podcasts" },
+      { label: "Messaging" },
+      { label: "Atlas & AI course builder" },
       { label: "Analytics" },
       { label: "SEO" },
     ],
@@ -170,11 +206,15 @@ export const GENERAL_PLANS: Plan[] = [
       { label: "Paths" },
       { label: "Plays" },
       { label: "Boards" },
+      { label: "Affiliates" },
+      { label: "AI captions" },
       { label: "Custom Domains" },
       { label: "Versioning" },
-      { label: "Advanced Analytics" },
+      { label: "Custom roles" },
+      { label: "Advanced analytics & exports" },
+      { label: "API & MCP" },
+      { label: "Webhooks & Zapier" },
       { label: "Priority Support" },
-      { label: "API Access" },
     ],
   },
   {
@@ -195,13 +235,15 @@ export const GENERAL_PLANS: Plan[] = [
       { label: "Business AI", badge: "10,000 Credits", badgeLimitKey: "ai_credits" },
       { label: "Company seats" },
       { label: "Required training" },
+      { label: "Manager reports" },
       { label: "Live Sessions" },
       { label: "SSO / OIDC" },
       { label: "SCIM" },
       { label: "LTI 1.3" },
-      { label: "SCORM" },
+      { label: "SCORM, xAPI & cmi5" },
       { label: "Audit Logs" },
       { label: "Scheduled Atlas agents" },
+      { label: "3 years of analytics" },
     ],
   },
 ];
@@ -260,9 +302,11 @@ export const ENTERPRISE_PLAN: Plan = {
   inheritsFrom: "Business",
   inheritsBadge: BADGE.business,
   features: [
-    { label: "RBAC" },
-    { label: "Multi Tenancy" },
-    { label: "White-label" },
+    { label: "Unlimited admin seats" },
+    { label: "Hubs (multiple organizations)" },
+    { label: "One app" },
+    { label: "Console" },
+    { label: "7 years of analytics" },
     { label: "Support SLA" },
     { label: "Self-hosted option" },
   ],

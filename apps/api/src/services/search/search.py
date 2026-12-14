@@ -23,6 +23,7 @@ from src.services.search.normalization import (
 )
 from src.security.api_token_utils import require_token_content_read, token_has_right
 from src.security.auth import resolve_acting_user_id
+from src.services.moderation.user_blocks import not_blocked_by
 from src.services.orgs.auth_policy import viewer_for_org
 from src.security.org_auth import is_org_admin, is_org_member
 from src.security.backoffice import is_user_backoffice_staff
@@ -33,6 +34,7 @@ from src.services.communities.communities import (
 )
 from src.services.folders.folders import accessible_folder_ids_select
 from src.services.podcasts.podcasts import accessible_podcast_ids_query
+from src.services.courses.activities.video_thumbnails import thumbnail_filename
 
 
 class SearchDiscussionRead(DiscussionRead):
@@ -58,6 +60,8 @@ class SearchActivityRead(BaseModel):
     course_uuid: str
     course_name: str
     course_thumbnail_image: Optional[str] = None
+    # A video's own thumbnail; public, like the course's.
+    thumbnail_image: Optional[str] = None
     chapter_uuid: str = ""
     chapter_name: str = ""
 
@@ -407,6 +411,9 @@ async def search_across_org(
     )
     if community_filter is not None:
         discussions_q = discussions_q.where(community_filter)
+    if acting_user_id:
+        # Threads by people the viewer blocked stay out of their results.
+        discussions_q = discussions_q.where(not_blocked_by(Discussion.author_id, acting_user_id))
     discussions, total_discussions = await _paginate_and_count_rows(
         db_session, discussions_q, page, limit
     )
@@ -441,6 +448,7 @@ async def search_across_org(
             course_uuid=course.course_uuid,
             course_name=course.name,
             course_thumbnail_image=course.thumbnail_image,
+            thumbnail_image=thumbnail_filename(activity),
             chapter_uuid=chapter.chapter_uuid or "",
             chapter_name=chapter.name or "",
         )
