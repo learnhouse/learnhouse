@@ -261,7 +261,7 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
               aria-checked={responseType === mode}
               onClick={() => responseType !== mode && commit((qs) => setResponseType(qs, qid, mode))}
               className={cn(
-                'text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40',
+                'inline-flex min-h-6 items-center text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40',
                 responseType === mode ? 'bg-neutral-800 text-white' : 'bg-neutral-200 text-neutral-600 hover:bg-neutral-300',
               )}
             >
@@ -299,6 +299,7 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
 
       {/* Answers */}
       {kind === 'multiple_choice' && (
+      <>
       <div ref={optionsRef} data-reorder-list="" className="space-y-1" role="list" aria-label={t('editor.blocks_v2.quiz.options', 'Options')}>
         {q.answers.map((a, ai) => {
           const letter = answerLetter(ai)
@@ -427,18 +428,19 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
             </div>
           )
         })}
-
-        {q.answers.length < MAX_ANSWERS && (
+      </div>
+      {/* Outside the list: a list holds only its options (role="listitem"). */}
+      {q.answers.length < MAX_ANSWERS && (
           <button
             type="button"
             onClick={() => addOptionAfter(null)}
-            className="w-full flex items-center justify-center gap-1 h-7 rounded-lg text-[11px] font-medium text-neutral-500 hover:text-neutral-700 border border-dashed border-neutral-200 hover:border-neutral-300 hover:bg-white transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
+            className="mt-1 w-full flex items-center justify-center gap-1 h-7 rounded-lg text-[11px] font-medium text-neutral-500 hover:text-neutral-700 border border-dashed border-neutral-200 hover:border-neutral-300 hover:bg-white transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40"
           >
             <Plus weight="duotone" size={11} />
             {t('editor.blocks.quiz_block.add_answer')}
           </button>
         )}
-      </div>
+      </>
       )}
 
       {explanationShown && (

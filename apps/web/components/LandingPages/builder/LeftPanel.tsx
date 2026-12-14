@@ -72,7 +72,7 @@ const Thumb = React.memo(function Thumb({ node, orgslug, org, theme, symbols }: 
   return (
     <div ref={ref} className="relative overflow-hidden rounded-lg bg-white ring-1 ring-inset ring-neutral-200" style={{ height: Math.round(460 * scale) }}>
       {visible && (
-        <div className="pointer-events-none absolute start-0 top-0 origin-top-left rtl:origin-top-right" style={{ width: 1200, transform: `scale(${scale})` }}>
+        <div inert aria-hidden="true" className="pointer-events-none absolute start-0 top-0 origin-top-left rtl:origin-top-right" style={{ width: 1200, transform: `scale(${scale})` }}>
           <LandingRenderer doc={doc} mode="thumbnail" orgslug={orgslug} org={org} />
         </div>
       )}

@@ -50,6 +50,10 @@ export function themeInitScript(): string | null {
   return read('theme-init.js')
 }
 
+export function a11yInitScript(): string | null {
+  return read('a11y-init.js')
+}
+
 export function translateGuardScript(): string | null {
   return read('translate-guard.js')
 }

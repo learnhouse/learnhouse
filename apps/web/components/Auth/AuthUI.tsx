@@ -134,7 +134,7 @@ export function AuthDivider({ label }: { label?: string }) {
   return (
     <div className="flex items-center gap-3 my-5" role="separator">
       <span className="h-px flex-1 bg-neutral-200/80" />
-      <span className="text-[11px] font-medium uppercase tracking-wide text-neutral-400">{label ?? t('common.or')}</span>
+      <span className="text-[11px] font-medium uppercase tracking-wide text-neutral-500">{label ?? t('common.or')}</span>
       <span className="h-px flex-1 bg-neutral-200/80" />
     </div>
   )

@@ -400,7 +400,6 @@ function ProfileHeader({ user, doc, isSelf, orgslug, preview }: { user: ProfileU
                 <Button
                   onClick={copyLink}
                   icon={copied ? <Check size={15} weight="bold" /> : <LinkSimple size={15} />}
-                  aria-label={t('user.profile.copy_link', { defaultValue: 'Copy profile link' })}
                   title={t('user.profile.copy_link', { defaultValue: 'Copy profile link' })}
                 >
                   <span className="max-sm:sr-only">{t('user.profile.share', { defaultValue: 'Share' })}</span>

@@ -192,6 +192,7 @@ function CourseCompletionSettings() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] items-start">
         <fieldset disabled={disabled} className={`grid gap-6 min-w-0 transition-opacity ${disabled ? 'opacity-55' : ''}`}>
+          <legend className="sr-only">{t(`${K}.title`, 'Completion screen')}</legend>
           {/* Text */}
           <div className="grid gap-4">
             <label className="block">
@@ -465,7 +466,7 @@ function CompletionPreview({
             <p className="flex items-center gap-1 text-[10px] font-semibold text-neutral-900 min-w-0">
               <CheckCircle size={11} weight="fill" className="shrink-0" />
               <span className="truncate">{(config.title || '').trim() || t('courses.end.completed', 'Course completed')}</span>
-              {confetti && <Confetti size={11} className="shrink-0 text-neutral-400" aria-label={t(`${K}.confetti`, 'Confetti')} />}
+              {confetti && <Confetti aria-hidden={false} role="img" size={11} className="shrink-0 text-neutral-400" aria-label={t(`${K}.confetti`, 'Confetti')} />}
             </p>
             <p className="text-sm font-bold text-neutral-900 truncate"><bdi>{courseName}</bdi></p>
           </div>

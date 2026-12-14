@@ -14,6 +14,7 @@ import AccountPurchases from '@ee/components/Payments/AccountPurchases'
 import OrgEditMCP from '@components/Dashboard/Pages/Org/OrgEditMCP/OrgEditMCP'
 import { Panel, SubTabPanel, SubTabs, useSubTab } from '@/design'
 import { ThemeChoice } from '@components/Objects/Theme/ThemeSwitch'
+import AccessibilitySettings from '@components/Objects/Accessibility/AccessibilitySettings'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import dynamic from 'next/dynamic'
 
@@ -96,7 +97,7 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
   }, [subpage])
 
   const section: AccountSection =
-    subpage === 'security' || subpage === 'notifications' || subpage === 'appearance' || subpage === 'notes' || subpage === 'purchases' || subpage === 'ai-apps' ? subpage : 'general'
+    subpage === 'security' || subpage === 'notifications' || subpage === 'appearance' || subpage === 'accessibility' || subpage === 'notes' || subpage === 'purchases' || subpage === 'ai-apps' ? subpage : 'general'
 
   const renderSection = () => {
     switch (section) {
@@ -136,6 +137,13 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
             </Panel>
           </>
         )
+      case 'accessibility':
+        return (
+          <>
+            <AccountSectionHeader title={t('accessibility.title')} description={t('accessibility.account_subtitle')} />
+            <AccessibilitySettings />
+          </>
+        )
       case 'notes':
         // Private notes: renders its own section header.
         return <AccountNotes />
@@ -162,11 +170,12 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
   return (
     <GeneralWrapperStyled>
       <div className="flex flex-col md:flex-row gap-5 md:gap-10 pt-1 md:pt-4 pb-10">
-        <aside className="md:w-56 lg:w-60 shrink-0">
+        {/* The nav inside is the landmark. */}
+        <div className="md:w-56 lg:w-60 shrink-0">
           <div className="md:sticky md:top-[calc(6rem+var(--lh-company-bar-h,0px))]">
             <AccountNav orgslug={orgslug} current={section} />
           </div>
-        </aside>
+        </div>
         <div className={`flex-1 min-w-0 ${wide ? 'max-w-[90rem]' : 'max-w-4xl'}`}>{renderSection()}</div>
       </div>
     </GeneralWrapperStyled>

@@ -227,6 +227,10 @@ function ChapterElement(props: ChapterElementProps) {
           key={props.chapter.chapter_uuid}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
+          // The whole card is the drag handle and holds buttons: a group, not a button (nested controls).
+          role="group"
+          aria-roledescription={t('accessibility.draggable')}
+          aria-label={props.chapter.name}
           ref={provided.innerRef}
         >
           <div className="group flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 pt-4 sm:pt-5 pb-3">
@@ -326,7 +330,7 @@ function ChapterElement(props: ChapterElementProps) {
           {/* Bulk action bar */}
           {hasSelection && (
             <div className="mx-3 sm:mx-4 mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-neutral-900 text-white ps-3 pe-1.5 py-1.5 animate-in fade-in duration-150">
-              <SelectBox inverse checked={allSelected} onClick={toggleSelectAll} />
+              <SelectBox inverse checked={allSelected} onClick={toggleSelectAll} label={t('accessibility.select_all')} />
               <span className="text-xs font-semibold tabular-nums">
                 {t('dashboard.courses.structure.bulk_actions.selected', { count: selectedActivities.size })}
               </span>

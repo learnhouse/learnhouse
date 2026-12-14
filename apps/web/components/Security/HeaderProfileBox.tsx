@@ -27,6 +27,7 @@ import { useTranslation } from 'react-i18next'
 import { changeLanguage } from '@/lib/i18n'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
 import { ThemeIconButton, ThemeMenuSub } from '@components/Objects/Theme/ThemeSwitch'
+import { AccessibilityIconButton, AccessibilityMenuItem } from '@components/Objects/Accessibility/AccessibilityButton'
 import LanguageSwitcher from '@components/Utils/LanguageSwitcher'
 import AffiliateMenuItem from '@ee/components/Payments/Affiliates/AffiliateMenuItem'
 import CompanyMenuItems from '@ee/components/Companies/CompanyMenuItems'
@@ -178,6 +179,9 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
       {session.status == 'unauthenticated' && (
         <div className="flex items-stretch grow items-center">
           <ul className="flex space-x-0.5 sm:space-x-1 items-center">
+            <li>
+              <AccessibilityIconButton className={`h-9 w-9 ${colors.iconBtn}`} />
+            </li>
             <li>
               <ThemeIconButton className={`h-9 w-9 ${colors.iconBtn}`} />
             </li>
@@ -333,6 +337,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
                 )}
                 <DropdownMenuSeparator />
                 <ThemeMenuSub />
+                <AccessibilityMenuItem />
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="flex items-center gap-2 space-x-2">
                     <Globe size={14} weight="fill" />

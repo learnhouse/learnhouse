@@ -331,6 +331,8 @@ function Editor(props: EditorProps) {
     // In collaborative mode the content comes from the room
     content: props.collab ? undefined : editorContent,
     immediatelyRender: false,
+    // The editing surface is a named, multi-line text field for screen readers.
+    editorProps: { attributes: { 'aria-label': t('accessibility.lesson_content'), 'aria-multiline': 'true' } },
     onCreate: ({ editor }) => {
       // Re-baseline against the editor's own normalized doc. The initial
       // snapshot is taken from props.content (the stored ProseMirror doc),
@@ -669,7 +671,7 @@ function Editor(props: EditorProps) {
                 </Link>
                 <div className="activity-editor-doc-name">
                   {' '}
-                  <b>{props.course.name}</b> <SlashIcon /> {props.activity.name}{' '}
+                  <b>{props.course.name}</b> <SlashIcon aria-hidden="true" /> {props.activity.name}{' '}
                 </div>
               </div>
               <div className="activity-editor-buttons-wrapper">

@@ -43,7 +43,7 @@ export function SerpPreview({
           </span>
         </span>
       </div>
-      <div className="mt-2 text-[20px] leading-[1.3] text-[#1a0dab] hover:underline cursor-default break-words">{shownTitle || '—'}</div>
+      <div className="lh-serp-title mt-2 text-[20px] leading-[1.3] text-[#1a0dab] hover:underline cursor-default break-words">{shownTitle || '—'}</div>
       <p className="mt-1 text-[14px] leading-[1.58] text-[#4d5156] break-words">{clipDescription(description, 160) || '—'}</p>
     </div>
   )

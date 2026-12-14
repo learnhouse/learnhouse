@@ -281,7 +281,7 @@ function MonthGrid({
                 aria-pressed={isSelected}
                 className={[
                   'flex h-6 w-6 items-center justify-center self-start rounded-full text-xs font-semibold tabular-nums',
-                  isToday ? 'bg-gray-900 text-white' : inMonth ? 'text-gray-700' : 'text-gray-300',
+                  isToday ? 'bg-gray-900 text-white' : inMonth ? 'text-gray-700' : 'text-gray-500',
                 ].join(' ')}
               >
                 {fmt.dayNumber.format(d)}

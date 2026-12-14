@@ -8,6 +8,7 @@ import { useSearchParams } from 'next/navigation'
 import { parseEmbedOptions } from '@/lib/embed/protocol'
 import { SUPPORTED_LANGUAGES } from '@/lib/i18n'
 import '@styles/globals.css'
+import MainContent from '@components/Objects/Accessibility/MainContent'
 
 export default function EmbedLayout(
   props: {
@@ -25,9 +26,9 @@ export default function EmbedLayout(
       {/* Suppress the root layout fade-in animation for embeds */}
       {/* Force light color scheme: prevents browsers in OS dark mode from auto-inverting text colors */}
       <style>{`.animate-fade-in{animation:none!important;opacity:1!important}:root{color-scheme:light}html,body{color:#09090b}`}</style>
-      <div className="min-h-screen">
+      <MainContent className="block min-h-screen">
         {children}
-      </div>
+      </MainContent>
     </OrgProvider>
   )
 }

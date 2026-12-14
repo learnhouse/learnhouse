@@ -714,7 +714,7 @@ function SortPlayer({ data, frame, source }: { data: SortData; frame: Frame; sou
                   </button>
                 )}
                 {!ids.length && !target && (
-                  <span className="m-auto text-[13px] text-neutral-400">{t('activities.experiences.sort.zone_empty', 'Drop items here')}</span>
+                  <span className="m-auto text-[13px] text-neutral-600">{t('activities.experiences.sort.zone_empty', 'Drop items here')}</span>
                 )}
               </div>
             )

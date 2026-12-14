@@ -127,7 +127,7 @@ function LaunchPlanHomeCard() {
           <h3 className="text-sm font-semibold text-neutral-900">{t('onboarding.launch_plan')}</h3>
           <p className="mt-0.5 text-xs text-neutral-500">
             {t('onboarding.progress_count', { done, total: steps.length })}
-            <span className="mx-1.5 text-neutral-300">·</span>
+            <span aria-hidden="true" className="mx-1.5 text-neutral-300">·</span>
             {t('onboarding.minutes_left', { count: minutesLeft })}
           </p>
         </div>

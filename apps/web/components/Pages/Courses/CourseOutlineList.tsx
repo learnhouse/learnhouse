@@ -49,10 +49,10 @@ export function ActivityTypeGlyph({ activity, size = 14, className = '' }: { act
 export function StatusMark({ item, size = 18 }: { item: ProgressActivity; size?: number }) {
   const { t } = useTranslation()
   if (item.done) {
-    return <CheckCircle size={size} weight="fill" className="shrink-0 text-teal-500" aria-label={t('common.completed')} />
+    return <CheckCircle aria-hidden={false} role="img" size={size} weight="fill" className="shrink-0 text-teal-500" aria-label={t('common.completed')} />
   }
   if (item.locked) {
-    return <LockSimple size={size - 2} className="shrink-0 text-neutral-400" aria-label={t('activities.progress.locked', 'Locked')} />
+    return <LockSimple aria-hidden={false} role="img" size={size - 2} className="shrink-0 text-neutral-400" aria-label={t('activities.progress.locked', 'Locked')} />
   }
   if (item.current) {
     return (
@@ -61,7 +61,7 @@ export function StatusMark({ item, size = 18 }: { item: ProgressActivity; size?:
       </span>
     )
   }
-  return <Circle size={size} className="shrink-0 text-neutral-300" aria-label={t('activities.not_started')} />
+  return <Circle aria-hidden={false} role="img" size={size} className="shrink-0 text-neutral-300" aria-label={t('activities.not_started')} />
 }
 
 // Chapters and their activities, for jumping anywhere in the course. Only the
@@ -129,7 +129,7 @@ export function CourseOutlineList({
                   {t('activities.progress.chapter_done', { defaultValue: '{{done}} of {{total}} done', done: ch.completed, total: ch.total })}
                 </span>
               </span>
-              {ch.locked && <LockSimple size={14} className="shrink-0 text-neutral-400" aria-label={t('activities.progress.locked', 'Locked')} />}
+              {ch.locked && <LockSimple aria-hidden={false} role="img" size={14} className="shrink-0 text-neutral-400" aria-label={t('activities.progress.locked', 'Locked')} />}
               <CaretDown size={14} className={`shrink-0 text-neutral-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
             </button>
             {isOpen && (

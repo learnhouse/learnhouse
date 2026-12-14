@@ -36,6 +36,8 @@ export async function generateMetadata({
     return {
       // Per-org web app manifest (name, colors, icons) served at the org's host.
       manifest: '/manifest.webmanifest',
+      // Every page has a title (2.4.2): pages without their own get the org's name.
+      ...(org?.name ? { title: org.name } : {}),
       ...(org?.name ? { appleWebApp: { capable: true, title: org.name, statusBarStyle: 'default' } } : {}),
       ...(favicon || apple ? { icons: { ...(favicon ? { icon: favicon } : {}), ...(apple ? { apple } : {}) } } : {}),
     }

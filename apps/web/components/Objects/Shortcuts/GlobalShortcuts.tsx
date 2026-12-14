@@ -8,10 +8,12 @@ import { useSitePages } from '@/lib/site-search/useSitePages'
 import { useShortcut, useShortcuts } from '@/lib/shortcuts/ShortcutsContext'
 import { useSiteCommandPalette } from '@components/Objects/Search/SiteCommandPaletteContext'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
+import { useAccessibility } from '@components/Contexts/AccessibilityContext'
 
 /**
  * Registers the shortcuts that exist on every learner page: `?` for the
- * help sheet, `/` for search, `t t` for Light / Dark, and one `g …` chord
+ * help sheet, `/` for search, `t t` for Light / Dark, `a a` / `a m` for
+ * the accessibility settings and accessible mode, and one `g …` chord
  * per navigable page from
  * the site registry (so a page the org hid or the visitor cannot open has
  * no chord either).
@@ -25,6 +27,7 @@ export default function GlobalShortcuts() {
   const { register, setHelpOpen, helpOpen } = useShortcuts()
   const { setOpen: setPaletteOpen } = useSiteCommandPalette()
   const { colorScheme, toggleColorScheme } = useColorScheme()
+  const { prefs: a11y, openSettings: openA11y, toggleEnabled: toggleA11y } = useAccessibility()
 
   useShortcut({
     id: 'global.help',
@@ -50,6 +53,23 @@ export default function GlobalShortcuts() {
     label: colorScheme === 'dark' ? t('common.switch_to_light') : t('common.switch_to_dark'),
     group: 'page',
     run: toggleColorScheme,
+  })
+
+  // Accessible mode, also offered as palette actions (which still work with
+  // single-key shortcuts turned off, through ⌘K / Ctrl K).
+  useShortcut({
+    id: 'global.a11y.settings',
+    keys: 'a a',
+    label: t('accessibility.open_settings'),
+    group: 'global',
+    run: openA11y,
+  })
+  useShortcut({
+    id: 'global.a11y.toggle',
+    keys: 'a m',
+    label: a11y.enabled ? t('accessibility.turn_off') : t('accessibility.turn_on'),
+    group: 'global',
+    run: toggleA11y,
   })
 
   useEffect(() => {

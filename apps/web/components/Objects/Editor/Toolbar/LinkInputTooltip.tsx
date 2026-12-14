@@ -42,17 +42,19 @@ const LinkInputTooltip: React.FC<LinkInputTooltipProps> = ({ onSave, onCancel, c
         <div className="flex gap-0.5">
           <button
             type="submit"
+            aria-label={t('common.save')}
             disabled={!url}
             className="flex items-center justify-center p-1 border-none rounded cursor-pointer bg-gray-300/25 transition-colors hover:bg-gray-300/50 disabled:opacity-50 disabled:cursor-not-allowed text-[#4CAF50]"
           >
-            <CheckIcon />
+            <CheckIcon aria-hidden="true" />
           </button>
           <button
             type="button"
+            aria-label={t('common.cancel')}
             onClick={onCancel}
             className="flex items-center justify-center p-1 border-none rounded cursor-pointer bg-gray-300/25 transition-colors hover:bg-gray-300/50 text-[#F44336]"
           >
-            <Cross2Icon />
+            <Cross2Icon aria-hidden="true" />
           </button>
         </div>
       </form>

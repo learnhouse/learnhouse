@@ -26,6 +26,16 @@
    (lib/theme/colorScheme.ts). Never follows the OS. */
 @import "./dark.css";
 
+/* Accessible mode: the reader's adjustments, keyed off <html data-a11y-*>
+   (lib/a11y/preferences.ts), plus skip links, reduced motion and forced
+   colors for everyone. After dark.css: the dark + high contrast pair adjusts
+   dark's tokens. a11y-text.css is generated (scripts/a11y-text-scale.mjs).
+   a11y-contrast.css (scripts/a11y-contrast.mjs) gives the light theme text
+   colours that pass WCAG AA, for everyone. */
+@import "./accessibility.css";
+@import "./a11y-contrast.css";
+@import "./a11y-text.css";
+
 /* EE components (apps/web/ee) are gitignored, so automatic source detection
    skips them. Scan them explicitly. */
 @source '../ee';

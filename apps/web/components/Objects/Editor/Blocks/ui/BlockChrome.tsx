@@ -84,7 +84,10 @@ export function BlockChrome({ selected, toolbar, label, className, children, for
       {toolbar && (
         <div
           contentEditable={false}
-          role="toolbar"
+          // One toolbar at a time: the selected block's. The others stay plain groups of
+          // buttons (several "toolbar" landmarks with the same name are ambiguous).
+          role={showToolbar ? 'toolbar' : undefined}
+          aria-label={typeof label === 'string' ? label : undefined}
           className={cn(
             'absolute -top-4 end-3 z-30 flex items-center gap-0.5 rounded-[10px] bg-white/95 p-0.5 shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.08)] transition-opacity duration-150',
             showToolbar

@@ -14,6 +14,7 @@ import { MessagingProvider } from '@components/Messaging/MessagingProvider'
 import GlobalShortcuts from '@components/Objects/Shortcuts/GlobalShortcuts'
 import dynamic from 'next/dynamic'
 import AfterLoad from '@components/Utils/AfterLoad'
+import MainContent from '@components/Objects/Accessibility/MainContent'
 const PodcastPlayer = dynamic(() => import('@components/Objects/Podcasts/PodcastPlayer'), { ssr: false })
 const SiteCommandPalette = dynamic(() => import('@components/Objects/Search/SiteCommandPalette'), { ssr: false })
 const ShortcutHelp = dynamic(() => import('@components/Objects/Shortcuts/ShortcutHelp'), { ssr: false })
@@ -135,9 +136,10 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
       {!chromeless && <CompanySpaceBar orgslug={orgslug} />}
       {/* Org-wide 2FA policy: renders nothing unless this user is non-compliant. */}
       {!chromeless && <OrgMFAPolicyGate />}
-      <div className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
+      {/* After the menus, so the skip link and the landmark land past them. */}
+      <MainContent className="flex-1 relative" style={{ zIndex: 'var(--z-content)' }}>
         {children}
-      </div>
+      </MainContent>
       {!isFullBleedPage && !chromeless && <OrgFooter />}
       {!isFullBleedPage && !chromeless && <Watermark />}
       {!chromeless && <GlobalShortcuts />}

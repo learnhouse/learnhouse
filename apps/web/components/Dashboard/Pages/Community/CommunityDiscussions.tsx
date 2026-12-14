@@ -655,7 +655,7 @@ function StatusChips({ row, placeholder = false }: { row: Row; placeholder?: boo
       {row.replies === 0 && (
         <Chip tone="sky" icon={<Question size={12} />}>{t('communities.dash.discussions.unanswered')}</Chip>
       )}
-      {placeholder && !row.is_pinned && !row.is_locked && !row.answer_comment_id && row.replies !== 0 && <span className="text-sm text-neutral-300">—</span>}
+      {placeholder && !row.is_pinned && !row.is_locked && !row.answer_comment_id && row.replies !== 0 && <span className="text-sm text-neutral-400">—</span>}
     </>
   )
 }

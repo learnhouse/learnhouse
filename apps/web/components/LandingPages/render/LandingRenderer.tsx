@@ -16,6 +16,7 @@ import { BASE_CSS } from './baseCss'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 import { readOrgTheme } from '@/lib/theme/orgTheme'
 import { RenderContext, type RenderContextValue, type RenderLabels, type RenderMode, useRender } from './context'
+import { useTextContrastGuard } from './contrastGuard'
 import {
   ButtonEl, ColumnsEl, ContainerEl, CountdownEl, DividerEl, FaqEl, FeaturesEl, FooterEl, GalleryEl, HeadingEl, IconEl,
   ImageEl, InstructorsEl, ListEl, LogosEl, NavbarEl, SectionEl, SpacerEl, StatsEl, StepsEl, TestimonialsEl, TextEl, VideoEl,
@@ -242,6 +243,8 @@ export default function LandingRenderer(props: LandingRendererProps) {
   const vars = React.useMemo(() => themeVars(doc.theme, dark), [doc.theme, dark])
   useThemeFonts(React.useMemo(() => themeFontsUrl(doc), [doc]))
   useEntranceAnimations(ref, mode, doc)
+  // Text always reaches AA against what is actually behind it (contrastGuard.ts).
+  useTextContrastGuard(ref, [css, vars, doc.root, props.rootOverride])
   const value = React.useMemo<RenderContextValue>(
     () => ({
       mode,

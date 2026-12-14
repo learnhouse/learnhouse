@@ -2,6 +2,7 @@
 import BackofficeShell from '@ee/components/Backoffice/Shell/BackofficeShell'
 import BackofficeAuthorization from '@ee/components/Backoffice/Security/BackofficeAuthorization'
 import React from 'react'
+import MainContent from '@components/Objects/Accessibility/MainContent'
 
 export default function BackofficeDashboardLayout({
   children,
@@ -10,7 +11,10 @@ export default function BackofficeDashboardLayout({
 }) {
   return (
     <BackofficeAuthorization>
-      <BackofficeShell>{children}</BackofficeShell>
+      {/* The shell draws the header and nav; the landmark wraps only the page. */}
+      <BackofficeShell>
+        <MainContent>{children}</MainContent>
+      </BackofficeShell>
     </BackofficeAuthorization>
   )
 }

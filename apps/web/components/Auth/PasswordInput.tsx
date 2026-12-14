@@ -24,7 +24,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, Omit<React.InputHTMLAtt
           aria-label={label}
           aria-pressed={shown}
           title={label}
-          className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-xl text-neutral-400 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15"
+          className="absolute inset-y-0 end-0 flex w-10 items-center justify-center rounded-e-xl text-neutral-500 hover:text-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15"
         >
           {shown ? <EyeSlash size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
         </button>

@@ -5,7 +5,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { menuIcon } from '@components/Objects/Menus/menuIcons'
 import Link from 'next/link'
 import { isClientRenderedLearnerRoute } from '@/lib/query/learnerQueries'
-import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { getMenuColorClasses } from '@services/utils/ts/colorUtils'
 import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'
@@ -117,26 +116,34 @@ function MenuLinks(props: { orgslug: string; primaryColor?: string }) {
       <ul className="flex space-x-4 min-[1440px]:space-x-5">
         {rendered.map((it) => {
           // Icons only below 1440px: with labels, a full menu pushes the search
-          // and account controls out of a small laptop's header.
+          // and account controls out of a small laptop's header. The <li> is
+          // the list's direct child and holds the link (not the other way
+          // round), so screen readers announce a list of N links.
           const content = (
-            <li className={`flex space-x-2 items-center ${colors.text} font-semibold`} title={it.label}>
+            <span className={`flex space-x-2 items-center ${colors.text} font-semibold`}>
               <it.Icon size={20} weight="fill" aria-hidden /> <span className="sr-only min-[1440px]:not-sr-only">{it.label}</span>
-            </li>
+            </span>
           )
           if (it.external) {
             return (
-              <a key={it.key} href={it.href} target="_blank" rel="noopener noreferrer">{content}</a>
+              <li key={it.key} className="flex items-center" title={it.label}>
+                <a href={it.href} target="_blank" rel="noopener noreferrer">{content}</a>
+              </li>
             )
           }
           // Pages whose body loads its own data are prefetched in full, so
           // the click needs no server round trip; the rest keep the default.
           const link = <Link href={it.href} prefetch={isClientRenderedLearnerRoute(it.href) ? true : undefined}>{content}</Link>
-          return it.shortcut ? (
-            <ShortcutHint key={it.key} label={t('shortcuts.go_to', { page: it.label })} keys={it.shortcut}>
-              {link}
-            </ShortcutHint>
-          ) : (
-            <React.Fragment key={it.key}>{link}</React.Fragment>
+          return (
+            <li key={it.key} className="flex items-center" title={it.label}>
+              {it.shortcut ? (
+                <ShortcutHint label={t('shortcuts.go_to', { page: it.label })} keys={it.shortcut}>
+                  {link}
+                </ShortcutHint>
+              ) : (
+                link
+              )}
+            </li>
           )
         })}
       </ul>

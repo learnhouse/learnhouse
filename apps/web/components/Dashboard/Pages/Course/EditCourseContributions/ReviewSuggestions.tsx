@@ -180,8 +180,8 @@ function SuggestionCard({
           onChange={setLayout}
           ariaLabel={t('contributions.diff.title')}
           options={[
-            { key: 'inline', label: <Rows size={13} aria-label={t('contributions.diff.inline')} /> },
-            { key: 'split', label: <ArrowsLeftRight size={13} aria-label={t('contributions.diff.split')} /> },
+            { key: 'inline', label: <Rows aria-hidden={false} role="img" size={13} aria-label={t('contributions.diff.inline')} /> },
+            { key: 'split', label: <ArrowsLeftRight aria-hidden={false} role="img" size={13} aria-label={t('contributions.diff.split')} /> },
           ]}
         />
       </div>

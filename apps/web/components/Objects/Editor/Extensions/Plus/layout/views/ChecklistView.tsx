@@ -157,13 +157,22 @@ export function ChecklistItemView(props: NodeViewProps) {
         disabled={!canCheck}
         contentEditable={false}
         onClick={() => canCheck && checklistStore.set(key, itemKey, !checked)}
+        // A 24px target (2.5.8) drawn as the same 18px box: the extra 3px each side overlaps the gap.
         className={cn(
-          'lh-check-box mt-[3px] flex h-[18px] w-[18px] flex-none items-center justify-center rounded-[5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sky-500/40',
-          checked ? 'bg-green-600 text-white' : 'bg-white ring-1 ring-inset ring-neutral-300',
-          canCheck ? 'cursor-pointer hover:ring-neutral-500' : 'cursor-default opacity-80',
+          'lh-check-box group/check -mx-[3px] flex h-6 w-6 flex-none items-center justify-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40',
+          canCheck ? 'cursor-pointer' : 'cursor-default opacity-80',
         )}
       >
-        {checked && <Check size={12} weight="bold" />}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex h-[18px] w-[18px] items-center justify-center rounded-[5px] transition-colors',
+            checked ? 'bg-green-600 text-white' : 'bg-white ring-1 ring-inset ring-neutral-300',
+            canCheck && !checked && 'group-hover/check:ring-neutral-500',
+          )}
+        >
+          {checked && <Check size={12} weight="bold" />}
+        </span>
       </button>
       <NodeViewContent className={cn('lh-check-text min-w-0 flex-1', checked && 'text-neutral-400 line-through')} />
     </NodeViewWrapper>

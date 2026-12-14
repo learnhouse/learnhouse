@@ -1006,7 +1006,7 @@ function DashLeftMenu() {
               >
                 <button
                   type="button"
-                  aria-label={t('dashboard.nav.more_features')}
+                  aria-label={isCollapsed ? t('dashboard.nav.more_features') : undefined}
                   className={cn(
                     "group/row flex items-center w-full h-8 rounded-lg text-sm font-medium text-white/35 hover:text-white/70 hover:bg-white/[0.04] transition-colors",
                     FOCUS_RING,
@@ -1218,7 +1218,9 @@ function DashLeftMenu() {
             >
               <button
                 type="button"
-                aria-label={t('dashboard.nav.open_account_menu', { defaultValue: 'Open account menu' })}
+                // Expanded, the visible name is the label (2.5.3); collapsed, only the avatar shows.
+                aria-label={isCollapsed ? t('dashboard.nav.open_account_menu', { defaultValue: 'Open account menu' }) : undefined}
+                aria-haspopup="menu"
                 className={cn(
                   "flex items-center w-full h-9 rounded-lg text-white/80 hover:text-white hover:bg-white/[0.06] transition-colors",
                   FOCUS_RING,

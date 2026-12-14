@@ -211,7 +211,7 @@ function AssignmentTasks({ assignment_uuid }: any) {
                                 </span>
                             )}
                             {tasks.length > 1 && (
-                                <DotsSixVertical
+                                <DotsSixVertical aria-hidden={false} role="img"
                                     size={14}
                                     className='shrink-0 -ms-1 text-neutral-300 opacity-60 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity'
                                     aria-label={t('dashboard.assignments.editor.drag_to_reorder', 'Drag to reorder')}

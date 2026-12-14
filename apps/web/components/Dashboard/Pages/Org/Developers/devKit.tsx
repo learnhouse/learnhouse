@@ -306,7 +306,8 @@ export function CodeBlock({
           {copied ? t('dashboard.developers.kit.copied') : t('dashboard.developers.kit.copy')}
         </button>
       </div>
-      <pre dir="ltr" className={`px-4 py-3.5 text-[12.5px] leading-relaxed font-mono text-neutral-200 whitespace-pre overflow-auto text-start ${maxHeight}`}>
+      {/* Focusable so a keyboard can scroll long samples (2.1.1). */}
+      <pre dir="ltr" tabIndex={0} className={`px-4 py-3.5 text-[12.5px] leading-relaxed font-mono text-neutral-200 whitespace-pre overflow-auto text-start ${maxHeight}`}>
         <code>{highlight(current.code, current.lang)}</code>
       </pre>
     </div>

@@ -438,7 +438,7 @@ def _require_person(current_user) -> None:
     response_model=UserPreferences,
     tags=["users"],
     summary="Get my interface preferences",
-    description="Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.",
+    description="Return the signed-in user's interface preferences: the color theme and the accessible mode setup. Unset fields are null.",
     responses={
         200: {"description": "The current user's preferences.", "model": UserPreferences},
         401: {"description": "Not signed in"},
@@ -458,11 +458,11 @@ async def api_get_my_preferences(
     response_model=UserPreferences,
     tags=["users"],
     summary="Update my interface preferences",
-    description="Change the signed-in user's interface preferences. Only the fields sent are changed. Invalidates the cached session so the next session read carries the new values.",
+    description="Change the signed-in user's interface preferences. Only the fields sent are changed; `accessibility` is replaced as a whole. Invalidates the cached session so the next session read carries the new values.",
     responses={
         200: {"description": "The preferences after the update.", "model": UserPreferences},
         401: {"description": "Not signed in"},
-        422: {"description": "Unknown theme value"},
+        422: {"description": "Unknown theme or accessibility value"},
     },
 )
 async def api_update_my_preferences(

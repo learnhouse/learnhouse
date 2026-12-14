@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import dynamic from 'next/dynamic'
 import { useEditor, EditorContent } from '@tiptap/react'
 
@@ -37,6 +38,7 @@ function Canva(props: Editor) {
   const isEditable = true
 
   const normalizedContent = useMemo(() => normalizeActivityContent(props.content), [props.content])
+  const { t } = useTranslation()
 
   const editor: any = useEditor({
     immediatelyRender: false,
@@ -50,6 +52,10 @@ function Canva(props: Editor) {
         spellcheck: 'false',
         autocorrect: 'off',
         autocapitalize: 'off',
+        // Screen readers meet a named, read-only text area, not an unnamed
+        // edit field (the editable flag only exists for selection).
+        'aria-label': t('accessibility.lesson_content'),
+        'aria-readonly': 'true',
       },
     },
     extensions: getActivityExtensions(props),

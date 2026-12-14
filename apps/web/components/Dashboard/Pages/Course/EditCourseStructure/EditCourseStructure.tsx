@@ -160,7 +160,7 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-neutral-500 tabular-nums">
                 {t('dashboard.courses.editor.content.chapter_count', { count: chapters.length })}
-                <span className="mx-1.5 text-neutral-300">·</span>
+                <span aria-hidden="true" className="mx-1.5 text-neutral-300">·</span>
                 {t('dashboard.courses.editor.content.activity_count', { count: activityCount })}
               </p>
               <Button variant="primary" icon={<Plus size={14} />} onClick={() => setNewChapterModal(true)}>

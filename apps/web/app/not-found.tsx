@@ -1,6 +1,10 @@
 import ErrorShell, { ErrorActionRows, ErrorButton } from '@components/Objects/StyledElements/Error/ErrorShell'
 import { GoBackButton, RequestedPath } from '@components/Objects/StyledElements/Error/NotFoundExtras'
 import { HomeIcon } from 'lucide-react'
+import type { Metadata } from 'next'
+
+// Every page has a title (2.4.2), the 404 included.
+export const metadata: Metadata = { title: 'Page not found' }
 
 // Rendered per request, not prerendered. Next 16 answers an unknown Server
 // Action posted to a missing path from the static 404 entry, finds a text/plain
@@ -25,7 +29,8 @@ export default function NotFound() {
         </a>
       </header>
 
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-24">
+      {/* The skip link's target (components/Objects/Accessibility/SkipLinks.tsx). */}
+      <main id="main-content" tabIndex={-1} className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-24 outline-none">
         <p
           aria-hidden
           className="select-none bg-gradient-to-b from-gray-300 via-gray-200 to-gray-200/0 bg-clip-text text-[112px] font-black leading-none tracking-tighter text-transparent sm:text-[152px]"

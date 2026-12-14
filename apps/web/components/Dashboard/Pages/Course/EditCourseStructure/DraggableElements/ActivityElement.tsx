@@ -224,12 +224,14 @@ function ActivityElement(props: ActivitiyElementProps) {
           {/* Selection checkbox */}
           <SelectBox
             checked={!!props.isSelected}
+            label={t('accessibility.select_item', { name: props.activity.name })}
             onClick={(e) => { e.stopPropagation(); props.onToggleSelect?.() }}
           />
 
           {/* Drag Handle */}
           <div
             {...provided.dragHandleProps}
+            aria-label={t('accessibility.reorder_item', { name: props.activity.name })}
             className="flex-shrink-0 cursor-grab active:cursor-grabbing text-neutral-300 hover:text-neutral-500 transition-colors p-1.5 -m-1.5 sm:p-0 sm:m-0 touch-none"
           >
             <DotsSixVertical size={18} />
@@ -433,6 +435,11 @@ function ActivityElement(props: ActivitiyElementProps) {
                 >
                   <Link
                     href={editHref}
+                    aria-label={props.activity.activity_type === 'TYPE_ASSIGNMENT'
+                      ? t('dashboard.courses.structure.actions.edit_assignment')
+                      : props.activity.activity_type === 'TYPE_LIVE_SESSION'
+                      ? t('dashboard.courses.structure.actions.manage_live_session')
+                      : t('dashboard.courses.structure.actions.edit_page')}
                     onMouseEnter={() => props.activity.activity_type === 'TYPE_DYNAMIC' && prefetchActivityEditor(router, editHref)}
                     onFocus={() => props.activity.activity_type === 'TYPE_DYNAMIC' && prefetchActivityEditor(router, editHref)}
                     target="_blank"
@@ -447,6 +454,7 @@ function ActivityElement(props: ActivitiyElementProps) {
               <ToolTip content={t('dashboard.courses.structure.actions.preview_activity')} side="top">
                 <Link
                   href={previewHref}
+                  aria-label={t('dashboard.courses.structure.actions.preview_activity')}
                   className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
                 >
                   <Eye size={15} />
@@ -463,7 +471,7 @@ function ActivityElement(props: ActivitiyElementProps) {
               />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors">
+                  <button type="button" aria-label={t('accessibility.more_actions')} className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors">
                     <DotsThreeVertical size={16} />
                   </button>
                 </DropdownMenuTrigger>
