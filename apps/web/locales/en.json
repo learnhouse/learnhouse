@@ -20540,7 +20540,10 @@
         "name": "Name",
         "name_placeholder": "Enterprise renewals",
         "poc_ending": "POC ends in 7 days",
-        "inactive": "Inactive 30+ days"
+        "inactive": "Inactive 30+ days",
+        "favorites": "Favorites",
+        "b2b": "B2B",
+        "personal": "Personal email"
       },
       "filters": {
         "plan": "Plan",
@@ -20560,7 +20563,12 @@
         "created": "Created",
         "email_domain": "Email domain",
         "has_payments": "Payments enabled",
-        "ai_credits_left": "AI credits left at most"
+        "ai_credits_left": "AI credits left at most",
+        "email_type": "Email type",
+        "active_within": "Active within",
+        "has_owner": "Has an account owner",
+        "followed_by_me": "Followed by me",
+        "has_logo": "Has a logo"
       },
       "sort": {
         "created_desc": "Newest",
@@ -20605,9 +20613,22 @@
         "removed_one": "Removed {{tag}} from {{count}} organization",
         "removed_other": "Removed {{tag}} from {{count}} organizations",
         "failed_one": "{{count}} organization could not be updated",
-        "failed_other": "{{count}} organizations could not be updated"
+        "failed_other": "{{count}} organizations could not be updated",
+        "copy_emails": "Copy emails",
+        "no_emails": "None of the selected organizations has an email",
+        "emails_copied_one": "{{count}} email copied",
+        "emails_copied_other": "{{count}} emails copied"
       },
-      "untitled": "Untitled organization #{{id}}"
+      "untitled": "Untitled organization #{{id}}",
+      "email_type": {
+        "business": "Company (B2B)",
+        "personal": "Personal (Gmail, Yahoo…)",
+        "education": "School or university",
+        "none": "No email"
+      },
+      "filter_domain": "Show organizations with {{domain}} emails",
+      "per_page": "{{n}} per page",
+      "per_page_label": "Organizations per page"
     },
     "org": {
       "sections": "Organization sections",
@@ -20843,7 +20864,8 @@
         "kind_platform": "Platform team",
         "kind_org": "Inside the org",
         "empty_title": "Nothing in this range",
-        "empty_desc": "Try another date range or turn more kinds on."
+        "empty_desc": "Try another date range or turn more kinds on.",
+        "search": "Search the timeline…"
       },
       "email": {
         "cta": "Email admins",
@@ -21651,7 +21673,8 @@
       "share_with_team": "Share with the team",
       "save_failed": "Couldn't save the view.",
       "delete_failed": "Couldn't delete the view.",
-      "this_browser": "This browser"
+      "this_browser": "This browser",
+      "find_filter": "Find a filter…"
     },
     "audit": {
       "title": "Activity",
@@ -23372,6 +23395,125 @@
       },
       "expires_in_one": "expires in {{count}} day",
       "expires_in_other": "expires in {{count}} days"
+    },
+    "favorites": {
+      "title": "Favorites",
+      "only": "My favorites",
+      "add": "Add to favorites",
+      "remove": "Remove from favorites",
+      "add_named": "Add {{name}} to favorites",
+      "remove_named": "Remove {{name}} from favorites"
+    },
+    "people": {
+      "actions_for": "Actions for {{name}}",
+      "open_profile": "Open profile",
+      "copy_email": "Copy email",
+      "write_email": "Send an email",
+      "change_role": "Change role",
+      "remove_from_org": "Remove from organization",
+      "remove": "Remove",
+      "remove_one_title": "Remove {{name}} from {{org}}?",
+      "remove_many_title_one": "Remove {{count}} person from {{org}}?",
+      "remove_many_title_other": "Remove {{count}} people from {{org}}?",
+      "remove_desc": "They lose access to this organization right away. Their account and their other organizations are not touched, and they can be invited again.",
+      "removed_one": "{{count}} person removed",
+      "removed_other": "{{count}} people removed",
+      "remove_failed": "Could not remove them",
+      "reason": "Reason",
+      "reason_placeholder": "Kept in the activity log",
+      "custom_role": "custom",
+      "role_title": "Change the role of {{name}}",
+      "role_desc": "Applies right away. An organization always keeps at least one admin.",
+      "role_limited": "Some roles need full impersonation rights to give.",
+      "role_saved": "{{name}} is now {{role}}",
+      "role_failed": "Could not change the role",
+      "invite": "Invite people",
+      "invite_title": "Invite people to {{org}}",
+      "invite_desc": "Each address gets an invitation by email. Member limits of the plan apply.",
+      "invite_send": "Send invitations",
+      "invite_failed": "Could not send the invitations",
+      "emails": "Email addresses",
+      "emails_hint": "Separate with commas or new lines",
+      "message": "Message",
+      "invited_one": "{{count}} invitation sent",
+      "invited_other": "{{count}} invitations sent",
+      "not_invited_one": "{{count}} address was not invited.",
+      "not_invited_other": "{{count}} addresses were not invited.",
+      "invite_status": {
+        "email_failed": "The email could not be sent.",
+        "invalid_email": "The address is not valid.",
+        "already_member": "Already a member."
+      },
+      "email_verified": "Email verified",
+      "signed_in": "Signed in",
+      "not_signed_in_for": "Not signed in for",
+      "last_login": "Last sign-in",
+      "never": "Never",
+      "stand_in": "Support",
+      "stand_in_hint": "The account staff act as in this organization",
+      "sort": {
+        "joined_desc": "Newest members",
+        "joined_asc": "Oldest members",
+        "last_login_desc": "Last sign-in",
+        "username_asc": "Username A–Z",
+        "role_asc": "Role"
+      }
+    },
+    "org_tools": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "add_credits": "Add purchased credits",
+      "find_feature": "Find a feature…",
+      "enable_all_one": "Turn on the {{count}} disabled",
+      "enable_all_other": "Turn on all {{count}} disabled",
+      "search_notes": "Search notes…",
+      "all_kinds": "All notes",
+      "copy_note": "Copy note",
+      "copy_summary": "Copy summary",
+      "summary_copied": "Summary copied",
+      "open_home": "Open home page",
+      "open_sign_in": "Open sign-in page",
+      "copy_theme": "Copy theme",
+      "theme_copied": "Theme copied as JSON",
+      "jump_to": "Jump to a section",
+      "download_json": "Download",
+      "used_tags": "Already in use:",
+      "identifiers": "Identifiers",
+      "identifiers_desc": "For support tickets, logs and the API.",
+      "org_id": "Organization ID",
+      "org_uuid": "UUID",
+      "address": "Address",
+      "open_course": "Open course",
+      "open_editor": "Open in the editor",
+      "course_saved": "Course updated",
+      "course_sort": {
+        "created_desc": "Newest first",
+        "created_asc": "Oldest first",
+        "updated_desc": "Recently updated",
+        "name_asc": "Name A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Publish",
+          "title": "Publish {{name}}?",
+          "desc": "Learners who can see the course will find it in the catalog."
+        },
+        "published_off": {
+          "cta": "Unpublish",
+          "title": "Unpublish {{name}}?",
+          "desc": "Learners stop seeing the course. Their progress is kept."
+        },
+        "public_on": {
+          "cta": "Make public",
+          "title": "Make {{name}} public?",
+          "desc": "Anyone with the link can open the course once it is published."
+        },
+        "public_off": {
+          "cta": "Make private",
+          "title": "Make {{name}} private?",
+          "desc": "Only signed-in people with access can open the course."
+        }
+      }
     }
   },
   "background_tasks": {

@@ -21874,7 +21874,10 @@
         "name": "الاسم",
         "name_placeholder": "تجديدات Enterprise",
         "poc_ending": "POC تنتهي خلال 7 أيام",
-        "inactive": "غير نشطة 30+ يومًا"
+        "inactive": "غير نشطة 30+ يومًا",
+        "favorites": "المفضلة",
+        "b2b": "شركات",
+        "personal": "بريد شخصي"
       },
       "filters": {
         "plan": "الباقة",
@@ -21894,7 +21897,12 @@
         "created": "تاريخ الإنشاء",
         "email_domain": "نطاق البريد الإلكتروني",
         "has_payments": "المدفوعات مفعّلة",
-        "ai_credits_left": "رصيد الذكاء الاصطناعي المتبقي على الأكثر"
+        "ai_credits_left": "رصيد الذكاء الاصطناعي المتبقي على الأكثر",
+        "email_type": "نوع البريد الإلكتروني",
+        "active_within": "نشطة خلال",
+        "has_owner": "لها مسؤول حساب",
+        "followed_by_me": "أتابعها",
+        "has_logo": "لها شعار"
       },
       "sort": {
         "created_desc": "الأحدث",
@@ -21963,9 +21971,26 @@
         "failed_two": "تعذّر تحديث {{count}} منظمة",
         "failed_few": "تعذّر تحديث {{count}} منظمات",
         "failed_many": "تعذّر تحديث {{count}} منظمة",
-        "failed_other": "تعذّر تحديث {{count}} منظمة"
+        "failed_other": "تعذّر تحديث {{count}} منظمة",
+        "copy_emails": "نسخ عناوين البريد",
+        "no_emails": "لا يوجد بريد إلكتروني لأي من المنظمات المحددة",
+        "emails_copied_zero": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_one": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_two": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_few": "تم نسخ {{count}} عناوين بريد",
+        "emails_copied_many": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_other": "تم نسخ {{count}} عنوان بريد"
       },
-      "untitled": "منظمة بلا اسم رقم {{id}}"
+      "untitled": "منظمة بلا اسم رقم {{id}}",
+      "email_type": {
+        "business": "شركة (B2B)",
+        "personal": "شخصي (Gmail وYahoo…)",
+        "education": "مدرسة أو جامعة",
+        "none": "بدون بريد إلكتروني"
+      },
+      "filter_domain": "عرض المنظمات ذات بريد {{domain}}",
+      "per_page": "{{n}} لكل صفحة",
+      "per_page_label": "عدد المنظمات في الصفحة"
     },
     "org": {
       "sections": "أقسام المنظمة",
@@ -22217,7 +22242,8 @@
         "kind_platform": "فريق المنصة",
         "kind_org": "داخل المنظمة",
         "empty_title": "لا شيء في هذا النطاق",
-        "empty_desc": "جرّب نطاق تواريخ آخر أو فعّل أنواعًا أكثر."
+        "empty_desc": "جرّب نطاق تواريخ آخر أو فعّل أنواعًا أكثر.",
+        "search": "ابحث في السجل الزمني…"
       },
       "email": {
         "cta": "مراسلة المديرين",
@@ -23105,7 +23131,8 @@
       "share_with_team": "المشاركة مع الفريق",
       "save_failed": "تعذّر حفظ العرض.",
       "delete_failed": "تعذّر حذف العرض.",
-      "this_browser": "هذا المتصفح"
+      "this_browser": "هذا المتصفح",
+      "find_filter": "ابحث عن عامل تصفية…"
     },
     "audit": {
       "title": "النشاط",
@@ -25022,6 +25049,145 @@
       "expires_in_other": "تنتهي خلال {{count}} يوم",
       "expires_in_two": "تنتهي خلال يومين",
       "expires_in_zero": "تنتهي اليوم"
+    },
+    "favorites": {
+      "title": "المفضلة",
+      "only": "مفضلتي",
+      "add": "إضافة إلى المفضلة",
+      "remove": "إزالة من المفضلة",
+      "add_named": "إضافة {{name}} إلى المفضلة",
+      "remove_named": "إزالة {{name}} من المفضلة"
+    },
+    "people": {
+      "actions_for": "إجراءات {{name}}",
+      "open_profile": "فتح الملف الشخصي",
+      "copy_email": "نسخ البريد الإلكتروني",
+      "write_email": "إرسال بريد إلكتروني",
+      "change_role": "تغيير الدور",
+      "remove_from_org": "إزالة من المنظمة",
+      "remove": "إزالة",
+      "remove_one_title": "إزالة {{name}} من {{org}}؟",
+      "remove_many_title_zero": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_one": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_two": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_few": "إزالة {{count}} أشخاص من {{org}}؟",
+      "remove_many_title_many": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_other": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_desc": "يفقدون الوصول إلى هذه المنظمة فورًا. لا يتأثر حسابهم ولا منظماتهم الأخرى، ويمكن دعوتهم من جديد.",
+      "removed_zero": "تمت إزالة {{count}} شخص",
+      "removed_one": "تمت إزالة {{count}} شخص",
+      "removed_two": "تمت إزالة {{count}} شخص",
+      "removed_few": "تمت إزالة {{count}} أشخاص",
+      "removed_many": "تمت إزالة {{count}} شخص",
+      "removed_other": "تمت إزالة {{count}} شخص",
+      "remove_failed": "تعذّرت الإزالة",
+      "reason": "السبب",
+      "reason_placeholder": "يُحفظ في سجل النشاط",
+      "custom_role": "مخصص",
+      "role_title": "تغيير دور {{name}}",
+      "role_desc": "يُطبَّق فورًا. تحتفظ المنظمة دائمًا بمسؤول واحد على الأقل.",
+      "role_limited": "يتطلب منح بعض الأدوار صلاحية انتحال الهوية الكاملة.",
+      "role_saved": "أصبح دور {{name}} هو {{role}}",
+      "role_failed": "تعذّر تغيير الدور",
+      "invite": "دعوة أشخاص",
+      "invite_title": "دعوة أشخاص إلى {{org}}",
+      "invite_desc": "يصل إلى كل عنوان دعوة بالبريد الإلكتروني. تُطبَّق حدود الأعضاء في الباقة.",
+      "invite_send": "إرسال الدعوات",
+      "invite_failed": "تعذّر إرسال الدعوات",
+      "emails": "عناوين البريد الإلكتروني",
+      "emails_hint": "افصل بفواصل أو أسطر جديدة",
+      "message": "رسالة",
+      "invited_zero": "تم إرسال {{count}} دعوة",
+      "invited_one": "تم إرسال {{count}} دعوة",
+      "invited_two": "تم إرسال {{count}} دعوة",
+      "invited_few": "تم إرسال {{count}} دعوات",
+      "invited_many": "تم إرسال {{count}} دعوة",
+      "invited_other": "تم إرسال {{count}} دعوة",
+      "not_invited_zero": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_one": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_two": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_few": "لم تتم دعوة {{count}} عناوين.",
+      "not_invited_many": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_other": "لم تتم دعوة {{count}} عنوان.",
+      "invite_status": {
+        "email_failed": "تعذّر إرسال البريد الإلكتروني.",
+        "invalid_email": "العنوان غير صالح.",
+        "already_member": "عضو بالفعل."
+      },
+      "email_verified": "البريد الإلكتروني موثّق",
+      "signed_in": "سجّل الدخول",
+      "not_signed_in_for": "لم يسجّل الدخول منذ",
+      "last_login": "آخر تسجيل دخول",
+      "never": "أبدًا",
+      "stand_in": "الدعم",
+      "stand_in_hint": "الحساب الذي يعمل به فريق الدعم في هذه المنظمة",
+      "sort": {
+        "joined_desc": "الأعضاء الأحدث",
+        "joined_asc": "الأعضاء الأقدم",
+        "last_login_desc": "آخر تسجيل دخول",
+        "username_asc": "اسم المستخدم أ–ي",
+        "role_asc": "الدور"
+      }
+    },
+    "org_tools": {
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "add_credits": "إضافة رصيد مشترى",
+      "find_feature": "ابحث عن ميزة…",
+      "enable_all_zero": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_one": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_two": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_few": "تفعيل {{count}} ميزات معطّلة",
+      "enable_all_many": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_other": "تفعيل {{count}} ميزة معطّلة",
+      "search_notes": "ابحث في الملاحظات…",
+      "all_kinds": "كل الملاحظات",
+      "copy_note": "نسخ الملاحظة",
+      "copy_summary": "نسخ الملخص",
+      "summary_copied": "تم نسخ الملخص",
+      "open_home": "فتح الصفحة الرئيسية",
+      "open_sign_in": "فتح صفحة تسجيل الدخول",
+      "copy_theme": "نسخ السمة",
+      "theme_copied": "تم نسخ السمة بصيغة JSON",
+      "jump_to": "الانتقال إلى قسم",
+      "download_json": "تنزيل",
+      "used_tags": "مستخدمة بالفعل:",
+      "identifiers": "المعرّفات",
+      "identifiers_desc": "لتذاكر الدعم والسجلات وواجهة API.",
+      "org_id": "معرّف المنظمة",
+      "org_uuid": "UUID",
+      "address": "العنوان",
+      "open_course": "فتح الدورة",
+      "open_editor": "فتح في المحرر",
+      "course_saved": "تم تحديث الدورة",
+      "course_sort": {
+        "created_desc": "الأحدث أولًا",
+        "created_asc": "الأقدم أولًا",
+        "updated_desc": "المحدّثة مؤخرًا",
+        "name_asc": "الاسم أ–ي"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "نشر",
+          "title": "نشر {{name}}؟",
+          "desc": "سيجد المتعلمون الذين يمكنهم رؤية الدورة هذه الدورة في الكتالوج."
+        },
+        "published_off": {
+          "cta": "إلغاء النشر",
+          "title": "إلغاء نشر {{name}}؟",
+          "desc": "لن يرى المتعلمون الدورة بعد الآن. يُحفظ تقدمهم."
+        },
+        "public_on": {
+          "cta": "جعلها عامة",
+          "title": "جعل {{name}} عامة؟",
+          "desc": "يمكن لأي شخص لديه الرابط فتح الدورة بعد نشرها."
+        },
+        "public_off": {
+          "cta": "جعلها خاصة",
+          "title": "جعل {{name}} خاصة؟",
+          "desc": "لا يمكن فتح الدورة إلا لمن سجّل الدخول ولديه صلاحية."
+        }
+      }
     }
   },
   "background_tasks": {
