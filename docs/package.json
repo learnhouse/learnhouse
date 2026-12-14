@@ -10,7 +10,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.10",
     "@fontsource-variable/wix-madefor-text": "^5.3.1",
     "@fontsource/noto-sans": "^5.3.1",
     "@icons-pack/react-simple-icons": "^13.15.1",
@@ -18,12 +18,12 @@
     "@phosphor-icons/react": "^2.1.10",
     "@resvg/resvg-wasm": "2.6.2",
     "@types/mdx": "^2.0.14",
-    "@xyflow/react": "^13.0.3",
-    "astro": "^7.4.14",
+    "@xyflow/react": "^13.1.0",
+    "astro": "^7.5.0",
     "estree-util-value-to-estree": "^3.5.0",
-    "fumadocs-core": "16.20.0",
+    "fumadocs-core": "16.20.4",
     "fumadocs-mdx": "15.6.6",
-    "posthog-js": "^1.457.14",
+    "posthog-js": "^1.458.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "satori": "0.64.3",
@@ -31,15 +31,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261207.1",
-    "@playwright/test": "^1.65.2",
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "pagefind": "^1.6.0",
     "tailwindcss": "^4.3.5",
     "typescript": "6.0.3",
-    "wrangler": "^4.171.1"
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "@xmldom/xmldom": "^0.9.12",
