@@ -581,7 +581,7 @@
           "users"
         ],
         "summary": "Get my interface preferences",
-        "description": "Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.",
+        "description": "Return the signed-in user's interface preferences: the color theme and the accessible mode setup. Unset fields are null.",
         "operationId": "api_get_my_preferences_api_v1_users_me_preferences_get",
         "responses": {
           "200": {
@@ -605,7 +605,7 @@
           "users"
         ],
         "summary": "Update my interface preferences",
-        "description": "Change the signed-in user's interface preferences. Only the fields sent are changed. Invalidates the cached session so the next session read carries the new values.",
+        "description": "Change the signed-in user's interface preferences. Only the fields sent are changed; `accessibility` is replaced as a whole. Invalidates the cached session so the next session read carries the new values.",
         "operationId": "api_update_my_preferences_api_v1_users_me_preferences_put",
         "requestBody": {
           "content": {
@@ -632,7 +632,7 @@
             "description": "Not signed in"
           },
           "422": {
-            "description": "Unknown theme value"
+            "description": "Unknown theme or accessibility value"
           }
         }
       }
@@ -51623,6 +51623,94 @@
         ],
         "title": "AccessParams"
       },
+      "AccessibilityPreferences": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": false
+          },
+          "textScale": {
+            "type": "integer",
+            "enum": [
+              100,
+              112,
+              125,
+              150
+            ],
+            "title": "Textscale",
+            "default": 100
+          },
+          "highContrast": {
+            "type": "boolean",
+            "title": "Highcontrast",
+            "default": false
+          },
+          "reduceMotion": {
+            "type": "boolean",
+            "title": "Reducemotion",
+            "default": false
+          },
+          "strongFocus": {
+            "type": "boolean",
+            "title": "Strongfocus",
+            "default": false
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "default",
+              "legible",
+              "reading"
+            ],
+            "title": "Font",
+            "default": "default"
+          },
+          "textSpacing": {
+            "type": "boolean",
+            "title": "Textspacing",
+            "default": false
+          },
+          "underlineLinks": {
+            "type": "boolean",
+            "title": "Underlinelinks",
+            "default": false
+          },
+          "largeTargets": {
+            "type": "boolean",
+            "title": "Largetargets",
+            "default": false
+          },
+          "largeCursor": {
+            "type": "boolean",
+            "title": "Largecursor",
+            "default": false
+          },
+          "readingGuide": {
+            "type": "boolean",
+            "title": "Readingguide",
+            "default": false
+          },
+          "disableSingleKeyShortcuts": {
+            "type": "boolean",
+            "title": "Disablesinglekeyshortcuts",
+            "default": false
+          },
+          "captions": {
+            "type": "boolean",
+            "title": "Captions",
+            "default": false
+          },
+          "stopAutoplay": {
+            "type": "boolean",
+            "title": "Stopautoplay",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "AccessibilityPreferences",
+        "description": "Accessible mode: the reader's display and input adjustments.\n\nMirrors the web app's ``lib/a11y/preferences.ts``; the wire and stored\nformat is camelCase like the rest of that blob (``textScale``). Every field\nhas the standard-look default, so a client that sends only some fields\nstill stores a complete setup, and unknown keys are dropped. ``enabled``\nis the mode itself: while it is false nothing applies, but the other\nfields are kept so turning the mode back on restores the reader's setup."
+      },
       "ActivityAIChatSessionResponse": {
         "properties": {
           "aichat_uuid": {
@@ -82550,11 +82638,21 @@
               }
             ],
             "title": "Theme"
+          },
+          "accessibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessibilityPreferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "title": "UserPreferences",
-        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default)."
+        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default);\n``accessibility`` is None until the user changes an accessible mode\nsetting."
       },
       "UserPreferencesUpdate": {
         "properties": {
@@ -82572,11 +82670,21 @@
               }
             ],
             "title": "Theme"
+          },
+          "accessibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessibilityPreferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "title": "UserPreferencesUpdate",
-        "description": "A partial update: only the fields sent are changed."
+        "description": "A partial update: only the fields sent are changed. ``accessibility``\nis replaced as a whole (clients send their full setup)."
       },
       "UserRead": {
         "properties": {
