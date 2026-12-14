@@ -182,7 +182,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 10)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
 
         # Verify the user no longer exists
         assert (await db.exec(select(User).where(User.id == 10))).first() is None
@@ -253,7 +253,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 20)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": [solo_org.id]}
 
         # The sole-admin org is gone...
         assert (
@@ -299,7 +299,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 21)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
 
         assert (await db.exec(select(Organization).where(Organization.id == 778))).first() is not None
         assert (await db.exec(select(User).where(User.id == 21))).first() is None
@@ -344,7 +344,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 30)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
 
         assert (await db.exec(select(User).where(User.id == 30))).first() is None
         assert (
