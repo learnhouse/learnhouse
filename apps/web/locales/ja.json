@@ -14466,7 +14466,7 @@
       "add_block_hint": "クリックして下にブロックを追加",
       "add_chapter": "章を追加",
       "alt_text": "代替テキスト",
-      "alt_text_hint": "スクリーンリーダーが読み上げます。装飾のみの画像は空のままにしてください。",
+      "alt_text_hint": "スクリーンリーダーが読み上げます。画像の内容と、ここにある理由を書いてください。",
       "alt_text_label": "画像を説明",
       "alt_text_placeholder": "〜を示す棒グラフ…",
       "audio_link_placeholder": "MP3、WAV、OGG、M4Aファイルのリンクを貼り付け…",
@@ -15455,7 +15455,10 @@
       "end_time": "終了時間",
       "trim_hint": "例: 1:30。最後まで再生する場合は空欄にします。",
       "trim": "トリミング",
-      "video_thumbnail_hint": "動画の再生前に表示されます。"
+      "video_thumbnail_hint": "動画の再生前に表示されます。",
+      "alt_missing": "代替テキストがまだありません。この画像を説明するか、装飾画像として設定してください。",
+      "decorative": "装飾画像",
+      "decorative_hint": "スクリーンリーダーは読み飛ばします。画像に情報がない場合にのみ使用してください。"
     },
     "history": {
       "named": "バージョンに名前を付けました",
@@ -16586,6 +16589,103 @@
         },
         "guiding_optional": "任意",
         "answer_key": "解答"
+      }
+    },
+    "a11y_check": {
+      "title": "アクセシビリティチェック",
+      "title_count": "アクセシビリティチェック: 要修正 {{number}} 件",
+      "close": "アクセシビリティチェックを閉じる",
+      "must_fix": "修正が必要",
+      "should_fix": "修正を推奨",
+      "check_yourself": "ご自身で確認",
+      "none": "問題は見つかりませんでした",
+      "limits": "このチェックで見つかるのはよくある問題だけです。キーボードとスクリーンリーダーでもページを試してください。",
+      "show": "ページ上で表示",
+      "item": "項目 {{number}}",
+      "save": "保存",
+      "mark_checked": "確認しました",
+      "fixed": "修正しました。残り {{number}} 件",
+      "changed": "ページが変更されました。もう一度お試しください。",
+      "field_alt": "画像の説明",
+      "field_title": "短いタイトル",
+      "field_text": "新しいテキスト",
+      "fixes": {
+        "heading": "見出し {{level}} に変更",
+        "normal_text": "通常のテキストに変更",
+        "make_heading": "見出しに変更",
+        "header_row": "最初の行を見出し行にする",
+        "remove_color": "文字色を削除",
+        "remove_effect": "文字効果を削除"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "代替テキストのない画像",
+          "why": "見ることができない人のために、画像の内容を説明してください。"
+        },
+        "activity_image_no_title": {
+          "title": "タイトルのない画像アクティビティ",
+          "why": "スクリーンリーダーはこのタイトルを画像の説明として読み上げます。"
+        },
+        "audio_no_transcript": {
+          "title": "文字起こしのない音声",
+          "why": "聞くことができない人のために、音声ブロックに文字起こしを追加してください。"
+        },
+        "table_no_header": {
+          "title": "見出しのない表",
+          "why": "スクリーンリーダーは見出しを使って各セルの内容を伝えます。"
+        },
+        "button_no_text": {
+          "title": "テキストのないボタン",
+          "why": "押すと何が起こるかを書いてください。"
+        },
+        "low_contrast": {
+          "title": "読みにくいテキスト",
+          "why": "文字色が背景に近すぎます。"
+        },
+        "alt_weak": {
+          "title": "代替テキストが説明になっていません",
+          "why": "ファイル名や「画像」のような言葉では、内容が伝わりません。"
+        },
+        "vague_link": {
+          "title": "わかりにくいリンクテキスト",
+          "why": "リンク先を書いてください。「こちら」だけでは意味が伝わりません。"
+        },
+        "link_url": {
+          "title": "リンクテキストが URL です",
+          "why": "スクリーンリーダーは一文字ずつ読み上げます。短い言葉に置き換えてください。"
+        },
+        "heading_h1": {
+          "title": "ページ内の見出し 1",
+          "why": "ページ名がすでに見出し 1 なので、セクションは見出し 2 から始めます。"
+        },
+        "heading_skip": {
+          "title": "見出しレベルの飛ばし",
+          "why": "構成がわかるように、見出しは 1 段ずつ下げます。"
+        },
+        "heading_empty": {
+          "title": "空の見出し",
+          "why": "スクリーンリーダーが中身のない見出しを読み上げます。"
+        },
+        "fake_heading": {
+          "title": "太字を見出しとして使用",
+          "why": "直接移動できるように、本物の見出しにしてください。"
+        },
+        "embed_no_title": {
+          "title": "名前のない埋め込み",
+          "why": "何であるかを短い言葉で書いてください。"
+        },
+        "chart_no_title": {
+          "title": "タイトルのないグラフ",
+          "why": "何のグラフかを書いてください。"
+        },
+        "video_captions": {
+          "title": "この動画に字幕はありますか?",
+          "why": "聞くことができない人には、字幕かページ上の文字起こしが必要です。"
+        },
+        "pdf_review": {
+          "title": "この PDF はアクセシブルですか?",
+          "why": "PDF 自体に本物のテキスト、見出し、代替テキストが必要です。または同じ内容をページに載せてください。"
+        }
       }
     }
   },
@@ -33069,6 +33169,20 @@
     "reorder_item": "ドラッグして{{name}}を並べ替え",
     "more_actions": "その他の操作",
     "draggable": "ドラッグ可能",
-    "text_style": "テキストスタイル"
+    "text_style": "テキストスタイル",
+    "move_item_up": "{{name}} を上へ移動",
+    "move_item_down": "{{name}} を下へ移動",
+    "move_item_earlier": "{{name}} を前へ移動",
+    "move_item_later": "{{name}} を後ろへ移動",
+    "moved_to_position": "{{name}} を {{total}} 件中 {{position}} 番目に移動しました",
+    "moved_to_chapter": "{{name}} を {{chapter}} に移動しました",
+    "move_to_chapter": "チャプターへ移動",
+    "move_item_to_chapter": "{{name}} を別のチャプターへ移動",
+    "add_to": "追加先…",
+    "add_item_to": "{{name}} をアクティビティに追加",
+    "added_to": "{{name}} を {{target}} に追加しました",
+    "item_number": "項目 {{number}}",
+    "block_moved_up": "ブロックを上へ移動しました",
+    "block_moved_down": "ブロックを下へ移動しました"
   }
 }

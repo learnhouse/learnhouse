@@ -13,7 +13,7 @@ import {
 } from '@services/courses/activities'
 import { revalidateTags } from '@services/utils/ts/requests'
 import LockPopover, { LockType } from './LockPopover'
-import { MarkdownLogo, Globe as GlobePhosphor, Cube, Backpack, Eye, EyeSlash, File, PencilSimpleLine, Globe, DotsSixVertical, CircleNotch, DotsThreeVertical, Lightning, Package, PencilSimple, PuzzlePiece, Radio, Browsers, Trash, VideoCamera } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, FolderSimple, MarkdownLogo, Globe as GlobePhosphor, Cube, Backpack, Eye, EyeSlash, File, PencilSimpleLine, Globe, DotsSixVertical, CircleNotch, DotsThreeVertical, Lightning, Package, PencilSimple, PuzzlePiece, Radio, Browsers, Trash, VideoCamera } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -33,12 +33,17 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
 import { ActivityPreviewHoverCard } from '@components/Objects/Activities/ActivityPreview/ActivityPreview'
 import { AtlasItemMenu } from '@ee/components/Atlas/CourseAtlas'
 import { SelectBox } from '../../courseEditorUi'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { announce } from '@/lib/a11y/announce'
+import type { ActivityPlace } from '../EditCourseStructure'
 import { useRenameDraft } from '../useRenameDraft'
 import { InlineNameEditor } from './InlineNameEditor'
 import { useModalFormHost } from '@components/Objects/Modals/Activities/activityFormKit'
@@ -51,6 +56,11 @@ type ActivitiyElementProps = {
   orgslug: string
   activity: any
   activityIndex: any
+  activityCount: number
+  chapterUuid: string
+  /** Every chapter in order, for the "move to" choices. */
+  chapters: any[]
+  onMove: (_from: ActivityPlace, _to: ActivityPlace) => void
   course_uuid: string
   chapter_id?: number
   chapter_name?: string
@@ -94,6 +104,23 @@ function ActivityElement(props: ActivitiyElementProps) {
       })
     }
   }, [props.activity, course])
+
+  // The menu's way to do what a drag does. The row may be re-created in its new
+  // place, so the focus goes back to this activity's menu button there.
+  const moveTo = (chapter: any, index: number) => {
+    props.onMove({ chapterUuid: props.chapterUuid, index: props.activityIndex }, { chapterUuid: chapter.chapter_uuid, index })
+    const same = chapter.chapter_uuid === props.chapterUuid
+    announce(
+      same
+        ? t('accessibility.moved_to_position', { name: activityName, position: index + 1, total: props.activityCount })
+        : t('accessibility.moved_to_chapter', { name: activityName, chapter: renames.chapterName(chapter.id, chapter.name) })
+    )
+    window.setTimeout(() => {
+      document.querySelector<HTMLElement>(`[data-activity-menu="${CSS.escape(activityUUID)}"]`)?.focus()
+    }, 100)
+  }
+  const ownChapter = { id: props.chapter_id, name: props.chapter_name, chapter_uuid: props.chapterUuid }
+  const otherChapters = props.chapters.filter((ch: any) => ch.chapter_uuid !== props.chapterUuid)
 
   async function deleteActivityUI() {
     const toast_loading = toast.loading(t('dashboard.courses.structure.activity.toasts.deleting'))
@@ -471,7 +498,7 @@ function ActivityElement(props: ActivitiyElementProps) {
               />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button type="button" aria-label={t('accessibility.more_actions')} className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors">
+                  <button type="button" data-activity-menu={activityUUID} aria-label={t('accessibility.more_actions')} className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors">
                     <DotsThreeVertical size={16} />
                   </button>
                 </DropdownMenuTrigger>
@@ -480,6 +507,30 @@ function ActivityElement(props: ActivitiyElementProps) {
                     <PencilSimple size={14} />
                     <span>{t('dashboard.courses.structure.actions.rename')}</span>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem disabled={props.activityIndex === 0} onSelect={() => moveTo(ownChapter, props.activityIndex - 1)}>
+                    <ArrowUp size={14} />
+                    <span>{t('common.move_up')}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={props.activityIndex >= props.activityCount - 1} onSelect={() => moveTo(ownChapter, props.activityIndex + 1)}>
+                    <ArrowDown size={14} />
+                    <span>{t('common.move_down')}</span>
+                  </DropdownMenuItem>
+                  {otherChapters.length > 0 && (
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="gap-2">
+                        <FolderSimple size={14} />
+                        <span>{t('accessibility.move_to_chapter')}</span>
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent className="max-h-72 w-56 overflow-y-auto">
+                        {otherChapters.map((ch: any) => (
+                          <DropdownMenuItem key={ch.chapter_uuid} onSelect={() => moveTo(ch, ch.activities?.length ?? 0)}>
+                            <span className="truncate" dir="auto">{renames.chapterName(ch.id, ch.name)}</span>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={changePublicStatus} disabled={isPublishing}>
                     {props.activity.published ? <EyeSlash size={14} /> : <Globe size={14} />}

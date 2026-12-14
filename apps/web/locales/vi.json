@@ -14463,7 +14463,7 @@
       "add_block_hint": "Nhấp để thêm một khối bên dưới",
       "add_chapter": "Thêm chương",
       "alt_text": "Văn bản thay thế",
-      "alt_text_hint": "Được trình đọc màn hình đọc to. Để trống đối với ảnh chỉ mang tính trang trí.",
+      "alt_text_hint": "Trình đọc màn hình sẽ đọc to. Cho biết hình ảnh thể hiện gì và vì sao có ở đây.",
       "alt_text_label": "Mô tả hình ảnh",
       "alt_text_placeholder": "Biểu đồ cột cho thấy…",
       "audio_link_placeholder": "Dán liên kết đến tệp MP3, WAV, OGG hoặc M4A…",
@@ -15452,7 +15452,10 @@
       "end_time": "Thời điểm kết thúc",
       "trim_hint": "Ví dụ 1:30. Để trống để phát đến hết.",
       "trim": "Cắt",
-      "video_thumbnail_hint": "Hiển thị trước khi video phát."
+      "video_thumbnail_hint": "Hiển thị trước khi video phát.",
+      "alt_missing": "Chưa có văn bản thay thế. Hãy mô tả hình ảnh này hoặc đánh dấu là hình trang trí.",
+      "decorative": "Hình trang trí",
+      "decorative_hint": "Trình đọc màn hình sẽ bỏ qua. Chỉ dùng khi hình ảnh không bổ sung thông tin."
     },
     "history": {
       "named": "Đã đặt tên phiên bản",
@@ -16583,6 +16586,103 @@
         },
         "guiding_optional": "không bắt buộc",
         "answer_key": "Đáp án"
+      }
+    },
+    "a11y_check": {
+      "title": "Kiểm tra khả năng tiếp cận",
+      "title_count": "Kiểm tra khả năng tiếp cận: {{number}} mục cần sửa",
+      "close": "Đóng phần kiểm tra khả năng tiếp cận",
+      "must_fix": "Phải sửa",
+      "should_fix": "Nên sửa",
+      "check_yourself": "Tự kiểm tra",
+      "none": "Không tìm thấy vấn đề",
+      "limits": "Phần kiểm tra này tìm các vấn đề thường gặp, không phải tất cả. Hãy thử trang bằng bàn phím và trình đọc màn hình.",
+      "show": "Hiện trên trang",
+      "item": "Mục {{number}}",
+      "save": "Lưu",
+      "mark_checked": "Tôi đã kiểm tra",
+      "fixed": "Đã sửa. Số mục còn lại: {{number}}",
+      "changed": "Trang đã thay đổi. Hãy thử lại.",
+      "field_alt": "Mô tả hình ảnh",
+      "field_title": "Tiêu đề ngắn",
+      "field_text": "Văn bản mới",
+      "fixes": {
+        "heading": "Đổi thành tiêu đề {{level}}",
+        "normal_text": "Chuyển thành văn bản thường",
+        "make_heading": "Chuyển thành tiêu đề",
+        "header_row": "Đặt hàng đầu làm tiêu đề bảng",
+        "remove_color": "Bỏ màu chữ",
+        "remove_effect": "Bỏ hiệu ứng chữ"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Hình ảnh không có văn bản thay thế",
+          "why": "Mô tả nội dung hình cho người không nhìn thấy."
+        },
+        "activity_image_no_title": {
+          "title": "Hoạt động hình ảnh không có tiêu đề",
+          "why": "Trình đọc màn hình đọc tiêu đề này để mô tả hình."
+        },
+        "audio_no_transcript": {
+          "title": "Âm thanh không có bản chép lời",
+          "why": "Thêm bản chép lời trong khối âm thanh cho người không nghe được."
+        },
+        "table_no_header": {
+          "title": "Bảng không có tiêu đề",
+          "why": "Trình đọc màn hình dùng tiêu đề để cho biết mỗi ô nói về gì."
+        },
+        "button_no_text": {
+          "title": "Nút không có chữ",
+          "why": "Cho biết điều gì xảy ra khi nhấn."
+        },
+        "low_contrast": {
+          "title": "Chữ khó đọc",
+          "why": "Màu chữ quá gần với màu nền."
+        },
+        "alt_weak": {
+          "title": "Văn bản thay thế không phải là mô tả",
+          "why": "Tên tệp hoặc từ như “hình ảnh” không cho biết hình có gì."
+        },
+        "vague_link": {
+          "title": "Chữ liên kết không rõ",
+          "why": "Cho biết liên kết dẫn đến đâu. Riêng “nhấp vào đây” không có nghĩa gì."
+        },
+        "link_url": {
+          "title": "Địa chỉ web làm chữ liên kết",
+          "why": "Trình đọc màn hình đánh vần từng ký tự. Hãy dùng vài từ thay thế."
+        },
+        "heading_h1": {
+          "title": "Tiêu đề 1 trong trang",
+          "why": "Tên trang đã là tiêu đề 1, nên các phần bắt đầu từ tiêu đề 2."
+        },
+        "heading_skip": {
+          "title": "Bỏ qua cấp tiêu đề",
+          "why": "Tiêu đề xuống từng cấp một để dễ theo dõi bố cục."
+        },
+        "heading_empty": {
+          "title": "Tiêu đề trống",
+          "why": "Trình đọc màn hình thông báo một tiêu đề không có nội dung."
+        },
+        "fake_heading": {
+          "title": "Chữ đậm dùng làm tiêu đề",
+          "why": "Đổi thành tiêu đề thật để mọi người có thể chuyển thẳng tới đó."
+        },
+        "embed_no_title": {
+          "title": "Nội dung nhúng không có tên",
+          "why": "Cho biết đây là gì bằng vài từ."
+        },
+        "chart_no_title": {
+          "title": "Biểu đồ không có tiêu đề",
+          "why": "Cho biết biểu đồ nói về gì."
+        },
+        "video_captions": {
+          "title": "Video này có phụ đề không?",
+          "why": "Người không nghe được cần phụ đề hoặc bản chép lời trên trang."
+        },
+        "pdf_review": {
+          "title": "PDF này có dễ tiếp cận không?",
+          "why": "Tệp cần có văn bản thật, tiêu đề và văn bản thay thế riêng, hoặc cùng nội dung đó trên trang."
+        }
       }
     }
   },
@@ -33066,6 +33166,20 @@
     "reorder_item": "Kéo để sắp xếp lại {{name}}",
     "more_actions": "Thao tác khác",
     "draggable": "có thể kéo",
-    "text_style": "Kiểu văn bản"
+    "text_style": "Kiểu văn bản",
+    "move_item_up": "Di chuyển {{name}} lên",
+    "move_item_down": "Di chuyển {{name}} xuống",
+    "move_item_earlier": "Di chuyển {{name}} về trước",
+    "move_item_later": "Di chuyển {{name}} về sau",
+    "moved_to_position": "Đã di chuyển {{name}} đến vị trí {{position}} trên {{total}}",
+    "moved_to_chapter": "Đã di chuyển {{name}} đến {{chapter}}",
+    "move_to_chapter": "Di chuyển đến chương",
+    "move_item_to_chapter": "Di chuyển {{name}} sang chương khác",
+    "add_to": "Thêm vào…",
+    "add_item_to": "Thêm {{name}} vào một hoạt động",
+    "added_to": "Đã thêm {{name}} vào {{target}}",
+    "item_number": "Mục {{number}}",
+    "block_moved_up": "Đã di chuyển khối lên",
+    "block_moved_down": "Đã di chuyển khối xuống"
   }
 }

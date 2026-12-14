@@ -14729,7 +14729,7 @@
       "add_block_hint": "Clique para adicionar um bloco abaixo",
       "add_chapter": "Adicionar capítulo",
       "alt_text": "Texto alternativo",
-      "alt_text_hint": "Lido em voz alta por leitores de tela. Deixe vazio para imagens puramente decorativas.",
+      "alt_text_hint": "Lido em voz alta por leitores de tela. Diga o que a imagem mostra e por que está aqui.",
       "alt_text_label": "Descreva a imagem",
       "alt_text_placeholder": "Um gráfico de barras mostrando…",
       "audio_link_placeholder": "Cole um link para um arquivo MP3, WAV, OGG ou M4A…",
@@ -15735,7 +15735,10 @@
       "end_time": "Tempo final",
       "trim_hint": "Por exemplo 1:30. Deixe vazio para reproduzir até ao final.",
       "trim": "Cortar",
-      "video_thumbnail_hint": "Exibida antes de o vídeo começar."
+      "video_thumbnail_hint": "Exibida antes de o vídeo começar.",
+      "alt_missing": "Ainda sem texto alternativo. Descreva esta imagem ou marque-a como decorativa.",
+      "decorative": "Imagem decorativa",
+      "decorative_hint": "Os leitores de tela ignoram-na. Use apenas quando a imagem não acrescenta informação."
     },
     "history": {
       "named": "Versão nomeada",
@@ -16893,6 +16896,103 @@
         },
         "guiding_optional": "opcional",
         "answer_key": "Gabarito"
+      }
+    },
+    "a11y_check": {
+      "title": "Verificação de acessibilidade",
+      "title_count": "Verificação de acessibilidade: {{number}} para corrigir",
+      "close": "Fechar a verificação de acessibilidade",
+      "must_fix": "É preciso corrigir",
+      "should_fix": "Convém corrigir",
+      "check_yourself": "Verifique você mesmo",
+      "none": "Nenhum problema encontrado",
+      "limits": "Esta verificação encontra problemas comuns, não todos. Teste também a página com o teclado e com um leitor de tela.",
+      "show": "Ver na página",
+      "item": "Item {{number}}",
+      "save": "Salvar",
+      "mark_checked": "Já verifiquei",
+      "fixed": "Corrigido. Itens restantes: {{number}}",
+      "changed": "A página mudou. Tente novamente.",
+      "field_alt": "Descreva a imagem",
+      "field_title": "Título curto",
+      "field_text": "Novo texto",
+      "fixes": {
+        "heading": "Mudar para título {{level}}",
+        "normal_text": "Transformar em texto normal",
+        "make_heading": "Transformar em título",
+        "header_row": "Usar a primeira linha como cabeçalho",
+        "remove_color": "Remover a cor do texto",
+        "remove_effect": "Remover o efeito do texto"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Imagem sem texto alternativo",
+          "why": "Descreva o que ela mostra, para quem não pode vê-la."
+        },
+        "activity_image_no_title": {
+          "title": "Atividade com imagem sem título",
+          "why": "Os leitores de tela leem o título para descrever a imagem."
+        },
+        "audio_no_transcript": {
+          "title": "Áudio sem transcrição",
+          "why": "Adicione a transcrição no bloco de áudio, para quem não pode ouvir."
+        },
+        "table_no_header": {
+          "title": "Tabela sem cabeçalhos",
+          "why": "Os leitores de tela usam os cabeçalhos para explicar cada célula."
+        },
+        "button_no_text": {
+          "title": "Botão sem texto",
+          "why": "Diga o que acontece quando ele é pressionado."
+        },
+        "low_contrast": {
+          "title": "Texto difícil de ler",
+          "why": "A cor é muito parecida com a do fundo."
+        },
+        "alt_weak": {
+          "title": "O texto alternativo não descreve nada",
+          "why": "Um nome de arquivo ou uma palavra como “imagem” não diz o que ela mostra."
+        },
+        "vague_link": {
+          "title": "Texto de link pouco claro",
+          "why": "Diga aonde ele leva. “Clique aqui” não significa nada sozinho."
+        },
+        "link_url": {
+          "title": "Endereço web como texto do link",
+          "why": "Os leitores de tela soletram o endereço. Use algumas palavras."
+        },
+        "heading_h1": {
+          "title": "Título 1 dentro da página",
+          "why": "O nome da página já é o título 1, então as seções começam no título 2."
+        },
+        "heading_skip": {
+          "title": "Nível de título pulado",
+          "why": "Os títulos descem um nível por vez, para que a estrutura fique clara."
+        },
+        "heading_empty": {
+          "title": "Título vazio",
+          "why": "Os leitores de tela anunciam um título sem conteúdo."
+        },
+        "fake_heading": {
+          "title": "Texto em negrito usado como título",
+          "why": "Transforme em um título de verdade para que se possa ir direto a ele."
+        },
+        "embed_no_title": {
+          "title": "Conteúdo incorporado sem nome",
+          "why": "Diga o que é em poucas palavras."
+        },
+        "chart_no_title": {
+          "title": "Gráfico sem título",
+          "why": "Diga do que trata o gráfico."
+        },
+        "video_captions": {
+          "title": "Este vídeo tem legendas?",
+          "why": "Quem não pode ouvir precisa de legendas ou de uma transcrição na página."
+        },
+        "pdf_review": {
+          "title": "Este PDF é acessível?",
+          "why": "Ele precisa de texto real, títulos e textos alternativos próprios, ou do mesmo conteúdo na página."
+        }
       }
     }
   },
@@ -33774,6 +33874,20 @@
     "reorder_item": "Arraste para reordenar {{name}}",
     "more_actions": "Mais ações",
     "draggable": "arrastável",
-    "text_style": "Estilo do texto"
+    "text_style": "Estilo do texto",
+    "move_item_up": "Mover {{name}} para cima",
+    "move_item_down": "Mover {{name}} para baixo",
+    "move_item_earlier": "Mover {{name}} para antes",
+    "move_item_later": "Mover {{name}} para depois",
+    "moved_to_position": "{{name}} movido para a posição {{position}} de {{total}}",
+    "moved_to_chapter": "{{name}} movido para {{chapter}}",
+    "move_to_chapter": "Mover para capítulo",
+    "move_item_to_chapter": "Mover {{name}} para outro capítulo",
+    "add_to": "Adicionar a…",
+    "add_item_to": "Adicionar {{name}} a uma atividade",
+    "added_to": "{{name}} adicionado a {{target}}",
+    "item_number": "Item {{number}}",
+    "block_moved_up": "Bloco movido para cima",
+    "block_moved_down": "Bloco movido para baixo"
   }
 }

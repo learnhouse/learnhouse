@@ -50,6 +50,7 @@ import { CourseProvider } from '@components/Contexts/CourseContext'
 const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
 const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
 const ActivityComments = dynamic(() => import('./Comments/ActivityComments'), { ssr: false, loading: () => null })
+const AccessibilityChecker = dynamic(() => import('./Accessibility/AccessibilityChecker'), { ssr: false, loading: () => null })
 const SelectionBubble = dynamic(() => import('./Blocks/bubble/SelectionBubble'), { ssr: false, loading: () => null })
 import AIStreamingMark from './Extensions/AIStreaming/AIStreamingMark'
 import AISelectionHighlight from './Extensions/AISelectionHighlight/AISelectionHighlight'
@@ -853,6 +854,7 @@ function Editor(props: EditorProps) {
             <RemotePointers editor={editor} session={props.collab} canBroadcast={!props.readOnly} />
           )}
 
+          {editorReady && editor && <AccessibilityChecker editor={editor} />}
           {editorReady && <ActivityComments editor={editor} activity={props.activity} />}
 
           {/* AI Editor Side Panel */}

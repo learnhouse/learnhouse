@@ -242,13 +242,13 @@ describe("URL import helpers", () => {
 describe("new attribute defaults", () => {
   test("every new attr defaults to the old behaviour", () => {
     // frame (Editor Plus): null = no frame, the old image.
-    expect(NEW_ATTR_DEFAULTS.blockImage).toEqual({ alt: "", caption: "", href: null, lightbox: true, frame: null });
+    expect(NEW_ATTR_DEFAULTS.blockImage).toEqual({ alt: "", decorative: null, caption: "", href: null, lightbox: true, frame: null });
     // poster: null = no poster, the old player.
-    expect(NEW_ATTR_DEFAULTS.blockVideo).toEqual({ caption: "", startTime: null, chapters: null, poster: null });
+    expect(NEW_ATTR_DEFAULTS.blockVideo).toEqual({ caption: "", startTime: null, chapters: null, poster: null, a11yChecked: null });
     expect(NEW_ATTR_DEFAULTS.blockAudio).toEqual({ caption: "", transcript: "" });
-    expect(NEW_ATTR_DEFAULTS.blockPDF).toEqual({ caption: "" });
+    expect(NEW_ATTR_DEFAULTS.blockPDF).toEqual({ caption: "", a11yChecked: null });
     // startTime / endTime: video embeds only; null = no trim, the old embed.
-    expect(NEW_ATTR_DEFAULTS.blockEmbed).toEqual({ embedSourceUrl: null, embedProvider: null, caption: "", startTime: null, endTime: null, poster: null });
+    expect(NEW_ATTR_DEFAULTS.blockEmbed).toEqual({ embedSourceUrl: null, embedProvider: null, caption: "", startTime: null, endTime: null, poster: null, a11yChecked: null });
     // Editor Plus: no title, not foldable (open when it is), the type's own colours.
     expect(NEW_ATTR_DEFAULTS.callout).toEqual({ icon: null, title: "", collapsible: false, defaultOpen: true, tone: null, kind: null });
     // Editor Plus: no line numbers, no highlighted lines, no forced wrapping.
@@ -270,7 +270,7 @@ describe("new attribute defaults", () => {
   test("an image saved before the redesign resolves to the old look", () => {
     // Exactly what the old block wrote (see tests/fixtures/editor-blocks).
     const old = { blockObject: { block_uuid: "b" }, size: { width: 900 }, alignment: "center", unsplash_url: null };
-    expect(resolveImageView(old)).toEqual({ width: 900, alignment: "center", alt: "", caption: "", href: null, lightbox: true, frame: "none" });
+    expect(resolveImageView(old)).toEqual({ width: 900, alignment: "center", alt: "", decorative: false, caption: "", href: null, lightbox: true, frame: "none" });
     expect(imageWidthOf({ size: null })).toBe(300);
     expect(imageWidthOf({})).toBe(300);
     expect(imageWidthOf({ size: { width: "640" } })).toBe(640);

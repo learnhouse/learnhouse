@@ -28,6 +28,8 @@ import { getUriWithOrg } from '@services/config/config'
 import { normalizeRule } from '@/lib/drip'
 import { SelectBox } from '../../courseEditorUi'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import type { ActivityPlace } from '../EditCourseStructure'
 import { useRenameDraft } from '../useRenameDraft'
 import { InlineNameEditor } from './InlineNameEditor'
 import { ChapterEmojiButton } from './ChapterEmojiButton'
@@ -36,6 +38,10 @@ import { getChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/Chapte
 type ChapterElementProps = {
   chapter: any
   chapterIndex: number
+  /** Every chapter in order, for the "move to" choices. */
+  chapters: any[]
+  onMoveChapter: (_from: number, _to: number) => void
+  onMoveActivity: (_from: ActivityPlace, _to: ActivityPlace) => void
   orgslug: string
   course_uuid: string
   // Auto-open the add-activity modal for this chapter (used on the first chapter
@@ -285,6 +291,13 @@ function ChapterElement(props: ChapterElementProps) {
               </div>
             </div>
             <div className="flex items-center gap-1.5">
+              <MoveButtons
+                list="course-chapters"
+                name={chapterName}
+                index={props.chapterIndex}
+                total={props.chapters.length}
+                onMove={(to) => props.onMoveChapter(props.chapterIndex, to)}
+              />
               <AtlasItemMenu chapter={{ uuid: props.chapter.chapter_uuid, name: chapterName, id: props.chapter.id }} />
               {dripSummary && (
                 <ToolTip content={t('dashboard.courses.structure.chapter_element.drip_tooltip', 'Release schedule: edit it in the Schedule tab')} side="top">
@@ -410,6 +423,10 @@ function ChapterElement(props: ChapterElementProps) {
                     chapter_id={props.chapter.id}
                     chapter_name={chapterName}
                     activityIndex={index}
+                    activityCount={activities.length}
+                    chapterUuid={props.chapter.chapter_uuid}
+                    chapters={props.chapters}
+                    onMove={props.onMoveActivity}
                     activity={activity}
                     isSelected={selectedActivities.has(activity.activity_uuid)}
                     onToggleSelect={() => toggleActivitySelection(activity.activity_uuid)}

@@ -8,6 +8,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { updateOrgMenuConfig, MenuLinkItem } from '@services/settings/org'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { moveInList } from '@/lib/a11y/reorder'
 import { useTranslation } from 'react-i18next'
 import { PlanLevel, planMeetsRequirement } from '@services/plans/plans'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
@@ -215,11 +217,10 @@ const OrgEditMenu: React.FC = () => {
 
   const onDragEnd = (result: DropResult) => {
     if (!result.destination) return
-    const next = [...items]
-    const [moved] = next.splice(result.source.index, 1)
-    next.splice(result.destination.index, 0, moved)
-    setItems(next.map((it, i) => ({ ...it, order: i })))
+    reorderItems(result.source.index, result.destination.index)
   }
+  const reorderItems = (from: number, to: number) =>
+    setItems(moveInList(items, from, to).map((it, i) => ({ ...it, order: i })))
 
   const setItem = (idx: number, patch: Partial<MenuLinkItem>) => {
     setItems((prev) => prev.map((it, i) => (i === idx ? { ...it, ...patch } : it)))
@@ -345,6 +346,14 @@ const OrgEditMenu: React.FC = () => {
                             >
                               <DotsSixVertical size={18} weight="bold" />
                             </button>
+                            <MoveButtons
+                              list="org-menu"
+                              name={item.label || defaultLabel(item.type, t) || item.url || t('accessibility.item_number', { number: index + 1 })}
+                              index={index}
+                              total={items.length}
+                              onMove={(to) => reorderItems(index, to)}
+                              className="-mx-2"
+                            />
                             <div className={`flex flex-1 min-w-0 items-center gap-3 ${grayed ? 'opacity-55 grayscale' : ''}`}>
                               {isCustom ? (
                                 <IconPicker

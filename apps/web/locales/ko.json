@@ -14463,7 +14463,7 @@
       "add_block_hint": "클릭하여 아래에 블록 추가",
       "add_chapter": "장 추가",
       "alt_text": "대체 텍스트",
-      "alt_text_hint": "스크린 리더가 읽어 줍니다. 장식용 이미지라면 비워 두세요.",
+      "alt_text_hint": "스크린 리더가 소리 내어 읽습니다. 이미지가 무엇을 보여주는지, 왜 여기에 있는지 적어 주세요.",
       "alt_text_label": "이미지 설명",
       "alt_text_placeholder": "…을(를) 보여 주는 막대 차트",
       "audio_link_placeholder": "MP3, WAV, OGG 또는 M4A 파일 링크 붙여넣기…",
@@ -15452,7 +15452,10 @@
       "end_time": "종료 시간",
       "trim_hint": "예: 1:30. 끝까지 재생하려면 비워 두세요.",
       "trim": "자르기",
-      "video_thumbnail_hint": "동영상 재생 전에 표시됩니다."
+      "video_thumbnail_hint": "동영상 재생 전에 표시됩니다.",
+      "alt_missing": "아직 대체 텍스트가 없습니다. 이미지를 설명하거나 장식용으로 표시하세요.",
+      "decorative": "장식용 이미지",
+      "decorative_hint": "스크린 리더가 건너뜁니다. 이미지에 정보가 없을 때만 사용하세요."
     },
     "history": {
       "named": "버전 이름이 지정되었습니다",
@@ -16583,6 +16586,103 @@
         },
         "guiding_optional": "선택 사항",
         "answer_key": "정답"
+      }
+    },
+    "a11y_check": {
+      "title": "접근성 검사",
+      "title_count": "접근성 검사: 수정할 항목 {{number}}개",
+      "close": "접근성 검사 닫기",
+      "must_fix": "반드시 수정",
+      "should_fix": "수정 권장",
+      "check_yourself": "직접 확인",
+      "none": "문제가 없습니다",
+      "limits": "이 검사는 흔한 문제를 찾지만 전부 찾지는 못합니다. 키보드와 화면 낭독기로도 페이지를 사용해 보세요.",
+      "show": "페이지에서 보기",
+      "item": "항목 {{number}}",
+      "save": "저장",
+      "mark_checked": "확인했습니다",
+      "fixed": "수정했습니다. 남은 항목: {{number}}",
+      "changed": "페이지가 변경되었습니다. 다시 시도하세요.",
+      "field_alt": "이미지 설명",
+      "field_title": "짧은 제목",
+      "field_text": "새 텍스트",
+      "fixes": {
+        "heading": "제목 {{level}}(으)로 변경",
+        "normal_text": "일반 텍스트로 변경",
+        "make_heading": "제목으로 변경",
+        "header_row": "첫 행을 머리글로 지정",
+        "remove_color": "글자 색 제거",
+        "remove_effect": "텍스트 효과 제거"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "대체 텍스트가 없는 이미지",
+          "why": "볼 수 없는 사람을 위해 무엇이 있는지 설명하세요."
+        },
+        "activity_image_no_title": {
+          "title": "제목이 없는 이미지 활동",
+          "why": "화면 낭독기는 이 제목을 이미지 설명으로 읽습니다."
+        },
+        "audio_no_transcript": {
+          "title": "대본이 없는 오디오",
+          "why": "들을 수 없는 사람을 위해 오디오 블록에 대본을 추가하세요."
+        },
+        "table_no_header": {
+          "title": "머리글이 없는 표",
+          "why": "화면 낭독기는 머리글로 각 칸의 내용을 알려 줍니다."
+        },
+        "button_no_text": {
+          "title": "텍스트가 없는 버튼",
+          "why": "누르면 무슨 일이 일어나는지 적으세요."
+        },
+        "low_contrast": {
+          "title": "읽기 어려운 텍스트",
+          "why": "글자 색이 배경과 너무 비슷합니다."
+        },
+        "alt_weak": {
+          "title": "대체 텍스트가 설명이 아닙니다",
+          "why": "파일 이름이나 “이미지” 같은 단어는 무엇이 있는지 알려 주지 않습니다."
+        },
+        "vague_link": {
+          "title": "불분명한 링크 텍스트",
+          "why": "어디로 가는지 적으세요. “여기를 클릭”만으로는 의미가 없습니다."
+        },
+        "link_url": {
+          "title": "링크 텍스트로 쓰인 웹 주소",
+          "why": "화면 낭독기가 한 글자씩 읽습니다. 짧은 단어로 바꾸세요."
+        },
+        "heading_h1": {
+          "title": "페이지 안의 제목 1",
+          "why": "페이지 이름이 이미 제목 1이므로 섹션은 제목 2부터 시작합니다."
+        },
+        "heading_skip": {
+          "title": "건너뛴 제목 수준",
+          "why": "구조를 따라갈 수 있도록 제목은 한 단계씩 내려갑니다."
+        },
+        "heading_empty": {
+          "title": "빈 제목",
+          "why": "화면 낭독기가 내용 없는 제목을 읽습니다."
+        },
+        "fake_heading": {
+          "title": "제목처럼 쓰인 굵은 텍스트",
+          "why": "바로 이동할 수 있도록 실제 제목으로 만드세요."
+        },
+        "embed_no_title": {
+          "title": "이름이 없는 임베드",
+          "why": "무엇인지 몇 단어로 적으세요."
+        },
+        "chart_no_title": {
+          "title": "제목이 없는 차트",
+          "why": "무엇에 관한 차트인지 적으세요."
+        },
+        "video_captions": {
+          "title": "이 동영상에 자막이 있나요?",
+          "why": "들을 수 없는 사람에게는 자막이나 페이지의 대본이 필요합니다."
+        },
+        "pdf_review": {
+          "title": "이 PDF는 접근 가능한가요?",
+          "why": "실제 텍스트, 제목, 자체 대체 텍스트가 있거나 같은 내용이 페이지에 있어야 합니다."
+        }
       }
     }
   },
@@ -33066,6 +33166,20 @@
     "reorder_item": "{{name}} 순서를 바꾸려면 드래그",
     "more_actions": "추가 작업",
     "draggable": "드래그 가능",
-    "text_style": "텍스트 스타일"
+    "text_style": "텍스트 스타일",
+    "move_item_up": "{{name}} 위로 이동",
+    "move_item_down": "{{name}} 아래로 이동",
+    "move_item_earlier": "{{name}} 앞으로 이동",
+    "move_item_later": "{{name}} 뒤로 이동",
+    "moved_to_position": "{{name}} 항목을 {{total}}개 중 {{position}}번째로 이동했습니다",
+    "moved_to_chapter": "{{name}} 항목을 {{chapter}}(으)로 이동했습니다",
+    "move_to_chapter": "챕터로 이동",
+    "move_item_to_chapter": "{{name}} 항목을 다른 챕터로 이동",
+    "add_to": "추가 위치…",
+    "add_item_to": "{{name}} 항목을 활동에 추가",
+    "added_to": "{{name}} 항목을 {{target}}에 추가했습니다",
+    "item_number": "항목 {{number}}",
+    "block_moved_up": "블록을 위로 이동했습니다",
+    "block_moved_down": "블록을 아래로 이동했습니다"
   }
 }

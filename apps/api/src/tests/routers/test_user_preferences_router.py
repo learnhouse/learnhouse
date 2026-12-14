@@ -1,7 +1,7 @@
 """Router + service tests for the user interface preferences
 (/users/me/preferences, src/services/users/preferences.py)."""
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import FastAPI
@@ -165,6 +165,33 @@ class TestAccessibilityPreferences:
     async def test_rejects_invalid_values(self, client, bad):
         res = await client.put(URL, json={"accessibility": bad})
         assert res.status_code == 422
+
+
+class TestPreferencesStayPrivate:
+    """Accessible mode can hint at a disability: only its owner reads it."""
+
+    async def _edit(self, app, client, db, user, actor):
+        row = (await db.execute(select(User).where(User.id == user.id))).scalars().first()
+        row.ui_preferences = {"accessibility": FULL_A11Y}
+        db.add(row)
+        await db.commit()
+        app.dependency_overrides[get_current_user] = lambda: actor
+        body = {"username": user.username, "email": user.email, "first_name": "New", "last_name": user.last_name}
+        with patch("src.services.users.users.rbac_check", new=AsyncMock()), \
+                patch("src.services.users.users._check_org_admin_can_edit_account", new=AsyncMock()), \
+                patch("src.routers.users._invalidate_session_cache"):
+            res = await client.put(f"/api/v1/users/{user.id}", json=body)
+        assert res.status_code == 200, res.text
+        assert res.json()["first_name"] == "New"
+        # Hidden from the response, never erased from the account.
+        assert await _stored(db, user.id) == {"accessibility": FULL_A11Y}
+        return res.json()["ui_preferences"]
+
+    async def test_an_admin_editing_a_member_does_not_see_them(self, app, client, db, admin_user, regular_user):
+        assert await self._edit(app, client, db, regular_user, admin_user) is None
+
+    async def test_the_owner_still_gets_their_own(self, app, client, db, regular_user):
+        assert await self._edit(app, client, db, regular_user, regular_user) == {"accessibility": FULL_A11Y}
 
 
 class TestPreferencesFrom:

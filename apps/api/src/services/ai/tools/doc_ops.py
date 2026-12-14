@@ -149,7 +149,7 @@ SCHEMA: dict[str, Spec] = {
     "blockEmbed": Spec(
         BLOCK, None,
         ("embedUrl", "embedCode", "embedType", "embedHeight", "embedAspectRatio", "embedWidth", "alignment",
-         "embedSourceUrl", "embedProvider", "caption"),
+         "embedSourceUrl", "embedProvider", "caption", "a11yChecked"),
     ),
     "blockWebPreview": Spec(
         BLOCK, None,
@@ -199,12 +199,12 @@ SCHEMA: dict[str, Spec] = {
     "blockImage": Spec(
         BLOCK, None,
         ("blockObject", "size", "alignment", "unsplash_url", "unsplash_photographer_name",
-         "unsplash_photographer_url", "unsplash_photo_url", "alt", "caption", "href", "lightbox", "frame"),
+         "unsplash_photographer_url", "unsplash_photo_url", "alt", "decorative", "caption", "href", "lightbox", "frame"),
         authorable=False, why_not=_MEDIA,
     ),
-    "blockVideo": Spec(BLOCK, None, ("blockObject", "caption", "startTime", "chapters", "poster"), authorable=False, why_not=_MEDIA),
+    "blockVideo": Spec(BLOCK, None, ("blockObject", "caption", "startTime", "chapters", "poster", "a11yChecked"), authorable=False, why_not=_MEDIA),
     "blockAudio": Spec(BLOCK, None, ("blockObject", "caption", "transcript"), authorable=False, why_not=_MEDIA),
-    "blockPDF": Spec(BLOCK, None, ("blockObject", "pdfHeight", "caption"), authorable=False, why_not=_MEDIA),
+    "blockPDF": Spec(BLOCK, None, ("blockObject", "pdfHeight", "caption", "a11yChecked"), authorable=False, why_not=_MEDIA),
     "blockUser": Spec(
         BLOCK, None, ("user_id", "layout"), authorable=False,
         why_not="Member cards are added in the editor.",

@@ -14498,7 +14498,7 @@
       "add_block_hint": "Klicken, um darunter einen Block hinzuzufügen",
       "add_chapter": "Kapitel hinzufügen",
       "alt_text": "Alt-Text",
-      "alt_text_hint": "Wird von Screenreadern vorgelesen. Für rein dekorative Bilder leer lassen.",
+      "alt_text_hint": "Wird von Screenreadern vorgelesen. Beschreibe, was das Bild zeigt und warum es hier steht.",
       "alt_text_label": "Beschreibe das Bild",
       "alt_text_placeholder": "Ein Balkendiagramm, das … zeigt",
       "audio_link_placeholder": "Link zu einer MP3-, WAV-, OGG- oder M4A-Datei einfügen …",
@@ -15488,7 +15488,10 @@
       "end_time": "Endzeit",
       "trim_hint": "Zum Beispiel 1:30. Leer lassen, um bis zum Schluss abzuspielen.",
       "trim": "Zuschneiden",
-      "video_thumbnail_hint": "Wird vor dem Abspielen des Videos angezeigt."
+      "video_thumbnail_hint": "Wird vor dem Abspielen des Videos angezeigt.",
+      "alt_missing": "Noch kein Alternativtext. Beschreibe dieses Bild oder markiere es als dekorativ.",
+      "decorative": "Dekoratives Bild",
+      "decorative_hint": "Screenreader überspringen es. Nur verwenden, wenn das Bild keine Information enthält."
     },
     "history": {
       "named": "Version benannt",
@@ -16619,6 +16622,103 @@
         },
         "guiding_optional": "optional",
         "answer_key": "Lösungsschlüssel"
+      }
+    },
+    "a11y_check": {
+      "title": "Prüfung der Barrierefreiheit",
+      "title_count": "Prüfung der Barrierefreiheit: {{number}} zu beheben",
+      "close": "Prüfung der Barrierefreiheit schließen",
+      "must_fix": "Muss behoben werden",
+      "should_fix": "Sollte behoben werden",
+      "check_yourself": "Selbst prüfen",
+      "none": "Keine Probleme gefunden",
+      "limits": "Diese Prüfung findet häufige Probleme, aber nicht alle. Testen Sie die Seite auch mit der Tastatur und einem Screenreader.",
+      "show": "Auf der Seite zeigen",
+      "item": "Element {{number}}",
+      "save": "Speichern",
+      "mark_checked": "Ich habe das geprüft",
+      "fixed": "Behoben. Verbleibende Einträge: {{number}}",
+      "changed": "Die Seite hat sich geändert. Versuchen Sie es erneut.",
+      "field_alt": "Bild beschreiben",
+      "field_title": "Kurzer Titel",
+      "field_text": "Neuer Text",
+      "fixes": {
+        "heading": "In Überschrift {{level}} ändern",
+        "normal_text": "In normalen Text umwandeln",
+        "make_heading": "In eine Überschrift umwandeln",
+        "header_row": "Erste Zeile zur Kopfzeile machen",
+        "remove_color": "Textfarbe entfernen",
+        "remove_effect": "Texteffekt entfernen"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Bild ohne Alternativtext",
+          "why": "Beschreiben Sie, was es zeigt, für Menschen, die es nicht sehen können."
+        },
+        "activity_image_no_title": {
+          "title": "Bildaufgabe ohne Titel",
+          "why": "Screenreader lesen den Titel als Beschreibung des Bildes vor."
+        },
+        "audio_no_transcript": {
+          "title": "Audio ohne Transkript",
+          "why": "Fügen Sie das Transkript im Audioblock hinzu, für Menschen, die es nicht hören können."
+        },
+        "table_no_header": {
+          "title": "Tabelle ohne Kopfzeile",
+          "why": "Screenreader erklären mit den Kopfzellen, worum es in jeder Zelle geht."
+        },
+        "button_no_text": {
+          "title": "Schaltfläche ohne Text",
+          "why": "Sagen Sie, was beim Drücken passiert."
+        },
+        "low_contrast": {
+          "title": "Text ist schwer lesbar",
+          "why": "Die Farbe ist dem Hintergrund zu ähnlich."
+        },
+        "alt_weak": {
+          "title": "Alternativtext ist keine Beschreibung",
+          "why": "Ein Dateiname oder ein Wort wie „Bild“ sagt nicht, was es zeigt."
+        },
+        "vague_link": {
+          "title": "Unklarer Linktext",
+          "why": "Sagen Sie, wohin der Link führt. „Hier klicken“ sagt für sich allein nichts aus."
+        },
+        "link_url": {
+          "title": "Webadresse als Linktext",
+          "why": "Screenreader buchstabieren sie. Verwenden Sie stattdessen ein paar Worte."
+        },
+        "heading_h1": {
+          "title": "Überschrift 1 auf der Seite",
+          "why": "Der Seitenname ist bereits Überschrift 1, Abschnitte beginnen also mit Überschrift 2."
+        },
+        "heading_skip": {
+          "title": "Überschriftenebene übersprungen",
+          "why": "Überschriften gehen immer nur eine Ebene tiefer, damit die Gliederung klar bleibt."
+        },
+        "heading_empty": {
+          "title": "Leere Überschrift",
+          "why": "Screenreader kündigen eine Überschrift ohne Inhalt an."
+        },
+        "fake_heading": {
+          "title": "Fetter Text als Überschrift",
+          "why": "Machen Sie daraus eine echte Überschrift, damit man direkt dorthin springen kann."
+        },
+        "embed_no_title": {
+          "title": "Eingebetteter Inhalt ohne Namen",
+          "why": "Sagen Sie in wenigen Worten, was es ist."
+        },
+        "chart_no_title": {
+          "title": "Diagramm ohne Titel",
+          "why": "Sagen Sie, worum es im Diagramm geht."
+        },
+        "video_captions": {
+          "title": "Hat dieses Video Untertitel?",
+          "why": "Wer es nicht hören kann, braucht Untertitel oder ein Transkript auf der Seite."
+        },
+        "pdf_review": {
+          "title": "Ist dieses PDF barrierefrei?",
+          "why": "Es braucht echten Text, Überschriften und eigene Alternativtexte, oder denselben Inhalt auf der Seite."
+        }
       }
     }
   },
@@ -33111,6 +33211,20 @@
     "reorder_item": "Ziehen, um {{name}} neu anzuordnen",
     "more_actions": "Weitere Aktionen",
     "draggable": "verschiebbar",
-    "text_style": "Textstil"
+    "text_style": "Textstil",
+    "move_item_up": "{{name}} nach oben verschieben",
+    "move_item_down": "{{name}} nach unten verschieben",
+    "move_item_earlier": "{{name}} nach vorne verschieben",
+    "move_item_later": "{{name}} nach hinten verschieben",
+    "moved_to_position": "{{name}} an Position {{position}} von {{total}} verschoben",
+    "moved_to_chapter": "{{name}} nach {{chapter}} verschoben",
+    "move_to_chapter": "In Kapitel verschieben",
+    "move_item_to_chapter": "{{name}} in ein anderes Kapitel verschieben",
+    "add_to": "Hinzufügen zu…",
+    "add_item_to": "{{name}} zu einer Aktivität hinzufügen",
+    "added_to": "{{name}} zu {{target}} hinzugefügt",
+    "item_number": "Element {{number}}",
+    "block_moved_up": "Block nach oben verschoben",
+    "block_moved_down": "Block nach unten verschoben"
   }
 }

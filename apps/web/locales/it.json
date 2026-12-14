@@ -14729,7 +14729,7 @@
       "add_block_hint": "Clicca per aggiungere un blocco sotto",
       "add_chapter": "Aggiungi capitolo",
       "alt_text": "Testo alternativo",
-      "alt_text_hint": "Letto ad alta voce dagli screen reader. Lascia vuoto per le immagini puramente decorative.",
+      "alt_text_hint": "Letto ad alta voce dagli screen reader. Spiega cosa mostra l’immagine e perché si trova qui.",
       "alt_text_label": "Descrivi l’immagine",
       "alt_text_placeholder": "Un grafico a barre che mostra…",
       "audio_link_placeholder": "Incolla un link a un file MP3, WAV, OGG o M4A…",
@@ -15735,7 +15735,10 @@
       "end_time": "Fine",
       "trim_hint": "Per esempio 1:30. Lascia vuoto per riprodurre fino in fondo.",
       "trim": "Taglia",
-      "video_thumbnail_hint": "Mostrata prima della riproduzione del video."
+      "video_thumbnail_hint": "Mostrata prima della riproduzione del video.",
+      "alt_missing": "Ancora nessun testo alternativo. Descrivi questa immagine o contrassegnala come decorativa.",
+      "decorative": "Immagine decorativa",
+      "decorative_hint": "Gli screen reader la saltano. Usalo solo quando l’immagine non aggiunge informazioni."
     },
     "history": {
       "named": "Versione nominata",
@@ -16893,6 +16896,103 @@
         },
         "guiding_optional": "facoltativo",
         "answer_key": "Soluzioni"
+      }
+    },
+    "a11y_check": {
+      "title": "Controllo dell’accessibilità",
+      "title_count": "Controllo dell’accessibilità: {{number}} da correggere",
+      "close": "Chiudi il controllo dell’accessibilità",
+      "must_fix": "Da correggere",
+      "should_fix": "Meglio correggere",
+      "check_yourself": "Da verificare di persona",
+      "none": "Nessun problema trovato",
+      "limits": "Questo controllo trova i problemi più comuni, non tutti. Prova la pagina anche con la tastiera e con uno screen reader.",
+      "show": "Mostra nella pagina",
+      "item": "Elemento {{number}}",
+      "save": "Salva",
+      "mark_checked": "Ho verificato",
+      "fixed": "Corretto. Elementi rimasti: {{number}}",
+      "changed": "La pagina è cambiata. Riprova.",
+      "field_alt": "Descrivi l’immagine",
+      "field_title": "Titolo breve",
+      "field_text": "Nuovo testo",
+      "fixes": {
+        "heading": "Cambia in titolo {{level}}",
+        "normal_text": "Trasforma in testo normale",
+        "make_heading": "Trasforma in titolo",
+        "header_row": "Usa la prima riga come intestazione",
+        "remove_color": "Rimuovi il colore del testo",
+        "remove_effect": "Rimuovi l’effetto del testo"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Immagine senza testo alternativo",
+          "why": "Descrivi cosa mostra, per chi non può vederla."
+        },
+        "activity_image_no_title": {
+          "title": "Attività con immagine senza titolo",
+          "why": "Gli screen reader leggono il titolo per descrivere l’immagine."
+        },
+        "audio_no_transcript": {
+          "title": "Audio senza trascrizione",
+          "why": "Aggiungi la trascrizione nel blocco audio, per chi non può sentirlo."
+        },
+        "table_no_header": {
+          "title": "Tabella senza intestazioni",
+          "why": "Gli screen reader usano le intestazioni per spiegare ogni cella."
+        },
+        "button_no_text": {
+          "title": "Pulsante senza testo",
+          "why": "Di’ cosa succede quando viene premuto."
+        },
+        "low_contrast": {
+          "title": "Testo difficile da leggere",
+          "why": "Il colore è troppo simile allo sfondo."
+        },
+        "alt_weak": {
+          "title": "Il testo alternativo non descrive nulla",
+          "why": "Il nome di un file o una parola come “immagine” non dice cosa mostra."
+        },
+        "vague_link": {
+          "title": "Testo del link poco chiaro",
+          "why": "Di’ dove porta. “Clicca qui” da solo non significa nulla."
+        },
+        "link_url": {
+          "title": "Indirizzo web come testo del link",
+          "why": "Gli screen reader lo leggono lettera per lettera. Usa poche parole."
+        },
+        "heading_h1": {
+          "title": "Titolo 1 dentro la pagina",
+          "why": "Il nome della pagina è già il titolo 1, quindi le sezioni iniziano dal titolo 2."
+        },
+        "heading_skip": {
+          "title": "Livello di titolo saltato",
+          "why": "I titoli scendono di un livello alla volta, così la struttura resta chiara."
+        },
+        "heading_empty": {
+          "title": "Titolo vuoto",
+          "why": "Gli screen reader annunciano un titolo senza contenuto."
+        },
+        "fake_heading": {
+          "title": "Testo in grassetto usato come titolo",
+          "why": "Trasformalo in un vero titolo, così si può raggiungere direttamente."
+        },
+        "embed_no_title": {
+          "title": "Contenuto incorporato senza nome",
+          "why": "Di’ cos’è in poche parole."
+        },
+        "chart_no_title": {
+          "title": "Grafico senza titolo",
+          "why": "Di’ di cosa parla il grafico."
+        },
+        "video_captions": {
+          "title": "Questo video ha i sottotitoli?",
+          "why": "Chi non può sentirlo ha bisogno dei sottotitoli o di una trascrizione nella pagina."
+        },
+        "pdf_review": {
+          "title": "Questo PDF è accessibile?",
+          "why": "Deve avere testo reale, titoli e testi alternativi propri, oppure lo stesso contenuto nella pagina."
+        }
       }
     }
   },
@@ -33774,6 +33874,20 @@
     "reorder_item": "Trascina per riordinare {{name}}",
     "more_actions": "Altre azioni",
     "draggable": "trascinabile",
-    "text_style": "Stile del testo"
+    "text_style": "Stile del testo",
+    "move_item_up": "Sposta {{name}} in alto",
+    "move_item_down": "Sposta {{name}} in basso",
+    "move_item_earlier": "Sposta {{name}} prima",
+    "move_item_later": "Sposta {{name}} dopo",
+    "moved_to_position": "{{name}} spostato in posizione {{position}} di {{total}}",
+    "moved_to_chapter": "{{name}} spostato in {{chapter}}",
+    "move_to_chapter": "Sposta nel capitolo",
+    "move_item_to_chapter": "Sposta {{name}} in un altro capitolo",
+    "add_to": "Aggiungi a…",
+    "add_item_to": "Aggiungi {{name}} a un’attività",
+    "added_to": "{{name}} aggiunto a {{target}}",
+    "item_number": "Elemento {{number}}",
+    "block_moved_up": "Blocco spostato in alto",
+    "block_moved_down": "Blocco spostato in basso"
   }
 }

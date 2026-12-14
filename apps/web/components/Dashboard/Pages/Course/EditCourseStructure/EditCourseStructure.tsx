@@ -43,6 +43,8 @@ export type OrderPayload =
     }
   | undefined
 
+export type ActivityPlace = { chapterUuid: string; index: number }
+
 const EditCourseStructure = (props: EditCourseStructureProps) => {
   const { t } = useTranslation()
   const { track } = useLHAnalytics('dashboard')
@@ -101,6 +103,21 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     router.refresh()
     setNewChapterModal(false)
   }
+
+  /** Moves an activity within its chapter or to another one, same as a drop. */
+  const moveActivity = (from: ActivityPlace, to: ActivityPlace) =>
+    updateStructure({
+      type: 'activity',
+      source: { droppableId: from.chapterUuid, index: from.index },
+      destination: { droppableId: to.chapterUuid, index: to.index },
+    })
+
+  const moveChapter = (from: number, to: number) =>
+    updateStructure({
+      type: 'chapter',
+      source: { droppableId: 'chapters', index: from },
+      destination: { droppableId: 'chapters', index: to },
+    })
 
   const updateStructure = (result: any) => {
     const { destination, source, type } = result
@@ -184,6 +201,9 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
                         orgslug={props.orgslug}
                         course_uuid={course_uuid}
                         chapter={chapter}
+                        chapters={chapters}
+                        onMoveChapter={moveChapter}
+                        onMoveActivity={moveActivity}
                         autoOpenNewActivity={index === 0 && autoOpenFirstActivity}
                       />
                     )

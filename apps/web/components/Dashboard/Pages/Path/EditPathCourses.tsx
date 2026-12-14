@@ -3,6 +3,8 @@ import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { DragDropContext, Draggable, Droppable, DropResult } from '@hello-pangea/dnd'
 import { motion } from 'motion/react'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { moveInList } from '@/lib/a11y/reorder'
 import { useTranslation } from 'react-i18next'
 import { Medal, CheckCircle, Flag, DotsSixVertical, CircleNotch, Lock, Minus, Plus, Shuffle, Sparkle, Trophy, X } from '@phosphor-icons/react'
 import toast from 'react-hot-toast'
@@ -114,10 +116,7 @@ function EditPathCourses({ path, orgslug }: { path: Path; orgslug: string }) {
 
   const onDragEnd = (result: DropResult) => {
     if (!result.destination || result.destination.index === result.source.index) return
-    const next = [...rows]
-    const [moved] = next.splice(result.source.index, 1)
-    next.splice(result.destination.index, 0, moved)
-    persist(next)
+    persist(moveInList(rows, result.source.index, result.destination.index))
   }
 
   const excluded = useMemo(() => new Set(rows.map((r) => r.course_uuid)), [rows])
@@ -228,6 +227,14 @@ function EditPathCourses({ path, orgslug }: { path: Path; orgslug: string }) {
                           >
                             <DotsSixVertical size={18} />
                           </span>
+                          <MoveButtons
+                            list="path-courses"
+                            name={row.course.name || t('paths.dashboard.journey.step', { n: index + 1 })}
+                            index={index}
+                            total={rows.length}
+                            onMove={(to) => persist(moveInList(rows, index, to))}
+                            className="-mx-2"
+                          />
                           <PathCourseThumb course={row.course} orgUuid={org?.org_uuid} />
                           <div className="min-w-0 flex-1">
                             <div className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
