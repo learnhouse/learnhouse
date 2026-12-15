@@ -18,7 +18,7 @@ from src.db.mcp_oauth import MCPOAuthGrant, MCPOAuthGrantOrg
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
-from src.db.users import PublicUser, User
+from src.db.users import APITokenUser, PublicUser, User
 from src.security.mcp_auth import MCPPrincipal
 from src.security.session_context import SessionProvenance, get_session_provenance, set_session_provenance
 from src.services.ai.tools import ActionTier, get_mcp_registry
@@ -530,6 +530,16 @@ async def test_admin_access_does_not_survive_losing_the_admin_org(db, org, other
         user=both, org_id=other_org.id, scopes=frozenset(oauth.SUPPORTED_SCOPES), kind="oauth", org_ids=(other_org.id,)
     )
     assert (await srv.act_in(left, other_org.id, db)).can_admin is False
+
+
+async def test_an_api_token_acts_in_its_own_org_with_its_own_rights(db, org, other_org):
+    """It is nobody's membership, so there is no role to check it against."""
+    token = MCPPrincipal(
+        user=APITokenUser(org_id=org.id), org_id=org.id, scopes=frozenset(oauth.SUPPORTED_SCOPES), kind="api_token"
+    )
+    assert await srv.act_in(token, org.id, db) == token
+    with pytest.raises(ValueError):
+        await srv.act_in(token, other_org.id, db)
 
 
 async def test_a_held_session_does_not_see_or_touch_other_orgs(db, org, other_org, both, mcp_config, frontend):
