@@ -11556,7 +11556,10 @@
         "how_to_description": "Pick your AI app and follow the steps. Config files are ready to copy.",
         "empty_hint": "Apps show up here once someone connects one with the server URL above.",
         "disconnect_title": "Disconnect {{app}}?",
-        "disconnect_message": "The app is signed out right away. It can connect again later."
+        "disconnect_message": "The app is signed out right away. It can connect again later.",
+        "disconnect_message_org": "The app loses access to this organization right away. It can connect again later.",
+        "disconnect_message_many": "The app loses access to this organization right away. It stays connected to your other organizations.",
+        "disconnect_everywhere": "Disconnect from all my organizations"
       },
       "automations": {
         "endpoint_ready": "Endpoint created",
@@ -12017,7 +12020,7 @@
         ]
       },
       "connections_title": "Connected apps",
-      "connections_description": "Every AI app a member connected to this organization. Disconnecting signs the app out right away.",
+      "connections_description": "Every AI app a member connected to this organization. Disconnecting cuts the app off from this organization right away.",
       "no_connections": "No apps connected yet.",
       "connected_by": "Connected by {{name}}",
       "connected_on": "on {{date}}",
@@ -12032,12 +12035,14 @@
         "error": "Something went wrong",
         "copy_failed": "Could not copy the URL"
       },
-      "description_member": "Use LearnHouse from Claude, ChatGPT, Cursor and other AI apps that support MCP. You sign in with this account, choose the organization and pick read-only or read and edit access. The app can never do more than your role allows.",
+      "description_member": "Use LearnHouse from Claude, ChatGPT, Cursor and other AI apps that support MCP. You sign in with this account, choose one or more organizations and pick read-only or read and edit access. The app can never do more than your role allows.",
       "org_disabled": "An admin turned off AI app connections for this organization.",
-      "connections_description_member": "Apps you connected to this organization. Disconnecting signs the app out right away.",
+      "connections_description_member": "Apps you connected to this organization. Disconnecting takes effect right away.",
       "plans_note_member": "Available on every plan. Tools for features your plan or role doesn't include stay hidden.",
       "toolsets_hint": "If an app limits how many tools it loads, add ?toolsets=essentials (or authoring, admin) to the URL, or pick groups such as ?toolsets=courses,content (also: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Search and reading tools are always included.",
-      "access_admin": "Admin"
+      "access_admin": "Admin",
+      "also_covers": "Also connected to {{orgs}}",
+      "covers_future": "includes organizations you join later"
     },
     "tab_bar": {
       "scroll_left": "Scroll tabs left",
@@ -18884,7 +18889,13 @@
       "generic": "Something went wrong. Please try again."
     },
     "access_admin": "Read, edit and administer",
-    "access_admin_body": "Also manage members, groups, roles and organization settings. Sensitive changes still ask you first."
+    "access_admin_body": "Also manage members, groups, roles and organization settings. Sensitive changes still ask you first.",
+    "pick_orgs": "Organizations",
+    "pick_orgs_hint": "Pick one or more. The app can only work in the ones you pick.",
+    "all_orgs": "All organizations",
+    "all_orgs_body": "Every organization you belong to, including ones you join later.",
+    "limits_many": "The app acts as you in the organizations you picked and can never do more than your role allows in each. Deleting anything always asks you first.",
+    "access_admin_only": "Applies only where you are an admin: {{orgs}}."
   },
   "oauth_approve": {
     "title": "{{client}} needs your approval",

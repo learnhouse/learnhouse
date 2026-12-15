@@ -176,6 +176,23 @@ async def test_connections_and_settings(app, client, db, org, admin_user, regula
         assert (await client.delete(f"/api/v1/mcp/orgs/{org.id}/connections/g")).status_code == 200
 
 
+async def test_consent_for_several_orgs_and_disconnecting_everywhere(app, client, org, admin_user, regular_user):
+    as_user(app, admin_user)
+    token = await _consent_token(client, await register(client))
+    with patch.object(mcp_oauth.oauth, "decide_authorization", new_callable=AsyncMock, return_value="https://x") as decide:
+        await client.post("/api/v1/mcp/oauth/authorize", json={"request": token, "approve": True, "org_ids": [1, 2]})
+        await client.post("/api/v1/mcp/oauth/authorize", json={"request": token, "approve": True, "all_orgs": True})
+    assert [c.kwargs for c in decide.call_args_list] == [
+        {"org_ids": [1, 2], "all_orgs": False}, {"org_ids": [], "all_orgs": True},
+    ]
+    with patch.object(mcp_oauth.oauth, "revoke_grant_by_uuid", new_callable=AsyncMock, return_value=True) as revoke:
+        await client.delete(f"/api/v1/mcp/orgs/{org.id}/connections/g")
+        await client.delete(f"/api/v1/mcp/orgs/{org.id}/connections/g", params={"everywhere": "true"})
+    # An admin may cut anyone off from this organization, but end a
+    # connection everywhere only when it is their own.
+    assert [c.kwargs["user_id"] for c in revoke.call_args_list] == [None, admin_user.id]
+
+
 async def test_consent_error_status_passthrough(app, client, org, admin_user):
     as_user(app, admin_user)
     token = await _consent_token(client, await register(client))
