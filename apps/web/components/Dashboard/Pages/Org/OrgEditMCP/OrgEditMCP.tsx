@@ -337,7 +337,8 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
         onOpenChange={(open) => !open && setDisconnectTarget(null)}
         title={t('dashboard.developers.mcp.disconnect_title', { app: disconnectTarget?.client_name ?? '' })}
         message={
-          scope === 'org' ? (
+          // Without the list (a session held to this organization), only this one is sure.
+          scope === 'org' || (disconnectTarget && !disconnectTarget.organizations) ? (
             t('dashboard.developers.mcp.disconnect_message_org')
           ) : reachesOthers ? (
             <>

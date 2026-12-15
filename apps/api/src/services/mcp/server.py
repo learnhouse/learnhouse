@@ -676,8 +676,9 @@ def match_org(orgs: list[ConnectedOrg], wanted: Any) -> ConnectedOrg | None:
 
 async def act_in(principal: MCPPrincipal, org_id: int, db_session) -> MCPPrincipal:
     """The connection narrowed to one of its organizations. Admin access is
-    given once for all of them but only holds where the member is an admin."""
-    if principal.kind != "oauth" or not (principal.multi_org or principal.all_orgs):
+    given once for all of them but only holds where the member is an admin,
+    however many organizations are left."""
+    if principal.kind != "oauth":
         return principal.for_org(org_id)
     from src.security.org_auth import is_org_admin
 

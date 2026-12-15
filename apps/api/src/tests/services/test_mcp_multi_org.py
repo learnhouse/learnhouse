@@ -515,3 +515,29 @@ async def test_backoffice_staff_are_ordinary_members_over_mcp(db, org, other_org
 
     # Own context: the block lasts for the request that set it.
     assert await asyncio.create_task(admin_in_each(), context=copy_context()) == [True, False]
+
+
+async def test_admin_access_does_not_survive_losing_the_admin_org(db, org, other_org, both, user_role, mcp_config, frontend):
+    """Picked with admin access for an org they run; left with one they don't."""
+    _, tokens = await connect(db, both, org_ids=[org.id, other_org.id], scope=ADMIN_SCOPE)
+    uuid = (await db.execute(select(MCPOAuthGrant.grant_uuid))).scalars().one()
+    assert await oauth.revoke_grant_by_uuid(uuid, org.id, db, user_id=both.id) is True
+    found = await oauth.verify_access_token(tokens["access_token"], RESOURCE, db)
+    assert found.org_ids == (other_org.id,)
+    assert oauth.SCOPE_ADMIN not in found.scopes and oauth.SCOPE_WRITE in found.scopes
+    # Whatever the token says, acting in an org checks the role there.
+    left = MCPPrincipal(
+        user=both, org_id=other_org.id, scopes=frozenset(oauth.SUPPORTED_SCOPES), kind="oauth", org_ids=(other_org.id,)
+    )
+    assert (await srv.act_in(left, other_org.id, db)).can_admin is False
+
+
+async def test_a_held_session_does_not_see_or_touch_other_orgs(db, org, other_org, both, mcp_config, frontend):
+    client, wide = await connect(db, both, org_ids=[org.id, other_org.id])
+    set_session_provenance(SessionProvenance(amr="lti", org_id=other_org.id))
+    own = (await oauth.list_grants(other_org.id, db, user_id=both.id))[0]
+    assert "organizations" not in own and "all_orgs" not in own
+    # Reconnecting the app from there takes over that org only.
+    _, held = await connect(db, both, client=client, org_id=other_org.id)
+    assert await reach(db, held) == (other_org.id,)
+    assert await reach(db, wide) == (org.id,)

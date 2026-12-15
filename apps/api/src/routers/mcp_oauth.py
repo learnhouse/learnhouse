@@ -25,6 +25,7 @@ from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
 from src.security.auth import get_current_user
 from src.security.org_auth import is_org_admin, is_org_member
+from src.security.session_context import held_org_id, refuse_outside_held_org
 from src.services.mcp import oauth
 from src.services.mcp.access import mcp_enabled_for_org, set_mcp_enabled_for_org
 from src.services.security.rate_limiting import check_rate_limit, get_client_ip
@@ -267,6 +268,7 @@ async def list_connections(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     user = _member(current_user)
+    refuse_outside_held_org(org_id)
     await _org_or_404(org_id, db_session)
     if not await is_org_member(user.id, org_id, db_session):
         raise HTTPException(status_code=403, detail="Not a member of this organization")
@@ -290,6 +292,9 @@ async def delete_connection(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     user = _member(current_user)
+    refuse_outside_held_org(org_id)
+    if everywhere and held_org_id() is not None:
+        raise HTTPException(status_code=403, detail="This sign-in only works in one organization")
     await _org_or_404(org_id, db_session)
     admin = await is_org_admin(user.id, org_id, db_session)
     if not admin and not await is_org_member(user.id, org_id, db_session):

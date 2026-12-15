@@ -193,6 +193,29 @@ async def test_consent_for_several_orgs_and_disconnecting_everywhere(app, client
     assert [c.kwargs["user_id"] for c in revoke.call_args_list] == [None, admin_user.id]
 
 
+async def test_a_held_session_manages_its_own_org_only(app, client, db, org, other_org, admin_user, user_role):
+    from src.db.user_organizations import UserOrganization
+    from src.security.session_context import SessionProvenance, set_session_provenance
+
+    db.add(UserOrganization(user_id=admin_user.id, org_id=other_org.id, role_id=user_role.id, creation_date="", update_date=""))
+    await db.commit()
+
+    async def held_user():
+        set_session_provenance(SessionProvenance(amr="password", org_id=org.id, custom_domain=True))
+        return admin_user
+
+    app.dependency_overrides[get_current_user] = held_user
+    with patch.object(mcp_oauth.oauth, "revoke_grant_by_uuid", new=AsyncMock(return_value=True)) as revoke:
+        here = f"/api/v1/mcp/orgs/{org.id}/connections"
+        there = f"/api/v1/mcp/orgs/{other_org.id}/connections"
+        assert (await client.get(here)).status_code == 200
+        assert (await client.get(there)).status_code == 403
+        assert (await client.delete(f"{there}/g")).status_code == 403
+        assert (await client.delete(f"{here}/g", params={"everywhere": "true"})).status_code == 403
+        revoke.assert_not_awaited()
+        assert (await client.delete(f"{here}/g")).status_code == 200
+
+
 async def test_consent_error_status_passthrough(app, client, org, admin_user):
     as_user(app, admin_user)
     token = await _consent_token(client, await register(client))
