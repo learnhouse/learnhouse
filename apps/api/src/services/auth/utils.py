@@ -3,6 +3,7 @@ import os
 import random
 from datetime import datetime, timezone
 from typing import Optional
+from urllib.parse import urlparse
 from fastapi import Depends, HTTPException, Request
 import httpx
 from sqlmodel import select, func
@@ -123,6 +124,22 @@ async def get_google_user_info(access_token: str):
         )
 
     return response.json()
+
+
+def _should_refresh_google_avatar(stored_avatar: Optional[str]) -> bool:
+    """Whether a Google sign-in may replace the stored ``avatar_image``.
+
+    Google hands out the profile photo as a signed ``googleusercontent.com``
+    URL that expires, so the URL stored at signup eventually 404s. Sign-in
+    refreshes it, and also fills an account that has no avatar yet. A locally
+    uploaded avatar is a bare filename and any other URL was set
+    deliberately, so both are left alone.
+    """
+    if not stored_avatar:
+        return True
+    parsed = urlparse(stored_avatar)
+    host = (parsed.hostname or "").lower()
+    return parsed.scheme in ("http", "https") and (host == "googleusercontent.com" or host.endswith(".googleusercontent.com"))
 
 
 async def _drop_unverified_sso_links(user_id: int, db_session: AsyncSession) -> None:
@@ -320,6 +337,15 @@ async def signWithGoogle(
     if not user.signup_method:
         user.signup_method = "google"
         needs_update = True
+
+    # Refresh the Google profile photo. It used to be written only when the
+    # account was created, so a signed URL that later expired stayed dead
+    # forever and the UI fell back to the default avatar.
+    google_picture = google_user.get("picture") or ""
+    if google_picture and _should_refresh_google_avatar(user.avatar_image):
+        if user.avatar_image != google_picture:
+            user.avatar_image = google_picture
+            needs_update = True
 
     await claim_account_on_inbox_proof(user, db_session, pending_changes=needs_update)
 
