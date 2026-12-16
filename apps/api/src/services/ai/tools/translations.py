@@ -21,6 +21,7 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from src.security.auth import resolve_acting_user_id
 from src.security.rbac import AccessAction
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolDenied, ToolSpec
@@ -171,7 +172,7 @@ async def _write_activity_translation(ctx: ToolContext, p: WriteActivityTranslat
     if len(p.segments) > MAX_SEGMENTS:
         raise ToolDenied("too_many_segments", f"At most {MAX_SEGMENTS} segments per call.")
     status = None if p.publish is None else ("published" if p.publish else "draft")
-    user_id = getattr(ctx.user, "id", None) or None
+    user_id = resolve_acting_user_id(ctx.user) or None
     if p.segments:
         t = await svc.write_segments(
             ctx.db_session, activity, course, locale, p.segments, name=p.name, source_hash=p.source_hash,
@@ -224,7 +225,7 @@ async def _update_course_translation(ctx: ToolContext, p: UpdateCourseTranslatio
     if fields:
         await svc.write_course_translation(
             ctx.db_session, course, lang, svc.CourseTranslationWrite(**fields),
-            user_id=getattr(ctx.user, "id", None) or None, mark_current=bool(set(fields) - {"seo"}),
+            user_id=resolve_acting_user_id(ctx.user) or None, mark_current=bool(set(fields) - {"seo"}),
         )
         changed_parts.append("course fields")
     for item in p.chapters:
