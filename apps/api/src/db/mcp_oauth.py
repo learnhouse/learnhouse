@@ -2,11 +2,13 @@
 
 LearnHouse is its own authorization server for `/mcp`: an MCP client (Claude,
 ChatGPT, Cursor, ...) registers itself, sends the member through a consent
-screen, and gets tokens that act as that member inside one organization.
+screen, and gets tokens that act as that member inside the organizations they
+picked: one, several, or all of theirs.
 
 * ``MCPOAuthClient``: a registered client (dynamic registration, RFC 7591).
-* ``MCPOAuthGrant``: one member's consent for one client in one org. Revoking
-  it kills every token issued under it.
+* ``MCPOAuthGrant``: one member's consent for one client. Revoking it kills
+  every token issued under it.
+* ``MCPOAuthGrantOrg``: the organizations a grant covers besides its first one.
 * ``MCPOAuthCode``: a single-use authorization code (PKCE bound).
 * ``MCPOAuthToken``: access and refresh tokens, stored as SHA-256 hashes only.
 
@@ -15,7 +17,18 @@ Times are unix seconds.
 
 from typing import Optional
 
-from sqlalchemy import JSON, BigInteger, Column, ForeignKey, Index, Integer, String
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    Boolean,
+    Column,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    false,
+)
 from sqlmodel import Field, SQLModel
 
 
@@ -54,11 +67,24 @@ class MCPOAuthGrant(SQLModel, table=True):
     user_id: int = Field(
         sa_column=Column(Integer, ForeignKey("user.id", ondelete="CASCADE"), nullable=False)
     )
-    org_id: int = Field(
+    # The first organization covered. The others are MCPOAuthGrantOrg rows. Null
+    # once that organization is deleted, so the rest of the connection lives on.
+    org_id: Optional[int] = Field(
+        default=None,
         sa_column=Column(
-            Integer, ForeignKey("organization.id", ondelete="CASCADE"), nullable=False
-        )
+            Integer, ForeignKey("organization.id", ondelete="SET NULL"), nullable=True
+        ),
     )
+    # Covers every organization the member belongs to, now or later, except
+    # the MCPOAuthGrantOrg rows marked `excluded`. `org_id` is then only where
+    # the connection started.
+    all_orgs: bool = Field(
+        default=False, sa_column=Column(Boolean, nullable=False, server_default=false())
+    )
+    # The org the consenting session was signed in for (its `sorg`), null for a
+    # central sign-in. An all_orgs grant reaches orgs whose sign-in rules were
+    # not checked at consent, so each call checks them against this.
+    session_org_id: Optional[int] = Field(default=None)
     # Space separated, e.g. "mcp:read mcp:write".
     scope: str = Field(default="", max_length=200)
     # How the member was signed in when they consented (the session `amr`), so
@@ -67,6 +93,31 @@ class MCPOAuthGrant(SQLModel, table=True):
     created_at: int = Field(sa_column=Column(BigInteger, nullable=False))
     last_used_at: Optional[int] = Field(default=None, sa_column=Column(BigInteger))
     revoked_at: Optional[int] = Field(default=None, sa_column=Column(BigInteger))
+
+
+class MCPOAuthGrantOrg(SQLModel, table=True):
+    __tablename__ = "mcp_oauth_grant_org"
+    __table_args__ = (
+        UniqueConstraint("grant_id", "org_id", name="uq_mcp_oauth_grant_org"),
+        Index("ix_mcp_oauth_grant_org_org_id", "org_id"),
+        {"extend_existing": True},
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    grant_id: int = Field(
+        sa_column=Column(
+            Integer, ForeignKey("mcp_oauth_grant.id", ondelete="CASCADE"), nullable=False
+        )
+    )
+    org_id: int = Field(
+        sa_column=Column(
+            Integer, ForeignKey("organization.id", ondelete="CASCADE"), nullable=False
+        )
+    )
+    # False: also covered. True: cut off from an all_orgs grant.
+    excluded: bool = Field(
+        default=False, sa_column=Column(Boolean, nullable=False, server_default=false())
+    )
 
 
 class MCPOAuthCode(SQLModel, table=True):

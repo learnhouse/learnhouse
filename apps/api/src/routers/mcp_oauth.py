@@ -25,6 +25,7 @@ from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
 from src.security.auth import get_current_user
 from src.security.org_auth import is_org_admin, is_org_member
+from src.security.session_context import held_org_id, refuse_outside_held_org
 from src.services.mcp import oauth
 from src.services.mcp.access import mcp_enabled_for_org, set_mcp_enabled_for_org
 from src.services.security.rate_limiting import check_rate_limit, get_client_ip
@@ -208,6 +209,10 @@ class AuthorizationDecision(BaseModel):
     request: str = Field(max_length=8000)
     approve: bool
     org_id: Optional[int] = None
+    # Several organizations in one connection (added to org_id when both are sent).
+    org_ids: list[int] = Field(default_factory=list, max_length=200)
+    # Every organization the member belongs to, including ones joined later.
+    all_orgs: bool = False
     # "mcp:read" to connect read-only, otherwise what the app asked for.
     scope: Optional[str] = Field(default=None, max_length=200)
 
@@ -231,6 +236,8 @@ async def post_authorization_decision(
             decision.approve,
             decision.scope,
             db_session,
+            org_ids=decision.org_ids,
+            all_orgs=decision.all_orgs,
         )
     except oauth.OAuthError as e:
         raise HTTPException(status_code=e.status_code, detail=e.description)
@@ -261,6 +268,7 @@ async def list_connections(
     db_session: AsyncSession = Depends(get_db_session),
 ):
     user = _member(current_user)
+    refuse_outside_held_org(org_id)
     await _org_or_404(org_id, db_session)
     if not await is_org_member(user.id, org_id, db_session):
         raise HTTPException(status_code=403, detail="Not a member of this organization")
@@ -274,21 +282,28 @@ async def list_connections(
 @router.delete(
     "/orgs/{org_id}/connections/{grant_uuid}",
     summary="Disconnect an AI app",
-    description="Revokes an MCP app connection and every token issued under it. Members can disconnect their own apps; admins can disconnect anyone's.",
+    description="Cuts an MCP app off from this organization, and signs it out when it covers no other. Members can disconnect their own apps, with everywhere=true from all their organizations at once; admins can disconnect anyone's from their organization.",
 )
 async def delete_connection(
     org_id: int,
     grant_uuid: str,
+    everywhere: bool = False,
     current_user=Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
     user = _member(current_user)
+    refuse_outside_held_org(org_id)
+    if everywhere and held_org_id() is not None:
+        raise HTTPException(status_code=403, detail="This sign-in only works in one organization")
     await _org_or_404(org_id, db_session)
     admin = await is_org_admin(user.id, org_id, db_session)
     if not admin and not await is_org_member(user.id, org_id, db_session):
         raise HTTPException(status_code=403, detail="Not a member of this organization")
     revoked = await oauth.revoke_grant_by_uuid(
-        grant_uuid, org_id, db_session, user_id=None if admin else user.id, actor=user
+        grant_uuid, org_id, db_session,
+        # Ending it everywhere reaches other organizations: the owner's call only.
+        user_id=None if admin and not everywhere else user.id,
+        actor=user, everywhere=everywhere,
     )
     if not revoked:
         raise HTTPException(status_code=404, detail="Connection not found")

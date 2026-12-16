@@ -3,7 +3,7 @@
 Two kinds of credential get through:
 
 * OAuth access tokens (`lho_at_...`) from src/services/mcp/oauth.py. They act
-  as the member who consented, inside the org they picked. This is what MCP
+  as the member who consented, inside the orgs they picked. This is what MCP
   clients use, and it works on every plan.
 * LearnHouse API tokens (`lh_...`), bounded by the token's own rights. Handy
   for scripts and CI. Backoffice tokens (`lh_sa_...`) are refused: they are
@@ -24,7 +24,7 @@ import hashlib
 import json
 import time
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal, Optional, Union
 
 from starlette.requests import Request
@@ -50,6 +50,25 @@ class MCPPrincipal:
     client_name: str = ""
     auth_method: Optional[str] = None
     grant_uuid: Optional[str] = None
+    # Every organization this connection covers. `org_id` is the one a call
+    # acts in (see for_org); empty means just that one.
+    org_ids: tuple[int, ...] = ()
+    # Covers all the member's organizations, so their sign-in rules were not
+    # all checked at consent; `session_org_id` is what they are checked with.
+    all_orgs: bool = False
+    session_org_id: Optional[int] = None
+
+    @property
+    def multi_org(self) -> bool:
+        return len(self.org_ids) > 1
+
+    def for_org(self, org_id: int, *, admin: bool = True) -> "MCPPrincipal":
+        """This connection acting in one of its organizations. `admin=False`
+        drops admin access where the member is not an admin."""
+        if org_id != self.org_id and org_id not in self.org_ids:
+            raise ValueError("organization not covered by this connection")
+        scopes = self.scopes if admin else self.scopes - {oauth.SCOPE_ADMIN}
+        return replace(self, org_id=org_id, scopes=scopes)
 
     @property
     def can_write(self) -> bool:
@@ -206,6 +225,9 @@ class MCPAuthMiddleware:
                     client_name=found.client_name,
                     auth_method=found.auth_method,
                     grant_uuid=found.grant_uuid,
+                    org_ids=found.org_ids,
+                    all_orgs=found.all_orgs,
+                    session_org_id=found.session_org_id,
                 )
             if token.startswith(API_TOKEN_PREFIX):
                 api_user = await validate_api_token(token, session)

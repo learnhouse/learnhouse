@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, Check, Eye, Loader2, PencilLine, ShieldCheck, UserCog } from 'lucide-react'
+import { AlertTriangle, Building2, Check, Eye, Loader2, PencilLine, ShieldCheck, UserCog } from 'lucide-react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
 import {
@@ -27,7 +27,7 @@ const SCOPES_FOR: Record<Access, string> = {
 }
 
 export default function ConsentClient() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const session = useLHSession() as any
   const searchParams = useSearchParams()
   const request = searchParams.get('request') || ''
@@ -35,7 +35,8 @@ export default function ConsentClient() {
   const [info, setInfo] = useState<MCPConsentRequest | null>(null)
   const [loadError, setLoadError] = useState('')
   const [submitError, setSubmitError] = useState('')
-  const [orgId, setOrgId] = useState<number | null>(null)
+  const [orgIds, setOrgIds] = useState<number[]>([])
+  const [allOrgs, setAllOrgs] = useState(false)
   const [access, setAccess] = useState<Access>('write')
   const [busy, setBusy] = useState<'approve' | 'deny' | null>(null)
   const loadedRef = useRef(false)
@@ -57,21 +58,37 @@ export default function ConsentClient() {
       .then((data) => {
         setInfo(data)
         const usable = data.orgs.filter((o) => o.mcp_enabled)
-        if (usable.length === 1) setOrgId(usable[0].id)
+        if (usable.length === 1) setOrgIds([usable[0].id])
         if (!data.scopes.includes(MCP_SCOPE_WRITE)) setAccess('read')
       })
       .catch((e: Error) => setLoadError(e.message))
   }, [accessToken, request])
 
   const canWrite = info?.scopes.includes(MCP_SCOPE_WRITE) ?? false
-  const selectedOrg = useMemo(
-    () => info?.orgs.find((o) => o.id === orgId) ?? null,
-    [info, orgId]
-  )
-  // Admin access is offered only to admins and maintainers of the picked org.
-  const canAdmin = Boolean(info?.scopes.includes(MCP_SCOPE_ADMIN) && selectedOrg?.can_admin)
+  const usableOrgs = useMemo(() => info?.orgs.filter((o) => o.mcp_enabled) ?? [], [info])
+  const canPickAll = Boolean(info?.can_pick_all) && (info?.orgs.length ?? 0) > 1
+  const selectedOrgs = allOrgs ? usableOrgs : usableOrgs.filter((o) => orgIds.includes(o.id))
+  const adminOrgs = selectedOrgs.filter((o) => o.can_admin)
+  // Admin access is offered to admins and maintainers of a picked org, and
+  // only ever applies there.
+  const canAdmin = Boolean(info?.scopes.includes(MCP_SCOPE_ADMIN) && adminOrgs.length > 0)
   // Picking another org can take admin access away again.
   const chosen: Access = access === 'admin' && !canAdmin ? 'write' : access
+
+  const toggleOrg = (id: number) => {
+    if (allOrgs) {
+      // Unticking one org turns "all" into a list of the others.
+      setAllOrgs(false)
+      setOrgIds(usableOrgs.filter((o) => o.id !== id).map((o) => o.id))
+      return
+    }
+    setOrgIds((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]))
+  }
+
+  const toggleAll = () => {
+    setAllOrgs(!allOrgs)
+    setOrgIds([])
+  }
 
   const answer = async (approve: boolean) => {
     if (!accessToken || busy) return
@@ -82,7 +99,8 @@ export default function ConsentClient() {
         {
           request,
           approve,
-          org_id: approve ? (orgId ?? undefined) : undefined,
+          org_ids: approve && !allOrgs ? selectedOrgs.map((o) => o.id) : undefined,
+          all_orgs: approve && allOrgs ? true : undefined,
           scope: approve ? SCOPES_FOR[chosen] : undefined,
         },
         accessToken
@@ -120,7 +138,7 @@ export default function ConsentClient() {
     )
   }
 
-  const usableOrgs = info.orgs.filter((o) => o.mcp_enabled)
+  const many = info.orgs.length > 1
 
   return (
     <Shell>
@@ -145,48 +163,36 @@ export default function ConsentClient() {
       </div>
 
       <section className="pt-5">
-        <h2 className="text-sm font-semibold text-gray-900 mb-2">{t('oauth_consent.pick_org')}</h2>
+        <h2 id="consent-orgs" className="text-sm font-semibold text-gray-900">
+          {many ? t('oauth_consent.pick_orgs') : t('oauth_consent.pick_org')}
+        </h2>
+        {many && <p className="mt-0.5 text-xs text-gray-500">{t('oauth_consent.pick_orgs_hint')}</p>}
         {info.orgs.length === 0 && (
-          <p className="text-sm text-gray-500">{t('oauth_consent.no_orgs')}</p>
+          <p className="mt-2 text-sm text-gray-500">{t('oauth_consent.no_orgs')}</p>
         )}
-        <div className="flex flex-col gap-2" role="radiogroup">
-          {info.orgs.map((org) => {
-            const selected = org.id === orgId
-            return (
-              <button
-                key={org.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                disabled={!org.mcp_enabled}
-                onClick={() => setOrgId(org.id)}
-                className={cn(
-                  'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-start transition-colors',
-                  selected ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-300',
-                  !org.mcp_enabled && 'opacity-50 cursor-not-allowed hover:border-gray-200'
-                )}
-              >
-                {org.logo_image ? (
-                          <img
-                    src={getOrgLogoMediaDirectory(org.org_uuid, org.logo_image)}
-                    alt=""
-                    className="w-8 h-8 rounded-md object-contain bg-white border border-gray-100"
-                  />
-                ) : (
-                  <div className="w-8 h-8 rounded-md bg-gray-100 text-gray-600 flex items-center justify-center text-sm font-semibold">
-                    {org.name.slice(0, 1).toUpperCase()}
-                  </div>
-                )}
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-medium text-gray-900 truncate">{org.name}</span>
-                  {!org.mcp_enabled && (
-                    <span className="block text-xs text-gray-500">{t('oauth_consent.org_disabled')}</span>
-                  )}
-                </span>
-                {selected && <Check className="w-4 h-4 text-gray-900" />}
-              </button>
-            )
-          })}
+        <div className="mt-2 flex flex-col gap-2" role="group" aria-labelledby="consent-orgs">
+          {canPickAll && (
+            <OrgOption
+              selected={allOrgs}
+              disabled={usableOrgs.length === 0}
+              onClick={toggleAll}
+              icon={<Building2 className="w-4 h-4" />}
+              title={t('oauth_consent.all_orgs')}
+              body={t('oauth_consent.all_orgs_body')}
+            />
+          )}
+          {info.orgs.map((org) => (
+            <OrgOption
+              key={org.id}
+              selected={selectedOrgs.some((o) => o.id === org.id)}
+              disabled={!org.mcp_enabled}
+              onClick={() => toggleOrg(org.id)}
+              logo={org.logo_image ? getOrgLogoMediaDirectory(org.org_uuid, org.logo_image) : undefined}
+              icon={org.name.slice(0, 1).toUpperCase()}
+              title={org.name}
+              body={org.mcp_enabled ? undefined : t('oauth_consent.org_disabled')}
+            />
+          ))}
         </div>
       </section>
 
@@ -214,14 +220,22 @@ export default function ConsentClient() {
               onClick={() => setAccess('admin')}
               icon={<UserCog className="w-4 h-4" />}
               title={t('oauth_consent.access_admin')}
-              body={t('oauth_consent.access_admin_body')}
+              body={
+                adminOrgs.length < selectedOrgs.length
+                  ? `${t('oauth_consent.access_admin_body')} ${t('oauth_consent.access_admin_only', {
+                      orgs: new Intl.ListFormat(i18n.language).format(adminOrgs.map((o) => o.name)),
+                    })}`
+                  : t('oauth_consent.access_admin_body')
+              }
             />
           )}
         </div>
         <p className="flex items-start gap-2 mt-3 text-xs text-gray-500">
           <ShieldCheck className="w-4 h-4 flex-none text-gray-400" />
           <span>
-            {t('oauth_consent.limits', { org: selectedOrg?.name || t('oauth_consent.the_org') })}
+            {allOrgs || selectedOrgs.length > 1
+              ? t('oauth_consent.limits_many')
+              : t('oauth_consent.limits', { org: selectedOrgs[0]?.name || t('oauth_consent.the_org') })}
           </span>
         </p>
       </section>
@@ -242,7 +256,7 @@ export default function ConsentClient() {
         <button
           type="button"
           onClick={() => answer(true)}
-          disabled={busy !== null || !orgId || usableOrgs.length === 0}
+          disabled={busy !== null || selectedOrgs.length === 0}
           className="flex-1 rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-black disabled:opacity-40"
         >
           {busy === 'approve' ? <Loader2 className="w-4 h-4 mx-auto animate-spin" /> : t('oauth_consent.allow')}
@@ -250,6 +264,59 @@ export default function ConsentClient() {
       </div>
       <p className="pt-4 text-center text-xs text-gray-400">{t('oauth_consent.revoke_hint')}</p>
     </Shell>
+  )
+}
+
+function OrgOption({
+  selected,
+  disabled,
+  onClick,
+  logo,
+  icon,
+  title,
+  body,
+}: {
+  selected: boolean
+  disabled?: boolean
+  onClick: () => void
+  logo?: string
+  icon: React.ReactNode
+  title: string
+  body?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={selected}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn(
+        'flex items-center gap-3 rounded-lg border px-3 py-2.5 text-start transition-colors',
+        selected ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-300',
+        disabled && 'opacity-50 cursor-not-allowed hover:border-gray-200'
+      )}
+    >
+      {logo ? (
+        <img src={logo} alt="" className="w-8 h-8 rounded-md object-contain bg-white border border-gray-100" />
+      ) : (
+        <span className="w-8 h-8 rounded-md bg-gray-100 text-gray-600 flex items-center justify-center text-sm font-semibold">
+          {icon}
+        </span>
+      )}
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-medium text-gray-900 truncate">{title}</span>
+        {body && <span className="block text-xs text-gray-500">{body}</span>}
+      </span>
+      <span
+        className={cn(
+          'w-4 h-4 flex-none rounded border flex items-center justify-center',
+          selected ? 'border-gray-900 bg-gray-900 text-white' : 'border-gray-300 bg-white'
+        )}
+      >
+        {selected && <Check className="w-3 h-3" strokeWidth={3} />}
+      </span>
+    </button>
   )
 }
 

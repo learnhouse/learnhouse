@@ -3551,7 +3551,7 @@ export interface paths {
         post?: never;
         /**
          * Disconnect an AI app
-         * @description Revokes an MCP app connection and every token issued under it. Members can disconnect their own apps; admins can disconnect anyone's.
+         * @description Cuts an MCP app off from this organization, and signs it out when it covers no other. Members can disconnect their own apps, with everywhere=true from all their organizations at once; admins can disconnect anyone's from their organization.
          */
         delete: operations["delete_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__delete"];
         options?: never;
@@ -17210,6 +17210,13 @@ export interface components {
             approve: boolean;
             /** Org Id */
             org_id?: number | null;
+            /** Org Ids */
+            org_ids?: number[];
+            /**
+             * All Orgs
+             * @default false
+             */
+            all_orgs?: boolean;
             /** Scope */
             scope?: string | null;
         };
@@ -38331,7 +38338,9 @@ export interface operations {
     };
     delete_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                everywhere?: boolean;
+            };
             header?: never;
             path: {
                 org_id: number;

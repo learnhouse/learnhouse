@@ -11423,7 +11423,7 @@
           "mcp"
         ],
         "summary": "Disconnect an AI app",
-        "description": "Revokes an MCP app connection and every token issued under it. Members can disconnect their own apps; admins can disconnect anyone's.",
+        "description": "Cuts an MCP app off from this organization, and signs it out when it covers no other. Members can disconnect their own apps, with everywhere=true from all their organizations at once; admins can disconnect anyone's from their organization.",
         "operationId": "delete_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__delete",
         "parameters": [
           {
@@ -11442,6 +11442,16 @@
             "schema": {
               "type": "string",
               "title": "Grant Uuid"
+            }
+          },
+          {
+            "name": "everywhere",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Everywhere"
             }
           }
         ],
@@ -55049,6 +55059,19 @@
               }
             ],
             "title": "Org Id"
+          },
+          "org_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Org Ids"
+          },
+          "all_orgs": {
+            "type": "boolean",
+            "title": "All Orgs",
+            "default": false
           },
           "scope": {
             "anyOf": [

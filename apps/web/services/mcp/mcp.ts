@@ -6,8 +6,8 @@ import {
 
 // Connecting AI apps (Claude, ChatGPT, Cursor, ...) to LearnHouse over MCP.
 // The API is its own OAuth server: the app sends the member to
-// /oauth/consent with a signed `request`, the member picks an organization and
-// approves, and the API hands back the URL to return to.
+// /oauth/consent with a signed `request`, the member picks one or more organizations
+// and approves, and the API hands back the URL to return to.
 
 export interface MCPConsentOrg {
   id: number
@@ -28,6 +28,8 @@ export interface MCPConsentRequest {
   }
   scopes: string[]
   orgs: MCPConsentOrg[]
+  // False when the session is held to one organization.
+  can_pick_all: boolean
   user: { username: string; email: string }
 }
 
@@ -46,6 +48,9 @@ export interface MCPConnection {
     last_name: string | null
     avatar_image: string | null
   }
+  // Only in the member's own list: everything this connection covers.
+  all_orgs?: boolean
+  organizations?: { id: number; name: string; slug: string }[]
 }
 
 export interface MCPSettings {
@@ -80,7 +85,7 @@ export async function getConsentRequest(
 }
 
 export async function submitConsent(
-  body: { request: string; approve: boolean; org_id?: number; scope?: string },
+  body: { request: string; approve: boolean; org_ids?: number[]; all_orgs?: boolean; scope?: string },
   accessToken: string
 ): Promise<string> {
   const res = await getResponseMetadata(
@@ -137,11 +142,13 @@ export async function listMCPConnections(
 export async function disconnectMCPConnection(
   orgId: number,
   grantUuid: string,
-  accessToken: string
+  accessToken: string,
+  // From every organization it covers, not just this one (own apps only).
+  everywhere = false
 ): Promise<void> {
   const res = await getResponseMetadata(
     await fetch(
-      `${getAPIUrl()}mcp/orgs/${orgId}/connections/${encodeURIComponent(grantUuid)}`,
+      `${getAPIUrl()}mcp/orgs/${orgId}/connections/${encodeURIComponent(grantUuid)}${everywhere ? '?everywhere=true' : ''}`,
       RequestBodyWithAuthHeader('DELETE', null, null, accessToken)
     )
   )

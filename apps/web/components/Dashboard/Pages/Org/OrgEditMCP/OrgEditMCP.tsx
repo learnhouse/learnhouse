@@ -85,6 +85,7 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
   const [client, setClient] = useState(CLIENTS[0].id)
   const [toggling, setToggling] = useState(false)
   const [disconnectTarget, setDisconnectTarget] = useState<MCPConnection | null>(null)
+  const [everywhere, setEverywhere] = useState(false)
 
   const settingsKey = ['org', org?.id, 'mcp', 'settings']
   const connectionsKey = ['org', org?.id, 'mcp', 'connections', scope]
@@ -116,13 +117,30 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
 
   const disconnect = async (connection: MCPConnection) => {
     try {
-      await disconnectMCPConnection(org.id, connection.grant_uuid, accessToken as string)
+      await disconnectMCPConnection(org.id, connection.grant_uuid, accessToken as string, everywhere)
       queryClient.invalidateQueries({ queryKey: connectionsKey })
       toast.success(t('dashboard.mcp.toasts.disconnected', { app: connection.client_name }))
     } catch (e: any) {
       toast.error(e?.message || t('dashboard.mcp.toasts.error'))
     }
   }
+
+  // The other organizations one of the member's own apps reaches. The API never
+  // tells admins about them, so this is empty in the `org` view.
+  const otherOrgs = (c: MCPConnection | null) => (c?.organizations ?? []).filter((o) => o.id !== org?.id)
+  const coverage = (c: MCPConnection) => {
+    const others = otherOrgs(c)
+    return [
+      others.length > 0 &&
+        t('dashboard.mcp.also_covers', {
+          orgs: new Intl.ListFormat(i18n.language).format(others.map((o) => o.name)),
+        }),
+      c.all_orgs && t('dashboard.mcp.covers_future'),
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  const reachesOthers = otherOrgs(disconnectTarget).length > 0
 
   const url = settings?.mcp_url ?? ''
   const steps = t(`dashboard.mcp.clients.${client}`, { returnObjects: true, url: URL_MARK }) as unknown
@@ -290,6 +308,7 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
                         ? ` · ${t('dashboard.mcp.last_used', { date: formatDate(c.last_used_at, i18n.language) })}`
                         : ''}
                     </div>
+                    {coverage(c) && <div className="text-xs text-neutral-500">{coverage(c)}</div>}
                   </div>
                   <Chip
                     tone={canAdmin ? 'violet' : canWrite ? 'amber' : 'sky'}
@@ -302,7 +321,7 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
                         ? t('dashboard.mcp.access_write')
                         : t('dashboard.mcp.access_read')}
                   </Chip>
-                  <Button variant="danger-ghost" size="sm" onClick={() => setDisconnectTarget(c)} aria-label={t('dashboard.mcp.disconnect')}>
+                  <Button variant="danger-ghost" size="sm" onClick={() => { setEverywhere(false); setDisconnectTarget(c) }} aria-label={t('dashboard.mcp.disconnect')}>
                     <span className="hidden sm:inline">{t('dashboard.mcp.disconnect')}</span>
                     <span className="sm:hidden">×</span>
                   </Button>
@@ -317,7 +336,27 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
         open={!!disconnectTarget}
         onOpenChange={(open) => !open && setDisconnectTarget(null)}
         title={t('dashboard.developers.mcp.disconnect_title', { app: disconnectTarget?.client_name ?? '' })}
-        message={t('dashboard.developers.mcp.disconnect_message')}
+        message={
+          // Without the list (a session held to this organization), only this one is sure.
+          scope === 'org' || (disconnectTarget && !disconnectTarget.organizations) ? (
+            t('dashboard.developers.mcp.disconnect_message_org')
+          ) : reachesOthers ? (
+            <>
+              <p>{t('dashboard.developers.mcp.disconnect_message_many')}</p>
+              <label className="mt-3 flex items-center gap-2 text-neutral-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={everywhere}
+                  onChange={(e) => setEverywhere(e.target.checked)}
+                  className="w-4 h-4 accent-neutral-900"
+                />
+                {t('dashboard.developers.mcp.disconnect_everywhere')}
+              </label>
+            </>
+          ) : (
+            t('dashboard.developers.mcp.disconnect_message')
+          )
+        }
         confirmLabel={t('dashboard.mcp.disconnect')}
         onConfirm={() => (disconnectTarget ? disconnect(disconnectTarget) : undefined)}
       />
