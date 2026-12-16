@@ -12,6 +12,7 @@ import mcp_types as types
 import pytest
 from fastapi import HTTPException
 from mcp.shared.exceptions import MCPError
+from sqlalchemy import text
 from sqlmodel import select
 
 from src.db.mcp_oauth import MCPOAuthGrant, MCPOAuthGrantOrg
@@ -551,3 +552,34 @@ async def test_a_held_session_does_not_see_or_touch_other_orgs(db, org, other_or
     _, held = await connect(db, both, client=client, org_id=other_org.id)
     assert await reach(db, held) == (other_org.id,)
     assert await reach(db, wide) == (org.id,)
+
+
+@pytest.mark.parametrize("all_orgs", [True, False])
+async def test_a_membership_left_by_a_deleted_org_is_ignored(db, org, other_org, both, mcp_config, frontend, all_orgs):
+    """Older databases allow memberships without an organization, and have some."""
+    for statement in (
+        "CREATE TABLE old_memberships AS SELECT * FROM userorganization",
+        "DROP TABLE userorganization",
+        "ALTER TABLE old_memberships RENAME TO userorganization",
+    ):
+        await db.execute(text(statement))
+    await db.execute(
+        text(
+            "INSERT INTO userorganization (id, user_id, org_id, role_id, creation_date, update_date) "
+            "VALUES (9999, :user_id, NULL, 1, '', '')"
+        ),
+        {"user_id": both.id},
+    )
+    await db.commit()
+    picks = {"all_orgs": True} if all_orgs else {"org_ids": [org.id, other_org.id]}
+    _, tokens = await connect(db, both, **picks)
+    assert set(await reach(db, tokens)) == {org.id, other_org.id}
+    listed = (await oauth.list_grants(org.id, db, user_id=both.id))[0]
+    assert {o["id"] for o in listed["organizations"]} == {org.id, other_org.id}
+    # A connection whose only organization was deleted reaches nothing.
+    grant = (await db.execute(select(MCPOAuthGrant))).scalars().one()
+    grant.all_orgs, grant.org_id = False, None
+    for row in (await db.execute(select(MCPOAuthGrantOrg))).scalars().all():
+        await db.delete(row)
+    await db.commit()
+    assert await oauth.grant_org_ids(grant, db) == []

@@ -868,7 +868,11 @@ async def grant_org_ids(grant: MCPOAuthGrant, db_session: AsyncSession) -> list[
     ).all()
     memberships = (
         await db_session.execute(
-            select(UserOrganization.org_id).where(UserOrganization.user_id == grant.user_id)
+            select(UserOrganization.org_id).where(
+                UserOrganization.user_id == grant.user_id,
+                # Older databases keep memberships of deleted organizations, without one.
+                UserOrganization.org_id.is_not(None),
+            )
         )
     ).all()
     member_of = {row[0] for row in memberships}
