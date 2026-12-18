@@ -171,11 +171,11 @@ export default function OrgSignupFields() {
   /** Deleting a field that has already been saved abandons every answer stored
    *  under its key, so it takes a second click. New fields go straight away. */
   function requestRemove(field: EditorField) {
-    if (!savedKeys.has(field.key)) {
+    if (!savedKeys.has(field.key) || confirmDelete === field.uid) {
       removeField(field.uid)
       return
     }
-    setConfirmDelete((current) => (current === field.uid ? null : field.uid))
+    setConfirmDelete(field.uid)
   }
 
   function move(uid: string, delta: number) {
