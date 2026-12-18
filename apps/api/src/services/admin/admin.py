@@ -152,9 +152,12 @@ async def _resolve_org_slug(org_slug: str, token_user: APITokenUser, db_session:
             status_code=status.HTTP_403_FORBIDDEN,
             detail="API token does not have access to this organization",
         )
-    # Enforce pro plan requirement for admin API
+    # Enforce pro plan requirement for admin API (or API access granted from
+    # the backoffice)
+    from src.security.features_utils.plan_check import org_grant
+
     current_plan = await get_org_plan(org.id, db_session)
-    if not plan_meets_requirement(current_plan, "pro"):
+    if not plan_meets_requirement(current_plan, "pro") and not await org_grant(org.id, "api_tokens", db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin API requires a Pro plan or higher.",

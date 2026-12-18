@@ -1,7 +1,13 @@
 'use client'
 
 import React from 'react'
-import { PlanLevel, planMeetsRequirement } from '@services/plans/plans'
+import { PlanLevel } from '@services/plans/plans'
+import { useOrg } from '@components/Contexts/OrgContext'
+import {
+  getResolvedFeatures,
+  isResolvedFeatureAvailable,
+  shouldShowPlanBadge,
+} from '@lib/features/featureGrants'
 
 type BadgeSize = 'sm' | 'md' | 'lg'
 type BadgeVariant = 'light' | 'dark'
@@ -19,6 +25,12 @@ interface PlanBadgeProps {
   noMargin?: boolean
   /** Visual variant - light (default) for light backgrounds, dark for dark backgrounds */
   variant?: BadgeVariant
+  /**
+   * resolved_features key of the feature this badge sits on. When the backend
+   * reports it available (in the plan or granted to the org), the badge never
+   * renders, even with alwaysShow. Without it only the plan name is compared.
+   */
+  feature?: string
 }
 
 /**
@@ -83,10 +95,15 @@ const PlanBadge: React.FC<PlanBadgeProps> = ({
   size = 'sm',
   alwaysShow = false,
   noMargin = false,
-  variant = 'light'
+  variant = 'light',
+  feature,
 }) => {
-  // Don't show badge if user meets the requirement (unless alwaysShow)
-  if (!alwaysShow && planMeetsRequirement(currentPlan, requiredPlan)) {
+  const org = useOrg() as any
+  const featureAvailable = feature ? isResolvedFeatureAvailable(getResolvedFeatures(org), feature) : false
+
+  // Don't show badge if user meets the requirement (unless alwaysShow), or
+  // already has the feature through the plan or a grant.
+  if (!shouldShowPlanBadge({ currentPlan, requiredPlan, alwaysShow, featureAvailable })) {
     return null
   }
 

@@ -125,7 +125,8 @@ async def _entitled(
 
     With a ``feature`` key the plan tables decide (``plan_includes``: the same
     source the pricing page, the resolver and the web read), plus a grant on
-    top of the plan from the backoffice (``overrides[feature].force_enabled``),
+    top of the plan from the backoffice (see grants.py; expired grants and
+    malformed values never count),
     which resolve_feature also honours, so the API and the UI never disagree.
     Without one, the older plan-hierarchy check on ``required_plan`` applies.
     """
@@ -133,15 +134,29 @@ async def _entitled(
         return plan_meets_requirement(current_plan, required_plan or "free")
     if plan_includes(current_plan, feature):
         return True
-    from src.security.features_utils.resolve import _get_overrides
+    from src.security.features_utils.grants import is_granted
     from src.services.orgs.org_config_lookup import get_session_org_config
 
     org_config = await get_session_org_config(db_session, org_id)
-    config = getattr(org_config, "config", None)
-    if not isinstance(config, dict):
-        return False
-    # Only an explicit grant counts: a malformed override never unlocks.
-    return _get_overrides(config, feature).get("force_enabled") is True
+    return is_granted(getattr(org_config, "config", None), feature)
+
+
+async def org_grant(org_id: int, feature: str, db_session: AsyncSession) -> bool:
+    """Whether staff granted ``feature`` to the org (SaaS only, see grants.py)."""
+    from src.security.features_utils.grants import saas_grant
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    org_config = await get_session_org_config(db_session, org_id)
+    return saas_grant(getattr(org_config, "config", None), feature)
+
+
+async def plan_or_grant(org_id: int, required_plan: str, feature: str, db_session: AsyncSession) -> bool:
+    """The older plan-tier check (``plan_meets_requirement``, with its own
+    EE/OSS answers) or a backoffice grant of ``feature``. For gates written
+    against a plan name rather than a feature key."""
+    if plan_meets_requirement(await get_org_plan(org_id, db_session), required_plan):
+        return True
+    return await org_grant(org_id, feature, db_session)
 
 
 def _plan_to_buy(required_plan: str, current_plan: str, feature: str | None = None) -> str:

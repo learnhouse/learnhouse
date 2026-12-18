@@ -61,7 +61,7 @@ import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
 import { useAuditExport } from '@ee/components/Analytics/Users/UserAuditExport'
 import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import SendEmailButton from '@ee/components/Newsletter/Individual/SendEmailButton'
-import { planMeetsRequirement } from '@services/plans/plans'
+import { ADVANCED_ANALYTICS_KEYS, getResolvedFeatures, planOrGrantAllows } from '@lib/features/featureGrants'
 import { getAPIUrl, getDeploymentMode, getUriWithOrg } from '@services/config/config'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { createConversation } from '@services/messaging/messaging'
@@ -235,7 +235,9 @@ function PanelShell({
   }
 
   const analyticsEdition = isOrgAnalyticsAvailable()
-  const analyticsAvailable = analyticsEdition && planMeetsRequirement(plan, 'pro')
+  // Advanced analytics: Pro, or granted below it (the API reports it available).
+  const analyticsAvailable =
+    analyticsEdition && planOrGrantAllows(plan, 'pro', getResolvedFeatures(org), ADVANCED_ANALYTICS_KEYS)
   const auditLog = getDeploymentMode() !== 'oss' && auditFeature.enabled && !!canManageOrg
   const atlasAvailable = atlas.available
 

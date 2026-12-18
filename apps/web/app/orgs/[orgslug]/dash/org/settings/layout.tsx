@@ -70,13 +70,20 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
   const copy = TAB_COPY[segment] ?? TAB_COPY[DEFAULT_SETTINGS_TAB]
   const base = getUriWithOrg(params.orgslug, '') + '/dash/org/settings'
 
-  const tab = (key: string, label: string, icon: React.ReactNode, requiresPlan?: PlanLevel): DashTabItem => ({
+  const tab = (
+    key: string,
+    label: string,
+    icon: React.ReactNode,
+    requiresPlan?: PlanLevel,
+    feature?: string
+  ): DashTabItem => ({
     key,
     label,
     icon,
     href: `${base}/${key}`,
     active: segment === key,
     requiresPlan,
+    feature,
   })
 
   const tabs: DashTabItem[] = [
@@ -93,7 +100,7 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
     // Analytics settings ship with Enterprise Edition; the tab is hidden without it.
     ...(isOrgAnalyticsAvailable() ? [tab('analytics', t(`${T}.analytics`), <ChartLine size={16} />)] : []),
     // CRM integrations (HubSpot on Pro, Salesforce on Enterprise) ship with EE.
-    ...(isCrmAvailable() ? [tab('integrations', t('crm.page.tab'), <Plugs size={16} />, 'pro')] : []),
+    ...(isCrmAvailable() ? [tab('integrations', t('crm.page.tab'), <Plugs size={16} />, 'pro', 'crm')] : []),
     tab('other', t(`${T}.other`), <Code size={16} />),
     tab('danger', t(`${T}.danger`, { defaultValue: 'Danger Zone' }), <Warning size={16} />),
   ]
