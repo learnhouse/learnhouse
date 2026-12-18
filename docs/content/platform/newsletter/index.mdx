@@ -1,0 +1,96 @@
+---
+title: "Newsletter"
+description: "Email your learners from LearnHouse, send course updates, set up a welcome series, publish past issues and track opens and clicks."
+seoTitle: "Newsletter: Email Campaigns and Welcome Series for Learners – LearnHouse"
+---
+
+import { Callout, Steps } from '@/components/mdx'
+
+# Newsletter
+
+Use Newsletter to email your learners and other subscribers from LearnHouse. Each newsletter has its own list of subscribers. Send a one-time campaign to announce a course, or set up an automation to follow up when learners finish it.
+
+<Callout>
+On LearnHouse Cloud, Newsletter needs the Standard plan or higher. Self-hosted instances need an [Enterprise Edition](/enterprise) license that includes Newsletter.
+<PlanCta plan="Standard" />
+</Callout>
+
+## Sending your first course update
+
+<Steps>
+
+### Set up the sender
+
+Open **Newsletter** in the dashboard and go to **Settings** → **Sending**. Set the default **Sender name** and **Reply-to address**. Add your organization's **Postal address** before you send your first email.
+
+If you don't see **Newsletter**, check that it's on in your [organization settings](/platform/organizations/settings#features).
+
+### Create a newsletter
+
+Under **Newsletters**, click **New newsletter**. Give it a name and a description for the signup page. For a newsletter anyone can join, choose **Free** and turn on **Public signup page**.
+
+### Invite learners
+
+Under **Audience**, choose your newsletter and click **Invite members**. Choose **All members** for the whole organization or **Members who match rules** to narrow the invitation to a course or group. Click **Send invitations**.
+
+Invited learners join only when they confirm by email. To reach people who already subscribe, send a campaign instead.
+
+### Write the update
+
+Under **Campaigns**, click **New campaign**. Pick the newsletter, start with **Blank** or a template, then click **Create draft**. Write a **Subject** and the **Preview text** that follows it in the inbox. For a course update, explain what's new and add a **Lesson card** to link to the lesson.
+
+If AI writing is enabled, **Draft with AI** can suggest subject lines, draft the email or do both. Drafting starts at 2 [AI credits](/platform/ai#ai-credits) per request.
+
+### Check the audience and send
+
+Send to the whole list or choose a **Segment**. A segment filters existing subscribers without adding or removing anyone.
+
+For example, to announce an advanced course to graduates of the introductory course, go to **Audience** → **Segments** → **New segment**. Choose **Completed course**, select the introductory course and save the segment. Then pick it in your campaign.
+
+Open **Preview and checks** and fix any errors. Use **Send test** to check the email with up to five addresses belonging to members of your organization. Click **Schedule or send**, then **Send now** or **Schedule** for a future date, time and time zone.
+
+</Steps>
+
+## How people subscribe and unsubscribe
+
+Use **Signup link and embed** to share the signup page or copy a form for your website. Visitors enter their email address, click **Subscribe** and follow the confirmation link in their inbox. Every newsletter email includes an unsubscribe link.
+
+If you already have a list of people who agreed to receive email from you, use **Import CSV** under **Audience**. Include an `email` column and, optionally, `name`, `language` and `tags`.
+
+<Callout>
+On a LearnHouse landing page, select the **Newsletter signup** block. In the **Content** tab, pick a newsletter with public signup enabled. If you leave the selection blank, the page saves addresses in **Form messages** instead of subscribing people.
+</Callout>
+
+## Welcome series and automatic course updates
+
+Open **Automations**, choose **Set up** for the type of email you want and select the newsletter whose subscribers should receive it.
+
+| Automation | When to use it |
+| --- | --- |
+| **Welcome series** | Send one or more emails after someone confirms their subscription. |
+| **New lesson notification** | Tell subscribers when you publish a lesson in a course they follow. |
+| **Course completion follow-up** | Congratulate learners who finish a course and suggest what to take next. |
+| **Recurring digest** | Round up new courses, lessons or podcast episodes weekly or monthly. |
+
+For a welcome series, write the first email, then use **Add email** for each follow-up. For example, welcome new subscribers with a link to the first lesson, then send a practice tip two days later. Set the delays in hours or days and turn on **Send automatically**.
+
+## Publishing past issues
+
+Turn on **Public archive** for the newsletter. For each campaign you want people to read online after you send it, select **Show in the web archive**. Leave this off for updates meant only for a particular group. For issues marked **Paid subscribers only**, visitors without access see a locked preview.
+
+## Tracking opens and clicks
+
+In **Campaigns**, choose **View report** on a sent campaign. The report shows deliveries, opens, clicks by link, unsubscribes, bounces and spam complaints. Opens are approximate because some email apps load images automatically and others block them.
+
+## Sending limits
+
+Campaigns and automated emails share your organization's monthly email allowance, which resets on the first day of each month.
+
+| LearnHouse Cloud plan | Newsletter emails per month |
+| --- | ---: |
+| Standard | 10,000 |
+| Pro | 50,000 |
+| Business | 100,000 |
+| Enterprise | 250,000 |
+
+Check **Settings** → **Limits** before a large send. New senders start with a daily limit that grows each day, so a campaign may take more than one day to reach the whole list. Very large campaigns also get a quick human check before they go out, and **Limits** shows the size that triggers it.
