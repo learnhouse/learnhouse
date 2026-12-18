@@ -1,0 +1,135 @@
+---
+description: "Add peer review to assignments: set up peer assessment rubrics, anonymous feedback, peer grading suggestions, practice samples and teacher moderation."
+seoTitle: "Peer Review, Peer Assessment and Peer Grading – LearnHouse"
+---
+
+import { Callout, Steps } from '@/components/mdx'
+
+# Peer Review for Assignments
+
+Peer review lets learners assess classmates' submitted work against a rubric and exchange written feedback. You can add self-review, a practice round and a revision plan, while keeping the teacher in control of the final grade.
+
+Use it for work where learners can apply shared criteria to one another's answers, files, projects or presentations. It is less useful for answers that LearnHouse already checks automatically: those answers are hidden from reviewers.
+
+<Callout>
+On LearnHouse Cloud, peer review needs the Standard plan or higher. Self-hosted instances do not apply this plan restriction.
+<PlanCta plan="Standard" />
+</Callout>
+
+## Turning peer review on
+
+<Steps>
+
+### Open the assignment
+
+Open **Assignments** in the dashboard, choose the assignment and select the **Peer review** tab. Under **Setup**, switch **Peer review** on.
+
+### Set the reviewing rules
+
+Open **Settings** and choose:
+
+| Setting | What it does |
+| --- | --- |
+| **Reviews per learner** | Sets a target from 1 to 10 reviews. If fewer classmates have handed work in, LearnHouse lowers the learner's effective target to the number available. |
+| **Names** | Chooses which identities learners see. See [Anonymity](#anonymity). |
+| **Review before seeing feedback** | Keeps received feedback locked until the learner has completed their effective review target. |
+| **Review deadline** | Optionally opens everyone's received feedback after this date, even if they have not finished their reviews. |
+| **Self-review** | Lets learners score their own work with the same rubric. |
+| **Practice round** | Requires learners to score every practice sample before reviewing classmates. It is skipped when there are no samples. |
+| **Helpfulness ratings** | Lets the author rate each received review from 1 to 5 stars and leave an optional note. |
+| **Revision plan** | Adds a place for each learner to write what they will change after reading the feedback. |
+
+### Build the rubric
+
+Open **Rubric** and click **Start from a template**, or add your own criteria. Peer review needs 1 to 10 criteria, and every criterion needs 2 to 6 levels. Give each level a label, a point value and, if useful, a description.
+
+The built-in templates cover writing, projects, presentations and code. You can replace their wording, levels and points before you save.
+
+### Write the comment prompts
+
+Open **Comment prompts** to set the written questions reviewers answer. You can keep the three defaults (**What works well**, **One thing to improve, and how** and **A question for the author**) or use 1 to 5 of your own.
+
+Set **Min. characters** above zero when a prompt must be answered. A minimum of `0` makes that answer optional.
+
+### Add a practice round
+
+Open **Practice round** and click **Add sample**. Add the **Sample work**, choose **Your levels** for every rubric criterion, and explain **Why** you scored it that way. The editor accepts up to five samples.
+
+During the practice round, learners score the sample without seeing your levels. After they submit, they see their choice next to yours and the explanation.
+
+### Choose how scores are used
+
+Under **Scores**, choose **Feedback only** or **Suggest a grade**. Set **Reviews needed for a score** to the minimum number of submitted reviews needed before LearnHouse calculates a peer score.
+
+Save the setup. The **Monitor** view starts filling as learners hand in work and review one another.
+
+</Steps>
+
+## How learners move through peer assessment
+
+Peer review appears inside the assignment. Before hand-in, learners see **Peer review comes next**; the review steps open after their own work is submitted.
+
+| Step | What the learner does |
+| --- | --- |
+| **Self-review** | Optionally scores their own work and adds comments. |
+| **Practice** | Scores each instructor sample, then compares it with the instructor's levels and explanation. This step must be finished before classmate reviews when it is enabled and has samples. |
+| **Review classmates** | Opens one assigned submission, scores every rubric criterion and answers the required prompts. Drafts save automatically. |
+| **Your feedback** | Reads submitted reviews after feedback unlocks, compares the peer median with the self-review, rates or reports reviews, and writes a revision plan when those options are enabled. |
+
+A learner must hand in their own work before they can open a classmate's submission. LearnHouse assigns work when the learner starts a review, prioritizing submissions with the fewest completed or recent in-progress reviews and then the earliest submission.
+
+An unfinished review stops counting toward a submission's target after 24 hours, so another learner can be assigned that work. The original reviewer can still finish it. Learners can also write extra reviews when more submissions are available.
+
+Reviewers do not see answer keys. Answers to automatically checked Quiz, Number answer, keyed Short answer, keyed Form and tested Code tasks are left out of the peer review, and uploaded files are offered under neutral download names.
+
+If the author starts a new attempt, open reviews of the old attempt close. A reviewer who starts their own retry must hand the new attempt in before continuing to review classmates.
+
+## Anonymity
+
+Choose one **Names** option in **Settings**:
+
+| Option | What the reviewer sees | What the author sees |
+| --- | --- | --- |
+| **Both hidden** | **Your classmate's work**, with no name | **Reviewer 1**, **Reviewer 2** and so on |
+| **Reviewer hidden** | The author's name | Numbered reviewers |
+| **Names shown** | The author's name | The reviewer's name |
+
+Instructor views show both people so you can moderate a review. Uploaded filenames are not used to reveal the author to a reviewer.
+
+## Peer scores and teacher grading
+
+LearnHouse calculates the peer score from the median rubric level for each criterion. It appears only after the work has received the number set in **Reviews needed for a score**, and discarded reviews are left out.
+
+Peer review never writes or replaces the assignment grade. With **Suggest a grade**, **Apply peer score as grade** opens the normal grading dialog with the peer percentage as a suggestion; nothing is saved until a teacher grades the submission. With **Feedback only**, teachers can still open grading and use the reviews as context.
+
+The learner can see how the peer median compares with their self-review. The **Monitor** view also marks a submission when the highest and lowest review percentages are at least 25 points apart.
+
+## Monitoring and moderation
+
+Open **Peer review**, then **Monitor**. The totals show **Handed in**, **Reviews done**, **Reviews in progress**, **Need more reviews** and **Flagged**.
+
+The **Submissions** table shows each learner's reviews received, peer score, self-review and flags. Open a learner to read every review of the current attempt, their self-review and revision plan, or to open the grading dialog.
+
+The **Reviewers** table shows reviews written, average helpfulness, how far a reviewer's scores differ from other reviewers of the same work, and the gap between their practice scores and yours.
+
+Learners can use **Report this review** after feedback unlocks. The reported review appears under **Flagged reviews**, and course graders receive a notification. You can **Discard** it so it no longer counts toward the peer score, or **Restore** it later.
+
+Review assignments are distributed automatically; there is no manual reassignment control. A stale assignment can be picked up by someone else after 24 hours, and a learner whose classmate starts a new attempt can request another review.
+
+## Notifications and feedback release
+
+When a reviewer submits, the author gets a **New peer feedback on** notification with the assignment's name. It never names the reviewer, and further reviews of the same assignment collapse into one unread notification.
+
+Received feedback opens when the learner finishes their effective number of reviews, when the **Review deadline** passes, or immediately if **Review before seeing feedback** is off. In a small cohort, the effective number is capped at the classmates who have submitted, so a learner is not held to reviews that cannot exist.
+
+<Callout type="warning">
+Set up the rubric, prompts, practice samples and anonymity before learners begin. Changing those settings later changes how existing reviews are interpreted and displayed.
+</Callout>
+
+## Limits and edge cases
+
+- Peer review is optional per assignment. Turning it off leaves the assignment and its grades in place, but learner peer-review screens stop being available.
+- Course instructors cannot complete learner peer-review steps.
+- The setup allows 1–10 rubric criteria, 2–6 levels per criterion, 1–5 comment prompts, 1–10 reviews per learner and up to 5 practice samples in the editor.
+- Comment prompts can require up to 2,000 characters. Individual review comments are limited to 5,000 characters, and notes on a rubric criterion to 2,000.
+- If an organization loses access to the feature, the assignment still works, but learners cannot use its peer-review screens until access returns.
