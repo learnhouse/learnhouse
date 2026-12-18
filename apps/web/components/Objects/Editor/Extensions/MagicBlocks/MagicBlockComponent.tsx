@@ -549,7 +549,7 @@ function MagicEditor(props: MagicNodeViewProps) {
             <div className="space-y-1">
               <p className="flex items-center justify-center gap-2 font-semibold text-white/80">
                 {t('editor.blocks.magic_block_content.title')}
-                <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" alwaysShow />
+                <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" alwaysShow feature="ai" />
               </p>
               <p className="text-sm text-white/50">{t('editor.blocks.magic_block_content.upgrade_required')}</p>
             </div>

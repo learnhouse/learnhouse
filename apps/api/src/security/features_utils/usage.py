@@ -547,8 +547,10 @@ async def check_feature_access(
 
     org_plan = _get_org_plan(org_config)
 
-    # Check if plan meets requirement
-    if not plan_meets_requirement(org_plan, required_plan):
+    # Check if plan meets requirement (or staff granted the feature)
+    from src.security.features_utils.grants import is_granted
+
+    if not plan_meets_requirement(org_plan, required_plan) and not is_granted(org_config.config, feature):
         raise HTTPException(
             status_code=403,
             detail=f"{feature.capitalize()} requires {required_plan} plan or higher. Current plan: {org_plan}",

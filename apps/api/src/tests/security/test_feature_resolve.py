@@ -137,7 +137,8 @@ class TestFeatureResolve:
             "disabled_by": None,
             "upgrade_plan": None,
         }
-        # force_enabled override → available even though the free plan omits it.
+        # force_enabled override → available even though the free plan omits it,
+        # flagged as a grant so the web drops the upgrade badge.
         assert analytics == {
             "enabled": True,
             "available": True,
@@ -145,6 +146,7 @@ class TestFeatureResolve:
             "required_plan": "standard",
             "disabled_by": None,
             "upgrade_plan": None,
+            "granted": True,
         }
         # admin-disabled AND not in the (free) plan → unavailable and off.
         assert boards == {

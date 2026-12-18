@@ -22,6 +22,13 @@ export interface ResolvedFeaturePayload {
   /** Cheapest plan that includes the feature, when it is not available. */
   upgrade_plan?: string | null
   disabled_by?: DisabledBy | null
+  /**
+   * SaaS only: the feature is available through a staff grant, not the plan.
+   * `available` already counts the grant, so gating needs nothing extra;
+   * required_plan still names the nominal tier, which no gate shows once
+   * the feature is available.
+   */
+  granted?: boolean
 }
 
 export interface GateReasonInput {
