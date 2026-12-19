@@ -1,6 +1,4 @@
-import { defineConfig, defineDocs } from 'fumadocs-mdx/config'
-import lastModified from 'fumadocs-mdx/plugins/last-modified'
-import { z } from 'zod'
+import { defineConfig } from 'fumadocs-mdx/config'
 
 // Code fence languages Shiki has no grammar for, mapped to close ones.
 const FENCE_ALIASES: Record<string, string> = { env: 'ini' }
@@ -38,29 +36,7 @@ function rehypeLazyImages() {
   }
 }
 
-// Docs content: every .mdx under content/. Navigation order comes from the
-// _meta.json files, read by lib/source.js (not by fumadocs).
-export const docs = defineDocs({
-  dir: 'content',
-  docs: {
-    schema: z.object({
-      title: z.string().optional(),
-      description: z.string().optional(),
-      // The search result title (<title>, Open Graph, JSON-LD headline), when it
-      // should differ from the page heading and sidebar label. Used as-is,
-      // without the " – LearnHouse Docs" suffix, so it can hold the words
-      // people actually search for.
-      seoTitle: z.string().optional(),
-      // npm package the page documents (e.g. @learnhouse/react). Adds
-      // SoftwareSourceCode structured data so search and AI engines can tie
-      // the page to the package.
-      package: z.string().optional(),
-    }),
-  },
-})
-
 export default defineConfig({
-  plugins: [lastModified()],
   mdxOptions: {
     remarkPlugins: [remarkFenceAliases],
     rehypePlugins: (plugins) => [...plugins, rehypeLazyImages],
