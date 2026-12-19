@@ -3,6 +3,7 @@ import os
 import random
 from datetime import datetime, timezone
 from typing import Optional
+from urllib.parse import urlparse
 from fastapi import Depends, HTTPException, Request
 import httpx
 from sqlmodel import select, func
@@ -123,6 +124,48 @@ async def get_google_user_info(access_token: str):
         )
 
     return response.json()
+
+
+_GOOGLE_AVATAR_DOMAINS = ("googleusercontent.com", "ggpht.com")
+
+
+def _picture_host(url: str) -> Optional[str]:
+    """Malformed profile metadata must never prevent a sign-in."""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or parsed.username is not None:
+            return None
+        # Accessing port validates its syntax and range.
+        _ = parsed.port
+        return parsed.hostname
+    except ValueError:
+        return None
+
+
+def _clean_google_picture_url(raw_url: object) -> str:
+    """Return a trimmed HTTP(S) Google profile photo URL, or ``""``."""
+    if not isinstance(raw_url, str):
+        return ""
+    candidate = raw_url.strip()
+    return candidate if _picture_host(candidate) else ""
+
+
+def _should_refresh_google_avatar(stored_avatar: Optional[str]) -> bool:
+    """Whether a Google sign-in may replace the stored ``avatar_image``.
+
+    Google hands out the profile photo as a signed ``googleusercontent.com``
+    (or legacy ``ggpht.com``) URL that expires, so the URL stored at signup
+    eventually 404s. Sign-in refreshes it, and also fills an account that has
+    no avatar yet. A locally uploaded avatar is a bare filename and any other
+    URL was set deliberately, so both are left alone.
+    """
+    if not stored_avatar or not stored_avatar.strip():
+        return True
+    host = _picture_host(stored_avatar.strip()) or ""
+    return any(
+        host == domain or host.endswith(f".{domain}")
+        for domain in _GOOGLE_AVATAR_DOMAINS
+    )
 
 
 async def _drop_unverified_sso_links(user_id: int, db_session: AsyncSession) -> None:
@@ -256,11 +299,11 @@ async def signWithGoogle(
         select(User).where(func.lower(User.email) == user_email)
     )).scalars().first()
 
+    google_picture = _clean_google_picture_url(google_user.get("picture"))
     if not user:
         # Extract user data with safe defaults
         given_name = google_user.get("given_name", "")
         family_name = google_user.get("family_name", "")
-        picture = google_user.get("picture", "")
 
         # Generate username more robustly
         username_parts = []
@@ -293,7 +336,7 @@ async def signWithGoogle(
             password="",
             first_name=given_name,
             last_name=family_name,
-            avatar_image=picture,
+            avatar_image=google_picture,
         )
 
         if org_id is not None:
@@ -321,7 +364,25 @@ async def signWithGoogle(
         user.signup_method = "google"
         needs_update = True
 
+    # Refresh the Google profile photo. It used to be written only when the
+    # account was created, so a signed URL that later expired stayed dead
+    # forever and the UI fell back to the default avatar.
+    avatar_refreshed = False
+    if (
+        google_picture
+        and _should_refresh_google_avatar(user.avatar_image)
+        and user.avatar_image != google_picture
+    ):
+        user.avatar_image = google_picture
+        needs_update = True
+        avatar_refreshed = True
+
     await claim_account_on_inbox_proof(user, db_session, pending_changes=needs_update)
+
+    if avatar_refreshed and user.id is not None:
+        from src.routers.users import _invalidate_session_cache
+
+        _invalidate_session_cache(user.id)
 
     if newly_verified and user.id is not None:
         from src.core.ee_hooks import notify_ee_email_verified
