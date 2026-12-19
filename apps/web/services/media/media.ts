@@ -10,8 +10,8 @@ function getMediaUrl() {
 /**
  * True when every id a media path needs is present. While the org (or a
  * course/activity) is still loading its uuid is '' or undefined, and building
- * a URL anyway yields `content/orgs//courses/...`, which 404s. Callers check
- * this first and show their placeholder instead.
+ * a URL anyway yields `content/orgs//courses/...`, which 404s. Builders
+ * return an empty source so callers can show their placeholder.
  */
 export function hasMediaIds(...ids: unknown[]): boolean {
   return ids.every((id) => {
@@ -245,9 +245,10 @@ export function getOrgLandingMediaDirectory(orgUUID: string | null | undefined, 
 }
 
 export function getUserAvatarMediaDirectory(userUUID: string | null | undefined, fileId: string | null | undefined) {
+  // OAuth providers supply a complete URL, independent of our upload path.
+  if (fileId && /^https?:\/\//i.test(fileId)) return fileId
   if (!hasMediaIds(userUUID, fileId)) return ''
-  let uri = `${getMediaUrl()}content/users/${userUUID}/avatars/${fileId}`
-  return uri
+  return `${getMediaUrl()}content/users/${userUUID}/avatars/${fileId}`
 }
 
 /**
@@ -262,8 +263,8 @@ export function getBlockPosterUrl(
 ): string | null {
   const content = poster?.content
   const activity = content?.activity_uuid || activityUUID
-  if (!hasMediaIds(poster?.block_uuid, content?.file_id, content?.file_format, orgUUID, courseUUID, activity)) return null
-  return `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/activities/${activity}/dynamic/blocks/imageBlock/${poster!.block_uuid}/${content!.file_id}.${content!.file_format}`
+  if (!poster || !content || !hasMediaIds(poster.block_uuid, content.file_id, content.file_format, orgUUID, courseUUID, activity)) return null
+  return `${getMediaUrl()}content/orgs/${orgUUID}/courses/${courseUUID}/activities/${activity}/dynamic/blocks/imageBlock/${poster.block_uuid}/${content.file_id}.${content.file_format}`
 }
 
 export function getActivityBlockMediaDirectory(

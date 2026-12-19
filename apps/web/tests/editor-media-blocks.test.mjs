@@ -29,6 +29,8 @@ const { default: StarterKit } = await import("@tiptap/starter-kit");
 const { DOMParser: PMDOMParser } = await import("@tiptap/pm/model");
 const { renderToHTMLString } = await import("@tiptap/static-renderer/pm/html-string");
 const { default: StaticCanva } = await import("../components/Objects/Activities/StaticCanva/StaticCanva.tsx");
+const { OrgContext } = await import("../components/Contexts/OrgContext.tsx");
+const { CourseContext } = await import("../components/Contexts/CourseContext.tsx");
 
 const MEDIA = "../components/Objects/Editor/Extensions/Plus/media/";
 const C = await import(`${MEDIA}chartModel.ts`);
@@ -488,7 +490,11 @@ async function mount(content, selector) {
   const el = document.createElement("div");
   document.body.appendChild(el);
   const root = createRoot(el);
-  await act(async () => root.render(React.createElement(StaticCanva, { content, activity: { activity_uuid: "act_1" } })));
+  const canvas = React.createElement(StaticCanva, { content, activity: { activity_uuid: "act_1" } });
+  const course = React.createElement(CourseContext.Provider, { value: { courseStructure: { course_uuid: "course_1" } } }, canvas);
+  await act(async () => root.render(
+    React.createElement(OrgContext.Provider, { value: { org: { org_uuid: "org_1" } } }, course),
+  ));
   mounted.push({ root, el });
   // Block views are lazy chunks; wait until they are on the page.
   for (let i = 0; i < 200 && selector && !el.querySelector(selector); i++) await flush();
@@ -517,7 +523,7 @@ describe("StaticCanva", () => {
     expect(region.querySelectorAll("img").length).toBe(3);
     expect(region.querySelector("img").getAttribute("alt")).toBe("Rocky coastline under a pink sky");
     // The uploaded image's URL is built from the org, course, activity and block.
-    expect(region.querySelectorAll("img")[1].getAttribute("src")).toContain("/activities/act_1/dynamic/blocks/imageBlock/block_g2/file_g2.png");
+    expect(region.querySelectorAll("img")[1].getAttribute("src")).toContain("/content/orgs/org_1/courses/course_1/activities/act_1/dynamic/blocks/imageBlock/block_g2/file_g2.png");
     expect(current()).toBe(0);
     await click(region.querySelector('button[aria-label="Next image"]'));
     expect(current()).toBe(1);
