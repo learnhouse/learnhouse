@@ -13,6 +13,7 @@ from src.security.features_utils.grants import (
     get_grant,
     grant_expired,
     grant_key,
+    is_grantable,
     is_granted,
     keys_for_grant,
     saas_grant,
@@ -101,9 +102,12 @@ class TestGrantHelper:
     def test_every_grantable_feature_is_a_plan_feature(self):
         for feature in GRANTABLE_FEATURES:
             assert any(k in FEATURE_PLAN_REQUIREMENTS for k in keys_for_grant(feature)), feature
+            assert is_grantable(feature)
+        assert is_grantable("api_tokens")
         # Nothing on every plan is grantable.
         for feature in ("courses", "assignments", "messaging", "ai", "folders"):
             assert feature not in GRANTABLE_FEATURES
+            assert not is_grantable(feature)
 
 
 class TestResolverHonoursGrants:
@@ -203,8 +207,29 @@ class TestPlanGates:
             patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"),
             patch("src.security.features_utils.plans.get_deployment_mode", create=True, return_value="saas"),
         ):
+            assert await plan_check.plan_or_grant(1, "standard", "webhooks", None) is True
             assert await plan_check.plan_or_grant(1, "pro", "api_tokens", None) is True
             assert await plan_check.plan_or_grant(1, "pro", "webhooks", None) is False
+
+    def test_plan_overview_perk_entry_honours_grant(self):
+        from src.services.orgs.plan_overview import _perk_entry
+
+        entry = _perk_entry(
+            "custom_domain",
+            "saas",
+            "free",
+            None,
+            _cfg(plan="free", custom_domains={"force_enabled": True}),
+        )
+        assert entry["state"] == "addon"
+        assert entry["enabled"] is True
+        assert entry["upgrade_plan"] is None
+
+    async def test_downgrade_pause_drip_skips_when_granted(self):
+        from src.services.plans.downgrade import _pause_drip
+
+        with patch("src.security.features_utils.plan_check.org_grant", new=AsyncMock(return_value=True)):
+            assert await _pause_drip(None, 1, "free") == []
 
     async def test_check_feature_access_honours_grant(self):
         """versioning / podcasts use the older usage.check_feature_access gate."""
