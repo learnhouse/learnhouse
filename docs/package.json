@@ -22,7 +22,7 @@
     "astro": "^7.5.0",
     "estree-util-value-to-estree": "^3.5.0",
     "fumadocs-core": "17.0.1",
-    "fumadocs-mdx": "15.6.6",
+    "fumadocs-mdx": "16.1.4",
     "posthog-js": "^1.458.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
