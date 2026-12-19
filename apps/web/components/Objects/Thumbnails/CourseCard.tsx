@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { AvatarStack, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { getCourseThumbnailMediaDirectory, getUserAvatarMediaDirectory } from '@services/media/media'
+import { getCourseThumbnailMediaDirectory, getUserAvatarMediaDirectory, hasMediaIds } from '@services/media/media'
 
 export type CourseCardCourse = {
   course_uuid: string
@@ -25,7 +25,7 @@ export type CourseCardCourse = {
 }
 
 export function courseCardThumbnail(orgUuid: string | undefined, course: CourseCardCourse) {
-  return course.thumbnail_image && orgUuid
+  return hasMediaIds(orgUuid, course.course_uuid, course.thumbnail_image)
     ? getCourseThumbnailMediaDirectory(orgUuid, course.course_uuid, course.thumbnail_image)
     : null
 }

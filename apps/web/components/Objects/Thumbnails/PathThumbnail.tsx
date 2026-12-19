@@ -18,7 +18,7 @@ import {
   useSeen,
 } from '@components/Objects/Paths/PathTrack'
 import { getUriWithOrg } from '@services/config/config'
-import { getPathThumbnailMediaDirectory } from '@services/media/media'
+import { getPathThumbnailMediaDirectory, hasMediaIds } from '@services/media/media'
 import { Path } from '@services/paths/paths'
 import { coursePath, resourcePath } from '@/lib/seo/paths'
 
@@ -28,7 +28,9 @@ function pathHref(orgslug: string, path: Path) {
 
 function usePathCover(path: Path) {
   const org = useOrg() as any
-  return path.thumbnail_image ? getPathThumbnailMediaDirectory(org?.org_uuid, path.path_uuid, path.thumbnail_image) : null
+  return hasMediaIds(org?.org_uuid, path.path_uuid, path.thumbnail_image)
+    ? getPathThumbnailMediaDirectory(org.org_uuid, path.path_uuid, path.thumbnail_image)
+    : null
 }
 
 /**

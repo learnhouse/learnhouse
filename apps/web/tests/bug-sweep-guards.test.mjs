@@ -5,7 +5,15 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
 import {
   getActivityBlockMediaDirectory,
+  getActivityMediaDirectory,
+  getActivityVideoStreamUrl,
+  getCommunityThumbnailMediaDirectory,
   getCourseThumbnailMediaDirectory,
+  getFolderThumbnailMediaDirectory,
+  getOrgLogoMediaDirectory,
+  getPathThumbnailMediaDirectory,
+  getPodcastThumbnailMediaDirectory,
+  getUserAvatarMediaDirectory,
   hasMediaIds,
 } from '../services/media/media.ts'
 import { isMissingActivityId } from '../services/courses/activities.ts'
@@ -29,10 +37,21 @@ afterEach(() => {
 
 describe('media URL builders while ids are loading', () => {
   test('missing ids are detected before a URL is built', () => {
-    for (const org of ['', undefined, null, 'undefined', 'null']) {
+    for (const org of ['', '   ', undefined, null, 'undefined', 'null']) {
       expect(hasMediaIds(org, 'course_1')).toBe(false)
+      expect(getCourseThumbnailMediaDirectory(org, 'course_1', 'thumb.png')).toBe('')
+      expect(getPathThumbnailMediaDirectory(org, 'path_1', 'thumb.png')).toBe('')
+      expect(getFolderThumbnailMediaDirectory(org, 'folder_1', 'thumb.png')).toBe('')
+      expect(getPodcastThumbnailMediaDirectory(org, 'pod_1', 'thumb.png')).toBe('')
+      expect(getCommunityThumbnailMediaDirectory(org, 'comm_1', 'thumb.png')).toBe('')
+      expect(getOrgLogoMediaDirectory(org, 'logo.png')).toBe('')
+      expect(getUserAvatarMediaDirectory(org, 'avatar.png')).toBe('')
+      expect(getActivityVideoStreamUrl(org, 'course_1', 'activity_1', 'v.mp4')).toBe('')
+      expect(getActivityBlockMediaDirectory(org, 'course_1', 'activity_1', 'block_1', 'i.png', 'imageBlock')).toBeUndefined()
+      expect(getActivityMediaDirectory(org, 'course_1', 'activity_1', 'v.mp4', 'video')).toBeUndefined()
     }
     expect(hasMediaIds('org_1', '')).toBe(false)
+    expect(getCourseThumbnailMediaDirectory('org_1', 'course_1', '')).toBe('')
     expect(hasMediaIds('org_1', 'course_1', 'activity_1')).toBe(true)
   })
 

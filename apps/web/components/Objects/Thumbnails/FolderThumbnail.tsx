@@ -8,7 +8,7 @@ import EditFolderModal from '@components/Dashboard/Library/EditFolderModal'
 import ManageAccessPopover from '@components/Dashboard/Library/ManageAccessPopover'
 import { getUriWithOrg } from '@services/config/config'
 import { deleteFolder, removeFolderPrefix } from '@services/folders/folders'
-import { getFolderThumbnailMediaDirectory } from '@services/media/media'
+import { getFolderThumbnailMediaDirectory, hasMediaIds } from '@services/media/media'
 import { folderTone } from '@components/Dashboard/Library/LibraryToolbar'
 import { shareFolderLink } from '@components/Dashboard/Library/shareFolder'
 import { FolderSimple, DotsThreeVertical, ArrowSquareOut, PencilSimple, Trash, Lock, LinkSimple } from '@phosphor-icons/react'
@@ -45,8 +45,8 @@ function FolderThumbnail({ folder, orgslug, org_id, isDashboard = false, onChang
   const cleanUuid = removeFolderPrefix(folder.folder_uuid)
   const itemCount =
     folder.total_items ?? ((folder.items?.length || 0) + (folder.subfolders?.length || 0))
-  const thumb = folder.thumbnail_image
-    ? getFolderThumbnailMediaDirectory(org?.org_uuid, folder.folder_uuid, folder.thumbnail_image)
+  const thumb = hasMediaIds(org?.org_uuid, folder.folder_uuid, folder.thumbnail_image)
+    ? getFolderThumbnailMediaDirectory(org.org_uuid, folder.folder_uuid, folder.thumbnail_image)
     : null
 
   const folderLink = isDashboard
