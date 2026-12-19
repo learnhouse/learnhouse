@@ -150,3 +150,49 @@ async def test_existing_user_other_external_avatar_is_not_overwritten(
 
     stored = await _reload_user(db, user.id)
     assert stored.avatar_image == custom_avatar
+
+
+@pytest.mark.asyncio
+async def test_existing_user_legacy_ggpht_and_whitespace_avatars_refresh_and_bust_cache(
+    db, mock_request
+):
+    """Legacy ggpht.com Google avatar URLs and whitespace-only values are
+    refreshed, and the /users/session cache is invalidated."""
+    user = await _create_user(
+        db, avatar_image="https://lh3.ggpht.com/-legacy/photo.jpg"
+    )
+    with patch("src.routers.users._invalidate_session_cache") as bust_cache:
+        await _google_sign_in(
+            db, mock_request, user, {"picture": f"  {FRESH_GOOGLE_AVATAR}  "}
+        )
+        bust_cache.assert_called_once_with(user.id)
+
+    stored = await _reload_user(db, user.id)
+    assert stored.avatar_image == FRESH_GOOGLE_AVATAR
+
+    # Whitespace-only stored value also counts as empty and gets filled.
+    user.avatar_image = "   "
+    db.add(user)
+    await db.commit()
+    await _google_sign_in(db, mock_request, user, {"picture": FRESH_GOOGLE_AVATAR})
+    assert (await _reload_user(db, user.id)).avatar_image == FRESH_GOOGLE_AVATAR
+
+
+@pytest.mark.asyncio
+async def test_unchanged_or_invalid_google_picture_skips_write_and_cache_bust(
+    db, mock_request
+):
+    """An unchanged Google URL or a non-HTTP picture string makes no DB write."""
+    user = await _create_user(db, avatar_image=FRESH_GOOGLE_AVATAR)
+    commit = AsyncMock(wraps=db.commit)
+    db.commit = commit
+
+    with patch("src.routers.users._invalidate_session_cache") as bust_cache:
+        await _google_sign_in(db, mock_request, user, {"picture": FRESH_GOOGLE_AVATAR})
+        await _google_sign_in(db, mock_request, user, {"picture": "javascript:alert(1)"})
+        await _google_sign_in(db, mock_request, user, {"picture": 12345})
+        await _google_sign_in(db, mock_request, user, {"picture": "   "})
+        bust_cache.assert_not_called()
+
+    assert commit.await_count == 0
+    assert (await _reload_user(db, user.id)).avatar_image == FRESH_GOOGLE_AVATAR
