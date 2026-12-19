@@ -4,6 +4,9 @@ import '../lib/i18n'
 import { SessionProvider } from '@components/Contexts/AuthContext'
 import LHSessionProvider from '@components/Contexts/LHSessionContext'
 import ColorSchemeProvider from '@components/Contexts/ColorSchemeContext'
+import AccessibilityProvider from '@components/Contexts/AccessibilityContext'
+import { IconContext } from '@phosphor-icons/react'
+import { ICON_DEFAULTS } from '@/lib/a11y/icons'
 import AuthFetchInterceptor from '@components/Contexts/AuthFetchInterceptor'
 import QueryCacheUserGuard from '@components/Contexts/QueryCacheUserGuard'
 import PostHogProvider from '@components/Contexts/PostHogProvider'
@@ -32,6 +35,12 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               <I18nProvider>
                 {/* Inside I18nProvider so it re-renders when the language changes. */}
                 <DirectionProvider>
+                  {/* Accessible mode: the reader's display and input adjustments
+                      (synced to the account like the theme), its settings dialog
+                      and the reading guide. */}
+                  <AccessibilityProvider>
+                  {/* Icons are decorative by default (lib/a11y/icons.ts). */}
+                  <IconContext.Provider value={ICON_DEFAULTS}>
                   <BackgroundTasksProvider>
                     {/* A 423 from the API (license locked) swaps the page for the lock screen. */}
                     <LicenseLockGate>{children}</LicenseLockGate>
@@ -41,6 +50,8 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                     {/* Staff opening an org they don't belong to go straight in, impersonating. */}
                     <ImpersonationAutoEntry />
                   </BackgroundTasksProvider>
+                  </IconContext.Provider>
+                  </AccessibilityProvider>
                 </DirectionProvider>
               </I18nProvider>
             </PostHogProvider>

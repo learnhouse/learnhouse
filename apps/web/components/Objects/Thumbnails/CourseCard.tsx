@@ -96,7 +96,8 @@ export default function CourseCard({
         selected ? 'ring-2 ring-neutral-900' : ''
       } ${className}`}
     >
-      <Link prefetch={false} href={href} onClick={onOpen} className="lh-t-thumb block relative aspect-video overflow-hidden bg-neutral-100">
+      {/* Same destination as the title link below: one tab stop and one announcement per card. */}
+      <Link prefetch={false} href={href} onClick={onOpen} tabIndex={-1} aria-hidden="true" className="lh-t-thumb block relative aspect-video overflow-hidden bg-neutral-100">
         <ThumbnailImage
           src={courseCardThumbnail(orgUuid, course)}
           loading={priority ? 'eager' : 'lazy'}

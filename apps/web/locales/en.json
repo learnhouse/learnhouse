@@ -14488,7 +14488,7 @@
       "add_block_hint": "Click to add a block below",
       "add_chapter": "Add chapter",
       "alt_text": "Alt text",
-      "alt_text_hint": "Read aloud by screen readers. Leave empty for purely decorative images.",
+      "alt_text_hint": "Read aloud by screen readers. Say what the image shows and why it is here.",
       "alt_text_label": "Describe the image",
       "alt_text_placeholder": "A bar chart showing…",
       "audio_link_placeholder": "Paste a link to an MP3, WAV, OGG or M4A file…",
@@ -15477,7 +15477,10 @@
       "end_time": "End time",
       "trim_hint": "For example 1:30. Leave empty to play to the end.",
       "trim": "Trim",
-      "video_thumbnail_hint": "Shown before the video plays."
+      "video_thumbnail_hint": "Shown before the video plays.",
+      "alt_missing": "No alt text yet. Describe this image or mark it as decorative.",
+      "decorative": "Decorative image",
+      "decorative_hint": "Screen readers skip it. Use this only when the image adds no information."
     },
     "history": {
       "named": "Version named",
@@ -16608,6 +16611,103 @@
         },
         "guiding_optional": "optional",
         "answer_key": "Answer key"
+      }
+    },
+    "a11y_check": {
+      "title": "Accessibility check",
+      "title_count": "Accessibility check: {{number}} to fix",
+      "close": "Close accessibility check",
+      "must_fix": "Must fix",
+      "should_fix": "Should fix",
+      "check_yourself": "Check yourself",
+      "none": "No problems found",
+      "limits": "This check finds common problems, not all of them. Also try the page with a keyboard and a screen reader.",
+      "show": "Show on page",
+      "item": "Item {{number}}",
+      "save": "Save",
+      "mark_checked": "I checked this",
+      "fixed": "Fixed. Items left: {{number}}",
+      "changed": "The page has changed. Try again.",
+      "field_alt": "Describe the image",
+      "field_title": "Short title",
+      "field_text": "New text",
+      "fixes": {
+        "heading": "Change to heading {{level}}",
+        "normal_text": "Turn into normal text",
+        "make_heading": "Turn into a heading",
+        "header_row": "Make the first row a header",
+        "remove_color": "Remove text color",
+        "remove_effect": "Remove text effect"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Image without alt text",
+          "why": "Describe what it shows, for people who cannot see it."
+        },
+        "activity_image_no_title": {
+          "title": "Image activity without a title",
+          "why": "The title is what screen readers say for the image."
+        },
+        "audio_no_transcript": {
+          "title": "Audio without a transcript",
+          "why": "Add the transcript in the audio block, for people who cannot hear it."
+        },
+        "table_no_header": {
+          "title": "Table without headers",
+          "why": "Screen readers use headers to say what each cell is about."
+        },
+        "button_no_text": {
+          "title": "Button without text",
+          "why": "Say what happens when it is pressed."
+        },
+        "low_contrast": {
+          "title": "Text is hard to read",
+          "why": "Its color is too close to the background."
+        },
+        "alt_weak": {
+          "title": "Alt text is not a description",
+          "why": "A file name or a word like “image” does not say what it shows."
+        },
+        "vague_link": {
+          "title": "Unclear link text",
+          "why": "Say where it leads. “Click here” means nothing on its own."
+        },
+        "link_url": {
+          "title": "Web address as link text",
+          "why": "Screen readers spell it out. Use a few words instead."
+        },
+        "heading_h1": {
+          "title": "Heading 1 inside the page",
+          "why": "The page name is already heading 1, so sections start at heading 2."
+        },
+        "heading_skip": {
+          "title": "Skipped heading level",
+          "why": "Headings go down one level at a time, so people can follow the outline."
+        },
+        "heading_empty": {
+          "title": "Empty heading",
+          "why": "Screen readers announce a heading with nothing in it."
+        },
+        "fake_heading": {
+          "title": "Bold text used as a heading",
+          "why": "Make it a real heading so people can jump to it."
+        },
+        "embed_no_title": {
+          "title": "Embed without a name",
+          "why": "Say what it is in a few words."
+        },
+        "chart_no_title": {
+          "title": "Chart without a title",
+          "why": "Say what the chart is about."
+        },
+        "video_captions": {
+          "title": "Does this video have captions?",
+          "why": "People who cannot hear it need captions, or a transcript on the page."
+        },
+        "pdf_review": {
+          "title": "Is this PDF accessible?",
+          "why": "It needs real text, headings and alt text of its own, or the same content on the page."
+        }
       }
     }
   },
@@ -33285,5 +33385,89 @@
       "voided": "Voided",
       "load_more": "Load more"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Skip links",
+    "skip_to_content": "Skip to main content",
+    "open_settings": "Accessibility settings",
+    "title": "Accessibility",
+    "dialog_subtitle": "Changes apply right away, so the page behind is your preview.",
+    "account_subtitle": "Make LearnHouse easier to see, read and use. Your setup follows you to every device.",
+    "mode": "Accessible mode",
+    "mode_hint": "Larger text, stronger contrast and focus, calmer motion and captions on, in one switch. Fine-tune each adjustment below.",
+    "use_recommended": "Use recommended settings",
+    "reset": "Reset",
+    "status_on": "Accessible mode is on",
+    "status_off": "Accessible mode is off",
+    "saved_account": "Saved to your account",
+    "saved_browser": "Saved in this browser",
+    "section_seeing": "Seeing",
+    "section_reading": "Reading",
+    "section_motion": "Motion and media",
+    "section_input": "Keyboard and pointer",
+    "text_size": "Text size",
+    "text_size_hint": "Makes text and the interface around it larger.",
+    "text_size_default": "Default",
+    "text_size_large": "Large",
+    "text_size_larger": "Larger",
+    "text_size_largest": "Largest",
+    "high_contrast": "High contrast",
+    "high_contrast_hint": "Darker secondary text, visible borders and edges, no faint greys.",
+    "font": "Reading font",
+    "font_hint": "Hyperlegible keeps similar letters apart. Lexend widens letters and spacing for easier reading.",
+    "font_default": "Default",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Underline links",
+    "underline_links_hint": "Links never rely on color alone.",
+    "large_cursor": "Large pointer",
+    "large_cursor_hint": "A bigger mouse pointer that is easier to follow.",
+    "text_spacing": "Text spacing",
+    "text_spacing_hint": "Taller lines and more space between letters, words and paragraphs.",
+    "reading_guide": "Reading guide",
+    "reading_guide_hint": "A band follows your pointer and dims the rest of the page, so you keep your place.",
+    "reduce_motion": "Reduce motion",
+    "reduce_motion_hint": "Stops animations, transitions and smooth scrolling. Also applies when your device asks for less motion.",
+    "captions": "Captions and transcripts",
+    "captions_hint": "Videos start with captions on and their transcript open.",
+    "stop_autoplay": "No autoplay",
+    "stop_autoplay_hint": "Videos never start by themselves.",
+    "strong_focus": "Strong focus ring",
+    "strong_focus_hint": "A thick outline shows what has keyboard focus, on any background.",
+    "large_targets": "Larger click targets",
+    "large_targets_hint": "Buttons, tabs and checkboxes get a bigger area to click or tap.",
+    "single_key_off": "Turn off single-key shortcuts",
+    "single_key_off_hint": "For speech input and switch users: shortcuts like J, K or ? stop firing. ⌘K / Ctrl K still opens search.",
+    "zoom_tip": "Need more? Browser zoom (⌘ + or Ctrl +) works on every page and switches to the phone layout as it grows.",
+    "keyboard_tip": "Move with Tab, open with Enter, close with Esc. On learning pages, press ? to see every keyboard shortcut.",
+    "button_label": "Accessibility settings",
+    "button_label_on": "Accessibility settings (accessible mode on)",
+    "on_badge": "On",
+    "turn_on": "Turn on accessible mode",
+    "turn_off": "Turn off accessible mode",
+    "shortcuts_off_notice": "Single-key shortcuts are turned off in your accessibility settings.",
+    "shortcuts_turn_on": "Turn back on",
+    "lesson_content": "Lesson content",
+    "remove_item": "Remove {{name}}",
+    "select_item": "Select {{name}}",
+    "select_all": "Select all",
+    "reorder_item": "Drag to reorder {{name}}",
+    "more_actions": "More actions",
+    "draggable": "draggable",
+    "text_style": "Text style",
+    "move_item_up": "Move {{name}} up",
+    "move_item_down": "Move {{name}} down",
+    "move_item_earlier": "Move {{name}} earlier",
+    "move_item_later": "Move {{name}} later",
+    "moved_to_position": "{{name}} moved to position {{position}} of {{total}}",
+    "moved_to_chapter": "{{name}} moved to {{chapter}}",
+    "move_to_chapter": "Move to chapter",
+    "move_item_to_chapter": "Move {{name}} to another chapter",
+    "add_to": "Add to…",
+    "add_item_to": "Add {{name}} to an activity",
+    "added_to": "{{name}} added to {{target}}",
+    "item_number": "Item {{number}}",
+    "block_moved_up": "Block moved up",
+    "block_moved_down": "Block moved down"
   }
 }

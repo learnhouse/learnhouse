@@ -13,6 +13,7 @@ import {
   LinkSimple,
   Trash,
   TextT,
+  Warning,
 } from '@phosphor-icons/react'
 import toast from 'react-hot-toast'
 import { getActivityBlockMediaDirectory, hasMediaIds } from '@services/media/media'
@@ -45,6 +46,7 @@ import {
   IMAGE_FRAMES,
   IMAGE_WIDTH_PRESETS,
   imageFrameClasses,
+  imageNeedsAlt,
   imageWidthPresetOf,
   resolveImageView,
   safeHref,
@@ -53,6 +55,14 @@ import {
 
 const UNSPLASH_UTM = '?utm_source=LearnHouse&utm_medium=referral'
 const withUtm = (url?: string | null) => (url ? `${url}${UNSPLASH_UTM}` : '')
+
+const linkHost = (href: string) => {
+  try {
+    return new URL(href).hostname || href
+  } catch {
+    return href
+  }
+}
 
 const ALIGN_CLASS = { left: 'items-start', center: 'items-center', right: 'items-end' } as const
 
@@ -236,7 +246,14 @@ function ImageBlockComponent(props: NodeViewProps) {
           <div className={`w-full flex flex-col ${ALIGN_CLASS[view.alignment]}`}>
             <div className={`relative group ${phoneFullWidth}${frame.box ? ` ${frame.box}` : ''}`} style={viewFrameStyle} data-frame={view.frame === 'none' ? undefined : view.frame}>
               {view.href ? (
-                <a href={view.href} target="_blank" rel="noopener noreferrer" className="block">
+                <a
+                  href={view.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                  // Without alt text the link would have no name at all.
+                  aria-label={view.alt ? undefined : view.caption || linkHost(view.href)}
+                >
                   {img}
                 </a>
               ) : (
@@ -395,23 +412,40 @@ function ImageBlockComponent(props: NodeViewProps) {
         onOpenChange={setAltOpen}
         title={t('editor.blocks_v2.alt_text', 'Alt text')}
         trigger={
-          <BlockToolbarButton label={t('editor.blocks_v2.alt_text', 'Alt text')} active={!!view.alt}>
+          <BlockToolbarButton label={t('editor.blocks_v2.alt_text', 'Alt text')} active={!!view.alt || view.decorative}>
             <TextT size={14} />
           </BlockToolbarButton>
         }
       >
-        <SettingsField
-          label={t('editor.blocks_v2.alt_text_label', 'Describe the image')}
-          hint={t('editor.blocks_v2.alt_text_hint', 'Read aloud by screen readers. Leave empty for purely decorative images.')}
-        >
-          <CommitInput
-            multiline
-            value={view.alt}
-            onCommit={(v) => props.updateAttributes({ alt: v.trim().slice(0, 500) })}
-            placeholder={t('editor.blocks_v2.alt_text_placeholder', 'A bar chart showing…')}
-            aria-label={t('editor.blocks_v2.alt_text', 'Alt text')}
+        {!view.decorative && (
+          <SettingsField
+            label={t('editor.blocks_v2.alt_text_label', 'Describe the image')}
+            hint={t('editor.blocks_v2.alt_text_hint', 'Read aloud by screen readers. Say what the image shows and why it is here.')}
+          >
+            <CommitInput
+              multiline
+              value={view.alt}
+              onCommit={(v) => props.updateAttributes({ alt: v.trim().slice(0, 500) })}
+              placeholder={t('editor.blocks_v2.alt_text_placeholder', 'A bar chart showing…')}
+              aria-label={t('editor.blocks_v2.alt_text', 'Alt text')}
+            />
+          </SettingsField>
+        )}
+        {/* The description is kept, so unticking brings it back. */}
+        <label className="flex items-start gap-2 text-xs text-neutral-600">
+          <input
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-neutral-900"
+            checked={view.decorative}
+            onChange={(e) => props.updateAttributes({ decorative: e.target.checked || null })}
           />
-        </SettingsField>
+          <span>
+            <span className="block font-medium">{t('editor.blocks_v2.decorative', 'Decorative image')}</span>
+            <span className="block text-[11px] leading-snug text-neutral-500">
+              {t('editor.blocks_v2.decorative_hint', 'Screen readers skip it. Use this only when the image adds no information.')}
+            </span>
+          </span>
+        </label>
       </BlockPopover>
       <BlockPopover
         open={linkOpen}
@@ -529,12 +563,22 @@ function ImageBlockComponent(props: NodeViewProps) {
                 {view.href && (
                   <span className="absolute bottom-2 start-2 inline-flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
                     <LinkSimple size={10} weight="bold" />
-                    {(() => { try { return new URL(view.href).hostname } catch { return view.href } })()}
+                    {linkHost(view.href)}
                   </span>
                 )}
               </div>
             </Resizable>
             {unsplashCredit && <div style={{ width: frameWidth, maxWidth: '100%' }}>{unsplashCredit}</div>}
+            {imageUrl && imageNeedsAlt(attrs) && (
+              <button
+                type="button"
+                onClick={() => setAltOpen(true)}
+                className="mt-1.5 inline-flex min-h-6 max-w-full items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-start text-[12px] font-medium text-amber-800 outline-none hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-sky-500/40"
+              >
+                <Warning size={13} weight="fill" className="shrink-0" />
+                {t('editor.blocks_v2.alt_missing', 'No alt text yet. Describe this image or mark it as decorative.')}
+              </button>
+            )}
             <BlockCaption
               value={view.caption}
               editable

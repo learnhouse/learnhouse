@@ -78,7 +78,7 @@ def _a11y(doc: dict, where: dict, issues: list[dict]) -> None:
     for path, node, _parent in d.walk_blocks(doc):
         t = d.kind(node)
         a = node.get("attrs") or {}
-        if t == "blockImage" and not str(a.get("alt") or "").strip():
+        if t == "blockImage" and a.get("decorative") is not True and not str(a.get("alt") or "").strip():
             issues.append({"area": "accessibility", "code": "image_no_alt", "message": "Image has no alt text.", "where": where, "path": list(path)})
         elif t == "gallery" and any(isinstance(i, dict) and not str(i.get("alt") or "").strip() for i in a.get("images") or []):
             issues.append({"area": "accessibility", "code": "image_no_alt", "message": "Some gallery images have no alt text.", "where": where, "path": list(path)})

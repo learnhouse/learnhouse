@@ -89,7 +89,8 @@ export default function ActivityHeatmap({ byDay, streak }: { byDay: Map<string, 
           </div>
         </div>
 
-        <div ref={scrollRef} className="min-w-0 flex-1 overflow-x-auto scrollbar-hide">
+        {/* Focusable so a keyboard can scroll the months on narrow screens (2.1.1). */}
+        <div ref={scrollRef} tabIndex={0} className="min-w-0 flex-1 overflow-x-auto scrollbar-hide rounded-md">
           <div className="inline-flex flex-col gap-1.5">
             {/* Month labels over the first week of each month. */}
             <div className="flex gap-[3px] ps-0 text-[10px] text-neutral-400 h-3">

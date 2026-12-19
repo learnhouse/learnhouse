@@ -473,9 +473,9 @@ function SpotMistakePlayer({
                 <li key={seg.id} className={cn('rounded-xl px-3 py-2.5 text-[13px]', hit ? 'bg-emerald-50/70' : 'bg-rose-50/70')}>
                   <div className="flex items-start gap-2">
                     {hit ? (
-                      <Check size={14} weight="bold" className="mt-0.5 shrink-0 text-emerald-600" role="img" aria-label={t(`${k}status_hit`)} />
+                      <Check aria-hidden={false} size={14} weight="bold" className="mt-0.5 shrink-0 text-emerald-600" role="img" aria-label={t(`${k}status_hit`)} />
                     ) : (
-                      <MagnifyingGlass size={14} weight="bold" className="mt-0.5 shrink-0 text-rose-600" role="img" aria-label={t(`${k}status_miss`)} />
+                      <MagnifyingGlass aria-hidden={false} size={14} weight="bold" className="mt-0.5 shrink-0 text-rose-600" role="img" aria-label={t(`${k}status_miss`)} />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className={cn('text-neutral-500 line-through decoration-neutral-400', code && 'font-mono text-[12.5px]')} dir={code ? 'ltr' : 'auto'}>
@@ -496,7 +496,7 @@ function SpotMistakePlayer({
             {falseAlarms.map((seg) => (
               <li key={seg.id} className="rounded-xl bg-neutral-50 px-3 py-2.5 text-[13px]">
                 <div className="flex items-start gap-2">
-                  <X size={14} weight="bold" className="mt-0.5 shrink-0 text-neutral-500" role="img" aria-label={t(`${k}status_false_alarm`)} />
+                  <X aria-hidden={false} size={14} weight="bold" className="mt-0.5 shrink-0 text-neutral-500" role="img" aria-label={t(`${k}status_false_alarm`)} />
                   <div className="min-w-0 flex-1">
                     <div className={cn('text-neutral-800', code && 'font-mono text-[12.5px]')} dir={code ? 'ltr' : 'auto'}>{seg.text}</div>
                     <p className="m-0 mt-0.5 text-neutral-500">{t(`${k}was_correct`)}</p>

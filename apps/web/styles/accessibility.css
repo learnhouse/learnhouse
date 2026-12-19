@@ -1,0 +1,387 @@
+/*
+  Accessible mode (lib/a11y/preferences.ts). Every adjustment is keyed off its
+  own attribute on <html>, which only the reader's choice sets (public/
+  a11y-init.js before paint, applyA11yPrefs() after), so the standard look is
+  untouched for everyone else. tests/accessibility.test.mjs checks that every
+  rule here is scoped to one of those attributes, to the skip links or the
+  reading guide, or to a media query the OS controls (reduced motion, forced
+  colors).
+
+    data-a11y-text      bigger text and interface (root font size; the px
+                        classes are in styles/a11y-text.css, generated)
+    data-a11y-contrast  darker greys, readable faint text, visible edges
+    data-a11y-motion    no animation, transition or smooth scroll
+    data-a11y-focus     a thick two-tone focus ring on any background
+    data-a11y-font      Atkinson Hyperlegible or Lexend everywhere
+    data-a11y-spacing   WCAG 1.4.12 text spacing
+    data-a11y-links     plain text links underlined
+    data-a11y-targets   bigger hit areas for small controls
+    data-a11y-cursor    a large mouse pointer
+
+  Unlayered on purpose, like dark.css: beats Tailwind's utilities layer
+  without needing to out-specify it. Loaded after dark.css so the dark +
+  high contrast pair can adjust dark's tokens.
+*/
+
+/* ── skip links (every page, see SkipLinks.tsx) ─────────────────────────── */
+
+.lh-skip-links {
+  position: fixed;
+  top: calc(0.75rem + var(--lh-safe-top, 0px));
+  inset-inline-start: 0.75rem;
+  z-index: 2147483000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.lh-skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lh-skip-link:focus {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border-radius: 0.75rem;
+  background: #0b0b0c;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 0 0 2px #ffffff, 0 10px 30px -8px rgb(0 0 0 / 0.45);
+  outline: 3px solid #0b0b0c;
+  outline-offset: 3px;
+}
+
+/* ── text size ──────────────────────────────────────────────────────────── */
+
+/* Percent of the browser's own default, so a reader who already raised the
+   browser font size keeps that on top. Media queries stay in the browser's
+   units, so the layout keeps its breakpoints: beyond 150% browser zoom (which
+   reflows to the phone layout) is the better tool, and the settings say so. */
+html[data-a11y-text='112'] { font-size: 112.5%; }
+html[data-a11y-text='125'] { font-size: 125%; }
+html[data-a11y-text='150'] { font-size: 150%; }
+
+/* ── high contrast ──────────────────────────────────────────────────────── */
+
+/* Light: the grey ramps one to two steps darker, by OKLCH lightness so each
+   family keeps its tint. 400 becomes a readable body grey (≥ 6:1 on white),
+   300 a field and divider edge (≥ 3:1, WCAG 1.4.11), 200 a visible hairline. */
+html[data-a11y-contrast]:not([data-theme='dark']) {
+  --color-neutral-200: oklch(80% 0 none);
+  --color-neutral-300: oklch(66% 0 none);
+  --color-neutral-400: oklch(50% 0 none);
+  --color-neutral-500: oklch(42% 0 none);
+  --color-neutral-600: oklch(36% 0 none);
+  --color-gray-200: oklch(80% 0.006 264.531);
+  --color-gray-300: oklch(66% 0.01 258.338);
+  --color-gray-400: oklch(50% 0.022 261.325);
+  --color-gray-500: oklch(42% 0.027 264.364);
+  --color-gray-600: oklch(36% 0.03 256.802);
+  --color-zinc-200: oklch(80% 0.004 286.32);
+  --color-zinc-300: oklch(66% 0.006 286.286);
+  --color-zinc-400: oklch(50% 0.015 286.067);
+  --color-zinc-500: oklch(42% 0.016 285.938);
+  --color-zinc-600: oklch(36% 0.017 285.786);
+  --color-slate-200: oklch(80% 0.013 255.508);
+  --color-slate-300: oklch(66% 0.022 252.894);
+  --color-slate-400: oklch(50% 0.04 256.788);
+  --color-slate-500: oklch(42% 0.046 257.417);
+  --color-slate-600: oklch(36% 0.043 257.281);
+  --color-stone-200: oklch(80% 0.003 48.717);
+  --color-stone-300: oklch(66% 0.005 56.366);
+  --color-stone-400: oklch(50% 0.01 56.259);
+  --color-stone-500: oklch(42% 0.013 58.071);
+  --color-stone-600: oklch(36% 0.011 73.639);
+}
+
+/* Islands: parts that are dark in light mode (the dashboard sidebar, dark
+   bars, buttons, tooltips, video) get the original ramp back, so their light
+   greys stay light on their dark fill. */
+html[data-a11y-contrast]:not([data-theme='dark'])
+  :is(
+    .bg-black, .bg-neutral-800, .bg-neutral-900, .bg-neutral-950, .bg-gray-800, .bg-gray-900, .bg-gray-950,
+    .bg-zinc-800, .bg-zinc-900, .bg-zinc-950, .bg-slate-800, .bg-slate-900, .bg-slate-950, .bg-stone-900,
+    .bg-lh-ink, .bg-lh-ink-reading, .bg-lh-ink-ai,
+    .bg-black\/60, .bg-black\/70, .bg-black\/75, .bg-black\/80, .bg-black\/85, .bg-black\/90, .bg-black\/95,
+    [class*='bg-neutral-900/'], [class*='bg-neutral-950/'], [class*='bg-[#0'], [class*='bg-[#1'],
+    .video-js, [data-radix-popper-content-wrapper] [role='tooltip'], .lh-dash-sidebar
+  ) {
+  --color-neutral-200: oklch(92.2% 0 none);
+  --color-neutral-300: oklch(87% 0 none);
+  --color-neutral-400: oklch(70.8% 0 none);
+  --color-neutral-500: oklch(55.6% 0 none);
+  --color-neutral-600: oklch(43.9% 0 none);
+  --color-gray-200: oklch(92.8% 0.006 264.531);
+  --color-gray-300: oklch(87.2% 0.01 258.338);
+  --color-gray-400: oklch(70.7% 0.022 261.325);
+  --color-gray-500: oklch(55.1% 0.027 264.364);
+  --color-gray-600: oklch(44.6% 0.03 256.802);
+  --color-zinc-200: oklch(92% 0.004 286.32);
+  --color-zinc-300: oklch(87.1% 0.006 286.286);
+  --color-zinc-400: oklch(70.5% 0.015 286.067);
+  --color-zinc-500: oklch(55.2% 0.016 285.938);
+  --color-zinc-600: oklch(44.2% 0.017 285.786);
+  --color-slate-200: oklch(92.9% 0.013 255.508);
+  --color-slate-300: oklch(86.9% 0.022 252.894);
+  --color-slate-400: oklch(70.4% 0.04 256.788);
+  --color-slate-500: oklch(55.4% 0.046 257.417);
+  --color-slate-600: oklch(44.6% 0.043 257.281);
+  --color-stone-200: oklch(92.3% 0.003 48.717);
+  --color-stone-300: oklch(86.9% 0.005 56.366);
+  --color-stone-400: oklch(70.9% 0.01 56.259);
+  --color-stone-500: oklch(55.3% 0.013 58.071);
+  --color-stone-600: oklch(44.4% 0.011 73.639);
+}
+
+/* Dark: brighter secondary ink and stronger edges (dark.css reads these). */
+html[data-a11y-contrast][data-theme='dark'] {
+  --lhd-n300: #5c5c64;
+  --lhd-n400: #b9b9c1;
+  --lhd-n500: #cdcdd3;
+  --lhd-n600: #dadadf;
+  --lhd-n700: #e4e4e8;
+  --lhd-edge: 0.16;
+  --lhd-edge-float: 0.24;
+}
+
+/* Faint ink written as an alpha (text-black/45, text-white/40): never below
+   a readable strength. Light surfaces only for black; white ink always sits
+   on something dark. */
+html[data-a11y-contrast]:not([data-theme='dark']) :is([class*=' text-black/'], [class^='text-black/']) {
+  color: rgb(0 0 0 / 0.84);
+}
+html[data-a11y-contrast] :is([class*=' text-white/'], [class^='text-white/']) {
+  color: rgb(255 255 255 / 0.9);
+}
+html[data-a11y-contrast] ::placeholder {
+  opacity: 1;
+}
+
+/* Cards and floating surfaces read by an edge, not a soft shadow. */
+html[data-a11y-contrast]:not([data-theme='dark']) .nice-shadow {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+html[data-a11y-contrast]:not([data-theme='dark']) :is([role='dialog'], [role='menu'], [role='listbox'], [data-radix-popper-content-wrapper] > *) {
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35), 0 16px 40px -12px rgb(0 0 0 / 0.3);
+}
+
+/* ── reduced motion ─────────────────────────────────────────────────────── */
+
+/* Near-zero rather than none, so code waiting for animationend/transitionend
+   still hears it. Spinners keep turning (slowly): they are the only sign
+   something is loading. JS animations are stopped by AccessibilityProvider. */
+html[data-a11y-motion] *,
+html[data-a11y-motion] *::before,
+html[data-a11y-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+html[data-a11y-motion] .animate-spin {
+  animation-duration: 1.6s !important;
+  animation-iteration-count: infinite !important;
+}
+
+/* The same for anyone who asked their OS for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 1.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* ── strong focus ───────────────────────────────────────────────────────── */
+
+/* Two tones so it shows on any fill: a dark 3px outline with a light gap
+   between it and the control (light ink and dark gap in dark mode). Also
+   drawn for the keyboard-browsed card (list shortcuts) and the selected
+   command palette row, where focus stays in the input. */
+html[data-a11y-focus] {
+  --lh-a11y-focus-ink: #0b0b0c;
+  --lh-a11y-focus-gap: #ffffff;
+}
+html[data-a11y-focus][data-theme='dark'] {
+  --lh-a11y-focus-ink: #ffffff;
+  --lh-a11y-focus-gap: #0b0b0c;
+}
+html[data-a11y-focus] :focus-visible:not(main, #main-content, [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']),
+html[data-a11y-focus] [data-kbd-active],
+html[data-a11y-focus] [cmdk-item][data-selected='true'] {
+  outline: 3px solid var(--lh-a11y-focus-ink) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 2px var(--lh-a11y-focus-gap) !important;
+}
+/* Text fields: the ring inside, so a field in a tight row is never clipped. */
+html[data-a11y-focus] :is(input, textarea, select, [contenteditable='true']):focus-visible {
+  outline-offset: -3px !important;
+  box-shadow: inset 0 0 0 5px var(--lh-a11y-focus-gap) !important;
+}
+
+/* ── reading font ───────────────────────────────────────────────────────── */
+
+/* Arabic and Persian glyphs fall through to Tajawal, which both faces lack.
+   Code, math and editors keep their own faces. */
+html[data-a11y-font='legible'] {
+  --lh-a11y-font: var(--font-a11y-legible), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+html[data-a11y-font='reading'] {
+  --lh-a11y-font: var(--font-a11y-reading), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+}
+html[data-a11y-font] body,
+html[data-a11y-font] body
+  *:not(code, pre, kbd, samp, code *, pre *, .katex, .katex *, .cm-editor, .cm-editor *, .font-mono, .font-mono *, [class*='font-mono'], [class*='font-mono'] *) {
+  font-family: var(--lh-a11y-font) !important;
+}
+
+/* ── text spacing (WCAG 1.4.12) ─────────────────────────────────────────── */
+
+html[data-a11y-spacing] body *:not(code, pre, kbd, samp, code *, pre *, svg, svg *, .katex, .katex *) {
+  line-height: 1.6 !important;
+  word-spacing: 0.16em !important;
+}
+/* Letter spacing breaks joined scripts: Latin, Cyrillic, Greek and CJK only. */
+html[data-a11y-spacing]:not([lang|='ar'], [lang|='fa']) body *:not(code, pre, kbd, samp, code *, pre *, svg, svg *, .katex, .katex *) {
+  letter-spacing: 0.12em !important;
+}
+/* Space after paragraphs where people read: lesson content and long text. */
+html[data-a11y-spacing] :is(.ProseMirror, .prose, [data-lh-reading]) :is(p, ul, ol, blockquote):not(:last-child) {
+  margin-block-end: 2em !important;
+}
+
+/* Labels never get cut off: with bigger text or wider spacing, buttons that
+   are drawn on one line at a fixed height (the kit's buttonClass) wrap and
+   grow instead of clipping their words (WCAG 1.4.4, 1.4.12). */
+html[data-a11y-text] :is(button, a[href], [role='button']).whitespace-nowrap,
+html[data-a11y-spacing] :is(button, a[href], [role='button']).whitespace-nowrap {
+  white-space: normal !important;
+  height: auto !important;
+  min-height: 2.25rem;
+  padding-block: 0.375rem;
+  text-align: center;
+}
+
+/* ── underlined links ───────────────────────────────────────────────────── */
+
+/* Text links only: links drawn as buttons, pills or cards are already
+   unmistakable (a fill, a radius, a *-btn class, or a button-shaped wrapper),
+   and underlining a whole card reads as noise. */
+html[data-a11y-links]
+  a[href]:not([role='button'], [role='tab'], [role='menuitem'], [class*='rounded'], [class*='-btn'], [class*='bg-'], [data-variant], .lh-skip-link):not(
+    :has(img, svg:only-child, h1, h2, h3, h4, [class*='rounded'])
+  ):not([class*='rounded'][class*='bg-'] > a, nav a:has(svg)) {
+  text-decoration-line: underline !important;
+  text-decoration-thickness: max(1px, 0.07em) !important;
+  text-underline-offset: 0.2em !important;
+}
+
+/* ── bigger targets ─────────────────────────────────────────────────────── */
+
+/* Buttons, tabs, menu rows and options at least 32px (WCAG 2.5.8 asks 24).
+   Switches and custom checkboxes keep their look and get an invisible larger
+   hit area instead; native checkboxes and radios grow. */
+html[data-a11y-targets]
+  :is(button, [role='button'], [role='tab'], [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='option'], summary, select):not(
+    [role='switch'], [role='checkbox'], [role='radio'], .lh-skip-link
+  ) {
+  min-height: 2rem;
+  min-width: 2rem;
+}
+html[data-a11y-targets] :is([role='switch'], [role='checkbox'], [role='radio']) {
+  position: relative;
+}
+html[data-a11y-targets] :is([role='switch'], [role='checkbox'], [role='radio'])::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem;
+}
+html[data-a11y-targets] input:is([type='checkbox'], [type='radio']) {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* ── large cursor ───────────────────────────────────────────────────────── */
+
+html[data-a11y-cursor],
+html[data-a11y-cursor] body {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cpath d='M4 2.5v17.2l4.6-4.4 3 6.7 3.1-1.4-3-6.6 6.3-.2z' fill='%23000' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E")
+      7 4,
+    default;
+}
+html[data-a11y-cursor]
+  :is(a[href], button, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='option'], [role='switch'], [role='checkbox'], [role='radio'], label, summary, select, .cursor-pointer, [class*='cursor-pointer']) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 24 24'%3E%3Cpath d='M9 2.8c.9 0 1.6.7 1.6 1.6v6.3l.6-.1c.9-.1 1.7.5 1.8 1.4l.1.3.4-.1c.9-.1 1.7.5 1.8 1.3l.6-.1c.9-.1 1.6.5 1.7 1.4l.4 3.4c.3 2.8-1.6 5.3-4.4 5.7l-1.3.2c-1.9.3-3.8-.5-4.9-2.1L4.1 15c-.5-.7-.3-1.7.4-2.2.7-.5 1.6-.4 2.2.2l.8.9V4.4c0-.9.7-1.6 1.5-1.6z' fill='%23fff' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3C/svg%3E")
+      15 5,
+    pointer !important;
+}
+
+/* ── reading guide (ReadingGuide.tsx) ───────────────────────────────────── */
+
+.lh-reading-guide {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2147482000;
+}
+.lh-reading-guide-shade {
+  position: absolute;
+  inset-inline: 0;
+  background: rgb(0 0 0 / 0.42);
+}
+.lh-reading-guide-shade-bottom {
+  box-shadow: 0 -2px 0 rgb(255 255 255 / 0.65);
+}
+.lh-reading-guide-shade:not(.lh-reading-guide-shade-bottom) {
+  box-shadow: 0 2px 0 rgb(255 255 255 / 0.65);
+}
+
+/* ── Windows contrast themes (forced colors) ────────────────────────────── */
+
+/* The system palette replaces ours; keep what would otherwise vanish with it:
+   focus rings drawn as box-shadows, card edges drawn as shadows, switch state. */
+@media (forced-colors: active) {
+  :focus-visible,
+  [data-kbd-active] {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  .nice-shadow,
+  [role='dialog'],
+  [role='menu'],
+  [role='listbox'] {
+    border: 1px solid CanvasText;
+  }
+  [role='switch'] {
+    border: 1px solid ButtonText;
+  }
+  [role='switch'][data-state='checked'],
+  [role='switch'][aria-checked='true'] {
+    background: Highlight;
+  }
+  .lh-skip-link:focus {
+    border: 2px solid ButtonText;
+  }
+}

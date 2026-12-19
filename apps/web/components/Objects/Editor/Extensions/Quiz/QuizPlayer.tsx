@@ -207,8 +207,8 @@ export function QuizPlayer({ questions, settings }: Props) {
                     const inputId = `${name}-${a.answer_id}`
                     return (
                       <div key={a.answer_id}>
+                        {/* The input sits inside its label: implicit labelling, no id reference to go stale. */}
                         <label
-                          htmlFor={inputId}
                           className={cn(
                             'group flex items-center gap-2 rounded-lg nice-shadow px-2 py-1.5 transition-colors select-none',
                             'max-md:min-h-12 max-md:gap-3 max-md:rounded-xl max-md:px-3 max-md:py-2.5',

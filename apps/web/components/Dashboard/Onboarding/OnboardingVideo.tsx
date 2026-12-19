@@ -6,6 +6,7 @@ import { SpeakerSimpleSlash, ArrowCounterClockwise } from '@phosphor-icons/react
 import { useTranslation } from 'react-i18next'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { onboardingVideo } from './onboardingMedia'
+import { useA11yActive } from '@components/Contexts/AccessibilityContext'
 
 /**
  * A walkthrough video, embedded the way YouTube video activities are (see
@@ -15,7 +16,7 @@ import { onboardingVideo } from './onboardingMedia'
  */
 export default function OnboardingVideo({
   id,
-  autoPlayMuted = false,
+  autoPlayMuted: autoPlayMutedProp = false,
   onEnded,
   endSlot,
   className = '',
@@ -27,6 +28,9 @@ export default function OnboardingVideo({
   className?: string
 }) {
   const { t } = useTranslation()
+  // Accessible mode's "No autoplay" keeps even the silent welcome preview still.
+  const a11y = useA11yActive()
+  const autoPlayMuted = autoPlayMutedProp && !a11y.stopAutoplay
   const { track } = useLHAnalytics('dashboard')
   const v = onboardingVideo(id)
   const player = useRef<YouTubePlayer | null>(null)

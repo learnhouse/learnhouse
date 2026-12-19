@@ -3,6 +3,7 @@ import React from 'react'
 import { createPortal } from 'react-dom'
 import { COMMENTS_SLOT_ID } from '../Header/EditorHeaderControls'
 import { HBADGE, HICON } from '../Header/headerStyles'
+import { useExclusivePanel, useHeaderSlot } from '../Header/sidePanels'
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import type { Editor } from '@tiptap/core'
 import { useTranslation } from 'react-i18next'
@@ -86,18 +87,8 @@ export default function ActivityComments({ editor, activity }: Props) {
   const [anchors, setAnchors] = React.useState<Map<string, CommentAnchor>>(() => new Map())
   const [selectionButton, setSelectionButton] = React.useState<{ top: number; left: number } | null>(null)
   // The header's slot for the comments toggle (EditorHeaderControls)
-  const [commentsSlot, setCommentsSlot] = React.useState<HTMLElement | null>(null)
-  React.useEffect(() => {
-    const find = () => setCommentsSlot(document.getElementById(COMMENTS_SLOT_ID))
-    find()
-    // The header remounts when the editor switches to live editing
-    const observer = new MutationObserver(() => {
-      const el = document.getElementById(COMMENTS_SLOT_ID)
-      setCommentsSlot((prev) => (prev === el ? prev : el))
-    })
-    observer.observe(document.body, { childList: true, subtree: true })
-    return () => observer.disconnect()
-  }, [])
+  const commentsSlot = useHeaderSlot(COMMENTS_SLOT_ID)
+  useExclusivePanel('comments', panelOpen, () => setPanelOpen(false))
 
   const me: CommentAuthor | null = sessionUser
     ? {

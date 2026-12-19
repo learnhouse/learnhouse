@@ -124,10 +124,10 @@ export function SelectBox({
   const tone = inverse
     ? checked
       ? 'bg-white text-neutral-900'
-      : 'ring-1 ring-inset ring-white/40 hover:ring-white/70'
+      : 'ring-1 ring-inset ring-white/40 group-hover/select:ring-white/70'
     : checked
       ? 'bg-neutral-900 text-white'
-      : 'bg-white ring-1 ring-inset ring-neutral-300 hover:ring-neutral-400'
+      : 'bg-white ring-1 ring-inset ring-neutral-300 group-hover/select:ring-neutral-400'
   return (
     <button
       type="button"
@@ -136,9 +136,12 @@ export function SelectBox({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={`h-[18px] w-[18px] shrink-0 rounded-md flex items-center justify-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${tone} ${className}`}
+      // A 24px target (2.5.8) around the same 18px box; the negative margin keeps the layout.
+      className={`group/select -m-[3px] h-6 w-6 shrink-0 rounded-lg flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed ${className}`}
     >
-      {checked && <Check size={12} weight="bold" />}
+      <span aria-hidden="true" className={`h-[18px] w-[18px] rounded-md flex items-center justify-center transition-colors ${tone}`}>
+        {checked && <Check size={12} weight="bold" />}
+      </span>
     </button>
   )
 }

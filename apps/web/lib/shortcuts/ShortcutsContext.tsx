@@ -16,6 +16,7 @@ import {
   isIgnoredTarget,
   tokenFromEvent,
 } from './matcher'
+import { a11yActive } from '@/lib/a11y/preferences'
 
 export type ShortcutGroup = 'global' | 'navigation' | 'page'
 
@@ -51,6 +52,11 @@ const ShortcutsContext = createContext<ShortcutsValue | null>(null)
  * palette read the same list, so a shortcut is never documented in one
  * place and bound in another.
  */
+/** Accessible mode's "single-key shortcuts off" (read per keystroke, so a change applies at once). */
+export function singleKeyShortcutsOff(): boolean {
+  return !!a11yActive('disableSingleKeyShortcuts')
+}
+
 export function ShortcutsProvider({ children }: { children: React.ReactNode }) {
   const [actions, setActions] = useState<ShortcutAction[]>([])
   const [helpOpen, setHelpOpen] = useState(false)
@@ -70,6 +76,14 @@ export function ShortcutsProvider({ children }: { children: React.ReactNode }) {
       if (e.defaultPrevented || e.repeat) return
       const token = tokenFromEvent(e)
       if (!token) return
+      // Accessible mode can turn off every shortcut that starts with a
+      // character key (j, ?, g c…), which speech input and switch users fire
+      // by accident (WCAG 2.1.4). Named keys (arrows, Esc, Enter, Space) and
+      // the ⌘K palette keep working.
+      if (token.length === 1 && singleKeyShortcutsOff()) {
+        matcher.reset()
+        return
+      }
       // Some browsers (Yandex on Android) dispatch synthetic key events on the
       // document itself, which has no getAttribute/closest.
       const target = e.target instanceof Element ? (e.target as HTMLElement) : null

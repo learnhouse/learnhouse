@@ -482,6 +482,17 @@ def test_gallery_alt_text_is_an_accessibility_issue():
     assert [i["code"] for i in issues] == ["image_no_alt"]
 
 
+def test_an_image_marked_decorative_needs_no_alt_text():
+    def codes(**attrs):
+        issues: list[dict] = []
+        course_quality._a11y({"type": "doc", "content": [{"type": "blockImage", "attrs": attrs}]}, {}, issues)
+        return [i["code"] for i in issues]
+
+    assert codes(alt="") == ["image_no_alt"]
+    assert codes(alt="", decorative=None) == ["image_no_alt"]
+    assert codes(alt="", decorative=True) == []
+
+
 def _audit(page: dict, links: list | None = None):
     issues = course_audit._Issues()
     stats: Counter = Counter()

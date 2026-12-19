@@ -462,6 +462,7 @@ function EditCourseContributors(_props: EditCourseContributorsProps) {
                                                             checked={isSelected || false}
                                                             onClick={() => !isExistingContributor && handleUserSelect(user.username)}
                                                             disabled={isExistingContributor}
+                                                            label={t('accessibility.select_item', { name: user.username })}
                                                         />
                                                     </div>
                                                     <UserAvatar
@@ -540,6 +541,7 @@ function EditCourseContributors(_props: EditCourseContributorsProps) {
                             <TableRow className="bg-neutral-50/80 hover:bg-neutral-50/80">
                                 <TableHead className="w-[40px]">
                                     <SelectBox
+                                        label={t('accessibility.select_all')}
                                         checked={masterCheckboxChecked}
                                         disabled={nonCreatorContributors.length === 0}
                                         onClick={() => {
@@ -589,6 +591,7 @@ function EditCourseContributors(_props: EditCourseContributorsProps) {
                                             checked={selectedContributors.includes(contributor.user_id)}
                                             onClick={() => handleContributorSelect(contributor.user_id)}
                                             disabled={contributor.authorship === 'CREATOR'}
+                                            label={t('accessibility.select_item', { name: contributor.user.username })}
                                         />
                                     </TableCell>
                                     <TableCell>

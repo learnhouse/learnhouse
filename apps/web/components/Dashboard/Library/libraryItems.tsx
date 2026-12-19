@@ -122,7 +122,7 @@ const cleanCourseUuid = (uuid?: string) => (uuid || '').replace('course_', '')
 
 function VisibilityChip({ isPublic }: { isPublic?: boolean }) {
   const { t } = useTranslation()
-  if (typeof isPublic !== 'boolean') return <span className="text-sm text-neutral-300">—</span>
+  if (typeof isPublic !== 'boolean') return <span className="text-sm text-neutral-400">—</span>
   return isPublic ? (
     <Chip tone="sky" icon={<Globe size={12} />}>{t('library.public')}</Chip>
   ) : (
@@ -263,7 +263,7 @@ export function FolderCard(props: FolderProps) {
               <span className="text-sm font-semibold text-neutral-900 truncate" dir="auto">
                 {folder.name}
               </span>
-              {folder.public === false && <Lock size={12} className="text-violet-500 shrink-0" aria-label={t('library.private')} />}
+              {folder.public === false && <Lock aria-hidden={false} role="img" size={12} className="text-violet-500 shrink-0" aria-label={t('library.private')} />}
             </span>
             <span className="block text-xs text-neutral-400 tabular-nums">{t('library.dash.item_count', { count })}</span>
           </span>

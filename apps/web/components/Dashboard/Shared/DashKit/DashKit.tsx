@@ -6,6 +6,7 @@ import { Warning, CaretDown, CaretRight, Info, SquaresFour, ListBullets, CircleN
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import AskAtlasButton from '@ee/components/Atlas/AskAtlasButton'
+import { a11yActive } from '@/lib/a11y/preferences'
 
 // The dashboard look first built for assignments, shared so every dashboard
 // page reads as one set: soft white cards, neutral greys, rounded-xl
@@ -189,6 +190,8 @@ export function SearchInput({
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return
+      // Accessible mode can turn single-key shortcuts off (WCAG 2.1.4).
+      if (a11yActive('disableSingleKeyShortcuts')) return
       const target = e.target as HTMLElement | null
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
       e.preventDefault()
@@ -213,6 +216,9 @@ export function SearchInput({
           }
         }}
         placeholder={placeholder}
+        // The placeholder disappears once typing starts; the name must not (1.3.1, 4.1.2).
+        aria-label={placeholder}
+        aria-keyshortcuts="/"
         className="w-full h-9 ps-10 pe-9 text-sm bg-white nice-shadow rounded-xl focus:outline-none focus:ring-2 focus:ring-neutral-900/10 placeholder:text-neutral-400"
       />
       {value ? (
@@ -244,22 +250,49 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void
   ariaLabel?: string
 }) {
+  // A single choice among options, so a radio group (not tabs: there are no
+  // panels). One Tab stop; the arrow keys move and select, like native radios.
+  const groupRef = React.useRef<HTMLDivElement>(null)
+  const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End']
+    if (!keys.includes(e.key) || options.length === 0) return
+    e.preventDefault()
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl'
+    const i = Math.max(0, options.findIndex((o) => o.key === value))
+    let next = i
+    if (e.key === 'Home') next = 0
+    else if (e.key === 'End') next = options.length - 1
+    else {
+      const forward = e.key === 'ArrowDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')
+      next = (i + (forward ? 1 : -1) + options.length) % options.length
+    }
+    onChange(options[next].key)
+    groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
+  }
+  const selectedIndex = options.findIndex((o) => o.key === value)
   return (
-    <div className="inline-flex items-center rounded-xl bg-neutral-200/60 p-1" role="tablist" aria-label={ariaLabel}>
-      {options.map((opt) => (
+    <div
+      ref={groupRef}
+      className="inline-flex items-center rounded-xl bg-neutral-200/60 p-1"
+      role="radiogroup"
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
+    >
+      {options.map((opt, i) => (
         <button
           key={opt.key}
           type="button"
-          role="tab"
-          aria-selected={value === opt.key}
+          role="radio"
+          aria-checked={value === opt.key}
+          tabIndex={value === opt.key || (selectedIndex < 0 && i === 0) ? 0 : -1}
           onClick={() => onChange(opt.key)}
           className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap ${
-            value === opt.key ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.06)]' : 'text-neutral-500 hover:text-neutral-800'
+            value === opt.key ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.06)]' : 'text-neutral-600 hover:text-neutral-900'
           }`}
         >
           {opt.label}
           {opt.count !== undefined && (
-            <span className={`tabular-nums ${value === opt.key ? 'text-neutral-400' : 'text-neutral-400/80'}`}>{opt.count}</span>
+            <span className={`tabular-nums ${value === opt.key ? 'text-neutral-500' : 'text-neutral-400'}`}>{opt.count}</span>
           )}
         </button>
       ))}
@@ -756,14 +789,14 @@ export function ConfirmDialog({
 // `label`) on `tint` (default: neutral grey).
 type AvatarStackPerson = { key: string; src: string; label: string; initials?: string; tint?: string }
 
-function AvatarStackItem({ person, size, showTitle }: { person: AvatarStackPerson; size: number; showTitle: boolean }) {
+function AvatarStackItem({ person, size, showTitle, decorative }: { person: AvatarStackPerson; size: number; showTitle: boolean; decorative?: boolean }) {
   const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
   const title = showTitle ? person.label : undefined
   if (person.src && failedSrc !== person.src) {
     return (
       <img
         src={person.src}
-        alt={person.label}
+        alt={decorative ? '' : person.label}
         title={title}
         onError={() => setFailedSrc(person.src)}
         style={{ width: size, height: size }}
@@ -774,8 +807,9 @@ function AvatarStackItem({ person, size, showTitle }: { person: AvatarStackPerso
   return (
     <span
       title={title}
-      role="img"
-      aria-label={person.label}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : person.label}
+      aria-hidden={decorative || undefined}
       style={{ width: size, height: size }}
       className={`rounded-full ring-2 ring-white text-[10px] font-bold flex items-center justify-center uppercase shrink-0 select-none ${person.tint ?? 'bg-neutral-200 text-neutral-600'}`}
     >
@@ -790,6 +824,7 @@ export function AvatarStack({
   size = 22,
   showTitles = true,
   overlap = 'tight',
+  decorative = false,
 }: {
   people: AvatarStackPerson[]
   max?: number
@@ -798,6 +833,8 @@ export function AvatarStack({
   showTitles?: boolean
   /** 'loose' overlaps less so initials stay readable. */
   overlap?: 'tight' | 'loose'
+  /** Inside a control that already names itself: the faces are not announced one by one. */
+  decorative?: boolean
 }) {
   const shown = people.slice(0, max)
   const rest = people.length - shown.length
@@ -807,11 +844,12 @@ export function AvatarStack({
       {shown.map((p, i) => (
         // Earlier avatars sit on top, so the overlap covers the next one's edge, not this one's initials.
         <span key={p.key} className="relative inline-flex" style={{ zIndex: shown.length - i }}>
-          <AvatarStackItem person={p} size={size} showTitle={showTitles} />
+          <AvatarStackItem person={p} size={size} showTitle={showTitles} decorative={decorative} />
         </span>
       ))}
       {rest > 0 && (
         <span
+          aria-hidden={decorative || undefined}
           style={{ width: size, height: size }}
           className="rounded-full ring-2 ring-white bg-neutral-100 text-neutral-500 text-[10px] font-bold flex items-center justify-center tabular-nums shrink-0"
         >

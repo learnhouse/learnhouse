@@ -14,6 +14,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { queryKeys } from '@/lib/query/keys'
 import { moveTask, sortTasksByOrder } from '@/lib/assignments/taskOrder'
 import { reorderAssignmentTasks } from '@services/courses/assignments'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
 import { BTN_PRIMARY } from '../../_components/assignmentUi'
 
 // The API caps an assignment at this many tasks; past it the add actions hide.
@@ -103,11 +104,15 @@ function AssignmentTasks({ assignment_uuid }: any) {
         }
     }, [selectedUUID, firstTaskUUID, assignmentTaskHook])
 
-    async function handleDragEnd(result: DropResult) {
+    function handleDragEnd(result: DropResult) {
         if (!result.destination || result.destination.index === result.source.index) return
+        reorderTasks(result.source.index, result.destination.index)
+    }
+
+    async function reorderTasks(from: number, to: number) {
         const tasksKey = queryKeys.assignments.tasks(assignment_uuid)
         const previous = queryClient.getQueryData(tasksKey)
-        const reordered = moveTask(tasks, result.source.index, result.destination.index)
+        const reordered = moveTask(tasks, from, to)
         // Show the new order right away; the API call below confirms it.
         queryClient.setQueryData(tasksKey, reordered)
         const res = await reorderAssignmentTasks(
@@ -177,7 +182,7 @@ function AssignmentTasks({ assignment_uuid }: any) {
                         <li
                             ref={draggableProvided.innerRef}
                             {...draggableProvided.draggableProps}
-                            className='mb-1'
+                            className='mb-1 flex items-center gap-1'
                         >
                         <button
                             type='button'
@@ -185,7 +190,7 @@ function AssignmentTasks({ assignment_uuid }: any) {
                             onClick={() => setSelectTask(task.assignment_task_uuid)}
                             data-testid='assignment-task-card'
                             aria-current={isSelected ? 'true' : undefined}
-                            className={`group relative w-full flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-start transition-colors
+                            className={`group relative min-w-0 flex-1 flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-start transition-colors
                                 ${isSelected ? 'bg-neutral-100' : 'hover:bg-neutral-50'}
                                 ${snapshot.isDragging ? 'bg-white nice-shadow' : ''}
                             `}
@@ -211,13 +216,21 @@ function AssignmentTasks({ assignment_uuid }: any) {
                                 </span>
                             )}
                             {tasks.length > 1 && (
-                                <DotsSixVertical
+                                <DotsSixVertical aria-hidden={false} role="img"
                                     size={14}
                                     className='shrink-0 -ms-1 text-neutral-300 opacity-60 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity'
                                     aria-label={t('dashboard.assignments.editor.drag_to_reorder', 'Drag to reorder')}
                                 />
                             )}
                         </button>
+                        <MoveButtons
+                            list='assignment-tasks'
+                            name={task.title || t('dashboard.assignments.editor.untitled_task')}
+                            index={index}
+                            total={tasks.length}
+                            onMove={(to) => reorderTasks(index, to)}
+                            className='flex-col'
+                        />
                         </li>
                         )}
                         </Draggable>

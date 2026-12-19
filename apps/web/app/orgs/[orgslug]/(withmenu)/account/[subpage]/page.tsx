@@ -10,7 +10,7 @@ type MetadataProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-const VALID_SUBPAGES = ['general', 'profile', 'security', 'notifications', 'appearance', 'notes', 'purchases', 'ai-apps']
+const VALID_SUBPAGES = ['general', 'profile', 'security', 'notifications', 'appearance', 'accessibility', 'notes', 'purchases', 'ai-apps']
 
 const getSubpageTitle = (subpage: string): string => {
   const titles: Record<string, string> = {
@@ -19,6 +19,7 @@ const getSubpageTitle = (subpage: string): string => {
     'security': 'Security',
     'notifications': 'Notifications',
     'appearance': 'Appearance',
+    'accessibility': 'Accessibility',
     'notes': 'My notes',
     'purchases': 'Purchases',
     'ai-apps': 'AI apps',

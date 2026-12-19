@@ -14729,7 +14729,7 @@
       "add_block_hint": "Haz clic para añadir un bloque debajo",
       "add_chapter": "Añadir capítulo",
       "alt_text": "Texto alternativo",
-      "alt_text_hint": "Lo leen en voz alta los lectores de pantalla. Déjalo vacío para imágenes puramente decorativas.",
+      "alt_text_hint": "Lo leen en voz alta los lectores de pantalla. Di qué muestra la imagen y por qué está aquí.",
       "alt_text_label": "Describe la imagen",
       "alt_text_placeholder": "Un gráfico de barras que muestra…",
       "audio_link_placeholder": "Pega un enlace a un archivo MP3, WAV, OGG o M4A…",
@@ -15735,7 +15735,10 @@
       "end_time": "Tiempo final",
       "trim_hint": "Por ejemplo 1:30. Déjalo vacío para reproducir hasta el final.",
       "trim": "Recortar",
-      "video_thumbnail_hint": "Se muestra antes de reproducir el vídeo."
+      "video_thumbnail_hint": "Se muestra antes de reproducir el vídeo.",
+      "alt_missing": "Aún no hay texto alternativo. Describe esta imagen o márcala como decorativa.",
+      "decorative": "Imagen decorativa",
+      "decorative_hint": "Los lectores de pantalla la omiten. Úsalo solo cuando la imagen no aporte información."
     },
     "history": {
       "named": "Versión con nombre",
@@ -16893,6 +16896,103 @@
         },
         "guiding_optional": "opcional",
         "answer_key": "Clave de respuestas"
+      }
+    },
+    "a11y_check": {
+      "title": "Revisión de accesibilidad",
+      "title_count": "Revisión de accesibilidad: {{number}} por corregir",
+      "close": "Cerrar la revisión de accesibilidad",
+      "must_fix": "Hay que corregir",
+      "should_fix": "Conviene corregir",
+      "check_yourself": "Compruébalo tú",
+      "none": "No se encontraron problemas",
+      "limits": "Esta revisión encuentra los problemas habituales, no todos. Prueba también la página con el teclado y con un lector de pantalla.",
+      "show": "Ver en la página",
+      "item": "Elemento {{number}}",
+      "save": "Guardar",
+      "mark_checked": "Ya lo comprobé",
+      "fixed": "Corregido. Elementos restantes: {{number}}",
+      "changed": "La página ha cambiado. Inténtalo de nuevo.",
+      "field_alt": "Describe la imagen",
+      "field_title": "Título corto",
+      "field_text": "Texto nuevo",
+      "fixes": {
+        "heading": "Cambiar a título {{level}}",
+        "normal_text": "Convertir en texto normal",
+        "make_heading": "Convertir en título",
+        "header_row": "Usar la primera fila como encabezado",
+        "remove_color": "Quitar el color del texto",
+        "remove_effect": "Quitar el efecto de texto"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Imagen sin texto alternativo",
+          "why": "Describe lo que muestra, para quienes no pueden verla."
+        },
+        "activity_image_no_title": {
+          "title": "Actividad con imagen sin título",
+          "why": "Los lectores de pantalla leen el título para describir la imagen."
+        },
+        "audio_no_transcript": {
+          "title": "Audio sin transcripción",
+          "why": "Añade la transcripción en el bloque de audio, para quienes no pueden oírlo."
+        },
+        "table_no_header": {
+          "title": "Tabla sin encabezados",
+          "why": "Los lectores de pantalla usan los encabezados para explicar cada celda."
+        },
+        "button_no_text": {
+          "title": "Botón sin texto",
+          "why": "Di qué ocurre al pulsarlo."
+        },
+        "low_contrast": {
+          "title": "Texto difícil de leer",
+          "why": "Su color se parece demasiado al del fondo."
+        },
+        "alt_weak": {
+          "title": "El texto alternativo no describe nada",
+          "why": "Un nombre de archivo o una palabra como «imagen» no dice lo que muestra."
+        },
+        "vague_link": {
+          "title": "Texto de enlace poco claro",
+          "why": "Di adónde lleva. «Haz clic aquí» no significa nada por sí solo."
+        },
+        "link_url": {
+          "title": "Dirección web como texto del enlace",
+          "why": "Los lectores de pantalla la deletrean. Usa unas pocas palabras."
+        },
+        "heading_h1": {
+          "title": "Título 1 dentro de la página",
+          "why": "El nombre de la página ya es el título 1, así que las secciones empiezan en el título 2."
+        },
+        "heading_skip": {
+          "title": "Nivel de título omitido",
+          "why": "Los títulos bajan de nivel de uno en uno, para que se entienda la estructura."
+        },
+        "heading_empty": {
+          "title": "Título vacío",
+          "why": "Los lectores de pantalla anuncian un título sin contenido."
+        },
+        "fake_heading": {
+          "title": "Texto en negrita usado como título",
+          "why": "Conviértelo en un título real para que se pueda saltar a él."
+        },
+        "embed_no_title": {
+          "title": "Contenido incrustado sin nombre",
+          "why": "Di qué es en pocas palabras."
+        },
+        "chart_no_title": {
+          "title": "Gráfico sin título",
+          "why": "Di de qué trata el gráfico."
+        },
+        "video_captions": {
+          "title": "¿Este vídeo tiene subtítulos?",
+          "why": "Quienes no pueden oírlo necesitan subtítulos o una transcripción en la página."
+        },
+        "pdf_review": {
+          "title": "¿Este PDF es accesible?",
+          "why": "Necesita texto real, títulos y textos alternativos propios, o el mismo contenido en la página."
+        }
       }
     }
   },
@@ -33705,5 +33805,89 @@
       "voided": "Anulada",
       "load_more": "Cargar más"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Enlaces de salto",
+    "skip_to_content": "Saltar al contenido principal",
+    "open_settings": "Ajustes de accesibilidad",
+    "title": "Accesibilidad",
+    "dialog_subtitle": "Los cambios se aplican al instante: la página de fondo es tu vista previa.",
+    "account_subtitle": "Haz que LearnHouse sea más fácil de ver, leer y usar. Tu configuración te sigue en todos tus dispositivos.",
+    "mode": "Modo accesible",
+    "mode_hint": "Texto más grande, más contraste y foco, movimiento más calmado y subtítulos activados, con un solo interruptor. Ajusta cada opción abajo.",
+    "use_recommended": "Usar los ajustes recomendados",
+    "reset": "Restablecer",
+    "status_on": "El modo accesible está activado",
+    "status_off": "El modo accesible está desactivado",
+    "saved_account": "Guardado en tu cuenta",
+    "saved_browser": "Guardado en este navegador",
+    "section_seeing": "Visión",
+    "section_reading": "Lectura",
+    "section_motion": "Movimiento y multimedia",
+    "section_input": "Teclado y puntero",
+    "text_size": "Tamaño del texto",
+    "text_size_hint": "Agranda el texto y la interfaz que lo rodea.",
+    "text_size_default": "Predeterminado",
+    "text_size_large": "Grande",
+    "text_size_larger": "Más grande",
+    "text_size_largest": "Máximo",
+    "high_contrast": "Alto contraste",
+    "high_contrast_hint": "Texto secundario más oscuro, bordes visibles y sin grises tenues.",
+    "font": "Fuente de lectura",
+    "font_hint": "Hyperlegible separa las letras que se parecen. Lexend ensancha las letras y el espaciado para leer con más facilidad.",
+    "font_default": "Predeterminada",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Subrayar enlaces",
+    "underline_links_hint": "Los enlaces nunca dependen solo del color.",
+    "large_cursor": "Puntero grande",
+    "large_cursor_hint": "Un puntero de ratón más grande y fácil de seguir.",
+    "text_spacing": "Espaciado del texto",
+    "text_spacing_hint": "Líneas más altas y más espacio entre letras, palabras y párrafos.",
+    "reading_guide": "Guía de lectura",
+    "reading_guide_hint": "Una franja sigue a tu puntero y oscurece el resto de la página para que no pierdas el hilo.",
+    "reduce_motion": "Reducir movimiento",
+    "reduce_motion_hint": "Detiene animaciones, transiciones y desplazamiento suave. También se aplica cuando tu dispositivo pide menos movimiento.",
+    "captions": "Subtítulos y transcripciones",
+    "captions_hint": "Los vídeos empiezan con subtítulos y la transcripción abierta.",
+    "stop_autoplay": "Sin reproducción automática",
+    "stop_autoplay_hint": "Los vídeos nunca empiezan solos.",
+    "strong_focus": "Foco muy visible",
+    "strong_focus_hint": "Un contorno grueso muestra qué tiene el foco del teclado, sobre cualquier fondo.",
+    "large_targets": "Zonas de clic más grandes",
+    "large_targets_hint": "Botones, pestañas y casillas tienen un área más grande para hacer clic o tocar.",
+    "single_key_off": "Desactivar atajos de una tecla",
+    "single_key_off_hint": "Para entrada por voz y usuarios de pulsadores: atajos como J, K o ? dejan de activarse. ⌘K / Ctrl K sigue abriendo la búsqueda.",
+    "zoom_tip": "¿Necesitas más? El zoom del navegador (⌘ + o Ctrl +) funciona en todas las páginas y cambia al diseño de móvil al crecer.",
+    "keyboard_tip": "Muévete con Tab, abre con Intro y cierra con Esc. En las páginas de aprendizaje, pulsa ? para ver todos los atajos de teclado.",
+    "button_label": "Ajustes de accesibilidad",
+    "button_label_on": "Ajustes de accesibilidad (modo accesible activado)",
+    "on_badge": "Activado",
+    "turn_on": "Activar el modo accesible",
+    "turn_off": "Desactivar el modo accesible",
+    "shortcuts_off_notice": "Los atajos de una tecla están desactivados en tus ajustes de accesibilidad.",
+    "shortcuts_turn_on": "Volver a activar",
+    "lesson_content": "Contenido de la lección",
+    "remove_item": "Quitar {{name}}",
+    "select_item": "Seleccionar {{name}}",
+    "select_all": "Seleccionar todo",
+    "reorder_item": "Arrastra para reordenar {{name}}",
+    "more_actions": "Más acciones",
+    "draggable": "arrastrable",
+    "text_style": "Estilo de texto",
+    "move_item_up": "Mover {{name}} hacia arriba",
+    "move_item_down": "Mover {{name}} hacia abajo",
+    "move_item_earlier": "Mover {{name}} antes",
+    "move_item_later": "Mover {{name}} después",
+    "moved_to_position": "{{name}} movido a la posición {{position}} de {{total}}",
+    "moved_to_chapter": "{{name}} movido a {{chapter}}",
+    "move_to_chapter": "Mover a capítulo",
+    "move_item_to_chapter": "Mover {{name}} a otro capítulo",
+    "add_to": "Añadir a…",
+    "add_item_to": "Añadir {{name}} a una actividad",
+    "added_to": "{{name}} añadido a {{target}}",
+    "item_number": "Elemento {{number}}",
+    "block_moved_up": "Bloque movido hacia arriba",
+    "block_moved_down": "Bloque movido hacia abajo"
   }
 }

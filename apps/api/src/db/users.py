@@ -1,7 +1,8 @@
 import json
 from typing import Literal, Optional, TYPE_CHECKING
 from datetime import datetime
-from pydantic import BaseModel, EmailStr, computed_field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, computed_field, field_validator, model_validator
+from pydantic.alias_generators import to_camel
 from sqlmodel import Field, SQLModel
 from sqlalchemy import JSON, Boolean, Column, Index
 from sqlalchemy.dialects.postgresql import JSONB
@@ -119,6 +120,37 @@ class UserRead(UserBase):
 
 
 UiTheme = Literal["light", "dark"]
+A11yTextScale = Literal[100, 112, 125, 150]
+A11yFont = Literal["default", "legible", "reading"]
+
+
+class AccessibilityPreferences(BaseModel):
+    """Accessible mode: the reader's display and input adjustments.
+
+    Mirrors the web app's ``lib/a11y/preferences.ts``; the wire and stored
+    format is camelCase like the rest of that blob (``textScale``). Every field
+    has the standard-look default, so a client that sends only some fields
+    still stores a complete setup, and unknown keys are dropped. ``enabled``
+    is the mode itself: while it is false nothing applies, but the other
+    fields are kept so turning the mode back on restores the reader's setup.
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="ignore")
+
+    enabled: bool = False
+    text_scale: A11yTextScale = 100
+    high_contrast: bool = False
+    reduce_motion: bool = False
+    strong_focus: bool = False
+    font: A11yFont = "default"
+    text_spacing: bool = False
+    underline_links: bool = False
+    large_targets: bool = False
+    large_cursor: bool = False
+    reading_guide: bool = False
+    disable_single_key_shortcuts: bool = False
+    captions: bool = False
+    stop_autoplay: bool = False
 
 
 class UserPreferences(BaseModel):
@@ -126,16 +158,21 @@ class UserPreferences(BaseModel):
 
     Only what the client may set is modelled; unknown keys in the stored blob
     are ignored on read. ``theme`` is None until the user picks one (the web
-    app then keeps the per-browser choice, light by default).
+    app then keeps the per-browser choice, light by default);
+    ``accessibility`` is None until the user changes an accessible mode
+    setting.
     """
 
     theme: Optional[UiTheme] = None
+    accessibility: Optional[AccessibilityPreferences] = None
 
 
 class UserPreferencesUpdate(BaseModel):
-    """A partial update: only the fields sent are changed."""
+    """A partial update: only the fields sent are changed. ``accessibility``
+    is replaced as a whole (clients send their full setup)."""
 
     theme: Optional[UiTheme] = None
+    accessibility: Optional[AccessibilityPreferences] = None
 
 
 class UserReadPublic(SQLModel):

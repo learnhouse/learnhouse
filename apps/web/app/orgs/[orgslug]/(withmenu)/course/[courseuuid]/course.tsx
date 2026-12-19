@@ -389,8 +389,8 @@ const CourseClient = (props: any) => {
     const locked = !!activity.is_locked
     const dripped = locked && !!chapter.drip_locked
     if (dripped) return <DripIcon reason={chapter.drip_reason} size={16} />
-    if (locked) return <LockSimple size={16} className="text-neutral-400" aria-label={t('course.locked', 'Locked')} />
-    if (isActivityDone(activity)) return <CheckCircle size={18} weight="fill" className="text-teal-500" aria-label={t('common.completed')} />
+    if (locked) return <LockSimple aria-hidden={false} role="img" size={16} className="text-neutral-400" aria-label={t('course.locked', 'Locked')} />
+    if (isActivityDone(activity)) return <CheckCircle aria-hidden={false} role="img" size={18} weight="fill" className="text-teal-500" aria-label={t('common.completed')} />
     return <Circle size={18} className="text-neutral-300" aria-hidden="true" />
   }
 
@@ -459,18 +459,18 @@ const CourseClient = (props: any) => {
                 )}
               </div>
 
-              {/* Side column: start / continue, paths, authors and updates. */}
-              <aside className="w-full md:w-1/4 min-w-0 space-y-4">
+              {/* Side column: start / continue, paths, authors and updates (part of the page's main content, not a landmark of its own). */}
+              <div className="w-full md:w-1/4 min-w-0 space-y-4">
                 <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
                 <CoursePaths courseUuid={course.course_uuid} orgslug={orgslug} />
                 <div className="bg-white rounded-2xl nice-shadow p-4">
-                  <p className="text-xs font-semibold text-neutral-400 mb-3">{t('courses.authors_and_updates')}</p>
+                  <p className="text-xs font-semibold text-neutral-500 mb-3">{t('courses.authors_and_updates')}</p>
                   <CourseProvider courseuuid={course.course_uuid} lang={contentLang.lang || undefined}>
                     <CourseAuthors authors={course.authors} />
                   </CourseProvider>
                 </div>
                 <CourseContributorsStrip courseUuid={course.course_uuid} />
-              </aside>
+              </div>
             </div>
 
             <div className="mt-10 space-y-10">
@@ -568,7 +568,8 @@ const CourseClient = (props: any) => {
                           <button
                             type="button"
                             aria-expanded={isExpanded}
-                            aria-controls={panelId}
+                            // The panel is only rendered while open.
+                            aria-controls={isExpanded ? panelId : undefined}
                             onClick={() => setExpandedChapters((prev) => ({ ...prev, [chapter.chapter_uuid]: !isExpanded }))}
                             className="w-full flex items-center gap-3 px-4 sm:px-5 py-4 text-start hover:bg-neutral-50/70 transition-colors"
                           >

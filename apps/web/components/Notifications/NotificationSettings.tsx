@@ -76,7 +76,8 @@ function CategoryMatrix({
                 {CHANNELS.map(({ key, Icon: ChIcon }) => {
                   const disabled = key !== 'in_app' && !row.in_app
                   return (
-                    <label key={key} className="flex w-16 flex-col items-center gap-1">
+                    // Not a <label>: the switch names itself, and the channel text is hidden on wide screens.
+                    <div key={key} className="flex w-16 flex-col items-center gap-1">
                       <span className="flex items-center gap-1 text-[10.5px] font-semibold text-neutral-400 sm:hidden">
                         <ChIcon size={12} />
                         {t(`notifications.channels.${key}`)}
@@ -87,7 +88,7 @@ function CategoryMatrix({
                         onCheckedChange={(on) => onToggle(c, key, on)}
                         aria-label={`${t(`notifications.categories.${c}`)}: ${t(`notifications.channels.${key}`)}`}
                       />
-                    </label>
+                    </div>
                   )
                 })}
               </div>

@@ -30,7 +30,7 @@ export function RubricLevels({
     <fieldset className='min-w-0' aria-invalid={error || undefined}>
       <legend className='flex w-full items-baseline gap-2'>
         {typeof index === 'number' && (
-          <span className='text-[11px] font-semibold uppercase tracking-wide text-neutral-400 tabular-nums'>
+          <span className='text-[11px] font-semibold uppercase tracking-wide text-neutral-500 tabular-nums'>
             {t('peer_review.common.criterion_n', { n: index + 1 })}
           </span>
         )}

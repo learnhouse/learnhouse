@@ -132,9 +132,9 @@ export default function NotificationsCenter({ audience = 'personal' }: { audienc
               {t('notifications.mark_all_read')}
             </Button>
           )}
-          <Link href={getUriWithOrg(orgslug, settingsHref)} className={buttonClass('secondary', 'sm')} aria-label={t('notifications.settings')}>
-            <GearSix size={14} />
-            <span className="hidden sm:inline">{audience === 'admin' ? t('notifications.routing.short') : t('notifications.settings')}</span>
+          <Link href={getUriWithOrg(orgslug, settingsHref)} className={buttonClass('secondary', 'sm')}>
+            <GearSix aria-hidden="true" size={14} />
+            <span className="max-sm:sr-only">{audience === 'admin' ? t('notifications.routing.short') : t('notifications.settings')}</span>
           </Link>
         </div>
       </div>

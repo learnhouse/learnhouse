@@ -28,7 +28,7 @@ import {
 type Commit = (_fn: (_qs: QuizQuestion[]) => QuizQuestion[]) => void
 
 const CHIP =
-  'inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40'
+  'inline-flex min-h-6 items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40'
 const ICON_BTN =
   'shrink-0 w-6 h-6 flex items-center justify-center rounded-md text-neutral-400 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40'
 

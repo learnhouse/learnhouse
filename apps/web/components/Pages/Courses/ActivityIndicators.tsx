@@ -297,7 +297,7 @@ function ActivityIndicators(props: Props) {
         )}
 
         <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-neutral-400 tabular-nums">{chapterOf}</span>
+          <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-neutral-500 tabular-nums">{chapterOf}</span>
           <span className="min-w-0 truncate text-sm font-semibold text-neutral-900">
             {emoji && (
               <span aria-hidden="true" className="me-1">
@@ -309,7 +309,7 @@ function ActivityIndicators(props: Props) {
           <span className="shrink-0 text-xs text-neutral-500 tabular-nums">· {activityOf}</span>
         </div>
 
-        <span className="hidden md:inline shrink-0 text-xs text-neutral-400 tabular-nums">{overall}</span>
+        <span className="hidden md:inline shrink-0 text-xs text-neutral-500 tabular-nums">{overall}</span>
 
         <Popover open={outlineOpen} onOpenChange={setOutlineOpen}>
           <PopoverTrigger asChild>

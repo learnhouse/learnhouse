@@ -321,7 +321,9 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
       <button
         type="button"
         onClick={openProgress}
-        aria-label={t('courses.view_course_progress', { completed: completedActivities, total: totalActivities })}
+        // Named by what it shows ("Course progress 40%, 2 of 5 completed"),
+        // so voice users can say the words on screen (WCAG 2.5.3).
+        aria-haspopup="dialog"
         className="w-full text-start rounded-xl -m-1 p-1 hover:bg-neutral-50 transition-colors"
       >
         <div className="flex items-baseline justify-between gap-3">

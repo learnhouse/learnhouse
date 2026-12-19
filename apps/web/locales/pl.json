@@ -14990,7 +14990,7 @@
       "add_block_hint": "Kliknij, aby dodać blok poniżej",
       "add_chapter": "Dodaj rozdział",
       "alt_text": "Tekst alternatywny",
-      "alt_text_hint": "Odczytywany na głos przez czytniki ekranu. Zostaw puste dla obrazów czysto dekoracyjnych.",
+      "alt_text_hint": "Odczytywany na głos przez czytniki ekranu. Napisz, co przedstawia obraz i dlaczego tu jest.",
       "alt_text_label": "Opisz obraz",
       "alt_text_placeholder": "Wykres słupkowy pokazujący…",
       "audio_link_placeholder": "Wklej link do pliku MP3, WAV, OGG lub M4A…",
@@ -16012,7 +16012,10 @@
       "end_time": "Czas końca",
       "trim_hint": "Na przykład 1:30. Zostaw puste, aby odtwarzać do końca.",
       "trim": "Przytnij",
-      "video_thumbnail_hint": "Wyświetlana przed odtworzeniem filmu."
+      "video_thumbnail_hint": "Wyświetlana przed odtworzeniem filmu.",
+      "alt_missing": "Brak tekstu alternatywnego. Opisz ten obraz lub oznacz go jako dekoracyjny.",
+      "decorative": "Obraz dekoracyjny",
+      "decorative_hint": "Czytniki ekranu go pomijają. Używaj tylko wtedy, gdy obraz nie wnosi informacji."
     },
     "history": {
       "named": "Wersja nazwana",
@@ -17197,6 +17200,103 @@
         },
         "guiding_optional": "opcjonalnie",
         "answer_key": "Klucz odpowiedzi"
+      }
+    },
+    "a11y_check": {
+      "title": "Sprawdzanie dostępności",
+      "title_count": "Sprawdzanie dostępności, do poprawy: {{number}}",
+      "close": "Zamknij sprawdzanie dostępności",
+      "must_fix": "Wymaga poprawy",
+      "should_fix": "Warto poprawić",
+      "check_yourself": "Sprawdź samodzielnie",
+      "none": "Nie znaleziono problemów",
+      "limits": "To sprawdzanie wykrywa typowe problemy, ale nie wszystkie. Wypróbuj stronę także z klawiaturą i czytnikiem ekranu.",
+      "show": "Pokaż na stronie",
+      "item": "Element {{number}}",
+      "save": "Zapisz",
+      "mark_checked": "Sprawdzone",
+      "fixed": "Poprawiono. Pozostało elementów: {{number}}",
+      "changed": "Strona się zmieniła. Spróbuj ponownie.",
+      "field_alt": "Opisz obraz",
+      "field_title": "Krótki tytuł",
+      "field_text": "Nowy tekst",
+      "fixes": {
+        "heading": "Zmień na nagłówek {{level}}",
+        "normal_text": "Zamień na zwykły tekst",
+        "make_heading": "Zamień na nagłówek",
+        "header_row": "Ustaw pierwszy wiersz jako nagłówek",
+        "remove_color": "Usuń kolor tekstu",
+        "remove_effect": "Usuń efekt tekstu"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Obraz bez tekstu alternatywnego",
+          "why": "Opisz, co przedstawia, dla osób, które go nie widzą."
+        },
+        "activity_image_no_title": {
+          "title": "Ćwiczenie z obrazem bez tytułu",
+          "why": "Czytniki ekranu odczytują tytuł jako opis obrazu."
+        },
+        "audio_no_transcript": {
+          "title": "Nagranie bez transkrypcji",
+          "why": "Dodaj transkrypcję w bloku audio, dla osób, które nie słyszą."
+        },
+        "table_no_header": {
+          "title": "Tabela bez nagłówków",
+          "why": "Czytniki ekranu używają nagłówków, aby wyjaśnić każdą komórkę."
+        },
+        "button_no_text": {
+          "title": "Przycisk bez tekstu",
+          "why": "Napisz, co się stanie po naciśnięciu."
+        },
+        "low_contrast": {
+          "title": "Tekst jest trudny do odczytania",
+          "why": "Jego kolor jest zbyt podobny do tła."
+        },
+        "alt_weak": {
+          "title": "Tekst alternatywny nie jest opisem",
+          "why": "Nazwa pliku lub słowo „obraz” nie mówi, co on przedstawia."
+        },
+        "vague_link": {
+          "title": "Niejasny tekst linku",
+          "why": "Napisz, dokąd prowadzi. Samo „kliknij tutaj” nic nie znaczy."
+        },
+        "link_url": {
+          "title": "Adres strony jako tekst linku",
+          "why": "Czytniki ekranu go literują. Użyj zamiast tego kilku słów."
+        },
+        "heading_h1": {
+          "title": "Nagłówek 1 na stronie",
+          "why": "Nazwa strony jest już nagłówkiem 1, więc sekcje zaczynają się od nagłówka 2."
+        },
+        "heading_skip": {
+          "title": "Pominięty poziom nagłówka",
+          "why": "Nagłówki schodzą o jeden poziom naraz, aby układ był zrozumiały."
+        },
+        "heading_empty": {
+          "title": "Pusty nagłówek",
+          "why": "Czytniki ekranu zapowiadają nagłówek bez treści."
+        },
+        "fake_heading": {
+          "title": "Pogrubiony tekst jako nagłówek",
+          "why": "Zrób z niego prawdziwy nagłówek, aby można było do niego przejść."
+        },
+        "embed_no_title": {
+          "title": "Osadzona treść bez nazwy",
+          "why": "Napisz w kilku słowach, co to jest."
+        },
+        "chart_no_title": {
+          "title": "Wykres bez tytułu",
+          "why": "Napisz, czego dotyczy wykres."
+        },
+        "video_captions": {
+          "title": "Czy ten film ma napisy?",
+          "why": "Osoby, które nie słyszą, potrzebują napisów lub transkrypcji na stronie."
+        },
+        "pdf_review": {
+          "title": "Czy ten PDF jest dostępny?",
+          "why": "Potrzebuje prawdziwego tekstu, nagłówków i własnych tekstów alternatywnych albo tej samej treści na stronie."
+        }
       }
     }
   },
@@ -34494,5 +34594,89 @@
       "voided": "Unieważniony",
       "load_more": "Wczytaj więcej"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Linki pomijania",
+    "skip_to_content": "Przejdź do treści głównej",
+    "open_settings": "Ustawienia dostępności",
+    "title": "Dostępność",
+    "dialog_subtitle": "Zmiany działają od razu: strona w tle to Twój podgląd.",
+    "account_subtitle": "Spraw, by LearnHouse był łatwiejszy do oglądania, czytania i obsługi. Twoje ustawienia działają na każdym urządzeniu.",
+    "mode": "Tryb dostępności",
+    "mode_hint": "Większy tekst, mocniejszy kontrast i fokus, spokojniejszy ruch i włączone napisy, jednym przełącznikiem. Dostosuj każdą opcję poniżej.",
+    "use_recommended": "Użyj zalecanych ustawień",
+    "reset": "Resetuj",
+    "status_on": "Tryb dostępności jest włączony",
+    "status_off": "Tryb dostępności jest wyłączony",
+    "saved_account": "Zapisano na Twoim koncie",
+    "saved_browser": "Zapisano w tej przeglądarce",
+    "section_seeing": "Widzenie",
+    "section_reading": "Czytanie",
+    "section_motion": "Ruch i multimedia",
+    "section_input": "Klawiatura i wskaźnik",
+    "text_size": "Rozmiar tekstu",
+    "text_size_hint": "Powiększa tekst i interfejs wokół niego.",
+    "text_size_default": "Domyślny",
+    "text_size_large": "Duży",
+    "text_size_larger": "Większy",
+    "text_size_largest": "Największy",
+    "high_contrast": "Wysoki kontrast",
+    "high_contrast_hint": "Ciemniejszy tekst pomocniczy, widoczne obramowania, bez bladych szarości.",
+    "font": "Czcionka do czytania",
+    "font_hint": "Hyperlegible odróżnia podobne litery. Lexend poszerza litery i odstępy, by łatwiej się czytało.",
+    "font_default": "Domyślna",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Podkreślaj linki",
+    "underline_links_hint": "Linki nigdy nie opierają się tylko na kolorze.",
+    "large_cursor": "Duży wskaźnik",
+    "large_cursor_hint": "Większy wskaźnik myszy, łatwiejszy do śledzenia.",
+    "text_spacing": "Odstępy w tekście",
+    "text_spacing_hint": "Wyższe wiersze i więcej miejsca między literami, słowami i akapitami.",
+    "reading_guide": "Linijka do czytania",
+    "reading_guide_hint": "Pasek podąża za wskaźnikiem i przyciemnia resztę strony, żeby nie zgubić miejsca.",
+    "reduce_motion": "Ogranicz ruch",
+    "reduce_motion_hint": "Zatrzymuje animacje, przejścia i płynne przewijanie. Działa też, gdy urządzenie prosi o mniej ruchu.",
+    "captions": "Napisy i transkrypcje",
+    "captions_hint": "Filmy startują z włączonymi napisami i otwartą transkrypcją.",
+    "stop_autoplay": "Bez autoodtwarzania",
+    "stop_autoplay_hint": "Filmy nigdy nie startują same.",
+    "strong_focus": "Wyraźny fokus",
+    "strong_focus_hint": "Gruba ramka pokazuje, co ma fokus klawiatury, na każdym tle.",
+    "large_targets": "Większe obszary kliknięcia",
+    "large_targets_hint": "Przyciski, karty i pola wyboru dostają większy obszar do kliknięcia lub dotknięcia.",
+    "single_key_off": "Wyłącz skróty jednoklawiszowe",
+    "single_key_off_hint": "Dla sterowania głosem i przełącznikami: skróty takie jak J, K czy ? przestają działać. ⌘K / Ctrl K nadal otwiera wyszukiwanie.",
+    "zoom_tip": "Potrzebujesz więcej? Powiększenie przeglądarki (⌘ + lub Ctrl +) działa na każdej stronie i przy większej skali przechodzi na układ telefonu.",
+    "keyboard_tip": "Przechodź klawiszem Tab, otwieraj Enterem, zamykaj Esc. Na stronach nauki naciśnij ?, by zobaczyć wszystkie skróty.",
+    "button_label": "Ustawienia dostępności",
+    "button_label_on": "Ustawienia dostępności (tryb dostępności włączony)",
+    "on_badge": "Wł.",
+    "turn_on": "Włącz tryb dostępności",
+    "turn_off": "Wyłącz tryb dostępności",
+    "shortcuts_off_notice": "Skróty jednoklawiszowe są wyłączone w Twoich ustawieniach dostępności.",
+    "shortcuts_turn_on": "Włącz ponownie",
+    "lesson_content": "Treść lekcji",
+    "remove_item": "Usuń {{name}}",
+    "select_item": "Zaznacz {{name}}",
+    "select_all": "Zaznacz wszystko",
+    "reorder_item": "Przeciągnij, aby zmienić kolejność: {{name}}",
+    "more_actions": "Więcej działań",
+    "draggable": "przeciągalny",
+    "text_style": "Styl tekstu",
+    "move_item_up": "Przenieś {{name}} w górę",
+    "move_item_down": "Przenieś {{name}} w dół",
+    "move_item_earlier": "Przenieś {{name}} wcześniej",
+    "move_item_later": "Przenieś {{name}} później",
+    "moved_to_position": "Przeniesiono {{name}} na pozycję {{position}} z {{total}}",
+    "moved_to_chapter": "Przeniesiono {{name}} do: {{chapter}}",
+    "move_to_chapter": "Przenieś do rozdziału",
+    "move_item_to_chapter": "Przenieś {{name}} do innego rozdziału",
+    "add_to": "Dodaj do…",
+    "add_item_to": "Dodaj {{name}} do aktywności",
+    "added_to": "Dodano {{name}} do: {{target}}",
+    "item_number": "Element {{number}}",
+    "block_moved_up": "Przeniesiono blok w górę",
+    "block_moved_down": "Przeniesiono blok w dół"
   }
 }

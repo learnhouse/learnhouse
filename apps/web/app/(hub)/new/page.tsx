@@ -251,7 +251,7 @@ function NameStep({
                 (checking ? (
                   <CircleNotch size={13} className="animate-spin text-neutral-400" />
                 ) : slug ? (
-                  <CheckCircle size={14} weight="fill" className="text-emerald-600" aria-label={t('onb2.new.available')} />
+                  <CheckCircle aria-hidden={false} role="img" size={14} weight="fill" className="text-emerald-600" aria-label={t('onb2.new.available')} />
                 ) : null)}
               <button type="button" onClick={() => setEditing(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-neutral-500 hover:text-neutral-900">
                 <PencilSimple size={12} />

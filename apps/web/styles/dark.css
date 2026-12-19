@@ -1263,7 +1263,27 @@ html[data-theme='dark']:not(:has([data-adm-theme])) ::-webkit-scrollbar-thumb {
   background-color: rgb(255 255 255 / 0.14);
 }
 
+/* The search-result preview (SEO settings) follows Google's own dark results
+   page: its link blue there, not the light page's #1a0dab on a dark card. */
+html[data-theme='dark'] .lh-serp-title {
+  color: #8ab4f8;
+}
+
 /* ── 6. keep-light scopes ──────────────────────────────────────────────── */
+
+/* Inside a light scope, an org without an accent of its own gets the light
+   theme's (the fallbacks, near-black) instead of dark mode's light ink, which
+   would be white-on-white there (a landing page card's "more" link). */
+html[data-theme='dark']:not(:has([data-adm-theme])) .lh-theme:not([data-lh-accent]) :is(.lh-keep-light, [data-lh-user-content]) {
+  --lh-accent: initial;
+  --lh-accent-hover: initial;
+  --lh-accent-active: initial;
+  --lh-accent-contrast: initial;
+  --lh-accent-soft: initial;
+  --lh-accent-soft-hover: initial;
+  --lh-accent-ink: initial;
+  --lh-ring: initial;
+}
 
 html[data-theme='dark'] :is(.lh-keep-light, [data-lh-user-content]) {
   --lhd-canvas: #f8f8f8;

@@ -14466,7 +14466,7 @@
       "add_block_hint": "点击在下方添加区块",
       "add_chapter": "添加章节",
       "alt_text": "替代文字",
-      "alt_text_hint": "屏幕阅读器会朗读此内容。纯装饰性图片可留空。",
+      "alt_text_hint": "屏幕阅读器会朗读此内容。说明图片展示了什么以及为何放在这里。",
       "alt_text_label": "描述图片",
       "alt_text_placeholder": "一张显示……的条形图",
       "audio_link_placeholder": "粘贴 MP3、WAV、OGG 或 M4A 文件的链接…",
@@ -15455,7 +15455,10 @@
       "end_time": "结束时间",
       "trim_hint": "例如 1:30。留空即播放到结尾。",
       "trim": "裁剪",
-      "video_thumbnail_hint": "在视频播放前显示。"
+      "video_thumbnail_hint": "在视频播放前显示。",
+      "alt_missing": "尚无替代文本。请描述此图片或将其标记为装饰性图片。",
+      "decorative": "装饰性图片",
+      "decorative_hint": "屏幕阅读器会跳过它。仅当图片不包含任何信息时使用。"
     },
     "history": {
       "named": "版本已命名",
@@ -16586,6 +16589,103 @@
         },
         "guiding_optional": "可选",
         "answer_key": "答案"
+      }
+    },
+    "a11y_check": {
+      "title": "无障碍检查",
+      "title_count": "无障碍检查：{{number}} 项待修复",
+      "close": "关闭无障碍检查",
+      "must_fix": "必须修复",
+      "should_fix": "建议修复",
+      "check_yourself": "请自行检查",
+      "none": "未发现问题",
+      "limits": "此检查只能发现常见问题，并非全部。也请用键盘和屏幕阅读器试用此页面。",
+      "show": "在页面上显示",
+      "item": "第 {{number}} 项",
+      "save": "保存",
+      "mark_checked": "我已检查",
+      "fixed": "已修复。剩余项目：{{number}}",
+      "changed": "页面已更改，请重试。",
+      "field_alt": "描述图片",
+      "field_title": "简短标题",
+      "field_text": "新文本",
+      "fixes": {
+        "heading": "改为标题 {{level}}",
+        "normal_text": "转为普通文本",
+        "make_heading": "转为标题",
+        "header_row": "将首行设为表头",
+        "remove_color": "移除文字颜色",
+        "remove_effect": "移除文字效果"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "图片缺少替代文本",
+          "why": "为看不见的人描述图片内容。"
+        },
+        "activity_image_no_title": {
+          "title": "图片活动缺少标题",
+          "why": "屏幕阅读器会朗读此标题来描述图片。"
+        },
+        "audio_no_transcript": {
+          "title": "音频缺少文字稿",
+          "why": "请在音频块中添加文字稿，方便听不见的人。"
+        },
+        "table_no_header": {
+          "title": "表格缺少表头",
+          "why": "屏幕阅读器用表头说明每个单元格的内容。"
+        },
+        "button_no_text": {
+          "title": "按钮没有文字",
+          "why": "说明按下后会发生什么。"
+        },
+        "low_contrast": {
+          "title": "文字难以辨认",
+          "why": "文字颜色与背景过于接近。"
+        },
+        "alt_weak": {
+          "title": "替代文本不是描述",
+          "why": "文件名或“图片”之类的词无法说明图片内容。"
+        },
+        "vague_link": {
+          "title": "链接文字不明确",
+          "why": "说明链接指向哪里。单独的“点击这里”没有意义。"
+        },
+        "link_url": {
+          "title": "用网址作链接文字",
+          "why": "屏幕阅读器会逐字读出。请改用几个词。"
+        },
+        "heading_h1": {
+          "title": "页面内使用了标题 1",
+          "why": "页面名称已是标题 1，因此各部分从标题 2 开始。"
+        },
+        "heading_skip": {
+          "title": "跳过了标题级别",
+          "why": "标题应逐级下降，便于理解结构。"
+        },
+        "heading_empty": {
+          "title": "空标题",
+          "why": "屏幕阅读器会读出没有内容的标题。"
+        },
+        "fake_heading": {
+          "title": "用粗体文字充当标题",
+          "why": "将其改为真正的标题，方便直接跳转。"
+        },
+        "embed_no_title": {
+          "title": "嵌入内容没有名称",
+          "why": "用几个词说明它是什么。"
+        },
+        "chart_no_title": {
+          "title": "图表缺少标题",
+          "why": "说明图表的主题。"
+        },
+        "video_captions": {
+          "title": "此视频有字幕吗？",
+          "why": "听不见的人需要字幕，或页面上的文字稿。"
+        },
+        "pdf_review": {
+          "title": "此 PDF 是否无障碍？",
+          "why": "它需要有真实文本、标题和替代文本，或在页面上提供相同内容。"
+        }
       }
     }
   },
@@ -33000,5 +33100,89 @@
       "voided": "已作废",
       "load_more": "加载更多"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "跳转链接",
+    "skip_to_content": "跳到主要内容",
+    "open_settings": "无障碍设置",
+    "title": "无障碍",
+    "dialog_subtitle": "更改立即生效，后面的页面就是你的预览。",
+    "account_subtitle": "让 LearnHouse 更易于查看、阅读和使用。你的设置会同步到所有设备。",
+    "mode": "无障碍模式",
+    "mode_hint": "更大的文字、更强的对比度和焦点、更平缓的动效并开启字幕，一个开关即可。可在下方逐项微调。",
+    "use_recommended": "使用推荐设置",
+    "reset": "重置",
+    "status_on": "无障碍模式已开启",
+    "status_off": "无障碍模式已关闭",
+    "saved_account": "已保存到你的账户",
+    "saved_browser": "已保存在此浏览器",
+    "section_seeing": "视觉",
+    "section_reading": "阅读",
+    "section_motion": "动效与媒体",
+    "section_input": "键盘与指针",
+    "text_size": "文字大小",
+    "text_size_hint": "放大文字及其周围的界面。",
+    "text_size_default": "默认",
+    "text_size_large": "大",
+    "text_size_larger": "更大",
+    "text_size_largest": "最大",
+    "high_contrast": "高对比度",
+    "high_contrast_hint": "更深的次要文字、清晰的边框，没有浅灰色。",
+    "font": "阅读字体",
+    "font_hint": "Hyperlegible 让相似的字母更易区分。Lexend 加宽字母和间距，阅读更轻松。",
+    "font_default": "默认",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "为链接加下划线",
+    "underline_links_hint": "链接从不只靠颜色区分。",
+    "large_cursor": "大号指针",
+    "large_cursor_hint": "更大、更易追踪的鼠标指针。",
+    "text_spacing": "文字间距",
+    "text_spacing_hint": "更高的行距，字母、单词和段落之间留出更多空间。",
+    "reading_guide": "阅读辅助线",
+    "reading_guide_hint": "一条光带跟随指针并调暗页面其余部分，帮你不丢失阅读位置。",
+    "reduce_motion": "减少动效",
+    "reduce_motion_hint": "停止动画、过渡和平滑滚动。当你的设备要求减少动效时也会生效。",
+    "captions": "字幕与文字稿",
+    "captions_hint": "视频开始时即开启字幕并展开文字稿。",
+    "stop_autoplay": "不自动播放",
+    "stop_autoplay_hint": "视频永远不会自动开始播放。",
+    "strong_focus": "醒目的焦点框",
+    "strong_focus_hint": "在任何背景上都用粗边框标出键盘焦点所在。",
+    "large_targets": "更大的点击区域",
+    "large_targets_hint": "按钮、标签页和复选框的点击或触摸区域更大。",
+    "single_key_off": "关闭单键快捷键",
+    "single_key_off_hint": "适用于语音输入和开关控制用户：J、K 或 ? 等快捷键将不再触发。⌘K / Ctrl K 仍可打开搜索。",
+    "zoom_tip": "还不够？浏览器缩放（⌘ + 或 Ctrl +）适用于所有页面，放大后会切换为手机布局。",
+    "keyboard_tip": "用 Tab 移动、Enter 打开、Esc 关闭。在学习页面按 ? 查看所有键盘快捷键。",
+    "button_label": "无障碍设置",
+    "button_label_on": "无障碍设置（无障碍模式已开启）",
+    "on_badge": "开",
+    "turn_on": "开启无障碍模式",
+    "turn_off": "关闭无障碍模式",
+    "shortcuts_off_notice": "你的无障碍设置中已关闭单键快捷键。",
+    "shortcuts_turn_on": "重新开启",
+    "lesson_content": "课程内容",
+    "remove_item": "移除 {{name}}",
+    "select_item": "选择 {{name}}",
+    "select_all": "全选",
+    "reorder_item": "拖动以重新排序 {{name}}",
+    "more_actions": "更多操作",
+    "draggable": "可拖动",
+    "text_style": "文本样式",
+    "move_item_up": "上移 {{name}}",
+    "move_item_down": "下移 {{name}}",
+    "move_item_earlier": "前移 {{name}}",
+    "move_item_later": "后移 {{name}}",
+    "moved_to_position": "{{name}} 已移至第 {{position}} 位，共 {{total}} 项",
+    "moved_to_chapter": "{{name}} 已移至 {{chapter}}",
+    "move_to_chapter": "移至章节",
+    "move_item_to_chapter": "将 {{name}} 移至其他章节",
+    "add_to": "添加到…",
+    "add_item_to": "将 {{name}} 添加到活动",
+    "added_to": "{{name}} 已添加到 {{target}}",
+    "item_number": "项目 {{number}}",
+    "block_moved_up": "内容块已上移",
+    "block_moved_down": "内容块已下移"
   }
 }

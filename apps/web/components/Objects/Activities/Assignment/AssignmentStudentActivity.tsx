@@ -381,8 +381,9 @@ function AssignmentStudentActivity() {
                 <p className='text-[11px] font-semibold uppercase tracking-wider text-neutral-400'>
                   {t('assignments.task')} {index + 1}
                 </p>
+                {/* Never an empty heading (1.3.1): the instructions, else the task's title, else "Task N". */}
                 <h3 id={`task-${task.assignment_task_uuid}`} className='text-base font-semibold leading-snug text-neutral-900 break-words'>
-                  {task.description}
+                  {task.description?.trim() || task.title?.trim() || `${t('assignments.task')} ${index + 1}`}
                 </h3>
                 {(task.hint || task.reference_file) && (
                   <div className='mt-2 flex flex-wrap gap-2'>

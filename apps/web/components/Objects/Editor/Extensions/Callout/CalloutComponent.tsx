@@ -260,7 +260,7 @@ function CalloutComponent(props: any) {
                 e.stopPropagation()
                 setShowPicker((v) => !v)
               }}
-              className={`${config.iconColor} mt-[3px] hover:opacity-70 transition-opacity cursor-pointer`}
+              className={`${config.iconColor} -mx-[3px] -mb-[3px] p-[3px] rounded-md hover:opacity-70 transition-opacity cursor-pointer`}
               title={t('editor.blocks.callout_block.change_type')}
             >
               <CalloutIcon icon={pickedIcon} Fallback={Icon} />

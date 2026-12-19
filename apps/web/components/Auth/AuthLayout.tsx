@@ -2,6 +2,7 @@
 import React from 'react'
 import LanguageSwitcher from '@components/Utils/LanguageSwitcher'
 import { ThemeIconButton } from '@components/Objects/Theme/ThemeSwitch'
+import { AccessibilityIconButton } from '@components/Objects/Accessibility/AccessibilityButton'
 import AuthBrandingPanel from '@components/Auth/AuthBrandingPanel'
 import AuthMobileHeader from '@components/Auth/AuthMobileHeader'
 import { AuthDots } from '@components/Auth/AuthUI'
@@ -33,19 +34,20 @@ export default function AuthLayout({ org, welcomeText, title, subtitle, children
             <AuthMobileHeader org={org} />
           </div>
           <div className="hidden lg:flex justify-end items-center gap-1">
+            <AccessibilityIconButton className="h-9 w-9 text-gray-600 hover:bg-gray-100" />
             <ThemeIconButton className="h-9 w-9 text-gray-600 hover:bg-gray-100" />
             <LanguageSwitcher />
           </div>
         </header>
 
-        <main className="flex flex-1 flex-col justify-start px-4 pb-6 pt-8 sm:justify-center sm:px-8 sm:py-10">
+        <main id="main-content" tabIndex={-1} className="outline-none flex flex-1 flex-col justify-start px-4 pb-6 pt-8 sm:justify-center sm:px-8 sm:py-10">
           <div className="mx-auto w-full max-w-[380px]">{children}</div>
         </main>
 
         <AuthFooter className="shrink-0" />
       </div>
 
-      <aside className="hidden lg:block w-[46%] max-w-[820px] shrink-0 p-3 h-dvh sticky top-0">
+      <aside aria-label={org?.name || 'LearnHouse'} className="hidden lg:block w-[46%] max-w-[820px] shrink-0 p-3 h-dvh sticky top-0">
         <AuthBrandingPanel org={org} welcomeText={welcomeText} title={title} subtitle={subtitle} />
       </aside>
     </div>

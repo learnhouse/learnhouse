@@ -117,7 +117,7 @@ export default function CourseAuthorsLine({
                 aria-label={t('courses.show_all_authors')}
                 className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-2"
               >
-                <AvatarStack people={people} size={26} max={3} showTitles={false} overlap="loose" />
+                <AvatarStack people={people} size={26} max={3} showTitles={false} overlap="loose" decorative />
               </button>
               <p className="min-w-0 line-clamp-2 leading-snug text-neutral-600">
                 {segments.map((seg, i) => {
@@ -321,7 +321,8 @@ function useHoverPopover() {
   const triggerProps: TriggerProps = {
     'aria-haspopup': 'dialog',
     'aria-expanded': open,
-    'aria-controls': contentId,
+    // The popover content is only in the DOM while open.
+    'aria-controls': open ? contentId : undefined,
     onClick: (e) => {
       lastTrigger.current = e.currentTarget
       if (open && pinned.current) {

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef, memo, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, X, Link as LinkIcon, ArrowSquareOut, DotsSixVertical } from '@phosphor-icons/react'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { moveInList } from '@/lib/a11y/reorder'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 const Picker = lazy(() => import('@emoji-mart/react'));
 
@@ -107,10 +109,7 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
     const from = items.findIndex(it => it.id === dragId);
     const to = items.findIndex(it => it.id === targetId);
     if (from === -1 || to === -1) { setDragId(null); return; }
-    const next = [...items];
-    const [moved] = next.splice(from, 1);
-    next.splice(to, 0, moved);
-    commit(next);
+    commit(moveInList(items, from, to));
     setDragId(null);
   };
 
@@ -126,7 +125,7 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
           </div>
         )}
 
-        {items.map((item) => {
+        {items.map((item, index) => {
           const isDragging = dragId === item.id;
           return (
             <div
@@ -136,8 +135,9 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
               onDrop={onDrop(item.id)}
             >
               <div className="flex items-center gap-2 px-2.5 py-2">
-                {/* Drag handle */}
+                {/* Drag handle: pointer only, the buttons next to it do the same */}
                 <div
+                  aria-hidden
                   draggable
                   onDragStart={onDragStart(item.id)}
                   onDragEnd={() => setDragId(null)}
@@ -146,6 +146,13 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
                 >
                   <DotsSixVertical size={14} />
                 </div>
+                <MoveButtons
+                  list="learning-items"
+                  name={item.text || t('accessibility.item_number', { number: index + 1 })}
+                  index={index}
+                  total={items.length}
+                  onMove={(to) => commit(moveInList(items, index, to))}
+                />
 
                 {/* Emoji button */}
                 <div className="relative shrink-0">

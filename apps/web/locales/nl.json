@@ -14498,7 +14498,7 @@
       "add_block_hint": "Klik om een blok eronder toe te voegen",
       "add_chapter": "Hoofdstuk toevoegen",
       "alt_text": "Alt-tekst",
-      "alt_text_hint": "Wordt voorgelezen door schermlezers. Laat leeg voor puur decoratieve afbeeldingen.",
+      "alt_text_hint": "Wordt voorgelezen door schermlezers. Zeg wat de afbeelding toont en waarom die hier staat.",
       "alt_text_label": "Beschrijf de afbeelding",
       "alt_text_placeholder": "Een staafdiagram dat … toont",
       "audio_link_placeholder": "Plak een link naar een MP3-, WAV-, OGG- of M4A-bestand…",
@@ -15488,7 +15488,10 @@
       "end_time": "Eindtijd",
       "trim_hint": "Bijvoorbeeld 1:30. Laat leeg om tot het eind af te spelen.",
       "trim": "Inkorten",
-      "video_thumbnail_hint": "Wordt getoond voordat de video start."
+      "video_thumbnail_hint": "Wordt getoond voordat de video start.",
+      "alt_missing": "Nog geen alt-tekst. Beschrijf deze afbeelding of markeer die als decoratief.",
+      "decorative": "Decoratieve afbeelding",
+      "decorative_hint": "Schermlezers slaan die over. Gebruik dit alleen als de afbeelding geen informatie toevoegt."
     },
     "history": {
       "named": "Versie benoemd",
@@ -16619,6 +16622,103 @@
         },
         "guiding_optional": "optioneel",
         "answer_key": "Antwoordsleutel"
+      }
+    },
+    "a11y_check": {
+      "title": "Toegankelijkheidscontrole",
+      "title_count": "Toegankelijkheidscontrole: {{number}} te verbeteren",
+      "close": "Toegankelijkheidscontrole sluiten",
+      "must_fix": "Moet worden verbeterd",
+      "should_fix": "Beter om te verbeteren",
+      "check_yourself": "Controleer dit zelf",
+      "none": "Geen problemen gevonden",
+      "limits": "Deze controle vindt veelvoorkomende problemen, maar niet allemaal. Probeer de pagina ook met het toetsenbord en een schermlezer.",
+      "show": "Toon op de pagina",
+      "item": "Item {{number}}",
+      "save": "Opslaan",
+      "mark_checked": "Ik heb dit gecontroleerd",
+      "fixed": "Verbeterd. Resterende items: {{number}}",
+      "changed": "De pagina is gewijzigd. Probeer het opnieuw.",
+      "field_alt": "Beschrijf de afbeelding",
+      "field_title": "Korte titel",
+      "field_text": "Nieuwe tekst",
+      "fixes": {
+        "heading": "Wijzigen in kop {{level}}",
+        "normal_text": "Omzetten in gewone tekst",
+        "make_heading": "Omzetten in een kop",
+        "header_row": "Eerste rij als koprij gebruiken",
+        "remove_color": "Tekstkleur verwijderen",
+        "remove_effect": "Teksteffect verwijderen"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Afbeelding zonder alt-tekst",
+          "why": "Beschrijf wat erop staat, voor mensen die het niet kunnen zien."
+        },
+        "activity_image_no_title": {
+          "title": "Afbeeldingsopdracht zonder titel",
+          "why": "Schermlezers lezen de titel voor als beschrijving van de afbeelding."
+        },
+        "audio_no_transcript": {
+          "title": "Audio zonder transcript",
+          "why": "Voeg het transcript toe in het audioblok, voor mensen die het niet kunnen horen."
+        },
+        "table_no_header": {
+          "title": "Tabel zonder koppen",
+          "why": "Schermlezers gebruiken de koppen om uit te leggen waar elke cel over gaat."
+        },
+        "button_no_text": {
+          "title": "Knop zonder tekst",
+          "why": "Zeg wat er gebeurt als je erop drukt."
+        },
+        "low_contrast": {
+          "title": "Tekst is moeilijk te lezen",
+          "why": "De kleur lijkt te veel op de achtergrond."
+        },
+        "alt_weak": {
+          "title": "Alt-tekst is geen beschrijving",
+          "why": "Een bestandsnaam of een woord als ‘afbeelding’ zegt niet wat erop staat."
+        },
+        "vague_link": {
+          "title": "Onduidelijke linktekst",
+          "why": "Zeg waar de link naartoe gaat. ‘Klik hier’ zegt op zichzelf niets."
+        },
+        "link_url": {
+          "title": "Webadres als linktekst",
+          "why": "Schermlezers spellen het voor. Gebruik liever een paar woorden."
+        },
+        "heading_h1": {
+          "title": "Kop 1 op de pagina",
+          "why": "De paginanaam is al kop 1, dus onderdelen beginnen bij kop 2."
+        },
+        "heading_skip": {
+          "title": "Kopniveau overgeslagen",
+          "why": "Koppen gaan steeds één niveau omlaag, zodat de opbouw duidelijk blijft."
+        },
+        "heading_empty": {
+          "title": "Lege kop",
+          "why": "Schermlezers kondigen een kop zonder inhoud aan."
+        },
+        "fake_heading": {
+          "title": "Vette tekst gebruikt als kop",
+          "why": "Maak er een echte kop van, zodat mensen er direct naartoe kunnen."
+        },
+        "embed_no_title": {
+          "title": "Ingesloten inhoud zonder naam",
+          "why": "Zeg in een paar woorden wat het is."
+        },
+        "chart_no_title": {
+          "title": "Grafiek zonder titel",
+          "why": "Zeg waar de grafiek over gaat."
+        },
+        "video_captions": {
+          "title": "Heeft deze video ondertiteling?",
+          "why": "Wie het niet kan horen, heeft ondertiteling nodig of een transcript op de pagina."
+        },
+        "pdf_review": {
+          "title": "Is deze pdf toegankelijk?",
+          "why": "De pdf heeft echte tekst, koppen en eigen alt-teksten nodig, of dezelfde inhoud op de pagina."
+        }
       }
     }
   },
@@ -33042,5 +33142,89 @@
       "voided": "Ongeldig gemaakt",
       "load_more": "Meer laden"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Snelkoppelingen",
+    "skip_to_content": "Naar de hoofdinhoud",
+    "open_settings": "Toegankelijkheidsinstellingen",
+    "title": "Toegankelijkheid",
+    "dialog_subtitle": "Wijzigingen gelden meteen: de pagina erachter is je voorbeeld.",
+    "account_subtitle": "Maak LearnHouse makkelijker te zien, te lezen en te gebruiken. Je instellingen volgen je naar elk apparaat.",
+    "mode": "Toegankelijke modus",
+    "mode_hint": "Grotere tekst, sterker contrast en focus, rustigere beweging en ondertiteling aan, met één schakelaar. Stel hieronder elke aanpassing bij.",
+    "use_recommended": "Aanbevolen instellingen gebruiken",
+    "reset": "Herstellen",
+    "status_on": "Toegankelijke modus staat aan",
+    "status_off": "Toegankelijke modus staat uit",
+    "saved_account": "Opgeslagen in je account",
+    "saved_browser": "Opgeslagen in deze browser",
+    "section_seeing": "Zien",
+    "section_reading": "Lezen",
+    "section_motion": "Beweging en media",
+    "section_input": "Toetsenbord en aanwijzer",
+    "text_size": "Tekstgrootte",
+    "text_size_hint": "Maakt tekst en de interface eromheen groter.",
+    "text_size_default": "Standaard",
+    "text_size_large": "Groot",
+    "text_size_larger": "Groter",
+    "text_size_largest": "Grootst",
+    "high_contrast": "Hoog contrast",
+    "high_contrast_hint": "Donkerdere bijtekst, zichtbare randen en geen vage grijstinten.",
+    "font": "Leeslettertype",
+    "font_hint": "Hyperlegible houdt letters die op elkaar lijken uit elkaar. Lexend maakt letters en ruimte breder zodat lezen makkelijker gaat.",
+    "font_default": "Standaard",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Links onderstrepen",
+    "underline_links_hint": "Links leunen nooit alleen op kleur.",
+    "large_cursor": "Grote aanwijzer",
+    "large_cursor_hint": "Een grotere muisaanwijzer die makkelijker te volgen is.",
+    "text_spacing": "Tekstafstand",
+    "text_spacing_hint": "Hogere regels en meer ruimte tussen letters, woorden en alinea's.",
+    "reading_guide": "Leeslineaal",
+    "reading_guide_hint": "Een balk volgt je aanwijzer en dimt de rest van de pagina, zodat je je plek houdt.",
+    "reduce_motion": "Beweging beperken",
+    "reduce_motion_hint": "Stopt animaties, overgangen en vloeiend scrollen. Geldt ook als je apparaat om minder beweging vraagt.",
+    "captions": "Ondertiteling en transcripties",
+    "captions_hint": "Video's starten met ondertiteling aan en het transcript open.",
+    "stop_autoplay": "Geen autoplay",
+    "stop_autoplay_hint": "Video's starten nooit vanzelf.",
+    "strong_focus": "Duidelijke focusrand",
+    "strong_focus_hint": "Een dikke rand toont wat de toetsenbordfocus heeft, op elke achtergrond.",
+    "large_targets": "Grotere klikvlakken",
+    "large_targets_hint": "Knoppen, tabbladen en selectievakjes krijgen een groter vlak om te klikken of tikken.",
+    "single_key_off": "Sneltoetsen met één toets uitzetten",
+    "single_key_off_hint": "Voor spraakinvoer en schakelbediening: sneltoetsen als J, K of ? werken niet meer. ⌘K / Ctrl K opent nog steeds zoeken.",
+    "zoom_tip": "Meer nodig? De browserzoom (⌘ + of Ctrl +) werkt op elke pagina en schakelt bij het vergroten naar de telefoonweergave.",
+    "keyboard_tip": "Verplaats met Tab, open met Enter, sluit met Esc. Druk op leerpagina's op ? voor alle sneltoetsen.",
+    "button_label": "Toegankelijkheidsinstellingen",
+    "button_label_on": "Toegankelijkheidsinstellingen (toegankelijke modus aan)",
+    "on_badge": "Aan",
+    "turn_on": "Toegankelijke modus aanzetten",
+    "turn_off": "Toegankelijke modus uitzetten",
+    "shortcuts_off_notice": "Sneltoetsen met één toets staan uit in je toegankelijkheidsinstellingen.",
+    "shortcuts_turn_on": "Weer aanzetten",
+    "lesson_content": "Inhoud van de les",
+    "remove_item": "{{name}} verwijderen",
+    "select_item": "{{name}} selecteren",
+    "select_all": "Alles selecteren",
+    "reorder_item": "Sleep om {{name}} te herschikken",
+    "more_actions": "Meer acties",
+    "draggable": "versleepbaar",
+    "text_style": "Tekststijl",
+    "move_item_up": "{{name}} omhoog verplaatsen",
+    "move_item_down": "{{name}} omlaag verplaatsen",
+    "move_item_earlier": "{{name}} naar voren verplaatsen",
+    "move_item_later": "{{name}} naar achteren verplaatsen",
+    "moved_to_position": "{{name}} verplaatst naar positie {{position}} van {{total}}",
+    "moved_to_chapter": "{{name}} verplaatst naar {{chapter}}",
+    "move_to_chapter": "Naar hoofdstuk verplaatsen",
+    "move_item_to_chapter": "{{name}} naar een ander hoofdstuk verplaatsen",
+    "add_to": "Toevoegen aan…",
+    "add_item_to": "{{name}} aan een activiteit toevoegen",
+    "added_to": "{{name}} toegevoegd aan {{target}}",
+    "item_number": "Item {{number}}",
+    "block_moved_up": "Blok omhoog verplaatst",
+    "block_moved_down": "Blok omlaag verplaatst"
   }
 }

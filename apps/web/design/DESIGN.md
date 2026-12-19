@@ -103,6 +103,65 @@ back in with `lh-follow-theme`; a dark-ink image that should turn white gets
 `prefers-color-scheme` (`tests/color-scheme.test.mjs` checks). If you need a
 `dark:` utility, remember it already sees the remapped palette.
 
+## Accessibility
+
+Two layers. The **baseline** is what every visitor gets: one `<main
+id="main-content">` per page after the navigation (`MainContent`, the root
+layout has none), skip links as the first Tab stops ("Skip to main content",
+"Accessibility settings"), reduced motion whenever the OS asks for it, and
+Windows contrast themes (`forced-colors`) keeping focus rings, card edges and
+switch state. **Accessible mode** is the reader's own choice, one switch with
+fine-tuning (`lib/a11y/preferences.ts`): text size (112.5–150%), high
+contrast, reduced motion, a strong two-tone focus ring, Atkinson Hyperlegible
+or Lexend, WCAG 1.4.12 text spacing, underlined links, bigger targets, a large
+pointer, a reading guide, single-key shortcuts off (WCAG 2.1.4), captions and
+transcripts on, no autoplay. It is painted before first paint by
+`public/a11y-init.js` as `<html data-a11y-*>` attributes, styled only in
+`styles/accessibility.css`, stored in `localStorage['lh:a11y']` and synced to
+`user.ui_preferences.accessibility` like the theme. Ways in: the skip link,
+the header button on public and auth pages, the user menu, both ⌘K palettes,
+`a a` / `a m`, and account **Accessibility**.
+
+Rules for new UI:
+
+- Text at 4.5:1 or more (3:1 for icons that carry meaning and for field
+  edges). The light theme already gets there for you: Tailwind's faint text
+  shades (`text-neutral-400`/`500`, `text-green-600`, `text-amber-600`, …)
+  resolve to a darker ink of the same hue through `--text-color-*`
+  (generated `styles/a11y-contrast.css`, `bun scripts/a11y-contrast.mjs`),
+  and `text-black/30…55` / `text-white/30…55` have a readable floor. Borders,
+  fills and dark surfaces keep the palette. What it cannot fix: grey text on
+  a tinted or mid-grey fill (`bg-sky-100`, `bg-neutral-200`) and any
+  `text-*-300` or `/25` ink. Pick `text-neutral-600` there.
+- Targets at least 24px (WCAG 2.5.8): a small visual box sits inside a
+  24px button with a negative margin (`SelectBox`, the checklist box).
+- Links inside running text need a non-color cue (an underline, even a soft
+  `decoration-neutral-300` one).
+- Every control has a name that contains its visible words (WCAG 2.5.3);
+  icon-only buttons get `aria-label`. Phosphor icons are decorative by default
+  (`lib/a11y/icons.ts`, set in `Providers`); an icon that IS the information
+  (a completed tick, a lock) says `aria-hidden={false} role="img"
+  aria-label="…"`, and the tests fail when it forgets.
+- A tab's or toggle's `aria-controls` points only at a panel that is in the
+  DOM (the selected tab, an open chapter); placeholder text is never a field's
+  only name.
+- Landing pages: `components/LandingPages/render/contrastGuard.ts` moves any
+  text below AA toward black or white against what is really behind it, so a
+  template colour or an org brand can never publish unreadable text.
+- Name single choices as a radio group (`SegmentedControl`), not tabs; tabs
+  only when there are panels.
+- A new single-key shortcut goes through `useShortcut` (which honors "single-key
+  shortcuts off"); a hand-written keydown for a letter key must check
+  `a11yActive('disableSingleKeyShortcuts')`.
+- Media that can start by itself checks `useA11yActive().stopAutoplay` (the
+  provider also pauses any `<video>`/`<audio>` that starts without a gesture).
+- No new `<main>` elements: wrap a new shell's content in `MainContent`.
+- Check `/design-system` and your screen with accessible mode on (⌘K →
+  "Accessibility settings"). `text-[Npx]` sizes scale through the generated
+  `styles/a11y-text.css`; a new px size or responsive prefix outside its range
+  fails `tests/accessibility.test.mjs` until you rerun
+  `bun scripts/a11y-text-scale.mjs`.
+
 ## Layout grammar
 
 A dashboard list page, top to bottom:

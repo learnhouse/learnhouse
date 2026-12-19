@@ -27,7 +27,7 @@ function Preview({ doc, orgslug, org, height = 360, scale = 0.42 }: { doc: Landi
   return (
     <div className="relative overflow-hidden rounded-xl bg-white ring-1 ring-inset ring-neutral-200" style={{ height }}>
       {doc ? (
-        <div className="pointer-events-none absolute start-0 top-0 origin-top-left rtl:origin-top-right" style={{ width: `${100 / scale}%`, transform: `scale(${scale})` }}>
+        <div inert aria-hidden="true" className="pointer-events-none absolute start-0 top-0 origin-top-left rtl:origin-top-right" style={{ width: `${100 / scale}%`, transform: `scale(${scale})` }}>
           <LandingRenderer doc={doc} mode="thumbnail" orgslug={orgslug} org={org} />
         </div>
       ) : (

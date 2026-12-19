@@ -155,12 +155,13 @@ export function ChecklistItemFallback(props: NodeViewProps) {
         aria-label={text}
         disabled={!canCheck}
         contentEditable={false}
-        className={cn(
-          'lh-check-box mt-[3px] flex h-[18px] w-[18px] flex-none items-center justify-center rounded-[5px] outline-none',
-          checked ? 'bg-green-600 text-white' : 'bg-white ring-1 ring-inset ring-neutral-300',
-          canCheck ? 'cursor-pointer' : 'cursor-default opacity-80',
-        )}
-      />
+        className={cn('lh-check-box -mx-[3px] flex h-6 w-6 flex-none items-center justify-center rounded-md outline-none', canCheck ? 'cursor-pointer' : 'cursor-default opacity-80')}
+      >
+        <span
+          aria-hidden="true"
+          className={cn('h-[18px] w-[18px] rounded-[5px]', checked ? 'bg-green-600 text-white' : 'bg-white ring-1 ring-inset ring-neutral-300')}
+        />
+      </button>
       <NodeViewContent className={cn('lh-check-text min-w-0 flex-1', checked && 'text-neutral-400 line-through')} />
     </NodeViewWrapper>
   )

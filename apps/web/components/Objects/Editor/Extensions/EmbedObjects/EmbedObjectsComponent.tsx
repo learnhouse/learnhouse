@@ -31,6 +31,14 @@ import { resolveEmbedSrc, withEmbedAutoplay } from '../../Blocks/embeds/embedRen
 // Registered video players (e.g. Enterprise ones) load only when a block uses one.
 const ExternalVideoPlayer = React.lazy(() => import('@components/Objects/Activities/Video/ExternalVideoPlayer'))
 
+const embedHost = (url: unknown): string => {
+  try {
+    return new URL(String(url)).hostname
+  } catch {
+    return ''
+  }
+}
+
 // Matches the embedHeight default in the EmbedObjects node
 const DEFAULT_EMBED_HEIGHT = 300
 
@@ -314,7 +322,8 @@ function EmbedObjectsComponent(props: NodeViewProps) {
         sanitizedEmbedCode={sanitizedEmbedCode}
         embedType={embedType}
         provider={provider}
-        title={caption || provider || undefined}
+        // A frame always needs a name; the site it comes from is the last resort.
+        title={caption || provider || embedHost(embedUrl) || t('editor.blocks.embed')}
         autoplay={posterPressed}
       />
     ) : (

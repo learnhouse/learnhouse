@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { getServerAPIUrl } from '@services/config/config'
+import MainContent from '@components/Objects/Accessibility/MainContent'
 
 // Never statically cache the gate result: an ISR-cached 404 from a flaky
 // instance/info fetch during revalidation would poison the whole hub route
@@ -31,5 +32,5 @@ async function getInstanceMode(): Promise<string | null> {
 export default async function HubLayout({ children }: { children: ReactNode }) {
   const mode = await getInstanceMode()
   if (mode === 'oss' || mode === 'ee') notFound()
-  return <>{children}</>
+  return <MainContent>{children}</MainContent>
 }

@@ -197,7 +197,7 @@ function FolderView({ orgslug, org_id, folderid, initialFolder }: Props) {
           title={
             <span className="inline-flex items-center gap-2 min-w-0">
               <span className="truncate" dir="auto">{folder.name}</span>
-              {folder.public === false && <Lock size={18} className="text-violet-500 shrink-0" aria-label={t('library.private')} />}
+              {folder.public === false && <Lock aria-hidden={false} role="img" size={18} className="text-violet-500 shrink-0" aria-label={t('library.private')} />}
             </span>
           }
           subtitle={folder.description || t('library.dash.item_count', { count })}

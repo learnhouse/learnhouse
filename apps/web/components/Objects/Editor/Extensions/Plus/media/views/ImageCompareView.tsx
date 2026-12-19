@@ -7,7 +7,7 @@
 */
 import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
-import { ArrowsClockwise, ArrowsDownUp, ArrowsLeftRight, Image as ImageIcon, SlidersHorizontal, SquareSplitHorizontal } from '@phosphor-icons/react'
+import { ArrowsClockwise, ArrowsDownUp, ArrowsLeftRight, Image as ImageIcon, SlidersHorizontal, SquareSplitHorizontal, Warning } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import EditorBlockFrame from '../../../../Blocks/ui/EditorBlockFrame'
 import { BlockPopover, BlockToolbarButton, CommitInput, Segmented, SettingsField } from '../../../../Blocks/ui/BlockChrome'
@@ -167,7 +167,7 @@ export default function ImageCompareView(props: NodeViewProps) {
           return (
             <SettingsField key={key} label={sideLabel(key)}>
               <CommitInput value={s.label} placeholder={fallback[key]} aria-label={`${sideLabel(key)}: ${t('editor.blocks_v2.image_compare.side_label', 'Label')}`} onCommit={(v) => setSide(key, { label: v.trim().slice(0, 80) })} />
-              <CommitInput value={s.alt ?? ''} placeholder={t('editor.blocks_v2.alt_text_placeholder', 'A bar chart showing…')} aria-label={t('editor.blocks_v2.alt_text', 'Alt text')} onCommit={(v) => setSide(key, { alt: v.trim().slice(0, 500) || undefined })} />
+              <CommitInput value={s.alt ?? ''} placeholder={t('editor.blocks_v2.alt_text_placeholder', 'A bar chart showing…')} aria-label={`${sideLabel(key)}: ${t('editor.blocks_v2.alt_text', 'Alt text')}`} onCommit={(v) => setSide(key, { alt: v.trim().slice(0, 500) || undefined })} />
             </SettingsField>
           )
         })}
@@ -187,6 +187,8 @@ export default function ImageCompareView(props: NodeViewProps) {
   // After on top, clipped to the part past the divider.
   const clip = horizontal ? `inset(0 0 0 ${pos}%)` : `inset(${pos}% 0 0 0)`
   const busy = uploadBefore.task || uploadAfter.task
+  // "Before" and "After" alone do not say what the images show.
+  const missingAlt = isEditable ? [before, after].filter((s) => !s.alt?.trim()).length : 0
   const valueText = t('activities.image_compare.value', '{{before}} {{b}}%, {{after}} {{a}}%', { before: label(before, 'before'), after: label(after, 'after'), b: pos, a: 100 - pos })
 
   return (
@@ -250,6 +252,17 @@ export default function ImageCompareView(props: NodeViewProps) {
             </div>
           </div>
           {busy && <p className="m-0 mt-2 text-xs text-neutral-500">{t('editor.blocks_v2.processing', 'Finishing up…')}</p>}
+          {missingAlt > 0 && (
+            <button
+              type="button"
+              contentEditable={false}
+              onClick={() => setOpen(true)}
+              className="mt-1.5 inline-flex min-h-6 items-center gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-[12px] font-medium text-amber-800 outline-none hover:bg-amber-100 focus-visible:ring-2 focus-visible:ring-sky-500/40"
+            >
+              <Warning size={13} weight="fill" className="shrink-0" />
+              {t('editor.blocks_v2.gallery.alt_missing', 'Alt text missing: {{n}}', { n: missingAlt })}
+            </button>
+          )}
         </figure>
       </EditorBlockFrame>
     </NodeViewWrapper>
