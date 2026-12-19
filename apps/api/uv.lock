@@ -904,7 +904,7 @@ requires-dist = [
     { name = "tiktoken", specifier = "==0.14.0" },
     { name = "typer", specifier = "==0.29.3" },
     { name = "uvicorn", specifier = "==0.56.0" },
-    { name = "workos", specifier = "==10.9.0" },
+    { name = "workos", specifier = "==11.0.0" },
 ]
 
 [[package]]
@@ -2025,14 +2025,14 @@ wheels = [
 
 [[package]]
 name = "workos"
-version = "10.9.0"
+version = "11.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "httpx2" },
     { name = "pyjwt" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/31/15/6aded0fd658e5444b68f83e6e3b4fb554f6d387e9f0d9a138d46611de78a/workos-10.9.0.tar.gz", hash = "sha256:824cbd438a6667720e221e8950f7792a80aa934c38f7e0cb89cd594be57172aa", size = 434417, upload-time = "2026-11-13T20:47:11.789Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c6/28/9c1778f19716453d74d02675eb82cbebac1156b63e23a0a42650b136524a/workos-11.0.0.tar.gz", hash = "sha256:32862ad9e3dc6d3b82fc783e5062c393a7a0b0816fd85ae886e48fe469f4c992", size = 530736, upload-time = "2026-12-10T20:58:24.768Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b5/41/06b8bc3fa0de1ff565342ee0006061b03228f393691458b3efce52edf89b/workos-10.9.0-py3-none-any.whl", hash = "sha256:9d55ea232e68752909a8e517675dc783f94d4242a85004da3d7a146c4d4bb4c4", size = 1035215, upload-time = "2026-11-13T20:47:10.491Z" },
+    { url = "https://files.pythonhosted.org/packages/52/93/904e9d5b1153fa053e61d75c9814a7a3788a2c1d1a76dad1dba59e433500/workos-11.0.0-py3-none-any.whl", hash = "sha256:b0f28d3ce40818fe85dceb414aaf7a9cc7b415dc26a68ea936913b6b9993d908", size = 1207255, upload-time = "2026-12-10T20:58:22.823Z" },
 ]
