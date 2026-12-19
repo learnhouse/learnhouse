@@ -129,17 +129,25 @@ async def get_google_user_info(access_token: str):
 _GOOGLE_AVATAR_DOMAINS = ("googleusercontent.com", "ggpht.com")
 
 
+def _picture_host(url: str) -> Optional[str]:
+    """Malformed profile metadata must never prevent a sign-in."""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme not in ("http", "https") or parsed.username is not None:
+            return None
+        # Accessing port validates its syntax and range.
+        _ = parsed.port
+        return parsed.hostname
+    except ValueError:
+        return None
+
+
 def _clean_google_picture_url(raw_url: object) -> str:
     """Return a trimmed HTTP(S) Google profile photo URL, or ``""``."""
     if not isinstance(raw_url, str):
         return ""
     candidate = raw_url.strip()
-    if not candidate:
-        return ""
-    parsed = urlparse(candidate)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        return ""
-    return candidate
+    return candidate if _picture_host(candidate) else ""
 
 
 def _should_refresh_google_avatar(stored_avatar: Optional[str]) -> bool:
@@ -153,9 +161,8 @@ def _should_refresh_google_avatar(stored_avatar: Optional[str]) -> bool:
     """
     if not stored_avatar or not stored_avatar.strip():
         return True
-    parsed = urlparse(stored_avatar.strip())
-    host = (parsed.hostname or "").lower()
-    return parsed.scheme in ("http", "https") and any(
+    host = _picture_host(stored_avatar.strip()) or ""
+    return any(
         host == domain or host.endswith(f".{domain}")
         for domain in _GOOGLE_AVATAR_DOMAINS
     )
@@ -292,11 +299,11 @@ async def signWithGoogle(
         select(User).where(func.lower(User.email) == user_email)
     )).scalars().first()
 
+    google_picture = _clean_google_picture_url(google_user.get("picture"))
     if not user:
         # Extract user data with safe defaults
         given_name = google_user.get("given_name", "")
         family_name = google_user.get("family_name", "")
-        picture = _clean_google_picture_url(google_user.get("picture"))
 
         # Generate username more robustly
         username_parts = []
@@ -329,7 +336,7 @@ async def signWithGoogle(
             password="",
             first_name=given_name,
             last_name=family_name,
-            avatar_image=picture,
+            avatar_image=google_picture,
         )
 
         if org_id is not None:
@@ -361,7 +368,6 @@ async def signWithGoogle(
     # account was created, so a signed URL that later expired stayed dead
     # forever and the UI fell back to the default avatar.
     avatar_refreshed = False
-    google_picture = _clean_google_picture_url(google_user.get("picture"))
     if (
         google_picture
         and _should_refresh_google_avatar(user.avatar_image)

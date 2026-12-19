@@ -137,11 +137,15 @@ async def test_existing_user_local_avatar_is_not_overwritten(db, mock_request):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("custom_avatar", [
+    "https://cdn.example.com/avatars/custom.png",
+    "https://notgoogleusercontent.com/photo.jpg",
+    "https://[broken",
+])
 async def test_existing_user_other_external_avatar_is_not_overwritten(
-    db, mock_request
+    db, mock_request, custom_avatar
 ):
-    """An avatar URL that is not Google-hosted was set deliberately: keep it."""
-    custom_avatar = "https://cdn.example.com/avatars/custom.png"
+    """Leave other or unrecognizable URLs intact without interrupting sign-in."""
     user = await _create_user(db, avatar_image=custom_avatar)
 
     await _google_sign_in(
@@ -190,6 +194,8 @@ async def test_unchanged_or_invalid_google_picture_skips_write_and_cache_bust(
     with patch("src.routers.users._invalidate_session_cache") as bust_cache:
         await _google_sign_in(db, mock_request, user, {"picture": FRESH_GOOGLE_AVATAR})
         await _google_sign_in(db, mock_request, user, {"picture": "javascript:alert(1)"})
+        await _google_sign_in(db, mock_request, user, {"picture": "https://[broken"})
+        await _google_sign_in(db, mock_request, user, {"picture": "https://lh3.googleusercontent.com:bad/photo"})
         await _google_sign_in(db, mock_request, user, {"picture": 12345})
         await _google_sign_in(db, mock_request, user, {"picture": "   "})
         bust_cache.assert_not_called()
