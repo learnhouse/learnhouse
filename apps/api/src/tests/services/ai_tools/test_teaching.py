@@ -103,6 +103,7 @@ QUIZ = {
     "questions": [
         {
             "text": "Capital of France?",
+            "explanation": "Paris is the seat of the French government.",
             "options": [{"text": "Paris", "correct": True}, {"text": "Lyon"}],
         },
         {
@@ -189,6 +190,8 @@ async def test_create_assignment_with_every_task_type(registry, db, org, admin_u
     quiz = rows["Capitals"].contents
     assert quiz["grading_mode"] == "all_or_nothing"
     q0, q1 = quiz["questions"]
+    assert q0["explanation"] == QUIZ["questions"][0]["explanation"]
+    assert "explanation" not in q1
     assert q0["questionUUID"].startswith("question_") and q0["questionText"] == "Capital of France?"
     assert q0["response_type"] == "single" and q1["response_type"] == "multiple"
     assert q0["options"][0]["optionUUID"].startswith("option_")
@@ -222,6 +225,7 @@ async def test_create_assignment_rejects_bad_input(registry, db, org, admin_user
     "tasks",
     [
         [{"type": "quiz", "title": "Q", "questions": "nope"}],
+        [{**QUIZ, "questions": [{**QUIZ["questions"][0], "explanation": "x" * 2001}]}],
         [{"type": "quiz", "title": "Q", "questions": [{"text": "x", "options": [{"text": "a"}, {"text": "b"}]}]}],
         [{"type": "quiz", "title": "Q", "questions": [{"text": "x", "response_type": "single", "options": [{"text": "a", "correct": True}, {"text": "b", "correct": True}]}]}],
         [{"type": "short_answer", "title": "S", "prompt": "p", "accepted_answers": ["("], "match_mode": "regex"}],
@@ -284,6 +288,7 @@ async def test_list_and_get_assignment(registry, db, org, admin_user, regular_us
     task = detail["tasks"][0]
     assert task["type"] == "quiz" and task["task"]["uuid"].startswith("assignmenttask_")
     assert task["content"]["questions"][0]["options"][0] == {"text": "Paris", "correct": True}
+    assert task["content"]["questions"][0]["explanation"] == QUIZ["questions"][0]["explanation"]
 
     by_activity = ok(await call(registry, ctx_for(db, org, admin_user), "get_assignment", {"activity_uuid": created["activity"]["uuid"]}))
     assert by_activity["uuid"] == uuid and "content" not in by_activity["tasks"][0]
@@ -311,6 +316,7 @@ async def test_learner_reads_published_assignment_without_answer_keys(registry, 
 
     detail = ok(await call(registry, ctx_for(db, org, regular_user), "get_assignment", {"assignment_uuid": uuid, "include_task_contents": True}))
     options = detail["tasks"][0]["content"]["questions"][0]["options"]
+    assert "explanation" not in detail["tasks"][0]["content"]["questions"][0]
     assert options == [{"text": "Paris"}, {"text": "Lyon"}]
     assert "submissions" not in detail
 
@@ -398,7 +404,8 @@ async def test_task_crud_keeps_ids_by_position(registry, db, org, admin_user, ch
         "type": "quiz",
         "partial_credit": True,
         "questions": [
-            {"text": "Capital of Italy?", "options": [{"text": "Rome", "correct": True}, {"text": "Milan"}]},
+            {"text": "Capital of Italy?", "explanation": "Rome became the capital in 1871.",
+             "options": [{"text": "Rome", "correct": True}, {"text": "Milan"}]},
             QUIZ["questions"][1],
             {"text": "New one", "options": [{"text": "a", "correct": True}, {"text": "b"}]},
         ],
@@ -412,6 +419,7 @@ async def test_task_crud_keeps_ids_by_position(registry, db, org, admin_user, ch
     assert after["questions"][0]["questionUUID"] == before["questions"][0]["questionUUID"]
     assert after["questions"][0]["options"][0]["optionUUID"] == before["questions"][0]["options"][0]["optionUUID"]
     assert after["questions"][0]["questionText"] == "Capital of Italy?"
+    assert after["questions"][0]["explanation"] == "Rome became the capital in 1871."
     assert after["questions"][2]["questionUUID"] not in {q["questionUUID"] for q in before["questions"]}
 
     out = await call(registry, ctx_for(db, org, admin_user), "update_assignment_task", {"assignment_task_uuid": task_uuid})

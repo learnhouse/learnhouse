@@ -322,6 +322,18 @@ from src.services.courses.activities.assignments import _strip_answer_key  # noq
 
 
 class TestStripAnswerKey:
+    def test_quiz_explanations_follow_the_answer_key_without_mutating_the_task(self):
+        contents = {"questions": [
+            {"explanation": "Paris is the capital.", "options": [{"assigned_right_answer": True}]},
+            {"explanation": "Both numbers are even.", "options": [{"assigned_right_answer": True}]},
+        ]}
+        hidden = _strip_answer_key(contents)
+        assert all("explanation" not in q for q in hidden["questions"])
+        revealed = _strip_answer_key(contents, keep_answer_keys=True)
+        assert [q["explanation"] for q in revealed["questions"]] == [
+            "Paris is the capital.", "Both numbers are even.",
+        ]
+
     def test_quiz_option_flags_removed(self):
         c = {"questions": [{"questionUUID": "q1", "options": [
             {"optionUUID": "a", "text": "A", "assigned_right_answer": True},

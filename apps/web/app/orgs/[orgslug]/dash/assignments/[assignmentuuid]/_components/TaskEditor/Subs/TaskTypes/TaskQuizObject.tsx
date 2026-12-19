@@ -3,6 +3,7 @@ import { useAssignmentSubmission, useAssignmentTaskSubmissions } from '@componen
 import { useAssignmentsTask, useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import AssignmentBoxUI from '@components/Objects/Activities/Assignment/AssignmentBoxUI';
+import { TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit';
 import { getAssignmentTask, getAssignmentTaskSubmissionsUser, handleAssignmentTaskSubmission, updateAssignmentTask } from '@services/courses/assignments';
 import { Warning, Check, RadioButton, Info, ListChecks, Minus, Plus, PlusCircle, X } from '@phosphor-icons/react'
 import React, { useEffect, useMemo, useState } from 'react';
@@ -28,6 +29,7 @@ import {
 type QuizSchema = {
     questionText: string;
     questionUUID?: string;
+    explanation?: string;
     // 'single' = pick one, 'multiple' = select all that apply. Absent on
     // questions authored before the mode existed, so always read it through
     // `questionResponseType`, never directly.
@@ -116,10 +118,8 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
     // has no stored value.
     const [gradingMode, setGradingMode] = useState<QuizGradingMode>(QUIZ_GRADING_ALL_OR_NOTHING);
 
-    const handleQuestionChange = (index: number, value: string) => {
-        const updatedQuestions = [...questions];
-        updatedQuestions[index].questionText = value;
-        setQuestions(updatedQuestions);
+    const handleQuestionChange = (index: number, patch: Partial<Pick<QuizSchema, 'questionText' | 'explanation'>>) => {
+        setQuestions((prev) => prev.map((question, i) => i === index ? { ...question, ...patch } : question));
     };
 
     const handleOptionChange = (qIndex: number, oIndex: number, value: string) => {
@@ -666,7 +666,7 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                                 {view === 'teacher' ? (
                                     <input
                                         value={question.questionText}
-                                        onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
+                                        onChange={(e) => handleQuestionChange(qIndex, { questionText: e.target.value })}
                                         placeholder={t('dashboard.assignments.editor.task_editor.quiz.question')}
                                         className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold"
                                     />
@@ -838,6 +838,24 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                                     </div>
                                 ))}
                             </div>
+                            {view === 'teacher' ? (
+                                <label className="flex flex-col gap-1 text-xs text-neutral-600">
+                                    {t('editor.blocks_v2.quiz.explanation')}
+                                    <textarea
+                                        className={TEXTAREA}
+                                        rows={2}
+                                        maxLength={2000}
+                                        value={question.explanation ?? ''}
+                                        onChange={(e) => handleQuestionChange(qIndex, { explanation: e.target.value })}
+                                        placeholder={t('dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder')}
+                                    />
+                                </label>
+                            ) : revealAnswerKey && question.explanation ? (
+                                <div className="rounded-xl bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+                                    <p className="text-xs font-semibold">{t('editor.blocks_v2.quiz.explanation')}</p>
+                                    <p dir="auto" className="whitespace-pre-wrap break-words">{question.explanation}</p>
+                                </div>
+                            ) : null}
                         </div>
                         );
                     })}
