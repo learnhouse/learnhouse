@@ -50,7 +50,13 @@ function slugify(label: string): string {
     .slice(0, 40)
 }
 
-function uniqueKey(base: string, taken: Set<string>): string {
+// Member answers are stored by key. A row deleted in this edit still owns its
+// key, even if a new label happens to pass through it as the author types.
+function uniqueKey(base: string, savedKeys: ReadonlySet<string>, fields: EditorField[], exceptUid?: string): string {
+  const taken = new Set(savedKeys)
+  for (const field of fields) {
+    if (field.uid !== exceptUid) taken.add(field.key)
+  }
   const seed = base || 'field'
   if (!taken.has(seed)) return seed
   let n = 2
@@ -62,18 +68,19 @@ function uniqueKey(base: string, taken: Set<string>): string {
  * A row's identity in React must NOT be its JSON key: the key is re-derived from
  * the label on every keystroke while a field is new, so using it as the `key`
  * prop remounted the row on each character and the input lost focus after one
- * letter. `uid` is client-only and never saved.
+ * letter. Track whether the row was loaded from the saved configuration
+ * independently of its editable key. Both properties stay client-side.
  */
-type EditorField = SignupFieldItem & { uid: string }
+type EditorField = SignupFieldItem & { uid: string; persisted: boolean }
 
 let uidCounter = 0
 const nextUid = () => `f${(uidCounter += 1)}`
 
 const toEditorFields = (items: SignupFieldItem[]): EditorField[] =>
-  items.map((f) => ({ ...f, uid: nextUid() }))
+  items.map((f) => ({ ...f, uid: nextUid(), persisted: true }))
 
-const stripUid = (f: EditorField): SignupFieldItem => {
-  const { uid: _uid, ...rest } = f
+const stripEditorState = (f: EditorField): SignupFieldItem => {
+  const { uid: _uid, persisted: _persisted, ...rest } = f
   return rest
 }
 
@@ -117,7 +124,7 @@ export default function OrgSignupFields() {
   const savedKeys = useMemo(() => new Set(saved.map((f) => f.key)), [saved])
 
   const dirty = useMemo(
-    () => JSON.stringify(fields.map(stripUid)) !== savedSignature,
+    () => JSON.stringify(fields.map(stripEditorState)) !== savedSignature,
     [fields, savedSignature],
   )
 
@@ -150,7 +157,8 @@ export default function OrgSignupFields() {
       ...prev,
       {
         uid: nextUid(),
-        key: uniqueKey('field', new Set(prev.map((f) => f.key))),
+        persisted: false,
+        key: uniqueKey('field', savedKeys, prev),
         label: '',
         type: 'text',
         required: false,
@@ -171,7 +179,7 @@ export default function OrgSignupFields() {
   /** Deleting a field that has already been saved abandons every answer stored
    *  under its key, so it takes a second click. New fields go straight away. */
   function requestRemove(field: EditorField) {
-    if (!savedKeys.has(field.key) || confirmDelete === field.uid) {
+    if (!field.persisted || confirmDelete === field.uid) {
       removeField(field.uid)
       return
     }
@@ -193,18 +201,23 @@ export default function OrgSignupFields() {
    *  has been saved, renaming it would orphan every answer collected so far. */
   function onLabelChange(field: EditorField, label: string) {
     const patch: Partial<SignupFieldItem> = { label }
-    if (!savedKeys.has(field.key)) {
-      const taken = new Set(fields.filter((f) => f.uid !== field.uid).map((f) => f.key))
-      patch.key = uniqueKey(slugify(label), taken)
+    if (!field.persisted) {
+      patch.key = uniqueKey(slugify(label), savedKeys, fields, field.uid)
     }
     update(field.uid, patch)
   }
 
   const duplicateKeys = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const f of fields) counts.set(f.key, (counts.get(f.key) ?? 0) + 1)
-    return new Set([...counts.entries()].filter(([, n]) => n > 1).map(([k]) => k))
-  }, [fields])
+    // The advanced key input can bypass automatic key generation.
+    const seen = new Set(savedKeys)
+    const duplicates = new Set<string>()
+    for (const field of fields) {
+      if (field.persisted) continue
+      if (seen.has(field.key)) duplicates.add(field.key)
+      seen.add(field.key)
+    }
+    return duplicates
+  }, [fields, savedKeys])
 
   async function save() {
     if (!canEdit) {
@@ -216,7 +229,7 @@ export default function OrgSignupFields() {
       return
     }
 
-    const cleaned = fields.map((f, i) => ({ ...stripUid(f), order: i }))
+    const cleaned = fields.map((f, i) => ({ ...stripEditorState(f), order: i }))
 
     if (cleaned.some((f) => !f.label.trim())) {
       toast.error(
@@ -330,7 +343,7 @@ export default function OrgSignupFields() {
           )}
 
           {fields.map((field, index) => {
-            const isSaved = savedKeys.has(field.key)
+            const isSaved = field.persisted
             const isOpen = expanded === field.uid
             const isConfirmingDelete = confirmDelete === field.uid
             return (

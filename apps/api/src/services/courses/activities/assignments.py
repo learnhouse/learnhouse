@@ -234,7 +234,7 @@ def _strip_answer_key(contents, keep_answer_keys: bool = False):
 
     Grading is server-side, so the client never needs the key. Returns a deep
     copy with the sensitive fields removed per task type:
-      - QUIZ:   questions[].options[].assigned_right_answer
+      - QUIZ:   questions[].options[].assigned_right_answer, questions[].explanation
       - FORM:   questions[].blanks[].correctAnswer
       - SHORT_ANSWER: correct_answers
       - NUMBER_ANSWER: correct_value (tolerance is harmless without it)
@@ -295,6 +295,8 @@ def _strip_answer_key(contents, keep_answer_keys: bool = False):
         for q in questions:
             if not isinstance(q, dict):
                 continue
+            # Quiz feedback can name the correct option just as directly as the key.
+            q.pop("explanation", None)
             # NOTE: `response_type` (single vs multiple response) is deliberately
             # NOT stripped. It is not an answer key (it says how many options
             # may be picked, not which ones), and the learner's UI needs it to

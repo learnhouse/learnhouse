@@ -85,7 +85,10 @@ SPEC = {
         ]},
         {"key": "c2", "name": "Check", "activities": [
             {"key": "exam", "kind": "assignment", "name": "Leaf test", "description": "Do it.", "auto_grading": True, "tasks": [
-                {"type": "quiz", "title": "Parts", "questions": [{"text": "Chlorophyll?", "options": [{"text": "Chloroplast", "correct": True}, {"text": "Root"}]}]},
+                {"type": "quiz", "title": "Parts", "questions": [{
+                    "text": "Chlorophyll?", "explanation": "Chloroplasts contain chlorophyll.",
+                    "options": [{"text": "Chloroplast", "correct": True}, {"text": "Root"}],
+                }]},
             ]},
             {"key": "yt", "kind": "youtube", "name": "Watch", "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"},
         ]},
@@ -177,7 +180,9 @@ async def test_full_build_then_replay_then_update(db, org, admin_user, redis_sto
     both = (await db.execute(select(Activity).where(Activity.activity_uuid == ids["activities"]["both"]))).scalars().one()
     assert [n["type"] for n in both.content["content"]] == ["paragraph", "horizontalRule"]
     assignment = (await db.execute(select(Assignment))).scalars().one()
-    assert assignment.title == "Leaf test" and len((await db.execute(select(AssignmentTask))).scalars().all()) == 1
+    assert assignment.title == "Leaf test"
+    task = (await db.execute(select(AssignmentTask))).scalars().one()
+    assert task.contents["questions"][0]["explanation"] == "Chloroplasts contain chlorophyll."
 
     # Same key and spec: replayed, nothing new.
     again = await build(db, org, admin_user, SPEC)
