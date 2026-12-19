@@ -190,7 +190,7 @@
     "prosemirror-transform": ">=1.13.0",
     "dompurify": ">=3.5.1",
     "postcss": ">=8.5.35",
-    "ws": ">=8.23.2",
+    "ws": ">=8.23.3",
     "fast-uri": "^4.2.4",
     "brace-expansion@5": ">=5.0.12",
     "brace-expansion@1": ">=1.1.21 <2",
