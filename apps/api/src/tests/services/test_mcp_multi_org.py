@@ -413,6 +413,17 @@ async def test_tool_list_asks_for_the_org(db, org, other_org, both, sessions, ha
     assert "organization" in found["items"][0]["input_schema"]["required"]
 
 
+async def test_tool_list_batches_memberships_and_roles(db, org, other_org, both, sessions, handlers):
+    who = principal(both, org, other_org)
+    with patch.object(db, "execute", AsyncMock(wraps=db.execute)) as execute:
+        tools = (await handlers.list_tools(ctx_for(who), None)).tools
+
+    assert "where_am_i" in {tool.name for tool in tools}
+    sql = [str(call.args[0]) for call in execute.await_args_list]
+    assert sum("FROM userorganization" in statement for statement in sql) == 1
+    assert not any("FROM role" in statement for statement in sql)
+
+
 def test_no_tool_has_its_own_organization_argument():
     """The server takes `organization` off every call before the tool sees it."""
     for spec in get_mcp_registry().specs():

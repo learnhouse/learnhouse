@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from src.core.events.database import _async_session_factory
 from src.security.backoffice import block_backoffice_org_bypass
 from src.security.mcp_auth import MCPPrincipal, principal_from_request
+from src.security.org_auth import prime_user_org_rows
 from src.services.ai.tools.base import ActionTier, ToolOutcome, ToolSpec
 from src.security.org_scope import org_scope
 from src.services.ai.tools import known_toolsets
@@ -304,6 +305,8 @@ class Handlers:
         """get_context for a connection that covers several organizations."""
         from src.security.org_auth import get_user_org_role
 
+        if principal.kind == "oauth":
+            await prime_user_org_rows(principal.user.id, [org.id for org in orgs], db_session)
         listed = []
         for org in orgs:
             here = await srv.act_in(principal, org.id, db_session)
@@ -370,6 +373,8 @@ class Handlers:
         usable: set[str] = set()
         async with _async_session_factory() as db_session:
             orgs = await srv.connected_orgs(principal, db_session)
+            if principal.kind == "oauth":
+                await prime_user_org_rows(principal.user.id, [org.id for org in orgs], db_session)
             for org in orgs:
                 here = await srv.act_in(principal, org.id, db_session)
                 rights = await srv.member_role_rights(here, org.id, db_session)
