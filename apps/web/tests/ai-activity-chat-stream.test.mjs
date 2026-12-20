@@ -4,13 +4,38 @@
 
 import { afterEach, describe, expect, test } from "bun:test";
 import {
+  sendActivityAIChatMessage,
   sendActivityAIChatMessageStream,
+  startActivityAIChatSession,
   startActivityAIChatSessionStream,
 } from "../services/ai/ai.ts";
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
   globalThis.fetch = realFetch;
+});
+
+describe("editor activity chat error responses", () => {
+  test("gives the UI a readable message for a structured 503", async () => {
+    globalThis.fetch = async () => Response.json({
+      detail: { code: "ai_unavailable", message: "The AI provider is temporarily unavailable." },
+    }, { status: 503 });
+
+    for (const response of [
+      await startActivityAIChatSession("hi", "token", "a1"),
+      await sendActivityAIChatMessage("more", "c1", "a1", "token"),
+    ]) {
+      expect(response.success).toBe(false);
+      expect(response.errorMessage).toBe("The AI provider is temporarily unavailable.");
+    }
+  });
+
+  test("uses the status when the proxy did not send JSON", async () => {
+    globalThis.fetch = async () => new Response("<html>Unavailable</html>", { status: 503 });
+    const response = await startActivityAIChatSession("hi", "token", "a1");
+    expect(response.success).toBe(false);
+    expect(response.errorMessage).toBe("HTTP error 503");
+  });
 });
 
 const frame = (event) => new TextEncoder().encode(`data: ${JSON.stringify(event)}\n\n`);

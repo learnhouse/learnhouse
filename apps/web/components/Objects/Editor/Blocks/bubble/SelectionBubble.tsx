@@ -197,7 +197,7 @@ export default function SelectionBubble({ editor, activity, course, allowAI = tr
     setAi({ action, status: 'running', from, to, original })
     try {
       const res = await startActivityAIChatSession(buildAIPrompt(action, original, language), token, activity?.activity_uuid)
-      if (!res.success) throw new Error(res.data?.detail || t('editor.blocks_v2.ai.failed', 'The AI could not answer. Try again.'))
+      if (!res.success) throw new Error(res.errorMessage)
       const raw: string = res.data?.message || ''
       if (action === 'quiz' || action === 'flashcards') {
         const node = action === 'quiz' ? quizNodeFromAI(raw) : flashcardNodesFromAI(raw)
