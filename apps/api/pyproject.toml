@@ -7,12 +7,12 @@ authors = [
     {name = "Badr B. (swve)"}
 ]
 dependencies = [
-    "boto3==1.45.1",
+    "boto3==1.45.2",
     "faker==40.69.0",
     "fastapi==0.168.1",
     "httpx==0.29.0",
     "google-genai==2.34.0",
-    "pydantic-ai-slim[openai,anthropic,google,mistral]==2.81.0",
+    "pydantic-ai-slim[openai,anthropic,google,mistral]==2.82.0",
     "pwdlib[argon2]==0.4.2",
     "psycopg2-binary==2.9.13",
     "asyncpg==0.32.0",
@@ -22,7 +22,7 @@ dependencies = [
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "python-dotenv==1.2.4",
-    "python-multipart==0.0.34",
+    "python-multipart==0.0.35",
     "pyyaml==6.0.5",
     "redis==8.2.1",
     "requests==2.34.2",
@@ -30,7 +30,7 @@ dependencies = [
     "sqlmodel==0.0.44",
     "tiktoken==0.14.0",
     "uvicorn==0.58.0",
-    "typer==0.29.3",
+    "typer==0.29.4",
     "alembic==1.20.1",
     "alembic-postgresql-enum==1.11.1",
     "sqlalchemy-utils==0.43.0",
