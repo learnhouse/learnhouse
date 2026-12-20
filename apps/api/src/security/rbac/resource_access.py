@@ -83,6 +83,7 @@ class ResourceAccessChecker:
         self._usergroup_cache: dict[tuple[str, bool], bool] = {}
         self._parent_uuid_cache: dict[str, Optional[str]] = {}
         self._folder_trees: dict = {}
+        self._media_folder_ids: dict[str, list[int]] = {}
         self._viewer_folder_grants: Optional[tuple] = None
         # Admin status depends on the org alone, so a listing of one org's
         # items needs it once rather than once per item.
@@ -99,6 +100,12 @@ class ResourceAccessChecker:
             resource_uuid = getattr(resource, uuid_field)
             self._resource_cache.setdefault(resource_uuid, resource)
             uuids.append(resource_uuid)
+
+        if uuid_field == "media_uuid" and len(uuids) > 1:
+            from src.services.media.media_access import media_folder_ids_many
+
+            pending_media = [uuid for uuid in uuids if uuid not in self._media_folder_ids]
+            self._media_folder_ids.update(await media_folder_ids_many(self.db_session, pending_media))
 
         user_id = self._get_user_id()
         pending = [u for u in uuids if u not in self._author_cache]
@@ -862,7 +869,9 @@ class ResourceAccessChecker:
         from src.services.media.media_access import load_folder_tree, media_folder_ids
 
         if config.resource_type == "media":
-            folder_ids = await media_folder_ids(self.db_session, resource.media_uuid)
+            folder_ids = self._media_folder_ids.get(resource.media_uuid)
+            if folder_ids is None:
+                folder_ids = await media_folder_ids(self.db_session, resource.media_uuid)
         elif config.resource_type == "folders" and resource.parent_folder_id is not None:
             folder_ids = [resource.parent_folder_id]
         else:

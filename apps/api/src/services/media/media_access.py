@@ -132,18 +132,25 @@ async def viewer_folder_grants(
 
 async def media_folder_ids(db_session: AsyncSession, media_uuid: str) -> list[int]:
     """Folders this media is placed in (root placements carry no folder)."""
+    return (await media_folder_ids_many(db_session, [media_uuid]))[media_uuid]
+
+
+async def media_folder_ids_many(db_session: AsyncSession, media_uuids: list[str]) -> dict[str, list[int]]:
+    """All non-root placements for the requested media, including other folders."""
     from src.db.folders.folder_content import FolderContent
 
-    return list(
-        (
-            await db_session.execute(
-                select(FolderContent.folder_id).where(
-                    FolderContent.resource_uuid == media_uuid,
-                    FolderContent.folder_id.is_not(None),
-                )
-            )
-        ).scalars().all()
-    )
+    placements: dict[str, list[int]] = {uuid: [] for uuid in media_uuids}
+    if not placements:
+        return placements
+    rows = (await db_session.execute(
+        select(FolderContent.resource_uuid, FolderContent.folder_id).where(
+            FolderContent.resource_uuid.in_(placements),
+            FolderContent.folder_id.is_not(None),
+        )
+    )).all()
+    for uuid, folder_id in rows:
+        placements[uuid].append(folder_id)
+    return placements
 
 
 async def media_in_any_private_folder(db_session: AsyncSession, media_uuid: str) -> bool:
