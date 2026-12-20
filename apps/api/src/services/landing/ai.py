@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
+from pydantic_ai import PromptedOutput
 
 from src.services.ai.llm import generate, model_for_tier
 from src.services.landing import recipes
@@ -69,7 +70,9 @@ async def plan_page(*, brief: str, ctx: dict, courses: list[dict], model_name: O
         model_name=model_name or model_for_tier("standard"),
         user_prompt=page_prompt(brief, ctx, courses),
         system_prompt=_PAGE_PROMPT,
-        output_type=PagePlan,
+        # The nested section schema can exceed the provider's constrained
+        # output limits. Prompt for JSON and still validate it as a PagePlan.
+        output_type=PromptedOutput(PagePlan),
     )
     return plan
 
