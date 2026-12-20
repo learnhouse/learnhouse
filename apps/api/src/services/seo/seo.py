@@ -18,7 +18,7 @@ from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.paths import Path
 from src.db.podcasts.podcasts import Podcast
-from src.db.seo import SeoSettingsUpdate, clean_seo
+from src.db.seo import FAQ_MAX_ITEMS, SeoFaqItem, SeoSettingsUpdate, clean_seo
 from src.db.users import AnonymousUser, APITokenUser, PublicUser
 from src.security.api_token_utils import require_token_right
 from src.security.org_auth import require_org_role_permission
@@ -200,7 +200,26 @@ def _read_stored_seo(data: Any) -> dict:
         # Older rows can contain values the current write schema rejects.
         # Omit only the invalid fields in the response and keep writes strict.
         invalid = {item["loc"][0] for item in error.errors(include_input=False)}
-        return clean_seo({key: value for key, value in data.items() if key not in invalid})
+        kept = {key: value for key, value in data.items() if key not in invalid}
+        if "faq" in invalid:
+            # One bad entry must not hide the others: a save from the editor
+            # writes the whole object back and would delete them.
+            kept["faq"] = _valid_faq_items(data.get("faq"))
+        return clean_seo(kept)
+
+
+def _valid_faq_items(items: Any) -> list[dict]:
+    if not isinstance(items, list):
+        return []
+    valid = []
+    for item in items:
+        try:
+            valid.append(SeoFaqItem.model_validate(item).model_dump(mode="json"))
+        except ValidationError:
+            continue
+        if len(valid) == FAQ_MAX_ITEMS:
+            break
+    return valid
 
 
 def _settings_payload(resource_type: str, resource: Any) -> dict:
@@ -281,7 +300,8 @@ async def upload_seo_image(
 # ----------------------------------------------------------------------------
 
 def _noindexed(seo: Optional[dict]) -> bool:
-    seo = seo or {}
+    if not isinstance(seo, dict):
+        return False
     return bool(seo.get("robots_noindex")) or bool(seo.get("canonical_url"))
 
 

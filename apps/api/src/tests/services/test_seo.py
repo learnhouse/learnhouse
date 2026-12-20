@@ -472,6 +472,17 @@ async def test_seo_health_requires_org_update_for_every_caller(db, org, mock_req
         {"title": "Learning Python", "robots_noindex": True},
     ),
     ("legacy settings", {}),
+    (
+        {"title": "Learning Python", "faq": [
+            {"question": "Who is it for?", "answer": "Beginners."},
+            {"question": "Is there a test?", "answer": ""},
+            {"question": "How long?", "answer": "Two weeks."},
+        ]},
+        {"title": "Learning Python", "faq": [
+            {"question": "Who is it for?", "answer": "Beginners."},
+            {"question": "How long?", "answer": "Two weeks."},
+        ]},
+    ),
 ])
 async def test_seo_report_tolerates_invalid_saved_settings(db, org, mock_request, admin_user, stored, expected):
     course = _course(org_id=org.id, seo=stored)
@@ -482,6 +493,13 @@ async def test_seo_report_tolerates_invalid_saved_settings(db, org, mock_request
     assert course.seo == stored
     with pytest.raises(ValidationError):
         clean_seo(stored)
+
+
+async def test_sitemap_tolerates_legacy_settings(db, org, mock_request):
+    await _add(db, _course(org_id=org.id, seo="legacy settings"))
+
+    data = await seo_router.api_sitemap_data(mock_request, org.slug, db)
+    assert data["courses"][0]["key"] == "intro-to-python"
 
 
 # ─── router ─────────────────────────────────────────────────────────────────
