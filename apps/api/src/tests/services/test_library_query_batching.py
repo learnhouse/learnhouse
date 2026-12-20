@@ -223,6 +223,23 @@ async def test_org_plan_without_config_is_free(db, org):
 
 
 @pytest.mark.asyncio
+async def test_activity_feature_gate_loads_org_config_with_the_activity(db, org, activity, mock_request):
+    from src.security.features_utils.dependencies import require_courses_feature
+
+    db.add(OrganizationConfig(org_id=org.id, config={"config_version": "2.0"}))
+    await db.commit()
+    mock_request.scope["path_params"] = {"activity_uuid": activity.activity_uuid}
+
+    with patch("src.security.features_utils.resolve.resolve_feature", return_value={"enabled": True}):
+        with _statements(db) as statements:
+            assert await require_courses_feature(mock_request, db) is True
+            assert await get_session_org_config(db, org.id) is not None
+
+    assert len(statements) == 1
+    assert "JOIN organizationconfig" in statements[0]
+
+
+@pytest.mark.asyncio
 async def test_folder_listing_checks_subfolders_without_a_query_per_folder(
     db, org, regular_user, mock_request
 ):
