@@ -59,18 +59,34 @@ async def get_user_org_rows(user_id: int, org_id: int, db_session: AsyncSession)
     return _remember_memberships(user_id, org_id, pairs, db_session)
 
 
-async def prime_user_org_rows(user_id: int, org_ids: list[int], db_session: AsyncSession) -> None:
-    """Batch the membership data for a listing that checks several organizations."""
-    cache = _membership_cache(db_session)
-    pending = {org_id for org_id in org_ids if (user_id, org_id) not in cache}
-    if not pending:
-        return
-    pairs = await _membership_pairs(user_id, UserOrganization.org_id.in_(pending), db_session)
+async def load_user_org_pairs(user_id: int, org_ids, db_session: AsyncSession) -> dict[int, list]:
+    """{org_id: [(membership, role)]} for several organizations in one query,
+    memoized in this session as ``get_user_org_rows`` would."""
+    pairs = await _membership_pairs(user_id, UserOrganization.org_id.in_(list(org_ids)), db_session)
     by_org: dict[int, list] = {}
     for membership, role in pairs:
         by_org.setdefault(membership.org_id, []).append((membership, role))
     for org_id, memberships in by_org.items():
         _remember_memberships(user_id, org_id, memberships, db_session)
+    return by_org
+
+
+async def prime_user_org_rows(user_id: int, org_ids: list[int], db_session: AsyncSession) -> None:
+    """Batch the membership data for a listing that checks several organizations."""
+    cache = _membership_cache(db_session)
+    pending = {org_id for org_id in org_ids if (user_id, org_id) not in cache}
+    if pending:
+        await load_user_org_pairs(user_id, pending, db_session)
+
+
+async def adopt_user_org_pairs(user_id: int, org_id: int, pairs: list, db_session: AsyncSession) -> None:
+    """Memoize in this session membership rows another session loaded with
+    ``load_user_org_pairs``, so the checks here don't select them again."""
+    adopted = []
+    for membership, role in pairs:
+        role = await db_session.merge(role, load=False) if role is not None else None
+        adopted.append((await db_session.merge(membership, load=False), role))
+    _remember_memberships(user_id, org_id, adopted, db_session)
 
 
 def roles_of_memberships(
