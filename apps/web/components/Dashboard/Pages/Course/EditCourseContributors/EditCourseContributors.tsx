@@ -3,6 +3,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { bulkAddContributors, bulkRemoveContributors, editContributor, getCourseContributors } from '@services/courses/courses'
 import { searchOrgContent } from '@services/search/search'
+import { asArray } from '@services/utils/ts/requests'
 import { Check, CaretDown, Trash, UserGear, UserPlus, Users, UsersThree, Handshake } from '@phosphor-icons/react'
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -99,23 +100,13 @@ function EditCourseContributors(_props: EditCourseContributorsProps) {
 
     const queryClient = useQueryClient()
 
-    const { data: contributors } = useQuery({
+    const { data: contributorData } = useQuery({
         queryKey: queryKeys.courses.contributors(courseStructure?.course_uuid ?? ''),
-        // getCourseContributors resolves (does not throw) on non-200s, returning the
-        // error body as `data`. Reject on failure so React Query surfaces an error
-        // state, and always resolve to an array so render never calls .filter/.find
-        // on a `{ detail: ... }` object (was crashing the whole page on 401/403/404).
-        queryFn: async () => {
-            const res = await getCourseContributors(courseStructure!.course_uuid, access_token)
-            if (!res.success) {
-                const detail = typeof res.data?.detail === 'string' ? res.data.detail : undefined
-                throw new Error(detail ?? 'Failed to load contributors')
-            }
-            return (Array.isArray(res.data) ? res.data : []) as Contributor[]
-        },
+        queryFn: () => getCourseContributors<Contributor>(courseStructure!.course_uuid, access_token),
         enabled: !!courseStructure?.course_uuid && !!access_token,
         staleTime: 60_000,
     });
+    const contributors = asArray<Contributor>(contributorData);
 
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState<SearchUser[]>([]);
