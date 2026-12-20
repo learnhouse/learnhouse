@@ -483,6 +483,15 @@ async def test_seo_health_requires_org_update_for_every_caller(db, org, mock_req
             {"question": "How long?", "answer": "Two weeks."},
         ]},
     ),
+    ({"title": "Learning Python", "faq": "legacy faq"}, {"title": "Learning Python"}),
+    (
+        {"title": "Learning Python", "faq": [{"question": "", "answer": "None."}] + [
+            {"question": f"Question {n}?", "answer": "Yes."} for n in range(21)
+        ]},
+        {"title": "Learning Python", "faq": [
+            {"question": f"Question {n}?", "answer": "Yes."} for n in range(20)
+        ]},
+    ),
 ])
 async def test_seo_report_tolerates_invalid_saved_settings(db, org, mock_request, admin_user, stored, expected):
     course = _course(org_id=org.id, seo=stored)
