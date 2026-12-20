@@ -160,7 +160,7 @@ const UserFeedbackModal = (props: AIEditorToolkitProps) => {
           payload: {
             isError: true,
             status: response.status,
-            error_message: response.data.detail,
+            error_message: response.errorMessage,
           },
         })
         await dispatchAIEditor({ type: 'setIsModalOpen' })
@@ -193,7 +193,7 @@ const UserFeedbackModal = (props: AIEditorToolkitProps) => {
           payload: {
             isError: true,
             status: response.status,
-            error_message: response.data.detail,
+            error_message: response.errorMessage,
           },
         })
         await dispatchAIEditor({ type: 'setIsModalOpen' })
