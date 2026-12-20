@@ -1,5 +1,5 @@
 import 'server-only'
-import { LoopsClient } from 'loops'
+import { APIError, LoopsClient, RateLimitExceededError } from 'loops'
 
 // Loops.so contact + event sync. Used to grow the marketing/lifecycle audience
 // (e.g. add every new signup to the `signed-users` group, drive onboarding
@@ -19,6 +19,20 @@ function client(): LoopsClient | null {
   return _client
 }
 
+// Loops allows a few requests per second per team. A burst of signups can go
+// over it, so a rate-limited call waits and is tried once more.
+const RATE_LIMIT_RETRY_MS = 1000
+
+async function withRateLimitRetry<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call()
+  } catch (err) {
+    if (!(err instanceof RateLimitExceededError)) throw err
+    await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_MS))
+    return call()
+  }
+}
+
 type ContactProps = Record<string, string | number | boolean | null>
 // Loops events disallow null values (unlike contact properties).
 type EventProps = Record<string, string | number | boolean>
@@ -27,8 +41,8 @@ type EventProps = Record<string, string | number | boolean>
 export const LOOPS_SIGNED_USERS_GROUP = 'signed-users'
 
 /**
- * Create (or upsert) a contact. On Loops a duplicate email is an error, so we
- * fall back to updateContact to make this idempotent.
+ * Create (or upsert) a contact. On Loops a duplicate email is an error (a 409
+ * the SDK throws), so we fall back to updateContact to make this idempotent.
  */
 export async function addContactWithLoops(
   email: string,
@@ -37,13 +51,18 @@ export async function addContactWithLoops(
 ): Promise<unknown | null> {
   const c = client()
   if (!c) return null
+  const props: ContactProps = { userGroup, source: 'learnhouse.io', ...(extra || {}) }
+  const update = () => withRateLimitRetry(() => c.updateContact({ email, properties: props }))
   try {
-    const props: ContactProps = { userGroup, source: 'learnhouse.io', ...(extra || {}) }
-    const res = await c.createContact({ email, properties: props })
-    // Already exists → update instead so the call is idempotent.
-    if ((res as any)?.success === false) {
-      return await c.updateContact({ email, properties: props })
+    let res: unknown
+    try {
+      res = await withRateLimitRetry(() => c.createContact({ email, properties: props }))
+    } catch (err) {
+      // Already exists → update instead so the call is idempotent.
+      if (err instanceof APIError && err.statusCode === 409) return await update()
+      throw err
     }
+    if ((res as any)?.success === false) return await update()
     return res
   } catch (err) {
     console.error('[loops] addContact failed:', err)
@@ -55,7 +74,7 @@ export async function updateLoopsContact(email: string, properties: ContactProps
   const c = client()
   if (!c) return null
   try {
-    return await c.updateContact({ email, properties })
+    return await withRateLimitRetry(() => c.updateContact({ email, properties }))
   } catch (err) {
     console.error('[loops] updateContact failed:', err)
     return null
@@ -132,7 +151,7 @@ export async function sendLoopsEvent(
   const c = client()
   if (!c) return null
   try {
-    return await c.sendEvent({ email, eventName, eventProperties })
+    return await withRateLimitRetry(() => c.sendEvent({ email, eventName, eventProperties }))
   } catch (err) {
     console.error('[loops] sendEvent failed:', err)
     return null
