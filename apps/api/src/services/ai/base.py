@@ -236,7 +236,8 @@ Questions:"""
         text = await generate(
             model_name=model_for_tier("fast"),
             user_prompt=prompt,
-            max_tokens=150,
+            # The model can spend some of this budget before emitting text.
+            max_tokens=512,
             temperature=0.7,
         )
 

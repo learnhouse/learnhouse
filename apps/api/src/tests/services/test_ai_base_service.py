@@ -13,8 +13,19 @@ by the requesting user. Documented behavior (read from the source):
 - Redis raises -> returns False (fail-closed on unexpected errors).
 """
 import json
+from unittest.mock import AsyncMock
 
 from src.services.ai import base
+
+
+async def test_follow_up_questions_have_model_headroom_and_keep_the_three_item_limit(monkeypatch):
+    generate = AsyncMock(return_value="1. Why?\n2. How?\n3. What next?\n4. More?")
+    monkeypatch.setattr(base, "generate", generate)
+
+    suggestions = await base.generate_follow_up_suggestions("An explanation", "", "model", "My question")
+
+    assert suggestions == ["Why?", "How?", "What next?"]
+    assert generate.await_args.kwargs["max_tokens"] > 150
 
 
 def _fake_redis_returning(meta_value, history_exists=False):
