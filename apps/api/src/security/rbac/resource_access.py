@@ -101,7 +101,7 @@ class ResourceAccessChecker:
             self._resource_cache.setdefault(resource_uuid, resource)
             uuids.append(resource_uuid)
 
-        if uuid_field == "media_uuid":
+        if uuid_field == "media_uuid" and len(uuids) > 1:
             from src.services.media.media_access import media_folder_ids_many
 
             pending_media = [uuid for uuid in uuids if uuid not in self._media_folder_ids]
