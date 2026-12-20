@@ -3,6 +3,8 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from psycopg.errors import ForeignKeyViolation
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
 from src.db.course_embeddings import CourseEmbedding
@@ -152,6 +154,28 @@ class TestRun:
     async def test_deleted_ref_is_a_no_op(self, session, embed):
         assert await pipeline.run(ContentRef.activity(404)) == 0
         embed.assert_not_awaited()
+
+    @pytest.mark.parametrize("source_disappears", [True, False])
+    async def test_fk_failure_is_only_ignored_for_a_deleted_source(
+        self, session, embed, org, course, chapter, source_disappears
+    ):
+        activity = await _page_activity(session, org, course, chapter, 19, "Text")
+
+        async def embed_and_maybe_delete(texts):
+            if source_disappears:
+                await session.delete(activity)
+                await session.commit()
+            return await _fake_embeddings(texts)
+
+        embed.side_effect = embed_and_maybe_delete
+        # The SQLite fixture does not enforce the production embedding FKs.
+        fk_error = IntegrityError(None, None, ForeignKeyViolation())
+        with patch.object(store, "replace", new=AsyncMock(side_effect=fk_error)):
+            if source_disappears:
+                assert await pipeline.run(ContentRef.activity(19)) == 0
+            else:
+                with pytest.raises(IntegrityError):
+                    await pipeline.run(ContentRef.activity(19))
 
     async def test_run_course_indexes_everything(self, session, embed, org, course, chapter):
         await _page_activity(session, org, course, chapter, 17, "One")
