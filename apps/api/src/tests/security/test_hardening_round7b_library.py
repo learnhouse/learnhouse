@@ -247,6 +247,12 @@ class TestMediaListAndReads:
 
 
 class TestFolderTreeHelpers:
+    async def test_empty_media_placement_batch_does_not_query(self, db):
+        from src.services.media.media_access import media_folder_ids_many
+
+        with patch.object(db, "execute", AsyncMock(side_effect=AssertionError("queried"))):
+            assert await media_folder_ids_many(db, []) == {}
+
     def test_chain_survives_a_cycle(self):
         tree = FolderTree(parents={1: 2, 2: 1}, public={1: True, 2: False}, uuids={1: "a", 2: "b"})
         assert tree.chain([1]) == {1, 2}
