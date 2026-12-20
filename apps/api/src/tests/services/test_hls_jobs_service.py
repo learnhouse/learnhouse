@@ -593,6 +593,32 @@ async def test_reconcile_gives_up_after_max_retries(monkeypatch, db, org, course
     assert r.pushed == [] and out["gaveup"] == 1
 
 
+async def _time_out(db, a):
+    a.extra_metadata = {"hls": {"status": "failed", "error": "timeout"}}
+    db.add(a)
+    await db.commit()
+
+
+def test_timed_out_job_is_settled():
+    assert hls_jobs.is_settled({"status": "failed", "error": "timeout"})
+    assert hls_jobs.is_settled({"status": "ready"})
+    assert not hls_jobs.is_settled({"status": "failed", "error": "exception"})
+    assert not hls_jobs.is_settled(None)
+
+
+async def test_reconcile_does_not_requeue_a_timed_out_job(monkeypatch, db, org, course, chapter, activity):
+    """A transcode that hit JOB_TIMEOUT_SECONDS would hit it again: it waits
+    for a new upload instead of being retried every reconcile pass."""
+    _bind_session(monkeypatch, db)
+    await _time_out(db, await _add_video_activity(db, org, course, "slow1", filename="a.mp4"))
+    await _add_video_activity(db, org, course, "fail2", filename="b.mp4", hls_status="failed")
+    r = _FakeRedis()
+    monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
+    out = await hls_jobs.reconcile_unfinished()
+    assert r.pushed == ["fail2"] and out["requeued"] == 1
+    assert "slow1" not in await hls_jobs._pending_targets()
+
+
 async def test_reconcile_no_redis(monkeypatch):
     monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: None)
     out = await hls_jobs.reconcile_unfinished()
