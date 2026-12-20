@@ -163,10 +163,14 @@ function ChapterElement(props: ChapterElementProps) {
   }
 
   const deleteChapterUI = async () => {
-    await deleteChapter(props.chapter.id, access_token)
-    await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
-    await revalidateTags(['courses'], props.orgslug)
-    router.refresh()
+    try {
+      await deleteChapter(props.chapter.id, access_token)
+      await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
+      await revalidateTags(['courses'], props.orgslug)
+      router.refresh()
+    } catch {
+      toast.error(t('common.error_request'))
+    }
   }
 
   // Short label for this chapter's drip rule when the course drips content.
