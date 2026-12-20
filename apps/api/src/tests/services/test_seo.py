@@ -466,6 +466,24 @@ async def test_seo_health_requires_org_update_for_every_caller(db, org, mock_req
     assert exc.value.status_code == 404
 
 
+@pytest.mark.parametrize(("stored", "expected"), [
+    (
+        {"title": "Learning Python", "og_image": "/old/social.png", "robots_noindex": True},
+        {"title": "Learning Python", "robots_noindex": True},
+    ),
+    ("legacy settings", {}),
+])
+async def test_seo_report_tolerates_invalid_saved_settings(db, org, mock_request, admin_user, stored, expected):
+    course = _course(org_id=org.id, seo=stored)
+    await _add(db, course)
+
+    report = await seo_service.seo_health(mock_request, db, admin_user, org.id)
+    assert report["items"][0]["seo"] == expected
+    assert course.seo == stored
+    with pytest.raises(ValidationError):
+        clean_seo(stored)
+
+
 # ─── router ─────────────────────────────────────────────────────────────────
 
 

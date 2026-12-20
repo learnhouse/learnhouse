@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any, Optional
 
 from fastapi import HTTPException, Request, UploadFile
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -190,6 +191,18 @@ async def require_author(
     await require_org_role_permission(current_user.id, org_id, db_session, bucket, "action_create")
 
 
+def _read_stored_seo(data: Any) -> dict:
+    if not isinstance(data, dict):
+        return {}
+    try:
+        return clean_seo(data)
+    except ValidationError as error:
+        # Older rows can contain values the current write schema rejects.
+        # Omit only the invalid fields in the response and keep writes strict.
+        invalid = {item["loc"][0] for item in error.errors(include_input=False)}
+        return clean_seo({key: value for key, value in data.items() if key not in invalid})
+
+
 def _settings_payload(resource_type: str, resource: Any) -> dict:
     spec = resource_spec(resource_type)
     return {
@@ -200,7 +213,7 @@ def _settings_payload(resource_type: str, resource: Any) -> dict:
         "name": resource.name,
         "description": getattr(resource, "description", None) or "",
         "thumbnail_image": getattr(resource, "thumbnail_image", None) or "",
-        "seo": clean_seo(resource.seo or {}),
+        "seo": _read_stored_seo(resource.seo),
         "update_date": getattr(resource, "update_date", "") or "",
     }
 
