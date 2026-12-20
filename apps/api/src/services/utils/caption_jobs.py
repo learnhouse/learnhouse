@@ -405,6 +405,13 @@ async def generate_activity_captions(activity_uuid: str) -> bool:
         if meter is not None and not meter.settled:
             await meter.settle(failed=True)
         raise
+    except cap.NoSpeechError as e:
+        # A silent, music-only or video-only upload: nothing to caption.
+        logger.info("Captions: nothing to caption for %s (%s)", activity_uuid, e)
+        await _patch_captions(activity_uuid, status="failed", error="no_speech")
+        if meter is not None and not meter.settled:
+            await meter.settle(failed=True)
+        return False
     except Exception as e:
         logger.error("Captions job crashed for %s: %s", activity_uuid, e)
         await _patch_captions(activity_uuid, status="failed", error="exception")

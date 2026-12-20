@@ -109,7 +109,7 @@ async def test_transcribe_raises_without_cues(monkeypatch, tmp_path):
     c0 = tmp_path / "chunk_0000.mp3"
     c0.write_bytes(b"x")
     import pytest
-    with pytest.raises(ValueError):
+    with pytest.raises(cap.NoSpeechError):
         await cap.transcribe_to_vtt([str(c0)], "gemini-x")
 
 
@@ -148,6 +148,32 @@ def test_run_reports_missing_binary_instead_of_crashing():
     assert rc == 127
     assert out == b""
     assert b"not found" in err
+
+
+async def test_extract_audio_chunks_reports_a_video_without_audio(monkeypatch, tmp_path, caplog):
+    """ffmpeg's "no stream" failure means the upload has no audio track: an
+    expected outcome raised as NoSpeechError, not logged as an error."""
+    import logging
+
+    import pytest
+
+    stderr = (
+        b"[out#0/segment @ 0x1] Output file does not contain any stream\n"
+        b"Error opening output files: Invalid argument\n"
+    )
+    monkeypatch.setattr(cap, "_run", lambda args, timeout: (234, b"", stderr))
+    with caplog.at_level(logging.INFO, logger=cap.logger.name), pytest.raises(cap.NoSpeechError):
+        await cap.extract_audio_chunks(str(tmp_path / "in.mp4"), str(tmp_path))
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+
+
+async def test_extract_audio_chunks_logs_other_ffmpeg_failures(monkeypatch, tmp_path, caplog):
+    import logging
+
+    monkeypatch.setattr(cap, "_run", lambda args, timeout: (1, b"", b"Invalid data found when processing input"))
+    with caplog.at_level(logging.ERROR, logger=cap.logger.name):
+        assert await cap.extract_audio_chunks(str(tmp_path / "in.mp4"), str(tmp_path)) == []
+    assert [r.levelno for r in caplog.records] == [logging.ERROR]
 
 
 async def test_extract_audio_chunks_returns_empty_when_ffmpeg_missing(monkeypatch, tmp_path):
