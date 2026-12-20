@@ -673,3 +673,22 @@ async def test_ai_module_builds_prompts_and_calls_the_model(monkeypatch):
     gen2 = AsyncMock(return_value=landing_ai.CopyRewrite(text="  New  "))
     monkeypatch.setattr(landing_ai, "generate", gen2)
     assert await landing_ai.rewrite_copy(text="Old", instruction="Shorter", context="Hero", model_name="m") == "New"
+
+
+async def test_page_generation_validates_json_without_provider_schema_constraints(monkeypatch):
+    from pydantic_ai.messages import ModelResponse, TextPart
+    from pydantic_ai.models.function import FunctionModel
+
+    from src.services.ai.llm import client
+
+    replies = iter(['{"sections":[]}', '{"sections":[{"kind":"hero","heading":"Learn here"}]}'])
+
+    def reply(_messages, info):
+        assert info.model_request_parameters.output_mode == "prompted"
+        assert not info.output_tools
+        return ModelResponse(parts=[TextPart(next(replies))])
+
+    monkeypatch.setattr(client, "build_model", lambda *args, **kwargs: FunctionModel(reply))
+    plan = await landing_ai.plan_page(brief="A new school", ctx={}, courses=[], model_name=None)
+
+    assert plan.sections[0].heading == "Learn here"
