@@ -84,6 +84,7 @@ class ResourceAccessChecker:
         self._parent_uuid_cache: dict[str, Optional[str]] = {}
         self._folder_trees: dict = {}
         self._media_folder_ids: dict[str, list[int]] = {}
+        self._usergroup_links: dict[str, list[UserGroupResource]] = {}
         self._viewer_folder_grants: Optional[tuple] = None
         # Admin status depends on the org alone, so a listing of one org's
         # items needs it once rather than once per item.
@@ -108,6 +109,17 @@ class ResourceAccessChecker:
             self._media_folder_ids.update(await media_folder_ids_many(self.db_session, pending_media))
 
         user_id = self._get_user_id()
+        if user_id != 0 and len(uuids) > 1:
+            # Which items are restricted to UserGroups, for all of them at once.
+            pending_links = [uuid for uuid in uuids if uuid not in self._usergroup_links]
+            links: dict[str, list[UserGroupResource]] = {uuid: [] for uuid in pending_links}
+            if pending_links:
+                for link in (await self.db_session.execute(
+                    select(UserGroupResource).where(UserGroupResource.resource_uuid.in_(pending_links))
+                )).scalars().all():
+                    links[link.resource_uuid].append(link)
+            self._usergroup_links.update(links)
+
         pending = [u for u in uuids if u not in self._author_cache]
         if user_id == 0 or not pending:
             return
@@ -990,10 +1002,12 @@ class ResourceAccessChecker:
             return cached
 
         # Check if resource has any UserGroups linked
-        usergroup_stmt = select(UserGroupResource).where(
-            UserGroupResource.resource_uuid == resource_uuid
-        )
-        usergroup_resources = (await self.db_session.execute(usergroup_stmt)).scalars().all()
+        usergroup_resources = self._usergroup_links.get(resource_uuid)
+        if usergroup_resources is None:
+            usergroup_stmt = select(UserGroupResource).where(
+                UserGroupResource.resource_uuid == resource_uuid
+            )
+            usergroup_resources = (await self.db_session.execute(usergroup_stmt)).scalars().all()
 
         # If no UserGroups linked, resource is accessible to any authenticated
         # MEMBER OF ITS ORGANIZATION.

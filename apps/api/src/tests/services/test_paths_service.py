@@ -607,3 +607,71 @@ class TestEdgeCases:
             await svc._certificate_payload(db, PathCertificate(path_id=9999, user_id=regular_user.id, certificate_uuid="x"))
         assert exc.value.status_code == 404
         assert read.path_uuid
+
+
+# ----------------------------------------------------------------------------
+# Listings: batched reads
+# ----------------------------------------------------------------------------
+
+def _count_queries(db):
+    from sqlalchemy import event
+
+    statements = []
+    bind = db.sync_session.get_bind()
+
+    def _record(conn, cursor, statement, params, context, executemany):
+        statements.append(statement)
+
+    event.listen(bind, "before_cursor_execute", _record)
+    return statements, lambda: event.remove(bind, "before_cursor_execute", _record)
+
+
+class TestBatchedListings:
+    async def test_listing_matches_single_reads(self, db, org, admin_user, regular_user):
+        a, b, c = [await _course(db, org, i) for i in (1, 2, 3)]
+        draft = await _course(db, org, 4, published=False)
+        first = await _path(db, org, admin_user, [(a, True), (b, False)], name="First", certificate_enabled=True)
+        second = await _path(db, org, admin_user, [(a, True), (c, True), (draft, True)], name="Second")
+        await _path(db, org, admin_user, [], name="Empty")
+        await _complete(db, org, a, regular_user.id)
+        await svc.enroll_in_path(None, first.path_uuid, regular_user, db)
+        await svc.enroll_in_path(None, second.path_uuid, regular_user, db)
+        await _complete(db, org, b, regular_user.id)
+        await svc.check_paths_for_completed_course(None, regular_user.id, b.id, db)
+
+        listed = {p.name: p for p in await svc.list_org_paths(None, org.id, regular_user, db)}
+        assert sorted(listed) == ["Empty", "First", "Second"]
+        for read in (first, second):
+            single = await svc.get_path(None, read.path_uuid, regular_user, db)
+            row = listed[single.name]
+            assert row.progress == single.progress
+            assert (row.course_count, row.enrollment_count) == (single.course_count, single.enrollment_count)
+            assert row.courses == []
+        assert listed["First"].progress.certificate_uuid
+        assert listed["Second"].progress.courses_done == 1 and not listed["Second"].progress.completed
+        assert listed["Empty"].progress.enrolled is False and listed["Empty"].course_count == 0
+
+        mine = await svc.get_my_paths(None, org.id, regular_user, db)
+        assert {p.name for p in mine} == {"First", "Second"}
+        for_course = await svc.get_paths_for_course(None, a.course_uuid, regular_user, db)
+        assert [p.name for p in for_course] == ["First", "Second"]
+        assert all(p.progress.enrolled for p in for_course)
+
+    async def test_listing_query_count_does_not_grow_with_paths(self, db, org, admin_user, regular_user):
+        course = await _course(db, org, 1)
+        await _path(db, org, admin_user, [(course, True)], name="Path 0")
+
+        statements, stop = _count_queries(db)
+        try:
+            await svc.list_org_paths(None, org.id, regular_user, db)
+            with_one = len(statements)
+            for i in range(1, 6):
+                await _path(db, org, admin_user, [(course, True)], name=f"Path {i}")
+            statements.clear()
+            rows = await svc.list_org_paths(None, org.id, regular_user, db)
+            with_six = len(statements)
+        finally:
+            stop()
+        assert len(rows) == 6
+        # Session memos may spare a query the second time; never one per path.
+        assert with_six <= with_one

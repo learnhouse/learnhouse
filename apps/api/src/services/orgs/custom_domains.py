@@ -921,22 +921,25 @@ async def resolve_org_by_domain(
     # Normalize domain
     domain = domain.lower().strip()
 
-    # Get the custom domain
-    statement = select(CustomDomain).where(
-        CustomDomain.domain == domain,
-        CustomDomain.status == "verified"
+    from src.db.organization_config import OrganizationConfig
+    from src.services.orgs.org_config_lookup import remember_org_config
+
+    # The verified domain with its organization and config, in one query: a
+    # domain whose organization is gone resolves to nothing.
+    statement = (
+        select(Organization, OrganizationConfig)
+        .join(CustomDomain, CustomDomain.org_id == Organization.id)
+        .outerjoin(OrganizationConfig, OrganizationConfig.org_id == Organization.id)
+        .where(CustomDomain.domain == domain, CustomDomain.status == "verified")
     )
-    custom_domain = (await db_session.execute(statement)).scalars().first()
+    row = (await db_session.execute(statement)).first()
 
-    if not custom_domain:
+    if not row:
         return None
 
-    # Get the organization
-    statement = select(Organization).where(Organization.id == custom_domain.org_id)
-    organization = (await db_session.execute(statement)).scalars().first()
-
-    if not organization:
-        return None
+    organization, config = row
+    # The plan check below reads the config: hand it the row just loaded.
+    remember_org_config(db_session, organization.id, config)
 
     if not await _org_plan_includes_custom_domains(organization.id, db_session):
         return None

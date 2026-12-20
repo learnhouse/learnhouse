@@ -421,6 +421,29 @@ class TestPlanGatedServing:
             result = await resolve_org_by_domain(db, "learn.example.com")
         assert result.org_id == org.id
 
+    async def test_domain_resolves_in_one_query(self, db, org):
+        from sqlalchemy import event
+
+        from src.services.orgs.custom_domains import resolve_org_by_domain
+
+        await self._domain(db, org)
+        await _org_config(db, org, plan="pro")
+        db.expunge_all()
+        statements = []
+        engine = db.bind.sync_engine
+
+        def _record(conn, cursor, statement, *args):
+            statements.append(statement)
+
+        event.listen(engine, "before_cursor_execute", _record)
+        try:
+            with _saas():
+                result = await resolve_org_by_domain(db, "learn.example.com")
+        finally:
+            event.remove(engine, "before_cursor_execute", _record)
+        assert result.org_id == org.id
+        assert len(statements) == 1
+
     async def test_domain_not_served_on_standard(self, db, org):
         """Custom domains are a Pro feature, like the plan table says."""
         from src.services.orgs.custom_domains import resolve_org_by_domain
