@@ -65,8 +65,8 @@ async def _hls() -> dict:
         ).scalars().all()
     pending = []
     for a in activities:
-        status = ((a.extra_metadata or {}).get("hls") or {}).get("status")
-        if status in hls_jobs.TERMINAL_STATUSES or status in _HLS_IN_FLIGHT:
+        hls = (a.extra_metadata or {}).get("hls") or {}
+        if hls_jobs.is_settled(hls) or hls.get("status") in _HLS_IN_FLIGHT:
             continue
         if (a.content or {}).get("filename"):
             pending.append(a.activity_uuid)

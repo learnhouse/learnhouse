@@ -214,6 +214,14 @@ async def test_extract_media_audio_and_video(tmp_path):
         await mat._extract_media(silent, str(tmp_path))
     assert silent.note == "No audio track." and silent.frames == []
 
+    from src.services.ai.captions import NoSpeechError
+
+    mute = mat.FileItem(name="m.mp4", kind="video", local_path=str(tmp_path / "m.mp4"), duration=30)
+    with patch("src.services.ai.captions.extract_audio_chunks", new=AsyncMock(side_effect=NoSpeechError("no audio track"))), \
+         patch.object(mat, "sample_frames", new=AsyncMock(return_value=[(1.0, b"jpg")])):
+        await mat._extract_media(mute, str(tmp_path))
+    assert mute.note == "No audio track." and mute.audio_chunks == [] and mute.frames == [(1.0, b"jpg")]
+
 
 async def test_sample_frames(tmp_path):
     calls = []

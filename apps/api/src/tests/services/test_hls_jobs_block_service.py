@@ -5,6 +5,7 @@ tests cover queue-item parsing, block status writes, source resolution, dispatch
 routing, transcode_block, and the reconciler's block pass.
 """
 
+import json
 from datetime import datetime
 
 
@@ -228,6 +229,17 @@ async def test_reconcile_skips_source_missing_block(monkeypatch, db, org, course
     monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
     result = await hls_jobs.reconcile_unfinished()
     assert r.pushed == [] and result["requeued"] == 0
+
+
+async def test_reconcile_leaves_timed_out_block_alone(monkeypatch, db, org, course, chapter, activity):
+    _bind_session(monkeypatch, db)
+    await _add_video_block(db, org, course, activity, "block_slow", hls={"status": "failed", "error": "timeout"})
+    await _add_video_block(db, org, course, activity, "block_broke", hls={"status": "failed", "error": "exception"})
+    r = _FakeRedis()
+    monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
+    result = await hls_jobs.reconcile_unfinished()
+    assert [json.loads(item)["block_uuid"] for item in r.pushed] == ["block_broke"]
+    assert result["requeued"] == 1
 
 
 def _mock_common_transcode(monkeypatch, statuses):

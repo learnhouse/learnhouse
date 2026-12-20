@@ -16,7 +16,7 @@ from src.services.ai.llm.embeddings import (
     embed_documents,
     embed_query,
 )
-from src.services.ai.llm.errors import is_quota_error, is_spend_cap_error
+from src.services.ai.llm.errors import is_provider_unavailable, is_quota_error, is_spend_cap_error
 from src.services.ai.rag.text_chunking import split_spans, split_text, with_heading_context
 
 logger = logging.getLogger(__name__)
@@ -27,6 +27,11 @@ EMBEDDING_DIMENSIONS = DEFAULT_EMBEDDING_DIMENSIONS  # Must match Vector(768) in
 EMBEDDING_BATCH_SIZE = 100
 BATCH_DELAY_SECONDS = 0.5
 MAX_RETRIES = 3
+
+
+def _provider_side(exc: BaseException) -> bool:
+    """A quota or an outage at the provider: nothing on our side to fix."""
+    return is_quota_error(exc) or is_provider_unavailable(exc)
 
 
 def chunk_text(text: str, *, headings: bool = False) -> list[str]:
@@ -55,7 +60,7 @@ async def generate_embeddings(texts: list[str]) -> list[list[float]]:
                 break
             except Exception as e:
                 if attempt == MAX_RETRIES - 1 or is_spend_cap_error(e):
-                    (logger.warning if is_quota_error(e) else logger.error)(
+                    (logger.warning if _provider_side(e) else logger.error)(
                         "Embedding failed after %d attempts: %s", attempt + 1, e,
                     )
                     raise
@@ -79,7 +84,7 @@ async def embed_single_text(text: str) -> list[float]:
             return await embed_query(text)
         except Exception as e:
             if attempt == MAX_RETRIES - 1 or is_spend_cap_error(e):
-                (logger.warning if is_quota_error(e) else logger.error)(
+                (logger.warning if _provider_side(e) else logger.error)(
                     "Single embedding failed after %d attempts: %s", attempt + 1, e,
                 )
                 raise

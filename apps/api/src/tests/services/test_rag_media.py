@@ -139,6 +139,31 @@ class TestTranscribe:
         await db.refresh(video)
         assert _status(video)["status"] == TranscriptStatus.FAILED
 
+    async def test_no_speech_is_recorded_without_an_error(self, db, video, ai, caplog):
+        import logging
+
+        from src.services.ai import captions as cap
+
+        ai.transcribe_to_vtt.side_effect = cap.NoSpeechError("transcription produced no cues")
+        with caplog.at_level(logging.INFO, logger=media.logger.name):
+            assert await media.transcribe(_media()) is False
+        ai.refund_ai_credit.assert_called_once_with(1, 20)
+        await db.refresh(video)
+        assert _status(video)["status"] == TranscriptStatus.NO_SPEECH
+        assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+        # Final for this file: a manual re-index does not pay to try again.
+        assert not media._retryable(_status(video))
+
+    async def test_no_audio_track_is_recorded_before_any_charge(self, db, video, ai, monkeypatch):
+        from src.services.ai import captions as cap
+
+        monkeypatch.setattr(cap, "extract_audio_chunks", AsyncMock(side_effect=cap.NoSpeechError("no audio track")))
+        assert await media.transcribe(_media()) is False
+        ai.reserve_ai_credit.assert_not_awaited()
+        ai.refund_ai_credit.assert_not_called()
+        await db.refresh(video)
+        assert _status(video)["status"] == TranscriptStatus.NO_SPEECH
+
     async def test_upload_failure_refunds(self, db, video, ai):
         ai.write.return_value = False
         assert await media.transcribe(_media()) is False
