@@ -20,8 +20,7 @@ export function useContributorStatus(courseUuid: string) {
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: queryKeys.courses.contributors(prefixedUuid),
-    queryFn: () => getCourseContributors(prefixedUuid, access_token),
-    select: (res: any) => (Array.isArray(res) ? res : res?.data ?? res),
+    queryFn: () => getCourseContributors<Contributor>(prefixedUuid, access_token),
     enabled: !!access_token && !!courseUuid,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
