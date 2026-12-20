@@ -1,4 +1,4 @@
-import { getOrganizationContextInfo } from '@services/organizations/orgs'
+import { getOrgOr404 } from '@/lib/org.server'
 import { Metadata } from 'next'
 import React from 'react'
 import { getServerSession } from '@/lib/auth/server'
@@ -11,10 +11,7 @@ type MetadataProps = {
 
 export async function generateMetadata(props: MetadataProps): Promise<Metadata> {
   const params = await props.params
-  const org = await getOrganizationContextInfo(params.orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  const org = await getOrgOr404(params.orgslug)
 
   return {
     title: 'Library | ' + org.name,
@@ -24,10 +21,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
 
 async function FolderPage(props: { params: Promise<{ orgslug: string; folderid: string }> }) {
   const { orgslug, folderid } = await props.params
-  const org = await getOrganizationContextInfo(orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  const org = await getOrgOr404(orgslug)
   const session = await getServerSession()
   const access_token = session?.tokens?.access_token
 

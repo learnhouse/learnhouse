@@ -1,4 +1,4 @@
-import { getOrganizationContextInfo } from '@services/organizations/orgs'
+import { getOrgOr404 } from '@/lib/org.server'
 import { Metadata } from 'next'
 import React from 'react'
 import LiveSessionsDashPage from '@ee/components/LiveSessions/Pages/LiveSessionsDashPage'
@@ -10,10 +10,7 @@ type MetadataProps = {
 
 export async function generateMetadata(props: MetadataProps): Promise<Metadata> {
   const params = await props.params
-  const org = await getOrganizationContextInfo(params.orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  const org = await getOrgOr404(params.orgslug)
 
   return {
     title: 'Live sessions | ' + org.name,

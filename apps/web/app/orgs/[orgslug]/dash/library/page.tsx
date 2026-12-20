@@ -1,4 +1,4 @@
-import { getOrganizationContextInfo } from '@services/organizations/orgs'
+import { getOrgOr404 } from '@/lib/org.server'
 import { Metadata } from 'next'
 import React from 'react'
 import LibraryHome from './client'
@@ -10,10 +10,7 @@ type MetadataProps = {
 
 export async function generateMetadata(props: MetadataProps): Promise<Metadata> {
   const params = await props.params
-  const org = await getOrganizationContextInfo(params.orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  const org = await getOrgOr404(params.orgslug)
 
   return {
     title: 'Library | ' + org.name,
@@ -29,10 +26,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
 // visit wait on the API before the page could even start to show.
 async function LibraryPage(props: { params: Promise<{ orgslug: string }> }) {
   const { orgslug } = await props.params
-  const org = await getOrganizationContextInfo(orgslug, {
-    revalidate: 120,
-    tags: ['organizations'],
-  })
+  const org = await getOrgOr404(orgslug)
 
   return <LibraryHome orgslug={orgslug} org_id={org.id} />
 }
