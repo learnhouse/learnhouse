@@ -24928,6 +24928,8 @@
         "answered": "{{correct}} right of {{answered}} answered",
         "end_run": "End run",
         "writing": "Writing new questions…",
+        "checking": "Checking…",
+        "check_failed": "Couldn't check your answer. Try again.",
         "gate_title": "Loop mode",
         "gate_desc": "From here the AI writes new questions until the learner ends the run. Try a batch to see what learners get.",
         "gate_try": "Try loop questions",
