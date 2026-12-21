@@ -272,6 +272,20 @@ def test_spec_visible_rules(admin_user, org):
     assert not srv.spec_visible(reg.get("list_courses"), writer, {}, org.id, None, {})
 
 
+async def test_training_bucket_is_for_tokens_only(db, org, regular_user):
+    spec = _spec("get_training_compliance", bucket="training")
+    caller = member(regular_user, org, ("mcp:read",))
+    rights = await srv.member_role_rights(caller, org.id, db)
+    assert rights is not None and srv.spec_visible(spec, caller, {}, org.id, None, rights)
+    admin = _spec("list_training_rules", bucket="training", access="admin")
+    assert not srv.spec_visible(admin, caller, {}, org.id, None, rights)
+
+    for allowed in (False, True):
+        user = APITokenUser(org_id=org.id, rights={"training": {"action_read": allowed}})
+        token = MCPPrincipal(user=user, org_id=org.id, scopes=caller.scopes, kind="api_token")
+        assert srv.spec_visible(spec, token, {}, org.id, None) is allowed
+
+
 def test_role_allows_model_objects():
     rights = SimpleNamespace(courses=SimpleNamespace(action_read=False, action_update_own=True))
     assert srv._role_allows(rights, "courses", AccessAction.UPDATE)

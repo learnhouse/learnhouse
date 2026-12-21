@@ -399,6 +399,10 @@ def spec_visible(
         return True
     if isinstance(principal.user, APITokenUser):
         return _token_bucket_allows(principal.user.rights, spec.rights_bucket, spec.access_action)
+    # Training is a token bucket, not a role right. For members the tools
+    # check staff status or the manager's reporting line themselves.
+    if principal.kind == "oauth" and spec.rights_bucket == "training":
+        return True
     if role_rights is not None:
         return _role_allows(role_rights, spec.rights_bucket, spec.access_action)
     return True

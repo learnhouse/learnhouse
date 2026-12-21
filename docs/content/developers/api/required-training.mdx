@@ -45,12 +45,12 @@ curl -X POST https://api.learnhouse.io/api/v1/training/1/assign \
 | --- | --- |
 | `course_uuid` or `path_uuid` | The course or learning path. Give exactly one. |
 | `user_ids` | Members to assign, up to 500 per request |
-| `usergroup_ids` | User groups to assign, up to 50 per request. People who join the group later are assigned too, and people who leave it are unassigned, usually within an hour. |
+| `usergroup_ids` | User groups to assign, up to 50 per request. People who join the group later are assigned too. Leaving the group ends the requirement only if nothing else in the rule covers the person. Group changes usually take effect within an hour. |
 | `due_date` | A fixed due date. A date without a time means the end of that day, UTC. |
 | `due_days` | Due this many days after assignment, instead of `due_date`. The default is 30. |
 | `name` | The name learners see on a new assignment. Defaults to the name of the course or path. |
 
-The answer lists the assignments of the people you sent, each with its `due_at` and `status`. `rule_uuids` are the rules they belong to, and `created` says whether a new rule was needed:
+The answer lists the assignments of the people you sent, each with its `assignment_uuid`, `user.id`, `due_at` and `status`. `rule_uuids` are the rules they belong to, and `created` says whether a new rule was needed. The example also shows the learner's name and email because the token has Required training `read` as well as `create`:
 
 ```json
 {
@@ -70,12 +70,12 @@ The answer lists the assignments of the people you sent, each with its `due_at` 
 
 Good to know:
 
-- **Repeating a request changes nothing.** Someone who already has the course with the same due date (or number of days) keeps their assignment, even if an admin has renamed or edited the rule since. You can send your full list every night.
+- **You can send the same list again.** If an active rule already names the member or group for the same course and due setting, it is reused, even if an admin renamed it. Different rules can still cover the same person: assigning a group can give a member a second assignment for the same course.
 - **Send people together.** One request with 500 people is much faster than 500 requests. Changes in one organization run one after the other, so many requests at once can be answered with `429`: wait for the number of seconds in the `Retry-After` header and send it again.
-- **A different due date is a second assignment.** To move someone's due date, unassign the course first, then assign it again. The clock starts over and the person is notified again.
+- **A different due date can create a second assignment.** To move someone's due date, unassign the course first, check `still_assigned_user_ids`, then assign it again. The clock starts over and the person is notified again.
 - **Finished courses count.** Someone who already completed the course is `completed` straight away. If the course has a certificate, they need the certificate too.
 - **Emails go out once an hour**: when someone is assigned, before the due date and when they are late. If several are due at the same time, only the most urgent one is sent. People who turned these emails off don't get them.
-- **An exemption stays** when you unassign someone and assign them again. Remove it with the exempt endpoint below.
+- **An exemption belongs to one assignment.** It stays if the same assignment becomes active again. If a different rule assigns the same course, the exemption does not carry over. Remove it with the exempt endpoint below.
 - `skipped_user_ids` lists the people in `user_ids` who are marked inactive in their people data. They are never assigned training. Inactive members of a user group are left out without being listed.
 
 ## Remove an assignment
@@ -89,7 +89,7 @@ curl -X POST https://api.learnhouse.io/api/v1/training/1/unassign \
 
 This takes the people and groups you list off every rule for that course, including rules made in the dashboard. Past progress is kept. It can't stop a rule aimed at everyone, a department, a role or a team: change that rule instead.
 
-`still_assigned_user_ids` in the answer lists the members you sent who are still covered by another rule for the same course, for example through a user group or because it is required for everyone. It doesn't look at learning paths that contain the course.
+`still_assigned_user_ids` in the answer lists the members you sent who still have an active assignment for the same course, through the same rule (a user group, for example) or another one. It doesn't look at learning paths that contain the course.
 
 ## A member's assignments
 
@@ -98,7 +98,7 @@ curl https://api.learnhouse.io/api/v1/training/1/people/42 \
   -H "Authorization: Bearer $TOKEN"
 ```
 
-`assignments` has one entry per training, with `target` (the course or path), `status`, `due_at`, `completed_at` and `days_overdue`. Entries with `"inactive": true` are past assignments that no longer apply.
+`assignments` has one entry per assignment (more than one rule can require the same course), with `target` (the course or path), `status`, `due_at`, `completed_at` and `days_overdue`. Entries with `"inactive": true` are past assignments that no longer apply.
 
 | Status | Meaning |
 | --- | --- |
@@ -133,7 +133,7 @@ curl -X PUT https://api.learnhouse.io/api/v1/people/1/members/42 \
   -d '{ "manager_user_id": 10 }'
 ```
 
-Send `null` to remove the manager. The manager must be a member of the organization, and can't report to the person you are changing. The same endpoint takes `department`, `title`, `employee_id`, `cost_center`, `location` and `employment_status`; fields you leave out stay as they are.
+Send `null` to remove the manager. The manager must be a member of the organization, and can't report to the person you are changing. The same endpoint takes `department`, `title`, `employee_id`, `cost_center`, `location` and `employment_status`; fields you leave out stay as they are. With Users `update` alone, the answer contains only `user_id`; add Users `read` to get the updated profile. Signup answers are never returned to API tokens.
 
 ## All endpoints
 
