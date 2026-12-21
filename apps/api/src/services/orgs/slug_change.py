@@ -12,12 +12,18 @@ import logging
 from typing import Optional
 
 from fastapi import HTTPException, status
+from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.organizations import Organization
+from src.db.user_organizations import UserOrganization
 from src.services.onboarding import slugs
 
 logger = logging.getLogger(__name__)
+
+# A change takes every member to a new address: a handful a day is plenty,
+# and stops an admin script from burning through names other orgs want.
+CHANGE_LIMIT = (5, 86400)
 
 _MESSAGES = {
     "invalid": "Use 1 to 40 lowercase letters, numbers and dashes, starting and ending with a letter or number",
@@ -67,6 +73,31 @@ async def validate_new_slug(org: Organization, slug: Optional[str], db_session: 
         status_code=code,
         detail={"code": f"SLUG_{reason.upper()}", "message": _MESSAGES[reason], "suggestion": check["suggestion"]},
     )
+
+
+def enforce_change_limit(org_id: int) -> None:
+    """Per-org cap on changes. Fails open when Redis is unreachable."""
+    from src.services.security.rate_limiting import check_rate_limit
+
+    max_attempts, window = CHANGE_LIMIT
+    try:
+        allowed, _count, retry_after = check_rate_limit(f"org_slug_change:{org_id}", max_attempts, window)
+    except Exception:
+        logger.warning("Org slug change rate limit unavailable", exc_info=True)
+        return
+    if not allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={"code": "SLUG_CHANGE_LIMIT", "message": "This address was changed too many times today. Try again tomorrow."},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+async def member_ids(org_id: int, db_session: AsyncSession) -> list[int]:
+    """Everyone whose cached session names the org's address."""
+    return list((await db_session.execute(
+        select(UserOrganization.user_id).where(UserOrganization.org_id == org_id)
+    )).scalars().all())
 
 
 def former_addresses():

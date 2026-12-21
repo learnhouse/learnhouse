@@ -276,7 +276,7 @@ def normalize(output: AIGradeOutput, material: Material) -> list[dict]:
         g = by_id.get(tm.uuid)
         criteria = _criteria(g) if tm.submitted and tm.ai_scored else []
         worth = sum(c["max_score"] for c in criteria)
-        if criteria and abs(worth - float(tm.max_score)) > 1:
+        if criteria and abs(worth - float(tm.max_score)) > 0.1:
             # Not a breakdown of this task's points: showing it would not add up.
             criteria = []
         if not tm.submitted:

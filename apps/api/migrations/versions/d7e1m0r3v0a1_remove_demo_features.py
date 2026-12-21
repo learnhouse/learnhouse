@@ -103,14 +103,18 @@ def upgrade() -> None:
             {"method": "demo", "domain": "%@demo.example.com"},
         )
 
-    # 3. The demo tables.
-    for table in DEMO_TABLES:
-        if table in tables:
-            op.drop_table(table)
-
-    # 4. New organizations no longer set the flag.
+    # 3. New organizations no longer set the flag, and the demo tables go.
+    # Both lock ``organization`` and ``user`` against reads (the tables
+    # reference them), so the app runs them after its migrations commit.
+    statements = [f'DROP TABLE IF EXISTS {table}' for table in DEMO_TABLES if table in tables]
     if 'is_demo' in org_columns:
-        op.alter_column('organization', 'is_demo', server_default=sa.false())
+        statements.insert(0, 'ALTER TABLE organization ALTER COLUMN is_demo SET DEFAULT false')
+    after_commit = op.get_context().config.attributes.get("after_commit")
+    if after_commit is not None:
+        after_commit.extend(statements)
+    else:
+        for statement in statements:
+            op.execute(statement)
 
 
 def _ts(name: str) -> sa.Column:

@@ -588,9 +588,12 @@ async def update_org(
     # former addresses); the old one is kept so it redirects here.
     old_slug = org.slug
     if new_slug is not None:
+        from src.security.impersonation import refuse_under_impersonation
         from src.services.orgs import slug_change
 
+        refuse_under_impersonation()
         org_object.slug = await slug_change.validate_new_slug(org, new_slug, db_session)
+        slug_change.enforce_change_limit(org.id)
         await slug_change.record_slug_change(db_session, org.id, old_slug, org_object.slug)
 
     org_before = OrganizationRead.model_validate(org).model_dump(mode="json")
@@ -606,7 +609,7 @@ async def update_org(
     await db_session.commit()
     await db_session.refresh(org)
     if new_slug is not None:
-        slug_change.invalidate_after_slug_change(old_slug, org.slug, [_acting_user_id(current_user)])
+        slug_change.invalidate_after_slug_change(old_slug, org.slug, await slug_change.member_ids(org.id, db_session))
 
     org = OrganizationRead.model_validate(org)
     from src.core.ee_hooks import audit_event

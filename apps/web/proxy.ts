@@ -373,9 +373,11 @@ function applyDecision(req: NextRequest, decision: RouteDecision, instance: Inst
     return new NextResponse(decision.body, { status: decision.status, headers: decision.headers })
   }
   if (decision.kind === 'redirect') {
-    return decision.status
+    const response = decision.status
       ? NextResponse.redirect(decision.url, decision.status)
       : NextResponse.redirect(decision.url)
+    for (const [key, value] of Object.entries(decision.headers ?? {})) response.headers.set(key, value)
+    return response
   }
 
   // Staff opening another org's page while impersonating: move the session

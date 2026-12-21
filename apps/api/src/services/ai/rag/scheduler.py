@@ -130,7 +130,8 @@ async def stale_activities(db: AsyncSession) -> list[Stale]:
         select(Activity.id, Activity.org_id, indexed.c.indexed_at.is_(None))
         .outerjoin(indexed, indexed.c.owner_id == Activity.id)
         .outerjoin(chapter, chapter.c.activity_id == Activity.id)
-        .where(_is_stale(indexed, Activity.update_date, chapter.c.updated))
+        # A lesson taken out of its course is not searchable, so never stale.
+        .where(Activity.course_id.is_not(None), _is_stale(indexed, Activity.update_date, chapter.c.updated))  # type: ignore[union-attr]
         .order_by(Activity.id)
     )
     return [Stale(*row) for row in rows.all()]

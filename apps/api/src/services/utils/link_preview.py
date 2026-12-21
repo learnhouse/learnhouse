@@ -6,6 +6,7 @@ from typing import Optional, Dict
 from urllib.parse import urljoin, urlparse
 from fastapi import HTTPException
 
+from src.services.utils.bounded_body import ACCEPT_ENCODING, body_chunks
 from src.services.utils.ssrf_guard import (
     SSRFBlockedError,
     assert_connected_peer_allowed,
@@ -31,6 +32,7 @@ _BROWSER_HEADERS = {
     ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Encoding": ACCEPT_ENCODING,
 }
 
 
@@ -62,7 +64,7 @@ async def _read_capped_text(response: httpx.Response) -> str:
     """
     chunks = []
     total = 0
-    async for chunk in response.aiter_bytes():
+    async for chunk in body_chunks(response):
         chunks.append(chunk)
         total += len(chunk)
         if total >= _MAX_RESPONSE_SIZE:

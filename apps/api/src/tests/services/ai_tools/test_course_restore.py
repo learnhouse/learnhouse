@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from fastapi import HTTPException
 from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
@@ -204,8 +205,15 @@ async def test_failures_while_tidying_change_nothing(db, org, admin_user, regula
         assert await removed.purge_removed(org_id, db) == 0
     for row in (activity, course):
         await db.refresh(row)
-    with patch.object(db, "commit", new=AsyncMock(side_effect=RuntimeError("db"))):
-        await removed._restore_steps(db, activity, course, steps)
+    # A tick the database refuses is left out, and only that.
+    await removed.remove_activity(request, "activity_test", admin_user, db)
+    await db.refresh(activity)
+    kept = activity.extra_metadata[removed.META]
+    activity.extra_metadata = {removed.META: {**kept, "steps": [{**steps[0], "complete": None}]}}
+    db.add(activity)
+    await db.commit()
+    await removed.restore_activity(request, "activity_test", org_id, admin_user, db)
+    assert (await db.execute(select(TrailStep))).scalars().all() == []
     assert (await db.execute(select(Activity).where(Activity.activity_uuid == "activity_test"))).scalars().one().course_id
 
 
@@ -216,3 +224,121 @@ async def test_the_lessons_that_can_come_back_newest_first(db, org, admin_user, 
     for uuid in ("activity_test", "activity_two"):
         await removed.remove_activity(make_synthetic_request(), uuid, admin_user, db)
     assert [a.activity_uuid for a in await removed.recently_removed(db, course)] == ["activity_two", "activity_test"]
+
+
+async def test_what_a_removed_lesson_keeps_cannot_be_forged(db, org, admin_user, regular_user, course, chapter, activity):
+    from src.db.courses.activities import ActivityUpdate
+    from src.services.ai.tools.base import make_synthetic_request
+    from src.services.courses.activities.activities import update_activity
+
+    await _learner(db, org, course, regular_user, activity.id)
+    forged = {"at": NOW, "course_uuid": "course_test", "steps": [{"user_id": admin_user.id, "trailrun_id": 1}]}
+    await update_activity(make_synthetic_request(), ActivityUpdate(extra_metadata={removed.META: forged}), "activity_test", admin_user, db)
+    await db.refresh(activity)
+    assert removed.META not in (activity.extra_metadata or {})
+    # A lesson that is in its course is not put back, whatever it says.
+    activity.extra_metadata = {removed.META: forged}
+    db.add(activity)
+    await db.commit()
+    with pytest.raises(HTTPException) as e:
+        await removed.restore_activity(make_synthetic_request(), "activity_test", org.id, admin_user, db)
+    assert e.value.status_code == 404
+    # Progress comes back only into the learner's own run in this course.
+    await removed._restore_steps(db, activity, course, forged["steps"] + [{"user_id": regular_user.id, "trailrun_id": 99}])
+    assert len((await db.execute(select(TrailStep))).scalars().all()) == 1
+
+
+async def test_taking_lessons_out_again_stays_in_the_course(
+    registry, db, org, admin_user, regular_user, course, chapter, activity
+):
+    from dataclasses import replace
+
+    ctx = ctx_for(db, org, admin_user, approved=True)
+    out = await call(registry, ctx, "restore_course_items", {"course_uuid": "course_test", "added": ["activity_elsewhere"]})
+    assert out.result["failed"][0]["reason"] == "This lesson is not in this course."
+    await _learner(db, org, course, regular_user, activity.id)
+    auto = replace(ctx, policy_approved=True)
+    held = await call(registry, auto, "restore_course_items", {"course_uuid": "course_test", "added": ["activity_test"]})
+    assert held.denied_code == "approval_required" and "already completed" in held.reason
+    done = await call(registry, ctx, "restore_course_items", {"course_uuid": "course_test", "added": ["activity_test"]})
+    assert done.status == "executed" and "failed" not in done.result
+
+
+async def _out(db, uuid, course, days=40, **kept):
+    """A lesson that left the course ``days`` ago."""
+    row = (await db.execute(select(Activity).where(Activity.activity_uuid == uuid))).scalars().one()
+    at = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    row.course_id = None
+    row.extra_metadata = {removed.META: {"at": at, "course_id": course.id, "course_uuid": course.course_uuid, **kept}}
+    db.add(row)
+    await db.commit()
+
+
+async def test_purge_keeps_files_a_version_can_bring_back(db, org, course, chapter, activity, storage):
+    from src.db.courses.activity_versions import ActivityVersion
+
+    await _add_activity(db, org, course, chapter, id=2, uuid="activity_two", name="Two", order=2)
+    await _out(db, "activity_two", course)
+    version = ActivityVersion(
+        activity_id=activity.id, org_id=org.id, version_number=1,
+        content={"type": "doc", "content": [{"type": "blockImage", "attrs": {"from": "activity_two"}}]},
+    )
+    db.add(version)
+    await db.commit()
+    assert await removed.purge_all_removed(db) == 0
+    storage.assert_not_called()
+    await db.delete(version)
+    await db.commit()
+    assert await removed.purge_all_removed(db) == 1
+    storage.assert_called_once()
+
+
+async def test_the_daily_tidy_up_reaches_organizations_that_remove_nothing_more(db, org, course, chapter, activity, storage):
+    import src.core.events.database as database
+    from src.services.backfill.jobs import run_all
+
+    class Session:
+        async def __aenter__(self):
+            return db
+
+        async def __aexit__(self, *_exc):
+            return False
+
+    await _out(db, "activity_test", course)
+    with patch.object(database, "_async_session_factory", Session):
+        assert await run_all(["removed"]) == {"removed": {"deleted": 1}}
+    assert (await db.execute(select(Activity))).scalars().all() == []
+
+
+async def test_a_lesson_put_back_during_the_purge_stays(db, org, course, chapter, activity, storage):
+    await _out(db, "activity_test", course)
+
+    async def put_back(_db, row, _course_id):
+        row.course_id = course.id
+        db.add(row)
+        await db.commit()
+        return False
+
+    with patch.object(removed, "_shows_elsewhere", new=put_back):
+        assert await removed.purge_removed(org.id, db) == 0
+    storage.assert_not_called()
+
+
+async def test_deleting_a_course_takes_its_removed_lessons_along(db, org, course, chapter, activity):
+    await _add_activity(db, org, course, chapter, id=2, uuid="activity_two", name="Two", order=2)
+    await _out(db, "activity_test", course, days=1)
+    await _out(db, "activity_two", course, days=1, course_uuid="course_other")
+    await removed.forget_course(course, db)
+    await db.commit()
+    assert [a.activity_uuid for a in (await db.execute(select(Activity))).scalars()] == ["activity_two"]
+
+
+async def test_deleting_an_account_drops_its_kept_progress(db, org, admin_user, regular_user, course, chapter, activity):
+    await _add_activity(db, org, course, chapter, id=2, uuid="activity_two", name="Two", order=2)
+    await _out(db, "activity_test", course, by=regular_user.id, steps=[{"user_id": regular_user.id}, {"user_id": admin_user.id}])
+    await _out(db, "activity_two", course, by=admin_user.id, steps=[{"user_id": admin_user.id}])
+    await removed.forget_user(regular_user.id, db)
+    await db.commit()
+    await db.refresh(activity)
+    kept = activity.extra_metadata[removed.META]
+    assert kept["steps"] == [{"user_id": admin_user.id}] and kept["by"] is None and kept["course_uuid"] == "course_test"

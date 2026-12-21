@@ -8,7 +8,6 @@ import {
   ArrowSquareOut,
   Broadcast,
   Check,
-  FloppyDisk,
   BookmarkSimple,
   CircleNotch,
   ClockCounterClockwise,
@@ -17,8 +16,9 @@ import {
 } from '@phosphor-icons/react'
 import { useActivityVersions } from '@components/Hooks/useActivityVersioning'
 import HeaderMenu from './HeaderMenu'
+import SaveButton from './SaveButton'
 import SaveIndicator, { type SaveState } from './SaveIndicator'
-import { HBTN, HEADER_ICON, HLABEL, HMENU_ITEM } from './headerStyles'
+import { HEADER_ICON, HMENU_ITEM } from './headerStyles'
 
 const RECENT_VERSIONS = 4
 
@@ -293,24 +293,7 @@ export default function EditorHeaderControls({
       )}
       {/* ActivityComments docks its "Comments (n)" button here */}
       <span id={COMMENTS_SLOT_ID} className="contents" />
-      {manualSave && (
-        <button
-          type="button"
-          onClick={manualSave.onSave}
-          data-testid="manual-save"
-          title={t('editor.save_shortcut', 'Save (⌘S)')}
-          aria-label={t('editor.save', 'Save')}
-          className={
-            manualSave.dirty
-              ? 'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-sky-600 px-2 sm:px-2.5 text-[13px] font-semibold text-white shadow-[0_1px_1px_rgba(0,0,0,0.08),0_0_0_1px_rgba(2,132,199,0.9)] transition-colors hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/30'
-              : HBTN
-          }
-        >
-          <FloppyDisk size={HEADER_ICON} />
-          <span className={HLABEL}>{t('editor.save', 'Save')}</span>
-          <kbd className={`hidden rounded px-1 font-sans text-[11px] lg:inline ${manualSave.dirty ? 'bg-white/20' : 'bg-neutral-100 text-neutral-500'}`}>⌘S</kbd>
-        </button>
-      )}
+      {manualSave && <SaveButton dirty={manualSave.dirty} onSave={manualSave.onSave} />}
       {conflict}
     </div>
   )

@@ -2155,7 +2155,9 @@ class TestGetUserCoursesAndRights:
 
             _copy_storage_directory("srcdir", "dstdir")
 
-        mock_copytree.assert_called_once_with("srcdir", "dstdir", dirs_exist_ok=True)
+        assert mock_copytree.call_args.args == ("srcdir", "dstdir")
+        # Learners' uploads stay behind.
+        assert mock_copytree.call_args.kwargs["ignore"]("tasks/t1", ["subs", "ref.pdf"]) == {"subs"}
 
         with patch(
             "src.services.courses.transfer.storage_utils.delete_storage_directory"
@@ -2168,7 +2170,7 @@ class TestGetUserCoursesAndRights:
 
         class _FakePaginator:
             def paginate(self, Bucket, Prefix):  # noqa: N803
-                return [{"Contents": [{"Key": "srcdir/file.txt"}]}]
+                return [{"Contents": [{"Key": "srcdir/tasks/t1/subs/essay.pdf"}, {"Key": "srcdir/file.txt"}]}]
 
         class _FakeS3Client:
             def __init__(self, raise_on_copy: bool = False):
@@ -2213,7 +2215,7 @@ class TestGetUserCoursesAndRights:
 
             _copy_storage_directory("srcdir", "dstdir")
 
-        assert fake_client.copied[0]["Key"] == "dstdir/file.txt"
+        assert [c["Key"] for c in fake_client.copied] == ["dstdir/file.txt"]
 
         with patch(
             "src.services.courses.transfer.storage_utils.is_s3_enabled",

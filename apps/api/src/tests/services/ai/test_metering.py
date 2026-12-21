@@ -449,6 +449,59 @@ async def test_header_middleware_passes_other_scopes_through():
     inner.assert_awaited_once()
 
 
+# ── charges opened inside a run with a budget ──────────────────────────────
+
+
+async def test_nested_charges_count_towards_the_run_budget(ai_credit_spy):
+    each = pricing.FEATURES["image_generation"].credits
+    run = await metering.start("ask_ai", org_id=1, db=None, max_credits=each * 2 + 1, minimum=1)
+    assert run.budget_left == each * 2
+    with metering.use_meter(run):
+        async with metering.charge("image_generation", org_id=1, db=None) as image:
+            # Held while it runs, so another charge can't take the same credits.
+            assert image.parent is run and run.spent_elsewhere == each and run.budget_left == each
+        assert run.spent_elsewhere == image.credits == each
+        # Counting the same charge by hand as well does not count it twice.
+        run.elsewhere += image.credits
+        assert run.spent_elsewhere == each
+        with pytest.raises(RuntimeError):
+            async with metering.charge("image_generation", org_id=1, db=None):
+                raise RuntimeError("provider down")
+        assert run.spent_elsewhere == each  # the failed one was refunded
+    run.add(BIG)
+    assert run.credits_due() == each + 1  # what is left of the budget
+    with pytest.raises(metering.BudgetReached):
+        await run.top_up(None)
+
+
+async def test_a_nested_charge_the_budget_cannot_cover_is_refused(ai_credit_spy):
+    each = pricing.FEATURES["image_generation"].credits
+    run = await metering.start("ask_ai", org_id=1, db=None, max_credits=each, minimum=1)
+    with metering.use_meter(run):
+        with pytest.raises(metering.OverBudget) as e:
+            await metering.start("image_generation", org_id=1, db=None)
+        # Also under a charge of its own that has no budget.
+        async with metering.charge("seo_generation", org_id=1, db=None, minimum=0) as inner:
+            assert inner.budget_left is None
+            with pytest.raises(metering.OverBudget):
+                metering.check_budget(each)
+        metering.check_budget(0)
+    assert e.value.status_code == 403 and "credits left in its budget" in e.value.detail
+    assert (1, each) not in ai_credit_spy.reserved
+    # A run that has settled holds nobody back.
+    await run.settle()
+    with metering.use_meter(run):
+        assert (await metering.start("image_generation", org_id=1, db=None)).reserved == each
+
+
+async def test_a_nested_charge_that_cannot_start_holds_nothing(ai_credit_spy):
+    run = await metering.start("ask_ai", org_id=1, db=None, max_credits=100, minimum=1)
+    ai_credit_spy.reserve_error = HTTPException(403, "AI credits limit reached")
+    with metering.use_meter(run), pytest.raises(HTTPException):
+        await metering.start("image_generation", org_id=1, db=None)
+    assert run.spent_elsewhere == 0
+
+
 # ── the credit store helpers ───────────────────────────────────────────────
 
 

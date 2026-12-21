@@ -89,7 +89,14 @@ async function loadLocale(lng: string) {
   if (i18n.hasResourceBundle(code, 'common')) return;
 
   try {
-    const [mod, edition] = await Promise.all([LOCALE_LOADERS[code](), EDITION_LOCALES[code]?.()]);
+    const [mod, edition] = await Promise.all([
+      LOCALE_LOADERS[code](),
+      // The edition's own strings are an extra: without them the rest still loads.
+      EDITION_LOCALES[code]?.().catch((e) => {
+        console.warn(`Failed to load edition strings: ${lng}`, e);
+        return null;
+      }),
+    ]);
     queueBundle(code, mod.default);
     if (edition) queueBundle(code, edition.default);
   } catch (e) {

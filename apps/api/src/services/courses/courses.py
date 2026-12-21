@@ -1373,6 +1373,9 @@ async def delete_course(
     course_org_id = course.org_id
     org_slug_val = org.slug if org else None
 
+    from src.services.courses.activities.removed import forget_course
+
+    await forget_course(course, db_session)
     await db_session.delete(course)
     await db_session.commit()
     audit_event(
@@ -1529,7 +1532,8 @@ def _delete_storage_directory(dir_path: str) -> None:
 
 
 def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
-    """Recursively copy a directory using S3 or local filesystem."""
+    """Recursively copy a directory using S3 or local filesystem. Learners'
+    uploads (``subs/`` folders) are theirs, not the lesson's: never copied."""
     import os
     import shutil
     from src.services.courses.transfer.storage_utils import (
@@ -1548,6 +1552,8 @@ def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
             for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
                 for obj in page.get('Contents', []):
                     old_key = obj['Key']
+                    if '/subs/' in old_key[len(src_dir):]:
+                        continue
                     # Replace src prefix with dst prefix
                     new_key = dst_dir + old_key[len(src_dir):]
                     # Copy object within S3
@@ -1560,7 +1566,7 @@ def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
             logger.error("Error copying S3 directory %s -> %s: %s", src_dir, dst_dir, e, exc_info=True)
     else:
         if os.path.exists(src_dir):
-            shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+            shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True, ignore=shutil.ignore_patterns('subs'))
 
 
 def _storage_directory_exists(dir_path: str) -> bool:
@@ -1819,9 +1825,7 @@ async def _clone_assignment(
             chapter_id=new_chapter_id, activity_id=new_activity.id,
         )
         db_session.add(AssignmentTask(**values, assignment_task_uuid=new_task_uuid, creation_date=now, update_date=now))
-        # Reference files only: learners' uploads stay with the original.
         _copy_storage_directory(f"{old_root}/tasks/{task.assignment_task_uuid}", f"{new_root}/tasks/{new_task_uuid}")
-        _delete_storage_directory(f"{new_root}/tasks/{new_task_uuid}/subs")
     _copy_storage_directory(f"{old_root}/solution", f"{new_root}/solution")
     _delete_storage_directory(old_root)
     if copy.ai_grading_task_instructions:

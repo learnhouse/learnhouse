@@ -487,13 +487,13 @@ async def get_activityby_id(
     )
 
 
-_SERVER_OWNED_METADATA_KEYS = ("captions", "chapters", "hls", "thumbnail")
+_SERVER_OWNED_METADATA_KEYS = ("captions", "chapters", "hls", "removed", "thumbnail")
 
 
 def keep_server_owned_metadata(incoming: dict | None, current: dict | None) -> dict:
     """Client-supplied ``extra_metadata`` with the pipeline-owned keys taken
     from ``current`` (or dropped when it has none), so a write can never
-    forge caption or HLS state."""
+    forge caption or HLS state, or what a removed lesson is put back with."""
     merged = dict(incoming or {})
     current = current or {}
     for key in _SERVER_OWNED_METADATA_KEYS:

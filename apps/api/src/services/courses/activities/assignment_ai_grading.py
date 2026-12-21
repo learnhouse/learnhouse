@@ -342,8 +342,8 @@ async def _prepare(
 
 
 async def _run_model(ctx: _Ctx, job: _Job) -> None:
-    """Transcribe the media and grade, with no database. Never raises: the
-    outcome lands on the job for ``_finish``."""
+    """Transcribe the media and grade, with no database. Never raises unless
+    stopped: the outcome lands on the job for ``_finish``."""
     if job.error is not None:
         return
     try:
@@ -353,6 +353,9 @@ async def _run_model(ctx: _Ctx, job: _Job) -> None:
         job.rows = normalize(job.output, job.material)
     except Exception as e:
         job.error = e
+    except BaseException:  # stopped: nothing will reach _finish to refund it
+        await job.meter.settle(failed=True)
+        raise
 
 
 async def _finish(db: AsyncSession, ctx: _Ctx, job: _Job, *, request: Optional[Request]) -> AssignmentAIGrade:
@@ -443,6 +446,9 @@ async def _apply(
         ts = subs.get(task.id) if task is not None else None
         override = overrides.get(item.get("assignment_task_uuid"))
         if override is not None and override.feedback is not None:
+            if override.feedback.strip() != (item.get("feedback") or "").strip():
+                # The teacher's own words replace all of the AI's.
+                item["criteria"] = []
             item["feedback"] = override.feedback
         if override is not None and override.score is not None and item.get("scored_by") == "ai" and task is not None:
             changed = int(round(min(max(float(override.score), 0.0), float(task.max_grade_value or 0))))

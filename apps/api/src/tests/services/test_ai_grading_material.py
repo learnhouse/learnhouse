@@ -467,3 +467,16 @@ async def test_criteria_that_do_not_add_up_are_left_out():
         assert row["criteria"] == []
         if row["submitted"] and row["scored_by"] == "ai":
             assert row["score"] == 3
+
+
+async def test_full_marks_on_every_line_never_cost_a_point():
+    """Lines worth 9 in all cannot decide a task worth 10."""
+    material = _ai_material()
+    task = next(t for t in material.tasks if t.ai_scored and t.submitted)
+    short = task.max_score - 1
+    out = AIGradeOutput(tasks=[
+        {**_graded(t.max_score, [{"name": "All", "score": short, "max_score": short}] if t is task else []), "task_id": t.uuid}
+        for t in material.tasks
+    ])
+    row = next(r for r in grader.normalize(out, material) if r["assignment_task_uuid"] == task.uuid)
+    assert row["score"] == task.max_score and row["criteria"] == []

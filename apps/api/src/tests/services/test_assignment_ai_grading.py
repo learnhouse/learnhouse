@@ -105,6 +105,17 @@ async def test_suggest_mode_stores_a_draft_and_charges_credits(
     assert again.assignment_ai_grade_uuid == read.assignment_ai_grade_uuid
 
 
+async def test_a_stopped_run_gives_its_credits_back(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    import asyncio
+
+    ai.grade.side_effect = asyncio.CancelledError()
+    with pytest.raises(asyncio.CancelledError):
+        await _run(db, mock_request, admin_user, regular_user.id)
+    ai.refund.assert_called_once()
+
+
 async def test_auto_mode_applies_the_grade(
     db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
 ):
@@ -333,6 +344,24 @@ async def test_accept_with_edits(
     with pytest.raises(HTTPException) as exc:  # nothing left to accept
         await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, None, admin_user, db)
     assert exc.value.status_code == 404
+
+
+@pytest.mark.parametrize("words, shown", [
+    ("Good reasoning", "Good reasoning\n\nClarity: 4/5"),  # sent back untouched
+    ("My own words", "My own words"),
+])
+async def test_a_teachers_own_words_replace_the_breakdown(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, words, shown
+):
+    await _run(db, mock_request, admin_user, regular_user.id)
+    row = await _row(db, assignment, regular_user.id)
+    row.tasks = [{**row.tasks[0], "criteria": [{"name": "Clarity", "score": 4, "max_score": 5, "comment": ""}]}]
+    db.add(row)
+    await db.commit()
+    body = AssignmentAIGradeAccept(tasks=[AssignmentAIGradeTaskOverride(assignment_task_uuid="assignmenttask_test", feedback=words)])
+    await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, body, admin_user, db)
+    await db.refresh(task_submission)
+    assert task_submission.task_submission_grade_feedback == shown
 
 
 async def test_accept_as_is_and_missing_task_rows(

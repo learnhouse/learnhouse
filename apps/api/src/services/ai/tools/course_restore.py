@@ -8,16 +8,17 @@ from typing import Any
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
+from sqlmodel import select
 
-from src.db.courses.activities import ActivityUpdate
+from src.db.courses.activities import Activity, ActivityUpdate
 from src.security.rbac import AccessAction, check_resource_access
 from src.services.ai.tools import refs
-from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec
+from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.chapters import activity_ref, course_ref
 from src.services.ai.tools.content_edit import load_page
 from src.services.ai.tools.results import changed
 from src.services.courses.activities.activities import update_activity
-from src.services.courses.activities.removed import remove_activity, restore_activity
+from src.services.courses.activities.removed import learners_in, remove_activity, restore_activity
 from src.services.courses.activities.versioning import restore_activity_version
 
 MAX_LESSONS = 200
@@ -44,6 +45,15 @@ async def _restore_items(ctx: ToolContext, p: RestoreItemsParams) -> dict[str, A
         raise HTTPException(status_code=400, detail="Say which pages or lessons to put back.")
     course = await refs.load(ctx, "course", p.course_uuid)
     await check_resource_access(ctx.request, ctx.db_session, ctx.user, course.course_uuid, AccessAction.UPDATE)
+    out_again = (
+        await ctx.db_session.execute(
+            select(Activity).where(Activity.activity_uuid.in_(p.added), Activity.course_id == course.id)  # type: ignore[attr-defined]
+        )
+    ).scalars().all() if p.added else []
+    if done := await learners_in(ctx.db_session, [a.id for a in out_again]):
+        names = ", ".join(f"'{a.name}' ({done[a.id]})" for a in out_again if a.id in done)
+        require_approval(ctx, f"Learners already completed {names}.", person=True)
+    in_course = {a.activity_uuid for a in out_again}
     here = await course_ref(ctx, course)
     course_uuid = course.course_uuid
     items: list[dict[str, Any]] = []
@@ -51,6 +61,9 @@ async def _restore_items(ctx: ToolContext, p: RestoreItemsParams) -> dict[str, A
     # What takes this back again.
     back: dict[str, Any] = {"course_uuid": course_uuid, "pages": [], "removed": [], "added": []}
     for uuid in p.added:
+        if uuid not in in_course:
+            failed.append({"activity_uuid": uuid, "reason": "This lesson is not in this course."})
+            continue
         try:
             gone = await remove_activity(ctx.request, uuid, ctx.user, ctx.db_session)
             items.append({"kind": "activity", "uuid": uuid, "name": gone.name, "taken_out": True})
@@ -96,6 +109,7 @@ SPECS: list[ToolSpec] = [
         tier=ActionTier.EDIT,
         rights_bucket="activities",
         access_action=AccessAction.UPDATE,
+        approval_in_call=True,
         execute=_restore_items,
         target_param="course_uuid",
         target_kind="course",

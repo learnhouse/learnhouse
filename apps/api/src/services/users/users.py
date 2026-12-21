@@ -1344,6 +1344,11 @@ async def delete_user_by_id(
     # anonymize, while the memberships still say which orgs they were in.
     await notify_ee_user_deleting(user_id, db_session)
 
+    # Lessons taken out of a course keep their learners' progress aside.
+    from src.services.courses.activities.removed import forget_user
+
+    await forget_user(user_id, db_session)
+
     # Remove any remaining org memberships (no CASCADE on this FK). Memberships
     # of orgs deleted above are already gone via the org-level CASCADE.
     user_orgs = (await db_session.execute(

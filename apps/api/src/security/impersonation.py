@@ -492,6 +492,27 @@ def refuse_under_impersonation(code: str = CODE_DENIED) -> None:
         raise HTTPException(status_code=403, detail=error_detail(code))
 
 
+def refuse_messaging_under_impersonation() -> None:
+    """Raise 403 when an impersonated request would write to other people as
+    the member and messaging was not turned on, for paths that send messages
+    among other things."""
+    ctx = current_impersonation()
+    if ctx is not None and (ctx.read_only or not ctx.allow_messaging):
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=403, detail=error_detail(CODE_MESSAGING))
+
+
+def refuse_private_under_view_as() -> None:
+    """Raise 403 when an org admin viewing as a learner asks for what stays
+    private to the learner."""
+    ctx = current_impersonation()
+    if ctx is not None and ctx.scope == SCOPE_ORG:
+        from fastapi import HTTPException
+
+        raise HTTPException(status_code=403, detail=error_detail(CODE_PRIVATE))
+
+
 def refuse_writes_under_read_only() -> None:
     ctx = current_impersonation()
     if ctx is not None and ctx.read_only:

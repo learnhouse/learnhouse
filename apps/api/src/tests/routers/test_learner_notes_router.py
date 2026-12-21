@@ -182,6 +182,14 @@ async def test_my_notes_lists_context_and_searches(client, as_user, learner, db,
     assert (await client.get(BASE, params={"org_id": org.id, "course_uuid": "course_nope"})).json()["total"] == 0
 
 
+async def test_notes_of_a_removed_lesson_wait_with_it(client, as_user, learner, db, org, activity):
+    await _create(client, as_user, learner)
+    activity.course_id = None
+    db.add(activity)
+    await db.commit()
+    assert (await client.get(BASE, params={"org_id": org.id})).json() == {"notes": [], "total": 0}
+
+
 async def test_my_notes_empty(client, as_user, learner, org):
     as_user["user"] = learner
     assert (await client.get(BASE, params={"org_id": org.id})).json() == {"notes": [], "total": 0}

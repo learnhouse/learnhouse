@@ -124,6 +124,22 @@ async def test_an_edition_keeps_the_former_address(db, org):
     history.record_slug_change.assert_awaited_once_with(db, org.id, "old", "new")
 
 
+async def test_every_way_to_change_the_address_is_capped_and_refreshes_everyone(db, org, admin_user, regular_user, mock_request):
+    from src.db.organizations import OrganizationUpdate
+    from src.services.orgs import slug_change
+    from src.services.orgs.orgs import update_org
+
+    limit = "src.services.security.rate_limiting.check_rate_limit"
+    with patch("src.services.orgs.orgs.rbac_check", new=AsyncMock()), \
+            patch.object(slug_change, "invalidate_after_slug_change") as cleared:
+        with patch(limit, return_value=(False, 6, 60)), pytest.raises(HTTPException) as capped:
+            await update_org(mock_request, OrganizationUpdate(slug="harbor"), org.id, admin_user, db)
+        assert capped.value.status_code == 429 and capped.value.headers["Retry-After"] == "60"
+        with patch(limit, side_effect=RuntimeError("no redis")):
+            assert (await update_org(mock_request, OrganizationUpdate(slug="harbor"), org.id, admin_user, db)).slug == "harbor"
+    assert set(cleared.call_args.args[2]) == {admin_user.id, regular_user.id}
+
+
 def test_caches_of_a_changed_address():
     from unittest.mock import MagicMock
 

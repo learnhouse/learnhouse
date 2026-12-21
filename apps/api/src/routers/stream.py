@@ -23,7 +23,7 @@ from src.db.users import AnonymousUser, PublicUser, APITokenUser
 from src.core.events.database import get_db_session
 from src.routers.content_files import PRIVATE_CACHE_CONTROL, _verify_episode_access
 from src.security.auth import get_current_user
-from src.services.courses.activities.access import verify_activity_reader_access
+from src.services.courses.activities.access import verify_activity_reader_access, verify_moved_files_access
 from src.services.courses.transfer.storage_utils import (
     is_s3_enabled,
     generate_presigned_get_url,
@@ -132,6 +132,10 @@ async def _verify_course_activity_access(
 
     if not activity:
         raise HTTPException(status_code=404, detail="Activity not found")
+    if activity.course_id is None:
+        # Taken out of its course: another page may show its files now.
+        await verify_moved_files_access(request, activity_uuid, course_uuid, current_user, db_session)
+        return
 
     # Verify course exists and activity belongs to it
     course_stmt = select(Course).where(Course.id == activity.course_id)

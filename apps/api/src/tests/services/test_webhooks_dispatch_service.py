@@ -103,6 +103,28 @@ class TestWebhookDispatchHelpers:
         assert await dispatch._read_capped_body(response) == ""
 
     @pytest.mark.asyncio
+    async def test_read_capped_body_unpacks_no_more_than_it_keeps(self):
+        import gzip
+        import tracemalloc
+
+        bomb = gzip.compress(b"a" * (40 * 1024 * 1024))
+        response = httpx.Response(200, headers={"content-encoding": "gzip"}, stream=httpx.ByteStream(bomb))
+        tracemalloc.start()
+        try:
+            body = await dispatch._read_capped_body(response)
+            assert tracemalloc.get_traced_memory()[1] < 2 * 1024 * 1024
+        finally:
+            tracemalloc.stop()
+        assert body and set(body) == {"a"}
+
+    @pytest.mark.asyncio
+    async def test_a_body_that_cannot_be_unpacked_still_counts_as_answered(self):
+        """The endpoint got the event: failing here would send it again."""
+        for encoding in ("br", "gzip"):
+            response = httpx.Response(200, headers={"content-encoding": encoding}, stream=httpx.ByteStream(b"payload"))
+            assert await dispatch._read_capped_body(response) == ""
+
+    @pytest.mark.asyncio
     async def test_get_webhook_client_is_singleton_and_close_resets(self):
         fake_client = MagicMock()
         fake_client.aclose = AsyncMock()

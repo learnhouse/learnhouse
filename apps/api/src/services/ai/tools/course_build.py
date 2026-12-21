@@ -271,7 +271,7 @@ class Plan:
     chapters: list[PlannedChapter]
     calls: list[tuple[str, str, dict]]  # (label, tool, args) run after the content
     reasons: list[str]
-    fetches: bool
+    needs_person: bool
     record: dict | None
     digest: str
 
@@ -581,8 +581,9 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
         check_media(media)
     except HTTPException as e:
         raise HTTPException(status_code=400, detail=e.detail)
-    if media:
-        reasons.append(media_reason(media))
+    outside = media_reason(media, ctx)
+    if outside:
+        reasons.append(outside)
     risky = sorted({
         t for pc in planned for pa in pc.activities
         if pa.converted and pa.action != "unchanged"
@@ -606,7 +607,7 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
             raise HTTPException(status_code=400, detail=f"settings ({label}): {bs.validation_message(e)}")
         if needs:
             reasons.append(f"{label}.")
-    fetches = bool(media or fetch_acts or (p.course and p.course.thumbnail_url))
+    needs_person = bool(outside or risky or fetch_acts or (p.course and p.course.thumbnail_url))
     return Plan(
         course_action="update" if course else "create",
         course_uuid=course.course_uuid if course else None,
@@ -614,7 +615,7 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
         chapters=planned,
         calls=calls,
         reasons=reasons,
-        fetches=fetches,
+        needs_person=needs_person,
         record=record,
         digest=spec_digest,
     )
@@ -1086,7 +1087,7 @@ async def _build_course(ctx: ToolContext, p: BuildCourseParams):
         replay["summary"] = "Already built with this idempotency_key and spec: " + str(replay.get("summary", ""))
         return replay
     if plan.reasons:
-        require_approval(ctx, " ".join(plan.reasons), person=plan.fetches)
+        require_approval(ctx, " ".join(plan.reasons), person=plan.needs_person)
     out = await run_build(ctx, p, plan)
     if p.idempotency_key and out.get("ok"):
         record = load_record(ctx, p.idempotency_key) or {}

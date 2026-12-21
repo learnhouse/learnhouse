@@ -13,24 +13,27 @@ those are deleted as before.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import HTTPException, Request
 from sqlalchemy import String, cast, delete, func
+from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.ee_hooks import audit_event, notify_ee_course_content_changed
 from src.db.course_embeddings import CourseEmbedding
 from src.db.courses.activities import Activity, ActivityTypeEnum
+from src.db.courses.activity_versions import ActivityVersion
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
 from src.db.trail_steps import TrailStep
-from src.db.users import AnonymousUser, PublicUser, User
+from src.db.users import AnonymousUser, PublicUser
 from src.security.auth import resolve_acting_user_id
 from src.security.rbac import AccessAction, check_resource_access
 from src.services.ai.rag.queue import enqueue_course
@@ -139,7 +142,9 @@ async def restore_activity(
     """Put a removed lesson back where it was (its chapter's end when the
     chapter changed, the course's last chapter when it is gone)."""
     activity = (
-        await db.execute(select(Activity).where(Activity.activity_uuid == activity_uuid, Activity.org_id == org_id))
+        await db.execute(select(Activity).where(
+            Activity.activity_uuid == activity_uuid, Activity.org_id == org_id, Activity.course_id == None,  # noqa: E711
+        ))
     ).scalars().first()
     kept: dict[str, Any] = ((activity.extra_metadata or {}).get(META) or {}) if activity else {}
     course = (
@@ -182,8 +187,12 @@ async def restore_activity(
     activity.course_id = course.id  # type: ignore[assignment]
     activity.extra_metadata = {k: v for k, v in (activity.extra_metadata or {}).items() if k != META}
     db.add(activity)
+    try:
+        async with db.begin_nested():
+            await _restore_steps(db, activity, course, kept.get("steps") or [])
+    except SQLAlchemyError:  # losing a tick must not keep the lesson out
+        logger.warning("could not restore the progress of %s", activity.activity_uuid, exc_info=True)
     await db.commit()
-    await _restore_steps(db, activity, course, kept.get("steps") or [])
     audit_event(
         request, action="activity.restored", org_id=activity.org_id, actor=current_user,
         target_type="activity", target_id=activity.activity_uuid, target_name=activity.name,
@@ -200,20 +209,49 @@ async def _restore_steps(db: AsyncSession, activity: Activity, course: Course, s
 
     if not steps:
         return
-    runs = set((
-        await db.execute(select(TrailRun.id).where(TrailRun.id.in_({s["trailrun_id"] for s in steps})))  # type: ignore[union-attr]
-    ).scalars())
-    users = set((
-        await db.execute(select(User.id).where(User.id.in_({s["user_id"] for s in steps})))  # type: ignore[union-attr]
-    ).scalars())
+    runs = {
+        run.id: run for run in (
+            await db.execute(select(TrailRun).where(
+                TrailRun.id.in_({s["trailrun_id"] for s in steps}), TrailRun.course_id == course.id,  # type: ignore[union-attr]
+            ))
+        ).scalars()
+    }
     for step in steps:
-        if step["trailrun_id"] in runs and step["user_id"] in users:
-            db.add(TrailStep(**{k: step.get(k) for k in _STEP_FIELDS}, activity_id=activity.id, course_id=course.id))
-    try:
-        await db.commit()
-    except Exception:  # the lesson itself is back: losing a tick must not undo that
-        logger.warning("could not restore the progress of %s", activity.activity_uuid, exc_info=True)
-        await db.rollback()
+        run = runs.get(step["trailrun_id"])
+        if run is not None and run.user_id == step["user_id"]:
+            db.add(TrailStep(**{
+                **{k: step.get(k) for k in _STEP_FIELDS}, "org_id": course.org_id, "trail_id": run.trail_id,
+                "activity_id": activity.id, "course_id": course.id,
+            }))
+
+
+async def _kept_apart(db: AsyncSession, org_id: int | None = None) -> list[tuple[int, dict[str, Any]]]:
+    """The removed lessons of an organization (or all), as (id, what was kept)."""
+    query = select(Activity.id, Activity.extra_metadata).where(Activity.course_id == None).order_by(Activity.id)  # type: ignore[arg-type]  # noqa: E711
+    if org_id is not None:
+        query = query.where(Activity.org_id == org_id)
+    return [(id_, meta[META]) for id_, meta in (await db.execute(query)).all() if (meta or {}).get(META)]
+
+
+async def _shows_elsewhere(db: AsyncSession, activity: Activity, course_id: int | None) -> bool:
+    """Whether another page of the organization, or a version one of the
+    course's pages can go back to, shows this lesson's pictures or files."""
+    page = select(Activity.id).where(
+        Activity.org_id == activity.org_id, Activity.id != activity.id,
+        cast(Activity.content, String).contains(activity.activity_uuid),
+    )
+    version = (
+        select(ActivityVersion.id)
+        .join(Activity, Activity.id == ActivityVersion.activity_id)  # type: ignore[arg-type]
+        .where(
+            Activity.course_id == course_id, Activity.id != activity.id,
+            cast(ActivityVersion.content, String).contains(activity.activity_uuid),
+        )
+    )
+    for query in (page, version):
+        if (await db.execute(query.limit(1))).first():
+            return True
+    return False
 
 
 async def purge_removed(org_id: int, db: AsyncSession) -> int:
@@ -224,39 +262,59 @@ async def purge_removed(org_id: int, db: AsyncSession) -> int:
 
     before = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()
     try:
-        rows = (
-            await db.execute(
-                select(Activity).where(Activity.org_id == org_id, Activity.course_id == None).limit(200)  # noqa: E711
-            )
-        ).scalars().all()
-        old = [a for a in rows if ((a.extra_metadata or {}).get(META) or {}).get("at", before) < before]
+        old = [(id_, kept) for id_, kept in await _kept_apart(db, org_id) if kept.get("at", before) < before]
         if not old:
             return 0
         org = await db.get(Organization, org_id)
-        gone = 0
-        for activity in old:
-            kept = activity.extra_metadata[META]  # type: ignore[index]
-            used = (
-                await db.execute(
-                    select(Activity.id)
-                    .where(
-                        Activity.course_id == kept.get("course_id"),
-                        cast(Activity.content, String).contains(activity.activity_uuid),  # type: ignore[arg-type]
-                    )
-                    .limit(1)
-                )
-            ).first()
-            if used:
+        folders = []
+        for id_, kept in old:
+            activity = await db.get(Activity, id_)
+            if activity is None or await _shows_elsewhere(db, activity, kept.get("course_id")):
                 continue
-            if org:
-                delete_storage_directory(
-                    f"content/orgs/{org.org_uuid}/courses/{kept.get('course_uuid')}/activities/{activity.activity_uuid}"
-                )
-            await db.delete(activity)
-            gone += 1
+            uuid = activity.activity_uuid
+            # Only while it is still out: someone may be putting it back now.
+            done = await db.execute(
+                delete(Activity).where(Activity.id == id_, Activity.course_id == None)  # type: ignore[arg-type]  # noqa: E711
+            )
+            if done.rowcount:  # type: ignore[attr-defined]
+                folders.append(f"content/orgs/{org.org_uuid}/courses/{kept.get('course_uuid')}/activities/{uuid}")  # type: ignore[union-attr]
         await db.commit()
-        return gone
+        # After the commit: a failed one must not leave lessons without files.
+        for folder in folders:
+            await asyncio.to_thread(delete_storage_directory, folder)
+        return len(folders)
     except Exception:  # tidying up must never fail the change that started it
         logger.warning("could not purge removed activities of org %s", org_id, exc_info=True)
         await db.rollback()
         return 0
+
+
+async def purge_all_removed(db: AsyncSession) -> int:
+    """``purge_removed`` for every organization that has something kept: an
+    organization that never removes another lesson is tidied up too."""
+    orgs = (await db.execute(
+        select(Activity.org_id).where(Activity.course_id == None).distinct()  # noqa: E711
+    )).scalars().all()
+    return sum([await purge_removed(org_id, db) for org_id in orgs])
+
+
+async def forget_course(course: Course, db: AsyncSession) -> None:
+    """The course is being deleted: what was taken out of it goes with it
+    (its files are in the course's folder). The caller commits."""
+    ids = [id_ for id_, kept in await _kept_apart(db, course.org_id) if kept.get("course_uuid") == course.course_uuid]
+    if ids:
+        await db.execute(delete(Activity).where(Activity.id.in_(ids)))  # type: ignore[union-attr]
+
+
+async def forget_user(user_id: int, db: AsyncSession) -> None:
+    """The account is being deleted: drop its progress kept with removed
+    lessons. The caller commits."""
+    for id_, kept in await _kept_apart(db):
+        steps = [s for s in kept.get("steps") or [] if s.get("user_id") != user_id]
+        if len(steps) == len(kept.get("steps") or []) and kept.get("by") != user_id:
+            continue
+        activity = await db.get(Activity, id_)
+        if activity is not None:
+            by = None if kept.get("by") == user_id else kept.get("by")
+            activity.extra_metadata = {**(activity.extra_metadata or {}), META: {**kept, "steps": steps, "by": by}}
+            db.add(activity)

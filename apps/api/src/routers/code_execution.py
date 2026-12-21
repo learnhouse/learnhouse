@@ -241,7 +241,7 @@ async def _require_sqlite_reader(
         )
     course_uuid, activity_uuid = _sqlite_path_owner(sqlite_path)
     return await verify_activity_reader_access_by_uuid(
-        request, activity_uuid, current_user, db_session, course_uuid=course_uuid
+        request, activity_uuid, current_user, db_session, course_uuid=course_uuid, files=True
     )
 
 

@@ -169,18 +169,24 @@ async def save(ctx: ToolContext, page: Page, doc: dict) -> tuple[int, int, dict 
 
 def require_risky_approval(ctx: ToolContext, old_doc: dict, new_doc: dict, also: str | None = None) -> None:
     """Custom HTML, embed code, H5P and web previews run or frame outside
-    content for every learner, so adding or changing one needs a person's yes.
-    Any doubt about the comparison asks too. `also` adds another reason to
-    the same request (fetching files), so the person answers once."""
+    content for every learner, so adding or changing one needs a person's yes,
+    whatever the caller's own policy clears: the words asking for it may come
+    from a page or a post the model read. Any doubt about the comparison asks
+    too. `also` adds another reason to the same request (fetching files), so
+    the person answers once; files the chat already has do not ask."""
+    from src.services.ai.tools.content_assets import FilesReason, media_reason
+
     try:
         risky = d.added_risky(old_doc, new_doc)
     except Exception:
         risky = ["unknown"]
     reasons = [f"Adding or changing {', '.join(risky)} blocks needs the user's approval."] if risky else []
+    if isinstance(also, FilesReason):
+        also = media_reason(also.media, ctx)
     if also:
         reasons.append(also)
     if reasons:
-        require_approval(ctx, " ".join(reasons))
+        require_approval(ctx, " ".join(reasons), person=True)
 
 
 async def _in_thread(fn, *args, **kwargs):

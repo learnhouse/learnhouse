@@ -66,7 +66,7 @@ export type ForwardHeaders =
   | { kind: 'orgslug'; name: string; slug: string; seoParams?: string }
 
 export type RouteDecision =
-  | { kind: 'redirect'; url: string; status?: 301 | 307 | 308 }
+  | { kind: 'redirect'; url: string; status?: 301 | 307 | 308; headers?: Record<string, string> }
   | {
       kind: 'rewrite'
       url: string
@@ -101,6 +101,23 @@ const CANONICAL_LOWER = new Set([
 
 const HUB_ROOT_PATHS = ['/home', '/organizations', '/account', '/billing', '/subscriptions', '/new', '/aws-marketplace']
 const AUTH_PATHS = ['/login', '/signup', '/reset', '/forgot', '/verify-email']
+
+/** Sign-in callbacks and the AI apps' consent screens: org-less by design. */
+function isAuthCallback(pathname: string): boolean {
+  return (
+    pathname.startsWith('/auth/sso/') ||
+    pathname.startsWith('/auth/callback/') ||
+    pathname.startsWith('/auth/token-exchange') ||
+    // Consent screen for AI apps connecting over MCP: the member picks the
+    // organization on the page.
+    pathname === '/oauth/consent' ||
+    // Where a member approves a sensitive action an AI app asked for.
+    pathname === '/oauth/approve'
+  )
+}
+
+const isStripeCallback = (pathname: string) => pathname.startsWith('/payments/stripe/connect/oauth')
+const isHealthCheck = (pathname: string) => pathname.startsWith('/health')
 
 export async function decideRoute(
   req: RouteRequest,
@@ -252,6 +269,41 @@ export async function decideRoute(
   }
 
   // -------------------------------------------------------------------------
+  // 2b. Former org addresses. The old subdomain redirects to the current one,
+  //     path and query kept (emailed links carry tokens), whatever the page:
+  //     invitations, password resets, editors and feeds too. Callbacks finish
+  //     on the host they started on. Not permanent and never stored: an org may
+  //     take an old address back, and a browser holding the earlier redirect
+  //     would then bounce between the two.
+  //     On a custom domain or a cookie-picked org there is no address to move
+  //     to, so the page is served under the current slug (resolveTenant) while
+  //     the domain cache catches up.
+  // -------------------------------------------------------------------------
+  let currentTenant: Promise<ResolvedTenant> | null = null
+  const resolveTenant = () =>
+    (currentTenant ??= (async () => {
+      const resolved = await deps.resolveTenant()
+      if (!deps.orgMoved || resolved.source === 'default') return resolved
+      const movedTo = await deps.orgMoved(resolved.slug)
+      return movedTo ? { ...resolved, slug: movedTo } : resolved
+    })())
+  const staysOnThisHost =
+    isAuthCallback(pathname) || isStripeCallback(pathname) || isHealthCheck(pathname) || pathname === '/redirect_from_auth'
+  // Custom domains are left out: they need a domain lookup, which pages that
+  // don't use the tenant (editors, boards) should not wait for.
+  if (deps.orgMoved && !staysOnThisHost && !(await deps.hostIsCustomDomain(fullhost))) {
+    const [asked, tenant] = [await deps.resolveTenant(), await resolveTenant()]
+    if (tenant.source === 'subdomain' && tenant.slug !== asked.slug) {
+      return {
+        kind: 'redirect',
+        url: `${req.protocol}//${tenant.slug}.${instance.frontend_domain}${pathname}${search}`,
+        status: 307,
+        headers: { 'Cache-Control': 'no-store' },
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------------
   // 3. Auth pages: resolve tenant for cookie context, rewrite to /auth
   // -------------------------------------------------------------------------
   if (AUTH_PATHS.includes(pathname)) {
@@ -266,7 +318,7 @@ export async function decideRoute(
       return { kind: 'redirect', url: abs(instance.tenancy === 'single' ? '/' : '/home', req.url) }
     }
 
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
 
     // `/signup` is NOT only a signup page: for a signed-in user on an org host
     // it is the JOIN screen (the "Join this organization" banner and every
@@ -298,16 +350,7 @@ export async function decideRoute(
   // -------------------------------------------------------------------------
   // 4. Auth callbacks: pass through without org rewrite
   // -------------------------------------------------------------------------
-  if (
-    pathname.startsWith('/auth/sso/') ||
-    pathname.startsWith('/auth/callback/') ||
-    pathname.startsWith('/auth/token-exchange') ||
-    // Consent screen for AI apps connecting over MCP: org-less by design, the
-    // member picks the organization on the page.
-    pathname === '/oauth/consent' ||
-    // Where a member approves a sensitive action an AI app asked for.
-    pathname === '/oauth/approve'
-  ) {
+  if (isAuthCallback(pathname)) {
     return { kind: 'rewrite', url: abs(`${pathname}${search}`, req.url), instanceCookies: true }
   }
 
@@ -318,7 +361,7 @@ export async function decideRoute(
   // the page finishes through /redirect_from_auth, which reads the org cookies
   // to know which host to land on.
   if (pathname === '/auth/magic') {
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
     return {
       kind: 'rewrite',
       url: abs(`${pathname}${search}`, req.url),
@@ -345,14 +388,14 @@ export async function decideRoute(
   // 6. Stripe Connect OAuth callback: served as-is on every host, never
   //    rewritten into an org route. The page reads code/state itself.
   // -------------------------------------------------------------------------
-  if (pathname.startsWith('/payments/stripe/connect/oauth')) {
+  if (isStripeCallback(pathname)) {
     return { kind: 'rewrite', url: abs(pathname + search, req.url) }
   }
 
   // -------------------------------------------------------------------------
   // 7. Health check
   // -------------------------------------------------------------------------
-  if (pathname.startsWith('/health')) {
+  if (isHealthCheck(pathname)) {
     return { kind: 'rewrite', url: abs('/api/health', req.url) }
   }
 
@@ -406,7 +449,7 @@ export async function decideRoute(
   // is dropped first so only the resolved tenant counts.
   // Podcast feeds moved to the shared feed handler (seoRouteFor, below).
   if (pathname.match(/^\/course\/([^/]+)\/updates\/feed$/)) {
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
     return {
       kind: 'rewrite',
       url: abs(`/api${pathname}`, req.url),
@@ -414,7 +457,7 @@ export async function decideRoute(
     }
   }
   if (pathname.startsWith('/sitemap.xml')) {
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
     return {
       kind: 'rewrite',
       url: abs(`/api/sitemap${search}`, req.url),
@@ -424,7 +467,7 @@ export async function decideRoute(
   // Feeds (RSS/Atom/JSON), llms.txt, Markdown alternates, manifest, IndexNow key.
   const seoRoute = seoRouteFor(pathname, search)
   if (seoRoute) {
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
     const target = new URL(seoRoute, req.url)
     // Route handlers see the original URL's query on a rewrite, so the
     // handler's parameters travel in a header only the proxy may set.
@@ -435,7 +478,7 @@ export async function decideRoute(
     }
   }
   if (pathname === '/robots.txt') {
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
     return {
       kind: 'rewrite',
       url: abs('/api/robots', req.url),
@@ -461,7 +504,7 @@ export async function decideRoute(
     !isLocalhost(fullhost) &&
     !(await deps.hostIsCustomDomain(fullhost))
   ) {
-    const resolved = await deps.resolveTenant()
+    const resolved = await resolveTenant()
     if (resolved.source === 'default') {
       const target = req.cookie('LH_session') ? `/home${search}` : `/auth/login${search}`
       return {
@@ -477,19 +520,7 @@ export async function decideRoute(
   // -------------------------------------------------------------------------
   // 11. Tenant-scoped rewrite: the catch-all that puts us under /orgs/{slug}
   // -------------------------------------------------------------------------
-  let resolved = await deps.resolveTenant()
-  // A former org address. Its subdomain 308s to the current one, path and
-  // query kept (emailed links carry tokens). A custom domain or cookie-picked
-  // org is served under the current slug while the domain cache catches up.
-  if (deps.orgMoved && resolved.source !== 'default') {
-    const moved = await deps.orgMoved(resolved.slug)
-    if (moved) {
-      if (resolved.source === 'subdomain') {
-        return { kind: 'redirect', url: `${req.protocol}//${moved}.${instance.frontend_domain}${pathname}${search}`, status: 308 }
-      }
-      resolved = { ...resolved, slug: moved }
-    }
-  }
+  const resolved = await resolveTenant()
   // SEO: uuid URLs of resources with a slug (and, for crawlers, old slugs)
   // 308 to the slug URL; crawlers get a real 404 for missing resources.
   // Old uuid thread URLs: 301 to the readable /community/{key}/{id}-{slug}.
