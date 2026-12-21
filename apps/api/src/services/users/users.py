@@ -43,6 +43,7 @@ from src.db.users import (
 )
 from src.db.user_organizations import UserOrganization
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, ADMIN_ROLE_ID
+from src.security.impersonation import is_shadow_email
 from src.security.security import security_hash_password, security_verify_password
 from src.services.security.password_validation import validate_password_complexity
 from src.services.security.profile_validation import validate_profile_fields
@@ -1297,6 +1298,10 @@ async def delete_user_by_id(
         )
     )).scalars().all()
 
+    # Returned to the caller: billing lives outside this API, and whoever runs it
+    # has to stop charging for these organizations.
+    deleted_org_ids: list[int] = []
+
     for org_id in admin_org_ids:
         other_admins = (await db_session.execute(
             select(func.count()).select_from(UserOrganization).where(
@@ -1333,6 +1338,7 @@ async def delete_user_by_id(
 
         await db_session.delete(org)
         await db_session.flush()
+        deleted_org_ids.append(org_id)
 
         for member_id in member_ids:
             _invalidate_session_cache(member_id)
@@ -1363,7 +1369,7 @@ async def delete_user_by_id(
         except Exception:
             logging.exception("send_account_deleted_email failed")
 
-    return {"detail": "User deleted successfully"}
+    return {"detail": "User deleted successfully", "deleted_org_ids": deleted_org_ids}
 
 
 # Utils & Security functions
@@ -1382,6 +1388,11 @@ async def security_get_user(request: Request, db_session: AsyncSession, email: s
     user = (await db_session.execute(statement)).scalars().first()
 
     if not user:
+        return None
+
+    # SECURITY: a shadow member is only ever acted as through an impersonation
+    # token, never signed in to, whatever minted a session for its address.
+    if is_shadow_email(user.email):
         return None
 
     user = User(**user.model_dump())

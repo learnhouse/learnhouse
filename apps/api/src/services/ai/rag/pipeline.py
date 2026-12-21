@@ -18,6 +18,7 @@ import json
 import logging
 from datetime import datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
 from src.db.course_embeddings import CourseEmbedding
@@ -77,6 +78,8 @@ async def run(ref: ContentRef, *, transcribe: bool = True) -> int:
         elif chunks:
             reusable = await store.vectors_by_text(ref, db)
     count = len(chunks) if unchanged else await _store(extraction, chunks, content_hash, reusable)
+    if count is None:
+        return 0
 
     if transcribe and extraction.pending_media:
         transcribed = False
@@ -149,7 +152,9 @@ async def _vectors(org_id: int, texts: list[str], reusable: dict) -> list:
     return [vectors[text] for text in texts]
 
 
-async def _store(extraction: Extraction, chunks: list, content_hash: str, reusable: dict | None = None) -> int:
+async def _store(
+    extraction: Extraction, chunks: list, content_hash: str, reusable: dict | None = None
+) -> int | None:
     ref = extraction.ref
     # Embed before touching the table, so a provider failure leaves the
     # previous rows searchable. Keeping the index fresh is platform work: its
@@ -180,6 +185,17 @@ async def _store(extraction: Extraction, chunks: list, content_hash: str, reusab
         for (text, index, segment), vector in zip(chunks, vectors)
     ]
     async with _session() as db:
-        await store.replace(ref, rows, db)
+        try:
+            await store.replace(ref, rows, db)
+        except IntegrityError as exc:
+            if getattr(exc.orig, "sqlstate", None) != "23503":  # PostgreSQL foreign_key_violation
+                raise
+            await db.rollback()
+            # The source can disappear while the embedding provider is running.
+            # The database cascades its old rows and rejects the replacement.
+            if await _org_of(ref, db) is None:
+                logger.debug("RAG: skipped deleted source %s", ref.key)
+                return None
+            raise
     logger.info("RAG: indexed %s chunks for %s", len(rows), ref.key)
     return len(rows)

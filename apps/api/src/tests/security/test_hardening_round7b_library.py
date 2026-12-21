@@ -247,6 +247,12 @@ class TestMediaListAndReads:
 
 
 class TestFolderTreeHelpers:
+    async def test_empty_media_placement_batch_does_not_query(self, db):
+        from src.services.media.media_access import media_folder_ids_many
+
+        with patch.object(db, "execute", AsyncMock(side_effect=AssertionError("queried"))):
+            assert await media_folder_ids_many(db, []) == {}
+
     def test_chain_survives_a_cycle(self):
         tree = FolderTree(parents={1: 2, 2: 1}, public={1: True, 2: False}, uuids={1: "a", 2: "b"})
         assert tree.chain([1]) == {1, 2}
@@ -280,6 +286,23 @@ class TestFolderTreeHelpers:
 
 
 class TestFolderListings:
+    @pytest.mark.asyncio
+    async def test_folder_batches_media_placements_without_exposing_private_media(
+        self, db, org, library, anonymous_user
+    ):
+        from src.services.folders.folders import get_folder
+        from src.services.media import media_access
+
+        # A public placement cannot override the existing private ancestor.
+        db.add(FolderContent(folder_id=104, resource_uuid="media_nested_private", org_id=org.id, position=1))
+        await db.commit()
+        with patch.object(media_access, "media_folder_ids_many", wraps=media_access.media_folder_ids_many) as batch:
+            result = await get_folder(_req(), "folder_o", anonymous_user, db)
+
+        assert {item.resource_uuid for item in result.items} == {"media_open"}
+        batch.assert_awaited_once()
+        assert set(batch.await_args.args[1]) == {"media_open", "media_nested_private"}
+
     @pytest.mark.asyncio
     async def test_sub_folder_listing_takes_read_on_the_parent(
         self, db, org, library, regular_user, anonymous_user, admin_user

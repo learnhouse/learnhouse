@@ -36,13 +36,15 @@ test.beforeAll(async () => {
 test('submissions dashboard shows stats, filters, and search', async ({ page }) => {
   const subs = new TeacherSubmissionsPage(page)
   await subs.open(s.bareAssignmentUuid)
-  const email = s.student.email
-  const studentRow = page.getByText(email, { exact: false })
+  // Rows show the learner's name or @username; emails are never exposed to
+  // other users, so the username is what a teacher sees and searches by.
+  const username = s.student.username
+  const studentRow = subs.row(username)
 
   // Stats reflect one submitted, none graded yet (poll, since the stat cards render
-  // asynchronously after the submissions load).
+  // asynchronously after the submissions load). "To grade" = submitted, ungraded.
   await expect.poll(() => subs.statCount('Total'), { timeout: 15_000 }).toBeGreaterThanOrEqual(1)
-  await expect.poll(() => subs.statCount('Submitted'), { timeout: 15_000 }).toBeGreaterThanOrEqual(1)
+  await expect.poll(() => subs.statCount('To grade'), { timeout: 15_000 }).toBeGreaterThanOrEqual(1)
 
   // Filter to SUBMITTED → our student is shown (auto-retry until the list settles).
   await subs.filter('Submitted')
@@ -54,9 +56,10 @@ test('submissions dashboard shows stats, filters, and search', async ({ page }) 
 
   // Back to ALL, then search narrows to the student and a bogus query clears it.
   await subs.filter('All')
-  await subs.search(email)
+  await subs.search(username)
   await expect(studentRow.first()).toBeVisible()
 
   await subs.search('zzz-no-such-student-zzz')
-  await expect(page.getByText('Evaluate', { exact: true })).toHaveCount(0)
+  await expect(studentRow).toHaveCount(0)
+  expect(await subs.rowCount()).toBe(0)
 })

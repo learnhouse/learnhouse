@@ -5,6 +5,7 @@ tests cover queue-item parsing, block status writes, source resolution, dispatch
 routing, transcode_block, and the reconciler's block pass.
 """
 
+import json
 from datetime import datetime
 
 
@@ -230,6 +231,17 @@ async def test_reconcile_skips_source_missing_block(monkeypatch, db, org, course
     assert r.pushed == [] and result["requeued"] == 0
 
 
+async def test_reconcile_leaves_timed_out_block_alone(monkeypatch, db, org, course, chapter, activity):
+    _bind_session(monkeypatch, db)
+    await _add_video_block(db, org, course, activity, "block_slow", hls={"status": "failed", "error": "timeout"})
+    await _add_video_block(db, org, course, activity, "block_broke", hls={"status": "failed", "error": "exception"})
+    r = _FakeRedis()
+    monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
+    result = await hls_jobs.reconcile_unfinished()
+    assert [json.loads(item)["block_uuid"] for item in r.pushed] == ["block_broke"]
+    assert result["requeued"] == 1
+
+
 def _mock_common_transcode(monkeypatch, statuses):
     async def fake_status(uuid, status, **extra):
         statuses.append((uuid, status, extra))
@@ -415,3 +427,54 @@ async def test_reconcile_skips_pending_and_nofile_blocks(monkeypatch, db, org, c
     assert pending_item not in r.pushed
     assert not any("block_noact" in p for p in r.pushed)
     assert result["skipped"] >= 1
+
+
+async def test_reconcile_loads_only_blocks_that_need_work(monkeypatch, db, org, course, chapter, activity):
+    """Settled and fileless video blocks are filtered in SQL: a reconciler tick
+    no longer loads every video block in the database."""
+    from sqlalchemy import event
+
+    _bind_session(monkeypatch, db)
+    for i, hls in enumerate([
+        {"status": "ready"},
+        {"status": "unsupported"},
+        {"status": "source_missing"},
+        {"status": "failed", "error": "timeout"},
+    ]):
+        await _add_video_block(db, org, course, activity, f"block_settled_{i}", hls=hls)
+    nofile = Block(
+        block_type=BlockTypeEnum.BLOCK_VIDEO, content={"activity_uuid": activity.activity_uuid},
+        org_id=org.id, course_id=course.id, activity_id=activity.id, block_uuid="block_nofile_sql",
+        creation_date=str(datetime.now()), update_date=str(datetime.now()),
+    )
+    db.add(nofile)
+    await db.commit()
+    await _add_video_block(db, org, course, activity, "block_new")
+    await _add_video_block(db, org, course, activity, "block_failed", hls={"status": "failed", "error": "exception"})
+    await _add_video_block(db, org, course, activity, "block_failed_bare", hls={"status": "failed"})
+    await _add_video_block(db, org, course, activity, "block_processing", hls={"status": "processing"})
+    # Falsy but present: SQL keeps it, the Python check still skips it.
+    await _add_video_block(db, org, course, activity, "block_empty_file", file_id="")
+    empty_act = await _add_video_block(db, org, course, activity, "block_empty_activity")
+    empty_act.content = {**empty_act.content, "activity_uuid": ""}
+    db.add(empty_act)
+    await db.commit()
+    db.expunge_all()
+
+    loaded: list[str] = []
+
+    def _on_load(target, context):
+        loaded.append(target.block_uuid)
+
+    event.listen(Block, "load", _on_load)
+    r = _FakeRedis()
+    monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
+    try:
+        await hls_jobs.reconcile_unfinished()
+    finally:
+        event.remove(Block, "load", _on_load)
+
+    assert sorted(loaded) == ["block_empty_activity", "block_empty_file", "block_failed", "block_failed_bare", "block_new", "block_processing"]
+    assert sorted(json.loads(item)["block_uuid"] for item in r.pushed) == [
+        "block_failed", "block_failed_bare", "block_new", "block_processing",
+    ]

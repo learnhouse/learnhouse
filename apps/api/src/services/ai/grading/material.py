@@ -371,7 +371,10 @@ async def _extract_media(item: FileItem, work_dir: str) -> None:
 
     audio_dir = os.path.join(work_dir, f"{item.name}.audio")
     os.makedirs(audio_dir, exist_ok=True)
-    chunks = await cap.extract_audio_chunks(item.local_path, audio_dir)
+    try:
+        chunks = await cap.extract_audio_chunks(item.local_path, audio_dir)
+    except cap.NoSpeechError:
+        chunks = []
     keep = max(1, math.ceil(MAX_MEDIA_SECONDS / cap.CHUNK_SECONDS))
     item.audio_chunks = chunks[:keep]
     if not item.audio_chunks:

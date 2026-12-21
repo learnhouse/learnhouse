@@ -65,7 +65,7 @@ function CourseCreationTypeSelector({ onSelectType, currentPlan }: CourseCreatio
               {t('courses.create.with_ai')}
             </h3>
             {!turnedOff && (
-              <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" />
+              <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" feature="ai" />
             )}
           </div>
           {turnedOff && <AIFeatureOffNotice compact className="mb-1.5" />}

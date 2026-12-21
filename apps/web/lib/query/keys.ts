@@ -7,6 +7,7 @@ export const queryKeys = {
     inviteCodes: (orgId: number) => ['org', orgId, 'inviteCodes'] as const,
     roles: (orgId: number) => ['org', orgId, 'roles'] as const,
     auditLogs: (orgId: number) => ['org', orgId, 'auditLogs'] as const,
+    reports: (orgId: number) => ['org', orgId, 'reports'] as const,
     automations: (orgId: number) => ['org', orgId, 'automations'] as const,
     apiTokens: (orgId: number) => ['org', orgId, 'apiTokens'] as const,
   },

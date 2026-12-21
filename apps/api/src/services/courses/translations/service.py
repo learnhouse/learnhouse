@@ -308,6 +308,18 @@ class DefaultLocaleWrite(BaseModel):
     locale: str = Field(..., max_length=20)
 
 
+async def _valid_actor_id(db: AsyncSession, user_id: Optional[int]) -> Optional[int]:
+    """Return ``user_id`` only when it resolves to an existing ``User`` row.
+
+    ``updated_by_id`` is a nullable foreign key to ``user.id``: if a token has
+    no acting user (``0``/``None``) or references a deleted user, fall back to
+    ``None`` rather than failing the translation write with an FK error.
+    """
+    if not user_id:
+        return None
+    return user_id if await db.get(User, user_id) is not None else None
+
+
 async def add_language(request: Request, db: AsyncSession, user: AnyUser, course_uuid: str, body: AddLanguage) -> LanguageRead:
     course = await load_course(db, course_uuid)
     await require_editor(request, db, user, course)
@@ -320,9 +332,10 @@ async def add_language(request: Request, db: AsyncSession, user: AnyUser, course
     if count >= MAX_LANGUAGES:
         raise HTTPException(status_code=409, detail=f"A course can have at most {MAX_LANGUAGES} languages")
     now = utcnow()
+    actor_id = await _valid_actor_id(db, resolve_acting_user_id(user) or None)
     row = CourseTranslation(
         course_id=course.id, org_id=course.org_id, locale=locale, status=TranslationStatus.DRAFT.value,
-        created_at=now, updated_at=now, updated_by_id=resolve_acting_user_id(user) or None,
+        created_at=now, updated_at=now, updated_by_id=actor_id,
     )
     db.add(row)
     await db.commit()
@@ -572,7 +585,7 @@ async def write_course_translation(
     if mark_current or not t.source_hash:
         t.source_hash = course_hash(course)
     t.updated_at = utcnow()
-    t.updated_by_id = user_id
+    t.updated_by_id = await _valid_actor_id(db, user_id)
     db.add(t)
     await db.commit()
     await db.refresh(t)
@@ -890,15 +903,16 @@ async def write_activity_translation(
     if mark_current or created:
         t.source_version = activity.current_version or 1
         t.source_hash = activity_hash(activity)
+    actor_id = await _valid_actor_id(db, user_id)
     t.updated_at = now
-    t.updated_by_id = user_id
+    t.updated_by_id = actor_id
     db.add(t)
     if commit:
         await db.commit()
         await db.refresh(t)
         await _invalidate(course)
         if content_changed and notify and not created:
-            notify_translation_changed(activity, t, user_id)
+            notify_translation_changed(activity, t, actor_id)
         from src.services.ai.rag.queue import index_activity
 
         index_activity(activity.id)

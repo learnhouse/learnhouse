@@ -1,8 +1,10 @@
-// Same-origin relays to third parties: PostHog (/lhrel, next.config rewrite)
-// and the Sentry tunnel (/monitoring, added by withSentryConfig). Both are
-// external rewrites, and Next forwards the browser's request headers to the
-// destination as-is, session cookies (LH_access / LH_refresh) included. The
-// proxy strips credentials from these paths before the rewrite runs.
+// Same-origin relays to third parties: PostHog (/lhrel) and the Sentry tunnel
+// (/monitoring, a rewrite added by withSentryConfig). Next forwards a
+// rewrite's request headers to the destination as-is, session cookies
+// (LH_access / LH_refresh) included, so the proxy strips credentials before
+// the rewrites run (/monitoring and PostHog's /lhrel/static). PostHog
+// ingestion is a route handler that strips them itself and skips the proxy
+// (lib/analytics/posthogRelay.ts).
 
 const RELAY_PATH = /^\/(lhrel|monitoring)(\/|$)/
 

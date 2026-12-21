@@ -9404,7 +9404,8 @@
           "analytics": "التحليلات",
           "sign_in": "تسجيل الدخول",
           "two_factor": "التحقق بخطوتين",
-          "signups_invite": "التسجيلات والدعوات"
+          "signups_invite": "التسجيلات والدعوات",
+          "reports": "البلاغات"
         },
         "pages": {
           "users": {
@@ -9446,12 +9447,71 @@
           "signups_invite": {
             "title": "التسجيلات والدعوات",
             "subtitle": "ادعُ الأشخاص، واختر طريقة انضمامهم، وشارك أكواد الدعوة"
+          },
+          "reports": {
+            "title": "البلاغات",
+            "subtitle": "راجع ما أبلغ عنه الأعضاء في المجتمعات والرسائل"
           }
         },
         "mobile": {
           "title": "لأجهزة الكمبيوتر فقط",
           "message1": "هذه الصفحة متاحة فقط على أجهزة الكمبيوتر.",
           "message2": "يرجى التبديل لجهاز كمبيوتر لعرض وإدارة إعدادات المستخدمين."
+        },
+        "reports": {
+          "filter_label": "حالة البلاغ",
+          "status": {
+            "open": "مفتوحة",
+            "resolved": "تمت معالجتها",
+            "dismissed": "مرفوضة"
+          },
+          "reasons": {
+            "spam": "رسائل مزعجة",
+            "harassment": "تحرّش",
+            "hate": "كراهية",
+            "sexual": "محتوى جنسي",
+            "violence": "عنف",
+            "self_harm": "إيذاء النفس",
+            "other": "أخرى"
+          },
+          "targets": {
+            "discussion": "نقاش",
+            "comment": "رد",
+            "message": "رسالة",
+            "user": "شخص"
+          },
+          "open_count": "البلاغات المفتوحة: {{count}}",
+          "about_person": "بلاغ عن شخص",
+          "no_snapshot": "لم يُحفظ أي نص مع هذا البلاغ",
+          "details": "ملاحظة المُبلِّغ:",
+          "reported_user": "المُبلَّغ عنه:",
+          "reporter": "أبلغ عنه:",
+          "unknown_user": "حساب محذوف",
+          "note": "ملاحظة المشرف:",
+          "view_discussion": "فتح النقاش",
+          "actions": {
+            "resolve": "معالجة",
+            "dismiss": "رفض",
+            "remove": "حذف ومعالجة"
+          },
+          "remove_confirm_title": "حذف هذا المحتوى؟",
+          "remove_confirm_body": "سيُحذف المحتوى المُبلَّغ عنه للجميع وتُعالج كل البلاغات المفتوحة عليه. لا يمكن التراجع عن ذلك.",
+          "toast": {
+            "resolved": "تمت معالجة البلاغ",
+            "dismissed": "تم رفض البلاغ",
+            "removed": "تم حذف المحتوى ومعالجة البلاغ",
+            "error": "تعذّر تحديث البلاغ"
+          },
+          "empty_open_title": "لا توجد بلاغات مفتوحة",
+          "empty_open_body": "عندما يُبلغ عضو عن نقاش أو رد أو رسالة أو شخص، يظهر البلاغ هنا.",
+          "empty_closed_title": "لا شيء هنا بعد",
+          "error_title": "تعذّر تحميل البلاغات",
+          "retry": "إعادة المحاولة",
+          "page_of": "الصفحة {{page}} من {{pages}}",
+          "previous": "السابق",
+          "next": "التالي",
+          "not_admin_title": "يمكن للمشرفين فقط مراجعة البلاغات",
+          "not_admin_body": "اطلب الوصول من أحد مشرفي هذه المؤسسة."
         }
       },
       "analytics": {
@@ -12361,7 +12421,10 @@
         "disconnect_message": "يُسجَّل خروج التطبيق فورًا. ويمكنه الاتصال مجددًا لاحقًا.",
         "disconnect_title": "فصل اتصال {{app}}؟",
         "empty_hint": "تظهر التطبيقات هنا بمجرد أن يربط أحدهم تطبيقًا بعنوان الخادم أعلاه.",
-        "how_to_description": "اختر تطبيق الذكاء الاصطناعي واتبع الخطوات. ملفات الإعداد جاهزة للنسخ."
+        "how_to_description": "اختر تطبيق الذكاء الاصطناعي واتبع الخطوات. ملفات الإعداد جاهزة للنسخ.",
+        "disconnect_message_org": "يفقد التطبيق الوصول إلى هذه المؤسسة فورًا. ويمكنه الاتصال مجددًا لاحقًا.",
+        "disconnect_message_many": "يفقد التطبيق الوصول إلى هذه المؤسسة فورًا. ويبقى متصلًا بمؤسساتك الأخرى.",
+        "disconnect_everywhere": "فصل الاتصال من كل مؤسساتي"
       },
       "sso": {
         "rules_description": "من يمكنه استخدام SSO وما يحدث عند أول تسجيل دخول لهم.",
@@ -12811,7 +12874,7 @@
         ]
       },
       "connections_title": "التطبيقات المتصلة",
-      "connections_description": "كل تطبيق ذكاء اصطناعي ربطه عضو بهذه المؤسسة. فصل الاتصال يُسجّل خروج التطبيق فورًا.",
+      "connections_description": "كل تطبيق ذكاء اصطناعي ربطه عضو بهذه المؤسسة. فصل الاتصال يمنع التطبيق من الوصول إلى هذه المؤسسة فورًا.",
       "no_connections": "لا توجد تطبيقات متصلة بعد.",
       "connected_by": "ربطه {{name}}",
       "connected_on": "في {{date}}",
@@ -12826,12 +12889,14 @@
         "error": "حدث خطأ ما",
         "copy_failed": "تعذّر نسخ العنوان"
       },
-      "description_member": "استخدم LearnHouse من Claude وChatGPT وCursor وغيرها من تطبيقات الذكاء الاصطناعي التي تدعم MCP. تسجّل الدخول بهذا الحساب وتختار المؤسسة وتحدد وصولًا للقراءة فقط أو للقراءة والتعديل. لا يمكن للتطبيق فعل أكثر مما يسمح به دورك.",
+      "description_member": "استخدم LearnHouse من Claude وChatGPT وCursor وغيرها من تطبيقات الذكاء الاصطناعي التي تدعم MCP. تسجّل الدخول بهذا الحساب وتختار مؤسسة واحدة أو أكثر وتحدد وصولًا للقراءة فقط أو للقراءة والتعديل. لا يمكن للتطبيق فعل أكثر مما يسمح به دورك.",
       "org_disabled": "أوقف مسؤول اتصالات تطبيقات الذكاء الاصطناعي لهذه المؤسسة.",
-      "connections_description_member": "التطبيقات التي ربطتها بهذه المؤسسة. فصل الاتصال يُسجّل خروج التطبيق فورًا.",
+      "connections_description_member": "التطبيقات التي ربطتها بهذه المؤسسة. يسري فصل الاتصال فورًا.",
       "plans_note_member": "متاح في كل الخطط. تبقى الأدوات الخاصة بميزات لا تشملها خطتك أو دورك مخفية.",
       "toolsets_hint": "إذا كان التطبيق يحدّ من عدد الأدوات التي يحمّلها، أضف ?toolsets=essentials (أو authoring أو admin) إلى العنوان، أو اختر مجموعات مثل ?toolsets=courses,content (وأيضًا: teaching وadvanced وpaths وlibrary وcommunities وplaygrounds وboards وpeople وorg). تُضمَّن أدوات البحث والقراءة دائمًا.",
-      "access_admin": "مسؤول"
+      "access_admin": "مسؤول",
+      "also_covers": "متصل أيضًا بـ {{orgs}}",
+      "covers_future": "يشمل المؤسسات التي تنضم إليها لاحقًا"
     },
     "tab_bar": {
       "scroll_left": "تمرير التبويبات لليسار",
@@ -19969,7 +20034,13 @@
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
     },
     "access_admin": "القراءة والتعديل والإدارة",
-    "access_admin_body": "كما يدير الأعضاء والمجموعات والأدوار وإعدادات المؤسسة. التغييرات الحساسة تطلب موافقتك أولًا."
+    "access_admin_body": "كما يدير الأعضاء والمجموعات والأدوار وإعدادات المؤسسة. التغييرات الحساسة تطلب موافقتك أولًا.",
+    "pick_orgs": "المؤسسات",
+    "pick_orgs_hint": "اختر مؤسسة واحدة أو أكثر. لا يمكن للتطبيق العمل إلا في المؤسسات التي تختارها.",
+    "all_orgs": "كل المؤسسات",
+    "all_orgs_body": "كل مؤسسة تنتمي إليها، بما في ذلك التي تنضم إليها لاحقًا.",
+    "limits_many": "يعمل التطبيق نيابةً عنك في المؤسسات التي اخترتها ولا يمكنه فعل أكثر مما يسمح به دورك في كل منها. الحذف يطلب موافقتك دائمًا أولًا.",
+    "access_admin_only": "ينطبق فقط حيث تكون مسؤولًا: {{orgs}}."
   },
   "oauth_approve": {
     "title": "{{client}} يحتاج موافقتك",
@@ -21814,7 +21885,10 @@
         "name": "الاسم",
         "name_placeholder": "تجديدات Enterprise",
         "poc_ending": "POC تنتهي خلال 7 أيام",
-        "inactive": "غير نشطة 30+ يومًا"
+        "inactive": "غير نشطة 30+ يومًا",
+        "favorites": "المفضلة",
+        "b2b": "شركات",
+        "personal": "بريد شخصي"
       },
       "filters": {
         "plan": "الباقة",
@@ -21834,7 +21908,12 @@
         "created": "تاريخ الإنشاء",
         "email_domain": "نطاق البريد الإلكتروني",
         "has_payments": "المدفوعات مفعّلة",
-        "ai_credits_left": "رصيد الذكاء الاصطناعي المتبقي على الأكثر"
+        "ai_credits_left": "رصيد الذكاء الاصطناعي المتبقي على الأكثر",
+        "email_type": "نوع البريد الإلكتروني",
+        "active_within": "نشطة خلال",
+        "has_owner": "لها مسؤول حساب",
+        "followed_by_me": "أتابعها",
+        "has_logo": "لها شعار"
       },
       "sort": {
         "created_desc": "الأحدث",
@@ -21903,9 +21982,26 @@
         "failed_two": "تعذّر تحديث {{count}} منظمة",
         "failed_few": "تعذّر تحديث {{count}} منظمات",
         "failed_many": "تعذّر تحديث {{count}} منظمة",
-        "failed_other": "تعذّر تحديث {{count}} منظمة"
+        "failed_other": "تعذّر تحديث {{count}} منظمة",
+        "copy_emails": "نسخ عناوين البريد",
+        "no_emails": "لا يوجد بريد إلكتروني لأي من المنظمات المحددة",
+        "emails_copied_zero": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_one": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_two": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_few": "تم نسخ {{count}} عناوين بريد",
+        "emails_copied_many": "تم نسخ {{count}} عنوان بريد",
+        "emails_copied_other": "تم نسخ {{count}} عنوان بريد"
       },
-      "untitled": "منظمة بلا اسم رقم {{id}}"
+      "untitled": "منظمة بلا اسم رقم {{id}}",
+      "email_type": {
+        "business": "شركة (B2B)",
+        "personal": "شخصي (Gmail وYahoo…)",
+        "education": "مدرسة أو جامعة",
+        "none": "بدون بريد إلكتروني"
+      },
+      "filter_domain": "عرض المنظمات ذات بريد {{domain}}",
+      "per_page": "{{n}} لكل صفحة",
+      "per_page_label": "عدد المنظمات في الصفحة"
     },
     "org": {
       "sections": "أقسام المنظمة",
@@ -21953,6 +22049,10 @@
       "plan_confirm_desc": "ينقل {{name}} من {{from}} إلى {{to}}. تتغير الحدود والميزات فورًا. تبقى البيانات.",
       "plan_confirm_free": "ينقل {{name}} من {{from}} إلى الباقة المجانية. تتوقف الميزات المدفوعة والحدود الأعلى فورًا. تبقى البيانات.",
       "plan_confirm": "التبديل إلى {{plan}}",
+      "plan_keep": "الاحتفاظ بـ {{plan}}",
+      "plan_keep_title": "الاحتفاظ بـ {{plan}} بعد الفترة التجريبية؟",
+      "plan_keep_desc": "ينهي الفترة التجريبية المجانية الآن ويبقي {{name}} على {{plan}} دون تاريخ انتهاء. لن تتم فوترة أي شخص.",
+      "plan_keep_done": "انتهت الفترة التجريبية. تبقى المؤسسة على {{plan}}.",
       "reset_credits_title": "إعادة تعيين رصيد الذكاء الاصطناعي المستخدم؟",
       "reset_credits_desc": "يعيد رصيد الذكاء الاصطناعي المستخدم لهذه المنظمة إلى 0. يبقى الرصيد المشترى ورصيد الباقة كما هو.",
       "limits_desc": "ما تؤول إليه الباقة الحالية والإعدادات لكل ميزة.",
@@ -22153,7 +22253,8 @@
         "kind_platform": "فريق المنصة",
         "kind_org": "داخل المنظمة",
         "empty_title": "لا شيء في هذا النطاق",
-        "empty_desc": "جرّب نطاق تواريخ آخر أو فعّل أنواعًا أكثر."
+        "empty_desc": "جرّب نطاق تواريخ آخر أو فعّل أنواعًا أكثر.",
+        "search": "ابحث في السجل الزمني…"
       },
       "email": {
         "cta": "مراسلة المديرين",
@@ -23041,7 +23142,8 @@
       "share_with_team": "المشاركة مع الفريق",
       "save_failed": "تعذّر حفظ العرض.",
       "delete_failed": "تعذّر حذف العرض.",
-      "this_browser": "هذا المتصفح"
+      "this_browser": "هذا المتصفح",
+      "find_filter": "ابحث عن عامل تصفية…"
     },
     "audit": {
       "title": "النشاط",
@@ -24958,6 +25060,224 @@
       "expires_in_other": "تنتهي خلال {{count}} يوم",
       "expires_in_two": "تنتهي خلال يومين",
       "expires_in_zero": "تنتهي اليوم"
+    },
+    "favorites": {
+      "title": "المفضلة",
+      "only": "مفضلتي",
+      "add": "إضافة إلى المفضلة",
+      "remove": "إزالة من المفضلة",
+      "add_named": "إضافة {{name}} إلى المفضلة",
+      "remove_named": "إزالة {{name}} من المفضلة"
+    },
+    "people": {
+      "actions_for": "إجراءات {{name}}",
+      "open_profile": "فتح الملف الشخصي",
+      "copy_email": "نسخ البريد الإلكتروني",
+      "write_email": "إرسال بريد إلكتروني",
+      "change_role": "تغيير الدور",
+      "remove_from_org": "إزالة من المنظمة",
+      "remove": "إزالة",
+      "remove_one_title": "إزالة {{name}} من {{org}}؟",
+      "remove_many_title_zero": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_one": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_two": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_few": "إزالة {{count}} أشخاص من {{org}}؟",
+      "remove_many_title_many": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_many_title_other": "إزالة {{count}} شخص من {{org}}؟",
+      "remove_desc": "يفقدون الوصول إلى هذه المنظمة فورًا. لا يتأثر حسابهم ولا منظماتهم الأخرى، ويمكن دعوتهم من جديد.",
+      "removed_zero": "تمت إزالة {{count}} شخص",
+      "removed_one": "تمت إزالة {{count}} شخص",
+      "removed_two": "تمت إزالة {{count}} شخص",
+      "removed_few": "تمت إزالة {{count}} أشخاص",
+      "removed_many": "تمت إزالة {{count}} شخص",
+      "removed_other": "تمت إزالة {{count}} شخص",
+      "remove_failed": "تعذّرت الإزالة",
+      "reason": "السبب",
+      "reason_placeholder": "يُحفظ في سجل النشاط",
+      "custom_role": "مخصص",
+      "role_title": "تغيير دور {{name}}",
+      "role_desc": "يُطبَّق فورًا. تحتفظ المنظمة دائمًا بمسؤول واحد على الأقل.",
+      "role_limited": "يتطلب منح بعض الأدوار صلاحية انتحال الهوية الكاملة.",
+      "role_saved": "أصبح دور {{name}} هو {{role}}",
+      "role_failed": "تعذّر تغيير الدور",
+      "invite": "دعوة أشخاص",
+      "invite_title": "دعوة أشخاص إلى {{org}}",
+      "invite_desc": "يصل إلى كل عنوان دعوة بالبريد الإلكتروني. تُطبَّق حدود الأعضاء في الباقة.",
+      "invite_send": "إرسال الدعوات",
+      "invite_failed": "تعذّر إرسال الدعوات",
+      "emails": "عناوين البريد الإلكتروني",
+      "emails_hint": "افصل بفواصل أو أسطر جديدة",
+      "message": "رسالة",
+      "invited_zero": "تم إرسال {{count}} دعوة",
+      "invited_one": "تم إرسال {{count}} دعوة",
+      "invited_two": "تم إرسال {{count}} دعوة",
+      "invited_few": "تم إرسال {{count}} دعوات",
+      "invited_many": "تم إرسال {{count}} دعوة",
+      "invited_other": "تم إرسال {{count}} دعوة",
+      "not_invited_zero": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_one": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_two": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_few": "لم تتم دعوة {{count}} عناوين.",
+      "not_invited_many": "لم تتم دعوة {{count}} عنوان.",
+      "not_invited_other": "لم تتم دعوة {{count}} عنوان.",
+      "invite_status": {
+        "email_failed": "تعذّر إرسال البريد الإلكتروني.",
+        "invalid_email": "العنوان غير صالح.",
+        "already_member": "عضو بالفعل."
+      },
+      "email_verified": "البريد الإلكتروني موثّق",
+      "signed_in": "سجّل الدخول",
+      "not_signed_in_for": "لم يسجّل الدخول منذ",
+      "last_login": "آخر تسجيل دخول",
+      "never": "أبدًا",
+      "stand_in": "الدعم",
+      "stand_in_hint": "الحساب الذي يعمل به فريق الدعم في هذه المنظمة",
+      "sort": {
+        "joined_desc": "الأعضاء الأحدث",
+        "joined_asc": "الأعضاء الأقدم",
+        "last_login_desc": "آخر تسجيل دخول",
+        "username_asc": "اسم المستخدم أ–ي",
+        "role_asc": "الدور"
+      }
+    },
+    "org_tools": {
+      "copy": "نسخ",
+      "copied": "تم النسخ",
+      "add_credits": "إضافة رصيد مشترى",
+      "find_feature": "ابحث عن ميزة…",
+      "enable_all_zero": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_one": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_two": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_few": "تفعيل {{count}} ميزات معطّلة",
+      "enable_all_many": "تفعيل {{count}} ميزة معطّلة",
+      "enable_all_other": "تفعيل {{count}} ميزة معطّلة",
+      "search_notes": "ابحث في الملاحظات…",
+      "all_kinds": "كل الملاحظات",
+      "copy_note": "نسخ الملاحظة",
+      "copy_summary": "نسخ الملخص",
+      "summary_copied": "تم نسخ الملخص",
+      "open_home": "فتح الصفحة الرئيسية",
+      "open_sign_in": "فتح صفحة تسجيل الدخول",
+      "copy_theme": "نسخ السمة",
+      "theme_copied": "تم نسخ السمة بصيغة JSON",
+      "jump_to": "الانتقال إلى قسم",
+      "download_json": "تنزيل",
+      "used_tags": "مستخدمة بالفعل:",
+      "identifiers": "المعرّفات",
+      "identifiers_desc": "لتذاكر الدعم والسجلات وواجهة API.",
+      "org_id": "معرّف المنظمة",
+      "org_uuid": "UUID",
+      "address": "العنوان",
+      "open_course": "فتح الدورة",
+      "open_editor": "فتح في المحرر",
+      "course_saved": "تم تحديث الدورة",
+      "course_sort": {
+        "created_desc": "الأحدث أولًا",
+        "created_asc": "الأقدم أولًا",
+        "updated_desc": "المحدّثة مؤخرًا",
+        "name_asc": "الاسم أ–ي"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "نشر",
+          "title": "نشر {{name}}؟",
+          "desc": "سيجد المتعلمون الذين يمكنهم رؤية الدورة هذه الدورة في الكتالوج."
+        },
+        "published_off": {
+          "cta": "إلغاء النشر",
+          "title": "إلغاء نشر {{name}}؟",
+          "desc": "لن يرى المتعلمون الدورة بعد الآن. يُحفظ تقدمهم."
+        },
+        "public_on": {
+          "cta": "جعلها عامة",
+          "title": "جعل {{name}} عامة؟",
+          "desc": "يمكن لأي شخص لديه الرابط فتح الدورة بعد نشرها."
+        },
+        "public_off": {
+          "cta": "جعلها خاصة",
+          "title": "جعل {{name}} خاصة؟",
+          "desc": "لا يمكن فتح الدورة إلا لمن سجّل الدخول ولديه صلاحية."
+        }
+      }
+    },
+    "feature_grants": {
+      "title": "ميزات خارج الخطة",
+      "desc": "افتح ميزات فردية لهذه المؤسسة دون تغيير خطتها. تبقى المنح عند تغيير الخطة حتى تزيلها أو تنتهي، وكل تغيير مسجل.",
+      "readonly": "ميزات مفتوحة لهذه المؤسسة إضافة إلى خطتها. تغييرها يتطلب صلاحية الخطة.",
+      "saas_only": "منح الميزات متاحة فقط على LearnHouse Cloud.",
+      "legacy_config": "هذه المؤسسة ما زالت تستخدم صيغة الإعدادات القديمة، لذا لا يمكن منح الميزات. رحّل إعداداتها أولاً.",
+      "filter_outside": "خارج الخطة",
+      "filter_granted": "ممنوحة ({{count}})",
+      "filter_all": "الكل",
+      "none_granted": "لا توجد ميزات ممنوحة خارج الخطة.",
+      "status_granted": "ممنوحة",
+      "status_expired": "انتهت المنحة",
+      "plan_needed": "خطة {{plan}}",
+      "off_by_org": "أوقفتها المؤسسة",
+      "off_by_platform": "أوقفها مفتاح الفريق",
+      "until": "حتى {{date}}",
+      "ended_on": "انتهت في {{date}}",
+      "no_end": "بدون تاريخ انتهاء",
+      "by": "منحها {{name}} في {{date}}",
+      "grant": "منح",
+      "regrant": "منح مجدداً",
+      "edit": "تعديل",
+      "revoke": "إزالة",
+      "save": "حفظ",
+      "grant_title": "منح {{feature}}",
+      "edit_title": "تعديل منحة {{feature}}",
+      "revoke_title": "إزالة {{feature}}؟",
+      "grant_desc": "تحصل {{name}} على {{feature}} ضمن خطة {{plan}}. لا تتغير الخطة ولا سعرها.",
+      "grant_in_plan": "خطة {{plan}} تتضمن {{feature}} بالفعل. المنحة تبقيها لـ {{name}} إذا انخفضت الخطة لاحقاً.",
+      "revoke_desc": "تفقد {{name}} ميزة {{feature}} فوراً لأن خطتها لا تتضمنها. تبقى بياناتها محفوظة.",
+      "revoke_in_plan": "تحتفظ {{name}} بـ {{feature}} عبر خطتها، لكنها تفقدها إذا انخفضت الخطة لاحقاً.",
+      "until_label": "تاريخ الانتهاء (اختياري)",
+      "until_hint": "تبقى الميزة مفعلة طوال يوم الانتهاء. اتركه فارغاً لإبقائها حتى تزيلها.",
+      "note_label": "ملاحظة (اختياري)",
+      "note_placeholder": "السبب، مثل صفقة أو تجربة أو شريك",
+      "bad_date": "اختر تاريخ انتهاء في المستقبل.",
+      "granted_toast": "تم منح {{feature}}",
+      "updated": "تم تحديث منحة {{feature}}",
+      "revoked_toast": "تمت إزالة منحة {{feature}}",
+      "failed": "تعذر حفظ المنحة ({{status}})",
+      "features": {
+        "analytics": "التحليلات",
+        "collaboration": "التعاون المباشر",
+        "contributions": "مساهمات الدورات",
+        "communities": "المجتمعات",
+        "peer_review": "مراجعة الأقران",
+        "drip": "المحتوى المتدرج",
+        "payments": "المدفوعات",
+        "podcasts": "البودكاست",
+        "seo": "إعدادات تحسين محركات البحث",
+        "usergroups": "مجموعات المستخدمين",
+        "newsletter": "النشرات الإخبارية",
+        "api": "الوصول إلى واجهة API",
+        "webhooks": "Webhooks",
+        "affiliates": "برنامج الشركاء",
+        "boards": "اللوحات",
+        "certifications": "الشهادات",
+        "paths": "مسارات التعلم",
+        "custom_domains": "النطاقات المخصصة",
+        "playgrounds": "ساحات التدريب",
+        "roles": "الأدوار المخصصة",
+        "versioning": "سجل الإصدارات",
+        "analytics_advanced": "التحليلات المتقدمة",
+        "usergroups_advanced": "مجموعات المستخدمين المتقدمة",
+        "crm": "إدارة العملاء (HubSpot)",
+        "ai_captions": "ترجمة نصية بالذكاء الاصطناعي",
+        "live_sessions": "الجلسات المباشرة",
+        "audit_logs": "سجلات التدقيق",
+        "scorm": "SCORM",
+        "sso": "تسجيل الدخول الموحد (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "التزويد عبر SCIM",
+        "required_training": "التدريب الإلزامي",
+        "company_seats": "مقاعد الشركات",
+        "scheduled_agents": "وكلاء Atlas المجدولون",
+        "crm_salesforce": "إدارة العملاء (Salesforce)"
+      }
     }
   },
   "background_tasks": {
@@ -34408,7 +34728,8 @@
       "suggestion_accepted": "تم قبول التعديل",
       "suggestion_rejected": "تم رفض التعديل",
       "suggestion_changes_requested": "مطلوب تغييرات",
-      "feedback_reply": "رد على ملاحظاتك"
+      "feedback_reply": "رد على ملاحظاتك",
+      "content_reported": "بلاغ عن محتوى"
     },
     "copy": {
       "assignment_graded": "تم التقييم: {{assignment}}",
@@ -34482,7 +34803,9 @@
       "suggestion_rejected": "رفض {{actor}} تعديلك على {{activity}}",
       "suggestion_changes_requested": "طلب {{actor}} تغييرات على تعديلك في {{activity}}",
       "feedback_reply": "رد {{actor}} على ملاحظاتك في {{activity}}",
-      "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}"
+      "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}",
+      "content_reported": "أبلغ {{actor}} عن شيء للمراجعة",
+      "content_reported_many": "بلاغات جديدة للمراجعة: {{count}}"
     },
     "routing": {
       "short": "من يُخطَر",

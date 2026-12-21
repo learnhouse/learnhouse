@@ -117,7 +117,7 @@ function OrgRoles() {
             <Button variant="secondary" icon={<Lock size={14} />} disabled>
                 {t('dashboard.users.roles.actions.create')}
             </Button>
-            <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.roles?.required_plan || 'pro') as PlanLevel} />
+            <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.roles?.required_plan || 'pro') as PlanLevel} feature="roles" />
         </span>
     )
 

@@ -7,6 +7,7 @@
  * live in their own `features/<area>/api.ts` and build on `req` from here.
  */
 import { API_URL, ORG_SLUG } from './instance'
+import { resetSignupRateLimit } from './rateLimit'
 
 export interface Org {
   id: number
@@ -78,12 +79,16 @@ export async function getOrg(): Promise<Org> {
   return req<Org>('GET', `/orgs/slug/${ORG_SLUG}`, null)
 }
 
-/** Create a user attached to the org. Returns the new user id. */
+/**
+ * Create a user attached to the org. Returns the new user id.
+ * Clears the sign-up rate limit on the suite's own instance first (see rateLimit.ts).
+ */
 export async function createStudent(
   adminToken: string,
   orgId: number,
   student: { email: string; username: string; password: string; first_name?: string; last_name?: string },
 ): Promise<number> {
+  resetSignupRateLimit()
   const user = await req<any>('POST', `/users/${orgId}`, adminToken, {
     email: student.email,
     username: student.username,

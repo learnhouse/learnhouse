@@ -68,7 +68,7 @@ class TestDeleteAccountGoodbyeEmail:
         ) as send, caplog.at_level(logging.ERROR):
             result = await delete_user_by_id(mock_request, db, regular_user, regular_user.id)
 
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
         send.assert_called_once_with(regular_user.email, regular_user.username)
         assert "send_account_deleted_email failed" in caplog.text
         gone = (await db.execute(select(User).where(User.id == regular_user.id))).scalars().first()

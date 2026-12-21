@@ -343,6 +343,112 @@ async def _check_content_access(
     raise HTTPException(status_code=403, detail="Access denied")
 
 
+def _storage_error(e: ClientError) -> HTTPException:
+    code = e.response["Error"]["Code"]
+    if code in ("NoSuchKey", "404"):
+        return HTTPException(status_code=404, detail="File not found")
+    if code in ("AccessDenied", "403"):
+        return HTTPException(status_code=403, detail="Access denied")
+    return HTTPException(status_code=502, detail="Storage service error")
+
+
+def _parse_range(range_header: str, file_size: int) -> tuple[int, int]:
+    """The (start, end) byte offsets to serve, clamped to the file. A header
+    that doesn't parse serves the whole file."""
+    try:
+        range_spec = range_header.replace('bytes=', '')
+        if range_spec.startswith('-'):
+            suffix_length = int(range_spec[1:])
+            start = max(0, file_size - suffix_length)
+            end = file_size - 1
+        elif range_spec.endswith('-'):
+            start = int(range_spec[:-1])
+            end = file_size - 1
+        else:
+            parts = range_spec.split('-')
+            start = int(parts[0])
+            end = int(parts[1]) if len(parts) > 1 and parts[1] else file_size - 1
+
+        start = max(0, min(start, file_size - 1))
+        end = max(start, min(end, file_size - 1))
+    except (ValueError, IndexError):
+        start, end = 0, file_size - 1
+    return start, end
+
+
+def _range_start_guess(range_header: str | None) -> int | None:
+    """Where the served bytes start, as far as it can be told before the
+    file's size is known: exact unless ``_parse_range`` clamps it. None for a
+    suffix range, which only the size can place."""
+    if not range_header:
+        return 0
+    range_spec = range_header.replace('bytes=', '')
+    if range_spec.startswith('-'):
+        return None
+    try:
+        return max(0, int(range_spec.split('-')[0]))
+    except ValueError:
+        return 0
+
+
+def _object_size(content_range: str | None) -> int | None:
+    """The total size out of a ``Content-Range: bytes 0-99/1234`` header."""
+    total = (content_range or "").rpartition("/")[2]
+    return int(total) if total.isdigit() else None
+
+
+def _get_first_chunk(s3_client, bucket: str, key: str, start: int) -> tuple[int, bytes] | None:
+    """GET the chunk at ``start``: (object size, bytes). None when the answer
+    doesn't carry the size (an empty object or a start past the end, which S3
+    refuses as InvalidRange, or a store that ignored the Range); the caller
+    then asks for the size with a HEAD. Other storage errors propagate."""
+    try:
+        resp = s3_client.get_object(
+            Bucket=bucket, Key=key, Range=f"bytes={start}-{start + CHUNK_SIZE - 1}",
+        )
+    except ClientError as e:
+        if e.response["Error"]["Code"] in ("InvalidRange", "416"):
+            return None
+        raise
+    body = resp['Body']
+    try:
+        # Never read a body that isn't the requested range: it may be the
+        # whole object.
+        size = _object_size(resp.get('ContentRange'))
+        if size is None:
+            return None
+        return size, body.read()
+    finally:
+        body.close()
+
+
+def _stream_object(s3_client, bucket: str, key: str, start: int, end: int, prefetched: bytes = b""):
+    """Yield bytes ``start``..``end`` in CHUNK_SIZE ranged GETs, starting with
+    ``prefetched`` (bytes already read from ``start``)."""
+    remaining = end - start + 1
+    pos = start
+    if prefetched and remaining > 0:
+        data = prefetched[:remaining]
+        remaining -= len(data)
+        pos += len(data)
+        yield data
+    while remaining > 0:
+        chunk_end = min(pos + CHUNK_SIZE - 1, end)
+        resp = s3_client.get_object(
+            Bucket=bucket, Key=key,
+            Range=f"bytes={pos}-{chunk_end}",
+        )
+        try:
+            data = resp['Body'].read()
+        finally:
+            resp['Body'].close()
+        if not data:
+            break
+        remaining -= len(data)
+        pos += len(data)
+        yield data
+
+
 @router.get(
     "/content/{file_path:path}",
     summary="Serve a content file",
@@ -381,22 +487,27 @@ async def serve_content_file(
     if not s3_client:
         raise HTTPException(status_code=500, detail="Storage not configured")
 
-    # Get file metadata
+    range_header = request.headers.get("range")
+
+    # The first chunk's GET also reports the object's size (Content-Range), so
+    # the HEAD that used to precede it is only needed when it can't: a suffix
+    # range, an empty object, or a start past the end.
+    guess = _range_start_guess(range_header)
+    first = None
     try:
-        # boto3 is blocking; keep the S3 round trip off the event loop.
-        head = await asyncio.to_thread(s3_client.head_object, Bucket=bucket, Key=s3_key)
-    except ClientError as e:
-        code = e.response["Error"]["Code"]
-        if code in ("NoSuchKey", "404"):
-            raise HTTPException(status_code=404, detail="File not found")
-        elif code in ("AccessDenied", "403"):
-            raise HTTPException(status_code=403, detail="Access denied")
+        # boto3 is blocking; keep the S3 round trips off the event loop.
+        if guess is not None:
+            first = await asyncio.to_thread(_get_first_chunk, s3_client, bucket, s3_key, guess)
+        if first is None:
+            head = await asyncio.to_thread(s3_client.head_object, Bucket=bucket, Key=s3_key)
+            file_size = head['ContentLength']
         else:
-            raise HTTPException(status_code=502, detail="Storage service error")
+            file_size = first[0]
+    except ClientError as e:
+        raise _storage_error(e)
     except Exception:
         raise HTTPException(status_code=502, detail="Storage service error")
 
-    file_size = head['ContentLength']
     mime_type = _get_mime_type(safe_path)
 
     headers = {
@@ -408,86 +519,27 @@ async def serve_content_file(
         **_security_headers(mime_type),
     }
 
-    range_header = request.headers.get("range")
-
     if range_header:
-        # Parse range
-        try:
-            range_spec = range_header.replace('bytes=', '')
-            if range_spec.startswith('-'):
-                suffix_length = int(range_spec[1:])
-                start = max(0, file_size - suffix_length)
-                end = file_size - 1
-            elif range_spec.endswith('-'):
-                start = int(range_spec[:-1])
-                end = file_size - 1
-            else:
-                parts = range_spec.split('-')
-                start = int(parts[0])
-                end = int(parts[1]) if len(parts) > 1 and parts[1] else file_size - 1
-
-            start = max(0, min(start, file_size - 1))
-            end = max(start, min(end, file_size - 1))
-        except (ValueError, IndexError):
-            start, end = 0, file_size - 1
-
+        start, end = _parse_range(range_header, file_size)
         content_length = end - start + 1
         headers["Content-Range"] = f"bytes {start}-{end}/{file_size}"
-        headers["Content-Length"] = str(content_length)
-
-        def stream_range():
-            remaining = content_length
-            pos = start
-            while remaining > 0:
-                chunk_end = min(pos + CHUNK_SIZE - 1, end)
-                resp = s3_client.get_object(
-                    Bucket=bucket, Key=s3_key,
-                    Range=f"bytes={pos}-{chunk_end}",
-                )
-                try:
-                    data = resp['Body'].read()
-                finally:
-                    resp['Body'].close()
-                if not data:
-                    break
-                remaining -= len(data)
-                pos += len(data)
-                yield data
-
-        return StreamingResponse(
-            stream_range(),
-            status_code=206,
-            headers=headers,
-            media_type=mime_type,
-        )
+        status_code = 206
     else:
-        headers["Content-Length"] = str(file_size)
+        start, end = 0, file_size - 1
+        content_length = file_size
+        status_code = 200
+    headers["Content-Length"] = str(content_length)
 
-        def stream_full():
-            remaining = file_size
-            pos = 0
-            while remaining > 0:
-                chunk_end = min(pos + CHUNK_SIZE - 1, file_size - 1)
-                resp = s3_client.get_object(
-                    Bucket=bucket, Key=s3_key,
-                    Range=f"bytes={pos}-{chunk_end}",
-                )
-                try:
-                    data = resp['Body'].read()
-                finally:
-                    resp['Body'].close()
-                if not data:
-                    break
-                remaining -= len(data)
-                pos += len(data)
-                yield data
+    # The guessed start is wrong only when the range got clamped to the file;
+    # those bytes are then dropped and the stream fetches from the real start.
+    prefetched = first[1] if first is not None and start == guess else b""
 
-        return StreamingResponse(
-            stream_full(),
-            status_code=200,
-            headers=headers,
-            media_type=mime_type,
-        )
+    return StreamingResponse(
+        _stream_object(s3_client, bucket, s3_key, start, end, prefetched),
+        status_code=status_code,
+        headers=headers,
+        media_type=mime_type,
+    )
 
 
 @router.head(
@@ -527,13 +579,7 @@ async def head_content_file(
         # boto3 is blocking; keep the S3 round trip off the event loop.
         head = await asyncio.to_thread(s3_client.head_object, Bucket=bucket, Key=s3_key)
     except ClientError as e:
-        code = e.response["Error"]["Code"]
-        if code in ("NoSuchKey", "404"):
-            raise HTTPException(status_code=404, detail="File not found")
-        elif code in ("AccessDenied", "403"):
-            raise HTTPException(status_code=403, detail="Access denied")
-        else:
-            raise HTTPException(status_code=502, detail="Storage service error")
+        raise _storage_error(e)
     except Exception:
         raise HTTPException(status_code=502, detail="Storage service error")
 

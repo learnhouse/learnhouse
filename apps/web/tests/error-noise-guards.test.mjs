@@ -30,6 +30,18 @@ describe("isClientNoise", () => {
     expect(isClientNoise(msg, [{ function: "CourseClient" }])).toBe(false);
     expect(isClientNoise(msg)).toBe(false);
   });
+
+  test("drops only tagName errors thrown by the injected listener hook", () => {
+    const msg = "Cannot read properties of null (reading 'tagName')";
+    const frames = [
+      { function: "mountLesson" },
+      { function: "top.addEventListener" },
+      { function: "addEL_hook" },
+    ];
+    expect(isClientNoise(msg, frames)).toBe(true);
+    expect(isClientNoise(msg, frames.slice(0, -1))).toBe(false);
+    expect(isClientNoise(msg, [...frames, { function: "renderLesson" }])).toBe(false);
+  });
 });
 
 describe("isServerNoise", () => {

@@ -7,7 +7,7 @@ import { Callout } from '@/components/mdx'
 
 # Blocks
 
-Type `/` anywhere in a page to open the block menu. Start typing to filter it (for example `/quiz` or `/table`), then press Enter. The menu groups blocks into **Text**, **Media**, **Interactive**, **Callouts**, **Dynamic content**, **UI Elements** and **Tables**, in that order. Most blocks are also in the [editor toolbar](/platform/editor#the-toolbar).
+Type `/` in a page to open the block menu. Start typing a block name, use the up and down arrows to select it, then press Enter. For example, `/table` finds both **Table of contents** and **Table**. Choose **Table** under **Tables** to insert rows and columns.
 
 ## Text
 
@@ -17,20 +17,32 @@ Type `/` anywhere in a page to open the block menu. Start typing to filter it (f
 | **Heading 1** to **Heading 6** | Section headings. |
 | **Bullet List** | Unordered list. |
 | **Ordered List** | Numbered list. |
-| **Code Block** | Code snippet with syntax highlighting. |
+| **Code Block** | Choose a language for syntax highlighting. Turn on **Line numbers**, highlight lines (for example `2,4-6`) or wrap long lines. Learners can click **Copy** to copy the code. |
+| **Inline formula** | Write LaTeX inside a sentence. Type `$x^2$` or insert the block and click the formula to edit it. |
+| **Toggle** | Put an answer or hint under a summary that learners can open and close. |
+| **Checklist** | Give learners a list to tick off as they go. In **Settings**, turn off **Learners can tick items** for a read-only list. |
 
-Inline formatting (bold, italic, underline, strikethrough, inline code, links) is available from the toolbar and the usual keyboard shortcuts.
+Items you tick in the editor start checked for learners. On an interactive list, learners see their progress and can use **Reset checklist** to restore your defaults. Ticks are saved in the browser, not in the learner's account.
+
+Select text to make it bold, italic or underlined, strike it through, format it as inline code or add a link. For a paragraph or heading, choose **Text alignment** in the selection menu to align to the start or end, center the text or justify it. See the [editor toolbar](/platform/editor#the-toolbar).
 
 ## Media
 
 | Block | What it does | Options |
 | --- | --- | --- |
-| **Image** | Upload an image (JPG, PNG, WebP or GIF), or generate one with AI. | Drag the edge to resize. Expand and download buttons for learners. |
+| **Image** | Upload an image (JPG, PNG, WebP or GIF), or generate one with AI. | Drag the edge to resize. Open **Size** and choose a **Frame**: **None**, **Rounded**, **Shadow**, **Border** or **Polaroid**. |
 | **Video** | Upload a video file (MP4 or WebM). | Size: **Small**, **Medium**, **Large**. Expand and download buttons. |
 | **YouTube** | Embed a YouTube video. This opens the **Embed** block with YouTube preselected. | Same as **Embed**. |
 | **PDF** | Upload a PDF and show it in an inline viewer. | Drag to resize. Expand and download buttons. |
 | **Audio** | Upload audio, generate narration with AI, or embed a podcast. | Size: **Small**, **Medium**, **Large**, **Full Width**. See below. |
 | **Library** | Insert a file or resource from your [Library](/platform/courses/library). | **Choose from Library** or **Upload**, then **Show as card** or **Show inline**. |
+| **Gallery** | Show several images together. | Add captions and alt text. In **Gallery settings**, choose **Grid**, **Masonry** or **Carousel**. Learners can open an image to see it larger. |
+| **Image compare** | Learners drag a divider between two images. | In **Comparison settings**, choose **Side by side** or **Top and bottom** and set the divider's starting position. |
+| **File download** | Give learners a file to download. | Upload a PDF, image, audio or video file, or link to a file hosted elsewhere. |
+| **Quote** | Format a passage as a quotation. | For a quote with its author, use **Testimonial**. |
+| **Testimonial** | Show a quote with the author's name and role. | Add a photo link and choose a style in **Quote settings**. |
+
+With **Learners can expand the image** turned on, the **Image** block shows an expand button and, for uploaded images, a download button.
 
 You can also paste or drop a file straight into the page. Images (JPEG, PNG, WebP, GIF), videos (MP4, WebM) and PDFs are uploaded and turned into the matching block.
 
@@ -50,14 +62,11 @@ The Audio block has four tabs:
 | Block | What it does |
 | --- | --- |
 | **Magic Block** | Describe an interactive element (a simulation, a chart, a small game) and AI generates it as HTML. You can refine it up to 6 times per block. |
-| **Quiz** | Multiple choice questions that learners answer on the page. See [Quiz block](#quiz-block). |
+| **Quiz** | A self-check that learners answer on the page. See [Quiz block](#quiz-block). |
 | **H5P** | Embed H5P content hosted elsewhere. See [H5P](/platform/editor/h5p). |
 | **Math Equation** | A LaTeX equation, with **Templates** and **Symbols** pickers and a quick reference. |
 | **Web Preview** | A card that previews a web page. See [Web Preview](#web-preview). |
-| **Flipcard** | A flashcard: the question on the front, the answer on the back. |
-| **Flashcard Grid** | Several flipcards side by side, in **2 Columns**, **3 Columns** or **4 Columns**. |
 | **Code Playground** | A coding challenge that runs real code against test cases. See [Code Execution](/platform/code-execution). |
-| **Scenarios** | A branching scenario: each step shows text (and optionally an image) and a set of choices that lead to other steps. **Generate with AI** drafts one for you. |
 
 Blocks with an AI option use your organization's [AI credits](/platform/ai#ai-credits).
 
@@ -71,27 +80,42 @@ Blocks with an AI option use your organization's [AI credits](/platform/ai#ai-cr
 
 ### Quiz block
 
-Each question has a list of answers, and you mark one or more of them as correct. A question with one correct answer is shown as **Select one answer**. A question with several correct answers is shown as **Select all that apply**. A question with no correct answer is skipped.
+Click **Add Question** and choose a question type above the answers.
 
-Click **Generate with AI** to have questions written from the page content. You choose between single answer and select-all-that-apply questions, preview the result and regenerate before inserting.
+| Question type | What to enter |
+| --- | --- |
+| **Multiple choice** | Choose **Single answer** or **Multiple answers** and mark the correct options. |
+| **True / false** | Choose **True** or **False** as the correct answer. |
+| **Short answer** | Enter one or more accepted answers. Capitalization and extra spaces don't matter. Turn on **Ignore accents (é = e)** to accept unaccented spellings. |
+| **Number** | Set the correct value and a **Tolerance**. For example, `10` with a tolerance of `0.5` accepts answers from `9.5` to `10.5`. |
 
-Learners pick their answers and click **Submit** to see whether they got everything right, then **Reset answers** to try again. Quiz block answers are not graded and not stored. For a graded quiz, use an [assignment](/platform/assignments) with a Quiz task.
+To draft questions, click **Generate with AI**, enter a prompt and choose the number of questions and difficulty. You can edit or regenerate the preview before inserting the questions.
 
-### Flipcard and Flashcard Grid
+In **Quiz settings**, you can shuffle questions and options, show correct answers and explanations, set a **Pass mark** and limit **Attempts**. Questions without a correct answer don't count toward the score.
 
-A flipcard has a question, an answer, a color (10 to pick from), an alignment (left, center or right) and a size (small, medium or large). Learners click a card to flip it.
-
-To lay cards out in a row, insert a **Flashcard Grid**, or select an existing flipcard and use **Group into Grid**. Inside a grid, use **Add Card** to add more cards and **Ungroup Cards** to turn them back into single cards.
+Learners click **Submit** to see their result, then **Reset answers** to try again if they have attempts left. Reloading the page clears their answers and attempt count. For a graded quiz, use an [assignment](/platform/assignments) with a Quiz task.
 
 ### Web Preview
 
 Enter a **Website URL** and the block shows the page's title, description and image. You can turn on **Show button**, set its **Button label**, and choose **Open in-app popup (might not work on all websites)** to open the link in a popup instead of a new tab. You can also set the card's alignment.
 
+## Experiences
+
+| Block | What it does |
+| --- | --- |
+| **Scenarios** | Let learners choose what happens next in a branching story. **Generate with AI** drafts one for you. |
+| **Flipcard** | A question on the front and an answer on the back. Choose the color, size and alignment. Learners click the card to flip it. |
+| **Flashcards** | In **Deck settings**, choose how many cards to show per row. With two or more cards, learners can switch between **Grid** and **Study**. |
+
+To start a deck from one flipcard, select the card and choose **Group into Grid**. Use **Add Card** to add more cards and **Ungroup Cards** to turn them back into single cards.
+
 ## Callouts
 
 | Block | What it does |
 | --- | --- |
-| **Callout** | A highlighted box. Pick its type: **Info**, **Warning**, **Tip**, **Success** or **Error**. |
+| **Callout** | Highlight a passage. Click the icon to choose **Info**, **Warning**, **Tip**, **Success**, **Error**, **Note**, **Question**, **Example** or **Quote**. |
+
+To make a callout collapsible, enter a **Title** and turn on **Learners can fold it**. Turn off **Open at first** to hide the text until learners click the title.
 
 ## Dynamic content
 
@@ -103,13 +127,34 @@ Enter a **Website URL** and the block shows the page's title, description and im
 
 See [Dynamic Content & Templates](/platform/editor/dynamic-content).
 
+## Layout
+
+| Block | What it does | Options |
+| --- | --- | --- |
+| **Tabs** | Learners switch between panels of content. | Rename the selected tab, use **Add tab** or move tabs into a different order. |
+| **Columns** | Place blocks side by side in two, three or four columns. | Adjust spacing and vertical alignment. **Stack on small screens** is on by default; turn it off to keep the columns side by side on phones. |
+| **Accordion** | Group several sections that learners can open and close. | Use **Add section** for each new topic. Turn off **One section open at a time** to keep earlier sections open. |
+| **Timeline** | Show steps or events in order. | Use **Add step** to enter a title and an optional date or label. Choose a horizontal or vertical layout. |
+| **Table of contents** | Link to headings on this page. | In **Headings to include**, choose H1–H2, H1–H3 or H1–H4. You can also number the entries. |
+| **Key takeaways** | Summarize the main points in a bulleted list. | Change the card's title, color and icon. |
+
+## Data & media
+
+| Block | What it does | Options |
+| --- | --- | --- |
+| **Chart** | Plot values from the chart's own data table. | Use **Chart type** to choose a column, bar, line, area, pie or donut chart. Pie and donut charts use only the first series. |
+| **Stats** | Highlight figures with a label and description. | Add a prefix or suffix, such as `$` or `%`. Use **Count up when shown** to animate numbers for learners who allow motion. |
+
+Click **Edit data** to replace the sample values by hand or choose **Paste CSV**. For CSV, put labels in the first column and series names like `Sales` across the top, then click **Use this data**. The chart keeps only the first 50 data rows and 8 series.
+
 ## UI Elements
 
 | Block | What it does |
 | --- | --- |
 | **Divider** | A horizontal line between sections. Typing `---` also inserts one. |
 | **Badge** | A colored label with an optional emoji. |
-| **Button** | A clickable button that opens a link. You set the link, color and alignment. |
+| **Button** | Open a link in a new tab. Set the color and alignment, then use **Style** to pick a size and a look: **Solid**, **Outline**, **Soft** or **Link**. |
+| **Button group** | Place links side by side. Set each button's link, use **Add a button** for more links and align the group as a whole. |
 | **User** | A card for a user from your organization. Enter their username and click **Load User**. |
 | **Embed** | Embed external content. See [Embed](#embed). |
 
@@ -121,7 +166,23 @@ The Embed block takes either a URL or a full embed code (an `<iframe>` or embed 
 
 | Block | What it does |
 | --- | --- |
-| **Table** | Inserts a 3 by 3 table with a header row. Use the toolbar to add a row below, add a column to the right, or delete the current row or column. Columns can be resized. |
+| **Table** | Start with three rows and three columns, including a header row. |
+| **Progress tracker** | List tasks with an owner, status and progress bar. |
+| **Comparison** | Compare options side by side with checkmarks. |
+| **Rubric** | Show grading criteria with star ratings and points. |
+
+To turn CSV or tab-separated text into a new table, paste it into an empty paragraph outside any table. Use at least two rows and two columns, with the same number of fields in each CSV row.
+
+Click in a cell to open the table toolbar. Use **Rows and columns** to insert or delete rows and columns. You can also resize columns and merge or split cells.
+
+| Option | What it does |
+| --- | --- |
+| **Cell type** | Choose **Selected cells** or **Whole column**, then **Text**, **Progress**, **Checkbox**, **Rating**, **Status**, **Number** or **Date**. |
+| **Table settings** | Choose **Default**, **Striped**, **Bordered**, **Minimal** or **Cards**. The **Cards** style turns rows into cards on small screens. You can also add a caption or turn on **Sticky header**. |
+| **Learners can sort** | Turn this on in **Table settings** so learners can click a column heading or use **Sort by** without changing the saved row order. Sorting needs at least two data rows and no cells merged across rows. |
+| **Totals row** | In **Table settings**, choose **Sum** or **Average** for number columns. Progress columns show the average even when you choose **Sum**. |
+
+Enter `75` in a progress cell for a 75% bar, `4/5` in a rating cell for four stars or `2026-09-01` in a date cell. A table checkbox shows the value you set. For items learners can tick themselves, use **Checklist** under **Text**.
 
 ## Moving blocks
 

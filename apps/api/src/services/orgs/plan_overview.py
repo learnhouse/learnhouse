@@ -26,11 +26,11 @@ from src.security.features_utils.plans import (
     get_plan_feature_config,
     get_upgrade_candidates,
 )
+from src.security.features_utils.grants import is_granted
 from src.security.features_utils.resolve import (
     ALWAYS_ON_FEATURES,
     ORG_TOGGLEABLE_FEATURES,
     _fetch_purchased_extras,
-    _get_overrides,
     _get_plan_from_config,
     resolve_feature,
 )
@@ -76,12 +76,18 @@ def _perk_upgrade(plan: str, perk: str) -> Optional[str]:
     return next((p for p in get_upgrade_candidates(plan) if _plan_has(p, perk)), None)
 
 
-def _perk_entry(key: str, mode: str, plan: str, poc_base: Optional[str]) -> dict:
+# Perks that a backoffice grant of a feature key unlocks.
+PERK_GRANTS: dict[str, str] = {"custom_domain": "custom_domains"}
+
+
+def _perk_entry(key: str, mode: str, plan: str, poc_base: Optional[str], config: Optional[dict] = None) -> dict:
     if mode != "saas":
         state, upgrade = "included", None
     elif _plan_has(plan, key):
         state = "poc" if poc_base and not _plan_has(poc_base, key) else "included"
         upgrade = None
+    elif key in PERK_GRANTS and is_granted(config, PERK_GRANTS[key]):
+        state, upgrade = "addon", None
     else:
         state, upgrade = "locked", _perk_upgrade(plan, key)
     return {"enabled": state != "locked", "disabled_by": None, "limit": 0, "state": state, "upgrade_plan": upgrade}
@@ -99,7 +105,7 @@ def _feature_entry(key: str, config: dict, org_id: int, extras: dict, mode: str,
         state = "included"
     elif not _plan_has(plan, key):
         # Available without being in the plan: a grant on top of it.
-        state = "addon" if _get_overrides(config, key).get("force_enabled") else "included"
+        state = "addon" if is_granted(config, key) else "included"
     elif poc_base and not _plan_has(poc_base, key):
         state = "poc"
     else:
@@ -126,7 +132,7 @@ def build_feature_matrix(config: dict, org_id: int, mode: str, plan: str, poc_ba
     for area, keys in FEATURE_AREAS.items():
         for key in keys:
             entry = (
-                _perk_entry(key, mode, plan, poc_base)
+                _perk_entry(key, mode, plan, poc_base, config)
                 if key in PLAN_PERKS
                 else _feature_entry(key, config, org_id, extras, mode, plan, poc_base)
             )

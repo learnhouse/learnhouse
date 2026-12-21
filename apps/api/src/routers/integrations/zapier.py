@@ -65,8 +65,10 @@ def _require_api_token(current_user) -> APITokenUser:
 
 
 async def _require_pro_plan(org_id: int, db_session: AsyncSession) -> None:
+    from src.security.features_utils.plan_check import org_grant
+
     current_plan = await get_org_plan(org_id, db_session)
-    if not plan_meets_requirement(current_plan, "pro"):
+    if not plan_meets_requirement(current_plan, "pro") and not await org_grant(org_id, "api_tokens", db_session):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=(

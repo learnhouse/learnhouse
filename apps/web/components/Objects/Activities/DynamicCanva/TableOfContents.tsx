@@ -92,10 +92,9 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
 
   const headingEl = useCallback(
     (id: string): HTMLElement | null => {
-      const root = editor?.view?.dom as HTMLElement | undefined
-      if (!root) return null
+      if (!editor || editor.isDestroyed) return null
       try {
-        return root.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
+        return editor.view.dom.querySelector<HTMLElement>(`#${CSS.escape(id)}`)
       } catch {
         return null
       }
@@ -107,7 +106,7 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
 
   // Which heading is being read: the last one above the sticky offset.
   const pickActive = useCallback(() => {
-    if (Date.now() < lockUntil.current) return
+    if (!editor || editor.isDestroyed || Date.now() < lockUntil.current) return
     // A heading in the upper fifth of the reading area already owns it.
     const offset = stickyOffset() + Math.min(160, window.innerHeight * 0.2)
     let current: string | null = null
@@ -119,8 +118,7 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
     }
     // At the end of the lesson the last sections may never reach the band:
     // the reader has got there, so the last heading is the one being read.
-    const body = editor?.view?.dom as HTMLElement | undefined
-    if (body && body.getBoundingClientRect().bottom <= window.innerHeight + 2 && items.length) {
+    if (editor.view.dom.getBoundingClientRect().bottom <= window.innerHeight + 2 && items.length) {
       current = items[items.length - 1].id
     }
     setActiveId(current ?? items[0]?.id ?? null)
@@ -150,9 +148,9 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
     let frame = 0
     const measure = () => {
       frame = 0
-      const dom = editor.view?.dom as HTMLElement | undefined
-      if (!dom) return
-      const rect = dom.getBoundingClientRect()
+      // Tiptap's view is a throwing proxy when the editor has no mounted view.
+      if (editor.isDestroyed) return
+      const rect = editor.view.dom.getBoundingClientRect()
       const vh = window.innerHeight
       const range = rect.height - vh * 0.6
       const value = range <= 0 ? (rect.bottom <= vh ? 1 : 0) : Math.min(1, Math.max(0, -rect.top / range))

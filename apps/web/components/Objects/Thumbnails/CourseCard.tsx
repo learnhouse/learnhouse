@@ -25,9 +25,7 @@ export type CourseCardCourse = {
 }
 
 export function courseCardThumbnail(orgUuid: string | undefined, course: CourseCardCourse) {
-  return course.thumbnail_image && orgUuid
-    ? getCourseThumbnailMediaDirectory(orgUuid, course.course_uuid, course.thumbnail_image)
-    : null
+  return getCourseThumbnailMediaDirectory(orgUuid, course.course_uuid, course.thumbnail_image) || null
 }
 
 function authorsOf(course: CourseCardCourse) {

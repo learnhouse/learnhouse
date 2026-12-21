@@ -4,6 +4,7 @@ import asyncio
 from datetime import datetime, timezone
 
 import pytest
+from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.services.backfill import jobs, scheduler
@@ -53,6 +54,11 @@ async def test_hls_job_queues_only_unstarted_videos_up_to_the_cap(monkeypatch, d
     await _add_video(db, org, course, "busy1", hls_status="processing")
     await _add_video(db, org, course, "queued1", hls_status="queued")
     await _add_video(db, org, course, "nofile", filename=None)
+    await _add_video(db, org, course, "slow1", hls_status="failed")
+    slow = (await db.execute(select(Activity).where(Activity.activity_uuid == "slow1"))).scalars().one()
+    slow.extra_metadata = {"hls": {"status": "failed", "error": "timeout"}}
+    db.add(slow)
+    await db.commit()
 
     out = await jobs._hls()
     assert sorted(queued) == ["failed1", "new1"]

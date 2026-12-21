@@ -228,7 +228,7 @@ class TestFeatureDependencies:
         assert "Course not found" in exc_info.value.detail
 
     async def test_require_courses_feature_handles_activity_uuid(self):
-        db_session = _make_row_session((2, 9))
+        db_session = _make_row_session((9, None))
         request = _request({"activity_uuid": "activity-1"})
 
         with patch("src.security.features_utils.dependencies._check_feature_enabled", new=AsyncMock(return_value=True)) as mock_check:
@@ -248,7 +248,7 @@ class TestFeatureDependencies:
         assert "Activity not found" in exc_info.value.detail
 
     async def test_require_courses_feature_rejects_missing_course_for_activity(self):
-        db_session = _make_row_session((2, None))
+        db_session = _make_row_session((None, None))
         request = _request({"activity_uuid": "activity-1"})
 
         with pytest.raises(HTTPException) as exc_info:

@@ -84,8 +84,8 @@ test('the Due Date is shown on the activity', async ({ page }) => {
     ],
   })
   await open(page, s)
-  await expect(page.getByText('Due Date', { exact: false }).first()).toBeVisible()
-  await expect(page.getByText('2099-12-31').first()).toBeVisible()
+  // The seeded due date (2099-12-31) renders as a localized "Due <date>" chip.
+  await expect(page.locator('main').getByText('Due Dec 31, 2099', { exact: true }).first()).toBeVisible()
 })
 
 test('the attempt counter shows "Attempt 2" after a retry', async ({ page }) => {

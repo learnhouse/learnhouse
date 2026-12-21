@@ -698,23 +698,10 @@ class RemoveMemberParams(BaseModel):
 async def _active_ai_connections(ctx: ToolContext, user_id: int) -> int | None:
     """How many AI app connections the member has to this organization."""
     try:
-        from src.db.mcp_oauth import MCPOAuthGrant
+        from src.services.mcp.oauth import count_member_grants
     except ImportError:
         return None
-    return int(
-        (
-            await ctx.db_session.execute(
-                select(func.count())
-                .select_from(MCPOAuthGrant)
-                .where(
-                    MCPOAuthGrant.user_id == user_id,
-                    MCPOAuthGrant.org_id == ctx.org.id,
-                    MCPOAuthGrant.revoked_at.is_(None),
-                )
-            )
-        ).scalar()
-        or 0
-    )
+    return await count_member_grants(ctx.db_session, user_id, ctx.org.id)
 
 
 async def _revoke_mcp_grants(ctx: ToolContext, user_id: int) -> None:

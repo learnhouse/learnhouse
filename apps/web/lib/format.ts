@@ -76,7 +76,7 @@ export function intlLocale(lng?: string): string {
  * cookie, localStorage or the browser, so expect `en_US`, empty strings and
  * outright junk; fall back to the base language, then English.
  */
-function canonicalTag(lng?: string): string {
+export function canonicalTag(lng?: string, fallback = 'en'): string {
   const raw = String(lng || '').trim().replace(/_/g, '-')
   for (const candidate of [raw, raw.split('-')[0]]) {
     if (!candidate) continue
@@ -87,7 +87,7 @@ function canonicalTag(lng?: string): string {
       // Malformed; try the next, shorter candidate.
     }
   }
-  return 'en'
+  return fallback
 }
 
 /**

@@ -19,8 +19,12 @@ from typing import Any
 from src.services.ai.tools.block_specs import BLOCK_TYPES
 from src.services.mcp.guides import GUIDES
 
-# A URI is learnhouse://<kind> or learnhouse://<kind>/<id>.
-URI = re.compile(r"^learnhouse://(?P<kind>[a-z_]{2,40})(?:/(?P<id>[A-Za-z0-9_-]{1,100}))?$")
+# A URI is learnhouse://<kind> or learnhouse://<kind>/<id>, either with
+# ?organization=<slug> when the connection covers several organizations.
+URI = re.compile(
+    r"^learnhouse://(?P<kind>[a-z_]{2,40})(?:/(?P<id>[A-Za-z0-9_-]{1,100}))?"
+    r"(?:\?organization=(?P<org>[A-Za-z0-9_.-]{1,200}))?$"
+)
 
 
 @dataclass(frozen=True)
@@ -48,8 +52,9 @@ class ResourceDef:
     def template(self) -> str | None:
         return f"learnhouse://{self.kind}/{{{self.arg}}}" if self.arg else None
 
-    def uri(self, ident: str | None = None) -> str:
-        return f"learnhouse://{self.kind}/{ident}" if ident else f"learnhouse://{self.kind}"
+    def uri(self, ident: str | None = None, organization: str | None = None) -> str:
+        base = f"learnhouse://{self.kind}/{ident}" if ident else f"learnhouse://{self.kind}"
+        return f"{base}?organization={organization}" if organization else base
 
     def tool_args(self, ident: str | None) -> dict[str, Any]:
         return {**({self.arg: ident} if self.arg else {}), **self.extra_args}
@@ -193,6 +198,12 @@ def parse_uri(uri: str) -> tuple[ResourceDef, str | None] | None:
     if resource is None or bool(ident) != bool(resource.arg):
         return None
     return resource, ident
+
+
+def uri_organization(uri: str) -> str | None:
+    """The organization a URI names, if it names one."""
+    match = URI.match(uri or "")
+    return match.group("org") if match else None
 
 
 # Template argument -> search kind, for completing resource template ids.

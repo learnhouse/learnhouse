@@ -119,6 +119,19 @@ const getDevTabs = (t: any): TabConfig[] => [
 // Tabs whose id differs from the feature key that gates them.
 const TAB_FEATURE: Record<string, string> = { domains: 'custom_domains' }
 
+// resolved_features key behind each plan-gated tab, so the tab's plan badge
+// hides when the org has the feature through a grant. Kept apart from
+// TAB_FEATURE, which feeds the deployment-mode filter.
+const TAB_RESOLVED_FEATURE: Record<string, string> = {
+  api: 'api_access',
+  automations: 'webhooks',
+  domains: 'custom_domains',
+  seo: 'seo',
+  sso: 'sso',
+  lti: 'lti',
+  xapi: 'xapi',
+}
+
 // The header and tab bar live in a layout so switching tabs only swaps the
 // body: the header stays mounted instead of flashing on every navigation.
 export default function DevelopersLayout(props: { children: React.ReactNode; params: Promise<LayoutParams> }) {
@@ -144,6 +157,7 @@ export default function DevelopersLayout(props: { children: React.ReactNode; par
     href: tab.id === 'overview' ? base : `${base}/${tab.id}`,
     active: current.id === tab.id,
     requiresPlan: tab.requiredPlan,
+    feature: TAB_RESOLVED_FEATURE[tab.id],
   }))
 
   return (

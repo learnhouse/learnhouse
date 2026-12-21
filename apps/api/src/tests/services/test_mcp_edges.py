@@ -132,7 +132,7 @@ async def test_unreadable_password_timestamp_does_not_cut_the_client_off(db):
     """A password_changed_at that cannot be compared is ignored, not fatal."""
     grant = SimpleNamespace(created_at=int(time.time()), user_id=1, org_id=1)
     with patch.object(db, "get", new=AsyncMock(return_value=SimpleNamespace(password_changed_at="garbage"))), \
-         patch.object(oauth, "_has_membership", new=AsyncMock(return_value=True)):
+         patch.object(oauth, "grant_org_ids", new=AsyncMock(return_value=[1])):
         assert await oauth._grant_user_still_valid(grant, db) is True
 
 

@@ -14,8 +14,9 @@ the consent screen with PKCE, and trade the code for tokens.
 The consent page (web app at /oauth/consent, signed in) reads the request back and records the
 member's decision through the v1 endpoints in src/routers/mcp_oauth.py.
 
-Every token acts as the member who consented, inside the one organization they
-picked, so it can never do more than the member can in the dashboard. Tokens
+Every token acts as the member who consented, inside the organizations they
+picked (one, several, or all of theirs), so it can never do more than the
+member can in the dashboard. Tokens
 are opaque, stored as SHA-256 hashes, and bound to the MCP resource URL.
 """
 
@@ -34,18 +35,26 @@ from urllib.parse import urlencode, urlparse
 from uuid import uuid4
 
 import jwt
+from fastapi import HTTPException
 from jwt.exceptions import PyJWTError
-from sqlalchemy import delete, exists, update
+from sqlalchemy import and_, delete, exists, or_, update
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from starlette.requests import Request
 
 from config.config import get_learnhouse_config
 from src.core.ee_hooks import audit_event
-from src.db.mcp_oauth import MCPOAuthClient, MCPOAuthCode, MCPOAuthGrant, MCPOAuthToken
+from src.db.mcp_oauth import (
+    MCPOAuthClient,
+    MCPOAuthCode,
+    MCPOAuthGrant,
+    MCPOAuthGrantOrg,
+    MCPOAuthToken,
+)
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser, User
+from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 from src.security.security import ALGORITHM, SECRET_KEY
 
 logger = logging.getLogger(__name__)
@@ -549,6 +558,7 @@ async def describe_authorization(
 ) -> dict[str, Any]:
     """What the consent page shows: who is asking, for what, and where to."""
     from src.security.org_auth import is_org_admin
+    from src.security.session_context import held_org_id
     from src.services.mcp.access import mcp_enabled_for_org
 
     req = read_authorization_request(token)
@@ -557,7 +567,12 @@ async def describe_authorization(
         raise OAuthError("invalid_client", "This app is no longer registered")
 
     orgs = []
+    # A session started for one org (custom domain, LMS, embed) can only
+    # connect an app to that org.
+    held = held_org_id()
     for org in await _member_orgs(user.id, db_session):
+        if held is not None and org.id != held:
+            continue
         orgs.append(
             {
                 "id": org.id,
@@ -588,8 +603,65 @@ async def describe_authorization(
         },
         "scopes": req["scope"].split(),
         "orgs": orgs,
+        "can_pick_all": held is None,
         "user": {"username": user.username, "email": user.email},
     }
+
+
+async def _only_member_orgs(user_id: int, org_ids: list[int], db_session: AsyncSession) -> list[int]:
+    return [o for o in org_ids if await _has_membership(user_id, o, db_session)]
+
+
+async def _check_orgs_for_consent(
+    user: PublicUser, org_ids: list[int], db_session: AsyncSession
+) -> None:
+    """Every picked organization must accept this member, app and session."""
+    from src.security.org_auth import enforce_org_mfa
+    from src.services.mcp.access import mcp_enabled_for_org
+
+    # A real membership row: platform backoffice staff pass every org check, but an
+    # app must only ever act where the member actually belongs.
+    if not org_ids or await _only_member_orgs(user.id, org_ids, db_session) != org_ids:
+        raise OAuthError("access_denied", "Pick an organization you are a member of", 403)
+    for org_id in org_ids:
+        if not await mcp_enabled_for_org(org_id, db_session):
+            raise OAuthError(
+                "access_denied", "An admin turned off AI app connections for this organization", 403
+            )
+        # The org's 2FA and sign-in method rules apply to the session consenting.
+        await enforce_org_mfa(user.id, org_id, db_session)
+
+
+async def _all_orgs_for_consent(user: PublicUser, db_session: AsyncSession) -> list[int]:
+    """The organizations an all-organizations connection can use right now.
+
+    Ones that turned AI apps off or refuse this session are left out, not
+    fatal: every call checks them again, so they stay closed until they allow
+    it. At least one must be usable."""
+    from src.security.org_auth import enforce_org_mfa
+    from src.security.session_context import held_org_id
+    from src.services.mcp.access import mcp_enabled_for_org
+
+    if held_org_id() is not None:
+        raise OAuthError(
+            "access_denied", "This sign-in only works in one organization. Pick that one.", 403
+        )
+    usable: list[int] = []
+    refusal: Optional[HTTPException] = None
+    for org_id in [org.id for org in await _member_orgs(user.id, db_session)]:
+        if not await mcp_enabled_for_org(org_id, db_session):
+            continue
+        try:
+            await enforce_org_mfa(user.id, org_id, db_session)
+        except HTTPException as e:
+            refusal = e
+            continue
+        usable.append(org_id)
+    if usable:
+        return usable
+    if refusal is not None:
+        raise refusal
+    raise OAuthError("access_denied", "None of your organizations allow AI app connections", 403)
 
 
 async def decide_authorization(
@@ -599,12 +671,17 @@ async def decide_authorization(
     approve: bool,
     scope: Optional[str],
     db_session: AsyncSession,
+    org_ids: Optional[list[int]] = None,
+    all_orgs: bool = False,
 ) -> str:
-    """Record the member's answer; return where the browser goes next."""
-    from src.security.org_auth import enforce_org_mfa, is_org_admin
-    from src.security.session_context import get_session_provenance
-    from src.services.mcp.access import mcp_enabled_for_org
+    """Record the member's answer; return where the browser goes next.
 
+    The connection covers `org_id` and `org_ids` together, or with `all_orgs`
+    every organization the member belongs to, including ones joined later."""
+    from src.security.org_auth import is_org_admin
+    from src.security.session_context import get_session_provenance, held_org_id
+
+    picked = list(dict.fromkeys([*([org_id] if org_id is not None else []), *(org_ids or [])]))
     req = read_authorization_request(token)
     issuer = req.get("iss")
     redirect_uri = req["redirect_uri"]
@@ -614,9 +691,9 @@ async def decide_authorization(
         raise OAuthError("invalid_client", "This app is no longer registered")
 
     if not approve:
-        if org_id is not None:
+        for declined_org in await _only_member_orgs(user.id, picked, db_session):
             audit_event(
-                None, action="integrations.mcp.grant_denied", org_id=org_id, actor=user,
+                None, action="integrations.mcp.grant_denied", org_id=declined_org, actor=user,
                 target_type="mcp_app", target_id=client.client_id, target_name=client.client_name,
                 outcome="denied", reason="declined_by_member", via="ui", require_member=True,
             )
@@ -630,55 +707,63 @@ async def decide_authorization(
             },
         )
 
-    # A real membership row: platform backoffice staff pass every org check, but an
-    # app must only ever act where the member actually belongs.
-    if org_id is None or not await _has_membership(user.id, org_id, db_session):
-        raise OAuthError("access_denied", "Pick an organization you are a member of", 403)
-    if not await mcp_enabled_for_org(org_id, db_session):
-        raise OAuthError(
-            "access_denied", "An admin turned off AI app connections for this organization", 403
-        )
-    # The org's 2FA and sign-in method rules apply to the session consenting.
-    await enforce_org_mfa(user.id, org_id, db_session)
+    if all_orgs:
+        picked = await _all_orgs_for_consent(user, db_session)
+    else:
+        await _check_orgs_for_consent(user, picked, db_session)
 
     # The app's request caps what can be granted; the member's choice on the
     # consent screen decides. Admin access needs both the choice and an
-    # admin or maintainer role in that organization.
+    # admin or maintainer role in one of the organizations; calls into the
+    # others go without it (MCPPrincipal scoping in server.py).
     allowed = parse_scope(req["scope"])
     chosen = parse_scope(scope) if scope else list(DEFAULT_SCOPES)
     granted = [s for s in chosen if s in allowed] or [SCOPE_READ]
-    if SCOPE_ADMIN in granted and not await is_org_admin(user.id, org_id, db_session):
-        raise OAuthError("access_denied", "Admin access needs an admin or maintainer role", 403)
+    if SCOPE_ADMIN in granted:
+        admin_somewhere = False
+        for candidate in picked:
+            admin_somewhere = admin_somewhere or await is_org_admin(user.id, candidate, db_session)
+        if not admin_somewhere:
+            raise OAuthError("access_denied", "Admin access needs an admin or maintainer role", 403)
 
     provenance = get_session_provenance()
     now = _now()
     # Reconnecting the same app replaces its connection, so the connected-apps
     # list keeps one row per app. The old one is revoked with all its tokens:
     # reusing it would revive tokens a password change or a narrower scope
-    # was meant to end.
-    previous = (
-        await db_session.execute(
-            select(MCPOAuthGrant.id).where(
-                MCPOAuthGrant.client_id == client.client_id,
-                MCPOAuthGrant.user_id == user.id,
-                MCPOAuthGrant.org_id == org_id,
-                MCPOAuthGrant.revoked_at.is_(None),
-            )
-        )
-    ).all()
-    for (previous_id,) in previous:
-        await _revoke_grant(previous_id, db_session)
+    # was meant to end. With several organizations, sharing one is enough: a
+    # member who narrows the choice means the rest to stop too. A session held
+    # to one organization has no say over the others, which stay connected.
+    held = held_org_id()
+    same_app = select(MCPOAuthGrant).where(
+        MCPOAuthGrant.client_id == client.client_id,
+        MCPOAuthGrant.user_id == user.id,
+        MCPOAuthGrant.revoked_at.is_(None),
+    )
+    if not all_orgs:
+        same_app = same_app.where(or_(*(_covers(candidate) for candidate in picked)))
+    previous = (await db_session.execute(same_app)).scalars().all()
+    for old in previous:
+        if held is None:
+            await _revoke_grant(old.id, db_session)
+        else:
+            await _detach_org(old, held, db_session)
     grant = MCPOAuthGrant(
         grant_uuid=f"mcpgrant_{uuid4()}",
         client_id=client.client_id,
         user_id=user.id,
-        org_id=org_id,
+        org_id=picked[0],
+        all_orgs=all_orgs,
+        session_org_id=provenance.org_id if provenance else None,
     )
     grant.created_at = now
     grant.scope = format_scope(granted)
     grant.auth_method = provenance.amr if provenance else None
     db_session.add(grant)
     await db_session.flush()
+    if not all_orgs:
+        for extra in picked[1:]:
+            db_session.add(MCPOAuthGrantOrg(grant_id=grant.id, org_id=extra))
 
     code = secrets.token_urlsafe(32)
     db_session.add(
@@ -692,12 +777,15 @@ async def decide_authorization(
             expires_at=now + CODE_TTL,
         )
     )
+    grant_uuid, granted_scope = grant.grant_uuid, grant.scope
     await db_session.commit()
-    audit_event(
-        None, action="integrations.mcp.grant_approved", org_id=org_id, actor=user,
-        target_type="mcp_app", target_id=grant.grant_uuid, target_name=client.client_name,
-        details={"scope": grant.scope, "replaced_connections": len(previous)}, via="ui",
-    )
+    for approved_org in picked:
+        # One entry in each organization's own log, without naming the others.
+        audit_event(
+            None, action="integrations.mcp.grant_approved", org_id=approved_org, actor=user,
+            target_type="mcp_app", target_id=grant_uuid, target_name=client.client_name,
+            details={"scope": granted_scope, "replaced_connections": len(previous)}, via="ui",
+        )
     return redirect_with(redirect_uri, {"code": code, "state": state, "iss": issuer})
 
 
@@ -743,6 +831,85 @@ async def _issue_tokens(
         "refresh_token": refresh,
         "scope": scope,
     }
+
+
+def _covers(org_id: int):
+    """SQL: the grant was given for this organization (membership aside)."""
+
+    def row(excluded: bool):
+        return exists().where(
+            MCPOAuthGrantOrg.grant_id == MCPOAuthGrant.id,
+            MCPOAuthGrantOrg.org_id == org_id,
+            MCPOAuthGrantOrg.excluded.is_(excluded),
+        )
+
+    return or_(
+        and_(MCPOAuthGrant.all_orgs.is_(False), or_(MCPOAuthGrant.org_id == org_id, row(False))),
+        and_(MCPOAuthGrant.all_orgs.is_(True), ~row(True)),
+    )
+
+
+def _is_member_of(org_id: int):
+    """SQL: the grant's member belongs to this organization today."""
+    return exists().where(
+        UserOrganization.user_id == MCPOAuthGrant.user_id, UserOrganization.org_id == org_id
+    )
+
+
+async def grant_org_ids(grant: MCPOAuthGrant, db_session: AsyncSession) -> list[int]:
+    """The organizations a connection reaches right now: what the member
+    picked, as far as they still belong there. The first one comes first."""
+    rows = (
+        await db_session.execute(
+            select(MCPOAuthGrantOrg.org_id, MCPOAuthGrantOrg.excluded).where(
+                MCPOAuthGrantOrg.grant_id == grant.id
+            )
+        )
+    ).all()
+    memberships = (
+        await db_session.execute(
+            select(UserOrganization.org_id).where(
+                UserOrganization.user_id == grant.user_id,
+                # Older databases keep memberships of deleted organizations, without one.
+                UserOrganization.org_id.is_not(None),
+            )
+        )
+    ).all()
+    member_of = {row[0] for row in memberships}
+    if grant.all_orgs:
+        reach = member_of - {org_id for org_id, excluded in rows if excluded}
+    else:
+        reach = {org_id for org_id, excluded in rows if not excluded} | {grant.org_id}
+        reach &= member_of
+    return sorted(reach, key=lambda org_id: (org_id != grant.org_id, org_id))
+
+
+async def _detach_org(grant: MCPOAuthGrant, org_id: int, db_session: AsyncSession) -> None:
+    """Cut a connection off from one organization; the last one ends it."""
+    if grant.all_orgs:
+        db_session.add(MCPOAuthGrantOrg(grant_id=grant.id, org_id=org_id, excluded=True))
+    else:
+        extras = (
+            await db_session.execute(
+                select(MCPOAuthGrantOrg)
+                .where(MCPOAuthGrantOrg.grant_id == grant.id)
+                .order_by(MCPOAuthGrantOrg.id)
+            )
+        ).scalars().all()
+        for row in extras:
+            if row.org_id == org_id:
+                await db_session.delete(row)
+        if grant.org_id == org_id:
+            promoted = next((row for row in extras if row.org_id != org_id), None)
+            if promoted is None:
+                await _revoke_grant(grant.id, db_session)
+                return
+            grant.org_id = promoted.org_id
+            db_session.add(grant)
+            await db_session.delete(promoted)
+    await db_session.flush()
+    if not await grant_org_ids(grant, db_session):
+        await _revoke_grant(grant.id, db_session)
 
 
 async def _revoke_grant(grant_id: int, db_session: AsyncSession) -> None:
@@ -853,14 +1020,17 @@ async def _exchange_refresh(
         # A rotated-out refresh token came back: someone holds a copy. Kill the
         # whole grant so neither copy works (OAuth 2.1 section 4.3.1).
         logger.warning("mcp-oauth: refresh token replay, revoking grant %s", grant.grant_uuid)
+        reached = await grant_org_ids(grant, db_session)
+        owner_id, grant_uuid, client_name = grant.user_id, grant.grant_uuid, client.client_name
         await _revoke_grant(grant.id, db_session)
         await db_session.commit()
-        audit_event(
-            request, action="integrations.mcp.refresh_replay", org_id=grant.org_id, actor=grant.user_id,
-            target_type="mcp_app", target_id=grant.grant_uuid, target_name=client.client_name,
-            outcome="denied", reason="refresh_token_reused", details={"connection_revoked": True},
-            via="system",
-        )
+        for org_id in reached:
+            audit_event(
+                request, action="integrations.mcp.refresh_replay", org_id=org_id, actor=owner_id,
+                target_type="mcp_app", target_id=grant_uuid, target_name=client_name,
+                outcome="denied", reason="refresh_token_reused", details={"connection_revoked": True},
+                via="system",
+            )
         raise OAuthError("invalid_grant", "refresh_token was already used")
     if token.expires_at < _now():
         raise OAuthError("invalid_grant", "refresh_token expired or was revoked")
@@ -928,6 +1098,10 @@ class OAuthPrincipal:
     client_name: str
     auth_method: Optional[str]
     expires_at: int
+    # Every organization reached; `org_id` is the first.
+    org_ids: tuple[int, ...] = ()
+    all_orgs: bool = False
+    session_org_id: Optional[int] = None
 
 
 async def _has_membership(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
@@ -941,15 +1115,27 @@ async def _has_membership(user_id: int, org_id: int, db_session: AsyncSession) -
     return found is not None
 
 
+async def _runs_org(user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    """Admin or maintainer by their own membership (backoffice staff aside)."""
+    role_id = (
+        await db_session.execute(
+            select(UserOrganization.role_id).where(
+                UserOrganization.user_id == user_id, UserOrganization.org_id == org_id
+            )
+        )
+    ).scalars().first()
+    return role_id in ADMIN_OR_MAINTAINER_ROLE_IDS
+
+
 async def _grant_user_still_valid(grant: MCPOAuthGrant, db_session: AsyncSession) -> bool:
     """A password change after consent cuts the client off, and so does the
-    connection's maximum age or the member leaving the organization."""
+    connection's maximum age or the member leaving the last organization it covers."""
     if grant.created_at and _now() - grant.created_at > MAX_GRANT_AGE:
         return False
     user = await db_session.get(User, grant.user_id)
     if user is None:
         return False
-    if not await _has_membership(grant.user_id, grant.org_id, db_session):
+    if not await grant_org_ids(grant, db_session):
         return False
     changed = getattr(user, "password_changed_at", None)
     if changed is not None:
@@ -990,6 +1176,12 @@ async def verify_access_token(
         await _revoke_grant(grant.id, db_session)
         await db_session.commit()
         return None
+    org_ids = await grant_org_ids(grant, db_session)
+    scopes = tuple(token.scope.split())
+    # Admin access may have been given for an organization the connection no
+    # longer covers. With several left, each call checks the one it acts in.
+    if len(org_ids) == 1 and SCOPE_ADMIN in scopes and not await _runs_org(user.id, org_ids[0], db_session):
+        scopes = tuple(s for s in scopes if s != SCOPE_ADMIN)
     client = await get_client(grant.client_id, db_session)
 
     # Cheap "last used" signal for the connected-apps list, at most once a minute.
@@ -999,20 +1191,23 @@ async def verify_access_token(
         )
         await db_session.commit()
 
-    # Never a backoffice staff member through an app: the connection is bound to the org
+    # Never a backoffice staff member through an app: the connection is bound to the orgs
     # the member picked, and platform-wide power must not reach a third party.
     data = user.model_dump()
     data["is_backoffice_staff"] = False
     return OAuthPrincipal(
         user=PublicUser(**data),
-        org_id=grant.org_id,
-        scopes=tuple(token.scope.split()),
+        org_id=org_ids[0],
+        scopes=scopes,
         grant_id=grant.id,
         grant_uuid=grant.grant_uuid,
         client_id=grant.client_id,
         client_name=client.client_name if client else "MCP client",
         auth_method=grant.auth_method,
         expires_at=token.expires_at,
+        org_ids=tuple(org_ids),
+        all_orgs=grant.all_orgs,
+        session_org_id=grant.session_org_id,
     )
 
 
@@ -1022,13 +1217,21 @@ async def verify_access_token(
 async def list_grants(
     org_id: int, db_session: AsyncSession, user_id: Optional[int] = None
 ) -> list[dict[str, Any]]:
-    """Active grants in an org, for one member or (admins) everyone."""
+    """Active grants in an org, for one member or (admins) everyone.
+
+    Only a member's own list says which other organizations a connection
+    covers: where else someone belongs is not the admin's business, nor that
+    of a session held to one organization."""
+    from src.security.session_context import held_org_id
+
+    show_reach = user_id is not None and held_org_id() is None
     query = (
         select(MCPOAuthGrant, MCPOAuthClient, User)
         .join(MCPOAuthClient, MCPOAuthClient.client_id == MCPOAuthGrant.client_id)
         .join(User, User.id == MCPOAuthGrant.user_id)
         .where(
-            MCPOAuthGrant.org_id == org_id,
+            _covers(org_id),
+            _is_member_of(org_id),
             MCPOAuthGrant.revoked_at.is_(None),
             # Only grants an app can still use: one live refresh token.
             exists().where(
@@ -1045,6 +1248,20 @@ async def list_grants(
     rows = (await db_session.execute(query)).all()
     out = []
     for grant, client, user in rows:
+        own: dict[str, Any] = {}
+        if show_reach:
+            reached = await grant_org_ids(grant, db_session)
+            names = (
+                await db_session.execute(
+                    select(Organization.id, Organization.name, Organization.slug)
+                    .where(Organization.id.in_(reached))
+                    .order_by(Organization.name)
+                )
+            ).all()
+            own = {
+                "all_orgs": grant.all_orgs,
+                "organizations": [{"id": i, "name": n, "slug": s} for i, n, s in names],
+            }
         out.append(
             {
                 "grant_uuid": grant.grant_uuid,
@@ -1061,6 +1278,7 @@ async def list_grants(
                     "last_name": user.last_name,
                     "avatar_image": user.avatar_image,
                 },
+                **own,
             }
         )
     return out
@@ -1068,11 +1286,15 @@ async def list_grants(
 
 async def revoke_grant_by_uuid(
     grant_uuid: str, org_id: int, db_session: AsyncSession, user_id: Optional[int] = None,
-    actor: Any = None,
+    actor: Any = None, everywhere: bool = False,
 ) -> bool:
+    """Disconnect an app from one organization, or with `everywhere` from all
+    it covers, which only its owner may ask for (`user_id` is then required)."""
+    if everywhere and user_id is None:
+        raise ValueError("everywhere needs the owner's user_id")
     query = select(MCPOAuthGrant).where(
         MCPOAuthGrant.grant_uuid == grant_uuid,
-        MCPOAuthGrant.org_id == org_id,
+        _covers(org_id),
         MCPOAuthGrant.revoked_at.is_(None),
     )
     if user_id is not None:
@@ -1080,33 +1302,54 @@ async def revoke_grant_by_uuid(
     grant = (await db_session.execute(query)).scalars().first()
     if grant is None:
         return False
-    await _revoke_grant(grant.id, db_session)
+    owner_id, client_id = grant.user_id, grant.client_id
+    cut_off = [org_id]
+    if everywhere:
+        cut_off = await grant_org_ids(grant, db_session)
+        await _revoke_grant(grant.id, db_session)
+    else:
+        await _detach_org(grant, org_id, db_session)
     await db_session.commit()
-    client = await get_client(grant.client_id, db_session)
-    audit_event(
-        None, action="integrations.mcp.grant_revoked", org_id=org_id, actor=actor,
-        target_type="mcp_app", target_id=grant.grant_uuid,
-        target_name=getattr(client, "client_name", None),
-        details={"owner_user_id": grant.user_id}, via="ui",
-    )
+    client = await get_client(client_id, db_session)
+    for affected in cut_off:
+        audit_event(
+            None, action="integrations.mcp.grant_revoked", org_id=affected, actor=actor,
+            target_type="mcp_app", target_id=grant_uuid,
+            target_name=getattr(client, "client_name", None),
+            details={"owner_user_id": owner_id}, via="ui",
+        )
     return True
 
 
+async def count_member_grants(db_session: AsyncSession, user_id: int, org_id: int) -> int:
+    """How many AI app connections a member has that reach this organization."""
+    query = select(MCPOAuthGrant.id).where(
+        MCPOAuthGrant.user_id == user_id,
+        MCPOAuthGrant.revoked_at.is_(None),
+        _covers(org_id),
+    )
+    return len((await db_session.execute(query)).all())
+
+
 async def revoke_member_grants(db_session: AsyncSession, user_id: int, org_id: Optional[int] = None) -> int:
-    """Disconnect every app a member connected (in one org, or everywhere).
+    """Disconnect every app a member connected, from one org or everywhere.
+    A connection that also covers other orgs keeps working there.
 
     Called when the member leaves an organization or their sign-in security
     changes (two-factor turned on or off, reset by an admin). The caller
     commits. Returns how many connections were cut."""
-    query = select(MCPOAuthGrant.id).where(
+    query = select(MCPOAuthGrant).where(
         MCPOAuthGrant.user_id == user_id, MCPOAuthGrant.revoked_at.is_(None)
     )
     if org_id is not None:
-        query = query.where(MCPOAuthGrant.org_id == org_id)
-    ids = [row[0] for row in (await db_session.execute(query)).all()]
-    for grant_id in ids:
-        await _revoke_grant(grant_id, db_session)
-    return len(ids)
+        query = query.where(_covers(org_id))
+    grants = (await db_session.execute(query)).scalars().all()
+    for grant in grants:
+        if org_id is None:
+            await _revoke_grant(grant.id, db_session)
+        else:
+            await _detach_org(grant, org_id, db_session)
+    return len(grants)
 
 
 async def prune_expired(db_session: AsyncSession) -> None:

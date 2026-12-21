@@ -229,15 +229,15 @@ async def require_courses_feature(
     Checks in order: course_uuid, activity_uuid, org_slug, org_id
     If none found, allows the request (for endpoints that don't need the check).
     """
+    from src.db.organization_config import OrganizationConfig
+    from src.services.orgs.org_config_lookup import remember_org_config
+
     path_params = request.path_params
 
     # Try course_uuid first
     if "course_uuid" in path_params:
         # Only the org is needed here; the endpoint loads the course itself.
         # The org's config comes along: the feature check reads it next.
-        from src.db.organization_config import OrganizationConfig
-        from src.services.orgs.org_config_lookup import remember_org_config
-
         course_uuid = path_params["course_uuid"]
         statement = (
             select(Course.org_id, OrganizationConfig)
@@ -254,20 +254,24 @@ async def require_courses_feature(
     # Try activity_uuid
     if "activity_uuid" in path_params:
         from src.db.courses.activities import Activity
-        # One query for both lookups; the outer join tells a missing course
-        # apart from a missing activity.
+        # Keep the org config in the same lookup, while distinguishing a
+        # missing course from a missing activity.
         activity_uuid = path_params["activity_uuid"]
         statement = (
-            select(Activity.id, Course.org_id)
+            select(Course.org_id, OrganizationConfig)
+            .select_from(Activity)
             .outerjoin(Course, Course.id == Activity.course_id)
+            .outerjoin(OrganizationConfig, OrganizationConfig.org_id == Course.org_id)
             .where(Activity.activity_uuid == activity_uuid)
         )
         row = (await db_session.execute(statement)).first()
         if row is None:
             raise HTTPException(status_code=404, detail="Activity not found")
-        if row[1] is None:
+        course_org_id, org_config = row
+        if course_org_id is None:
             raise HTTPException(status_code=404, detail="Course not found")
-        return await _check_feature_enabled("courses", row[1], db_session)
+        remember_org_config(db_session, course_org_id, org_config)
+        return await _check_feature_enabled("courses", course_org_id, db_session)
 
     # Try org_slug
     if "org_slug" in path_params:

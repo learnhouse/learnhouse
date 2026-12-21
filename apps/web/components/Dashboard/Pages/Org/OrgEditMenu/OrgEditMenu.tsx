@@ -208,7 +208,13 @@ const OrgEditMenu: React.FC = () => {
     const meta = BUILTIN_META[type]
     if (!meta) return { requiredPlan: undefined as any, planAllowed: true, featureEnabled: true }
     const requiredPlan = rf?.[meta.feature]?.required_plan
-    const planAllowed = !requiredPlan || planMeetsRequirement(currentPlan, requiredPlan as PlanLevel)
+    // `available` is the backend's answer (plan or a staff grant); the tier
+    // comparison is only the fallback when it is not reported.
+    const available = rf?.[meta.feature]?.available
+    const planAllowed =
+      typeof available === 'boolean'
+        ? available
+        : !requiredPlan || planMeetsRequirement(currentPlan, requiredPlan as PlanLevel)
     const featureEnabled = rf?.[meta.feature]?.enabled === true
     return { requiredPlan, planAllowed, featureEnabled }
   }
@@ -369,7 +375,7 @@ const OrgEditMenu: React.FC = () => {
                                     className="text-sm font-semibold text-neutral-900 placeholder:text-neutral-700 bg-transparent rounded-md px-1.5 -ms-1.5 py-0.5 w-48 max-w-full hover:bg-neutral-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10"
                                   />
                                   {requiredPlan && (
-                                    <PlanBadge currentPlan={currentPlan} requiredPlan={requiredPlan as PlanLevel} />
+                                    <PlanBadge currentPlan={currentPlan} requiredPlan={requiredPlan as PlanLevel} feature={meta?.feature} />
                                   )}
                                 </div>
                                 {isCustom ? (

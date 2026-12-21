@@ -238,7 +238,13 @@ export async function myCertificates(token: string, org: Org): Promise<any[]> {
 }
 
 export async function createPath(token: string, org: Org, name: string, courseUuids: string[]): Promise<any> {
-  const path = await req<any>('POST', '/paths/', token, { name, org_id: org.id, description: 'E2E path', public: true })
+  const path = await req<any>('POST', '/paths/', token, {
+    name,
+    org_id: org.id,
+    // Public paths are crawlable; the SEO spec expects a real (10+ char) description.
+    description: 'A learning path seeded by the E2E suite.',
+    public: true,
+  })
   await req('PUT', `/paths/${path.path_uuid}/courses`, token, {
     courses: courseUuids.map((course_uuid) => ({ course_uuid, required: true })),
   })

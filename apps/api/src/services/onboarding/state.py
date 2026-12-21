@@ -26,7 +26,6 @@ from src.db.courses.activities import Activity
 from src.db.courses.courses import Course
 from src.db.landing_pages import LandingPage
 from src.db.org_onboarding import OrgOnboarding
-from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.usergroups import UserGroup
@@ -100,7 +99,9 @@ async def get_or_create(db_session: AsyncSession, org: Organization) -> OrgOnboa
 
 
 async def _config(db_session: AsyncSession, org_id: int) -> dict:
-    row = (await db_session.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).scalars().first()
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    row = await get_session_org_config(db_session, org_id)
     return (row.config if row else None) or {}
 
 

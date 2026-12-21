@@ -1,12 +1,14 @@
 /**
- * Goal: prove the Edit-modal grading-option TOGGLES persist: turning on
- * "Block copy & paste" and "Allow retries" and turning off "Automatic grading"
- * is saved to the assignment (verified via API). Uses the shared admin session.
+ * Goal: prove the grading-option TOGGLES on the General tab persist: turning
+ * on "Block copy & paste" and "Allow retries" and turning off "Automatic
+ * grading" is saved to the assignment (verified via API). Uses the shared
+ * admin session.
  */
 import { test, expect } from '../../../core/fixtures'
 import { ADMIN_STATE } from '../../../core/sharedAuth'
 import { login, getOrg, seedAssignment, getAssignment, TaskContents, Org } from '../api'
-import { ADMIN_EMAIL, ADMIN_PASSWORD, BASE_URL } from '../../../core/instance'
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from '../../../core/instance'
+import { AssignmentEditorPage } from '../pages/teacher'
 
 test.use({ storageState: ADMIN_STATE })
 
@@ -29,32 +31,24 @@ test.beforeAll(async () => {
   bare = assignmentUuid.replace(/^assignment_/, '')
 })
 
-test('Edit-modal toggles for anti-paste, auto-grading and retries persist', async ({ page }) => {
+test('General-tab toggles for anti-paste, auto-grading and retries persist', async ({ page }) => {
   // Baseline.
   const before = await getAssignment(token, assignmentUuid)
   expect(before.auto_grading).toBe(true)
   expect(before.anti_copy_paste).toBe(false)
   expect(before.allow_retries).toBe(false)
 
-  await page.goto(`${BASE_URL}/dash/assignments/${bare}?subpage=editor`)
-  await page.getByText('Edit', { exact: true }).first().click()
-  const dialog = page.getByRole('dialog', { name: 'Edit Assignment' })
-  await expect(dialog).toBeVisible({ timeout: 15_000 })
+  // The settings live on the General tab (the old Edit modal is gone):
+  // "Grading options" holds one switch per option.
+  const editor = new AssignmentEditorPage(page)
+  await editor.open(bare)
+  await editor.openGeneral('Grading options')
 
-  // Each option row has an exact label paragraph; walk up to the nearest row
-  // div that contains a button and click that (the row's single toggle).
-  const toggle = (label: string) =>
-    dialog
-      .getByText(label, { exact: true })
-      .locator('xpath=ancestor::div[.//button][1]')
-      .getByRole('button')
+  await editor.toggleSetting('Automatic grading') // ON → OFF
+  await editor.toggleSetting('Block copy & paste') // OFF → ON
+  await editor.toggleSetting('Allow retries') // OFF → ON
 
-  await toggle('Automatic grading').click() // ON → OFF
-  await toggle('Block copy & paste').click() // OFF → ON
-  await toggle('Allow retries').click() // OFF → ON
-
-  await dialog.getByRole('button', { name: 'Save Changes' }).click()
-  await expect(dialog).toBeHidden({ timeout: 10_000 })
+  await editor.saveGeneral()
 
   // All three flips persisted.
   const after = await getAssignment(token, assignmentUuid)

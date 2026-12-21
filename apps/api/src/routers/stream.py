@@ -27,6 +27,7 @@ from src.services.courses.activities.access import verify_activity_reader_access
 from src.services.courses.transfer.storage_utils import (
     is_s3_enabled,
     generate_presigned_get_url,
+    presigned_url_reuse_seconds,
     read_file_content,
 )
 from src.services.utils.video_streaming import (
@@ -79,9 +80,10 @@ def _safe_hls_relpath(hls_path: str) -> str | None:
 # reconnect, starving the buffer and causing periodic stalls. Caching lets the
 # browser resolve once and reuse the same R2 URL for all Range requests. The
 # 6h window stays well under the 24h presign TTL so a cached 302 never points
-# at an expired URL. "private" keeps shared caches (Cloudflare) from storing a
-# user-scoped signed URL.
-_PRESIGNED_REDIRECT_HEADERS = {"Cache-Control": "private, max-age=21600"}
+# at an expired URL. Links signed with temporary credentials get a shorter
+# window, see presigned_url_reuse_seconds. "private" keeps shared caches
+# (Cloudflare) from storing a user-scoped signed URL.
+_PRESIGNED_REDIRECT_MAX_AGE = 6 * 60 * 60
 
 
 def _redirect_to_storage(file_path: str) -> RedirectResponse | None:
@@ -101,10 +103,11 @@ def _redirect_to_storage(file_path: str) -> RedirectResponse | None:
     presigned = generate_presigned_get_url(file_path)
     if not presigned:
         return None
+    max_age = presigned_url_reuse_seconds(presigned, _PRESIGNED_REDIRECT_MAX_AGE)
     return RedirectResponse(
         url=presigned,
         status_code=302,
-        headers=_PRESIGNED_REDIRECT_HEADERS,
+        headers={"Cache-Control": f"private, max-age={max_age}"},
     )
 
 

@@ -74,8 +74,8 @@ SCOPES = (SCOPE_PLATFORM, SCOPE_ORG)
 # How impersonated activity is attributed wherever the org can see it.
 SUPPORT_LABEL = "LearnHouse"
 
-# Role-mode sessions act through a short-lived shadow member (see the EE
-# service). Its address sits on a reserved example.com subdomain (RFC 2606, no
+# Role-mode sessions act through a shadow member (see the EE service), which
+# no normal session ever resolves to (``security_get_user``). Its address sits on a reserved example.com subdomain (RFC 2606, no
 # MX: undeliverable, yet a valid address for every response model) and
 # send_email drops it outright. ``signup_method`` is a greppable sentinel.
 SHADOW_EMAIL_DOMAIN = "impersonation.example.com"

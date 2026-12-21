@@ -220,12 +220,15 @@ def _package_files_filter(files_root: str, keep_scorm: bool):
 
 async def _org_may_host_scorm(org_id: int, db_session: AsyncSession) -> bool:
     """Same entitlement as the EE SCORM routes: every org in EE mode, none in
-    OSS, enterprise-plan orgs on SaaS."""
+    OSS, enterprise-plan orgs on SaaS (and orgs granted SCORM from the
+    backoffice)."""
+    from src.security.features_utils.plan_check import org_grant
+
     try:
         plan = await get_org_plan(org_id, db_session)
     except HTTPException:
         plan = "free"
-    return is_feature_enabled_for_plan(plan, "scorm")
+    return is_feature_enabled_for_plan(plan, "scorm") or await org_grant(org_id, "scorm", db_session)
 
 
 def validate_zip(content: bytes) -> bool:

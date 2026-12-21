@@ -30,7 +30,7 @@ from src.core.middleware.cors import configure_cors
 from src.core.routing_perf import install_router_prefix_short_circuit
 from src.security.csrf import CSRFProtectionMiddleware
 from src.router import v1_router
-from src.services.ai.llm.errors import is_quota_error
+from src.services.ai.llm.errors import is_provider_unavailable, is_quota_error
 from src.routers.content_files import router as content_files_router
 from src.routers.local_content import router as local_content_router
 
@@ -44,6 +44,8 @@ install_router_prefix_short_circuit()
 # learns to take the pod out of rotation. It is not a second, separate incident
 # to report, and during an outage every probe on every pod files one.
 _HEALTH_TRANSACTIONS = ("/api/v1/health", "/health")
+# Sentry integrations that capture an AI SDK's exceptions inside the SDK call.
+_AI_SDK_MECHANISMS = frozenset({"google_genai", "openai", "anthropic", "pydantic_ai"})
 
 
 # Content types worth compressing. Everything else (video, audio, images,
@@ -119,7 +121,17 @@ def _before_send(event, hint):
     exc_info = hint.get("exc_info")
     if exc_info and is_quota_error(exc_info[1]):
         return None
+    # A provider outage (5xx) as an SDK integration saw it: one event per
+    # attempt, retried ones included. Where we handle it, the final failure is
+    # logged once on its own.
+    if exc_info and is_provider_unavailable(exc_info[1]) and _captured_by_ai_sdk(event):
+        return None
     return event
+
+
+def _captured_by_ai_sdk(event) -> bool:
+    values = (event.get("exception") or {}).get("values") or []
+    return any((value.get("mechanism") or {}).get("type") in _AI_SDK_MECHANISMS for value in values)
 
 
 if learnhouse_config.general_config.sentry_config.dsn:

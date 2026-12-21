@@ -182,7 +182,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 10)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
 
         # Verify the user no longer exists
         assert (await db.exec(select(User).where(User.id == 10))).first() is None
@@ -253,7 +253,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 20)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": [solo_org.id]}
 
         # The sole-admin org is gone...
         assert (
@@ -299,7 +299,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 21)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
 
         assert (await db.exec(select(Organization).where(Organization.id == 778))).first() is not None
         assert (await db.exec(select(User).where(User.id == 21))).first() is None
@@ -344,7 +344,7 @@ class TestDeleteUserById:
         await db.commit()
 
         result = await delete_user_by_id(mock_request, db, admin_user, 30)
-        assert result == {"detail": "User deleted successfully"}
+        assert result == {"detail": "User deleted successfully", "deleted_org_ids": []}
 
         assert (await db.exec(select(User).where(User.id == 30))).first() is None
         assert (
@@ -1155,6 +1155,19 @@ class TestSecurityHelpers:
         assert fetched is not None
         assert fetched.email == admin_user.email
         assert missing is None
+
+    @pytest.mark.asyncio
+    async def test_security_get_user_never_signs_in_a_shadow_member(self, mock_request, db):
+        from src.db.users import User
+        from src.security.impersonation import SHADOW_EMAIL_DOMAIN
+
+        email = f"support-org-1@{SHADOW_EMAIL_DOMAIN}"
+        db.add(User(
+            username="lh-support-org-1", first_name="LearnHouse", last_name="", email=email,
+            password="", user_uuid="user_support_org_1", creation_date="x", update_date="x",
+        ))
+        await db.commit()
+        assert await security_get_user(mock_request, db, email) is None
 
     @pytest.mark.asyncio
     async def test_authorize_user_action_denied_and_duplicate_update(

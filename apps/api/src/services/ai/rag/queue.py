@@ -29,7 +29,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.redis import get_redis_client
 from src.db.courses.activities import Activity
-from src.services.ai.llm.errors import log_ai_failure
+from src.services.ai.llm.errors import is_provider_unavailable, log_ai_failure
 from src.services.ai.rag.types import ContentRef
 from src.services.utils.idle_poll import IdleBackoff
 
@@ -163,7 +163,12 @@ async def _run(ref: ContentRef, sem: Optional[asyncio.Semaphore] = None, *, tran
     except asyncio.CancelledError:
         raise
     except Exception as e:
-        log_ai_failure(logger, e, "RAG: indexing failed for %s", ref.key)
+        if is_provider_unavailable(e):
+            # Already retried; the previous rows stay searchable and the
+            # periodic backfill indexes the ref again.
+            logger.warning("RAG: indexing failed for %s (AI provider unavailable): %s", ref.key, e)
+        else:
+            log_ai_failure(logger, e, "RAG: indexing failed for %s", ref.key)
     finally:
         _inflight.pop(ref.key, None)
         if sem is not None:

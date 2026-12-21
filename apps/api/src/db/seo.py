@@ -45,6 +45,9 @@ def _http_url(value: Optional[str], field: str) -> Optional[str]:
     return value
 
 
+FAQ_MAX_ITEMS = 20
+
+
 class SeoFaqItem(BaseModel):
     question: str = PydanticField(min_length=1, max_length=300)
     answer: str = PydanticField(min_length=1, max_length=2000)
@@ -88,7 +91,7 @@ class ResourceSEO(BaseModel):
     # Accessibility + image search: alt text for the resource thumbnail.
     image_alt: Optional[str] = PydanticField(default=None, max_length=250)
     # Rich results (Course / FAQ structured data)
-    faq: List[SeoFaqItem] = PydanticField(default_factory=list, max_length=20)
+    faq: List[SeoFaqItem] = PydanticField(default_factory=list, max_length=FAQ_MAX_ITEMS)
     educational_level: Optional[Literal["beginner", "intermediate", "advanced"]] = None
     in_language: Optional[str] = PydanticField(default=None, max_length=16, pattern=r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
     workload_minutes: Optional[int] = PydanticField(default=None, ge=1, le=100000)
