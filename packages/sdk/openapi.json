@@ -3,7 +3,7 @@
   "info": {
     "title": "LearnHouse",
     "description": "LearnHouse is an open-source platform tailored for learning experiences.",
-    "version": "2.0.0"
+    "version": "2.0.1"
   },
   "paths": {
     "/content/{file_path}": {
@@ -39802,7 +39802,7 @@
           "tools/courses"
         ],
         "summary": "Update chapter",
-        "description": "Rename a chapter, change its description, or set who may open its activities (lock). Only send what changes. Changing the lock needs approval.\n\nTier: edit. Toolset: courses.\nToken right needed: coursechapters.action_update.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
+        "description": "Rename a chapter, change its description or emoji, or set who may open its activities (lock). Only send what changes. Changing the lock needs approval.\n\nTier: edit. Toolset: courses.\nToken right needed: coursechapters.action_update.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_update_chapter",
         "parameters": [
           {
@@ -39966,6 +39966,74 @@
                 "anyOf": [
                   {
                     "$ref": "#/components/schemas/MoveCourseItemsParams"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the right, or the plan lacks the feature"
+          },
+          "404": {
+            "description": "Unknown tool or object, or not available to this token"
+          },
+          "409": {
+            "description": "Needs the token creator's approval (approval_id, approval_url)"
+          },
+          "422": {
+            "description": "Invalid arguments"
+          }
+        }
+      }
+    },
+    "/api/v1/tools/set_course_emojis": {
+      "post": {
+        "tags": [
+          "tools/advanced"
+        ],
+        "summary": "Set course emojis",
+        "description": "Set the emoji icon of up to 100 chapters and lessons of a course in one call: one specific emoji for each, with the ids from get_course. An empty string removes it; nothing else changes. One item: update_chapter or update_activity.\n\nTier: edit. Toolset: advanced.\nToken right needed: coursechapters.action_update.",
+        "operationId": "tool_set_course_emojis",
+        "parameters": [
+          {
+            "name": "X-Approval-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Approval-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SetCourseEmojisParams"
                   },
                   {
                     "type": "null"
@@ -40210,7 +40278,7 @@
           "tools/courses"
         ],
         "summary": "Update activity",
-        "description": "Rename an activity or publish/unpublish it. Content is changed with the content tools. In a draft course this needs no approval; in a published course, publishing or unpublishing a page does, since learners see it at once.\n\nTier: edit. Toolset: courses.\nToken right needed: activities.action_update.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
+        "description": "Rename an activity, change its emoji, or publish/unpublish it. Content is changed with the content tools. In a draft course this needs no approval; in a published course, publishing or unpublishing a page does, since learners see it at once.\n\nTier: edit. Toolset: courses.\nToken right needed: activities.action_update.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_update_activity",
         "parameters": [
           {
@@ -40278,7 +40346,7 @@
           "tools/courses"
         ],
         "summary": "Delete activity",
-        "description": "Permanently delete an activity (page, video, document, ...) and its stored files. Cannot be undone.\n\nTier: destructive. Toolset: courses.\nToken right needed: activities.action_delete.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
+        "description": "Take an activity (page, video, document, ...) out of its course. It can be put back for 30 days (restore_course_items), with its content and learners' progress. Assignments, SCORM and live sessions are deleted for good. When what it teaches should stay in the course, move that into another lesson first.\n\nTier: destructive. Toolset: courses.\nToken right needed: activities.action_delete.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_delete_activity",
         "parameters": [
           {
@@ -40306,6 +40374,74 @@
                 "anyOf": [
                   {
                     "$ref": "#/components/schemas/DeleteActivityParams"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "The token lacks the right, or the plan lacks the feature"
+          },
+          "404": {
+            "description": "Unknown tool or object, or not available to this token"
+          },
+          "409": {
+            "description": "Needs the token creator's approval (approval_id, approval_url)"
+          },
+          "422": {
+            "description": "Invalid arguments"
+          }
+        }
+      }
+    },
+    "/api/v1/tools/restore_course_items": {
+      "post": {
+        "tags": [
+          "tools/advanced"
+        ],
+        "summary": "Put lessons back",
+        "description": "Undo for a course: put back lessons deleted in the last 30 days (with their content and learners' progress) and take pages back to an earlier version, in one call. It can be undone itself.\n\nTier: edit. Toolset: advanced.\nToken right needed: activities.action_update.",
+        "operationId": "tool_restore_course_items",
+        "parameters": [
+          {
+            "name": "X-Approval-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Approval-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RestoreItemsParams"
                   },
                   {
                     "type": "null"
@@ -42250,7 +42386,7 @@
           "tools/teaching"
         ],
         "summary": "Create assignment tasks",
-        "description": "Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer, number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.\n\nTier: create. Toolset: teaching.\nToken right needed: assignments.action_create.",
+        "description": "Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer (matched against accepted answers), written_answer (an open question that AI or a teacher grades), number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.\n\nTier: create. Toolset: teaching.\nToken right needed: assignments.action_create.",
         "operationId": "tool_create_assignment_tasks",
         "parameters": [
           {
@@ -44698,7 +44834,7 @@
           "tools/communities"
         ],
         "summary": "List discussions",
-        "description": "List discussions in one community, or across every community you can read. Filter by label, pinned, locked or author; sort recent, top or hot. Items carry link, author, comment count and a clipped body. Paged.\n\nTier: read. Toolset: communities.\nToken right needed: discussions.action_read.\nPlan feature: communities.",
+        "description": "List discussions in one community, or across every community you can read. Filter by label, pinned, locked, unanswered or author; sort recent, top or hot. Items carry link, author, comment count and a clipped body. Paged.\n\nTier: read. Toolset: communities.\nToken right needed: discussions.action_read.\nPlan feature: communities.",
         "operationId": "tool_list_discussions",
         "parameters": [
           {
@@ -51197,6 +51333,18 @@
               }
             ],
             "title": "Monthly Credit Cap"
+          },
+          "atlas": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Atlas"
           }
         },
         "additionalProperties": false,
@@ -60364,6 +60512,19 @@
             ],
             "title": "Position",
             "description": "0-based place in the chapter; omit to add at the end."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
           }
         },
         "type": "object",
@@ -60446,6 +60607,49 @@
             "title": "Show Correct Answers",
             "description": "Reveal answer keys to learners once graded.",
             "default": false
+          },
+          "ai_grading_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "suggest",
+                  "auto"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Grading Mode",
+            "description": "AI grading of hand-ins: auto (graded and applied on submit, spends AI credits), suggest (drafts a teacher reviews) or off. Omit for the default, suggest."
+          },
+          "ai_grading_instructions": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Grading Instructions",
+            "description": "The private rubric the AI grader follows, one criterion per line with its points and what earns full, partial and no credit. Only teachers see it."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
           }
         },
         "type": "object",
@@ -60473,6 +60677,9 @@
                   "$ref": "#/components/schemas/ShortAnswerTask"
                 },
                 {
+                  "$ref": "#/components/schemas/WrittenAnswerTask"
+                },
+                {
                   "$ref": "#/components/schemas/NumberAnswerTask"
                 },
                 {
@@ -60497,7 +60704,8 @@
                   "form": "#/components/schemas/FormTask",
                   "number_answer": "#/components/schemas/NumberAnswerTask",
                   "quiz": "#/components/schemas/QuizTask",
-                  "short_answer": "#/components/schemas/ShortAnswerTask"
+                  "short_answer": "#/components/schemas/ShortAnswerTask",
+                  "written_answer": "#/components/schemas/WrittenAnswerTask"
                 }
               }
             },
@@ -60550,6 +60758,19 @@
             ],
             "title": "Position",
             "description": "0-based place among the chapters; omit to add at the end."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
           }
         },
         "type": "object",
@@ -60983,6 +61204,19 @@
             ],
             "title": "Position",
             "description": "0-based place in the chapter; omit to add at the end."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
           }
         },
         "type": "object",
@@ -67396,6 +67630,35 @@
         ],
         "title": "InviteSignupBody"
       },
+      "ItemEmoji": {
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Uuid",
+            "description": "The chapter_... or activity_... to change."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon; an empty string removes it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "uuid",
+          "emoji"
+        ],
+        "title": "ItemEmoji"
+      },
       "JoinBody": {
         "properties": {
           "code": {
@@ -68032,6 +68295,12 @@
             ],
             "title": "Author Uuid",
             "description": "Only posts by this member (user_uuid, username or email)."
+          },
+          "unanswered": {
+            "type": "boolean",
+            "title": "Unanswered",
+            "description": "Only open discussions nobody but their author has replied to, to find who waits for an answer.",
+            "default": false
           },
           "sort": {
             "type": "string",
@@ -70391,6 +70660,19 @@
             ],
             "title": "Markdown",
             "description": "Optional page content in Markdown: headings, lists, tables, code, > [!NOTE] callouts, $$ math $$, images (![alt](https://...) on their own line, fetched and stored), and ```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```video / ```pdf fences for rich blocks (describe_activity_blocks shows their syntax). Interactive blocks (sort, sequence, fill_gaps, myth_fact, speed_round, venn, word_guess, reflection, ...) are added afterwards with add_blocks."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
           }
         },
         "type": "object",
@@ -71745,11 +72027,6 @@
             ],
             "title": "Config"
           },
-          "is_demo": {
-            "type": "boolean",
-            "title": "Is Demo",
-            "default": false
-          },
           "creation_date": {
             "type": "string",
             "title": "Creation Date"
@@ -71928,6 +72205,19 @@
             "description": "Optional chapter description.",
             "default": ""
           },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
+          },
           "activities": {
             "items": {
               "$ref": "#/components/schemas/OutlinePage"
@@ -71965,6 +72255,19 @@
             ],
             "title": "Markdown",
             "description": "Optional page content in Markdown: headings, lists, tables, code, > [!TIP] callouts, $$ math $$, plus ```quiz, ```flipcards, ```exercise, ```scenario, ```embed and ```button fences for rich blocks (describe_activity_blocks shows their syntax)."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon, specific to the subject; omit to get a fitting default."
           }
         },
         "type": "object",
@@ -72140,6 +72443,41 @@
         },
         "type": "object",
         "title": "PageMetaBody"
+      },
+      "PageVersion": {
+        "properties": {
+          "activity_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Activity Uuid",
+            "description": "The page (activity_...)."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "title": "Version",
+            "description": "The version to bring back."
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Its name then, when it was renamed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "activity_uuid",
+          "version"
+        ],
+        "title": "PageVersion"
       },
       "PathCourseInput": {
         "properties": {
@@ -75764,6 +76102,48 @@
         "title": "ResourceSEO",
         "description": "SEO settings stored in a resource's ``seo`` JSONB.\n\nEvery field is optional: empty values fall back to defaults derived from\nthe resource (name, description, thumbnail) and the org's SEO config.\nCourse and podcast rows written before this schema used the same keys, so\nexisting data validates unchanged."
       },
+      "RestoreItemsParams": {
+        "properties": {
+          "course_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Course Uuid",
+            "description": "The course (course_...)."
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/PageVersion"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Pages",
+            "description": "Pages to take back to a version."
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Removed",
+            "description": "Deleted lessons to put back (activity_...)."
+          },
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Added",
+            "description": "Lessons that were not there then, to take out again (activity_...)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "course_uuid"
+        ],
+        "title": "RestoreItemsParams"
+      },
       "RestoreParams": {
         "properties": {
           "page": {
@@ -77717,6 +78097,32 @@
           "course_uuid"
         ],
         "title": "SetCourseCertificateParams"
+      },
+      "SetCourseEmojisParams": {
+        "properties": {
+          "course_uuid": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Course Uuid",
+            "description": "The course (course_...)."
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemEmoji"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items",
+            "description": "The chapters and activities of this course to change, each with its emoji."
+          }
+        },
+        "type": "object",
+        "required": [
+          "course_uuid",
+          "items"
+        ],
+        "title": "SetCourseEmojisParams"
       },
       "SetCreditsRequest": {
         "properties": {
@@ -80255,6 +80661,19 @@
             ],
             "title": "Published",
             "description": "Publish (true) or unpublish (false) for learners."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon; an empty string removes it."
           }
         },
         "type": "object",
@@ -80502,6 +80921,9 @@
                     "$ref": "#/components/schemas/ShortAnswerContent"
                   },
                   {
+                    "$ref": "#/components/schemas/WrittenAnswerContent"
+                  },
+                  {
                     "$ref": "#/components/schemas/NumberAnswerContent"
                   },
                   {
@@ -80526,7 +80948,8 @@
                     "form": "#/components/schemas/FormContent",
                     "number_answer": "#/components/schemas/NumberAnswerContent",
                     "quiz": "#/components/schemas/QuizContent",
-                    "short_answer": "#/components/schemas/ShortAnswerContent"
+                    "short_answer": "#/components/schemas/ShortAnswerContent",
+                    "written_answer": "#/components/schemas/WrittenAnswerContent"
                   }
                 }
               },
@@ -80595,6 +81018,19 @@
             ],
             "title": "Lock",
             "description": "Who may open the chapter's activities: 'public' (anyone who can see the course), 'authenticated' (signed in), 'restricted' (only usergroups assigned to the chapter in the dashboard, plus admins)."
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 16
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emoji",
+            "description": "One emoji shown as its icon; an empty string removes it."
           }
         },
         "type": "object",
@@ -83917,6 +84353,106 @@
           "markdown"
         ],
         "title": "WriteContentParams"
+      },
+      "WrittenAnswerContent": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "written_answer",
+            "title": "Type"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Prompt",
+            "description": "The open question learners answer in writing."
+          },
+          "model_answer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Answer",
+            "description": "What a strong answer says. The grader reads it; learners see it once answers are revealed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "prompt"
+        ],
+        "title": "WrittenAnswerContent"
+      },
+      "WrittenAnswerTask": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "written_answer",
+            "title": "Type"
+          },
+          "prompt": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Prompt",
+            "description": "The open question learners answer in writing."
+          },
+          "model_answer": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Answer",
+            "description": "What a strong answer says. The grader reads it; learners see it once answers are revealed."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "description": "Task title."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "title": "Description",
+            "description": "Instructions shown with the task.",
+            "default": ""
+          },
+          "hint": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Hint",
+            "description": "Optional hint for learners.",
+            "default": ""
+          },
+          "points": {
+            "type": "integer",
+            "maximum": 1000,
+            "minimum": 0,
+            "title": "Points",
+            "description": "Maximum points for this task.",
+            "default": 100
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "prompt",
+          "title"
+        ],
+        "title": "WrittenAnswerTask"
       },
       "ZapierCourseItem": {
         "properties": {
