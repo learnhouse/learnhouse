@@ -74,8 +74,8 @@ const nextConfig = {
     NEXT_PUBLIC_LEARNHOUSE_VERSION: require('./package.json').version,
     NEXT_PUBLIC_LEARNHOUSE_BUILD: process.env.BUILD_ID || '',
   },
-  // Required by PostHog's reverse-proxy rewrites below so the trailing-slash
-  // handling on /lhrel/* doesn't 308-redirect ingestion requests.
+  // Keeps trailing-slash handling from 308-redirecting PostHog ingestion
+  // requests (/lhrel/e/, /lhrel/s/) before they reach the relay.
   skipTrailingSlashRedirect: true,
   // SEO: crawlers, link unfurlers, AI agents and Lighthouse get the page
   // metadata (title, description, canonical, robots, Open Graph) blocking in
@@ -94,21 +94,18 @@ const nextConfig = {
     ]
   },
   async rewrites() {
-    return [
-      // PostHog reverse proxy (EU cloud), served same-origin so adblockers
-      // don't strip ingestion. The client SDK points at api_host: '/lhrel'.
-      // Not PostHog's suggested '/ingest': uBlock Origin and AdGuard lists
-      // block '/ingest/*ip=' (the SDK adds ip= to its requests), so that path
-      // lost every visitor running them. '/lhrel' matches no filter list.
-      {
-        source: '/lhrel/static/:path*',
-        destination: 'https://eu-assets.i.posthog.com/static/:path*',
-      },
-      {
-        source: '/lhrel/:path*',
-        destination: 'https://eu.i.posthog.com/:path*',
-      },
-    ]
+    return {
+      // PostHog relay (see lib/analytics/posthogRelay.ts): ingestion is the
+      // route handler at app/lhrel/[[...path]]/route.ts, the SDK's static
+      // scripts are this rewrite. beforeFiles so it wins over the handler's
+      // catch-all; proxy.ts strips credentials from it first.
+      beforeFiles: [
+        {
+          source: '/lhrel/static/:path*',
+          destination: 'https://eu-assets.i.posthog.com/static/:path*',
+        },
+      ],
+    }
   },
   async headers() {
     return [
