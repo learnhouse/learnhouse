@@ -72,6 +72,8 @@ export const RIGHTS_LABEL = {
   usergroups: 'User Groups',
   payments: 'Payments',
   search: 'Search',
+  training: 'Required training',
+  users: 'Users',
 }
 
 /** Short access labels, used by the nav, cards, llms.txt and JSON output. */
@@ -221,6 +223,23 @@ export const API_GROUPS = [
     rightsBucket: 'payments',
     description:
       'Products, prices, checkout and enrollment via the open payments API, including bring-your-own provider.',
+  },
+  {
+    slug: 'training',
+    title: 'Required Training',
+    tags: ['training'],
+    access: 'token',
+    rightsBucket: 'training',
+    description:
+      'Assign courses and learning paths with a due date, and read who has finished, who is late and who has not started.',
+  },
+  {
+    slug: 'people',
+    title: 'People Data',
+    tags: ['people'],
+    access: 'token',
+    rightsBucket: 'users',
+    description: 'Manager, department, job title and employee id of members, and who reports to whom.',
   },
   {
     slug: 'search',
