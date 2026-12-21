@@ -14,6 +14,7 @@ import ssl
 import time
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formatdate, make_msgid, parseaddr
 from typing import Optional
 
 import resend
@@ -230,6 +231,12 @@ def _send_email_smtp(
     msg["Subject"] = subject
     for header_name, header_value in (headers or {}).items():
         msg[header_name] = header_value
+    # Set both here: a relay that adds them after DKIM signing breaks the signature.
+    if "Date" not in msg:
+        msg["Date"] = formatdate(localtime=True)
+    if "Message-ID" not in msg:
+        sender_domain = parseaddr(mailing.system_email_address)[1].rpartition("@")[2]
+        msg["Message-ID"] = make_msgid(domain=sender_domain or None)
     # Plain part first: RFC 2046 orders alternatives from least to most faithful.
     if text:
         msg.attach(MIMEText(text, "plain"))
