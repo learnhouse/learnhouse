@@ -1,13 +1,13 @@
 """What kind of file a learner handed in, and its readable text.
 
-Core (OSS) counterpart of the Atlas file reader, which lives in EE and so
-cannot be imported here. Same approach: the kind comes from the bytes, never
-only the name; text comes out of PDF (via the RAG ``pdf_pages`` helper), Word,
-PowerPoint, Excel, HTML, plain text and code, and the text files inside a zip.
+The kind comes from the bytes, never only the name; text comes out of PDF (via
+the RAG ``pdf_pages`` helper), Word, PowerPoint, Excel, HTML, plain text and
+code, and the text files inside a zip.
 Images, audio and video have no text here: the grader sends images to the
 model as images and transcribes the media.
 
-Office XML is parsed with defusedxml and every zip member is size-capped, so a
+Office XML is parsed with defusedxml, zip members are unpacked within limits
+(bounded_zip), and reading stops once there is more text than is kept, so a
 crafted document cannot blow up memory.
 """
 
@@ -20,11 +20,13 @@ from dataclasses import dataclass
 
 from defusedxml import ElementTree as SafeET
 
+from src.services.utils.bounded_zip import Unpacker, outermost
+
 MAX_CHARS = 60_000
-MAX_XML_BYTES = 30 * 1024 * 1024
 MAX_ZIP_ENTRIES = 200
 MAX_ZIP_MEMBER_BYTES = 5 * 1024 * 1024
 MAX_SHEET_ROWS = 400
+MAX_CELL_CHARS = 32_767  # Excel's own limit
 
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
@@ -118,20 +120,6 @@ def _cap(parts: list[str], limit: int = MAX_CHARS) -> tuple[str, bool]:
     return text[:limit], True
 
 
-def _member(z: zipfile.ZipFile, name: str, limit: int = MAX_XML_BYTES) -> bytes | None:
-    try:
-        info = z.getinfo(name)
-    except KeyError:
-        return None
-    if info.file_size > limit:
-        return None
-    return z.read(info)
-
-
-def _xml(data: bytes | None):
-    return SafeET.fromstring(data) if data else None
-
-
 def _pdf(data: bytes) -> Extracted:
     from src.services.ai.rag.formats import pdf_pages
 
@@ -150,16 +138,16 @@ def _pdf(data: bytes) -> Extracted:
     )
 
 
-def _docx(z: zipfile.ZipFile) -> Extracted:
-    root = _xml(_member(z, "word/document.xml"))
+def _docx(z: Unpacker) -> Extracted:
+    root = z.xml("word/document.xml")
     body = root.find(f"{_W}body") if root is not None else None
     parts: list[str] = []
     for block in list(body) if body is not None else []:
         if block.tag == f"{_W}p":
             parts.append("".join(t.text or "" for t in block.iter(f"{_W}t")))
         elif block.tag == f"{_W}tbl":
-            for row in block.iter(f"{_W}tr"):
-                cells = ["".join(t.text or "" for t in c.iter(f"{_W}t")).strip() for c in row.iter(f"{_W}tc")]
+            for row in outermost(block, f"{_W}tr"):
+                cells = ["".join(t.text or "" for t in c.iter(f"{_W}t")).strip() for c in outermost(row, f"{_W}tc")]
                 parts.append(" | ".join(cells))
     text, truncated = _cap(parts)
     return Extracted(text=text, truncated=truncated, note=None if text else "The document has no text.")
@@ -170,59 +158,73 @@ def _slide_number(member: str) -> int:
     return int(found.group(1)) if found else 0
 
 
-def _pptx(z: zipfile.ZipFile) -> Extracted:
+def _pptx(z: Unpacker) -> Extracted:
     slides = sorted(
-        (m for m in z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", m)), key=_slide_number
+        (m for m in z.z.namelist() if re.fullmatch(r"ppt/slides/slide\d+\.xml", m)), key=_slide_number
     )
     parts: list[str] = []
     for member in slides:
-        root = _xml(_member(z, member))
+        root = z.xml(member)
         lines = [
             "".join(t.text or "" for t in p.iter(f"{_A}t")).strip()
-            for p in (root.iter(f"{_A}p") if root is not None else [])
+            for p in (outermost(root, f"{_A}p") if root is not None else [])
         ]
         parts.append(f"--- Slide {_slide_number(member)} ---\n" + "\n".join(x for x in lines if x))
     text, truncated = _cap(parts)
     return Extracted(text=text, truncated=truncated, pages=len(slides))
 
 
-def _xlsx(z: zipfile.ZipFile) -> Extracted:
-    strings = _xml(_member(z, "xl/sharedStrings.xml"))
+def _xlsx(z: Unpacker) -> Extracted:
+    strings = z.xml("xl/sharedStrings.xml")
     shared = [
-        "".join(t.text or "" for t in si.iter(f"{_S}t"))
-        for si in (strings.iter(f"{_S}si") if strings is not None else [])
+        "".join(t.text or "" for t in si.iter(f"{_S}t"))[:MAX_CELL_CHARS]
+        for si in (outermost(strings, f"{_S}si") if strings is not None else [])
     ]
-    sheets = sorted(m for m in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", m))
+    sheets = sorted(m for m in z.z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", m))
     parts: list[str] = []
+    # A few bytes of a cell can stand for a long shared text, any number of times.
+    room = MAX_CHARS
     for member in sheets:
-        root = _xml(_member(z, member))
+        if room <= 0:
+            break
+        root = z.xml(member)
         lines = []
-        for row in list(root.iter(f"{_S}row"))[:MAX_SHEET_ROWS] if root is not None else []:
+        for row in list(outermost(root, f"{_S}row"))[:MAX_SHEET_ROWS] if root is not None else []:
             cells = []
-            for c in row.iter(f"{_S}c"):
+            for c in outermost(row, f"{_S}c"):
+                if room <= 0:
+                    break
                 v = c.find(f"{_S}v")
                 raw = (v.text or "") if v is not None else "".join(t.text or "" for t in c.iter(f"{_S}t"))
                 if c.get("t") == "s" and raw.isdigit() and int(raw) < len(shared):
                     raw = shared[int(raw)]
-                cells.append(raw.strip())
+                raw = raw.strip()
+                cells.append(raw)
+                room -= len(raw)
             if any(cells):
                 lines.append(" | ".join(cells))
         parts.append(f"--- {member.rsplit('/', 1)[-1]} ---\n" + "\n".join(lines))
     text, truncated = _cap(parts)
-    return Extracted(text=text, truncated=truncated, pages=len(sheets))
+    return Extracted(text=text, truncated=truncated or room <= 0, pages=len(sheets))
 
 
-def _archive(z: zipfile.ZipFile) -> Extracted:
-    infos = [i for i in z.infolist() if not i.is_dir()][:MAX_ZIP_ENTRIES]
+def _archive(z: Unpacker) -> Extracted:
+    infos = [i for i in z.z.infolist() if not i.is_dir()][:MAX_ZIP_ENTRIES]
     parts = [f"Files in the archive ({len(infos)}):", *(f"- {i.filename}" for i in infos)]
+    room, skipped = MAX_CHARS, False
     for info in infos:
-        if _ext(info.filename) not in TEXT_EXTS or info.file_size > MAX_ZIP_MEMBER_BYTES:
+        if _ext(info.filename) not in TEXT_EXTS:
             continue
-        body = _decode_text(z.read(info))
+        data = z.read(info, MAX_ZIP_MEMBER_BYTES) if room > 0 else None
+        if data is None:
+            skipped = True
+            continue
+        body = _decode_text(data)
         if body:
             parts.append(f"--- {info.filename} ---\n{body}")
+            room -= len(body)
     text, truncated = _cap(parts)
-    return Extracted(text=text, truncated=truncated)
+    return Extracted(text=text, truncated=truncated or skipped)
 
 
 def extract(kind: str, data: bytes, name: str) -> Extracted:
@@ -232,7 +234,7 @@ def extract(kind: str, data: bytes, name: str) -> Extracted:
     if kind in ("document", "slides", "spreadsheet", "archive"):
         try:
             with zipfile.ZipFile(io.BytesIO(data)) as z:
-                return {"document": _docx, "slides": _pptx, "spreadsheet": _xlsx, "archive": _archive}[kind](z)
+                return {"document": _docx, "slides": _pptx, "spreadsheet": _xlsx, "archive": _archive}[kind](Unpacker(z))
         except (zipfile.BadZipFile, SafeET.ParseError, ValueError):
             return Extracted(note="The file could not be read.")
     if kind in ("html", "text"):

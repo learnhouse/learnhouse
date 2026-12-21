@@ -29,6 +29,9 @@ const { createTableNodes } = await import("../components/Objects/Editor/Extensio
 const { createLayoutNodes } = await import("../components/Objects/Editor/Extensions/Plus/layout/layoutNodes.ts");
 // Editor Plus media and data blocks (gallery, image compare, chart, stats, file card, quote).
 const { createMediaNodes } = await import("../components/Objects/Editor/Extensions/Plus/media/mediaNodes.ts");
+// Stand-ins for blocks an optional edition adds (diagrams, 3D scenes): pages
+// holding them must load and keep them where that edition is not installed.
+const { keptNodes } = await import("../components/Objects/Editor/Extensions/Plus/keptNodes.ts");
 // Editor Plus block upgrades (button group, inline math, text alignment).
 const { createUpgradeNodes } = await import("../components/Objects/Editor/Extensions/Plus/upgrades/upgradeNodes.ts");
 const { default: Youtube } = await import("@tiptap/extension-youtube");
@@ -72,6 +75,7 @@ const schema = getSchema([
   ...createTableNodes({ mode: "editor" }),
   ...createLayoutNodes({ mode: "editor" }),
   ...createMediaNodes({ mode: "editor" }),
+  ...keptNodes([]),
   ...createUpgradeNodes({ mode: "editor" }),
   getLinkExtension(),
   CommunityTag,
@@ -103,6 +107,8 @@ const EVERY_BLOCK = {
       ],
     },
     { type: "blockquote", content: [p("Quote")] },
+    { type: "diagram", attrs: { title: "Loop", data: { layout: "cycle", nodes: [{ id: "a", label: "A", x: 10, y: 20 }, { id: "b", label: "B" }], links: [{ from: "a", to: "b" }] } } },
+    { type: "scene3d", attrs: { title: "Wheel", data: { parts: [{ id: "wheel", shape: "cylinder", label: "Wheel", radius: 1, length: 0.3, motion: { kind: "spin", axis: "y" } }] } } },
     { type: "bulletList", content: [{ type: "listItem", content: [p("one")] }, { type: "listItem", content: [p("two")] }] },
     { type: "orderedList", attrs: { start: 3 }, content: [{ type: "listItem", content: [p("three")] }] },
     { type: "codeBlock", attrs: { language: "python" }, content: [{ type: "text", text: "print('hi')" }] },

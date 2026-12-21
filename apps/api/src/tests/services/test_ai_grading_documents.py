@@ -1,11 +1,13 @@
 """File sniffing and text extraction for AI grading (src/services/ai/grading/documents.py)."""
 
 import io
+import tracemalloc
 import zipfile
 
 import pytest
 
 from src.services.ai.grading import documents as docs
+from src.services.utils import bounded_zip
 
 pytestmark = pytest.mark.asyncio
 
@@ -126,9 +128,49 @@ async def test_extract_truncates_long_text():
     assert out.truncated and len(out.text) == docs.MAX_CHARS
 
 
-async def test_member_too_big_is_skipped():
-    with zipfile.ZipFile(io.BytesIO(DOCX)) as z:
-        assert docs._member(z, "word/document.xml", limit=1) is None
+async def test_member_too_big_is_skipped(monkeypatch):
+    monkeypatch.setattr(bounded_zip, "MAX_XML_BYTES", 1)
+    assert docs.extract("document", DOCX, "a.docx").text == ""
+
+
+def _claiming(data: bytes, real: int, claimed: int) -> bytes:
+    """The zip with one member's unpacked size written as something else."""
+    return data.replace(real.to_bytes(4, "little"), claimed.to_bytes(4, "little"))
+
+
+@pytest.mark.parametrize("kind,member,name", [("document", "word/document.xml", "a.docx"), ("archive", "a.txt", "a.zip")])
+async def test_a_file_that_lies_about_its_size_is_not_unpacked_whole(kind, member, name):
+    size = 50 * 1024 * 1024 + 7
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(member, b"\x00" * size)
+    data = _claiming(buf.getvalue(), size, 100)
+    tracemalloc.start()
+    try:
+        out = docs.extract(kind, data, name)
+        assert tracemalloc.get_traced_memory()[1] < 5 * 1024 * 1024
+    finally:
+        tracemalloc.stop()
+    assert "\x00" not in out.text
+
+
+async def test_reading_stops_once_there_is_enough_text(monkeypatch):
+    monkeypatch.setattr(docs, "MAX_CHARS", 10)
+    joined = []
+    real = docs._cap
+    monkeypatch.setattr(docs, "_cap", lambda parts: joined.append(sum(map(len, parts))) or real(parts, 10))
+
+    # One long shared text, shown by every cell.
+    row = "<row>" + '<c t="s"><v>0</v></c>' * 50 + "</row>"
+    out = docs.extract("spreadsheet", _zip({
+        "xl/sharedStrings.xml": f"<sst {SS}><si><t>{'x' * 100}</t></si></sst>",
+        **{f"xl/worksheets/sheet{n}.xml": f"<worksheet {SS}><sheetData>{row * 50}</sheetData></worksheet>" for n in range(3)},
+    }), "a.xlsx")
+    assert out.truncated and len(out.text) == 10
+
+    out = docs.extract("archive", _zip({f"{n}.txt": "12345678" for n in range(50)}), "a.zip")
+    assert out.truncated and joined[-1] < 1000
+    assert len(joined) == 2 and joined[0] < 300
 
 
 async def test_pdf_extraction(monkeypatch):
@@ -152,3 +194,10 @@ async def test_pdf_page_count(monkeypatch):
     fake = types.SimpleNamespace(PdfReader=lambda _b: types.SimpleNamespace(pages=[1, 2, 3]))
     monkeypatch.setitem(sys.modules, "pypdf", fake)
     assert docs.extract("pdf", b"%PDF", "a.pdf").pages == 3
+
+
+async def test_text_in_nested_tables_is_read_once():
+    depth = 5
+    table = "<w:tbl><w:tr><w:tc>" * depth + "<w:p><w:r><w:t>deep</w:t></w:r></w:p>" + "</w:tc></w:tr></w:tbl>" * depth
+    out = docs.extract("document", _zip({"word/document.xml": f"<w:document {W}><w:body>{table}</w:body></w:document>"}), "a.docx")
+    assert out.text == "deep"

@@ -191,7 +191,7 @@ async def _check_content_access(
         # read, published, paywall, locks), not just "public course or member".
         course_uuid, activity_uuid = parts[3], parts[5]
         await verify_activity_reader_access_by_uuid(
-            request, activity_uuid, current_user, db_session, course_uuid=course_uuid
+            request, activity_uuid, current_user, db_session, course_uuid=course_uuid, files=True
         )
         # The model answer follows the assignment's reveal rule, same as the API
         if is_solution_file(parts):

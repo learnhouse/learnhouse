@@ -105,6 +105,17 @@ async def test_suggest_mode_stores_a_draft_and_charges_credits(
     assert again.assignment_ai_grade_uuid == read.assignment_ai_grade_uuid
 
 
+async def test_a_stopped_run_gives_its_credits_back(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    import asyncio
+
+    ai.grade.side_effect = asyncio.CancelledError()
+    with pytest.raises(asyncio.CancelledError):
+        await _run(db, mock_request, admin_user, regular_user.id)
+    ai.refund.assert_called_once()
+
+
 async def test_auto_mode_applies_the_grade(
     db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai
 ):
@@ -333,6 +344,24 @@ async def test_accept_with_edits(
     with pytest.raises(HTTPException) as exc:  # nothing left to accept
         await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, None, admin_user, db)
     assert exc.value.status_code == 404
+
+
+@pytest.mark.parametrize("words, shown", [
+    ("Good reasoning", "Good reasoning\n\nClarity: 4/5"),  # sent back untouched
+    ("My own words", "My own words"),
+])
+async def test_a_teachers_own_words_replace_the_breakdown(
+    db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai, words, shown
+):
+    await _run(db, mock_request, admin_user, regular_user.id)
+    row = await _row(db, assignment, regular_user.id)
+    row.tasks = [{**row.tasks[0], "criteria": [{"name": "Clarity", "score": 4, "max_score": 5, "comment": ""}]}]
+    db.add(row)
+    await db.commit()
+    body = AssignmentAIGradeAccept(tasks=[AssignmentAIGradeTaskOverride(assignment_task_uuid="assignmenttask_test", feedback=words)])
+    await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, body, admin_user, db)
+    await db.refresh(task_submission)
+    assert task_submission.task_submission_grade_feedback == shown
 
 
 async def test_accept_as_is_and_missing_task_rows(
@@ -626,6 +655,58 @@ async def test_auto_job_never_raises(db, regular_user, assignment, assignment_ta
     assert await svc.run_auto_ai_grading(assignment.id, regular_user.id, db) is None
 
 
+async def test_learner_sees_grading_under_way_until_the_run_ends(
+    db, mock_request, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    async def under_way() -> bool:
+        await db.refresh(assignment)
+        await db.refresh(user_submission)
+        return await svc.auto_grading_under_way(db, assignment, user_submission)
+
+    user_submission.update_date = str(datetime.now())
+    db.add(user_submission)
+    await db.commit()
+    assert not await under_way()  # SUGGEST: a teacher decides
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    assert await under_way()
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO, ungraded=True)
+    assert not await under_way()
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    await svc.run_auto_ai_grading(assignment.id, regular_user.id, db)
+    assert not await under_way()
+
+    # Handed in long ago without a result: it waits for a teacher, not for the AI.
+    user_submission.submission_status = AssignmentUserSubmissionStatus.SUBMITTED
+    user_submission.attempt_number = 2
+    db.add(user_submission)
+    await db.commit()
+    assert await under_way()
+    user_submission.update_date = "2020-01-01 10:00:00"
+    db.add(user_submission)
+    await db.commit()
+    assert not await under_way()
+
+
+async def test_failed_auto_grading_goes_to_the_teacher(
+    db, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    notify = AsyncMock()
+    monkeypatch.setattr("src.services.feature_notifications.notify_submission_to_grade", notify)
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    user_submission.update_date = str(datetime.now())
+    db.add(user_submission)
+    await db.commit()
+    learner, assignment_id = regular_user.id, assignment.id
+    ai.grade.side_effect = RuntimeError("model down")
+    assert await svc.run_auto_ai_grading(assignment_id, learner, db) is None
+    notify.assert_awaited_once()
+    assert notify.await_args.kwargs["learner_id"] == learner
+    await db.refresh(assignment)
+    await db.refresh(user_submission)
+    assert (await _row(db, assignment, learner)).status == "FAILED"
+    assert not await svc.auto_grading_under_way(db, assignment, user_submission)
+
+
 async def test_auto_job_opens_its_own_session(engine, db, regular_user, assignment, user_submission, ai):
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     with patch("src.core.events.database._async_session_factory", factory):
@@ -713,3 +794,14 @@ async def test_reject_drops_the_ai_row(
 def _ai_credit_store(ai_credit_spy):
     """Fake credit store + usage ledger for metered AI charges (conftest)."""
     yield ai_credit_spy
+
+
+async def test_auto_grading_edges(db, assignment, user_submission):
+    # Telling the graders is best effort.
+    with patch.object(svc, "_load_ctx", new=AsyncMock(side_effect=RuntimeError("db"))):
+        await svc._hand_to_teacher(db, assignment.id, user_submission.user_id)
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    await db.refresh(user_submission)
+    # An unreadable hand-in time counts as an old one.
+    user_submission.update_date = "not a date"
+    assert not await svc.auto_grading_under_way(db, assignment, user_submission)

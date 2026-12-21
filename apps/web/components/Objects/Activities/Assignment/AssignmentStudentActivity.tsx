@@ -1,5 +1,5 @@
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
-import { useAssignmentSubmission, useAssignmentTaskSubmissions } from '@components/Contexts/Assignments/AssignmentSubmissionContext';
+import { isAIGrading, useAssignmentSubmission, useAssignmentTaskSubmissions } from '@components/Contexts/Assignments/AssignmentSubmissionContext';
 import { useCourse } from '@components/Contexts/CourseContext';
 import { useOrg } from '@components/Contexts/OrgContext';
 import { getAssignmentSolutionFileDir, getTaskRefFileDir } from '@services/media/media';
@@ -10,7 +10,7 @@ import TaskCodeObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]
 import TaskShortAnswerObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskShortAnswerObject'
 import TaskNumberAnswerObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskNumberAnswerObject'
 import toast from 'react-hot-toast';
-import { AlarmClockOff, BookOpenCheck, Calendar, Check, CheckCircle2, Circle, ClipboardCheck, ClipboardList, Download, Hourglass, Lightbulb, ListChecks, Lock, MessageSquare, PencilLine, RotateCcw, Send, Trophy, X } from 'lucide-react';
+import { AlarmClockOff, BookOpenCheck, Calendar, Check, CheckCircle2, Circle, ClipboardCheck, ClipboardList, Download, Hourglass, Lightbulb, ListChecks, Loader2, Lock, MessageSquare, PencilLine, RotateCcw, Send, Trophy, X } from 'lucide-react';
 import Link from 'next/link';
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next';
@@ -473,7 +473,18 @@ function AssignmentStudentActivity() {
           </button>
         </div>
       )}
-      {isSubmitted && !isUngraded && (
+      {isSubmitted && !isUngraded && isAIGrading(submission) && (
+        <div role='status' className='flex items-start gap-3 rounded-2xl bg-violet-50 p-4 sm:p-5'>
+          <Loader2 size={18} className='mt-0.5 shrink-0 animate-spin text-violet-600 motion-reduce:animate-none' />
+          <div>
+            <p className='text-sm font-semibold text-violet-900'>{t('assignments.ai_grading_now', { defaultValue: 'Grading your work now' })}</p>
+            <p className='text-sm text-violet-800/90'>
+              {t('assignments.ai_grading_now_body', { defaultValue: 'Your score and feedback appear here in a few seconds. You can also leave: we will let you know.' })}
+            </p>
+          </div>
+        </div>
+      )}
+      {isSubmitted && !isUngraded && !isAIGrading(submission) && (
         <div className='flex items-start gap-3 rounded-2xl bg-amber-50/70 p-4 sm:p-5'>
           <Hourglass size={18} className='mt-0.5 shrink-0 text-amber-600' />
           <div>

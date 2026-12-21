@@ -28,6 +28,7 @@ from src.services.ai.tools import doc_ops as d
 from src.services.ai.tools import fences
 from src.services.ai.tools import markdown as md
 from src.services.ai.tools.embeds import PROVIDERS, parse_embed
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities import experiences as exp
 from src.services.courses.activities.dynamic_content import FIELDS as RULE_FIELDS
 
@@ -757,15 +758,19 @@ class NodeB(_B):
     node: dict[str, Any] = Field(..., description="One raw editor node (see describe_activity_blocks), checked against the schema.")
 
 
+# Typed blocks of node types from outside the core editor (content_nodes).
+_TYPED = {x.name: x for x in content_nodes.typed_blocks()}
+
 Block = Annotated[
-    Union[
+    Union[(
         MarkdownB, ParagraphB, HeadingB, ListB, CalloutB, CodeB, TableB, MathB, QuizB, FlashcardsB,
         ScenarioB, ExerciseB, WidgetB, ConditionalB, ToggleB, EmbedB, VideoB, ImageB, AudioB, PdfB,
         H5pB, WebPreviewB, UserB, DividerB, ButtonB, BadgeB, SortB, SequenceB, MatchPairsB, HotspotB,
         FillGapsB, MythFactB, SpeedRoundB, EstimateB, SpotMistakeB, CodeLockB, VennB, LabelDiagramB,
         WordGuessB, ConfidenceCheckB, PropertyGridB, ReflectionB, TabsB, ColumnsB, AccordionB, TimelineB,
-        KeyTakeawaysB, ChecklistB, GalleryB, ImageCompareB, ChartB, StatHighlightsB, FileCardB, QuoteB, NodeB,
-    ],
+        KeyTakeawaysB, ChecklistB, GalleryB, ImageCompareB, ChartB, StatHighlightsB,
+        *(x.model for x in _TYPED.values()), FileCardB, QuoteB, NodeB,
+    )],
     Field(discriminator="type"),
 ]
 for _model in (ConditionalB, ToggleB, TabB, ColumnB, AccordionItemB, StepB, KeyTakeawaysB, RuleGroup):
@@ -878,6 +883,8 @@ class _Builder:
             if depth >= MAX_NESTING:
                 raise BlockError(f"blocks nest at most {MAX_NESTING} deep")
             return [self._container(b, where, depth + 1)]
+        if t in _TYPED:
+            return [_TYPED[t].build(b)]
         if t in ("gallery", "image_compare", "chart", "stat_highlights", "file_card", "quote", "checklist"):
             return [self._data_block(b)]
         if t == "flashcards":
@@ -1735,6 +1742,8 @@ NOTES: dict[str, str] = {
     "file_card": "A download card for a linked file.",
     "quote": "A pull quote or testimonial.",
 }
+EXAMPLES.update({x.name: x.example for x in _TYPED.values()})
+NOTES.update({x.name: x.note for x in _TYPED.values() if x.note})
 
 
 def catalog(block_type: str | None = None) -> dict:

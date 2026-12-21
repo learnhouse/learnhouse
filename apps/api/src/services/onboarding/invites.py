@@ -157,7 +157,7 @@ async def list_pending_invites(db_session: AsyncSession, user_id: int) -> list[d
     for org in orgs:
         # A member still sees an invitation that would give them more (its
         # role, groups or courses); an older Redis one adds nothing to them.
-        if org.is_demo or (org.id in member_of and org.id not in db_invites):
+        if org.id in member_of and org.id not in db_invites:
             continue
         row = {
             "org_uuid": org.org_uuid,
@@ -233,7 +233,7 @@ async def accept_invite(request: Request, db_session: AsyncSession, user_id: int
     _require_verified(user)
     org = await _org_by_uuid(db_session, org_uuid)
     inv = await find_pending_invitation(db_session, user.email, org.id)
-    if inv is not None and not org.is_demo:
+    if inv is not None:
         joined = await accept_invitation(request, db_session, user, org, inv, via="email_invite")
         return {"org_id": org.id, "slug": org.slug, "name": org.name, "role": joined["role"]}
     r = _redis()
@@ -333,7 +333,7 @@ async def apply_all_pending_invites(
         return []
     for org_id, inv in db_invites.items():
         org = await db_session.get(Organization, org_id)
-        if org is None or org.is_demo:
+        if org is None:
             continue
         # Read before: a failed acceptance rolls back (and expires) the row.
         invitation_uuid = inv.invitation_uuid
@@ -346,7 +346,7 @@ async def apply_all_pending_invites(
         except Exception:
             logger.warning("Could not accept invitation %s for user %s", invitation_uuid, user_id, exc_info=True)
     for org in legacy_orgs:
-        if org.id in db_invites or org.is_demo:
+        if org.id in db_invites:
             continue
         try:
             await accept_legacy_invite(

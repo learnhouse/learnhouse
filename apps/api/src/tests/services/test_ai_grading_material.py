@@ -432,3 +432,51 @@ async def test_empty_file_gets_a_note(tmp_path, storage):
                                 activity_uuid="a", assignment_uuid="s", work_dir=str(tmp_path), light=True)
     item = m.tasks[0].files[0]
     assert item.note == "The file is empty." and item.size == 0 and mat.credit_units(m)["document_pages"] == 0
+
+
+def _graded(score, criteria):
+    return {"task_id": "t2", "score": score, "feedback": "Good.", "criteria": criteria}
+
+
+async def test_criteria_decide_the_score_and_are_clamped():
+    material = _ai_material()
+    task = next(t for t in material.tasks if t.ai_scored and t.submitted)
+    half = task.max_score / 2
+    rows = grader.normalize(AIGradeOutput(tasks=[{
+        **_graded(0, [
+            {"name": " Clarity ", "score": half + 99, "max_score": half, "comment": "Easy to follow."},
+            {"name": "Evidence", "score": 1, "max_score": half},
+            {"name": "", "score": 1, "max_score": 5},
+            {"name": "Broken", "score": float("nan"), "max_score": 5},
+        ]), "task_id": task.uuid,
+    }] + [_graded(1, []) | {"task_id": t.uuid} for t in material.tasks if t is not task]), material)
+    row = next(r for r in rows if r["assignment_task_uuid"] == task.uuid)
+    assert row["score"] == round(half + 1)
+    assert [c["name"] for c in row["criteria"]] == ["Clarity", "Evidence"] and row["criteria"][0]["score"] == half
+    assert grader.criteria_text(row["criteria"]) == f"Clarity: {half:g}/{half:g} - Easy to follow.\nEvidence: 1/{half:g}"
+    assert grader.criteria_text(None) == ""
+
+
+async def test_criteria_that_do_not_add_up_are_left_out():
+    material = _ai_material()
+    out = AIGradeOutput(tasks=[
+        {**_graded(3, [{"name": "Clarity", "score": 1, "max_score": t.max_score * 3}]), "task_id": t.uuid}
+        for t in material.tasks
+    ])
+    for row in grader.normalize(out, material):
+        assert row["criteria"] == []
+        if row["submitted"] and row["scored_by"] == "ai":
+            assert row["score"] == 3
+
+
+async def test_full_marks_on_every_line_never_cost_a_point():
+    """Lines worth 9 in all cannot decide a task worth 10."""
+    material = _ai_material()
+    task = next(t for t in material.tasks if t.ai_scored and t.submitted)
+    short = task.max_score - 1
+    out = AIGradeOutput(tasks=[
+        {**_graded(t.max_score, [{"name": "All", "score": short, "max_score": short}] if t is task else []), "task_id": t.uuid}
+        for t in material.tasks
+    ])
+    row = next(r for r in grader.normalize(out, material) if r["assignment_task_uuid"] == task.uuid)
+    assert row["score"] == task.max_score and row["criteria"] == []

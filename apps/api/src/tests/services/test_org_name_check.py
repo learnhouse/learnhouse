@@ -108,14 +108,3 @@ async def test_rename_is_checked_only_when_it_changes(monkeypatch, db, org, admi
             except HTTPException:
                 pass  # later gates are not what this test is about
         spy.assert_not_called()
-
-        # The shared demo org is never checked.
-        org.is_demo = True
-        db.add(org)
-        await db.commit()
-        with patch("src.services.orgs.orgs.reject_throwaway_org_name") as spy:
-            try:
-                await update_org(mock_request, OrganizationUpdate(name="Demo"), org.id, admin_user, db)
-            except HTTPException:
-                pass
-        spy.assert_not_called()

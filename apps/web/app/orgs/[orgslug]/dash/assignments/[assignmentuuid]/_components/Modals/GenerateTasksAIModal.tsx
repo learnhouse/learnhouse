@@ -814,21 +814,22 @@ function TaskContentEditor({
           placeholder={t('dashboard.assignments.editor.generate_ai_modal.prompt')}
           className={inputCls + ' font-semibold'}
         />
-        <div className="flex flex-col gap-1.5">
+        {c.match_mode !== 'manual' && <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold text-gray-500">{t('dashboard.assignments.editor.task_editor.short_answer.answers_label')}</span>
-          {answers.map((a, ai) => (
+          {(answers.length ? answers : ['']).map((a, ai) => (
             <input
               key={ai}
               value={a}
               onChange={(e) =>
                 onUpdateContents(index, (contents) => {
+                  if (!Array.isArray(contents.correct_answers)) contents.correct_answers = []
                   contents.correct_answers[ai] = e.target.value
                 })
               }
               className={inputCls + ' text-emerald-700 font-medium'}
             />
           ))}
-        </div>
+        </div>}
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold text-gray-500">{t('dashboard.assignments.editor.generate_ai_modal.match_mode')}</span>
           <select
@@ -844,6 +845,7 @@ function TaskContentEditor({
             <option value="exact">{t('dashboard.assignments.editor.generate_ai_modal.match_exact')}</option>
             <option value="contains">{t('dashboard.assignments.editor.generate_ai_modal.match_contains')}</option>
             <option value="regex">{t('dashboard.assignments.editor.generate_ai_modal.match_regex')}</option>
+            <option value="manual">{t('dashboard.assignments.editor.task_editor.short_answer.match_modes.manual')}</option>
           </select>
         </div>
       </div>

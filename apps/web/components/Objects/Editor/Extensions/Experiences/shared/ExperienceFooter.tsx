@@ -4,6 +4,7 @@ import { ArrowCounterClockwise } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { Stars } from './Stars'
+import { scoreOf, useReportResult } from './result'
 
 export interface ExperienceFooterProps {
   stars?: 0 | 1 | 2 | 3
@@ -20,6 +21,7 @@ export interface ExperienceFooterProps {
 /** Score, progress and "Try again" row at the bottom of an experience. */
 export function ExperienceFooter({ stars, score, progress, onRetry, retryLabel, children, className }: ExperienceFooterProps) {
   const { t } = useTranslation()
+  useReportResult(scoreOf(stars, score))
   const pct = progress && progress.total > 0 ? Math.round((Math.min(progress.done, progress.total) / progress.total) * 100) : 0
   return (
     <div className={cn('lh-exp-footer flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pt-1 pb-3.5 sm:px-5', className)}>

@@ -546,6 +546,8 @@ class AISettingsUpdate(BaseModel):
     features: dict[str, bool] = PydanticField(default_factory=dict)
     ask_ai_staff_only: Optional[bool] = None
     monthly_credit_cap: Optional[int] = PydanticField(default=None, ge=0, le=10_000_000)
+    # Settings of Enterprise Edition features: validated by EE, refused without it.
+    ee: Optional[dict] = None
 
 
 @feature_config_router.get(
@@ -607,6 +609,7 @@ async def api_update_org_ai_settings(
         features=body.features,
         ask_ai_staff_only=body.ask_ai_staff_only,
         monthly_credit_cap=body.monthly_credit_cap,
+        ee=body.ee,
     )
 
 

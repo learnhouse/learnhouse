@@ -17,6 +17,7 @@ from src.security.rbac import AccessAction
 from src.services.ai.tools import doc_ops as d
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec
 from src.services.ai.tools.fences import LANGUAGES
+from src.services.courses.activities import content_nodes
 
 
 def _p(text: str) -> dict:
@@ -284,7 +285,7 @@ CATALOG: dict[str, dict[str, Any]] = {
         "add": "Markdown: $$ ... $$ on their own lines.",
         "attrs": {"math_equation": "LaTeX source"},
         "example": {"type": "blockMathEquation", "attrs": {"math_equation": "E = mc^2"}},
-        "notes": "For a formula inside a sentence use an inlineMath node in the paragraph; Markdown $...$ stays text.",
+        "notes": "For a formula inside a sentence write $...$ in Markdown or use an inlineMath node in the paragraph.",
     },
     "blockQuiz": {
         "use": "Multiple-choice check for understanding (ungraded).",
@@ -542,11 +543,13 @@ CATALOG: dict[str, dict[str, Any]] = {
         ),
     },
 }
+CATALOG.update({n.name: dict(n.catalog) for n in content_nodes.nodes() if n.catalog})
 
 # Layout and data blocks, listed by name only in the short catalog.
 LAYOUT_BLOCKS = (
     "tabs", "columns", "accordion", "timeline", "toggleBlock", "keyTakeaways", "taskList", "tableOfContents",
-    "gallery", "imageCompare", "chart", "statHighlights", "fileCard", "quoteBlock", "buttonGroup", "inlineMath",
+    "gallery", "imageCompare", "chart", "statHighlights", *content_nodes.names(), "fileCard", "quoteBlock",
+    "buttonGroup", "inlineMath",
 )
 
 # The fence syntax, shown once in the catalog so a model can write rich
@@ -570,6 +573,10 @@ FENCES = {
     "h5p": "```h5p\nhttps://h5p.org/h5p/embed/712\ntitle: Drag the words\n```",
     "widget": "```widget\ntitle: Calculator\nheight: 500\n<!DOCTYPE html><html>...</html>\n```",
     "media": "![Leaf](https://example.org/leaf.jpg)",
+    "experience": (
+        '```experience\n{"type": "myth_fact", "title": "Myth or fact?", "statements": [{"text": "Plants breathe at night.", '
+        '"is_true": true, "explanation": "They respire all day."}]}\n```'
+    ),
 }
 
 # How each fence reads, beyond its example.
@@ -589,6 +596,10 @@ FENCE_RULES = {
         "An image alone on its line, or ```image / ```video (a .mp4/.webm file; other links embed) / "
         "```audio / ```pdf with the URL, then caption:, width: and align: (image), height: (pdf). "
         "Top level only, at most 20 per call; fetching needs the user's approval."
+    ),
+    "experience": (
+        "One typed block as JSON, or a list of them: sort, sequence, match_pairs, fill_gaps, myth_fact, venn, "
+        "chart, tabs, timeline and the rest. Top level only. describe_activity_blocks with a type gives its fields."
     ),
     "preview, h5p, widget": (
         "They show outside content or run custom HTML, so adding one needs the user's approval. "
@@ -640,6 +651,8 @@ def _key(name: str) -> str:
 _LOOKUP = {
     **{_key(name): name for name in CATALOG},
     **{_key(alias): target for alias, target in _ALIASES.items()},
+    # A registered block's names win over a core alias spelled the same.
+    **{_key(alias): target for n in content_nodes.nodes() for alias, target in {n.name: n.name, **n.aliases}.items()},
 }
 
 _READ_ONLY ="blockUser (member card), blockLibrary (library item), youtube and calloutInfo / calloutWarning (older blocks) can be read, moved and deleted, not created."

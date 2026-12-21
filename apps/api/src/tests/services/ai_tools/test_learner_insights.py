@@ -23,7 +23,6 @@ from src.db.courses.assignments import (
 from src.db.courses.certifications import CertificateUser, Certifications
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.courses import Course
-from src.db.organizations import Organization
 from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
 from src.db.trails import Trail
@@ -407,17 +406,6 @@ async def test_engagement_without_analytics(registry, db, org, admin_user, regul
         out = ok(await call(registry, ctx_for(db, org, admin_user), "get_learner_progress",
                             {"user_uuid": "user_regular", "include": ["engagement"]}))
     assert out["engagement"]["time_spent"] is None and "Enterprise" in out["engagement"]["note"]
-
-
-async def test_demo_org_hides_other_visitors(registry, db, org, admin_user, regular_user, setup):
-    row = await db.get(Organization, org.id)
-    row.is_demo = True
-    db.add(row)
-    await db.commit()
-    page = ok(await call(registry, ctx_for(db, org, admin_user), "list_course_learners", {"course_uuid": "course_test"}))
-    assert {i["learner"]["uuid"] for i in page["items"]} == {None}
-    out = await call(registry, ctx_for(db, org, admin_user), "get_learner_progress", {"user_uuid": "user_regular"})
-    assert out.denied_code == "http_404"
 
 
 # ─── get_course_stats ────────────────────────────────────────────────────────

@@ -18,6 +18,7 @@ from sqlmodel import select, col, delete
 
 from src.core.events.database import _async_session_factory
 from src.db.webhooks import WebhookEndpoint, WebhookDeliveryLog
+from src.services.utils.bounded_body import body_chunks
 from src.services.utils.ssrf_guard import (
     SSRFBlockedError,
     assert_connected_peer_allowed,
@@ -138,11 +139,15 @@ async def _read_capped_body(response: httpx.Response) -> str:
 
     chunks = []
     total = 0
-    async for chunk in response.aiter_bytes():
-        chunks.append(chunk)
-        total += len(chunk)
-        if total >= MAX_RESPONSE_BYTES:
-            break
+    try:
+        async for chunk in body_chunks(response):
+            chunks.append(chunk)
+            total += len(chunk)
+            if total >= MAX_RESPONSE_BYTES:
+                break
+    except httpx.DecodingError:
+        # The endpoint did answer: an unreadable body is no reason to deliver again.
+        logger.debug("Webhook response body could not be unpacked")
 
     return b"".join(chunks)[:MAX_RESPONSE_BYTES].decode("utf-8", errors="replace")
 

@@ -136,3 +136,60 @@ class TestGetChapterHidesDrafts:
             "activity_draft",
             activity.activity_uuid,
         ]
+
+
+class TestFilesOfAMergedLesson:
+    """A lesson merged into another leaves its files under its own uuid."""
+
+    async def _merge(self, db, org, course, chapter, activity, *, published=True):
+        old = await _add_draft_activity(db, org, course, chapter)
+        old.course_id = None
+        old.extra_metadata = {"removed": {"course_uuid": course.course_uuid, "course_id": course.id}}
+        activity.published = published
+        activity.content = {"type": "doc", "content": [
+            {"type": "blockImage", "attrs": {"blockObject": {"content": {"activity_uuid": old.activity_uuid}}}},
+        ]}
+        db.add_all([old, activity])
+        await db.commit()
+        return old
+
+    async def _open(self, db, request, user, course_uuid="course_test", **kw):
+        return await verify_activity_reader_access_by_uuid(
+            request, "activity_draft", user, db, course_uuid=course_uuid, **({"files": True} | kw)
+        )
+
+    async def test_a_learner_sees_them_on_the_page_that_shows_them(
+        self, db, org, course, chapter, activity, regular_user, mock_request
+    ):
+        await self._merge(db, org, course, chapter, activity)
+        page, found = await self._open(db, mock_request, regular_user)
+        assert (page.id, found.id) == (activity.id, course.id)
+        # Only its files: the lesson itself is gone, and so is any other course's path.
+        for kw in ({"files": False}, {"course_uuid": "course_other"}):
+            with pytest.raises(HTTPException) as gone:
+                await self._open(db, mock_request, regular_user, **kw)
+            assert gone.value.status_code == 404
+
+    async def test_the_page_decides_who_may(self, db, org, course, chapter, activity, regular_user, mock_request):
+        await self._merge(db, org, course, chapter, activity, published=False)
+        with pytest.raises(HTTPException) as draft:
+            await self._open(db, mock_request, regular_user)
+        assert draft.value.status_code == 404
+
+    async def test_nothing_shows_them(self, db, org, course, chapter, activity, admin_user, mock_request):
+        await self._merge(db, org, course, chapter, activity)
+        activity.content = {"type": "doc", "content": []}
+        db.add(activity)
+        await db.commit()
+        with pytest.raises(HTTPException) as gone:
+            await self._open(db, mock_request, admin_user)
+        assert gone.value.status_code == 404
+
+    async def test_streams_follow_the_same_rule(self, db, org, course, chapter, activity, regular_user, mock_request):
+        from src.routers.stream import _verify_course_activity_access
+
+        await self._merge(db, org, course, chapter, activity)
+        await _verify_course_activity_access(mock_request, "course_test", "activity_draft", regular_user, db)
+        with pytest.raises(HTTPException) as other:
+            await _verify_course_activity_access(mock_request, "course_other", "activity_draft", regular_user, db)
+        assert other.value.status_code == 404

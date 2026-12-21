@@ -47,6 +47,10 @@ CUSTOM_CODE_PLAN = "pro"
 EXTRA_PAGES_PLAN = "standard"
 MAX_EXTRA_PAGES = 20
 MAX_VERSIONS = 100
+# One per agent edit, so each can be undone: kept apart from the history
+# (never listed, never pushing a publish out), the last few only.
+STEP_KIND = "step"
+MAX_STEPS = 30
 CHECKPOINT_EVERY = timedelta(minutes=10)
 MAX_SUBMISSIONS_PER_ORG = 10_000
 RESERVED_SLUGS = {"home", "p", "dash", "admin", "api", "login", "signup", "courses", "course", "store"}
@@ -463,19 +467,30 @@ async def _add_version(db: AsyncSession, page: LandingPage, kind: str, doc: dict
 
 
 async def _prune(db: AsyncSession, page: LandingPage) -> None:
-    count = (await db.execute(select(func.count()).select_from(LandingPageVersion).where(LandingPageVersion.page_id == page.id))).scalar() or 0
-    if count <= MAX_VERSIONS:
-        return
-    old = (await db.execute(
-        select(LandingPageVersion).where(LandingPageVersion.page_id == page.id).order_by(LandingPageVersion.id).limit(count - MAX_VERSIONS)
-    )).scalars().all()
-    for v in old:
-        await db.delete(v)
+    for steps, cap in ((False, MAX_VERSIONS), (True, MAX_STEPS)):
+        kind = LandingPageVersion.kind == STEP_KIND if steps else LandingPageVersion.kind != STEP_KIND
+        where = (LandingPageVersion.page_id == page.id, kind)
+        count = (await db.execute(select(func.count()).select_from(LandingPageVersion).where(*where))).scalar() or 0
+        if count <= cap:
+            continue
+        old = (await db.execute(
+            select(LandingPageVersion).where(*where).order_by(LandingPageVersion.id).limit(count - cap)
+        )).scalars().all()
+        for v in old:
+            await db.delete(v)
+
+
+async def add_step(db: AsyncSession, page: LandingPage, user: Any, label: str) -> LandingPageVersion:
+    """The draft as it is before an agent's edit, to undo that one edit."""
+    return await _add_version(db, page, STEP_KIND, page.draft, _user_id(user), label=label)
 
 
 async def _last_version(db: AsyncSession, page: LandingPage) -> Optional[LandingPageVersion]:
     return (await db.execute(
-        select(LandingPageVersion).where(LandingPageVersion.page_id == page.id).order_by(LandingPageVersion.id.desc()).limit(1)
+        select(LandingPageVersion)
+        .where(LandingPageVersion.page_id == page.id, LandingPageVersion.kind != STEP_KIND)
+        .order_by(LandingPageVersion.id.desc())
+        .limit(1)
     )).scalars().first()
 
 
@@ -581,7 +596,9 @@ async def list_versions(request: Request, db: AsyncSession, user: Any, page_uuid
     org = await get_org(db, page.org_id)
     await require_editor(request, db, user, org)
     rows = (await db.execute(
-        select(LandingPageVersion).where(LandingPageVersion.page_id == page.id).order_by(LandingPageVersion.id.desc())
+        select(LandingPageVersion)
+        .where(LandingPageVersion.page_id == page.id, LandingPageVersion.kind != STEP_KIND)
+        .order_by(LandingPageVersion.id.desc())
     )).scalars().all()
     return [version_summary(v) for v in rows]
 

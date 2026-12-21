@@ -132,7 +132,7 @@ async def test_run_all_isolates_failures_and_honours_filters(monkeypatch):
 
 
 def test_registry_lists_the_content_backfills():
-    assert [job.name for job in jobs.JOBS] == ["hls", "index", "chapters"]
+    assert [job.name for job in jobs.JOBS] == ["hls", "index", "chapters", "removed"]
 
 
 # --- scheduler ---------------------------------------------------------------

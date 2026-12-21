@@ -20,6 +20,7 @@ import {
   useAIEditorDispatch,
 } from '@components/Contexts/AI/AIEditorContext'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'react-hot-toast'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
 // Extensions
@@ -31,7 +32,6 @@ import ImageBlock from './Extensions/Image/ImageBlock'
 import Youtube from '@tiptap/extension-youtube'
 import VideoBlock from './Extensions/Video/VideoBlock'
 import AudioBlock from './Extensions/Audio/AudioBlock'
-import { Eye, Warning, CircleNotch } from '@phosphor-icons/react'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
@@ -47,6 +47,7 @@ import WebPreview from './Extensions/WebPreview/WebPreview'
 import { lowlight } from './editorLowlight'
 import { LHCodeBlock as CodeBlockLowlight, ToggleBlock, DividerStyle, TableControls, TEXT_MARKS } from './Blocks/extensions'
 import { CourseProvider } from '@components/Contexts/CourseContext'
+const EmbeddedBar = dynamic(() => import('./EmbeddedBar'), { ssr: false, loading: () => null })
 const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
 const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
 const ActivityComments = dynamic(() => import('./Comments/ActivityComments'), { ssr: false, loading: () => null })
@@ -86,12 +87,14 @@ import { hasUnsyncedEdits } from './Collab/collabStatus'
 const CollabHeaderControls = dynamic(() => import('./Collab/CollabHeaderControls'), { ssr: false, loading: () => null })
 const RemotePointers = dynamic(() => import('./Collab/RemotePointers'), { ssr: false, loading: () => null })
 import EditorHeaderControls from './Header/EditorHeaderControls'
+import ConflictPrompt from './Header/ConflictPrompt'
 import { useEditorLocale } from './Translation/EditorLocaleContext'
 import { isRtlLocale } from '@services/courses/translations'
 const TranslationSourcePane = dynamic(() => import('./Translation/TranslationPanes').then((m) => m.TranslationSourcePane), { ssr: false, loading: () => null })
 const TranslationBar = dynamic(() => import('./Translation/TranslationPanes').then((m) => m.TranslationBar), { ssr: false, loading: () => null })
 const EditorLanguageSwitcher = dynamic(() => import('./Translation/EditorLanguageSwitcher'), { ssr: false, loading: () => null })
 import { useAutosave, type SaveOutcome } from './Autosave/useAutosave'
+import { useLeaveEditor, type LeaveEditor } from './Autosave/useLeaveEditor'
 import { autosaveIndicatorStatus } from './Autosave/autosaveTiming'
 const VersionHistoryPanel = dynamic(() => import('./VersionHistory/VersionHistoryPanel'), { ssr: false, loading: () => null })
 const MergeConflictModal = dynamic(() => import('./VersionHistory/MergeConflictModal'), { ssr: false, loading: () => null })
@@ -126,6 +129,8 @@ interface EditorProps {
   setContent: (_content: any, _forceOverwrite?: boolean, _options?: { quiet?: boolean }) => Promise<any>
   checkForConflicts: () => Promise<ConflictInfo | null>
   fetchRemoteContent: () => Promise<any>
+  /** Continue on the stored version: its content, null when it can't be read. */
+  takeRemote: () => Promise<any>
   localVersion: number
   onReady?: () => void
   /** Collaborative mode (see Collab/useActivityCollab); null = autosave mode. */
@@ -144,6 +149,10 @@ interface EditorProps {
   liveEditing?: LiveEditingControl
   /** Shown above the content (live editing status: reconnecting, unavailable, read-only). */
   notice?: React.ReactNode
+  /** Inside another surface (a panel): the page and its tools, without the page's own bars and side panels. */
+  embedded?: boolean
+  /** Embedded: what the surface around it calls before taking the editor away. */
+  onLeaveHandle?: (_leave: LeaveEditor | null) => void
 }
 
 export interface LiveEditingControl {
@@ -314,11 +323,6 @@ function Editor(props: EditorProps) {
     setHasUnsavedChanges(false)
   }, [props.activity.activity_uuid, props.content])
 
-  const markEditorContentSaved = React.useCallback((content: unknown) => {
-    savedContentSnapshotRef.current = getEditorContentSnapshot(content)
-    setHasUnsavedChanges(false)
-  }, [])
-
   // Wrap the inline text of callouts saved before they could hold lists
   const editorContent = React.useMemo(
     () => normalizeCalloutContent(props.content),
@@ -354,6 +358,19 @@ function Editor(props: EditorProps) {
     },
   })
 
+  const markEditorContentSaved = React.useCallback((content: unknown) => {
+    savedContentSnapshotRef.current = getEditorContentSnapshot(content)
+    // Typed while it was saved: still to be saved
+    setHasUnsavedChanges(manualSave && !!editor && hasEditorContentChanged(savedContentSnapshotRef.current, editor.getJSON()))
+  }, [editor, manualSave])
+
+  // Manual saves one after the other: each is based on the version before it
+  const lastSaveRef = React.useRef<Promise<unknown>>(Promise.resolve())
+  const inTurn = React.useCallback(<T,>(run: () => Promise<T>): Promise<T> => {
+    const next = lastSaveRef.current.then(run)
+    lastSaveRef.current = next.catch(() => {})
+    return next
+  }, [])
 
   // Handler for save with conflict awareness
   const handleSave = React.useCallback(async (forceOverwrite: boolean = false) => {
@@ -365,19 +382,22 @@ function Editor(props: EditorProps) {
       return
     }
 
-    const currentContent = editor.getJSON()
-    const result = await props.setContent(currentContent, forceOverwrite)
+    await inTurn(async () => {
+      const currentContent = editor.getJSON()
+      const result = await props.setContent(currentContent, forceOverwrite)
 
-    // If save was successful, clear conflict info
-    if (!result?.hasConflict) {
-      setConflictInfo(null)
-      setShowConflictModal(false)
-    }
-    if (result?.result && !result.hasConflict) {
-      markEditorContentSaved(currentContent)
-      autosaveRef.current?.markSaved()
-    }
-  }, [editor, conflictInfo, props.setContent, markEditorContentSaved])
+      if (result?.hasConflict) {
+        setConflictInfo(result.conflictInfo ?? null)
+        setShowConflictModal(true)
+      } else if (result?.result) {
+        // If save was successful, clear conflict info
+        setConflictInfo(null)
+        setShowConflictModal(false)
+        markEditorContentSaved(currentContent)
+        autosaveRef.current?.markSaved()
+      }
+    })
+  }, [editor, conflictInfo, props.setContent, markEditorContentSaved, inTurn])
 
   // Autosave mode (no live editing): saves itself, keeps the version check,
   // and opens the conflict prompt instead of overwriting someone's work.
@@ -409,6 +429,40 @@ function Editor(props: EditorProps) {
     // emitUpdate=false: not an edit, so autosave must not see it as one
     if (editor && !editor.isDestroyed) editor.setEditable(!props.readOnly && !props.collab?.getSnapshot().readOnly, false)
   }, [editor, props.readOnly, props.collab])
+
+  // Embedded, the editor can be taken away at any moment: its edits are saved
+  // first. Live editing sends edits by itself; the last ones get a moment.
+  const [leaving, setLeaving] = React.useState(false)
+  const leave = useLeaveEditor({
+    editor,
+    enabled: !!props.embedded && !props.readOnly,
+    // Autosave saves on the way out by itself, except after a conflict
+    saveOnUnmount: manualSave || autosave.status === 'conflict',
+    hasChanges: () => {
+      if (props.collab) return hasUnsyncedEdits(props.collab.getSnapshot())
+      if (!manualSave) return !(autosaveRef.current?.isClean() ?? true)
+      return !!editor && hasEditorContentChanged(savedContentSnapshotRef.current, editor.getJSON())
+    },
+    save: async () => {
+      const collab = props.collab
+      if (collab) {
+        for (let i = 0; i < 20 && hasUnsyncedEdits(collab.getSnapshot()); i++) {
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
+        return !hasUnsyncedEdits(collab.getSnapshot())
+      }
+      if (!manualSave) return autosaveRef.current?.settle() ?? true
+      setLeaving(true)
+      try {
+        return (await inTurn(autosaveSave)) === 'saved'
+      } finally {
+        setLeaving(false)
+      }
+    },
+    confirmLeave: () => window.confirm(t('editor.unsaved_changes_warning', 'You have unsaved changes. Leave without saving?')),
+    onLost: () => toast.error(t('editor.save_error')),
+    onHandle: props.onLeaveHandle,
+  })
 
   const { onLegacyHandle } = props
   React.useEffect(() => {
@@ -480,8 +534,11 @@ function Editor(props: EditorProps) {
     window.addEventListener('beforeunload', handler)
     return () => window.removeEventListener('beforeunload', handler)
   }, [manualSave, hasUnsavedChanges])
+  const embedded = !!props.embedded
   React.useEffect(() => {
     if (!mustConfirmLeave) return
+    // The click made again once the edits are saved
+    let following = false
     const handleNavigationClick = (event: MouseEvent) => {
       const anchor = (event.target as HTMLElement | null)?.closest?.('a') as HTMLAnchorElement | null
       const shouldGuard = shouldGuardNavigationClick(
@@ -496,14 +553,26 @@ function Editor(props: EditorProps) {
         anchor ? { href: anchor.href, target: anchor.target, origin: anchor.origin, hasDownload: anchor.hasAttribute('download') } : null,
         window.location.origin
       )
-      if (shouldGuard && !window.confirm(t('editor.unsaved_changes_warning', 'You have unsaved changes. Leave without saving?'))) {
+      if (!shouldGuard || following) return
+      if (embedded) {
+        event.preventDefault()
+        event.stopPropagation()
+        void leave().then((left) => {
+          if (!left) return
+          following = true
+          anchor?.click()
+          following = false
+        })
+        return
+      }
+      if (!window.confirm(t('editor.unsaved_changes_warning', 'You have unsaved changes. Leave without saving?'))) {
         event.preventDefault()
         event.stopPropagation()
       }
     }
     document.addEventListener('click', handleNavigationClick, true)
     return () => document.removeEventListener('click', handleNavigationClick, true)
-  }, [mustConfirmLeave, t])
+  }, [mustConfirmLeave, t, embedded, leave])
 
   // Cmd+S / Ctrl+S → save. The save handler shows its own toast.
   React.useEffect(() => {
@@ -530,11 +599,32 @@ function Editor(props: EditorProps) {
     return () => window.removeEventListener('beforeunload', handler)
   }, [props.collab])
 
-  // Handler to reload with remote changes
-  const handleReloadRemote = React.useCallback(() => {
-    // Reload the page to get the latest version
-    window.location.reload()
-  }, [])
+  // Handler to continue on the remote version
+  const { takeRemote } = props
+  const handleTakeRemote = React.useCallback(async () => {
+    if (!embedded) {
+      // Reload the page to get the latest version
+      window.location.reload()
+      return
+    }
+    // The page around the editor stays as it is
+    if (!editor) return
+    setIsLoadingRemote(true)
+    try {
+      const remote = await takeRemote()
+      if (!remote) {
+        toast.error(t('common.something_went_wrong'))
+        return
+      }
+      editor.commands.setContent(normalizeCalloutContent(remote), { emitUpdate: false })
+      markEditorContentSaved(editor.getJSON())
+      autosaveRef.current?.markSaved()
+      setConflictInfo(null)
+      setShowConflictModal(false)
+    } finally {
+      setIsLoadingRemote(false)
+    }
+  }, [embedded, editor, takeRemote, markEditorContentSaved, t])
 
   // Handler to open merge modal
   const handleOpenMerge = React.useCallback(async () => {
@@ -585,8 +675,33 @@ function Editor(props: EditorProps) {
     ),
   }
 
+  const saveState = manualSave ? {
+    status: leaving ? 'saving' as const : hasUnsavedChanges ? 'unsaved' as const : 'saved' as const,
+    lastSavedAt: null,
+  } : {
+    status: autosaveIndicatorStatus(autosave.status, {
+      connecting: !!props.connecting,
+      readOnly: !!props.readOnly,
+      dirty: autosave.dirty,
+      savedOnce: autosave.lastSavedAt !== null,
+    }),
+    lastSavedAt: autosave.lastSavedAt,
+    onRetry: autosave.status === 'conflict' ? () => setShowConflictModal(true) : autosave.flush,
+  }
+
+  const conflictPrompt = showConflictModal && conflictInfo?.hasConflict && (
+    <ConflictPrompt
+      author={conflictInfo.lastModifiedBy}
+      busy={isLoadingRemote}
+      onKeepMine={() => handleSave(true)}
+      onTakeTheirs={handleTakeRemote}
+      // Side by side needs the full editor's room
+      onShowChanges={embedded ? undefined : handleOpenMerge}
+    />
+  )
+
   return (
-    <div className="activity-editor-page">
+    <div className={`activity-editor-page${props.embedded ? ' is-embedded' : ''}`}>
       {/* Version History Panel: only mount when first opened so the chunk
           + the versions list fetch don't run on every editor load. */}
       {canUseVersioning && showVersionHistory && !editorLocale && (
@@ -634,6 +749,15 @@ function Editor(props: EditorProps) {
               onClose={() => setTemplatesMode(null)}
             />
           )}
+          {props.embedded ? (
+            <EmbeddedBar
+              editor={editor}
+              collab={props.collab}
+              save={saveState}
+              manualSave={manualSave && !props.readOnly ? { dirty: hasUnsavedChanges, onSave: () => handleSave(false) } : undefined}
+              conflict={conflictPrompt}
+            />
+          ) : (
           <div className="activity-editor-top">
             <ActivitySwitcher
               course={props.course}
@@ -734,66 +858,14 @@ function Editor(props: EditorProps) {
                     liveEditing={editorLocale ? undefined : props.liveEditing}
                     hideHistory={!!editorLocale}
                     manualSave={manualSave ? { dirty: hasUnsavedChanges, onSave: () => handleSave(false), conflict: !!conflictInfo?.hasConflict } : undefined}
-                    save={manualSave ? {
-                      status: hasUnsavedChanges ? 'unsaved' : 'saved',
-                      lastSavedAt: null,
-                    } : {
-                      status: autosaveIndicatorStatus(autosave.status, {
-                        connecting: !!props.connecting,
-                        readOnly: !!props.readOnly,
-                        dirty: autosave.dirty,
-                        savedOnce: autosave.lastSavedAt !== null,
-                      }),
-                      lastSavedAt: autosave.lastSavedAt,
-                      onRetry: autosave.status === 'conflict' ? () => setShowConflictModal(true) : autosave.flush,
-                    }}
+                    save={saveState}
                     previewHref={`/course/${course_uuid}/activity/${activity_uuid}`}
                     onViewAs={() => setShowViewAs(true)}
                     canName={!props.readOnly}
                     versioning={versioningControls}
                     onNameVersion={nameVersionLegacy}
                     onOpenHistory={() => setShowVersionHistory(true)}
-                    conflict={
-                      showConflictModal && conflictInfo?.hasConflict && (
-                    <div className="absolute top-full end-0 mt-2 w-72 bg-white rounded-lg shadow-xl border border-gray-200 p-4 z-50">
-                      <div className="flex items-start gap-2 mb-3">
-                        <Warning className="text-amber-500 flex-shrink-0 mt-0.5" size={18} />
-                        <div>
-                          <h4 className="font-semibold text-gray-900 text-sm">{t('editor.versioning.conflict.title')}</h4>
-                          <p className="text-xs text-gray-600 mt-1">
-                            {t('editor.versioning.conflict.editing_notice', { author: conflictInfo.lastModifiedBy || t('editor.versioning.conflict.another_teacher') })}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="space-y-2">
-                        <button
-                          className="w-full px-3 py-2.5 text-sm font-medium text-white bg-sky-600 hover:bg-sky-700 rounded-lg transition-colors"
-                          onClick={() => handleSave(true)}
-                        >
-                          {t('editor.versioning.conflict.overwrite_mine')}
-                        </button>
-                        <button
-                          className="w-full px-3 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg border border-gray-200 transition-colors"
-                          onClick={handleReloadRemote}
-                        >
-                          {t('editor.versioning.conflict.discard_mine')}
-                        </button>
-                        <button
-                          className="w-full px-3 py-2 text-xs font-medium text-sky-600 hover:text-sky-700 hover:underline transition-colors flex items-center justify-center gap-1"
-                          onClick={handleOpenMerge}
-                          disabled={isLoadingRemote}
-                        >
-                          {isLoadingRemote ? (
-                            <CircleNotch size={12} className="animate-spin" />
-                          ) : (
-                            <Eye size={12} />
-                          )}
-                          {t('editor.versioning.conflict.show_changes')}
-                        </button>
-                      </div>
-                    </div>
-                  )
-                    }
+                    conflict={conflictPrompt}
                   />
                 )}
               </div>
@@ -802,6 +874,7 @@ function Editor(props: EditorProps) {
               </div>
             </div>
           </div>
+          )}
         <motion.div
           // Content shows at once: no entrance fade (switching to live editing
           // also remounts the editor on the same content)
@@ -817,10 +890,10 @@ function Editor(props: EditorProps) {
           // Phone layout (sticky top bar, edge-to-edge page) lives in
           // styles/mobile-dashboard.css under .activity-editor-body.
           className={`activity-editor-body flex gap-5${editorLocale ? ' lh-translation-mode' : ''}`}
-          style={{ position: 'relative', margin: '0 40px' }}
+          style={{ position: 'relative', margin: props.embedded ? 0 : '0 40px' }}
         >
           {editorLocale && <TranslationSourcePane activity={props.activity} />}
-          <div className="activity-editor-content-wrapper" style={{ flex: 1, margin: 0, marginTop: '97px' }}>
+          <div className="activity-editor-content-wrapper" style={{ flex: 1, minWidth: props.embedded ? 0 : undefined, margin: 0, marginTop: props.embedded ? 0 : '97px' }}>
             {editorLocale && <TranslationBar activity={props.activity} course={props.course} />}
             {props.notice}
             <AIEditorToolkit activity={props.activity} editor={editor} />
@@ -851,10 +924,10 @@ function Editor(props: EditorProps) {
             <RemotePointers editor={editor} session={props.collab} canBroadcast={!props.readOnly} />
           )}
 
-          {editorReady && <ActivityComments editor={editor} activity={props.activity} />}
+          {editorReady && !props.embedded && <ActivityComments editor={editor} activity={props.activity} />}
 
           {/* AI Editor Side Panel */}
-          {editorReady && canUseAI && aiEditorOn && (
+          {editorReady && canUseAI && aiEditorOn && !props.embedded && (
             <AIEditorSidePanel
               editor={editor}
               activity={props.activity}

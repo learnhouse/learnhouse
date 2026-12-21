@@ -84,7 +84,12 @@ AI_MONTHLY_CAP_REACHED = "AI_MONTHLY_CAP_REACHED"
 
 def ai_feature_for_pricing(pricing_feature: str) -> Optional[str]:
     """The switch that governs a pricing feature (None: only the master switch)."""
-    return _BY_PRICING.get(pricing_feature)
+    if pricing_feature in _BY_PRICING:
+        return _BY_PRICING[pricing_feature]
+    from src.services.ai.pricing import FEATURES
+
+    row = FEATURES.get(pricing_feature)
+    return (row.switch or None) if row else None
 
 
 def _obj(value: Any) -> dict:
@@ -107,6 +112,22 @@ def ai_feature_switches(config: Optional[dict]) -> dict[str, bool]:
     if toggle.get("copilot_enabled") is False:
         switches["ask_ai"] = False
     return switches
+
+
+# Parts of the AI toggle only admins may read.
+_PRIVATE_AI_KEYS = frozenset({"monthly_credit_cap", "ee"})
+
+
+def without_private_ai_settings(config: Optional[dict]) -> dict:
+    """The org config without what only its admins may read. Members (and, by
+    slug, anyone) get the rest."""
+    out = dict(_obj(config))
+    for section in ("admin_toggles", "features"):
+        toggles = out.get(section)
+        ai = toggles.get("ai") if isinstance(toggles, dict) else None
+        if isinstance(ai, dict) and _PRIVATE_AI_KEYS & ai.keys():
+            out[section] = {**toggles, "ai": {k: v for k, v in ai.items() if k not in _PRIVATE_AI_KEYS}}
+    return out
 
 
 def monthly_credit_cap(config: Optional[dict]) -> int:
@@ -135,7 +156,17 @@ def resolve_ai_settings(config: Optional[dict], org_id: int = 0) -> dict:
         "features": {key: bool(master["enabled"]) and on for key, on in switches.items()},
         "ask_ai_staff_only": bool(toggle.get("ask_ai_staff_only", False)),
         "monthly_credit_cap": monthly_credit_cap(config),
+        **_ee_ai_settings(config),
     }
+
+
+def _ee_ai_settings(config: Optional[dict]) -> dict:
+    """Settings Enterprise features keep in the AI toggle, resolved by EE.
+    None without it."""
+    from src.core.ee_hooks import get_ee_hooks
+
+    hook = getattr(get_ee_hooks(), "resolve_ai_settings", None)
+    return hook(config) if hook else {}
 
 
 def public_ai_state(config: Optional[dict], org_id: int = 0) -> dict:
@@ -157,7 +188,7 @@ def _labels() -> dict[str, str]:
         "ai_editor": "The AI Editor",
         "course_builder": "The AI course builder",
         "editor_ai": "AI writing in the editor",
-        "magic_blocks": "Magic blocks",
+        "magic_blocks": "AI interactive blocks",
         "quiz_generation": "AI quiz and flashcard generation",
         "assignment_generation": "AI assignment generation",
         "course_import": "AI course import",
@@ -227,6 +258,11 @@ async def _load_config(org_id: int, db) -> Optional[dict]:
     if not isinstance(row, OrganizationConfig):
         return None
     return row.config if isinstance(row.config, dict) else {}
+
+
+async def load_org_config(org_id: int, db) -> Optional[dict]:
+    """The org's stored config (None without one), as the AI switches read it."""
+    return await _load_config(org_id, db)
 
 
 async def is_org_staff(user_id: Optional[int], org_id: int, db) -> bool:

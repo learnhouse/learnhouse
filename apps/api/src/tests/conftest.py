@@ -28,15 +28,6 @@ os.environ["TESTING"] = "true"
 # same function. Tests that need 'saas' or 'ee' patch it explicitly.
 os.environ["LEARNHOUSE_DISABLE_EE"] = "1"
 
-# Pin the demo organization off for the whole suite.
-#
-# config.py calls load_dotenv() while parsing, so a developer running the local
-# demo stack has LEARNHOUSE_DEMO_ENABLED=1 in apps/api/.env and it leaks into
-# the test process. The demo scheduler then starts a background task, and
-# tests that assert on the application's task lifecycle fail on that machine
-# and nowhere else. Tests that need the feature on enable it themselves.
-os.environ["LEARNHOUSE_DEMO_ENABLED"] = "0"
-
 # The signup fake-email check does live DNS lookups; tests of it turn it on
 # themselves with a stubbed resolver.
 os.environ["LEARNHOUSE_FAKE_EMAIL_CHECK"] = "0"

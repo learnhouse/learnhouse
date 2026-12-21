@@ -132,6 +132,9 @@ async def load(ctx: ToolContext, kind: str, uuid: str) -> Any:
 
     Raises 400 for an id of the wrong kind and 404 for one that is missing or
     belongs elsewhere (the two look the same on purpose)."""
+    if kind == "assignment" and isinstance(uuid, str) and uuid.startswith(KINDS["activity"].prefix):
+        # An assignment is often known by its page: the activity id stands for it.
+        return await _assignment_of_activity(ctx, uuid)
     _check_prefix(kind, uuid)
     spec = KINDS[kind]
     model = _model(spec.model)
@@ -144,6 +147,21 @@ async def load(ctx: ToolContext, kind: str, uuid: str) -> Any:
         raise not_found(kind, uuid)
     if not await _in_org(ctx, kind, row):
         raise not_found(kind, uuid)
+    return row
+
+
+async def _assignment_of_activity(ctx: ToolContext, activity_uuid: str) -> Any:
+    from src.db.courses.assignments import Assignment
+
+    activity = await load(ctx, "activity", activity_uuid)
+    row = (
+        await ctx.db_session.execute(select(Assignment).where(Assignment.activity_id == activity.id))
+    ).scalars().first()
+    if row is None or row.org_id != ctx.org.id:
+        raise HTTPException(
+            status_code=404,
+            detail=f"'{activity_uuid}' is not an assignment page, or its assignment is missing.",
+        )
     return row
 
 

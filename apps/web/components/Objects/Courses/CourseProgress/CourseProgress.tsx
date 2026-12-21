@@ -5,7 +5,7 @@ import { getUriWithOrg } from '@services/config/config'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import { ChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
+import { ChapterEmoji, ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 
 interface CourseProgressProps {
   course: any
@@ -104,7 +104,11 @@ const CourseProgress: React.FC<CourseProgressProps> = ({ course, orgslug, isOpen
                         <Square size={18} className="stroke-[2] text-gray-300" />
                       )}
                       <div className="flex items-center space-x-2">
-                        {getActivityTypeIcon(activity.activity_type, activity.activity_sub_type)}
+                        <ItemEmoji
+                          item={activity}
+                          className="w-4 text-center"
+                          fallback={getActivityTypeIcon(activity.activity_type, activity.activity_sub_type)}
+                        />
                         <span className="text-gray-700 group-hover:text-gray-900">
                           {activity.name}
                         </span>

@@ -688,7 +688,11 @@ async def test_delete_activity(registry, db, org, admin_user, course, chapter, a
     done = await call(registry, ctx_for(db, org, admin_user, approved=True), "delete_activity", {"activity_uuid": "activity_test"})
     assert done.status == "executed", done.reason
     assert done.result["chapter"]["uuid"] == "chapter_test"
-    assert (await db.execute(select(Activity))).scalars().all() == []
+    assert (await db.execute(select(Activity).where(Activity.course_id == course.id))).scalars().all() == []
+    assert (await db.execute(select(ChapterActivity))).scalars().all() == []
+    assert done.result["undo"] == {
+        "tool": "restore_course_items", "args": {"course_uuid": "course_test", "removed": ["activity_test"]},
+    }
 
 
 def test_catalog_metadata():
@@ -698,6 +702,7 @@ def test_catalog_metadata():
         "create_course_update", "create_chapter", "update_chapter", "delete_chapter",
         "move_course_items", "create_activity", "create_activities", "create_media_activity",
         "update_activity", "delete_activity",
+        "set_course_emojis",
     }
     for spec in specs.values():
         assert len(spec.description) <= 450, spec.name

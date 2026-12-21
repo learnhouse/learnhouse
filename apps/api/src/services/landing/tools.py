@@ -73,13 +73,18 @@ async def _validate(ctx: ToolContext, doc: dict) -> dict:
 async def _write(ctx: ToolContext, page: LandingPage, doc: dict, summary: str) -> dict:
     clean = await _validate(ctx, doc)
     by = "atlas" if ctx.surface == "agent" else "api"
+    step = await service.add_step(ctx.db_session, page, ctx.user, summary) if clean != page.draft else None
     page = await service.agent_write(ctx.db_session, page, clean, ctx.user, summary=summary, by=by)
-    return changed(
+    out = changed(
         summary,
-        page={"kind": "landing_page", "uuid": page.page_uuid, "name": page.title or "Home", "url": BUILDER_PATH + (f"?page={page.page_uuid}" if page.slug else "")},
+        page={"kind": "landing_page", "uuid": page.page_uuid, "name": page.title or "Home", "url": BUILDER_PATH + (f"?page={page.page_uuid}" if page.slug else ""),
+              "slug": page.slug},
         draft_revision=page.draft_revision,
         review="Saved as a draft. The member reviews the changes in the page builder before publishing (publish_landing_page).",
     )
+    if step is not None:
+        out["undo"] = {"tool": "restore_landing_version", "args": {"page": page.page_uuid, "version_uuid": step.version_uuid}}
+    return out
 
 
 def _ctx_page(page: LandingPage) -> dict:
@@ -151,7 +156,10 @@ class VersionsParams(PageRef):
 async def _list_versions(ctx: ToolContext, p: VersionsParams) -> dict:
     page = await _page(ctx, p.page)
     rows = (await ctx.db_session.execute(
-        select(LandingPageVersion).where(LandingPageVersion.page_id == page.id).order_by(LandingPageVersion.id.desc()).limit(50)
+        select(LandingPageVersion)
+        .where(LandingPageVersion.page_id == page.id, LandingPageVersion.kind != service.STEP_KIND)
+        .order_by(LandingPageVersion.id.desc())
+        .limit(50)
     )).scalars().all()
     return {"items": [service.version_summary(v) for v in rows], "total": len(rows), "page": _ctx_page(page)}
 
@@ -340,13 +348,33 @@ class RestyleParams(PageRef):
         return self
 
 
+# The organization theme names corners and weights its own way; a page
+# theme written from it (or from read_site_design) can use either.
+_RADIUS_WORDS = {"sharp": "sm", "soft": "md", "round": "lg", "rounded": "lg", "pill": "full", "square": "none"}
+_WEIGHT_WORDS = {"medium": "500", "semibold": "600", "bold": "700", "extrabold": "800", "black": "800"}
+
+
+def _page_theme_words(changes: dict) -> dict:
+    out = dict(changes)
+    radius = out.get("radius")
+    if isinstance(radius, str) and radius.lower() in _RADIUS_WORDS:
+        out["radius"] = _RADIUS_WORDS[radius.lower()]
+    weight = out.get("headingWeight")
+    if isinstance(weight, int):
+        weight = str(weight)
+    if isinstance(weight, str):
+        weight = _WEIGHT_WORDS.get(weight.lower(), weight)
+        out["headingWeight"] = weight if weight in ("500", "600", "700", "800") else ("500" if weight < "500" else "800")
+    return out
+
+
 def _restyled(theme: dict, preset: Optional[str], changes: Optional[dict]) -> dict:
     out = theme
     try:
         if preset:
             out = recipes.apply_theme(out, PRESETS[preset])
         if changes:
-            out = recipes.apply_theme(out, changes)
+            out = recipes.apply_theme(out, _page_theme_words(changes))
     except Exception as e:  # pydantic ValidationError
         raise HTTPException(status_code=400, detail=f"Invalid theme: {e}")
     return out
@@ -418,7 +446,11 @@ async def _restore(ctx: ToolContext, p: RestoreParams) -> dict:
     v = (await ctx.db_session.execute(select(LandingPageVersion).where(LandingPageVersion.version_uuid == p.version_uuid, LandingPageVersion.page_id == page.id))).scalars().first()
     if v is None:
         raise HTTPException(status_code=404, detail="No such version for this page (list_landing_versions).")
-    return await _write(ctx, page, copy.deepcopy(v.doc), f"Restored '{v.label or v.kind}' into the draft")
+    if v.kind == service.STEP_KIND:
+        summary = f"Took back: {v.label}" if v.label else "Put the page back as it was"
+    else:
+        summary = f"Restored '{v.label or v.kind}' into the draft"
+    return await _write(ctx, page, copy.deepcopy(v.doc), summary)
 
 
 class PublishParams(PageRef):
@@ -541,22 +573,79 @@ class UpdateThemeParams(BaseModel):
     theme: dict = Field(default_factory=dict, description="Theme options to change (merged): accent_mode, accent_color, header_style, radius, heading_font, button_style, card_style, density, background, secondary_color, neutral, type_scale, heading_weight, button_shape, elevation, link_style, header_layout, footer_style, image_style, public_scheme, dark_accent.")
 
 
+def planned_theme(current: dict, preset: Optional[str], color: Optional[str], font: Optional[str], theme: Optional[dict]) -> dict:
+    """The theme state an update_org_theme call asks for, from the current one."""
+    from src.services.orgs.theme import THEME_PRESETS, preset_state
+
+    if preset is not None and preset not in THEME_PRESETS:
+        raise HTTPException(status_code=400, detail=f"No preset '{preset}'. Presets: {', '.join(THEME_PRESETS)}")
+    state = preset_state(preset) if preset else copy.deepcopy(current)
+    if color is not None:
+        state["color"] = color
+    if font is not None:
+        state["font"] = font
+    if theme:
+        state["theme"] = {**state["theme"], **theme, "preset": theme.get("preset", "custom" if not preset else preset)}
+    return state
+
+
+async def theme_preview(db: Any, org_id: int, args: dict) -> dict:
+    """Current and planned theme for an approval card. Raises on bad args."""
+    from src.services.orgs.theme import current_theme_state
+
+    p = UpdateThemeParams.model_validate(args)
+    cfg = await service._org_config(db, org_id)
+    before = current_theme_state((cfg.config if cfg else None) or {})
+    after = planned_theme(before, p.preset, p.color, p.font, p.theme)
+    return {"before": before, "after": after}
+
+
 async def _update_theme(ctx: ToolContext, p: UpdateThemeParams) -> dict:
-    from src.services.orgs.theme import THEME_PRESETS, current_theme_state, preset_state, update_org_theme_config
+    from src.services.orgs.theme import current_theme_state, update_org_theme_config
 
     cfg = await service._org_config(ctx.db_session, ctx.org.id)
-    if p.preset is not None and p.preset not in THEME_PRESETS:
-        raise HTTPException(status_code=400, detail=f"No preset '{p.preset}'. Presets: {', '.join(THEME_PRESETS)}")
-    state = preset_state(p.preset) if p.preset else current_theme_state((cfg.config if cfg else None) or {})
-    if p.color is not None:
-        state["color"] = p.color
-    if p.font is not None:
-        state["font"] = p.font
-    if p.theme:
-        state["theme"] = {**state["theme"], **p.theme, "preset": p.theme.get("preset", "custom" if not p.preset else p.preset)}
+    before = current_theme_state((cfg.config if cfg else None) or {})
+    state = planned_theme(before, p.preset, p.color, p.font, p.theme)
     out = await update_org_theme_config(ctx.request, state, ctx.org.id, ctx.user, ctx.db_session)
-    return changed("Updated the organization theme" + (f" from the '{p.preset}' preset" if p.preset else ""), theme=out["theme"], color=out["color"], font=out["font"],
-                   page={"kind": "organization", "uuid": ctx.org.org_uuid, "name": "Branding", "url": "/dash/org/settings/branding"})
+    after = {"color": out["color"], "font": out["font"], "theme": out["theme"]}
+    moved = {k: after["theme"].get(k) for k in after["theme"] if after["theme"].get(k) != before["theme"].get(k) and k != "preset"}
+    result = changed(
+        "Updated the organization theme" + (f" from the '{p.preset}' preset" if p.preset else ""),
+        theme=out["theme"], color=out["color"], font=out["font"],
+        before={"color": before["color"], "font": before["font"], "heading_font": before["theme"].get("heading_font", "")},
+        after={"color": after["color"], "font": after["font"], "heading_font": after["theme"].get("heading_font", "")},
+        changed_options=moved,
+        page={"kind": "organization", "uuid": ctx.org.org_uuid, "name": "Branding", "url": "/dash/org/settings/branding"},
+    )
+    if before != after:
+        result["undo"] = {"tool": "update_org_theme", "args": {"color": before["color"], "font": before["font"], "theme": before["theme"]}}
+    return result
+
+
+# ─── for tool modules outside this file ──────────────────────────────────────
+
+
+async def load_page(ctx: ToolContext, ref: str) -> LandingPage:
+    """A page of the org by 'home', its address or page_uuid (404 otherwise)."""
+    return await _page(ctx, ref)
+
+
+async def write_draft(ctx: ToolContext, page: LandingPage, doc: dict, summary: str) -> dict:
+    """Validate ``doc`` and save it as the page's draft; the tool result."""
+    return await _write(ctx, page, doc, summary)
+
+
+async def org_config(db: Any, org_id: int) -> Any:
+    return await service._org_config(db, org_id)
+
+
+async def org_pages(db: Any, org_id: int) -> list[LandingPage]:
+    return await service._pages(db, org_id)
+
+
+def landing_spec(name: str, description: str, params, tier: ActionTier, fn, title: str, **kw) -> ToolSpec:
+    """A tool with the landing tools' rights: org admins and page editors."""
+    return _spec(name, description, params, tier, fn, title, **kw)
 
 
 # ─── specs ────────────────────────────────────────────────────────────────────

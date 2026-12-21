@@ -8,7 +8,7 @@ import { useFirstCourse } from './useFirstCourse'
 
 /**
  * The launch plan's first step, done in one click: a ready draft from the
- * template (opens in the editor) or the AI course builder. Replaces the
+ * template (opens in the editor) or AI. Replaces the
  * "Do it" link that only led to a chooser.
  */
 export default function FirstCourseActions({ onStart }: { onStart?: () => void }) {

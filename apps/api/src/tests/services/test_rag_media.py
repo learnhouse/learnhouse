@@ -152,7 +152,7 @@ class TestTranscribe:
         assert _status(video)["status"] == TranscriptStatus.NO_SPEECH
         assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
         # Final for this file: a manual re-index does not pay to try again.
-        assert not media._retryable(_status(video))
+        assert not media.is_retryable(_status(video))
 
     async def test_no_audio_track_is_recorded_before_any_charge(self, db, video, ai, monkeypatch):
         from src.services.ai import captions as cap

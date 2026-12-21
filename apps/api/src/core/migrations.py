@@ -29,6 +29,7 @@ pods instead of serving errors.
 import importlib
 import logging
 import os
+import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -40,8 +41,9 @@ from alembic.config import Config
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from alembic.script import ScriptDirectory
-from sqlalchemy import Enum, MetaData, create_engine, inspect, text
+from sqlalchemy import Boolean, Enum, MetaData, bindparam, create_engine, inspect, text
 from sqlalchemy.engine import Connection
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.pool import NullPool
 from sqlmodel import SQLModel
 
@@ -55,6 +57,10 @@ _MODEL_PACKAGES = (("src/db", "src.db"), ("ee/db", "ee.db"))
 
 # Key in the Alembic config attributes under which migrations defer index builds.
 DEFERRED_INDEXES = "deferred_indexes"
+# Same for statements that lock a table everyone reads (dropping a table that
+# references it, changing its columns): run after the commit, one short
+# transaction each, instead of holding that lock until every migration is done.
+AFTER_COMMIT = "after_commit"
 
 
 class SchemaMigrationError(RuntimeError):
@@ -116,8 +122,10 @@ def sync_database_url(url: Optional[str] = None) -> str:
 def alembic_config(
     connection: Optional[Connection] = None,
     deferred_indexes: Optional[list[tuple[str, str, list[str]]]] = None,
+    after_commit: Optional[list[str]] = None,
 ) -> Config:
-    config = Config(str(API_DIR / "alembic.ini"))
+    # pyproject.toml names the migration folders: core's, and EE's when present.
+    config = Config(str(API_DIR / "alembic.ini"), toml_file=str(API_DIR / "pyproject.toml"))
     config.set_main_option("script_location", str(API_DIR / "migrations"))
     # migrations/env.py runs on this connection (inside our transaction and
     # lock) and leaves the app's logging alone.
@@ -127,7 +135,28 @@ def alembic_config(
     # is built concurrently once the migration transaction has committed.
     if deferred_indexes is not None:
         config.attributes[DEFERRED_INDEXES] = deferred_indexes
+    if after_commit is not None:
+        config.attributes[AFTER_COMMIT] = after_commit
     return config
+
+
+def _forget_absent_edition(connection: Connection) -> None:
+    """Going from the Enterprise Edition to an image without it: its tables
+    stay, but its migrations are gone and Alembic refuses a revision it can't
+    find. Drop that row (EE's migrations check the live schema, so installing
+    it again picks up from there). A database whose core revision is unknown
+    belongs to a newer release and is still refused."""
+    if (API_DIR / "ee").is_dir():
+        return
+    known = {script.revision for script in ScriptDirectory.from_config(alembic_config()).walk_revisions()}
+    current = set(current_revisions(connection))
+    unknown = sorted(current - known)
+    if unknown and current & known:
+        logger.warning("Forgetting revisions of an edition that is not installed: %s", ", ".join(unknown))
+        connection.execute(
+            text("DELETE FROM alembic_version WHERE version_num IN :revs").bindparams(bindparam("revs", expanding=True)),
+            {"revs": unknown},
+        )
 
 
 def head_revisions() -> list[str]:
@@ -372,6 +401,57 @@ def build_indexes_concurrently(engine, indexes: list[tuple]) -> list[str]:
     return built
 
 
+def leftover_required_columns(connection: Connection, metadata: MetaData) -> list[str]:
+    """Statements that stop the database asking for a value the models no
+    longer give: a column a release removed can stay behind as NOT NULL without
+    a default (an install made by ``create_all``, a drop that did not run), and
+    then every insert into its table fails. No data is touched."""
+    quote = connection.dialect.identifier_preparer.quote
+    statements = []
+    for (_schema, table), columns in sorted(inspect(connection).get_multi_columns().items(), key=lambda x: x[0][1]):
+        known = metadata.tables.get(table)
+        names = {column.name for column in known.columns} if known is not None else set()
+        for column in columns if known is not None else ():
+            if column["name"] in names or column["nullable"] or column.get("default") is not None:
+                continue
+            # A boolean keeps answering False, for servers that still read it.
+            change = "SET DEFAULT false" if isinstance(column["type"], Boolean) else "DROP NOT NULL"
+            statements.append(f"ALTER TABLE {quote(table)} ALTER COLUMN {quote(column['name'])} {change}")
+    return statements
+
+
+# How long one of these waits for its table before letting the queries queued
+# behind it through, and how many times it tries again.
+AFTER_COMMIT_LOCK_TIMEOUT = "3s"
+AFTER_COMMIT_TRIES = 10
+
+
+def run_after_commit(engine, statements: list[str], *, pause: float = 1.0) -> list[str]:
+    """Run each statement on its own, giving way when its table is busy.
+    A failure is logged, not raised. Returns what ran."""
+    done: list[str] = []
+    if not statements:
+        return done
+    with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+        if engine.dialect.name == "postgresql":
+            connection.exec_driver_sql(f"SET lock_timeout = '{AFTER_COMMIT_LOCK_TIMEOUT}'")
+        for statement in statements:
+            for attempt in range(1, AFTER_COMMIT_TRIES + 1):
+                try:
+                    connection.exec_driver_sql(statement)
+                    done.append(statement)
+                    break
+                except OperationalError as exc:
+                    if attempt == AFTER_COMMIT_TRIES:
+                        logger.error("Schema change not applied, its table stayed busy (%s): %s", statement, exc)
+                    else:
+                        time.sleep(pause)
+                except Exception as exc:
+                    logger.error("Schema change not applied (%s): %s", statement, exc)
+                    break
+    return done
+
+
 def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = None) -> SchemaReport:
     """Bring the database at ``url`` (default: the configured one) to the
     code's schema. Raises SchemaMigrationError when it can't."""
@@ -381,6 +461,7 @@ def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = N
         exclude = frozenset() if _ensure_extensions(engine) else frozenset(_vector_tables(metadata))
         heads = head_revisions()
         deferred: list[tuple[str, str, list[str]]] = []
+        after_commit: list[str] = []
         with engine.connect() as lock_connection, _migration_lock(lock_connection):
             with engine.begin() as connection:
                 report = SchemaReport(state="stamped", before=current_revisions(connection))
@@ -396,7 +477,8 @@ def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = N
                     report.reconciled, report.skipped = reconcile(connection, metadata, exclude_tables=exclude)
                     command.stamp(alembic_config(connection), "heads")
                 else:
-                    command.upgrade(alembic_config(connection, deferred), "heads")
+                    _forget_absent_edition(connection)
+                    command.upgrade(alembic_config(connection, deferred, after_commit), "heads")
                     # Safety net for a migration someone forgot. Indexes are
                     # left to migrations here: building one can lock a large
                     # table for a while on a live database.
@@ -407,7 +489,14 @@ def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = N
                 if report.after != heads:
                     raise SchemaMigrationError(f"database at {report.after} after migrating, expected {heads}")
             # Still under the lock, so another replica doesn't start the same
-            # builds.
+            # changes and builds.
+            run_after_commit(engine, after_commit)
+            try:
+                with engine.connect() as connection:
+                    leftovers = leftover_required_columns(connection, metadata)
+                run_after_commit(engine, leftovers)
+            except Exception:
+                logger.exception("Could not check for columns the models no longer have")
             # Unique indexes a failed or killed build left missing or invalid
             # (not already queued by a migration just now).
             # Best effort: a failed check must never stop the API starting.

@@ -6,28 +6,19 @@ import { DownloadSimple, Info, Plus } from '@phosphor-icons/react'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import dynamic from 'next/dynamic'
 import CourseCreationTypeSelector from '@components/Objects/Modals/Course/Create/CourseCreationTypeSelector'
+import { useAICourse } from '@components/Objects/Modals/Course/Create/useAICourse'
 import { ImportTypeSelector } from '@components/Objects/Modals/Course/Import'
 
-// The create / AI / import flows only run once their modal opens; loading
-// them on demand keeps their form, upload and AI code out of the courses
-// page's first download.
+// The create / import flows only run once their modal opens; loading them on
+// demand keeps their form and upload code out of the courses page's first
+// download.
 const CreateCourseModal = dynamic(() => import('@components/Objects/Modals/Course/Create/CreateCourse'))
-const AICourseCreationModal = dynamic(
-  () => import('@components/Objects/Modals/Course/Create/AICourse/AICourseCreationModal'),
-  { ssr: false }
-)
-// With EE the AI option opens the course builder (the same creator on the
-// Atlas engine: sessions in Atlas history, runs that survive closing it).
-// Open-source builds keep the classic creator above.
-const CourseBuilderModal = dynamic(() => import('@ee/components/Atlas/CourseBuilder/CourseBuilderModal'), { ssr: false })
-import { COURSE_BUILDER_AVAILABLE } from '@ee/components/Atlas/CourseBuilder/availability'
 const LearnHouseCourseImport = dynamic(() => import('@components/Objects/Modals/Course/Import/LearnHouseCourseImport'))
 const LmsCourseImport = dynamic(() => import('@components/Objects/Modals/Course/Import/LmsCourseImport'))
 const ScormCourseImport = dynamic(() => import('@ee/components/Modals/ScormCourseImport'))
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { BTN_GHOST } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { usePlan } from '@components/Hooks/usePlan'
-import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
@@ -36,8 +27,8 @@ export type CreationType = 'scratch' | 'ai' | 'migrate'
 type ImportStep = 'select' | 'scorm' | 'learnhouse' | 'lms'
 
 // The header actions of the courses page: Import + New course, and every
-// modal those open (pick how to start, the blank form, the AI builder, the
-// import flavours).
+// modal those open (pick how to start, the blank form, the AI
+// creator, the import flavours).
 export default function CourseCreationModals({
   orgslug,
   orgId,
@@ -65,11 +56,9 @@ export default function CourseCreationModals({
   const router = useRouter()
   const { track } = useLHAnalytics('dashboard')
   const currentPlan = usePlan()
-  const session = useLHSession() as any
-  const accessToken = session?.data?.tokens?.access_token
+  const ai = useAICourse(onCreated)
 
   const [creationStep, setCreationStep] = React.useState<CreationStep>('select')
-  const [aiOpen, setAiOpen] = React.useState(false)
   const [importOpen, setImportOpen] = React.useState(false)
   const [importStep, setImportStep] = React.useState<ImportStep>('select')
 
@@ -97,7 +86,7 @@ export default function CourseCreationModals({
     track(AnalyticsEvent.CourseCreationTypeSelected, { creation_type: type, source })
     if (type === 'ai') {
       onOpenChange(false)
-      setAiOpen(true)
+      ai.start()
     } else if (type === 'migrate') {
       onOpenChange(false)
       router.push(getUriWithOrg(orgslug, '/dash/courses/migrate'))
@@ -202,31 +191,7 @@ export default function CourseCreationModals({
       />
       {newCourseButton}
 
-      {COURSE_BUILDER_AVAILABLE ? (
-        aiOpen && (
-          <CourseBuilderModal
-            isOpen={aiOpen}
-            onClose={() => {
-              setAiOpen(false)
-              onCreated()
-            }}
-            orgId={orgId}
-            orgslug={orgslug}
-            accessToken={accessToken}
-          />
-        )
-      ) : (
-        <AICourseCreationModal
-          isOpen={aiOpen}
-          onClose={() => {
-            setAiOpen(false)
-            onCreated()
-          }}
-          orgId={orgId}
-          orgslug={orgslug}
-          accessToken={accessToken}
-        />
-      )}
+      {ai.modal}
     </>
   )
 }

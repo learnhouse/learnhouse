@@ -227,7 +227,6 @@ export const SDK_UNTYPED_PREFIXES = [
   '/api/v1/internal',
   '/api/v1/cloud_internal',
   '/api/v1/dev',
-  '/api/v1/demo',
   '/api/v1/ee',
   '/api/v1/admin',
 ]

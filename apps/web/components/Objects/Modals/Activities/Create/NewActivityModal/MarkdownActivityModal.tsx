@@ -2,11 +2,13 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ActivityField, ModalFormActions, useModalFormId } from '../../activityFormKit'
+import { ItemEmojiButton } from '@components/Dashboard/Pages/Course/EditCourseStructure/DraggableElements/ChapterEmojiButton'
 
 function MarkdownActivityModal({ submitActivity, chapterId, course }: any) {
   const { t } = useTranslation()
   const formId = useModalFormId()
   const [activityName, setActivityName] = useState('')
+  const [emoji, setEmoji] = useState('')
   const [markdownUrl, setMarkdownUrl] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -24,6 +26,7 @@ function MarkdownActivityModal({ submitActivity, chapterId, course }: any) {
         published_version: 1,
         version: 1,
         course_id: course.id,
+        ...(emoji ? { extra_metadata: { emoji } } : {}),
       })
     } finally {
       setIsSubmitting(false)
@@ -33,16 +36,19 @@ function MarkdownActivityModal({ submitActivity, chapterId, course }: any) {
   return (
     <form id={formId} onSubmit={handleSubmit} className="space-y-4">
       <ActivityField label={t('activities.modal.activity_name')} htmlFor="markdown-activity-name">
-        <input
-          id="markdown-activity-name"
-          autoFocus
-          value={activityName}
-          onChange={(e) => setActivityName(e.target.value)}
-          type="text"
-          required
-          placeholder={t('activities.modal.enter_name')}
-          className={INPUT}
-        />
+        <div className="flex items-center gap-2">
+          <ItemEmojiButton emoji={emoji} onChange={setEmoji} />
+          <input
+            id="markdown-activity-name"
+            autoFocus
+            value={activityName}
+            onChange={(e) => setActivityName(e.target.value)}
+            type="text"
+            required
+            placeholder={t('activities.modal.enter_name')}
+            className={INPUT}
+          />
+        </div>
       </ActivityField>
       <ActivityField
         label={t('activities.modal.markdown_url')}

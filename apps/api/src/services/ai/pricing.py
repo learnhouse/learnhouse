@@ -113,6 +113,19 @@ MODEL_PRICES: dict[str, ModelPrice | DatedPrice] = {
     "gemini-3-pro-image-preview": ModelPrice(input=2.00, output=12.00, image_output=120.00),
     "gemini-2.5-flash-image": ModelPrice(input=0.30, output=2.50, image_output=30.00),  # ~$0.039 / image
     # Speech (TTS): text in, audio tokens out (~25 audio tokens per second).
+    # The current speech models. Audio is 25 tokens a second (1,500 a minute); both
+    # double on 2027-01-01 (https://ai.google.dev/gemini-api/docs/pricing). Without a
+    # row of their own they fell back to the text model's price, under half the cost.
+    "gemini-3.8-flash-tts": DatedPrice(
+        ModelPrice(input=0.50, output=9.00, audio_output=9.00),
+        date(2027, 1, 1),
+        ModelPrice(input=1.00, output=18.00, audio_output=18.00),
+    ),
+    "gemini-3.8-flash-lite-tts": DatedPrice(
+        ModelPrice(input=0.50, output=6.00, audio_output=6.00),
+        date(2027, 1, 1),
+        ModelPrice(input=1.00, output=12.00, audio_output=12.00),
+    ),
     "gemini-2.5-flash-preview-tts": ModelPrice(input=0.50, output=10.00, audio_output=10.00),
     "gemini-2.5-pro-preview-tts": ModelPrice(input=1.00, output=20.00, audio_output=20.00),
     "gemini-3.1-flash-tts-preview": ModelPrice(input=1.00, output=20.00, audio_output=20.00),
@@ -293,6 +306,8 @@ class FeaturePrice:
     # What a typical request charges (its p50 usage fixture at today's price),
     # when that is above the minimum: what the customer sees as "About N credits".
     typical: int = 0
+    # The AI switch (ai_features) that governs it, for rows an edition adds.
+    switch: str = ""
 
     @property
     def shown(self) -> int:
@@ -340,7 +355,8 @@ FEATURES: dict[str, FeaturePrice] = {
         _f("messaging_agent", "AI messaging agent", 2, "reply", metered=True, group="learners"),
         # Media.
         _f("podcast_script", "Podcast script", 1, "script", metered=True, group="media", typical=3, p90_cost_usd=0.0135),
-        _f("podcast_audio", "Podcast / voice audio", 4, "minute", metered=True, group="media", p90_cost_usd=0.0159),
+        # A minute of speech costs $0.0135 today and $0.027 from 2027-01-01.
+        _f("podcast_audio", "Podcast / voice audio", 6, "minute", metered=True, group="media", p90_cost_usd=0.0275),
         _f("captions", "Video captions", 1, "minute", metered=True, group="media"),
         _f("video_chapters", "Video chapters", 1, "request", metered=True, group="media"),
         # Live sessions (EE): summary of a recording's transcript (transcription uses "captions").
@@ -360,6 +376,11 @@ FEATURES: dict[str, FeaturePrice] = {
            note="Included: not charged"),
     ]
 }
+
+
+def register_features(rows: Iterable[FeaturePrice]) -> None:
+    """Add price rows for features an optional edition brings."""
+    FEATURES.update({row.key: row for row in rows})
 
 
 def feature(key: str) -> FeaturePrice:
@@ -474,3 +495,13 @@ def model_price_table(on: Optional[date] = None) -> list[dict[str, Any]]:
             }
         )
     return out
+
+
+def _load_edition_features() -> None:
+    """The module adds its rows with ``register_features`` as it is imported."""
+    from src.core.ee_hooks import get_ee_module
+
+    get_ee_module("ee.services.ai_prices")
+
+
+_load_edition_features()

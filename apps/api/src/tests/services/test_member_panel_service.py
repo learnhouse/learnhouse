@@ -111,27 +111,6 @@ async def test_target_outside_the_org_is_not_found(db, org, other_org, admin_use
     assert exc.value.status_code == 404
 
 
-async def test_demo_org_hides_other_visitors(db, org, admin_user):
-    org.is_demo = True
-    db.add(org)
-    await db.commit()
-    await _add_user(db, 31, org_id=org.id, signup_method="email")
-    await _add_user(db, 32, org_id=org.id, signup_method="demo")
-
-    with pytest.raises(HTTPException) as exc:
-        await get_member_activity(org.id, 31, admin_user, db)
-    assert exc.value.status_code == 404
-    page = await get_member_activity(org.id, 32, admin_user, db)
-    assert page["total"] == 0
-
-    # Seeded students are readable, but two-factor is never resettable there.
-    db.add(UserMFA(user_id=32, confirmed_at=NOW, creation_date=NOW, update_date=NOW))
-    await db.commit()
-    summary = await get_member_summary(org.id, 32, admin_user, db)
-    assert summary["security"]["mfa_enabled"] is True
-    assert summary["security"]["can_reset_mfa"] is False
-
-
 # ---------------------------------------------------------------------------
 # Summary
 # ---------------------------------------------------------------------------

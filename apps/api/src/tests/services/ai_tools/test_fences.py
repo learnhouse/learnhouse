@@ -573,3 +573,25 @@ def test_exercise_file_errors():
         with pytest.raises(HTTPException) as e:
             markdown_to_doc(f"```exercise\nTask.\n{body}\n```")
         assert error in e.value.detail, body
+
+
+def test_experience_fence_holds_typed_blocks():
+    block = '{"type": "myth_fact", "title": "Myth?", "statements": [{"text": "Yes", "is_true": true}, {"text": "No", "is_true": false}]}'
+    alone = markdown_to_doc(f"Before\n\n```experience\n{block}\n```\n\nAfter")
+    d.check_loadable(alone)
+    assert [n["type"] for n in alone["content"]][0] == "paragraph" and len(alone["content"]) == 3
+    many = markdown_to_doc(f'```blocks\n{{"blocks": [{block}, {{"type": "markdown", "markdown": "Text"}}]}}\n```')
+    d.check_loadable(many)
+    assert many["content"][0]["type"] == alone["content"][1]["type"] and many["content"][1]["type"] == "paragraph"
+
+
+@pytest.mark.parametrize("markdown,problem", [
+    ("```experience\n{not json\n```", "not valid JSON"),
+    ("```experience\n[]\n```", "write one block"),
+    ('```experience\n{"type": "nothing"}\n```', "unknown block type"),
+    ('> ```experience\n> {"type": "divider"}\n> ```', "top level"),
+])
+def test_experience_fence_says_what_is_wrong(markdown, problem):
+    with pytest.raises(HTTPException, match="(?s)experience") as e:
+        markdown_to_doc(markdown)
+    assert problem in str(e.value.detail)

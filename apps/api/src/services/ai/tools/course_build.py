@@ -58,6 +58,7 @@ from src.services.ai.tools.content_edit import load_editable, save
 from src.services.ai.tools.markdown import MAX_CHARS, Converted, convert, doc_to_markdown
 from src.services.ai.tools.progress import report_progress
 from src.services.ai.tools.results import changed
+from src.services.courses.emojis import NewEmoji, emoji_of, emoji_patch, new_item_emoji
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,7 @@ class ActivitySpec(BaseModel):
         description="Your stable id for this activity, so a later build updates it instead of adding another.",
     )
     name: str = Field(..., min_length=1, max_length=200, description="Activity name (assignment title).")
+    emoji: NewEmoji = None
     markdown: str | None = Field(None, max_length=MAX_CHARS, description="page: Markdown, rich fences included.")
     blocks: list[dict[str, Any]] | None = Field(
         None, max_length=bs.MAX_BLOCKS,
@@ -158,6 +160,7 @@ class ActivitySpec(BaseModel):
 class ChapterSpec(BaseModel):
     key: str | None = Field(None, min_length=1, max_length=100, description="Your stable id for this chapter.")
     name: str = Field(..., min_length=1, max_length=200)
+    emoji: NewEmoji = None
     description: str | None = Field(None, max_length=1000)
     activities: list[ActivitySpec] = Field(default_factory=list, max_length=MAX_ACTIVITIES)
 
@@ -268,7 +271,7 @@ class Plan:
     chapters: list[PlannedChapter]
     calls: list[tuple[str, str, dict]]  # (label, tool, args) run after the content
     reasons: list[str]
-    fetches: bool
+    needs_person: bool
     record: dict | None
     digest: str
 
@@ -276,6 +279,17 @@ class Plan:
 def _digest(value: Any) -> str:
     raw = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
     return hashlib.sha256(raw.encode()).hexdigest()[:24]
+
+
+def _digest_dump(spec: BaseModel, **kw: Any) -> dict:
+    """A spec for hashing, without the emojis it does not set: builds saved
+    before emojis existed still match."""
+    data = spec.model_dump(mode="json", **kw)
+    chapters = data.get("chapters") or []
+    for item in (data, *chapters, *(a for c in chapters for a in c["activities"])):
+        if item.get("emoji", "") is None:
+            del item["emoji"]
+    return data
 
 
 def _who(ctx: ToolContext) -> str:
@@ -470,7 +484,7 @@ async def _existing(ctx: ToolContext, course: Any) -> list[tuple[str, str, int, 
 async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
     from src.services.ai.tools import get_registry
 
-    spec_digest = _digest(p.model_dump(mode="json", exclude={"dry_run"}))
+    spec_digest = _digest(_digest_dump(p, exclude={"dry_run"}))
     record = load_record(ctx, p.idempotency_key)
     course_uuid = p.course_uuid
     if record:
@@ -513,13 +527,15 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
                 pc.changes.append(f"name: {old_name!r} -> {ch.name!r}")
             if ch.description is not None and (row.description or "") != ch.description:
                 pc.changes.append("description")
+            if ch.emoji and ch.emoji != emoji_of(row.extra_metadata):
+                pc.changes.append("emoji")
             if pc.changes:
                 pc.action = "update"
         used_acts: set[int] = set()
         for ai, act in enumerate(ch.activities, 1):
             where = f"Chapter {ci} '{ch.name}', activity {ai} '{act.name}'"
             akey = f"a:{ckey}/{act.key or act.name.strip().lower()}"
-            pa = PlannedActivity(act, akey, _digest(act.model_dump(mode="json")))
+            pa = PlannedActivity(act, akey, _digest(_digest_dump(act)))
             if act.kind == "page":
                 pa.converted = await _page_doc(ctx, act, where)
             elif act.kind == "assignment":
@@ -536,6 +552,8 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
                 row = await refs.load(ctx, "activity", pa.uuid)
                 if row.name != act.name:
                     pa.changes.append(f"name: {row.name!r} -> {act.name!r}")
+                if act.emoji and act.emoji != emoji_of(row.extra_metadata):
+                    pa.changes.append("emoji")
                 kind = str(getattr(row.activity_type, "value", row.activity_type))
                 if act.kind == "page":
                     if kind != ActivityTypeEnum.TYPE_DYNAMIC.value:
@@ -563,8 +581,9 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
         check_media(media)
     except HTTPException as e:
         raise HTTPException(status_code=400, detail=e.detail)
-    if media:
-        reasons.append(media_reason(media))
+    outside = media_reason(media, ctx)
+    if outside:
+        reasons.append(outside)
     risky = sorted({
         t for pc in planned for pa in pc.activities
         if pa.converted and pa.action != "unchanged"
@@ -588,7 +607,7 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
             raise HTTPException(status_code=400, detail=f"settings ({label}): {bs.validation_message(e)}")
         if needs:
             reasons.append(f"{label}.")
-    fetches = bool(media or fetch_acts or (p.course and p.course.thumbnail_url))
+    needs_person = bool(outside or risky or fetch_acts or (p.course and p.course.thumbnail_url))
     return Plan(
         course_action="update" if course else "create",
         course_uuid=course.course_uuid if course else None,
@@ -596,7 +615,7 @@ async def plan_build(ctx: ToolContext, p: BuildCourseParams) -> Plan:
         chapters=planned,
         calls=calls,
         reasons=reasons,
-        fetches=fetches,
+        needs_person=needs_person,
         record=record,
         digest=spec_digest,
     )
@@ -702,6 +721,20 @@ async def _create_course(ctx: ToolContext, p: BuildCourseParams, fields: dict) -
     return await refs.load(ctx, "course", created.course_uuid)
 
 
+async def _update_item(ctx: ToolContext, pa: PlannedActivity, *fields: str) -> None:
+    """Bring an existing activity's name and emoji to what the spec says."""
+    from src.db.courses.activities import ActivityUpdate
+    from src.services.courses.activities.activities import update_activity
+
+    patch: dict[str, Any] = {}
+    if "name" in fields and any(c.startswith("name") for c in pa.changes):
+        patch["name"] = pa.spec.name
+    if "emoji" in fields and "emoji" in pa.changes:
+        patch["extra_metadata"] = emoji_patch(pa.spec.emoji)
+    if patch:
+        await update_activity(ctx.request, ActivityUpdate(**patch), pa.uuid, ctx.user, ctx.db_session)
+
+
 async def _write_page(ctx: ToolContext, course: Any, chapter: Any, pa: PlannedActivity) -> dict:
     from src.services.courses.activities.activities import create_activity
 
@@ -713,6 +746,7 @@ async def _write_page(ctx: ToolContext, course: Any, chapter: Any, pa: PlannedAc
             ActivityCreate(
                 name=pa.spec.name, chapter_id=chapter.id, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
                 activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, content=converted.doc, published=ready,
+                extra_metadata={"emoji": new_item_emoji(pa.spec.emoji, pa.spec.name)},
             ),
             ctx.user,
             ctx.db_session,
@@ -721,11 +755,8 @@ async def _write_page(ctx: ToolContext, course: Any, chapter: Any, pa: PlannedAc
     else:
         uuid = pa.uuid
         page, _doc = await load_editable(ctx, uuid)
-        if pa.spec.name != page.activity.name:
-            from src.db.courses.activities import ActivityUpdate
-            from src.services.courses.activities.activities import update_activity
-
-            await update_activity(ctx.request, ActivityUpdate(name=pa.spec.name), uuid, ctx.user, ctx.db_session)
+        if pa.spec.name != page.activity.name or "emoji" in pa.changes:
+            await _update_item(ctx, pa, "name", "emoji")
             page, _doc = await load_editable(ctx, uuid)
         if any(c.startswith("content") for c in pa.changes):
             await save(ctx, page, converted.doc)
@@ -746,7 +777,7 @@ async def _write_assignment(ctx: ToolContext, chapter_uuid: str, pa: PlannedActi
         if getattr(a, k) is not None
     }
     if pa.action == "create":
-        created = await _sub(ctx, "create_assignment", {"chapter_uuid": chapter_uuid, "title": a.name, **settings})
+        created = await _sub(ctx, "create_assignment", {"chapter_uuid": chapter_uuid, "title": a.name, "emoji": a.emoji, **settings})
         assignment = created.get("assignment") or {}
         assignment_uuid = assignment.get("uuid")
         out = {"assignment": assignment, **({"activity": created["activity"]} if created.get("activity") else {})}
@@ -757,7 +788,19 @@ async def _write_assignment(ctx: ToolContext, chapter_uuid: str, pa: PlannedActi
     found = await _sub(ctx, "get_assignment", {"activity_uuid": pa.uuid})
     assignment_uuid = found.get("uuid")
     await _sub(ctx, "update_assignment", {"assignment_uuid": assignment_uuid, "title": a.name, **settings})
+    await _update_item(ctx, pa, "emoji")
     return {"assignment": {"kind": "assignment", "uuid": assignment_uuid, "name": a.name}, "tasks": "kept (edit them with update_assignment_task)"}
+
+
+async def _write_media(ctx: ToolContext, course: Any, chapter_uuid: str, pa: PlannedActivity) -> dict:
+    a = pa.spec
+    if pa.action == "create":
+        return await _sub(
+            ctx, "create_media_activity",
+            {"chapter_uuid": chapter_uuid, "name": a.name, "kind": a.kind, "url": a.url, "emoji": a.emoji},
+        )
+    await _update_item(ctx, pa, "name", "emoji")  # the file itself is not fetched again
+    return await activity_ref(ctx, course.course_uuid, await refs.load(ctx, "activity", pa.uuid))
 
 
 def merge_order(current: list[int], spec: list[int]) -> list[int]:
@@ -835,7 +878,10 @@ async def run_build(ctx: ToolContext, p: BuildCourseParams, plan: Plan) -> dict:
             if pc.action == "create":
                 chapter = await create_chapter(
                     ctx.request,
-                    ChapterCreate(name=pc.spec.name, description=pc.spec.description or "", org_id=course.org_id, course_id=course.id),
+                    ChapterCreate(
+                        name=pc.spec.name, description=pc.spec.description or "", org_id=course.org_id, course_id=course.id,
+                        extra_metadata={"emoji": new_item_emoji(pc.spec.emoji, pc.spec.name, "chapter")},
+                    ),
                     ctx.user, ctx.db_session,
                 )
                 pc.uuid = chapter.chapter_uuid
@@ -844,7 +890,11 @@ async def run_build(ctx: ToolContext, p: BuildCourseParams, plan: Plan) -> dict:
                 row = await refs.load(ctx, "chapter", pc.uuid)
                 await update_chapter(
                     ctx.request,
-                    ChapterUpdate(name=pc.spec.name, **({"description": pc.spec.description} if pc.spec.description is not None else {})),
+                    ChapterUpdate(
+                        name=pc.spec.name,
+                        **({"description": pc.spec.description} if pc.spec.description is not None else {}),
+                        **({"extra_metadata": emoji_patch(pc.spec.emoji)} if pc.spec.emoji else {}),
+                    ),
                     row.id, ctx.user, ctx.db_session,
                 )
                 run.counts["updated"] += 1
@@ -879,7 +929,7 @@ async def run_build(ctx: ToolContext, p: BuildCourseParams, plan: Plan) -> dict:
                 elif pa.spec.kind == "assignment":
                     result = await _write_assignment(ctx, pc.uuid, pa)
                 else:
-                    result = await _sub(ctx, "create_media_activity", {"chapter_uuid": pc.uuid, "name": pa.spec.name, "kind": pa.spec.kind, "url": pa.spec.url})
+                    result = await _write_media(ctx, course, pc.uuid, pa)
                 uuid = pa.uuid or _activity_uuid_of(result)
                 run.counts["created" if pa.action == "create" else "updated"] += 1
                 items[pa.item_key] = {"uuid": uuid, "digest": pa.digest}
@@ -1037,7 +1087,7 @@ async def _build_course(ctx: ToolContext, p: BuildCourseParams):
         replay["summary"] = "Already built with this idempotency_key and spec: " + str(replay.get("summary", ""))
         return replay
     if plan.reasons:
-        require_approval(ctx, " ".join(plan.reasons), person=plan.fetches)
+        require_approval(ctx, " ".join(plan.reasons), person=plan.needs_person)
     out = await run_build(ctx, p, plan)
     if p.idempotency_key and out.get("ok"):
         record = load_record(ctx, p.idempotency_key) or {}

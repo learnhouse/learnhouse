@@ -579,3 +579,24 @@ async def test_fetch_link_preview_blocks_a_name_that_rebinds_at_connect_time():
 
     assert exc_info.value.status_code == 400
     assert exc_info.value.detail == "This URL cannot be previewed"
+
+
+@pytest.mark.asyncio
+async def test_a_compressed_page_is_unpacked_only_up_to_the_cap():
+    import gzip
+    import tracemalloc
+
+    from src.services.utils import link_preview
+
+    def page(data):
+        return httpx.Response(200, headers={"content-encoding": "gzip"}, stream=httpx.ByteStream(gzip.compress(data)))
+
+    assert await link_preview._read_capped_text(page(b"<title>Tides</title>")) == "<title>Tides</title>"
+    bomb = page(b"\x00" * (60 * 1024 * 1024))
+    tracemalloc.start()
+    try:
+        await link_preview._read_capped_text(bomb)
+        assert tracemalloc.get_traced_memory()[1] < 25 * 1024 * 1024
+    finally:
+        tracemalloc.stop()
+    assert "br" not in link_preview._BROWSER_HEADERS["Accept-Encoding"]

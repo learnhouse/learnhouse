@@ -80,3 +80,32 @@ class TestGate:
 
     def test_ending_the_view_still_works(self):
         assert imp.request_policy("POST", "/api/v1/auth/impersonation/end", _ctx(scope=imp.SCOPE_ORG)) is None
+
+
+class TestInRoute:
+    """Refusals a route or a tool asks for itself."""
+
+    @staticmethod
+    def _code(refuse, **kw):
+        from fastapi import HTTPException
+
+        token = imp._current.set(_ctx(**kw)) if kw else None
+        try:
+            refuse()
+            return None
+        except HTTPException as e:
+            assert e.status_code == 403
+            return e.detail["code"]
+        finally:
+            if token:
+                imp._current.reset(token)
+
+    def test_messaging(self):
+        assert self._code(imp.refuse_messaging_under_impersonation) is None
+        assert self._code(imp.refuse_messaging_under_impersonation, mode=imp.MODE_FULL) == imp.CODE_MESSAGING
+        assert self._code(imp.refuse_messaging_under_impersonation, mode=imp.MODE_FULL, allow_messaging=True) is None
+
+    def test_private(self):
+        assert self._code(imp.refuse_private_under_view_as) is None
+        assert self._code(imp.refuse_private_under_view_as, scope=imp.SCOPE_PLATFORM) is None
+        assert self._code(imp.refuse_private_under_view_as, scope=imp.SCOPE_ORG) == imp.CODE_PRIVATE

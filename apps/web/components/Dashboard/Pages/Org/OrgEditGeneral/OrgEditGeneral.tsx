@@ -44,6 +44,7 @@ import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { Chip, FieldLabel, INPUT, SectionCard, StickySaveBar, TEXTAREA, buttonClass } from '@/design'
 import { Switch } from '@components/ui/switch'
 import OrgEditSocials from '@components/Dashboard/Pages/Org/OrgEditSocials/OrgEditSocials'
+import OrgAddressSection from '@ee/components/Org/OrgAddressSection'
 import { FooterLinksVignette } from '@components/Dashboard/Pages/Org/OrgEditBranding/BrandingVignettes'
 import { CharCount, FieldHint, Notice, useDraft } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'
 import { planNameById } from '@/app/(hub)/_billing/planText'
@@ -401,6 +402,9 @@ const OrgEditGeneral: React.FC = () => {
             </div>
           </SectionCard>
         </div>
+
+        {/* Address (slug / subdomain): admins only, saved on its own (Enterprise Edition). */}
+        <OrgAddressSection />
 
         {/* Contact & links */}
         <div id="contact" className="scroll-mt-6">

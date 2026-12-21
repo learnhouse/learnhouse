@@ -11896,7 +11896,7 @@ export interface paths {
         put?: never;
         /**
          * Update chapter
-         * @description Rename a chapter, change its description, or set who may open its activities (lock). Only send what changes. Changing the lock needs approval.
+         * @description Rename a chapter, change its description or emoji, or set who may open its activities (lock). Only send what changes. Changing the lock needs approval.
          *
          *     Tier: edit. Toolset: courses.
          *     Token right needed: coursechapters.action_update.
@@ -11951,6 +11951,29 @@ export interface paths {
          *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
          */
         post: operations["tool_move_course_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_course_emojis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set course emojis
+         * @description Set the emoji icon of up to 100 chapters and lessons of a course in one call: one specific emoji for each, with the ids from get_course. An empty string removes it; nothing else changes. One item: update_chapter or update_activity.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: coursechapters.action_update.
+         */
+        post: operations["tool_set_course_emojis"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12040,7 +12063,7 @@ export interface paths {
         put?: never;
         /**
          * Update activity
-         * @description Rename an activity or publish/unpublish it. Content is changed with the content tools. In a draft course this needs no approval; in a published course, publishing or unpublishing a page does, since learners see it at once.
+         * @description Rename an activity, change its emoji, or publish/unpublish it. Content is changed with the content tools. In a draft course this needs no approval; in a published course, publishing or unpublishing a page does, since learners see it at once.
          *
          *     Tier: edit. Toolset: courses.
          *     Token right needed: activities.action_update.
@@ -12064,13 +12087,37 @@ export interface paths {
         put?: never;
         /**
          * Delete activity
-         * @description Permanently delete an activity (page, video, document, ...) and its stored files. Cannot be undone.
+         * @description Take an activity (page, video, document, ...) out of its course. It can be put back for 30 days (restore_course_items), with its content and learners' progress. Assignments, SCORM and live sessions are deleted for good. When what it teaches should stay in the course, move that into another lesson first.
          *
          *     Tier: destructive. Toolset: courses.
          *     Token right needed: activities.action_delete.
          *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
          */
         post: operations["tool_delete_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/restore_course_items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put lessons back
+         * @description Undo for a course: put back lessons deleted in the last 30 days (with their content and learners' progress) and take pages back to an earlier version, in one call. It can be undone itself.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_restore_course_items"];
         delete?: never;
         options?: never;
         head?: never;
@@ -12743,7 +12790,7 @@ export interface paths {
         put?: never;
         /**
          * Create assignment tasks
-         * @description Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer, number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.
+         * @description Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer (matched against accepted answers), written_answer (an open question that AI or a teacher grades), number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.
          *
          *     Tier: create. Toolset: teaching.
          *     Token right needed: assignments.action_create.
@@ -13607,7 +13654,7 @@ export interface paths {
         put?: never;
         /**
          * List discussions
-         * @description List discussions in one community, or across every community you can read. Filter by label, pinned, locked or author; sort recent, top or hot. Items carry link, author, comment count and a clipped body. Paged.
+         * @description List discussions in one community, or across every community you can read. Filter by label, pinned, locked, unanswered or author; sort recent, top or hot. Items carry link, author, comment count and a clipped body. Paged.
          *
          *     Tier: read. Toolset: communities.
          *     Token right needed: discussions.action_read.
@@ -15733,6 +15780,10 @@ export interface components {
             ask_ai_staff_only?: boolean | null;
             /** Monthly Credit Cap */
             monthly_credit_cap?: number | null;
+            /** Ee */
+            ee?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** APIOrgConfig */
         APIOrgConfig: {
@@ -19245,6 +19296,11 @@ export interface components {
              * @description 0-based place in the chapter; omit to add at the end.
              */
             position?: number | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** CreateAssignmentParams */
         CreateAssignmentParams: {
@@ -19300,6 +19356,21 @@ export interface components {
              * @default false
              */
             show_correct_answers?: boolean;
+            /**
+             * Ai Grading Mode
+             * @description AI grading of hand-ins: auto (graded and applied on submit, spends AI credits), suggest (drafts a teacher reviews) or off. Omit for the default, suggest.
+             */
+            ai_grading_mode?: ("off" | "suggest" | "auto") | null;
+            /**
+             * Ai Grading Instructions
+             * @description The private rubric the AI grader follows, one criterion per line with its points and what earns full, partial and no credit. Only teachers see it.
+             */
+            ai_grading_instructions?: string | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** CreateAssignmentTasksParams */
         CreateAssignmentTasksParams: {
@@ -19312,7 +19383,7 @@ export interface components {
              * Tasks
              * @description Tasks to add at the end, in order; each one's type picks its fields.
              */
-            tasks: (components["schemas"]["QuizTask"] | components["schemas"]["ShortAnswerTask"] | components["schemas"]["NumberAnswerTask"] | components["schemas"]["FormTask"] | components["schemas"]["FileSubmissionTask"] | components["schemas"]["CodeTask"] | components["schemas"]["CustomTask"])[];
+            tasks: (components["schemas"]["QuizTask"] | components["schemas"]["ShortAnswerTask"] | components["schemas"]["WrittenAnswerTask"] | components["schemas"]["NumberAnswerTask"] | components["schemas"]["FormTask"] | components["schemas"]["FileSubmissionTask"] | components["schemas"]["CodeTask"] | components["schemas"]["CustomTask"])[];
         };
         /** CreateChapterParams */
         CreateChapterParams: {
@@ -19337,6 +19408,11 @@ export interface components {
              * @description 0-based place among the chapters; omit to add at the end.
              */
             position?: number | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** CreateCommentParams */
         CreateCommentParams: {
@@ -19562,6 +19638,11 @@ export interface components {
              * @description 0-based place in the chapter; omit to add at the end.
              */
             position?: number | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** CreateOrgBody */
         CreateOrgBody: {
@@ -22168,6 +22249,19 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ItemEmoji */
+        ItemEmoji: {
+            /**
+             * Uuid
+             * @description The chapter_... or activity_... to change.
+             */
+            uuid: string;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon; an empty string removes it.
+             */
+            emoji: string | null;
+        };
         /** JoinBody */
         JoinBody: {
             /** Code */
@@ -22474,6 +22568,12 @@ export interface components {
              * @description Only posts by this member (user_uuid, username or email).
              */
             author_uuid?: string | null;
+            /**
+             * Unanswered
+             * @description Only open discussions nobody but their author has replied to, to find who waits for an answer.
+             * @default false
+             */
+            unanswered?: boolean;
             /**
              * Sort
              * @description recent = newest first, top = most upvoted, hot = upvotes weighted by age.
@@ -23489,6 +23589,11 @@ export interface components {
              * @description Optional page content in Markdown: headings, lists, tables, code, > [!NOTE] callouts, $$ math $$, images (![alt](https://...) on their own line, fetched and stored), and ```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```video / ```pdf fences for rich blocks (describe_activity_blocks shows their syntax). Interactive blocks (sort, sequence, fill_gaps, myth_fact, speed_round, venn, word_guess, reflection, ...) are added afterwards with add_blocks.
              */
             markdown?: string | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** NoParams */
         NoParams: Record<string, never>;
@@ -24116,11 +24221,6 @@ export interface components {
             config?: components["schemas"]["OrganizationConfig"] | {
                 [key: string]: unknown;
             } | null;
-            /**
-             * Is Demo
-             * @default false
-             */
-            is_demo?: boolean;
             /** Creation Date */
             creation_date: string;
             /** Update Date */
@@ -24175,6 +24275,11 @@ export interface components {
              */
             description?: string;
             /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+            /**
              * Activities
              * @description The chapter's pages, in order.
              */
@@ -24192,6 +24297,11 @@ export interface components {
              * @description Optional page content in Markdown: headings, lists, tables, code, > [!TIP] callouts, $$ math $$, plus ```quiz, ```flipcards, ```exercise, ```scenario, ```embed and ```button fences for rich blocks (describe_activity_blocks shows their syntax).
              */
             markdown?: string | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** OverviewParams */
         OverviewParams: Record<string, never>;
@@ -24245,6 +24355,24 @@ export interface components {
             title?: string | null;
             /** Slug */
             slug?: string | null;
+        };
+        /** PageVersion */
+        PageVersion: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Version
+             * @description The version to bring back.
+             */
+            version: number;
+            /**
+             * Name
+             * @description Its name then, when it was renamed.
+             */
+            name?: string | null;
         };
         /** PathCourseInput */
         PathCourseInput: {
@@ -25620,6 +25748,29 @@ export interface components {
             /** Audience */
             audience?: string | null;
         };
+        /** RestoreItemsParams */
+        RestoreItemsParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Pages
+             * @description Pages to take back to a version.
+             */
+            pages?: components["schemas"]["PageVersion"][];
+            /**
+             * Removed
+             * @description Deleted lessons to put back (activity_...).
+             */
+            removed?: string[];
+            /**
+             * Added
+             * @description Lessons that were not there then, to take out again (activity_...).
+             */
+            added?: string[];
+        };
         /** RestoreParams */
         RestoreParams: {
             /**
@@ -26459,6 +26610,19 @@ export interface components {
              * @description Take the certificate back from these learners (user_uuid, username or email). Needs approval.
              */
             revoke_from?: string[] | null;
+        };
+        /** SetCourseEmojisParams */
+        SetCourseEmojisParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Items
+             * @description The chapters and activities of this course to change, each with its emoji.
+             */
+            items: components["schemas"]["ItemEmoji"][];
         };
         /**
          * SetCreditsRequest
@@ -27524,6 +27688,11 @@ export interface components {
              * @description Publish (true) or unpublish (false) for learners.
              */
             published?: boolean | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon; an empty string removes it.
+             */
+            emoji?: string | null;
         };
         /** UpdateAssignmentParams */
         UpdateAssignmentParams: {
@@ -27619,7 +27788,7 @@ export interface components {
              * Content
              * @description Full replacement of the task's questions or settings, typed like create_assignment_tasks. Ids are kept by position, so edit in place rather than reorder.
              */
-            content?: (components["schemas"]["QuizContent"] | components["schemas"]["ShortAnswerContent"] | components["schemas"]["NumberAnswerContent"] | components["schemas"]["FormContent"] | components["schemas"]["FileSubmissionContent"] | components["schemas"]["CodeContent"] | components["schemas"]["CustomContent"]) | null;
+            content?: (components["schemas"]["QuizContent"] | components["schemas"]["ShortAnswerContent"] | components["schemas"]["WrittenAnswerContent"] | components["schemas"]["NumberAnswerContent"] | components["schemas"]["FormContent"] | components["schemas"]["FileSubmissionContent"] | components["schemas"]["CodeContent"] | components["schemas"]["CustomContent"]) | null;
         };
         /** UpdateChapterParams */
         UpdateChapterParams: {
@@ -27643,6 +27812,11 @@ export interface components {
              * @description Who may open the chapter's activities: 'public' (anyone who can see the course), 'authenticated' (signed in), 'restricted' (only usergroups assigned to the chapter in the dashboard, plus admins).
              */
             lock?: ("public" | "authenticated" | "restricted") | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon; an empty string removes it.
+             */
+            emoji?: string | null;
         };
         /** UpdateCommunityParams */
         UpdateCommunityParams: {
@@ -28907,6 +29081,65 @@ export interface components {
              * @description The version you read. The call is refused (conflict) if the page changed since; read it again and retry.
              */
             expected_version?: number | null;
+        };
+        /** WrittenAnswerContent */
+        WrittenAnswerContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "written_answer";
+            /**
+             * Prompt
+             * @description The open question learners answer in writing.
+             */
+            prompt: string;
+            /**
+             * Model Answer
+             * @description What a strong answer says. The grader reads it; learners see it once answers are revealed.
+             */
+            model_answer?: string | null;
+        };
+        /** WrittenAnswerTask */
+        WrittenAnswerTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "written_answer";
+            /**
+             * Prompt
+             * @description The open question learners answer in writing.
+             */
+            prompt: string;
+            /**
+             * Model Answer
+             * @description What a strong answer says. The grader reads it; learners see it once answers are revealed.
+             */
+            model_answer?: string | null;
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
         };
         /** ZapierCourseItem */
         ZapierCourseItem: {
@@ -61552,6 +61785,60 @@ export interface operations {
             };
         };
     };
+    tool_set_course_emojis: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SetCourseEmojisParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     tool_create_activity: {
         parameters: {
             query?: never;
@@ -61780,6 +62067,60 @@ export interface operations {
         requestBody?: {
             content: {
                 "application/json": components["schemas"]["DeleteActivityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_restore_course_items: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RestoreItemsParams"] | null;
             };
         };
         responses: {

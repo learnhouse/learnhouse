@@ -541,6 +541,8 @@ class AssignmentUserSubmissionRead(AssignmentUserSubmissionBase):
     id: int
     creation_date: str
     update_date: str
+    # The AI is grading it right now (automatic grading on hand-in).
+    ai_grading: bool = False
 
 
 class AssignmentUserSubmissionUpdate(SQLModel):

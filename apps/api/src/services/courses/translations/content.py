@@ -41,6 +41,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Iterator
 
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities.experiences import gap_answers
 
 MAX_DEPTH = 60
@@ -136,6 +137,7 @@ TEXT_ATTRS: dict[str, tuple[str, ...]] = {
     # Stat values stay as written; a textual prefix or suffix ("k users") is
     # translated, symbols ("$", "%") are skipped as having no words.
     "statHighlights": ("items.*.label", "items.*.description", "items.*.prefix", "items.*.suffix"),
+    **{n.name: n.text_attrs for n in content_nodes.nodes() if n.text_attrs},
     "gallery": ("images.*.caption", "images.*.alt"),
     "imageCompare": ("before.label", "before.alt", "after.label", "after.alt"),
     "fileCard": ("name", "description"),

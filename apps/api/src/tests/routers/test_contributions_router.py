@@ -322,6 +322,17 @@ class TestSuggest:
         got = (await client.get(f"{BASE}/suggestions/{s['suggestion_uuid']}")).json()
         assert got["placement"] is None
 
+    async def test_a_removed_lesson_leaves_the_lists(self, client, as_user, learner, admin_user, enabled, db, activity):
+        s = await _suggest(client, as_user, learner)
+        activity.course_id = None
+        db.add(activity)
+        await db.commit()
+        assert (await client.get(f"{BASE}/suggestions/mine")).json() == {"items": [], "total": 0}
+        as_user["user"] = admin_user
+        assert (await client.get(f"{COURSE}/suggestions")).json() == {"items": [], "total": 0}
+        assert (await client.get(f"{COURSE}/summary")).json()["pending_suggestions"] == 0
+        assert (await client.get(f"{BASE}/suggestions/{s['suggestion_uuid']}")).status_code == 404
+
     async def test_insert_and_remove(self, client, as_user, learner, enabled):
         ins = await _suggest(client, as_user, learner, {
             "base_version": 3, "start_index": 3, "before": [], "after": [p("New closing line.")],

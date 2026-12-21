@@ -11,7 +11,8 @@ Fetching an address a caller names is the risky part, so in order:
    between the check and the connect;
 4. at most MAX_REDIRECTS redirects, each checked again from step 2;
 5. a declared size over the cap is refused before reading; the body streams
-   to a temporary file and stops at the cap; the whole fetch has a deadline;
+   to a temporary file, unpacked a little at a time when it is compressed,
+   and stops at the cap; the whole fetch has a deadline;
 6. the first bytes must match the kind asked for (the upload service checks
    the file again before storing it).
 
@@ -22,8 +23,10 @@ files are fetched (a few at a time) and each link becomes its block.
 
 from __future__ import annotations
 
+import io
 import ipaddress
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal
 from urllib.parse import parse_qs, urlsplit
@@ -38,12 +41,13 @@ from src.security.rbac import AccessAction
 from src.services.ai.tools import doc_ops as d
 from src.services.ai.tools import markdown as md
 from src.services.ai.tools import results
-from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, jsonable
+from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, jsonable, require_approval
 from src.services.ai.tools.content_edit import Path, load_editable, save
 from src.services.blocks.block_types.audioBlock.audioBlock import create_audio_block
 from src.services.blocks.block_types.imageBlock.imageBlock import create_image_block
 from src.services.blocks.block_types.pdfBlock.pdfBlock import create_pdf_block
 from src.services.blocks.block_types.videoBlock.videoBlock import create_video_block
+from src.services.utils.bounded_body import ACCEPT_ENCODING, body_chunks
 from src.services.utils.ssrf_guard import (
     SSRFBlockedError,
     assert_connected_peer_allowed,
@@ -223,12 +227,20 @@ async def fetch_page(url: str) -> tuple[str, str, bool]:
         raise HTTPException(status_code=400, detail=f"Could not fetch the URL ({type(e).__name__}).")
 
 
+async def guarded_fetch(url: str, label: str, media: MediaKind, read) -> Any:
+    """Fetch a public URL through the guarded fetcher (public addresses only,
+    checked redirects) and hand the response to ``read(response, final_url)``.
+    For other kinds of file than the built-in ones; the caller sets its own
+    deadline and turns the fetcher's errors into its own."""
+    return await _fetch(url, label, media, read=read)
+
+
 async def _read_page(response: httpx.Response, url: str) -> tuple[str, str, bool]:
     declared = response.headers.get("content-type", "").split(";")[0].strip().lower()
     if declared not in ("text/html", "application/xhtml+xml", "text/plain", "text/markdown", ""):
         raise HTTPException(status_code=400, detail=f"That URL is not a web page ({declared}).")
     body = bytearray()
-    async for chunk in response.aiter_bytes(64 * 1024):
+    async for chunk in body_chunks(response):
         body += chunk
         if len(body) > PAGE_CAP:
             raise HTTPException(status_code=400, detail=f"The page is over the {PAGE_CAP // MB} MB limit.")
@@ -253,6 +265,7 @@ async def _fetch(url: str, kind: str, media: MediaKind, read=None) -> Any:
                 "Host": host if port == default_port else f"{host}:{port}",
                 "User-Agent": _USER_AGENT,
                 "Accept": media.accept,
+                "Accept-Encoding": ACCEPT_ENCODING,
             }
             extensions = {"sni_hostname": host} if scheme == "https" else {}
             request = client.build_request("GET", target, headers=headers, extensions=extensions)
@@ -295,7 +308,7 @@ async def _read_body(response: httpx.Response, kind: str, media: MediaKind, url:
     head = b""
     found = None
     try:
-        async for chunk in response.aiter_bytes(64 * 1024):
+        async for chunk in body_chunks(response):
             size += len(chunk)
             if size > media.cap:
                 raise HTTPException(status_code=400, detail=f"The file is over the {media.cap // MB} MB limit for {kind}.")
@@ -390,14 +403,52 @@ def check_media(media: list[md.Media]) -> None:
             raise HTTPException(status_code=400, detail=f"{item.kind.capitalize()} {item.url[:120]}: {e.detail}")
 
 
-def media_reason(media: list[md.Media]) -> str | None:
-    """Why the call needs approval for its files, or None without any."""
+def _trusted_image_hosts() -> frozenset[str]:
+    """Image sites whose pictures need no approval: an EE image search names
+    the free-image library it searches (nothing about the organization leaves
+    through it). None without EE."""
+    from src.core.ee_hooks import get_ee_hooks
+
+    hook = getattr(get_ee_hooks(), "trusted_image_hosts", None)
+    return frozenset(hook()) if hook else frozenset()
+
+
+# Whether a chat already has an address, so opening it needs no question: the
+# member wrote it, or a search or page it was shown listed it. The in-app
+# agent keeps that list and registers itself here; without it every outside
+# address asks.
+_known_link: Callable[[str, str], bool] | None = None
+
+
+def use_known_links(check: Callable[[str, str], bool]) -> None:
+    """Set the check: (the caller's scope key, URL) -> known there."""
+    global _known_link
+    _known_link = check
+
+
+class FilesReason(str):
+    """Why a call that fetches files needs approval. It carries the files, so
+    the ones the chat already has can be left out once the chat is known."""
+
+    media: list[md.Media]
+
+
+def media_reason(media: list[md.Media], ctx: ToolContext | None = None) -> str | None:
+    """Why the call needs approval for its files, or None without any. With
+    `ctx`, files at addresses its chat already has do not count."""
+    trusted = _trusted_image_hosts()
+    if trusted:
+        media = [m for m in media if m.kind != "image" or (urlsplit(m.url).hostname or "") not in trusted]
+    if ctx is not None and ctx.scope_key and _known_link is not None:
+        media = [m for m in media if not _known_link(ctx.scope_key, m.url)]
     if not media:
         return None
     hosts = sorted({urlsplit(item.url).hostname or "" for item in media})
     shown = ", ".join(hosts[:5]) + (f" and {len(hosts) - 5} more" if len(hosts) > 5 else "")
     n = len(media)
-    return f"Fetches {n} file{'s' if n != 1 else ''} from outside links ({shown})."
+    reason = FilesReason(f"Fetches {n} file{'s' if n != 1 else ''} from outside links ({shown}).")
+    reason.media = media
+    return reason
 
 
 async def attach_media(ctx: ToolContext, activity_uuid: str, media: list[md.Media]) -> dict | None:
@@ -466,6 +517,13 @@ async def attach_media(ctx: ToolContext, activity_uuid: str, media: list[md.Medi
     return out
 
 
+async def stored_image_node(ctx: ToolContext, page_uuid: str, data: bytes, mime: str) -> dict:
+    """Store a picture made here (not fetched) for a page; its image block,
+    ready to put in the page."""
+    ext = {"image/jpeg": "jpg", "image/webp": "webp"}.get(mime, "png")
+    return _node("image", await _store(ctx, "image", Fetched(io.BytesIO(data), len(data), mime, ext, ""), page_uuid))
+
+
 async def _add_media(ctx: ToolContext, p: AddMediaParams):
     if p.at == "after" and not p.path:
         raise HTTPException(status_code=400, detail="at=after needs the path of the block to follow.")
@@ -476,6 +534,9 @@ async def _add_media(ctx: ToolContext, p: AddMediaParams):
         except d.PathError as e:
             raise HTTPException(status_code=400, detail=str(e))
     check_url(p.url)
+    # The address itself can carry data out, so a new one takes a person's yes.
+    if reason := media_reason([md.Media(p.kind, p.url, {})], ctx):
+        require_approval(ctx, reason, person=True)
     fetched = await fetch(p.url, p.kind)
     block = await _store(ctx, p.kind, fetched, page.uuid)
 

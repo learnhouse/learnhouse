@@ -8,6 +8,8 @@ Backoffice bypass is baked in: backoffice staff pass every check automatically.
 import logging
 from typing import Optional
 from fastapi import HTTPException, status
+from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.exc import NoInspectionAvailable
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -21,11 +23,25 @@ from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 logger = logging.getLogger(__name__)
 
 
+def _expired(row) -> bool:
+    try:
+        return bool(sa_inspect(row).expired_attributes)
+    except NoInspectionAvailable:
+        return False
+
+
 def _membership_cache(db_session: AsyncSession) -> dict:
     cache = getattr(db_session, "_user_org_cache", None)
     if not isinstance(cache, dict):
         cache = db_session._user_org_cache = {}
     return cache
+
+
+def _remembered(user_id: int, org_id: int, db_session: AsyncSession) -> Optional[list[UserOrganization]]:
+    """The memoized rows, or None. A rollback (or a commit) since expires them:
+    reading one then would load it outside an await and fail, so load again."""
+    rows = _membership_cache(db_session).get((user_id, org_id))
+    return None if rows is None or any(_expired(row) for row in rows) else rows
 
 
 async def _membership_pairs(user_id: int, org_matches, db_session: AsyncSession):
@@ -52,7 +68,7 @@ def _remember_memberships(user_id: int, org_id: int, pairs, db_session: AsyncSes
 
 async def get_user_org_rows(user_id: int, org_id: int, db_session: AsyncSession) -> list[UserOrganization]:
     """The user's membership rows, memoized with their roles. Does not check backoffice."""
-    existing = _membership_cache(db_session).get((user_id, org_id))
+    existing = _remembered(user_id, org_id, db_session)
     if existing is not None:
         return existing
     pairs = await _membership_pairs(user_id, UserOrganization.org_id == org_id, db_session)
@@ -73,8 +89,7 @@ async def load_user_org_pairs(user_id: int, org_ids, db_session: AsyncSession) -
 
 async def prime_user_org_rows(user_id: int, org_ids: list[int], db_session: AsyncSession) -> None:
     """Batch the membership data for a listing that checks several organizations."""
-    cache = _membership_cache(db_session)
-    pending = {org_id for org_id in org_ids if (user_id, org_id) not in cache}
+    pending = {org_id for org_id in org_ids if _remembered(user_id, org_id, db_session) is None}
     if pending:
         await load_user_org_pairs(user_id, pending, db_session)
 

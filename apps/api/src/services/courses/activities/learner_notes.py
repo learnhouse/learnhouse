@@ -249,7 +249,11 @@ async def list_my_notes(
     """Every note the caller wrote in one organization, newest first."""
     user = _require_person(current_user)
     await _require_member(db_session, user.id, org_id)
-    filters = [LearnerNote.user_id == user.id, LearnerNote.org_id == org_id]
+    # Notes on a lesson taken out of its course wait with it: nothing to open.
+    filters = [
+        LearnerNote.user_id == user.id, LearnerNote.org_id == org_id,
+        Activity.course_id.is_not(None),  # type: ignore[union-attr]
+    ]
     if course_uuid:
         filters.append(Course.course_uuid == course_uuid)
     term = (q or "").strip()

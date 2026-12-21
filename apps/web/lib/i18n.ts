@@ -8,6 +8,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 // every page, the admin-only ones load when the dashboard, editor or
 // backoffice opens (loadAdminStrings below).
 import enCore from '../locales/generated/en.core.json';
+import { EDITION_LOCALES } from '@ee/locales';
 import { canonicalTag, loadDateLocale } from './format';
 
 const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
@@ -39,7 +40,7 @@ const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
 // constant per bundle, so this require is dropped from client code.
 const enStrings: Record<string, unknown> =
   typeof window === 'undefined'
-    ? require('../locales/en.json')
+    ? require('../locales/generated/en.full.json')
     : enCore
 
 // Only bundle English; lazy-load all other locales on demand
@@ -88,8 +89,16 @@ async function loadLocale(lng: string) {
   if (i18n.hasResourceBundle(code, 'common')) return;
 
   try {
-    const mod = await LOCALE_LOADERS[code]();
+    const [mod, edition] = await Promise.all([
+      LOCALE_LOADERS[code](),
+      // The edition's own strings are an extra: without them the rest still loads.
+      EDITION_LOCALES[code]?.().catch((e) => {
+        console.warn(`Failed to load edition strings: ${lng}`, e);
+        return null;
+      }),
+    ]);
     queueBundle(code, mod.default);
+    if (edition) queueBundle(code, edition.default);
   } catch (e) {
     console.warn(`Failed to load locale: ${lng}`, e);
   }

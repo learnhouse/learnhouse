@@ -474,7 +474,7 @@ AI_RATE_LIMIT_WINDOW_SECONDS = 60
 # (user_id, org_id) of the caller that last passed ``enforce_ai_rate_limit`` in
 # this request. Every AI route calls it right before ``reserve_ai_credit``,
 # which only receives the org; this lets the credit reservation apply
-# per-visitor limits (the shared demo org) without threading the user through
+# per-user limits without threading the user through
 # every call site. Request-scoped: each request runs in its own context.
 ai_acting_user: ContextVar[Optional[Tuple[int, int]]] = ContextVar(
     "ai_acting_user", default=None

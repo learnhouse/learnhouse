@@ -1,15 +1,13 @@
 """Editor-AI content cap, org-scoped member view, Zapier webhook cache
-invalidation, and the demo org's per-visitor AI cap."""
+invalidation, and the AI acting-user context."""
 
 import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from fastapi import HTTPException
 from pydantic import ValidationError
 
-from src.security.features_utils import usage
 from src.services.security import rate_limiting
 
 
@@ -116,58 +114,7 @@ def test_zapier_unsubscribe_invalidates_active_cache():
     inv.assert_called_once_with(7)
 
 
-# --- Demo org per-visitor AI cap ----------------------------------------------
-
-
-class _Redis:
-    def __init__(self):
-        self.store: dict[str, int] = {}
-
-    def incr(self, key):
-        self.store[key] = self.store.get(key, 0) + 1
-        return self.store[key]
-
-    def expire(self, key, ttl):
-        return True
-
-
-def _run_cap(org_id, *, demo, acting, redis):
-    async def go():
-        token = rate_limiting.ai_acting_user.set(acting)
-        try:
-            with patch(
-                "src.services.demo.guards.is_demo_org", new=AsyncMock(return_value=demo)
-            ), patch.object(usage, "_get_redis_client", return_value=redis):
-                await usage._enforce_demo_visitor_ai_cap(org_id, MagicMock())
-        finally:
-            rate_limiting.ai_acting_user.reset(token)
-
-    asyncio.run(go())
-
-
-def test_demo_visitor_capped_after_daily_limit():
-    redis = _Redis()
-    for _ in range(usage.DEMO_AI_DAILY_REQUESTS_PER_USER):
-        _run_cap(1, demo=True, acting=(42, 1), redis=redis)
-    with pytest.raises(HTTPException) as exc:
-        _run_cap(1, demo=True, acting=(42, 1), redis=redis)
-    assert exc.value.status_code == 429
-    # Another visitor still has their own allowance.
-    _run_cap(1, demo=True, acting=(43, 1), redis=redis)
-
-
-def test_non_demo_org_not_capped():
-    redis = _Redis()
-    for _ in range(usage.DEMO_AI_DAILY_REQUESTS_PER_USER + 5):
-        _run_cap(1, demo=False, acting=(42, 1), redis=redis)
-    assert redis.store == {}
-
-
-def test_no_acting_user_or_other_org_skips_cap():
-    redis = _Redis()
-    _run_cap(1, demo=True, acting=None, redis=redis)
-    _run_cap(1, demo=True, acting=(42, 2), redis=redis)
-    assert redis.store == {}
+# --- AI acting user ------------------------------------------------------------
 
 
 def test_enforce_ai_rate_limit_records_acting_user():
@@ -177,19 +124,3 @@ def test_enforce_ai_rate_limit_records_acting_user():
         return rate_limiting.ai_acting_user.get()
 
     assert asyncio.run(go()) == (42, 1)
-
-
-def test_reserve_ai_credit_applies_demo_cap():
-    resolved = {"enabled": True}
-    with patch.object(
-        usage, "_load_org_config_for_ai", new=AsyncMock(return_value=MagicMock(config={}))
-    ), patch(
-        "src.security.features_utils.resolve.resolve_feature", return_value=resolved
-    ), patch.object(
-        usage,
-        "_enforce_demo_visitor_ai_cap",
-        new=AsyncMock(side_effect=HTTPException(status_code=429)),
-    ):
-        with pytest.raises(HTTPException) as exc:
-            asyncio.run(usage.reserve_ai_credit(1, MagicMock()))
-    assert exc.value.status_code == 429

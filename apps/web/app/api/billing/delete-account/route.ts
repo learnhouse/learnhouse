@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
 
   const adminOrgIds = new Set<string>(
     user.roles
-      .filter((r: any) => r?.role?.id === ADMIN_ROLE_ID && r?.org?.id != null && r.org.is_demo !== true)
+      .filter((r: any) => r?.role?.id === ADMIN_ROLE_ID && r?.org?.id != null)
       .map((r: any) => String(r.org.id)),
   );
 

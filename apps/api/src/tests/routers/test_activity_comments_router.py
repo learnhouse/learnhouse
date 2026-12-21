@@ -427,12 +427,6 @@ class TestMentionEmail:
         mailer.side_effect = [RuntimeError("provider down"), None]
         assert await self._send(db, [3, 4]) == 1
 
-    async def test_demo_org_never_mails(self, db, org, activity, admin_user, contributor, mailer):
-        org.is_demo = True
-        db.add(org)
-        await db.commit()
-        assert await self._send(db, [3]) == 0
-
     async def test_unknown_activity(self, db, org, admin_user, mailer):
         assert await self._send(db, [3]) == 0
 

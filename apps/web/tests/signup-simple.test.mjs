@@ -99,7 +99,7 @@ describe('org picker and sidebar', () => {
     const home = read('app/home/home.tsx')
     expect(home).not.toContain('OrgChips')
     expect(home).not.toContain('data-testid="org-chips"')
-    expect(home).toContain('<OrgDetails org={org} info={info} />')
+    expect(home).toContain('<OrgDetails info={info} />')
   })
 
   test('the sidebar onboarding box keeps its violet look', () => {

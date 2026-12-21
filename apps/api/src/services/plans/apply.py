@@ -54,16 +54,6 @@ async def apply_org_plan(
             detail="Organization not found",
         )
 
-    # The demo's plan is owned by its bundle config and is rewritten on every
-    # refresh, so a write here would be silently undone within the hour. More
-    # importantly, this is what billing calls after a successful payment; a
-    # plan write landing on the demo means somebody was charged for it.
-    if org.is_demo:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The demo organization's plan cannot be changed.",
-        )
-
     # Plain values: the plan-change reactions below commit (and may roll back),
     # which would expire the loaded row.
     org_slug, org_created = org.slug, org.creation_date

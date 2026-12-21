@@ -33,6 +33,7 @@ from src.services.ai.tools.content_assets import MAX_MEDIA_PER_CALL, attach_medi
 from src.services.ai.tools.content_edit import require_risky_approval
 from src.services.ai.tools.markdown import MAX_CHARS, Converted, Media, convert
 from src.services.ai.tools.results import changed
+from src.services.courses.emojis import default_emoji
 
 MAX_HTML = 3_000_000
 MAX_PAGES = 40
@@ -208,6 +209,7 @@ async def _import_content(ctx: ToolContext, p: ImportContentParams):
             ActivityCreate(
                 name=page_name, chapter_id=chapter.id, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
                 activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, content=doc, published=ready,
+                extra_metadata={"emoji": default_emoji(page_name)},
             ),
             ctx.user,
             ctx.db_session,
