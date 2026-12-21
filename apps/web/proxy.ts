@@ -274,15 +274,16 @@ export const config = {
      * 5. /examples and /emails (inside /public; /emails holds email images)
      * 6. all root files inside /public (e.g. /favicon.ico)
      * 7. /embed (activity embeds)
-     * 8. /lhrel (PostHog reverse proxy; must reach the next.config rewrite
-     *    untouched; otherwise the middleware mis-routes it and ingestion 404s.
-     *    Named neutrally because filter lists target PostHog's usual /ingest)
+     * 8. /lhrel (PostHog relay). Ingestion is a route handler that strips
+     *    credentials itself: running the proxy for it made Next buffer every
+     *    upload's whole body before forwarding it.
      *
-     * /lhrel and /monitoring are matched again below on their own, only so
-     * the credentials can be stripped before the rewrite forwards them.
+     * /lhrel/static (a GET-only rewrite) and /monitoring (the Sentry tunnel
+     * rewrite) are matched again below on their own, only so the credentials
+     * can be stripped before the rewrite forwards them.
      */
     '/((?!api|_next|fonts|umami|lhrel|examples|emails/|embed|monitoring|[\\w-]+\\.\\w+).*)',
-    '/lhrel/:path*',
+    '/lhrel/static/:path*',
     '/monitoring/:path*',
     '/sitemap.xml',
     '/robots.txt',
