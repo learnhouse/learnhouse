@@ -22,7 +22,7 @@ import logging
 import os
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Optional
 from uuid import uuid4
 
@@ -54,7 +54,7 @@ from src.security.features_utils.usage import get_ai_credits_summary
 from src.services.ai import metering
 from src.security.rbac import AccessAction
 from src.services.ai.grading import material as mat
-from src.services.ai.grading.grader import grade_with_model, normalize
+from src.services.ai.grading.grader import criteria_text, grade_with_model, normalize
 from src.services.ai.llm import AINotConfiguredError, resolve_model_for_org
 from src.services.security.rate_limiting import enforce_ai_rate_limit
 
@@ -445,7 +445,11 @@ async def _apply(
         if override is not None and override.feedback is not None:
             item["feedback"] = override.feedback
         if override is not None and override.score is not None and item.get("scored_by") == "ai" and task is not None:
-            item["score"] = int(round(min(max(float(override.score), 0.0), float(task.max_grade_value or 0))))
+            changed = int(round(min(max(float(override.score), 0.0), float(task.max_grade_value or 0))))
+            if changed != item.get("score"):
+                # The teacher's own score: the AI's points per criterion no longer add up to it.
+                item["criteria"] = []
+            item["score"] = changed
         if ts is not None:
             # AI-scored tasks are flagged like a teacher's grade so the
             # aggregate pass does not re-verify them back to an exact match;
@@ -453,8 +457,9 @@ async def _apply(
             ts.grade = int(item.get("score") or 0)
             if item.get("scored_by") == "ai":
                 ts.manually_graded = True
-            if item.get("feedback"):
-                ts.task_submission_grade_feedback = item["feedback"]
+            shown = "\n\n".join(t for t in (item.get("feedback"), criteria_text(item.get("criteria"))) if t)
+            if shown:
+                ts.task_submission_grade_feedback = shown
             ts.update_date = _now()
             db.add(ts)
         final_rows.append(item)
@@ -776,6 +781,50 @@ async def run_auto_ai_grading(assignment_id: int, user_id: int, db: AsyncSession
         logger.info("Auto AI grading skipped for assignment %s user %s: %s", assignment_id, user_id, e.detail)
     except IntegrityError:
         logger.info("Auto AI grading raced another run for assignment %s user %s", assignment_id, user_id)
+        return None
     except Exception:
         logger.exception("Auto AI grading failed for assignment %s user %s", assignment_id, user_id)
+    await _hand_to_teacher(db, assignment_id, user_id)
     return None
+
+
+async def _hand_to_teacher(db: AsyncSession, assignment_id: int, user_id: int) -> None:
+    """The AI did not grade it: the course's graders are told, as for any
+    hand-in that waits for a person."""
+    from src.services.feature_notifications import notify_submission_to_grade
+
+    try:
+        await db.rollback()
+        ctx = await _load_ctx(db, assignment_id=assignment_id)
+        await notify_submission_to_grade(
+            db, assignment=ctx.assignment, course=ctx.course, activity=ctx.activity, learner_id=user_id
+        )
+    except Exception:
+        logger.warning("Could not tell the graders of assignment %s", assignment_id, exc_info=True)
+
+
+# A run answers in seconds; past this the hand-in is shown as waiting for a teacher.
+AUTO_GRADING_WINDOW = timedelta(minutes=5)
+
+
+async def auto_grading_under_way(db: AsyncSession, assignment, submission: AssignmentUserSubmission) -> bool:
+    """Whether the AI is grading this hand-in now. Every finished run leaves a
+    row for the attempt, whether it graded or failed."""
+    if (
+        assignment.ungraded
+        or assignment.ai_grading_mode != AIGradingModeEnum.AUTO
+        or submission.submission_status not in _HANDED_IN
+    ):
+        return False
+    try:
+        since = datetime.now() - datetime.fromisoformat(str(submission.update_date))
+    except ValueError:
+        return False
+    if since > AUTO_GRADING_WINDOW:
+        return False
+    row = (await db.execute(
+        select(AssignmentAIGrade).where(
+            AssignmentAIGrade.assignment_id == assignment.id, AssignmentAIGrade.user_id == submission.user_id
+        )
+    )).scalars().first()
+    return row is None or row.attempt_number != submission.attempt_number

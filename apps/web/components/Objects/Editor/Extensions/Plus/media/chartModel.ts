@@ -861,7 +861,9 @@ export function chartSvg(geometry: ChartGeometry, opts: ChartSvgOptions): SvgSpe
 export function chartTable(data: ChartData, caption: string, text: ChartText = DEFAULT_CHART_TEXT, locale?: string): SvgSpec {
   const head: SvgSpec = ['tr', {}, ['th', { scope: 'col' }, text.category], ...data.series.map((s, i): SvgSpec => ['th', { scope: 'col' }, s.name || `${i + 1}`])]
   const rows = data.labels.map((label, j): SvgSpec => ['tr', {}, ['th', { scope: 'row' }, label], ...data.series.map((s): SvgSpec => ['td', {}, formatValue(s.values[j] ?? 0, locale)])])
-  return ['table', { class: 'lh-chart-table sr-only' }, ['caption', {}, caption], ['thead', {}, head], ['tbody', {}, ...rows]]
+  // Hidden through a wrapper: a table takes the width of its cells whatever its
+  // own width says, and would widen a phone's page.
+  return ['div', { class: 'sr-only' }, ['table', { class: 'lh-chart-table' }, ['caption', {}, caption], ['thead', {}, head], ['tbody', {}, ...rows]]]
 }
 
 /** Starter data for the slash menu: quarterly scores for two classes. */

@@ -104,17 +104,10 @@ class TestSlugs:
         assert slugs.slug_problem("admin") == "reserved"
         assert slugs.slug_problem("acme") is None
 
-    def test_demo_slug_is_reserved_when_the_demo_runs(self):
-        from types import SimpleNamespace
-
-        running = SimpleNamespace(demo_enabled=lambda: True, demo_slug=lambda: "demo")
-        stopped = SimpleNamespace(demo_enabled=lambda: False, demo_slug=lambda: "demo")
-        with patch("src.core.ee_hooks.get_ee_module", return_value=running):
-            assert slugs.slug_problem("demo") == "reserved"
-        with patch("src.core.ee_hooks.get_ee_module", return_value=stopped):
-            assert slugs.slug_problem("demo") is None
-        with patch("src.core.ee_hooks.get_ee_module", return_value=None):
-            assert slugs.slug_problem("demo") is None
+    def test_demo_is_an_ordinary_address(self):
+        # The live demo is gone: "demo" is no longer held back for it (the
+        # throwaway-name check still refuses it on SaaS).
+        assert slugs.slug_problem("demo") is None
 
     async def test_suggest(self, db, org):
         assert await slugs.suggest_slug("Acme", db) == "acme"
@@ -328,15 +321,13 @@ def invite(r, email, org_uuid, **extra):
 class TestInvites:
     async def test_lists_pending_invites_for_my_email(self, db, org, other_org, admin_user):
         third = Organization(id=3, name="Third", slug="third", email="a@b.c", org_uuid="org_third", creation_date=_now_str(), update_date=_now_str())
-        demo = Organization(id=4, name="Demo", slug="demo", email="a@b.c", org_uuid="org_demo", is_demo=True, creation_date=_now_str(), update_date=_now_str())
-        db.add_all([third, demo])
+        db.add(third)
         await db.commit()
         await verify(db, admin_user.id)
         with redis() as r:
             invite(r, "admin@test.com", "org_other", created_at="2026-11-02T00:00:00")
             invite(r, "admin@test.com", "org_third")
             invite(r, "admin@test.com", "org_test")  # already a member
-            invite(r, "admin@test.com", "org_demo")
             r.set("invited_user:admin@test.com:org:org_gone", json.dumps({"pending": False}))
             got = await invites.list_pending_invites(db, admin_user.id)
         assert [i["slug"] for i in got] == ["other-org", "third"]
@@ -513,11 +504,8 @@ class TestHub:
         with redis():
             assert (await hub.hub_summary(db, 20))["orgs"] == []
 
-    async def test_setup_hidden_when_old_demo_dismissed_or_done(self, db, org, course, activity):
+    async def test_setup_hidden_when_old_dismissed_or_done(self, db, org, course, activity):
         assert await hub._setup(db, org, None) is not None
-        org.is_demo = True
-        assert await hub._setup(db, org, None) is None
-        org.is_demo = False
         org.creation_date = _now_str(90)
         assert await hub._setup(db, org, None) is None
         org.creation_date = _now_str()
@@ -560,22 +548,20 @@ class TestFunnel:
         old = await add_user(db, 30, "old@x.com", created=_now_str(400))
         a = await add_user(db, 31, "a@x.com")
         b = await add_user(db, 32, "b@x.com")
-        await add_user(db, 33, "c@x.com", verified=False)
-        with patch("src.services.onboarding.funnel.is_demo_email", side_effect=lambda e: e == "c@x.com"):
-            o1 = Organization(id=40, name="A", slug="a", email="a@x.com", org_uuid="oa", creation_date=_now_str(), update_date=_now_str())
-            o2 = Organization(id=41, name="B", slug="b", email="b@x.com", org_uuid="ob", creation_date=_now_str(), update_date=_now_str())
-            db.add_all([o1, o2])
-            await db.commit()
-            await add_member(db, 40, a.id, 1)
-            await add_member(db, 41, b.id, 1)
-            await add_member(db, 40, old.id, 4)
-            await set_plan(db, 40, "standard")
-            db.add(Course(name="c", description="", public=True, published=True, open_to_contributors=False, org_id=40, course_uuid="c40", creation_date=_now_str(), update_date=_now_str()))
-            db.add(Course(name="d", description="", public=False, published=False, open_to_contributors=False, org_id=41, course_uuid="c41", creation_date=_now_str(), update_date=_now_str()))
-            db.add(OrgOnboarding(org_id=40, goal="sell", state={}, milestones={"plan_picker_viewed": "x", "checkout_started": "x"}))
-            db.add(OrgOnboarding(org_id=41, goal="unknown", state={}, milestones={"continued_free": "x"}))
-            await db.commit()
-            out = await funnel.compute_funnel(db, 30)
+        o1 = Organization(id=40, name="A", slug="a", email="a@x.com", org_uuid="oa", creation_date=_now_str(), update_date=_now_str())
+        o2 = Organization(id=41, name="B", slug="b", email="b@x.com", org_uuid="ob", creation_date=_now_str(), update_date=_now_str())
+        db.add_all([o1, o2])
+        await db.commit()
+        await add_member(db, 40, a.id, 1)
+        await add_member(db, 41, b.id, 1)
+        await add_member(db, 40, old.id, 4)
+        await set_plan(db, 40, "standard")
+        db.add(Course(name="c", description="", public=True, published=True, open_to_contributors=False, org_id=40, course_uuid="c40", creation_date=_now_str(), update_date=_now_str()))
+        db.add(Course(name="d", description="", public=False, published=False, open_to_contributors=False, org_id=41, course_uuid="c41", creation_date=_now_str(), update_date=_now_str()))
+        db.add(OrgOnboarding(org_id=40, goal="sell", state={}, milestones={"plan_picker_viewed": "x", "checkout_started": "x"}))
+        db.add(OrgOnboarding(org_id=41, goal="unknown", state={}, milestones={"continued_free": "x"}))
+        await db.commit()
+        out = await funnel.compute_funnel(db, 30)
         counts = {s["key"]: s["count"] for s in out["steps"]}
         assert counts == {"signed_up": 2, "verified": 2, "created_org": 2, "picked_goal": 2, "first_course": 2, "published": 1, "first_learner": 1, "paid": 1}
         assert out["steps"][-1]["rate"] == 0.5

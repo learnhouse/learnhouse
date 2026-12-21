@@ -28,6 +28,7 @@ from src.core.ee_hooks import (
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.ai.rag.queue import enqueue_course, index_course
 from src.services.courses.drip import apply_drip_to_chapters
+from src.services.courses.emojis import emoji_of
 from src.services.courses.locks import (
     batch_accessible_restricted_uuids,
     is_locked_for_user,
@@ -306,7 +307,7 @@ async def delete_chapter(
 def _slim_extra_metadata(meta: dict | None) -> dict | None:
     """The slice of an activity's metadata the slim course tree keeps: a video's
     thumbnail, and its HLS status and storyboard, so navigation can preview
-    neighbouring videos."""
+    neighbouring videos; and the emoji shown next to the activity's name."""
     if not isinstance(meta, dict):
         return None
     slim: dict = {}
@@ -316,6 +317,9 @@ def _slim_extra_metadata(meta: dict | None) -> dict | None:
     hls = meta.get("hls")
     if isinstance(hls, dict) and hls.get("status") == "ready" and hls.get("thumbnails"):
         slim["hls"] = {"status": "ready", "thumbnails": hls["thumbnails"]}
+    emoji = emoji_of(meta)
+    if emoji:
+        slim["emoji"] = emoji
     return slim or None
 
 async def get_course_chapters(

@@ -28,7 +28,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'
 import { activityQueryOptions } from '@/hooks/queries/useActivity'
 import { useTranslation } from 'react-i18next'
-import { ChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
+import { ChapterEmoji, ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import CourseCommunitySection from '@components/Objects/Communities/CourseCommunitySection'
 import CourseShare from '@components/Objects/Courses/CourseShare/CourseShare'
 import { ShareCourseInMessagesButton } from '@components/Messaging/EntryButtons'
@@ -614,7 +614,7 @@ const CourseClient = (props: any) => {
                                     <span className="w-5 flex justify-center shrink-0">{activityStatus(activity, chapter)}</span>
                                     <span className="min-w-0 flex-1">
                                       <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                        <span className={`text-sm font-medium ${locked ? 'text-neutral-400' : 'text-neutral-800'}`} lang={activity.locale || contentAttrs.lang} dir="auto">{activity.name}</span>
+                                        <span className={`text-sm font-medium ${locked ? 'text-neutral-400' : 'text-neutral-800'}`} lang={activity.locale || contentAttrs.lang} dir="auto"><ItemEmoji item={activity} />{activity.name}</span>
                                         {locked && !dripped && <Chip tone="rose" icon={<LockSimple size={11} />}>{t('course.locked', 'Locked')}</Chip>}
                                         {!locked && paidState[activity.activity_uuid] === 'locked' && (
                                           <Chip tone="amber" icon={<Diamond size={11} />}>{t('payments.paid_lesson', 'Paid')}</Chip>

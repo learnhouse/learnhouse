@@ -102,7 +102,7 @@ export function useOnboardingQuery() {
   const query = useQuery({
     queryKey: onboardingKeys.state(orgId),
     queryFn: () => getOnboardingState(token, orgId as number),
-    enabled: !!token && !!orgId && !org?.is_demo && isOrgStaff,
+    enabled: !!token && !!orgId && isOrgStaff,
     // Short: a step finished in another tab ticks off when the admin comes back.
     staleTime: 15_000,
     refetchOnWindowFocus: true,

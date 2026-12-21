@@ -7,6 +7,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { getCourseThumbnailMediaDirectory, hasMediaIds } from '@services/media/media'
 import { ShortcutHint } from '@components/Objects/Shortcuts/ShortcutHint'
 import { useCourseProgress } from '@components/Pages/Courses/courseProgress'
+import { ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import { coursePath } from '@/lib/seo/paths'
 import CompanyContextChip from '@ee/components/Companies/CompanyContextChip'
 
@@ -117,6 +118,7 @@ interface FocusTopBarProps {
   orgslug: string
   courseuuid: string
   activityName: string
+  activityEmoji?: string
   activityId: string
   trailData?: any
   dark: boolean
@@ -132,7 +134,7 @@ interface FocusTopBarProps {
  * out. Light for reading, dark for the video theater; course progress runs
  * along its bottom edge as on the phone activity bar.
  */
-export function FocusTopBar({ course, orgUuid, orgslug, courseuuid, activityName, activityId, trailData, dark, idle, actions, onExit }: FocusTopBarProps) {
+export function FocusTopBar({ course, orgUuid, orgslug, courseuuid, activityName, activityEmoji = '', activityId, trailData, dark, idle, actions, onExit }: FocusTopBarProps) {
   const { t } = useTranslation()
   const model = useCourseProgress({ course, trailData, orgslug, currentActivityId: activityId })
   // Null until the org uuid is known: show the placeholder, not orgs//...
@@ -168,7 +170,7 @@ export function FocusTopBar({ course, orgUuid, orgslug, courseuuid, activityName
           />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className={`truncate text-[11px] font-medium ${dark ? 'text-white/45' : 'text-neutral-500'}`}>{course?.name}</span>
-            <span className="truncate text-sm font-semibold">{activityName}</span>
+            <span className="truncate text-sm font-semibold"><ItemEmoji emoji={activityEmoji} />{activityName}</span>
           </span>
         </Link>
 

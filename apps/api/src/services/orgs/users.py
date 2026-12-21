@@ -44,7 +44,6 @@ from src.security.org_auth import (
     require_org_role_permission,
 )
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS, ADMIN_ROLE_ID
-from src.services.demo.guards import hide_other_visitors
 from src.services.orgs.orgs import is_org_admin_role, rbac_check
 from src.services.search.normalization import LIKE_ESCAPE_CHAR, build_like_pattern
 from src.services.users.emails import send_role_changed_email
@@ -69,17 +68,6 @@ def _csv_safe(value):
     ):
         return "'" + value
     return value
-
-
-def _hide_other_visitors(statement, org: Organization, acting_user_id: int):
-    """Restrict a member listing to the seeded students plus the caller.
-
-    The seeded students are the point of the members page, so they stay; other
-    visitors do not. See ``hide_other_visitors`` for why.
-    """
-    if not org.is_demo:
-        return statement
-    return hide_other_visitors(statement, acting_user_id)
 
 
 def _rights_within(granted, held) -> bool:
@@ -369,8 +357,6 @@ async def get_organization_users(
         .where(Organization.id == org_id)
     )
 
-    base_statement = _hide_other_visitors(base_statement, org, acting_user_id)
-
     # Apply search filter if provided
     if search:
         search_pattern = build_like_pattern(search)
@@ -415,13 +401,6 @@ async def get_organization_users(
             .join(Organization)
             .where(Organization.id == org_id)
             .join(UserGroupUser, (UserGroupUser.user_id == User.id) & (UserGroupUser.usergroup_id == usergroup_id))
-        )
-        # This count is built from its own query rather than from
-        # base_statement, so it needs the demo filter applied again. Otherwise
-        # the page hides the visitors but the tally above it still counts them,
-        # which both looks broken and leaks how many people are in there.
-        in_group_count_stmt = _hide_other_visitors(
-            in_group_count_stmt, org, acting_user_id
         )
         if search:
             search_pattern = build_like_pattern(search)
@@ -636,8 +615,6 @@ async def export_organization_users_csv(
         .join(Organization)
         .where(Organization.id == org_id)
     )
-
-    base_statement = _hide_other_visitors(base_statement, org, export_acting_user_id)
 
     if search:
         search_pattern = build_like_pattern(search)
@@ -1230,18 +1207,11 @@ async def update_user_role(
     )
 
     # Send role change notification email.
-    #
-    # Not in the demo. Changing a role there is worth demonstrating and the
-    # refresh undoes it, but the two side effects below reach outside the
-    # sandbox: the email goes to another visitor's real inbox carrying an
-    # organization name that visitor chose, and the Loops call puts a real
-    # address into the marketing audience. Both are the demo being used as a
-    # relay rather than as a demo.
     role_change_user = None
     try:
         user_stmt = select(User).where(User.id == user_id)
         role_change_user = (await db_session.execute(user_stmt)).scalars().first()
-        if role_change_user and role_change_user.email and not org.is_demo:
+        if role_change_user and role_change_user.email:
             org_config_stmt = select(OrganizationConfig).where(OrganizationConfig.org_id == org.id)
             org_config = (await db_session.execute(org_config_stmt)).scalars().first()
             # The org's own host (verified custom domain when it has one), so
@@ -1268,7 +1238,7 @@ async def update_user_role(
     # audience. Best-effort, SaaS-gated, never fails the role change. Note this
     # targets the PROMOTED user (not the acting admin), so the sync must happen
     # here in the API rather than from a client call that only knows the caller.
-    if role_id == ADMIN_ROLE_ID and not org.is_demo:
+    if role_id == ADMIN_ROLE_ID:
         try:
             from src.services.marketing.loops import record_org_admin_in_loops
             if role_change_user and role_change_user.email:

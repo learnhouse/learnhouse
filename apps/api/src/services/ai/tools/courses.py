@@ -43,6 +43,7 @@ from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, requir
 from src.services.ai.tools.chapters import (
     activity_ref,
     can_edit_course,
+    chapter_ref,
     course_ref,
     iso,
     outline,
@@ -61,6 +62,7 @@ from src.services.ai.tools.results import (
     page,
     untrusted,
 )
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities.activities import create_activity, update_activity
 from src.services.courses.chapters import create_chapter
 from src.services.courses.courses import (
@@ -71,6 +73,7 @@ from src.services.courses.courses import (
     update_course,
     update_course_thumbnail,
 )
+from src.services.courses.emojis import NewEmoji, new_item_emoji
 from src.services.courses.thumbnails import thumbnail_statuses
 from src.services.courses.updates import create_update
 from src.services.orgs.auth_policy import viewer_for_org
@@ -180,11 +183,13 @@ class OutlinePage(BaseModel):
             "fences for rich blocks (describe_activity_blocks shows their syntax)."
         ),
     )
+    emoji: NewEmoji = None
 
 
 class OutlineChapter(BaseModel):
     name: str = Field(..., min_length=1, max_length=200, description="Chapter name.")
     description: str = Field("", max_length=1000, description="Optional chapter description.")
+    emoji: NewEmoji = None
     # "pages" too: create_activities calls them that, and a model mixing the
     # two up used to get a course with every page silently dropped.
     activities: list[OutlinePage] = Field(
@@ -462,6 +467,7 @@ _RICH = (
     "expVenn", "expLabel", "expWordGuess", "expConfidence", "expMatrix", "expReflect",
     "tabs", "columns", "accordion", "timeline",
     "keyTakeaways", "taskList", "gallery", "imageCompare", "chart", "statHighlights", "fileCard", "quoteBlock",
+    *content_nodes.names(),
 )
 
 
@@ -513,12 +519,13 @@ async def _build_outline(
                     description=chapter_in.description,
                     org_id=course.org_id,
                     course_id=course.id,
+                    extra_metadata={"emoji": new_item_emoji(chapter_in.emoji, chapter_in.name, "chapter")},
                 ),
                 ctx.user,
                 ctx.db_session,
             )
             pages: list[dict] = []
-            built.append(refs.ref("chapter", chapter.chapter_uuid, chapter.name, activities=pages))
+            built.append(chapter_ref(chapter, activities=pages))
             # In a draft course the course itself is the gate: its pages are made
             # ready, so publishing the course from the dashboard shows them all.
             ready = not course.published
@@ -533,6 +540,7 @@ async def _build_outline(
                         activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
                         content=content,
                         published=ready,
+                        extra_metadata={"emoji": new_item_emoji(page_in.emoji, page_in.name)},
                     ),
                     ctx.user,
                     ctx.db_session,

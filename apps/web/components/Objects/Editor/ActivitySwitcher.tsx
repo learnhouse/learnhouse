@@ -20,6 +20,7 @@ import {
 
 import { useAuth } from '@components/Contexts/AuthContext'
 import { getCourseMetadata } from '@services/courses/courses'
+import { ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 
 interface ActivitySwitcherProps {
   course: { course_uuid: string }
@@ -215,7 +216,7 @@ export default function ActivitySwitcher({
                     className="flex items-center gap-1 text-[9px] text-neutral-400 font-semibold uppercase tracking-wide flex-shrink-0 px-1"
                     title={chapter.name}
                   >
-                    <Folder size={9} />
+                    <ItemEmoji item={chapter} className="text-[10px]" fallback={<Folder size={9} />} />
                     <span className="truncate max-w-[100px]">{chapter.name}</span>
                   </div>
                   {(chapter.activities ?? []).map((act: any) => {
@@ -237,7 +238,11 @@ export default function ActivitySwitcher({
                         }
                         title={act.name}
                       >
-                        <ActivityTypeIcon type={act.activity_type} subType={act.activity_sub_type} size={11} />
+                        <ItemEmoji
+                          item={act}
+                          className=""
+                          fallback={<ActivityTypeIcon type={act.activity_type} subType={act.activity_sub_type} size={11} />}
+                        />
                         <span className="max-w-[150px] truncate">{act.name}</span>
                       </a>
                     )

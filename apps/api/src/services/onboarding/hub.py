@@ -34,7 +34,7 @@ SETUP_WINDOW_DAYS = 60
 
 async def _setup(db_session: AsyncSession, org: Organization, row: Optional[OrgOnboarding], config: Optional[dict] = None) -> Optional[dict]:
     created = parse_creation_date(org.creation_date)
-    if org.is_demo or created is None or _now() - created > timedelta(days=SETUP_WINDOW_DAYS):
+    if created is None or _now() - created > timedelta(days=SETUP_WINDOW_DAYS):
         return None
     state = (row.state if row else None) or {}
     if state.get("dismissed"):
@@ -85,7 +85,7 @@ async def hub_summary(db_session: AsyncSession, user_id: int) -> dict:
             "poc_ends_at": None,
             "setup": None,
         }
-        if manages and not org.is_demo:
+        if manages:
             if mode == "saas":
                 extras = await _ee_extras(org.id, db_session, mode, False)
                 lifecycle = "trial" if org.id in trialing else extras["lifecycle"]

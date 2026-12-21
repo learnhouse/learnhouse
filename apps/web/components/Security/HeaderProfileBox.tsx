@@ -74,7 +74,7 @@ export const HeaderProfileBox = ({ primaryColor = '' }: { primaryColor?: string 
   // sees the school, not LearnHouse; one who belongs to several schools still
   // gets the switcher.
   const managesAnyOrg = seesPlatformHubFromSession(session)
-  // Any second organization, the demo included, is somewhere to switch back from.
+  // Any second organization is somewhere to switch back to.
   const showOrgSwitcher = managesAnyOrg || myOrgs.length > 1
 
 

@@ -54,6 +54,8 @@ export interface RouteDeps {
     slug: string,
     pathname: string,
   ) => Promise<{ redirect: string } | { notFound: true } | null | undefined>
+  /** The current slug of the org that used to be at this one, or null. */
+  orgMoved?: (slug: string) => Promise<string | null>
 }
 
 /* eslint-enable no-unused-vars */
@@ -475,7 +477,19 @@ export async function decideRoute(
   // -------------------------------------------------------------------------
   // 11. Tenant-scoped rewrite: the catch-all that puts us under /orgs/{slug}
   // -------------------------------------------------------------------------
-  const resolved = await deps.resolveTenant()
+  let resolved = await deps.resolveTenant()
+  // A former org address. Its subdomain 308s to the current one, path and
+  // query kept (emailed links carry tokens). A custom domain or cookie-picked
+  // org is served under the current slug while the domain cache catches up.
+  if (deps.orgMoved && resolved.source !== 'default') {
+    const moved = await deps.orgMoved(resolved.slug)
+    if (moved) {
+      if (resolved.source === 'subdomain') {
+        return { kind: 'redirect', url: `${req.protocol}//${moved}.${instance.frontend_domain}${pathname}${search}`, status: 308 }
+      }
+      resolved = { ...resolved, slug: moved }
+    }
+  }
   // SEO: uuid URLs of resources with a slug (and, for crawlers, old slugs)
   // 308 to the slug URL; crawlers get a real 404 for missing resources.
   // Old uuid thread URLs: 301 to the readable /community/{key}/{id}-{slug}.

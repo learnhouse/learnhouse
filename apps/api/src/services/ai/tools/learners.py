@@ -69,7 +69,6 @@ from src.services.courses.activities.assignments import (
     _is_assignment_past_due,
     compute_assignment_grade,
 )
-from src.services.demo.guards import hide_other_visitors, is_demo_org
 
 MAX_ACTIVITIES = 300
 MAX_ASSIGNMENTS = 50
@@ -111,9 +110,7 @@ def display_name(user: Any) -> str:
 async def member_refs(ctx: ToolContext, user_ids: set[int] | list[int]) -> dict[int, dict]:
     """``{user_id: user ref}`` for the ids that are members of this org.
 
-    Never includes email: none of the matching HTTP views show it. In the
-    shared demo organization only the seeded students and the caller are
-    named, as on the dashboard (every visitor there is an admin)."""
+    Never includes email: none of the matching HTTP views show it."""
     ids = {i for i in user_ids if i is not None}
     if not ids:
         return {}
@@ -122,8 +119,6 @@ async def member_refs(ctx: ToolContext, user_ids: set[int] | list[int]) -> dict[
         .join(UserOrganization, UserOrganization.user_id == User.id)  # type: ignore[arg-type]
         .where(User.id.in_(ids), UserOrganization.org_id == ctx.org.id)  # type: ignore[union-attr]
     )
-    if await is_demo_org(ctx.org.id, ctx.db_session):
-        statement = hide_other_visitors(statement, resolve_acting_user_id(ctx.user))
     rows = (await ctx.db_session.execute(statement)).scalars().all()
     out = {}
     for user in rows:
@@ -135,20 +130,6 @@ async def member_refs(ctx: ToolContext, user_ids: set[int] | list[int]) -> dict[
             username=user.username,
         )
     return out
-
-
-async def _check_visible(ctx: ToolContext, learner: User) -> None:
-    """In the demo organization, other visitors are not answerable (the
-    dashboard and the audit dossier hide them the same way)."""
-    if not await is_demo_org(ctx.org.id, ctx.db_session):
-        return
-    from src.services.demo.flags import DEMO_SIGNUP_METHOD  # noqa: PLC0415
-
-    if learner.signup_method != DEMO_SIGNUP_METHOD and learner.id != resolve_acting_user_id(ctx.user):
-        raise HTTPException(
-            status_code=404,
-            detail=f"No member '{learner.user_uuid}' in this organization. Find people with list_members.",
-        )
 
 
 def _is_token(ctx: ToolContext) -> bool:
@@ -693,7 +674,6 @@ async def _get_learner_progress(ctx: ToolContext, p: GetLearnerProgressParams):
                     status_code=403,
                     detail="Only instructors of this course and admins can read a learner's progress in it.",
                 )
-        await _check_visible(ctx, learner)
 
     statement = select(TrailRun, Course).join(Course, Course.id == TrailRun.course_id).where(  # type: ignore[arg-type]
         TrailRun.user_id == learner.id, TrailRun.org_id == ctx.org.id
@@ -1159,6 +1139,23 @@ async def _code_exercises(ctx: ToolContext, user_id: int, course: Course | None)
             }
         )
     return out
+
+
+# ─── for tool modules outside this file ────────────────────────────────────
+
+
+def is_token(ctx: ToolContext) -> bool:
+    """The caller is an API token, not a signed-in member."""
+    return _is_token(ctx)
+
+
+async def require_pro_for_token(ctx: ToolContext) -> None:
+    await _require_pro_for_token(ctx)
+
+
+def parsed(value: Any) -> datetime | None:
+    """A stored date or ISO string as a datetime, None when it is not one."""
+    return _parsed(value)
 
 
 # ─── specs ─────────────────────────────────────────────────────────────────

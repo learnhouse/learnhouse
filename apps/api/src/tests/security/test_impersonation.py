@@ -175,7 +175,7 @@ class TestPolicy:
         assert imp.request_policy(None, "/api/v1/courses/", self.ro) is None
 
     def test_analytics_is_swallowed(self):
-        for path in ("/api/v1/signals/batch", "/api/v1/analytics/events", "/api/v1/demo-instance/track"):
+        for path in ("/api/v1/signals/batch", "/api/v1/analytics/events"):
             assert imp.request_policy("POST", path, self.full) == "swallow"
 
     @pytest.mark.parametrize("method,path", [

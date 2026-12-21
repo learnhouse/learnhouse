@@ -40,7 +40,7 @@ from alembic.config import Config
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from alembic.script import ScriptDirectory
-from sqlalchemy import Enum, MetaData, create_engine, inspect, text
+from sqlalchemy import Enum, MetaData, bindparam, create_engine, inspect, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.pool import NullPool
 from sqlmodel import SQLModel
@@ -117,7 +117,8 @@ def alembic_config(
     connection: Optional[Connection] = None,
     deferred_indexes: Optional[list[tuple[str, str, list[str]]]] = None,
 ) -> Config:
-    config = Config(str(API_DIR / "alembic.ini"))
+    # pyproject.toml names the migration folders: core's, and EE's when present.
+    config = Config(str(API_DIR / "alembic.ini"), toml_file=str(API_DIR / "pyproject.toml"))
     config.set_main_option("script_location", str(API_DIR / "migrations"))
     # migrations/env.py runs on this connection (inside our transaction and
     # lock) and leaves the app's logging alone.
@@ -128,6 +129,25 @@ def alembic_config(
     if deferred_indexes is not None:
         config.attributes[DEFERRED_INDEXES] = deferred_indexes
     return config
+
+
+def _forget_absent_edition(connection: Connection) -> None:
+    """Going from the Enterprise Edition to an image without it: its tables
+    stay, but its migrations are gone and Alembic refuses a revision it can't
+    find. Drop that row (EE's migrations check the live schema, so installing
+    it again picks up from there). A database whose core revision is unknown
+    belongs to a newer release and is still refused."""
+    if (API_DIR / "ee").is_dir():
+        return
+    known = {script.revision for script in ScriptDirectory.from_config(alembic_config()).walk_revisions()}
+    current = set(current_revisions(connection))
+    unknown = sorted(current - known)
+    if unknown and current & known:
+        logger.warning("Forgetting revisions of an edition that is not installed: %s", ", ".join(unknown))
+        connection.execute(
+            text("DELETE FROM alembic_version WHERE version_num IN :revs").bindparams(bindparam("revs", expanding=True)),
+            {"revs": unknown},
+        )
 
 
 def head_revisions() -> list[str]:
@@ -396,6 +416,7 @@ def ensure_schema(url: Optional[str] = None, *, metadata: Optional[MetaData] = N
                     report.reconciled, report.skipped = reconcile(connection, metadata, exclude_tables=exclude)
                     command.stamp(alembic_config(connection), "heads")
                 else:
+                    _forget_absent_edition(connection)
                     command.upgrade(alembic_config(connection, deferred), "heads")
                     # Safety net for a migration someone forgot. Indexes are
                     # left to migrations here: building one can lock a large

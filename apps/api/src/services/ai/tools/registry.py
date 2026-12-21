@@ -400,7 +400,8 @@ async def _gate_and_execute(
     except ToolDenied as e:
         return ToolOutcome.denied(e.code, e.reason)
     except ApprovalNeeded as e:
-        if mode == "execute" and not ctx.approved:
+        # Cleared by the caller's policy is not a person's yes.
+        if mode == "execute" and (not ctx.approved or ctx.policy_approved):
             return ToolOutcome.denied("approval_required", str(e) or "This change needs the user's approval.")
         if mode != "execute":
             return ToolOutcome.proposed(

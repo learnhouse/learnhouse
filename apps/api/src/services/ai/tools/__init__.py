@@ -97,6 +97,7 @@ TOOL_MODULES: tuple[ToolModule, ...] = (
     ToolModule("courses", "courses"),
     ToolModule("chapters", "courses"),
     ToolModule("activities", "courses"),
+    ToolModule("course_restore", "advanced"),
     ToolModule("content_edit", "content"),
     ToolModule("content_blocks", "content"),
     ToolModule("content_assets", "content"),

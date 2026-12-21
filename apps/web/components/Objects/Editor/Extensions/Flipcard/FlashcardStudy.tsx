@@ -14,7 +14,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowClockwise, ArrowCounterClockwise, CheckCircle, Confetti } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
-import { Celebrate, buzz, useExperienceMemory } from '../Experiences/shared'
+import { Celebrate, buzz, useExperienceMemory, useReportResult } from '../Experiences/shared'
 import { flipcardFaces } from './flipcardStyles'
 import {
   type Rating,
@@ -91,6 +91,7 @@ export function FlashcardStudy({ cards, shuffle, memorySource }: { cards: StudyD
   const key = currentCard(session)
   const card = key ? byKey.get(key) : undefined
   const done = isFinished(session)
+  useReportResult(done && session.reviews > 0 ? 1 - session.missed.length / Math.max(1, progress.total) : undefined)
   const rootRef = React.useRef<HTMLDivElement>(null)
 
   const onKeyDown = (e: React.KeyboardEvent) => {

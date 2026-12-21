@@ -77,6 +77,8 @@ interface EditorWrapperProps {
   course: any
   org: any
   onEditorReady?: () => void
+  /** See Editor's `embedded`. */
+  embedded?: boolean
 }
 
 function EditorWrapper(props: EditorWrapperProps): JSX.Element {
@@ -390,7 +392,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
 
   return (
     <>
-      <Toast></Toast>
+      {!props.embedded && <Toast></Toast>}
       <OrgProvider orgslug={props.org.slug}>
         {!session.isLoading && (
           <Editor
@@ -413,6 +415,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
             fetchRemoteContent={fetchRemoteContent}
             localVersion={localVersion}
             onReady={props.onEditorReady}
+            embedded={props.embedded}
           />
         )}
       </OrgProvider>

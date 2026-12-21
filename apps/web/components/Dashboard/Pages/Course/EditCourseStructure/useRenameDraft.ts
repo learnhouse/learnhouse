@@ -12,11 +12,13 @@ type Renames = {
   activities: Record<string, string>
   // Chapter emoji by chapter id; '' removes it.
   emojis?: Record<string, string>
+  // Lesson emoji by activity uuid; '' removes it.
+  activityEmojis?: Record<string, string>
 }
 
-const EMPTY: Renames = { chapters: {}, activities: {}, emojis: {} }
+const EMPTY: Renames = { chapters: {}, activities: {}, emojis: {}, activityEmojis: {} }
 
-// Chapter and activity names (and chapter emojis) edited inline on the
+// Chapter and activity names and emojis edited inline on the
 // Content tab. They are staged here and sent by the header Save, like every
 // other field. Creating, deleting, publishing and locking stay immediate actions.
 export function useRenameDraft() {
@@ -50,9 +52,13 @@ export function useRenameDraft() {
           failed.push(value.chapters[id] ?? emojis[id] ?? id)
         }
       }
-      for (const [uuid, name] of Object.entries(value.activities)) {
-        const res = await updateActivity({ name: name.trim() }, uuid, accessToken).catch(() => ({ success: false }))
-        if (res?.success === false) failed.push(name)
+      const activityEmojis = value.activityEmojis ?? {}
+      for (const uuid of new Set([...Object.keys(value.activities), ...Object.keys(activityEmojis)])) {
+        const payload: Record<string, unknown> = {}
+        if (uuid in value.activities) payload.name = value.activities[uuid].trim()
+        if (uuid in activityEmojis) payload.extra_metadata = { emoji: activityEmojis[uuid] || null }
+        const res = await updateActivity(payload, uuid, accessToken).catch(() => ({ success: false }))
+        if (res?.success === false) failed.push(value.activities[uuid] ?? activityEmojis[uuid] ?? uuid)
       }
       await queryClient.invalidateQueries({ queryKey: ['course', cleanUuid, 'meta'] })
       if (failed.length > 0) {
@@ -67,7 +73,8 @@ export function useRenameDraft() {
     const empty =
       Object.keys(next.chapters).length === 0 &&
       Object.keys(next.activities).length === 0 &&
-      Object.keys(next.emojis ?? {}).length === 0
+      Object.keys(next.emojis ?? {}).length === 0 &&
+      Object.keys(next.activityEmojis ?? {}).length === 0
     if (empty) draft.clear()
     else draft.set(next)
   }
@@ -84,7 +91,14 @@ export function useRenameDraft() {
       else emojis[String(id)] = emoji
       write({ ...value, emojis })
     },
-    isActivityRenamed: (uuid: string) => uuid in value.activities,
+    isActivityRenamed: (uuid: string) => uuid in value.activities || uuid in (value.activityEmojis ?? {}),
+    activityEmoji: (uuid: string, saved: string) => (value.activityEmojis ?? {})[uuid] ?? saved,
+    setActivityEmoji: (uuid: string, emoji: string, saved: string) => {
+      const activityEmojis = { ...(value.activityEmojis ?? {}) }
+      if (emoji === saved) delete activityEmojis[uuid]
+      else activityEmojis[uuid] = emoji
+      write({ ...value, activityEmojis })
+    },
     // Passing the saved name drops the edit instead of staging a no-op.
     renameChapter: (id: string | number, name: string, saved: string) => {
       const chapters = { ...value.chapters }

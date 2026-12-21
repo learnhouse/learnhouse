@@ -35,6 +35,7 @@ from src.services.courses.activities.assignments import (
     AUTO_GRADABLE_TASK_TYPES,
     SERVER_VERIFIED_TASK_TYPES,
     _server_verified_task_grade,
+    is_open_answer,
 )
 
 
@@ -414,3 +415,23 @@ class TestAllowListSetRelationships:
         for t in (AssignmentTaskTypeEnum.FILE_SUBMISSION, AssignmentTaskTypeEnum.OTHER):
             assert t not in AUTO_GRADABLE_TASK_TYPES
             assert t not in SERVER_VERIFIED_TASK_TYPES
+
+
+class TestWrittenAnswer:
+    """A SHORT_ANSWER in "manual" mode has no answer key: the server leaves it
+    to the AI grader or a teacher instead of giving it 0."""
+
+    CONTENTS = {"prompt": "Why?", "correct_answers": [], "match_mode": "manual"}
+
+    async def test_is_not_graded_by_the_server(self):
+        task = _task(AssignmentTaskTypeEnum.SHORT_ANSWER, self.CONTENTS, max_grade_value=50)
+        assert is_open_answer(task)
+        assert await _server_verified_task_grade(task, _ts({"answer": "Because of the moon."})) is None
+
+    async def test_not_answered_is_zero(self):
+        task = _task(AssignmentTaskTypeEnum.SHORT_ANSWER, self.CONTENTS, max_grade_value=50)
+        assert await _server_verified_task_grade(task, None) == 0
+
+    def test_other_short_answers_are_not_open(self):
+        assert not is_open_answer(_task(AssignmentTaskTypeEnum.SHORT_ANSWER, {"match_mode": "exact"}))
+        assert not is_open_answer(_task(AssignmentTaskTypeEnum.NUMBER_ANSWER, {"match_mode": "manual"}))

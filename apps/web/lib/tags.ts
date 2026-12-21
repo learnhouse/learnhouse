@@ -1,6 +1,6 @@
-// Course (and podcast) tags are stored as one string. The dashboard, the AI
-// course planner and Atlas have always written "a|b|c", while demo bundles,
-// LMS imports and older data hold "a,b,c". Reading only one of the two showed
+// Course (and podcast) tags are stored as one string. The dashboard and the
+// AI course planner have always written "a|b|c", while LMS imports and
+// older data hold "a,b,c". Reading only one of the two showed
 // a comma list as a single tag.
 //
 // Rule: a value that contains "|" is pipe-separated (so a tag may contain a

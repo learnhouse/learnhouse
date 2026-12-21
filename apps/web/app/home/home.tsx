@@ -3,7 +3,6 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { canManageOrgFromSession, seesPlatformHubFromSession } from '@components/Hooks/useAdminStatus'
 import { useLHAnalytics } from '@services/analytics/useLHAnalytics'
 import { AnalyticsEvent } from '@services/analytics/events'
-import DemoEntryCard from '@ee/components/Demo/DemoEntryCard'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getAPIUrl, getUriWithOrg, getLEARNHOUSE_PLATFORM_URL_VAL } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
@@ -81,9 +80,9 @@ function HomeClient() {
   const hubById = new Map<number, HubOrg>((hub?.orgs ?? []).map((o) => [o.org_id, o]))
   const invites = hub?.invites ?? []
 
-  // The hub is for people who run a LearnHouse (and prospects who only tried
-  // the demo). Someone who only joined schools as a member gets a plain list of
-  // them: no demo, and creating an organization is a quiet link.
+  // The hub is for people who run a LearnHouse. Someone who only joined
+  // schools as a member gets a plain list of them, and creating an
+  // organization is a quiet link.
   // Right after sign-in the session can carry `roles: []` until the full
   // session lands; not knowing yet keeps the full hub.
   const roles: any[] = session?.data?.roles || []
@@ -254,9 +253,6 @@ function HomeClient() {
                 </Link>
               )}
 
-              {/* Renders nothing when this instance has no demo. */}
-              {isAuthenticated && managesAnyOrg && <DemoEntryCard className="mt-1" />}
-
               {/* Members can still start their own, without it competing with
                   the schools they came for. */}
               {isAuthenticated && orgs && !managesAnyOrg && !leaving && (
@@ -297,12 +293,12 @@ function HomeClient() {
 
 /** Role, plan, status and setup progress. Kept off the card (it read as
  *  noise) and shown at the top of the org's menu instead. */
-function OrgDetails({ org, info }: { org: any; info?: HubOrg }) {
+function OrgDetails({ info }: { info?: HubOrg }) {
   const { t } = useTranslation()
   if (!info) return null
   const left = daysUntil(info.poc_ends_at)
   const parts: string[] = [t(`onb2.hub.roles.${info.role}`)]
-  if (info.plan && !org.is_demo) parts.push(t(`billing.catalog.names.${info.plan.replace('-', '_')}`))
+  if (info.plan) parts.push(t(`billing.catalog.names.${info.plan.replace('-', '_')}`))
   if (info.status === 'poc') {
     parts.push(left != null ? t('onb2.hub.poc_left', { count: left }) : t('dashboard.organization.plan_usage.status.poc'))
   } else if (info.status === 'trial') {
@@ -400,13 +396,6 @@ function OrgRow({ org, access_token, info }: { org: any; access_token: string; i
             <span className="font-semibold text-gray-900 tracking-tight truncate">
               {org.name}
             </span>
-            {org.is_demo && (
-              // Marks the shared sandbox in a list of the user's real
-              // organizations, so nobody mistakes it for one of theirs.
-              <span className="shrink-0 rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
-                {t('demo.badge', { defaultValue: 'Demo' })}
-              </span>
-            )}
           </div>
           {/* One quiet line. A suspended org says so here, since it blocks
               everything; the rest (role, plan, setup) lives in the menu. */}
@@ -434,8 +423,8 @@ function OrgRow({ org, access_token, info }: { org: any; access_token: string; i
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-56" align="end">
-          <OrgDetails org={org} info={info} />
-          {canManageOrg && !org.is_demo && (
+          <OrgDetails info={info} />
+          {canManageOrg && (
             <>
               <DropdownMenuItem asChild>
                 <Link href={getUriWithOrg(org.slug, '/dash')} className="flex items-center space-x-2">

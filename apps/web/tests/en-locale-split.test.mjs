@@ -22,12 +22,16 @@ const flatten = (obj, prefix = "", out = {}) => {
   return out;
 };
 
-const en = flatten(JSON.parse(read("locales/en.json")));
-const { core, admin, stats } = splitEnLocale({ webDir, write: false });
+const { core, admin, full, stats } = splitEnLocale({ webDir, write: false });
+const en = flatten(full);
 const coreFlat = flatten(core);
 const adminFlat = flatten(admin);
 
 describe("English split", () => {
+  test("every open-source string is in it", () => {
+    for (const k of Object.keys(flatten(JSON.parse(read("locales/en.json"))))) expect(k in en).toBe(true);
+  });
+
   test("every string lands in exactly one part, unchanged", () => {
     for (const [k, v] of Object.entries(en)) {
       const inCore = k in coreFlat;
@@ -99,7 +103,7 @@ describe("lib/i18n.ts loading", () => {
   test("the browser bundle imports only the public part; the server keeps everything", () => {
     expect(i18nSrc).toMatch(/import enCore from '\.\.\/locales\/generated\/en\.core\.json'/);
     expect(i18nSrc).not.toMatch(/import en from '\.\.\/locales\/en\.json'/);
-    expect(i18nSrc).toMatch(/typeof window === 'undefined'\s*\?[\s\S]*?require\('\.\.\/locales\/en\.json'\)\s*:\s*enCore/);
+    expect(i18nSrc).toMatch(/typeof window === 'undefined'\s*\?[\s\S]*?require\('\.\.\/locales\/generated\/en\.full\.json'\)\s*:\s*enCore/);
     expect(i18nSrc).toMatch(/import\('\.\.\/locales\/generated\/en\.admin\.json'\)/);
   });
 

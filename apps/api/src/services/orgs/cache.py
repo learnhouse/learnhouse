@@ -176,3 +176,14 @@ def set_cached_instance_info(data: dict) -> None:
         r.setex(_INSTANCE_INFO_KEY, CACHE_TTL_INSTANCE_INFO, json.dumps(data))
     except Exception:
         logger.debug("Instance info cache write failed", exc_info=True)
+
+
+def invalidate_instance_info() -> None:
+    """Remove cached instance info (it carries the default org's slug)."""
+    r = get_redis_client()
+    if r is None:
+        return
+    try:
+        r.delete(_INSTANCE_INFO_KEY)
+    except Exception:
+        logger.debug("Instance info cache invalidate failed", exc_info=True)

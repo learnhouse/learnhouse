@@ -155,7 +155,7 @@ export default function SecurityTab({
             icon={method === 'google' ? <GoogleLogo size={15} weight="bold" /> : method === 'sso' ? <Key size={15} /> : <EnvelopeSimple size={15} />}
             tone="bg-neutral-100 text-neutral-600"
             title={t(`${P}.security.method`)}
-            detail={t(`${P}.security.methods.${['email', 'google', 'sso', 'magic_link', 'lti', 'demo'].includes(method) ? method : 'other'}`, {
+            detail={t(`${P}.security.methods.${['email', 'google', 'sso', 'magic_link', 'lti'].includes(method) ? method : 'other'}`, {
               method,
             })}
           />

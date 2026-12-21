@@ -268,6 +268,19 @@ export function AIGradePanel({
                                     ) : (
                                         task.feedback && <p className='mt-1 text-xs text-neutral-600 leading-relaxed'>{task.feedback}</p>
                                     )}
+                                    {!!task.criteria?.length && !editing && (
+                                        <ul className='mt-2 flex flex-col gap-1.5 border-t border-neutral-200/70 pt-2'>
+                                            {task.criteria.map((c) => (
+                                                <li key={c.name} className='text-[11px] leading-relaxed'>
+                                                    <span className='flex items-baseline justify-between gap-2'>
+                                                        <span className='font-semibold text-neutral-700'>{c.name}</span>
+                                                        <span className='shrink-0 text-neutral-500 tabular-nums'>{c.score}/{c.max_score}</span>
+                                                    </span>
+                                                    {c.comment && <span className='block text-neutral-500'>{c.comment}</span>}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
                                 </li>
                             ))}
                         </ul>

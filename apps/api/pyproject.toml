@@ -93,3 +93,8 @@ exclude_lines = [
     "if TYPE_CHECKING:",
     "if __name__",
 ]
+
+# Migration folders. The Enterprise Edition keeps its own next to its code; a
+# folder that does not exist is skipped.
+[tool.alembic]
+version_locations = ["%(here)s/migrations/versions", "%(here)s/ee/migrations/versions"]

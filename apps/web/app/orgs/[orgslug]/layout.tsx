@@ -14,7 +14,6 @@ import { notFound } from 'next/navigation'
 import { getOrgFaviconMediaDirectory, getOrgSquareLogoMediaDirectory } from '@services/media/media'
 import { orgScriptsAllowedOnRequest } from '@/lib/orgScripts'
 import AffiliateRefCapture from '@ee/components/Payments/Affiliates/AffiliateRefCapture'
-import DemoInstanceBar from '@ee/components/DemoInstance/DemoInstanceBar'
 
 export async function generateMetadata({
   params,
@@ -72,8 +71,6 @@ export default async function RootLayout(props: {
           <AffiliateRefCapture />
         </Suspense>
         {props.children}
-        {/* Demo instances only (EE): days left, checklist, usage tracking. */}
-        <DemoInstanceBar />
         <Footer allowOrgScripts={allowOrgScripts} />
       </OrgProvider>
     </div>

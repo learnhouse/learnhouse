@@ -21,7 +21,7 @@ import os
 import tempfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Literal, Optional
+from typing import Callable, Literal, Optional
 
 from fastapi import HTTPException
 from sqlalchemy.orm.attributes import flag_modified
@@ -118,14 +118,18 @@ async def transcript_segments(
             Segment(text=text, source_type=source_type, block_uuid=block_uuid, locator={"start": start})
             for start, text in vtt_windows(vtt)
         ]
-    if not media.attempted:
-        ctx.pending_media.append(media)
+    (ctx.tried_media if media.attempted else ctx.pending_media).append(media)
     return []
 
 
-async def transcribe(media: Media) -> bool:
+async def transcribe(
+    media: Media, *, user_id: Optional[int] = None, on_charge: Optional[Callable[[int], None]] = None
+) -> bool:
     """Transcribe one media file and store the transcript. Never raises for
-    expected failures; the outcome is recorded on the owner instead."""
+    expected failures; the outcome is recorded on the owner instead.
+
+    ``user_id`` is who asked, when a person did; ``on_charge`` hears the
+    credits it came to."""
     from src.core.events.database import _async_session_factory
     from src.security.features_utils.usage import check_feature_enabled
     from src.services.ai import captions as cap
@@ -159,7 +163,9 @@ async def transcribe(media: Media) -> bool:
             minutes = max(1, math.ceil((await cap.probe_duration(local) or 0) / 60))
             async with _async_session_factory() as db:
                 try:
-                    meter = await metering.start("media_indexing", org_id=media.org_id, db=db, units=minutes)
+                    meter = await metering.start(
+                        "media_indexing", org_id=media.org_id, db=db, units=minutes, user_id=user_id
+                    )
                 except HTTPException:
                     await _set_status(media, TranscriptStatus.NO_CREDITS)
                     return False
@@ -169,7 +175,9 @@ async def transcribe(media: Media) -> bool:
 
         if not await asyncio.to_thread(write_file_content, media.transcript_key, vtt.encode("utf-8")):
             raise RuntimeError("transcript upload failed")
-        await meter.settle()
+        credits = await meter.settle()
+        if on_charge:
+            on_charge(credits)
         await _set_status(media, TranscriptStatus.DONE)
         return True
     except asyncio.CancelledError:
@@ -228,7 +236,7 @@ RETRYABLE = (TranscriptStatus.FAILED, TranscriptStatus.DISABLED, TranscriptStatu
 STALE_PROCESSING_SECONDS = 60 * 60
 
 
-def _retryable(status: Optional[dict]) -> bool:
+def is_retryable(status: Optional[dict]) -> bool:
     if not status:
         return False
     if status.get("status") in RETRYABLE:
@@ -255,7 +263,7 @@ async def reset_unfinished_transcripts(course_id: int, db: AsyncSession) -> int:
     reset = 0
     for owner, attr in owners:
         data = getattr(owner, attr) or {}
-        if _retryable(status_of(data)):
+        if is_retryable(status_of(data)):
             setattr(owner, attr, {k: v for k, v in data.items() if k != STATUS_KEY})
             flag_modified(owner, attr)
             db.add(owner)

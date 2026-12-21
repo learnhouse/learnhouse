@@ -9,7 +9,7 @@ signed up → verified email → created an org → picked a goal → made a cou
 
 Side counts come from the milestones the onboarding flow stamps (starter
 applied, plan picker seen, continued free, checkout started), with a split
-by goal. Demo visitors and the shared demo org are left out.
+by goal.
 """
 
 from datetime import datetime, timedelta, timezone
@@ -25,7 +25,6 @@ from src.db.organizations import Organization
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.security.features_utils.resolve import _get_plan_from_config
-from src.services.demo.flags import is_demo_email
 from src.services.onboarding.goals import GOAL_IDS
 
 ADMIN_ROLE_ID = 1
@@ -46,18 +45,16 @@ async def compute_funnel(db_session: AsyncSession, days: int = 30) -> dict:
     users = (await db_session.execute(
         select(User.id, User.email, User.email_verified).where(User.creation_date >= since)
     )).all()
-    users = [u for u in users if not is_demo_email(u.email)]
     user_ids = [u.id for u in users]
     verified = sum(1 for u in users if u.email_verified)
 
-    # Orgs those accounts created (admin of a non-demo org created in the window).
+    # Orgs those accounts created (admin of an org created in the window).
     org_rows = (await db_session.execute(
         select(Organization.id, UserOrganization.user_id)
         .join(UserOrganization, UserOrganization.org_id == Organization.id)
         .where(
             UserOrganization.user_id.in_(user_ids),
             UserOrganization.role_id == ADMIN_ROLE_ID,
-            Organization.is_demo.is_(False),
             Organization.creation_date >= since,
         )
     )).all() if user_ids else []

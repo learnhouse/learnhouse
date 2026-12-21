@@ -146,6 +146,16 @@ async def _resolve_org_slug(org_slug: str, token_user: APITokenUser, db_session:
         select(Organization).where(Organization.slug == org_slug)
     )).scalars().first()
     if not org:
+        # Integrations keep the address they were set up with: a former one
+        # still reaches its org (the token must still belong to it). Former
+        # addresses are kept by the Enterprise Edition.
+        from src.services.orgs.slug_change import former_addresses
+
+        history = former_addresses()
+        moved = await history.resolve_moved_slug(org_slug, db_session) if history else None
+        if moved:
+            org = (await db_session.execute(select(Organization).where(Organization.slug == moved))).scalars().first()
+    if not org:
         raise HTTPException(status_code=404, detail="Organization not found")
     if org.id != token_user.org_id:
         raise HTTPException(

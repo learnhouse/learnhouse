@@ -6,7 +6,7 @@ import { getUriWithOrg } from '@services/config/config'
 import Link from 'next/link'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
+import { ChapterEmoji, ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 
 interface ActivityChapterDropdownProps {
   course: any
@@ -188,6 +188,7 @@ export default function ActivityChapterDropdown(props: ActivityChapterDropdownPr
                             <div className="flex flex-col grow">
                               <div className="flex items-center space-x-1.5 w-full">
                                 <p className="text-sm font-medium text-neutral-600 group-hover:text-neutral-800 transition-colors">
+                                  <ItemEmoji item={activity} />
                                   {activity.name}
                                 </p>
                                 {isCurrent && (

@@ -12,7 +12,7 @@
     "lint:fix": "eslint --fix . || true",
     "lint:strict": "eslint",
     "test": "node scripts/split-en-locale.js --write >/dev/null && bun test --isolate ./tests",
-    "test:ee": "bun --preserve-symlinks test --isolate ./ee/tests",
+    "test:ee": "node scripts/split-en-locale.js --write >/dev/null && bun --preserve-symlinks test --isolate ./ee/tests",
     "typecheck": "node ./node_modules/typescript-native/bin/tsc --noEmit"
   },
   "dependencies": {
@@ -152,6 +152,7 @@
     "swr": "^2.5.1",
     "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
+    "three": "^0.187.0",
     "tippy.js": "^6.3.7",
     "usehooks-ts": "^3.1.1",
     "uuid": "^14.0.3",
@@ -169,6 +170,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/react-katex": "^3.0.4",
+    "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-unused-imports": "^4.4.1",

@@ -23,7 +23,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { applyManualGrade } from './applyManualGrade'
 
-type MatchMode = 'exact' | 'case_insensitive' | 'contains' | 'regex'
+// 'manual' is a written answer: nothing to match, the AI grader or a teacher reads it.
+type MatchMode = 'exact' | 'case_insensitive' | 'contains' | 'regex' | 'manual'
 
 type ShortAnswerContents = {
   prompt: string
@@ -112,6 +113,9 @@ function TaskShortAnswerObject({
   // The server applies a third reveal condition the client can't reproduce, so
   // the opt-in gate alone isn't enough; only reveal when the key is really here.
   const revealAnswerKey = showCorrectAnswers && answerKeyPresent
+  const written = contents.match_mode === 'manual'
+  // A written answer's key is its model answer, withheld by the same server rule.
+  const revealModelAnswer = showCorrectAnswers && written && !!contents.explanation
   const [studentAnswer, setStudentAnswer] = useState<string>('')
   const [initialAnswer, setInitialAnswer] = useState<string>('')
   // Hydration race guard: once the learner starts typing, don't let a late
@@ -210,13 +214,13 @@ function TaskShortAnswerObject({
     const cleanedAnswers = contents.correct_answers
       .map((a) => a.trim())
       .filter((a) => a.length > 0)
-    if (cleanedAnswers.length === 0) {
+    if (!written && cleanedAnswers.length === 0) {
       toast.error(t('dashboard.assignments.editor.task_editor.short_answer.no_answers_error'))
       return
     }
     const updatedContents: ShortAnswerContents = {
       ...contents,
-      correct_answers: cleanedAnswers,
+      correct_answers: written ? [] : cleanedAnswers,
     }
     const res = await updateAssignmentTask(
       { contents: updatedContents },
@@ -387,10 +391,13 @@ function TaskShortAnswerObject({
                 <option value="regex">
                   {t('dashboard.assignments.editor.task_editor.short_answer.match_modes.regex')}
                 </option>
+                <option value="manual">
+                  {t('dashboard.assignments.editor.task_editor.short_answer.match_modes.manual')}
+                </option>
               </select>
             </div>
 
-            <div className="flex flex-col space-y-2">
+            {!written && <div className="flex flex-col space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-slate-500">
                   {t('dashboard.assignments.editor.task_editor.short_answer.answers_label')}
@@ -425,11 +432,11 @@ function TaskShortAnswerObject({
                   )}
                 </div>
               ))}
-            </div>
+            </div>}
 
             <div className="flex flex-col space-y-1">
               <label className="text-xs font-semibold text-slate-500">
-                {t('dashboard.assignments.editor.task_editor.short_answer.explanation_label')}
+                {t(written ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_label' : 'dashboard.assignments.editor.task_editor.short_answer.explanation_label')}
               </label>
               <textarea
                 value={contents.explanation ?? ''}
@@ -437,9 +444,11 @@ function TaskShortAnswerObject({
                   setContents((prev) => ({ ...prev, explanation: e.target.value }))
                 }
                 placeholder={t(
-                  'dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder'
+                  written
+                    ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_placeholder'
+                    : 'dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder'
                 )}
-                rows={2}
+                rows={written ? 5 : 2}
                 className="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white resize-y"
               />
             </div>
@@ -455,19 +464,41 @@ function TaskShortAnswerObject({
             {contents.prompt && (
               <p className={promptTextClass}>{contents.prompt}</p>
             )}
-            <input
-              value={studentAnswer}
-              onChange={(e) => { if (!answersLocked) { interactedRef.current = true; setStudentAnswer(e.target.value) } }}
-              readOnly={answersLocked}
-              placeholder={t(
-                'dashboard.assignments.editor.task_editor.short_answer.your_answer_placeholder'
-              )}
-              className={answerInputClass}
-            />
+            {written ? (
+              <textarea
+                value={studentAnswer}
+                onChange={(e) => { if (!answersLocked) { interactedRef.current = true; setStudentAnswer(e.target.value) } }}
+                readOnly={answersLocked}
+                rows={6}
+                placeholder={t(
+                  'dashboard.assignments.editor.task_editor.short_answer.your_answer_placeholder'
+                )}
+                className={`${answerInputClass} resize-y`}
+              />
+            ) : (
+              <input
+                value={studentAnswer}
+                onChange={(e) => { if (!answersLocked) { interactedRef.current = true; setStudentAnswer(e.target.value) } }}
+                readOnly={answersLocked}
+                placeholder={t(
+                  'dashboard.assignments.editor.task_editor.short_answer.your_answer_placeholder'
+                )}
+                className={answerInputClass}
+              />
+            )}
+            {revealModelAnswer && (
+              <div className={answerKeyPanelClass}>
+                <div className="flex items-center space-x-1.5 text-xs font-semibold text-emerald-700">
+                  <CheckCircle size={13} />
+                  <span>{t('dashboard.assignments.editor.task_editor.short_answer.model_answer')}</span>
+                </div>
+                <p className="text-sm text-emerald-900/80 whitespace-pre-wrap">{contents.explanation}</p>
+              </div>
+            )}
             {/* No answer-key panel at all when the key was withheld; the
                 learner still sees their own answer and their score. A panel
                 holding one blank chip would be worse than nothing. */}
-            {revealAnswerKey && (
+            {revealAnswerKey && !written && (
               <div className={answerKeyPanelClass}>
                 <div className="flex items-center space-x-1.5 text-xs font-semibold text-emerald-700">
                   <CheckCircle size={13} />
@@ -501,7 +532,7 @@ function TaskShortAnswerObject({
               <label className="text-xs font-semibold text-slate-500">
                 {t('dashboard.assignments.editor.task_editor.short_answer.student_answer_label')}
               </label>
-              <div className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-md">
+              <div className="px-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-md whitespace-pre-wrap break-words">
                 {studentAnswer || (
                   <span className="text-gray-400 italic">
                     {t('dashboard.assignments.editor.task_editor.short_answer.no_answer')}
@@ -509,7 +540,15 @@ function TaskShortAnswerObject({
                 )}
               </div>
             </div>
-            <div className="flex flex-col space-y-1">
+            {written && contents.explanation && (
+              <div className="flex flex-col space-y-1">
+                <label className="text-xs font-semibold text-slate-500">
+                  {t('dashboard.assignments.editor.task_editor.short_answer.model_answer')}
+                </label>
+                <p className="text-sm text-slate-600 whitespace-pre-wrap">{contents.explanation}</p>
+              </div>
+            )}
+            {!written && <div className="flex flex-col space-y-1">
               <label className="text-xs font-semibold text-slate-500">
                 {t('dashboard.assignments.editor.task_editor.short_answer.accepted_answers_label')}
               </label>
@@ -523,8 +562,9 @@ function TaskShortAnswerObject({
                   </span>
                 ))}
               </div>
-            </div>
-            <div
+            </div>}
+            {/* A written answer has a grade, not a right or wrong. */}
+            {!written && <div
               className={`flex items-center space-x-2 p-2.5 rounded-md text-xs font-semibold ${
                 gradedPassed
                   ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
@@ -537,7 +577,7 @@ function TaskShortAnswerObject({
                   ? t('dashboard.assignments.editor.task_editor.short_answer.correct')
                   : t('dashboard.assignments.editor.task_editor.short_answer.incorrect')}
               </span>
-            </div>
+            </div>}
           </>
         )}
       </div>

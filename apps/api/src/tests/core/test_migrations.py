@@ -493,3 +493,28 @@ class TestStartupHook:
         with pytest.raises(SchemaMigrationError):
             await database.connect_to_db(MagicMock())
         assert len(calls) == 1
+
+
+def test_without_an_edition_its_revisions_are_forgotten(db_url, tmp_path, caplog):
+    head = head_revisions()[0]
+    engine = create_engine(db_url)
+    try:
+        with engine.begin() as c, patch.object(migrations, "API_DIR", tmp_path), \
+                patch.object(migrations, "ScriptDirectory") as scripts, patch.object(migrations, "alembic_config"):
+            script = MagicMock(revision=head)
+            scripts.from_config.return_value.walk_revisions.return_value = [script]
+            c.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)"))
+            c.execute(text("INSERT INTO alembic_version VALUES ('newer_core')"))
+            # Only unknown revisions: a newer release's database, left alone.
+            migrations._forget_absent_edition(c)
+            assert current_revisions(c) == ["newer_core"]
+            c.execute(text("INSERT INTO alembic_version VALUES (:v)"), {"v": head})
+            migrations._forget_absent_edition(c)
+            assert current_revisions(c) == [head]
+            # With the edition's folder there, nothing is dropped.
+            (tmp_path / "ee").mkdir()
+            c.execute(text("INSERT INTO alembic_version VALUES ('edition')"))
+            migrations._forget_absent_edition(c)
+            assert "edition" in current_revisions(c)
+    finally:
+        engine.dispose()

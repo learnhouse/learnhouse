@@ -404,7 +404,6 @@ class TestWebhookLimits:
         obj = WebhookEndpointCreate(url="https://example.com/new", events=["course_created"])
         with patch.object(webhooks, "authorization_verify_if_user_is_anon", new=AsyncMock()), \
              patch.object(webhooks, "require_org_admin", new=AsyncMock()), \
-             patch("src.services.demo.guards.require_not_demo_org", new=AsyncMock()), \
              patch.object(webhooks, "_validate_webhook_url"):
             with pytest.raises(HTTPException) as exc:
                 await webhooks.create_webhook_endpoint(mock_request, db, org.id, obj, admin_user)
