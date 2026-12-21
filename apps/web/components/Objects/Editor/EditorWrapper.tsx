@@ -1,6 +1,7 @@
 'use client'
 import { default as React, type JSX } from 'react';
 import Editor, { type LegacyEditorHandle } from './Editor'
+import type { LeaveEditor } from './Autosave/useLeaveEditor'
 import { updateActivity, getActivityState, getActivity } from '@services/courses/activities'
 import { toast } from 'react-hot-toast'
 import Toast from '@components/Objects/StyledElements/Toast/Toast'
@@ -77,6 +78,10 @@ interface EditorWrapperProps {
   course: any
   org: any
   onEditorReady?: () => void
+  /** See Editor's `embedded`. */
+  embedded?: boolean
+  /** See Editor's `onLeaveHandle`. */
+  onLeaveHandle?: (_leave: LeaveEditor | null) => void
 }
 
 function EditorWrapper(props: EditorWrapperProps): JSX.Element {
@@ -87,6 +92,17 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
   const { getAccessToken } = useAuth()
   // Editing a translation (`?lang=`): its own room, saves and version
   const locale = useEditorLocale()?.locale ?? null
+
+  // Track the current version we loaded with. The ref is what a save is based
+  // on: right even before the next render, or once the editor is gone.
+  const [localVersion, setLocalVersionState] = React.useState<number>(
+    props.activity.current_version || 1
+  )
+  const localVersionRef = React.useRef(localVersion)
+  const setLocalVersion = React.useCallback((version: number) => {
+    localVersionRef.current = version
+    setLocalVersionState(version)
+  }, [])
 
   // The editor opens at once on the stored content. Live editing joins in
   // the background: if the room syncs within GRACE_MS the editor switches to
@@ -187,7 +203,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
     }
     setLive(false)
     if (fromAdmin) setForcedOff(true)
-  }, [props.activity.activity_uuid, access_token, t, locale])
+  }, [props.activity.activity_uuid, access_token, t, locale, setLocalVersion])
   React.useEffect(() => {
     if (liveSession && liveSnapshot.terminal === 'disabled') void switchToManual(liveSession, true)
   }, [liveSession, liveSnapshot.terminal, switchToManual])
@@ -219,10 +235,6 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
     return true
   }, [getAccessToken, props.activity.activity_uuid, liveSession, switchToManual, liveEditing, orgDefault, t])
 
-  // Track the current version we loaded with
-  const [localVersion, setLocalVersion] = React.useState<number>(
-    props.activity.current_version || 1
-  )
   const [_localUpdateDate, setLocalUpdateDate] = React.useState<string>(
     props.activity.update_date || ''
   )
@@ -268,6 +280,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
       );
 
       // Check if remote version is newer than our local version
+      const localVersion = localVersionRef.current;
       const hasConflict = remoteState.current_version > localVersion;
 
       return {
@@ -281,7 +294,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
       console.error('Error checking for conflicts:', error);
       return null;
     }
-  }, [props.activity.activity_uuid, access_token, localVersion, locale]);
+  }, [props.activity.activity_uuid, access_token, locale]);
 
   // Fetch remote content for merging
   const fetchRemoteContent = React.useCallback(async () => {
@@ -301,8 +314,26 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
     }
   }, [props.activity.activity_uuid, access_token, locale]);
 
+  // Their version instead of the one here: its content, and the version the
+  // next save is based on.
+  const takeRemote = React.useCallback(async () => {
+    if (!access_token) return null;
+    try {
+      const remote = locale
+        ? await getActivityTranslation(props.activity.activity_uuid, locale, access_token).then((tr) => ({ content: tr.content, current_version: tr.version }))
+        : await getActivity(props.activity.activity_uuid, null, access_token);
+      if (!remote?.content) return null;
+      if (remote.current_version) setLocalVersion(remote.current_version);
+      return normalizeMarkTypes(remote.content);
+    } catch (error) {
+      console.error('Error fetching remote content:', error);
+      return null;
+    }
+  }, [props.activity.activity_uuid, access_token, locale, setLocalVersion]);
+
   // `quiet`: autosave, whose status shows in the header instead of toasts
   async function setContent(content: any, forceOverwrite: boolean = false, options: { quiet?: boolean } = {}) {
+    const localVersion = localVersionRef.current
     // Autosave: one request, the API checks the version atomically (409 =
     // someone else saved first) and keeps one history entry per few minutes
     if (options.quiet && !forceOverwrite) {
@@ -390,7 +421,7 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
 
   return (
     <>
-      <Toast></Toast>
+      {!props.embedded && <Toast></Toast>}
       <OrgProvider orgslug={props.org.slug}>
         {!session.isLoading && (
           <Editor
@@ -411,8 +442,11 @@ function EditorWrapper(props: EditorWrapperProps): JSX.Element {
             session={session}
             checkForConflicts={checkForConflicts}
             fetchRemoteContent={fetchRemoteContent}
+            takeRemote={takeRemote}
             localVersion={localVersion}
             onReady={props.onEditorReady}
+            embedded={props.embedded}
+            onLeaveHandle={props.onLeaveHandle}
           />
         )}
       </OrgProvider>

@@ -19,7 +19,7 @@ import {
   Radio,
   Lightning,
 } from '@phosphor-icons/react'
-import { ChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
+import { ChapterEmoji, ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import type { CourseProgressModel, ProgressActivity } from './courseProgress'
 
 export function ActivityTypeGlyph({ activity, size = 14, className = '' }: { activity: any; size?: number; className?: string }) {
@@ -152,6 +152,7 @@ export function CourseOutlineList({
                           item.current ? 'font-semibold text-neutral-900' : item.done ? 'text-neutral-500' : 'text-neutral-700'
                         }`}
                       >
+                        <ItemEmoji item={item.activity} />
                         {item.activity.name}
                       </span>
                       <ActivityTypeGlyph activity={item.activity} className="shrink-0 text-neutral-300" />

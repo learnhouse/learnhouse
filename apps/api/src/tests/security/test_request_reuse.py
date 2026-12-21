@@ -141,6 +141,15 @@ class TestMembershipRows:
         assert len(rows) == 1 and statements == []
         assert await holds_admin_or_maintainer_role(regular_user.id, org.id, db) is False
 
+    async def test_rows_expired_by_a_rollback_are_loaded_again(self, db, org, admin_user):
+        db._user_org_cache = {}
+        user_id, org_id = admin_user.id, org.id
+        assert await holds_admin_or_maintainer_role(user_id, org_id, db) is True
+        # A tool crashed and its session was rolled back: the remembered rows
+        # are expired, and reading one would fail outside an await.
+        await db.rollback()
+        assert await holds_admin_or_maintainer_role(user_id, org_id, db) is True
+
     async def test_non_member_is_not_remembered(self, db, org):
         db._user_org_cache = {}
         assert await get_user_org_rows(999, org.id, db) == []

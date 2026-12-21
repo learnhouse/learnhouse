@@ -10,6 +10,8 @@ Each job is idempotent and capped per run, so the periodic scheduler and the
   index (orgs using AI search only; never transcribes).
 * ``chapters``: generate AI chapters for captioned videos in organizations on
   a paid plan (one AI credit per video).
+* ``removed``: delete for good the lessons taken out of a course more than
+  30 days ago.
 
 ``backfill-faststart`` is deliberately not here: uploads are remuxed when they
 arrive, so re-scanning the whole bucket on a schedule would only cost storage
@@ -101,6 +103,14 @@ async def _chapters() -> dict:
     return {"ready": ready, "failed": failed, "deferred": len(targets) - len(batch)}
 
 
+async def _removed() -> dict:
+    from src.core.events.database import _async_session_factory
+    from src.services.courses.activities.removed import purge_all_removed
+
+    async with _async_session_factory() as db:
+        return {"deleted": await purge_all_removed(db)}
+
+
 def _hls_enabled() -> bool:
     from src.services.utils.hls_jobs import hls_enabled
 
@@ -111,6 +121,7 @@ JOBS: tuple[BackfillJob, ...] = (
     BackfillJob("hls", "Queue hosted videos without an HLS ladder for transcoding", _hls, _hls_enabled),
     BackfillJob("index", "Queue content missing from the AI search index", _index),
     BackfillJob("chapters", "Generate AI chapters for captioned videos on paid plans", _chapters),
+    BackfillJob("removed", "Delete lessons removed from their course more than 30 days ago", _removed),
 )
 
 

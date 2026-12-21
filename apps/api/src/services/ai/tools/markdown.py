@@ -13,8 +13,8 @@ since the editor stores pictures as uploaded files; with media=True, an image
 alone on a top-level line and ```image / ```video / ```audio / ```pdf fences
 are listed in Converted.media so the caller can fetch and store them (see
 content_assets.attach_media), each standing in as a link until then.
-Inline $math$ stays text, as it always has (an inline formula, inlineMath,
-is written as a raw node). Fenced blocks named
+An inline $formula$ becomes plain characters when Unicode has them (CO₂, x²),
+else an inlineMath node; amounts of money stay text. Fenced blocks named
 quiz, flipcards, embed, button or badge become those rich blocks (see
 fences.py); a fence that cannot be read fails the call with the line number.
 
@@ -34,6 +34,7 @@ the fence's info string: ```python {lines wrap highlight=2,4-6}.
 
 from __future__ import annotations
 
+import json
 import re
 import string
 from dataclasses import dataclass, field
@@ -42,8 +43,9 @@ from typing import Any
 from fastapi import HTTPException
 
 from src.services.ai.tools import doc_ops as d
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities import experiences as exp
-from src.services.ai.tools import fences
+from src.services.ai.tools import fences, plain_math
 
 MAX_CHARS = 200_000
 MAX_LIST_DEPTH = 8
@@ -59,6 +61,34 @@ _MEDIA_SETTINGS = {"caption", "width", "align", "height", "url"}
 _VIDEO_FILE = re.compile(r"^(?:url:\s*)?<?https?://\S+\.(?:mp4|webm|mov|m4v)(?:[?#]\S*)?>?$", re.IGNORECASE)
 _ALIGN = ("left", "center", "right")
 _IMAGE_LINE = re.compile(r'^!\[([^\]\n]{0,500})\]\(<?(\S{1,2048}?)>?(?:\s+"([^"\n]{0,500})")?\)$')
+# Fences holding typed blocks as JSON (block_specs): interactive Experiences,
+# charts, tabs and the other blocks Markdown has no words for.
+TYPED_FENCES = ("experience", "experiences", "blocks")
+
+
+def _typed_blocks(body: str, top: bool) -> list[dict]:
+    """The nodes of an ```experience fence: one typed block, or a list."""
+    from src.services.ai.tools import block_specs as bs
+
+    if not top:
+        raise fences.FenceError("put it at the top level of the page, not inside a list, quote or callout")
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError as e:
+        raise fences.FenceError(f"not valid JSON ({e.msg} at line {e.lineno})")
+    if isinstance(data, dict):
+        data = data["blocks"] if isinstance(data.get("blocks"), list) else [data]
+    if not isinstance(data, list) or not data:
+        raise fences.FenceError('write one block as {"type": ...}, or a list of them')
+    try:
+        converted = bs.to_converted(bs.parse_blocks(data))
+    except bs.BlockError as e:
+        raise fences.FenceError(str(e).rstrip("."))
+    if converted.media:
+        raise fences.FenceError("files go in the Markdown itself (![alt](url)), not in a typed block here")
+    return converted.doc["content"]
+
+
 _MEDIA_ELSEWHERE = (
     "Images and media fences are stored only at the top level of a page written with "
     "write_activity_content, create_activity, create_activities or create_course; here they "
@@ -84,7 +114,8 @@ def _task_box(text: str) -> str:
 
 _QUOTE = re.compile(r"^ {0,3}>[ \t]?(.*)$")
 _ALERT = re.compile(r"^\[!([A-Za-z]{2,12})\][ \t]*(.*)$")
-_KEEP = re.compile(r"^<!--\s*block\s+\[([\d,\s]{1,200})\]\s+([A-Za-z]{1,40})")
+# Node types can hold digits (scene3d): the type is everything up to the space.
+_KEEP = re.compile(r"^<!--\s*block\s+\[([\d,\s]{1,200})\]\s+([A-Za-z][A-Za-z0-9_]{0,39})")
 _TABLE_CELL = re.compile(r"^:?-+:?$")
 
 
@@ -424,6 +455,19 @@ class _Inline:
                     flush()
                     self.tokens.append(["link", inner, [d.text_node(inner)]])
                     i = close + 1
+                    continue
+            if c == "$":
+                formula = plain_math.FORMULA.match(t, i)
+                if formula and plain_math.is_formula(formula.group(1)):
+                    shown = plain_math.as_text(formula.group(1))
+                    if shown is not None:
+                        buf.append(shown)
+                    elif self.links:
+                        flush()
+                        self.tokens.append(["node", {"type": "inlineMath", "attrs": {"latex": formula.group(1)}}])
+                    else:
+                        buf.append(formula.group(0))
+                    i = formula.end()
                     continue
             if c in "*_~":
                 flush()
@@ -794,6 +838,15 @@ class _Parser:
         ):
             try:
                 out.append(self._media_fence(language.lower(), body, top))
+            except fences.FenceError as e:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"In the ```{language} block starting at line {start + 1}: {e}.",
+                )
+            return i
+        if (language or "").lower() in TYPED_FENCES:
+            try:
+                out.extend(_typed_blocks(body, top))
             except fences.FenceError as e:
                 raise HTTPException(
                     status_code=400,
@@ -1322,7 +1375,8 @@ def plus_comment(node: dict) -> list[str]:
     kids = d.children(node)
     if t in d.PLUS_ATOMS:
         label = {"tableOfContents": "Table of contents", "gallery": "Gallery", "imageCompare": "Image comparison",
-                 "chart": f"Chart ({a.get('type') or 'column'})", "statHighlights": "Stats", "fileCard": "File"}[t]
+                 "chart": f"Chart ({a.get('type') or 'column'})", "statHighlights": "Stats", "fileCard": "File"}.get(t)
+        label = label or content_nodes.get(t).label
         lines = d.plus_atom_lines(node)
         if t == "fileCard" and a.get("url"):
             lines.append(str(a["url"]))
@@ -1350,8 +1404,8 @@ def plus_comment(node: dict) -> list[str]:
 
 
 def _has_math(node: dict) -> bool:
-    """Markdown has no inline formula (``$x$`` stays text), so text holding
-    one is kept as a block rather than flattened."""
+    """A formula node may hold LaTeX that Markdown would not read back the same
+    way, so text holding one is kept as a block rather than flattened."""
     return any(d.kind(c) == "inlineMath" for c in d.children(node))
 
 

@@ -1,11 +1,10 @@
 """Compact authoring DSL for activity bodies, compiled to ProseMirror.
 
-Core copy of the shared demo's compiler (the demo itself is EE): the
-onboarding starter course is written in the same compact form.
+The onboarding starter course is written in this compact form.
 
-Activity content in LearnHouse is a ProseMirror document. Writing ~90 of those
-by hand as raw JSON would be unreviewable (a reader could not tell good course
-copy from bad through four levels of node nesting), so the bundle authors
+Activity content in LearnHouse is a ProseMirror document. Writing those by
+hand as raw JSON would be unreviewable (a reader could not tell good course
+copy from bad through four levels of node nesting), so the starter authors
 content in a compact form and compiles it here:
 
     [
@@ -18,11 +17,8 @@ content in a compact form and compiles it here:
                       ["After the customer complains", false]]}},
     ]
 
-Every id this module emits is derived with uuid5 from the text it belongs to.
-That is not a stylistic choice: the demo is refreshed in place and compared
-against its bundle, so if quiz ids were random the compiled content would
-differ on every single refresh and each one would rewrite every activity in
-the database, exactly the churn the design exists to avoid.
+Every id this module emits is derived with uuid5 from the text it belongs to,
+so compiling the same source twice gives the same document.
 """
 
 import uuid
@@ -33,7 +29,7 @@ _NAMESPACE = uuid.UUID("6f1d6d4a-19f0-5a3e-9a1e-2f9c0f7b41d2")
 
 # Node types the editor knows about. Compiling to anything outside this set
 # produces a document the editor refuses to render, so an unknown prefix is a
-# hard error at bundle-validation time rather than a blank activity in a demo.
+# hard error at compile time rather than a blank activity.
 _PREFIX_NODES = {
     "h2": ("heading", 2),
     "h3": ("heading", 3),

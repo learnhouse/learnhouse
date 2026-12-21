@@ -7,8 +7,7 @@ tabs. Everything is scoped to one organization: an org admin sees what the
 member did *here*, never their activity in another org they belong to.
 
 Access follows the members list: org admins and maintainers (or backoffice staff),
-the org's session policies applied, and the target must be a member of the org
-(in the shared demo, only the seeded students or the caller).
+the org's session policies applied, and the target must be a member of the org.
 """
 
 from datetime import date, datetime, timedelta, timezone
@@ -84,15 +83,11 @@ async def _require_panel_access(
         )
     await enforce_org_mfa(acting_id, org_id, db_session)
 
-    from src.services.demo.guards import hide_other_visitors, is_demo_org
-
     statement = (
         select(UserOrganization)
         .join(User, User.id == UserOrganization.user_id)
         .where(UserOrganization.org_id == org_id, UserOrganization.user_id == user_id)
     )
-    if await is_demo_org(org_id, db_session):
-        statement = hide_other_visitors(statement, acting_id)
     membership = (await db_session.execute(statement)).scalars().first()
     if membership is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User is not a member of this organization")
@@ -373,9 +368,8 @@ async def get_member_summary(
 
     # Who may strip this member's two-factor (mirrors /auth/mfa/org-reset):
     # an Admin (not a Maintainer), never on themselves, never on another Admin
-    # unless the caller is a platform backoffice staff member, and never in the demo.
+    # unless the caller is a platform backoffice staff member.
     from src.security.backoffice import is_user_backoffice_staff
-    from src.services.demo.guards import is_demo_org
     from src.services.orgs.orgs import is_org_admin_role
 
     caller_is_admin = await is_org_admin_role(acting_id, org_id, db_session)
@@ -385,7 +379,6 @@ async def get_member_summary(
         and caller_is_admin
         and acting_id != user_id
         and (membership.role_id != ADMIN_ROLE_ID or caller_is_backoffice_staff)
-        and not await is_demo_org(org_id, db_session)
     )
 
     return {

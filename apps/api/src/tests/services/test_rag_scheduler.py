@@ -140,6 +140,14 @@ class TestSweep:
         await pipeline.run(ContentRef.activity(10))
         assert (await scheduler.sweep(session)).queued == 0
 
+    async def test_a_lesson_out_of_its_course_is_never_queued(self, session, org, course, chapter, rag_dispatch):
+        page = await _page(session, org, course, chapter, 10)
+        page.course_id = None
+        session.add(page)
+        await session.commit()
+        await scheduler.sweep(session)
+        assert ContentRef.activity(10) not in _queued(rag_dispatch)
+
     async def test_iso_dates_compare_by_the_second(self, session, org, course, chapter, rag_dispatch):
         activity = await _page(session, org, course, chapter, 10)
         await pipeline.run_course(course.id)

@@ -99,13 +99,11 @@ async def _context(request: Request, db_session: AsyncSession, org_id: int, curr
 
 
 async def _sending_context(request: Request, db_session: AsyncSession, org_id: int, current_user: Caller) -> tuple[Organization, User]:
-    """Checks before anything is mailed: the demo guard, the manager right,
-    a real member as the sender, and the free-tier account-age gate."""
-    from src.services.demo.guards import require_not_demo_org
+    """Checks before anything is mailed: the manager right, a real member as
+    the sender, and the free-tier account-age gate."""
     from src.services.security.account_age import enforce_free_tier_age_gate
 
     org, acting = await _context(request, db_session, org_id, current_user)
-    await require_not_demo_org(org.id, db_session)
     sender = await db_session.get(User, acting) if acting else None
     if sender is None:
         raise HTTPException(status_code=403, detail="Invitations must come from a member")

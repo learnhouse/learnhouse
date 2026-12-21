@@ -516,7 +516,6 @@ async def test_reserve_ai_credit_runs_low_check():
          patch.object(usage, "_load_org_config_for_ai", AsyncMock(return_value=MagicMock(config={"plan": "pro"}))), \
          patch.object(usage, "_get_org_plan", return_value="pro"), \
          patch.object(usage, "get_ai_credit_limit", return_value=10), \
-         patch.object(usage, "_enforce_demo_visitor_ai_cap", AsyncMock()), \
          patch("src.security.features_utils.resolve.resolve_feature", return_value={"enabled": True, "limit": 10}), \
          patch.object(usage, "_warn_if_ai_credits_low", AsyncMock()) as warn:
         assert await usage.reserve_ai_credit(1, "db", amount=2) == 9

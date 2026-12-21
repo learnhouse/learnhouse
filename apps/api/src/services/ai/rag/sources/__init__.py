@@ -37,6 +37,8 @@ class SourceContext:
     # Media found during extraction that has no transcript yet; the pipeline
     # transcribes it afterwards and indexes the activity again.
     pending_media: list = field(default_factory=list)
+    # Media without a transcript whose transcription was tried before.
+    tried_media: list = field(default_factory=list)
 
     @property
     def course_dir(self) -> str:
@@ -61,6 +63,8 @@ class Extraction:
     activity_name: str = ""
     chapter_name: str = ""
     pending_media: list = field(default_factory=list)
+    # Media without a transcript whose transcription was tried before.
+    tried_media: list = field(default_factory=list)
 
 
 Extractor = Callable[[Activity, SourceContext], Awaitable[list[Segment]]]
@@ -165,6 +169,7 @@ async def extract(ref: ContentRef, db: AsyncSession) -> Optional[Extraction]:
         activity_name=activity.name,
         chapter_name=await _chapter_name(activity.id, db),
         pending_media=ctx.pending_media,
+        tried_media=ctx.tried_media,
     )
 
 

@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 
+from src.services.courses.activities import content_nodes
+
 COURSE_SPEC_EXAMPLE = {
     "idempotency_key": "photosynthesis-2026-v1",
     "course": {
@@ -123,8 +125,8 @@ One call builds or updates a whole course. Fields:
     learnhouse://blocks; appended after the markdown);
   - `youtube` / `video` / `pdf`: `url`;
   - `assignment`: `description`, `due_date`, `grading_type`, `auto_grading`, `allow_retries`,
-    `max_retries`, `show_correct_answers`, `tasks[]` of type quiz, short_answer, number_answer, form,
-    file_submission or code.
+    `max_retries`, `show_correct_answers`, `tasks[]` of type quiz, short_answer, written_answer,
+    number_answer, form, file_submission or code.
 - `settings`: `certificate` {enabled, name, description, type, pattern, instructor}, `drip`
   {enabled, anchor, start_date, chapters: [{chapter: key or name, mode, delay_days, release_at}]},
   `seo` {title, description, image_alt}, `languages[]` (locale codes), `publish` (needs approval).
@@ -161,7 +163,7 @@ Example:
   instant feedback with your explanations.
 - **Graded assignments** (`kind: assignment` in build_course, or create_assignment +
   create_assignment_tasks): tasks of type `quiz` (partial_credit optional), `short_answer`
-  (accepted_answers, match_mode), `number_answer` (correct_value, tolerance, unit), `form`
+  (accepted_answers, match_mode), `written_answer` (an open question graded by AI or by hand), `number_answer` (correct_value, tolerance, unit), `form`
   (fill in the blanks), `file_submission` (graded by hand) and `code` (tests, grading_mode).
   `auto_grading` grades on submit when every task has an answer key; `allow_retries` /
   `max_retries`, `due_date`, `grading_type` (percentage, alphabet, numeric, pass_fail, gpa_scale)
@@ -191,3 +193,9 @@ a sentence stays text. Reading a page back as Markdown shows blocks Markdown can
 """,
     ),
 }
+
+# Blocks registered from outside the core editor describe themselves.
+GUIDES["markdown"] = (
+    GUIDES["markdown"][0],
+    GUIDES["markdown"][1] + "".join(f"\n{n.guide.strip()}\n" for n in content_nodes.nodes() if n.guide),
+)

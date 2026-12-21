@@ -16,6 +16,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowBendDownRight, ArrowCounterClockwise, ArrowLeft, ArrowRight, ChatCircleText, CheckCircle, Flag, GitBranch, XCircle } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
+import { useReportResult } from '../Experiences/shared/result'
 import {
   type EndResult,
   type Outcome,
@@ -75,6 +76,8 @@ export function ScenarioPlayer({ data, display, onStatus }: ScenarioPlayerProps)
 
   const step = stepById(data, state.stepId)
   const pendingChoice = state.pending ? step?.options.find((o) => o.id === state.pending) : undefined
+
+  useReportResult(state.ended ? { success: 1, neutral: 0.5, fail: 0 }[state.ended.tone] : undefined)
 
   const restart = () => setState(startPlay(data))
   const keepInView = () => requestAnimationFrame(() => bodyRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))

@@ -428,6 +428,13 @@ def _payload_size(nodes: list) -> int:
 # ─── reads ───────────────────────────────────────────────────────────────────
 
 
+def _in_a_course():
+    """Suggestions whose lesson was taken out of its course wait with it."""
+    return ContentSuggestion.activity_id.in_(  # type: ignore[attr-defined]
+        select(Activity.id).where(Activity.course_id.is_not(None))  # type: ignore[union-attr]
+    )
+
+
 async def _suggestion_reads(
     rows: list[ContentSuggestion], db_session: AsyncSession, *, with_placement: bool = False
 ) -> list[SuggestionRead]:
@@ -475,7 +482,7 @@ async def _load_suggestion(suggestion_uuid: str, db_session: AsyncSession) -> tu
         select(ContentSuggestion, Activity, Course)
         .join(Activity, Activity.id == ContentSuggestion.activity_id)  # type: ignore[arg-type]
         .join(Course, Course.id == ContentSuggestion.course_id)  # type: ignore[arg-type]
-        .where(ContentSuggestion.suggestion_uuid == suggestion_uuid)
+        .where(ContentSuggestion.suggestion_uuid == suggestion_uuid, Activity.course_id.is_not(None))  # type: ignore[union-attr]
     )).first()
     if not row:
         raise HTTPException(status_code=404, detail="Suggestion not found")
@@ -632,7 +639,7 @@ async def list_course_suggestions(
     course = await _course_by_uuid(course_uuid, db_session)
     await _require_reviewer(request, current_user, course, db_session)
     limit = max(1, min(limit, PAGE_MAX))
-    q = select(ContentSuggestion).where(ContentSuggestion.course_id == course.id)
+    q = select(ContentSuggestion).where(ContentSuggestion.course_id == course.id, _in_a_course())
     if status == "open":
         q = q.where(ContentSuggestion.status.in_(OPEN_STATUSES))  # type: ignore[attr-defined]
     elif status:
@@ -648,7 +655,7 @@ async def list_my_suggestions(
     request: Request, current_user, db_session: AsyncSession, activity_uuid: Optional[str] = None
 ) -> SuggestionList:
     user = _require_person(current_user)
-    q = select(ContentSuggestion).where(ContentSuggestion.author_id == user.id)
+    q = select(ContentSuggestion).where(ContentSuggestion.author_id == user.id, _in_a_course())
     if activity_uuid:
         activity, _course = await _activity_and_course(activity_uuid, db_session)
         q = q.where(ContentSuggestion.activity_id == activity.id)
@@ -1223,7 +1230,7 @@ async def get_summary(request: Request, course_uuid: str, current_user, db_sessi
     await _require_reviewer(request, current_user, course, db_session)
     pending = (await db_session.execute(
         select(func.count()).select_from(ContentSuggestion).where(
-            ContentSuggestion.course_id == course.id, ContentSuggestion.status == "pending"
+            ContentSuggestion.course_id == course.id, ContentSuggestion.status == "pending", _in_a_course()
         )
     )).scalar_one()
     feedback = (await db_session.execute(

@@ -196,8 +196,22 @@ export function useAutosave({
     update({ status: 'saved', dirty: false, lastSavedAt: Date.now() })
   }, [update])
 
+  /** Saves what is left and waits for it. False when it could not be saved. */
+  const settle = React.useCallback(async (): Promise<boolean> => {
+    const s = r.current
+    // Again when something was typed while it saved
+    for (let i = 0; i < 3; i++) {
+      while (s.saving) await new Promise((resolve) => setTimeout(resolve, 50))
+      if (!s.dirty && !s.paused) return true
+      s.paused = false
+      await run()
+      if (s.paused || s.failures) return false
+    }
+    return !s.dirty && !s.saving
+  }, [run])
+
   /** Nothing unsaved and nothing in flight. */
   const isClean = React.useCallback(() => !r.current.dirty && !r.current.saving && !r.current.paused, [])
 
-  return { ...state, flush, markSaved, isClean }
+  return { ...state, flush, settle, markSaved, isClean }
 }

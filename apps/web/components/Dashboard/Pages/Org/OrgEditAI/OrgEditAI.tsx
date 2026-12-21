@@ -47,6 +47,7 @@ import {
 import { AIMark, aiSurface } from '@components/Objects/AI/AIBrand'
 import { Button, Chip, INPUT, SectionCard, SegmentedControl, SettingRow } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Notice } from '@components/Dashboard/Pages/Org/OrgSettingsShared/orgSettingsUi'
+import OrgAIExtraSettings from '@ee/components/Org/OrgAIExtraSettings'
 import {
   AI_GROUP_ORDER,
   type AIFeatureGroup,
@@ -309,6 +310,13 @@ const OrgEditAI: React.FC = () => {
             </SectionCard>
           )
         })}
+
+        <OrgAIExtraSettings
+          orgId={org.id}
+          accessToken={access_token}
+          canEdit={canEdit}
+          features={settings.features}
+        />
 
         {/* Monthly credit cap */}
         <SectionCard

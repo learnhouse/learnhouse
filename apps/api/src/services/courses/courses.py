@@ -1373,6 +1373,9 @@ async def delete_course(
     course_org_id = course.org_id
     org_slug_val = org.slug if org else None
 
+    from src.services.courses.activities.removed import forget_course
+
+    await forget_course(course, db_session)
     await db_session.delete(course)
     await db_session.commit()
     audit_event(
@@ -1529,7 +1532,8 @@ def _delete_storage_directory(dir_path: str) -> None:
 
 
 def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
-    """Recursively copy a directory using S3 or local filesystem."""
+    """Recursively copy a directory using S3 or local filesystem. Learners'
+    uploads (``subs/`` folders) are theirs, not the lesson's: never copied."""
     import os
     import shutil
     from src.services.courses.transfer.storage_utils import (
@@ -1548,6 +1552,8 @@ def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
             for page in paginator.paginate(Bucket=bucket, Prefix=prefix):
                 for obj in page.get('Contents', []):
                     old_key = obj['Key']
+                    if '/subs/' in old_key[len(src_dir):]:
+                        continue
                     # Replace src prefix with dst prefix
                     new_key = dst_dir + old_key[len(src_dir):]
                     # Copy object within S3
@@ -1560,7 +1566,7 @@ def _copy_storage_directory(src_dir: str, dst_dir: str) -> None:
             logger.error("Error copying S3 directory %s -> %s: %s", src_dir, dst_dir, e, exc_info=True)
     else:
         if os.path.exists(src_dir):
-            shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+            shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True, ignore=shutil.ignore_patterns('subs'))
 
 
 def _storage_directory_exists(dir_path: str) -> bool:
@@ -1761,7 +1767,72 @@ async def clone_activity(
         new_activity.content = _replace_uuids_in_content(new_content, content_ref_map)
         db_session.add(new_activity)
 
+    if original_activity.activity_type.value == "TYPE_ASSIGNMENT":
+        await _clone_assignment(
+            db_session, original_activity, new_activity,
+            new_activity_path=new_activity_path, new_course_id=new_course_id, new_chapter_id=new_chapter_id,
+            org_id=org_id, published=published,
+        )
+
     return new_activity
+
+
+async def _clone_assignment(
+    db_session: AsyncSession,
+    original_activity,
+    new_activity,
+    *,
+    new_activity_path: str,
+    new_course_id: int,
+    new_chapter_id: int,
+    org_id: int,
+    published: bool | None,
+) -> None:
+    """The copy of an assignment activity gets its own assignment and tasks
+    (settings, rubric, answer keys and files), never learners' submissions.
+    The activity's files were copied already; the folders named after the
+    assignment and its tasks are renamed to the copies' ids."""
+    from src.db.courses.assignments import Assignment, AssignmentTask
+
+    original = (await db_session.execute(
+        select(Assignment).where(Assignment.activity_id == original_activity.id)
+    )).scalars().first()
+    if original is None:
+        return
+    now = str(datetime.now())
+    new_uuid = f"assignment_{uuid4()}"
+    data = original.model_dump(exclude={"id", "assignment_uuid", "creation_date", "update_date"})
+    data.update(
+        org_id=org_id, course_id=new_course_id, chapter_id=new_chapter_id, activity_id=new_activity.id,
+        published=original.published if published is None else published,
+    )
+    copy = Assignment(**data, assignment_uuid=new_uuid, creation_date=now, update_date=now)
+    db_session.add(copy)
+    await db_session.flush()
+
+    old_root = f"{new_activity_path}/assignments/{original.assignment_uuid}"
+    new_root = f"{new_activity_path}/assignments/{new_uuid}"
+    tasks = (await db_session.execute(
+        select(AssignmentTask).where(AssignmentTask.assignment_id == original.id)
+    )).scalars().all()
+    task_ids: dict[str, str] = {}
+    for task in tasks:
+        new_task_uuid = f"assignmenttask_{uuid4()}"
+        task_ids[task.assignment_task_uuid] = new_task_uuid
+        values = task.model_dump(exclude={"id", "assignment_task_uuid", "creation_date", "update_date"})
+        values.update(
+            assignment_id=copy.id, org_id=org_id, course_id=new_course_id,
+            chapter_id=new_chapter_id, activity_id=new_activity.id,
+        )
+        db_session.add(AssignmentTask(**values, assignment_task_uuid=new_task_uuid, creation_date=now, update_date=now))
+        _copy_storage_directory(f"{old_root}/tasks/{task.assignment_task_uuid}", f"{new_root}/tasks/{new_task_uuid}")
+    _copy_storage_directory(f"{old_root}/solution", f"{new_root}/solution")
+    _delete_storage_directory(old_root)
+    if copy.ai_grading_task_instructions:
+        copy.ai_grading_task_instructions = {
+            task_ids.get(k, k): v for k, v in copy.ai_grading_task_instructions.items()
+        }
+        db_session.add(copy)
 
 
 async def clone_course(

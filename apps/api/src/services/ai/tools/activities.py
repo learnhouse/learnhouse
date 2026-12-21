@@ -27,10 +27,11 @@ from src.db.courses.activities import (
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
 from src.security.rbac import AccessAction, check_resource_access
-from src.services.ai.tools import refs
+from src.services.ai.tools import doc_ops, refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.chapters import (
     activity_ref,
+    chapter_ref,
     course_of,
     course_ref,
     place_activity,
@@ -44,12 +45,14 @@ from src.services.courses.activities.activities import (
     delete_activity,
     update_activity,
 )
+from src.services.courses.activities.removed import KEEP_DAYS, is_recoverable, learners_in, remove_activity
 from src.services.courses.activities.pdf import create_documentpdf_activity
 from src.services.courses.activities.video import (
     ExternalVideo,
     create_external_video_activity,
     create_video_activity,
 )
+from src.services.courses.emojis import EmojiChange, NewEmoji, emoji_of, emoji_patch, new_item_emoji
 
 MAX_MARKDOWN = MAX_CHARS
 MAX_PAGES_PER_CALL = 50
@@ -74,7 +77,7 @@ async def _chapter_ref(ctx: ToolContext, activity_id: int) -> dict | None:
             .where(ChapterActivity.activity_id == activity_id)
         )
     ).scalars().first()
-    return refs.ref("chapter", chapter.chapter_uuid, chapter.name) if chapter else None
+    return chapter_ref(chapter) if chapter else None
 
 
 # ─── params ──────────────────────────────────────────────────────────────────
@@ -87,11 +90,13 @@ class CreateActivityParams(BaseModel):
     position: int | None = Field(
         None, ge=0, le=10_000, description="0-based place in the chapter; omit to add at the end."
     )
+    emoji: NewEmoji = None
 
 
 class NewPage(BaseModel):
     name: str = Field(..., min_length=1, max_length=200, description="Page name.")
     markdown: str | None = Field(None, max_length=MAX_MARKDOWN, description=_PAGE_MARKDOWN)
+    emoji: NewEmoji = None
 
 
 class CreateActivitiesParams(BaseModel):
@@ -129,6 +134,7 @@ class CreateMediaActivityParams(BaseModel):
     position: int | None = Field(
         None, ge=0, le=10_000, description="0-based place in the chapter; omit to add at the end."
     )
+    emoji: NewEmoji = None
 
 
 class UpdateActivityParams(BaseModel):
@@ -137,6 +143,7 @@ class UpdateActivityParams(BaseModel):
     published: bool | None = Field(
         None, description="Publish (true) or unpublish (false) for learners."
     )
+    emoji: EmojiChange = None
 
 
 class DeleteActivityParams(BaseModel):
@@ -154,7 +161,7 @@ async def _create_activity(ctx: ToolContext, p: CreateActivityParams):
         ctx.request, ctx.db_session, ctx.user, course.course_uuid, AccessAction.CREATE
     )
     converted = await asyncio.to_thread(convert, p.markdown, media=True) if p.markdown else Converted({})
-    content = converted.doc
+    content = doc_ops.without_title(converted.doc, p.name) if p.markdown else converted.doc
     check_media(converted.media)
     require_risky_approval(ctx, {}, content, media_reason(converted.media))
     # A draft course hides everything until it is published, so its pages are
@@ -169,6 +176,7 @@ async def _create_activity(ctx: ToolContext, p: CreateActivityParams):
             activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
             content=content,
             published=ready,
+            extra_metadata={"emoji": new_item_emoji(p.emoji, p.name)},
         ),
         ctx.user,
         ctx.db_session,
@@ -186,7 +194,7 @@ async def _create_activity(ctx: ToolContext, p: CreateActivityParams):
         editor_url=await refs.web_url(
             ctx, "activity_editor", course=course.course_uuid, activity=activity.activity_uuid
         ),
-        chapter=refs.ref("chapter", chapter.chapter_uuid, chapter.name),
+        chapter=chapter_ref(chapter),
         course=await course_ref(ctx, course),
         media=media,
     )
@@ -198,7 +206,10 @@ def _convert_all(pages: list[NewPage]) -> list[Converted]:
     docs = []
     for k, page in enumerate(pages, 1):
         try:
-            docs.append(convert(page.markdown, media=True) if page.markdown else Converted({}))
+            made = convert(page.markdown, media=True) if page.markdown else Converted({})
+            if page.markdown:
+                doc_ops.without_title(made.doc, page.name)
+            docs.append(made)
         except HTTPException as e:
             raise HTTPException(
                 status_code=400, detail=f"Page {k} ('{page.name}'): {e.detail} Nothing was created."
@@ -235,6 +246,7 @@ async def _create_activities(ctx: ToolContext, p: CreateActivitiesParams):
                     activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE,
                     content=page_doc.doc,
                     published=ready,
+                    extra_metadata={"emoji": new_item_emoji(page.emoji, page.name)},
                 ),
                 ctx.user,
                 ctx.db_session,
@@ -261,7 +273,7 @@ async def _create_activities(ctx: ToolContext, p: CreateActivitiesParams):
            else "(drafts: learners see them once they are published)."),
         activities=created,
         stopped=stopped,
-        chapter=refs.ref("chapter", chapter.chapter_uuid, chapter.name),
+        chapter=chapter_ref(chapter),
         course=await course_ref(ctx, course),
     )
 
@@ -292,6 +304,7 @@ async def _create_media_activity(ctx: ToolContext, p: CreateMediaActivityParams)
     await check_resource_access(
         ctx.request, ctx.db_session, ctx.user, course.course_uuid, AccessAction.CREATE
     )
+    extra = {"emoji": new_item_emoji(p.emoji, p.name, p.kind)}
     if p.kind == "youtube":
         video = _youtube_id(p.url)
         if video is None:
@@ -307,6 +320,7 @@ async def _create_media_activity(ctx: ToolContext, p: CreateMediaActivityParams)
                 uri=f"https://www.youtube.com/watch?v={video}",
                 type="youtube",
                 chapter_id=chapter.id,
+                extra_metadata=extra,
             ),
             ctx.db_session,
         )
@@ -323,7 +337,9 @@ async def _create_media_activity(ctx: ToolContext, p: CreateMediaActivityParams)
                 headers=Headers({"content-type": fetched.mime}),
             )
             create = create_video_activity if p.kind == "video" else create_documentpdf_activity
-            activity = await create(ctx.request, p.name, chapter.id, ctx.user, ctx.db_session, upload)
+            activity = await create(
+                ctx.request, p.name, chapter.id, ctx.user, ctx.db_session, upload, extra_metadata=extra
+            )
         finally:
             fetched.file.close()
     # Same draft rules as pages: ready inside a draft course, a draft in a live one.
@@ -340,7 +356,7 @@ async def _create_media_activity(ctx: ToolContext, p: CreateMediaActivityParams)
         + ("(the course is a draft: it shows once the course is published)." if ready
            else "(a draft: learners see it once it is published)."),
         activity=await activity_ref(ctx, course.course_uuid, activity, published=ready),
-        chapter=refs.ref("chapter", chapter.chapter_uuid, chapter.name),
+        chapter=chapter_ref(chapter),
         course=await course_ref(ctx, course),
     )
 
@@ -349,9 +365,15 @@ async def _update_activity(ctx: ToolContext, p: UpdateActivityParams):
     activity = await refs.load(ctx, "activity", p.activity_uuid)
     course = await course_of(ctx, activity.course_id, "activity", p.activity_uuid)
     patch = p.model_dump(include={"name", "published"}, exclude_none=True)
+    if p.emoji is not None:
+        patch["extra_metadata"] = emoji_patch(p.emoji)
     if not patch:
-        raise HTTPException(status_code=400, detail="Nothing to change: pass name or published.")
-    previous = {"name": activity.name, "published": bool(activity.published)}
+        raise HTTPException(status_code=400, detail="Nothing to change: pass name, published or emoji.")
+    previous = {
+        "name": activity.name,
+        "published": bool(activity.published),
+        "emoji": emoji_of(activity.extra_metadata) or "",
+    }
     if p.published is not None and course.published:
         # Learners of a live course see the change at once. Inside a draft
         # course nobody does, so building one needs no approvals.
@@ -359,11 +381,12 @@ async def _update_activity(ctx: ToolContext, p: UpdateActivityParams):
     updated = await update_activity(
         ctx.request, ActivityUpdate(**patch), activity.activity_uuid, ctx.user, ctx.db_session
     )
+    fields = ["emoji" if k == "extra_metadata" else k for k in patch]
     return changed(
-        f"Updated activity '{updated.name}' ({', '.join(sorted(patch))}).",
+        f"Updated activity '{updated.name}' ({', '.join(sorted(fields))}).",
         activity=await activity_ref(ctx, course.course_uuid, updated, published=bool(updated.published)),
         course=await course_ref(ctx, course),
-        undo={"tool": "update_activity", "args": {"activity_uuid": activity.activity_uuid, **{k: previous[k] for k in patch}}},
+        undo={"tool": "update_activity", "args": {"activity_uuid": activity.activity_uuid, **{k: previous[k] for k in fields}}},
     )
 
 
@@ -372,13 +395,26 @@ async def _delete_activity(ctx: ToolContext, p: DeleteActivityParams):
     course = await course_of(ctx, activity.course_id, "activity", p.activity_uuid)
     chapter = await _chapter_ref(ctx, activity.id)
     name = activity.name
-    await delete_activity(ctx.request, activity.activity_uuid, ctx.user, ctx.db_session)
-    return changed(
+    here = await course_ref(ctx, course)
+    out = changed(
         f"Deleted activity '{name}' from '{course.name}'.",
         activity=refs.ref("activity", p.activity_uuid, name),
         chapter=chapter,
-        course=await course_ref(ctx, course),
+        course=here,
     )
+    if not is_recoverable(activity):
+        require_approval(ctx, f"'{name}' and what learners did in it are deleted for good.", person=True)
+        await delete_activity(ctx.request, activity.activity_uuid, ctx.user, ctx.db_session)
+        return out
+    if learners := (await learners_in(ctx.db_session, [activity.id])).get(activity.id):
+        require_approval(ctx, f"Learners already completed '{name}' ({learners}).", person=True)
+    await remove_activity(ctx.request, activity.activity_uuid, ctx.user, ctx.db_session)
+    out["can_be_put_back_for_days"] = KEEP_DAYS
+    out["undo"] = {
+        "tool": "restore_course_items",
+        "args": {"course_uuid": here["uuid"], "removed": [p.activity_uuid]},
+    }
+    return out
 
 
 # ─── specs ───────────────────────────────────────────────────────────────────
@@ -451,8 +487,8 @@ SPECS: list[ToolSpec] = [
         name="update_activity",
         title="Update activity",
         description=(
-            "Rename an activity or publish/unpublish it. Content is changed with the content "
-            "tools. In a draft course this needs no approval; in a published course, "
+            "Rename an activity, change its emoji, or publish/unpublish it. Content is changed with the "
+            "content tools. In a draft course this needs no approval; in a published course, "
             "publishing or unpublishing a page does, since learners see it at once."
         ),
         params_model=UpdateActivityParams,
@@ -475,8 +511,9 @@ SPECS: list[ToolSpec] = [
         name="delete_activity",
         title="Delete activity",
         description=(
-            "Permanently delete an activity (page, video, document, ...) and its stored "
-            "files. Cannot be undone."
+            "Take an activity (page, video, document, ...) out of its course. It can be put back for 30 days "
+            "(restore_course_items), with its content and learners' progress. Assignments, SCORM and live sessions "
+            "are deleted for good. When what it teaches should stay in the course, move that into another lesson first."
         ),
         params_model=DeleteActivityParams,
         tier=ActionTier.DESTRUCTIVE,
@@ -485,6 +522,7 @@ SPECS: list[ToolSpec] = [
         execute=_delete_activity,
         target_param="activity_uuid",
         target_kind="activity",
+        approval_in_call=True,
         summarize=lambda p: f"Delete activity {p.activity_uuid}",
     ),
 ]

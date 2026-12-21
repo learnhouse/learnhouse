@@ -155,6 +155,8 @@ class AIAdminToggle(BaseModel):
     ask_ai_staff_only: bool = False
     # Credits the org may spend per calendar month (UTC); 0 = no cap.
     monthly_credit_cap: int = Field(default=0, ge=0, le=10_000_000)
+    # Settings of Enterprise Edition features, validated there. Admins only.
+    ee: dict = Field(default_factory=dict)
 
 
 class MembersAdminToggle(BaseModel):

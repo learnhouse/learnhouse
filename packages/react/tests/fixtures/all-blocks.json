@@ -982,6 +982,65 @@
    ]
   },
   {
+   "type": "diagram",
+   "attrs": {
+    "title": "How a payout travels",
+    "data": {
+     "nodes": [
+      {
+       "id": "a",
+       "label": "Sale",
+       "detail": "A learner buys a course."
+      },
+      {
+       "id": "b",
+       "label": "Bank",
+       "detail": "The money arrives."
+      }
+     ],
+     "links": [
+      {
+       "from": "a",
+       "to": "b",
+       "label": "pays"
+      }
+     ],
+     "steps": [
+      {
+       "title": "Two days later",
+       "focus": [
+        "b"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "scene3d",
+   "attrs": {
+    "title": "A spinning coin",
+    "data": {
+     "parts": [
+      {
+       "id": "coin",
+       "shape": "cylinder",
+       "label": "Coin",
+       "detail": "Spins about its edge.",
+       "radius": 1,
+       "length": 0.15,
+       "axis": "z",
+       "color": "brass",
+       "motion": {
+        "kind": "spin",
+        "axis": "y"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
    "type": "horizontalRule"
   },
   {

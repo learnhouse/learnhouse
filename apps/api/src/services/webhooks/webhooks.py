@@ -152,15 +152,6 @@ async def create_webhook_endpoint(
         acting_user_id, org_id, db_session, "organizations", "action_update"
     )
 
-    # Every visitor to the shared demo is an admin of it, so an endpoint
-    # registered there is a live feed of whatever happens next, including the
-    # signup and enrolment events carrying the next visitor's real email
-    # address, delivered to a server the previous visitor controls. The refresh
-    # removes the endpoint as drift, but only after ten minutes of delivery.
-    from src.services.demo.guards import require_not_demo_org
-
-    await require_not_demo_org(org_id, db_session)
-
     if throttle is not None:
         throttle()
 

@@ -266,15 +266,8 @@ async def test_link_redis_claim_when_redis_is_there(world, mock_request, db):
     assert res.status_code == 200
 
 
-async def test_link_for_a_demo_or_closed_invitation(world, mock_request, db):
+async def test_link_for_a_closed_invitation(world, mock_request, db):
     token, inv = await _token_for(world, mock_request, db, "lea@test.com")
-    world.org.is_demo = True
-    db.add(world.org)
-    await db.commit()
-    assert (await _post(_app(db), f"{LINKS}/peek", {"token": token})).status_code == 404
-    world.org.is_demo = False
-    db.add(world.org)
-    await db.commit()
     lea = await add_user(db, uid=44, email="lea@test.com")
     await db.delete(await db.get(User, 44))
     await db.commit()

@@ -1,4 +1,5 @@
-// Splits locales/en.json into the strings public and learner pages can render
+// Splits locales/en.json (with the Enterprise Edition's own locales/en.json
+// merged over it, when that is installed) into the strings public and learner pages can render
 // (en.core.json, bundled with every page) and the strings only the admin areas
 // use (en.admin.json, loaded when one of those areas opens).
 //
@@ -135,6 +136,10 @@ function splitEnLocale({ webDir, write = true, outDir } = {}) {
   webDir = webDir || path.resolve(__dirname, '..')
   outDir = outDir || path.join(webDir, 'locales', 'generated')
   const en = readJson(path.join(webDir, 'locales', 'en.json'))
+  const editionEn = path.join(eeTargetDir(webDir), 'locales', 'en.json')
+  if (fs.existsSync(editionEn)) {
+    for (const [k, v] of flatten(readJson(editionEn))) setPath(en, k, v)
+  }
   const leaves = flatten(en)
   const leafKeys = [...leaves.keys()]
   const nodes = new Set()
@@ -283,10 +288,11 @@ function splitEnLocale({ webDir, write = true, outDir } = {}) {
       }
       fs.writeFileSync(file, text)
     }
+    writeIfChanged(path.join(outDir, 'en.full.json'), en)
     writeIfChanged(path.join(outDir, 'en.core.json'), core)
     writeIfChanged(path.join(outDir, 'en.admin.json'), admin)
   }
-  return { core, admin, stats, reachable }
+  return { core, admin, full: en, stats, reachable }
 }
 
 module.exports = { splitEnLocale, ADMIN_ROUTE_DIRS }

@@ -493,3 +493,38 @@ def test_preheader_from_a_hero_and_billing_url_from_the_org(monkeypatch):
         asyncio.run(send_billing_email_internal(SendBillingEmailRequest(
             template="billing.payment_failed", to=["a@test.com"], context={"plan": "pro", "org_slug": "acme"})))
     assert "https://acme.test/dash/org/settings/plan" in sent.call_args.kwargs["body"]
+
+
+def test_send_message_delivers_through_the_configured_provider(monkeypatch):
+    from config.config import get_learnhouse_config
+    from src.services.email import transport as email_utils
+
+    monkeypatch.setattr(get_learnhouse_config().mailing_config, "resend_api_key", "test-key")
+
+    calls = []
+    monkeypatch.setattr(email_utils, "_send_email_resend", lambda *a, **k: calls.append(a) or "sent")
+    monkeypatch.setattr(email_utils, "_send_email_smtp", lambda *a, **k: calls.append(a) or "sent")
+
+    email_utils.send_message("real.person@example.com", "Subject", "<p>Body</p>")
+    assert len(calls) == 1
+
+
+def test_send_message_without_any_provider_configured_does_not_call_resend(monkeypatch, caplog):
+    """A fresh self-host has no email settings: fail fast, no provider call."""
+    import logging
+
+    from fastapi import HTTPException
+
+    from config.config import get_learnhouse_config
+    from src.services.email import transport as email_utils
+
+    mailing = get_learnhouse_config().mailing_config
+    monkeypatch.setattr(mailing, "email_provider", "resend")
+    monkeypatch.setattr(mailing, "resend_api_key", None)
+    calls = []
+    monkeypatch.setattr(email_utils, "_send_email_resend", lambda *a, **k: calls.append(a))
+    with caplog.at_level(logging.WARNING), pytest.raises(HTTPException) as exc:
+        email_utils.send_message("real.person@example.com", "Reset", "<p>Body</p>")
+    assert exc.value.status_code == 503
+    assert calls == []
+    assert "Email is not configured" in caplog.text

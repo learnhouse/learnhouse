@@ -27,6 +27,7 @@ import {
   listConversations,
   openMessagingStream,
 } from '@services/messaging/messaging'
+import { sharedMessagingStream } from '@/lib/messaging/sharedStream'
 import { openInDock } from '@components/Messaging/Dock/dockBus'
 
 export const messagingKeys = {
@@ -430,10 +431,15 @@ export function MessagingProvider({ children, orgslug }: { children: React.React
     const run = async () => {
       while (!stopped) {
         try {
-          await openMessagingStream(orgId!, token!, (e) => {
-            attempt = 0
-            handle(e)
-          }, controller.signal)
+          await sharedMessagingStream(
+            `${userId}:${orgId}`,
+            (onEvent, signal) => openMessagingStream(orgId!, token!, onEvent, signal),
+            (e) => {
+              attempt = 0
+              handle(e)
+            },
+            controller.signal
+          )
         } catch (err: any) {
           if (stopped || err?.name === 'AbortError') return
           if (err?.status === 401 || err?.status === 403) {
@@ -453,7 +459,7 @@ export function MessagingProvider({ children, orgslug }: { children: React.React
       controller.abort()
       setConnected(false)
     }
-  }, [live, orgId, token, handle])
+  }, [live, orgId, userId, token, handle])
 
   // Expire typing indicators whose sender went quiet.
   useEffect(() => {

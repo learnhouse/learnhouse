@@ -16,6 +16,7 @@ import { ArrowCounterClockwise, Check, CheckCircle, Lightbulb, Question as Quest
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { QUIZ_RESPONSE_SINGLE } from '@/lib/quiz/modes'
+import { useReportResult } from '../Experiences/shared/result'
 import { trueFalseLabels } from './QuizTypedEditors'
 import {
   acceptedAnswers,
@@ -68,6 +69,7 @@ export function QuizPlayer({ questions, settings }: Props) {
 
   const ordered = React.useMemo(() => learnerOrder(questions, settings, seed), [questions, settings, seed])
   const grade = React.useMemo(() => gradeQuiz(questions, selection, settings.passMark), [questions, selection, settings.passMark])
+  useReportResult(submitted && grade.graded > 0 ? grade.correct / grade.graded : undefined)
   const hasAnyAnswer = questions.some((q) => isAnswered(q, selection[q.question_id]))
   const usesPassMark = settings.passMark > 0
   // Without a pass mark: the old all-correct message (and confetti).

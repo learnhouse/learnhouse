@@ -259,7 +259,6 @@ class TestChecklist:
         res = await call(make_app(admin_user), "POST", f"/orgs/{org.id}/starter", json={"website": False})
         assert res.status_code == 409
 
-
     async def test_first_course_in_one_click_even_after_the_starter(self, make_app, admin_user, regular_user, org, db):
         from src.db.courses.courses import Course
 

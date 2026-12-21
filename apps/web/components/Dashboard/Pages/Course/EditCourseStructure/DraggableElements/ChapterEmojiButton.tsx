@@ -6,22 +6,31 @@ import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { EmojiPickerPanel } from '@components/Messaging/ui/EmojiPicker'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
 
-// The chapter's icon tile: shows its emoji, or a neutral hexagon that turns
-// into an "add emoji" smiley on hover. Clicking opens the emoji picker.
-export function ChapterEmojiButton({
+const TILES = {
+  sm: 'w-7 h-7 rounded-lg text-[15px]',
+  md: 'w-9 h-9 rounded-xl text-lg',
+  lg: 'w-10 h-10 rounded-xl text-xl',
+}
+
+// The icon tile of a chapter or a lesson: shows its emoji, or `icon` (a neutral
+// hexagon for chapters, the type icon for lessons) that turns into an "add
+// emoji" smiley on hover. Clicking opens the emoji picker.
+export function ItemEmojiButton({
   emoji,
   onChange,
   size = 'md',
   disabled,
+  icon: Icon,
 }: {
   emoji: string
   onChange: (emoji: string) => void
-  size?: 'md' | 'lg'
+  size?: keyof typeof TILES
   disabled?: boolean
+  icon?: React.ElementType
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const tile = size === 'lg' ? 'w-10 h-10 text-xl' : 'w-9 h-9 text-lg'
+  const restingIcon = 'group-hover/emoji:hidden group-focus-visible/emoji:hidden'
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -31,9 +40,9 @@ export function ChapterEmojiButton({
           disabled={disabled}
           aria-label={emoji ? t('dashboard.courses.editor.chapter_emoji.change') : t('dashboard.courses.editor.chapter_emoji.add')}
           title={emoji ? t('dashboard.courses.editor.chapter_emoji.change') : t('dashboard.courses.editor.chapter_emoji.add')}
-          // Keep the chapter card from starting a drag on this tile.
+          // Keep the card or row from starting a drag on this tile.
           onMouseDown={(e) => e.stopPropagation()}
-          className={`group/emoji ${tile} shrink-0 rounded-xl flex items-center justify-center leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 ${
+          className={`group/emoji ${TILES[size]} shrink-0 flex items-center justify-center leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 ${
             emoji
               ? 'bg-neutral-50 ring-1 ring-inset ring-neutral-200/70 hover:bg-neutral-100'
               : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-800'
@@ -43,7 +52,7 @@ export function ChapterEmojiButton({
             <span aria-hidden="true">{emoji}</span>
           ) : (
             <>
-              <Hexagon weight="bold" size={16} className="group-hover/emoji:hidden group-focus-visible/emoji:hidden" />
+              {Icon ? <Icon size={16} className={restingIcon} /> : <Hexagon weight="bold" size={16} className={restingIcon} />}
               <Smiley size={17} className="hidden group-hover/emoji:block group-focus-visible/emoji:block" />
             </>
           )}
@@ -80,3 +89,5 @@ export function ChapterEmojiButton({
     </Popover>
   )
 }
+
+export const ChapterEmojiButton = ItemEmojiButton

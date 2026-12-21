@@ -7,7 +7,7 @@ import pytest
 from fastapi import HTTPException
 
 from src.services.ai.tools import doc_ops as d
-from src.services.ai.tools import markdown as md
+from src.services.ai.tools import markdown as md, plain_math
 from src.services.ai.tools.markdown import doc_to_markdown, inline, markdown_to_doc
 
 
@@ -99,8 +99,27 @@ def test_blocks():
     assert d.strict_problems(doc) == []
 
 
-def test_inline_math_stays_text():
-    assert inline("costs $5 and $x^2$") == [{"type": "text", "text": "costs $5 and $x^2$"}]
+def test_inline_formulas():
+    # Plain characters when Unicode has them, a formula node when it does not.
+    assert inline("costs $5 and $x^2$") == [{"type": "text", "text": "costs $5 and x²"}]
+    assert inline("**Water ($\\text{H}_2\\text{O}$):** in") == [
+        {"type": "text", "text": "Water (H₂O):", "marks": [{"type": "bold"}]}, {"type": "text", "text": " in"}]
+    assert inline("so $\\frac{a}{b}$ is") == [
+        {"type": "text", "text": "so "}, {"type": "inlineMath", "attrs": {"latex": "\\frac{a}{b}"}}, {"type": "text", "text": " is"}]
+    assert d.strict_problems(markdown_to_doc("> [!TIP]\n> $\\frac{a}{b}$\n\n| A | B |\n|---|---|\n| $\\sqrt{2}$ | x |")) == []
+    for text in ("from $5 to $10", "$20/$30", "a \\$x\\$ b", "`$x^2$`", "set $HOME and $PATH", "$A vs B$"):
+        assert not any(n["type"] == "inlineMath" for n in inline(text))
+    assert inline("from $5 to $10") == [{"type": "text", "text": "from $5 to $10"}]
+
+
+@pytest.mark.parametrize("latex,shown", [
+    ("\\text{CO}_2", "CO₂"), ("CO_2", "CO₂"), ("C_6H_{12}O_6", "C₆H₁₂O₆"), ("10^{-3}", "10⁻³"), ("x", "x"),
+    ("6CO_2 + 6H_2O \\rightarrow C_6H_{12}O_6 + 6O_2", "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"), ("90^\\circ", "90°"),
+    ("\\mathrm{Na}^+", "Na⁺"), ("5 \\times 10^3", "5 × 10³"), ("v_{max}", "vₘₐₓ"), ("v_{Q}", None),
+    ("\\frac{1}{2}", None), ("\\sqrt{x}", None), ("\\unknown x", None),
+])
+def test_formula_as_text(latex, shown):
+    assert plain_math.as_text(latex) == shown
 
 
 def test_callouts_hold_only_paragraphs_and_lists():
@@ -240,6 +259,14 @@ def test_rich_blocks_render_as_fences_or_comments_and_come_back():
     # Without keep_blocks the comments are simply dropped; fences still parse.
     assert types_of(markdown_to_doc(text)) == ["paragraph", "blockQuiz", "flipcard"]
     assert all(md.is_prose(n) for n in doc["content"][:3]) and not md.is_prose(doc["content"][3])
+
+
+def test_a_kept_block_whose_type_has_digits_keeps_its_whole_type():
+    """A 3D scene (scene3d) kept by a rewrite must not read back as "scene"."""
+    text = "Intro\n\n<!-- block [1] scene3d -->\n\nOutro"
+    converted = md.convert(text, keep_blocks=True)
+    kept = [n for n in converted.doc["content"] if n["type"] == md.KEEP]
+    assert [(n["path"], n["node_type"]) for n in kept] == [([1], "scene3d")]
 
 
 def test_checklists_become_boxed_bullets():

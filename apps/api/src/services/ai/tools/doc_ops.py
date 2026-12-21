@@ -28,6 +28,7 @@ import uuid
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator
 
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities import experiences as exp
 
 MAX_DEPTH = 40
@@ -214,6 +215,14 @@ SCHEMA: dict[str, Spec] = {
         authorable=False, why_not="Library references are added in the editor.",
     ),
 }
+# Blocks from outside the core editor (content_nodes): registered ones as
+# their registration says; kept ones load and stay as stored, never written.
+SCHEMA.update({n.name: Spec(BLOCK, None, n.attrs) for n in content_nodes.nodes()})
+KEPT_TYPES = frozenset(content_nodes.kept())
+SCHEMA.update({
+    name: Spec(BLOCK, None, attrs, authorable=False, why_not="It is kept as it is; this install has no editor for it.")
+    for name, attrs in content_nodes.kept().items()
+})
 
 MARKS: dict[str, tuple[str, ...]] = {
     "bold": (),
@@ -1179,6 +1188,7 @@ _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
         "format": _one_of(None, "upper", "lower", "capitalize", "title"),
     },
 }
+_VALIDATORS.update({n.name: dict(n.validators) for n in content_nodes.nodes()})
 
 
 def _rules(v: Any, depth: int = 0) -> str | None:
@@ -1527,6 +1537,18 @@ def find_parent(doc: dict, target: dict) -> tuple[dict, int] | None:
 # ─── text ────────────────────────────────────────────────────────────────────
 
 
+def without_title(doc: dict, name: str) -> dict:
+    """Drop a first heading that only repeats the page's name: the page shows
+    its name above the content already. Changes ``doc``."""
+    content = children(doc)
+    if len(content) > 1 and kind(content[0]) == "heading":
+        said = " ".join(inline_text(content[0]).split()).casefold().strip(" .:#")
+        if said and said == " ".join((name or "").split()).casefold().strip(" .:#"):
+            rest = content[1:]
+            doc["content"] = rest[1:] if kind(rest[0]) == "horizontalRule" and len(rest) > 1 else rest
+    return doc
+
+
 def inline_text(node: dict) -> str:
     parts = []
     for child in children(node):
@@ -1646,7 +1668,7 @@ def atom_text(node: dict) -> str:
     return ""
 
 
-PLUS_ATOMS = ("tableOfContents", "gallery", "imageCompare", "chart", "statHighlights", "fileCard")
+PLUS_ATOMS = ("tableOfContents", "gallery", "imageCompare", "chart", "statHighlights", "fileCard", *content_nodes.names())
 
 
 def _s(value: Any) -> str:
@@ -1693,6 +1715,8 @@ def plus_atom_lines(node: dict) -> list[str]:
             lines.append(f"{_s(series.get('name'))}: {', '.join(pairs)}".strip(": "))
     elif t == "statHighlights":
         lines.extend(stat_text(item) for item in _list_of(a.get("items")))
+    elif (node_type := content_nodes.get(t)) is not None:
+        lines.extend(node_type.lines(a))
     elif t == "fileCard":
         lines.append(_s(a.get("name")))
         lines.append(_s(a.get("description")))
@@ -2022,7 +2046,7 @@ _ATTR_TEXT_KEYS = {
 # Blocks replace_text reaches through their attrs (besides text holders).
 ATTR_TEXT_TYPES = frozenset({
     "flipcardGrid", "blockQuiz", "scenarios", "gallery", "imageCompare", "chart", "statHighlights",
-    *_ATTR_TEXT_KEYS, *exp.NODE_NAMES,
+    *_ATTR_TEXT_KEYS, *exp.NODE_NAMES, *content_nodes.names(),
 })
 
 
@@ -2060,6 +2084,8 @@ def _attr_strings(node: dict) -> Iterator[tuple[dict, str]]:
         for series in _list_of(a["data"].get("series")):
             if isinstance(series.get("name"), str):
                 yield series, "name"
+    if (node_type := content_nodes.get(t)) is not None:
+        yield from node_type.strings(a)
     if t == "statHighlights":
         for item in _list_of(a.get("items")):
             for key in ("label", "description"):
@@ -2266,6 +2292,8 @@ class Editor:
             raise DocError(f"Unknown block type {t!r} at {list(path)}.")
         if not spec.attrs:
             raise DocError(f"A {t} has no settings to change.")
+        if t in KEPT_TYPES:
+            raise DocError(f"A {t} cannot be written here. {spec.why_not}")
         if t in MEDIA_TYPES and "blockObject" in attrs:
             raise DocError("The uploaded file of a media block cannot be changed; add a new one with add_media_block.")
         # What these blocks point at is picked in the editor, which checks the

@@ -60,7 +60,9 @@ const turbopackRoot =
     console.warn('[i18n] English split failed; bundling all strings', err)
     const out = path.join(__dirname, 'locales', 'generated')
     fs.mkdirSync(out, { recursive: true })
-    fs.copyFileSync(path.join(__dirname, 'locales', 'en.json'), path.join(out, 'en.core.json'))
+    for (const file of ['en.core.json', 'en.full.json']) {
+      fs.copyFileSync(path.join(__dirname, 'locales', 'en.json'), path.join(out, file))
+    }
     fs.writeFileSync(path.join(out, 'en.admin.json'), '{}')
   }
 }

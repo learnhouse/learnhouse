@@ -416,7 +416,7 @@ export async function updateEnterprise(config: LearnHouseConfigJson, options: Ee
       process.exit(1)
     }
   } else {
-    ui.warn('Skipped migrations (--no-migrate). Run later: docker compose exec api sh -c "cd /app && uv run alembic upgrade head"')
+    ui.warn('Skipped migrations (--no-migrate). Run later: docker compose exec api sh -c "cd /app && uv run alembic upgrade heads"')
   }
 
   // `pull` above may have moved the db image to a new OS base.

@@ -37,6 +37,7 @@ from src.services.ai.tools.course_audit import PRACTICE, _audit
 from src.services.ai.tools.courses import _learnings_out
 from src.services.ai.tools.link_check import check_links
 from src.services.ai.tools.markdown import inline_markdown, render_block
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities import experiences as exp
 
 _WORD = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ']+")
@@ -431,9 +432,9 @@ def _plus_learner_lines(node: dict, depth: int) -> list[str] | None:  # noqa: C9
         return ["  ".join(f"[{d.inline_text(b)}]" for b in kids)]
     if t == "tableOfContents":
         return [f"[{a.get('title') or 'Contents'}: links to the page's headings]"]
-    if t in ("gallery", "imageCompare", "chart", "statHighlights", "fileCard"):
-        label = {"gallery": "Gallery", "imageCompare": "Before/after", "chart": "Chart", "statHighlights": "Stats", "fileCard": "File"}[t]
-        return [f"[{label}]"] + [f"- {line}" for line in d.plus_atom_lines(node)]
+    if t in ("gallery", "imageCompare", "chart", "statHighlights", "fileCard") or content_nodes.get(t):
+        label = {"gallery": "Gallery", "imageCompare": "Before/after", "chart": "Chart", "statHighlights": "Stats", "fileCard": "File"}.get(t)
+        return [f"[{label or content_nodes.get(t).label}]"] + [f"- {line}" for line in d.plus_atom_lines(node)]
     return None
 
 

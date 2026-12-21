@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from sqlalchemy import Column, Enum, Index, Integer, MetaData, String, Table, create_engine, inspect, text
+from sqlalchemy.exc import OperationalError
 
 from src.core import migrations
 from src.core.migrations import (
@@ -493,3 +494,80 @@ class TestStartupHook:
         with pytest.raises(SchemaMigrationError):
             await database.connect_to_db(MagicMock())
         assert len(calls) == 1
+
+
+def test_without_an_edition_its_revisions_are_forgotten(db_url, tmp_path, caplog):
+    head = head_revisions()[0]
+    engine = create_engine(db_url)
+    try:
+        with engine.begin() as c, patch.object(migrations, "API_DIR", tmp_path), \
+                patch.object(migrations, "ScriptDirectory") as scripts, patch.object(migrations, "alembic_config"):
+            script = MagicMock(revision=head)
+            scripts.from_config.return_value.walk_revisions.return_value = [script]
+            c.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32) NOT NULL)"))
+            c.execute(text("INSERT INTO alembic_version VALUES ('newer_core')"))
+            # Only unknown revisions: a newer release's database, left alone.
+            migrations._forget_absent_edition(c)
+            assert current_revisions(c) == ["newer_core"]
+            c.execute(text("INSERT INTO alembic_version VALUES (:v)"), {"v": head})
+            migrations._forget_absent_edition(c)
+            assert current_revisions(c) == [head]
+            # With the edition's folder there, nothing is dropped.
+            (tmp_path / "ee").mkdir()
+            c.execute(text("INSERT INTO alembic_version VALUES ('edition')"))
+            migrations._forget_absent_edition(c)
+            assert "edition" in current_revisions(c)
+    finally:
+        engine.dispose()
+
+
+class TestAfterCommit:
+    """Changes that lock a busy table run after the migrations commit."""
+
+    def test_a_migration_hands_them_over(self, db_url):
+        def upgrade(config, _revision):
+            config.attributes["connection"].execute(text("CREATE TABLE old (id INTEGER)"))
+            config.attributes[migrations.AFTER_COMMIT].append("DROP TABLE old")
+
+        engine = create_engine(db_url)
+        _models().create_all(engine)
+        with engine.begin() as connection:
+            migrations.command.stamp(migrations.alembic_config(connection), "heads")
+        with patch.object(migrations.command, "upgrade", side_effect=upgrade):
+            migrations.ensure_schema(db_url, metadata=_models())
+        assert "old" not in _tables(db_url)
+        assert migrations.AFTER_COMMIT not in migrations.alembic_config().attributes
+
+    def test_gives_way_then_gives_up(self, caplog):
+        connection = MagicMock()
+        engine = MagicMock()
+        engine.dialect.name = "postgresql"
+        engine.connect.return_value.execution_options.return_value.__enter__.return_value = connection
+        busy = OperationalError("x", None, Exception("lock timeout"))
+        connection.exec_driver_sql.side_effect = [None, busy, None]
+        assert migrations.run_after_commit(engine, ["A"], pause=0) == ["A"]
+        connection.exec_driver_sql.side_effect = [None, *[busy] * migrations.AFTER_COMMIT_TRIES, ValueError("bad"), None]
+        assert migrations.run_after_commit(engine, ["A", "B", "C"], pause=0) == ["C"]
+        assert "stayed busy (A)" in caplog.text and "not applied (B)" in caplog.text
+        assert migrations.run_after_commit(engine, []) == []
+
+    def test_a_removed_column_no_longer_blocks_inserts(self, db_url):
+        engine = create_engine(db_url)
+        _models().create_all(engine)
+        with engine.begin() as connection:
+            connection.execute(text("CREATE TABLE not_ours (id INTEGER, flag BOOLEAN NOT NULL)"))
+            connection.execute(text("DROP TABLE widget"))
+            connection.execute(text(
+                "CREATE TABLE widget (id INTEGER, name VARCHAR, is_old BOOLEAN NOT NULL, kind VARCHAR NOT NULL, "
+                "fine BOOLEAN NOT NULL DEFAULT 0, may INTEGER)"
+            ))
+        with engine.connect() as connection:
+            assert migrations.leftover_required_columns(connection, _models()) == [
+                "ALTER TABLE widget ALTER COLUMN is_old SET DEFAULT false",
+                "ALTER TABLE widget ALTER COLUMN kind DROP NOT NULL",
+            ]
+
+    def test_a_failed_check_never_stops_the_start(self, db_url, caplog):
+        with patch.object(migrations, "leftover_required_columns", side_effect=RuntimeError("no")):
+            migrations.ensure_schema(db_url, metadata=_models())
+        assert "columns the models no longer have" in caplog.text

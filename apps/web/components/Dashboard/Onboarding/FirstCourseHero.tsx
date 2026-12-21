@@ -12,9 +12,9 @@ const noSubscribe = () => () => {}
 
 /**
  * A new school's dashboard leads with its first course: one panel, three ways
- * in (a ready draft from the template, the AI course builder, a blank course).
+ * in (a ready draft from the template, AI, a blank course).
  * Shown until the org has a course. Arriving from org creation with
- * `?first=ai` (sell / teach goals) opens the AI builder right away.
+ * `?first=ai` (sell / teach goals) starts with AI right away.
  */
 export default function FirstCourseHero() {
   const { t } = useTranslation()

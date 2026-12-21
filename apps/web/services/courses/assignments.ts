@@ -397,6 +397,8 @@ export type AIGradeTask = {
   feedback: string
   scored_by: 'ai' | 'checker'
   submitted: boolean
+  /** Points per rubric criterion (empty without a rubric that names them). */
+  criteria?: { name: string; score: number; max_score: number; comment: string }[]
 }
 
 export type AIGrade = {

@@ -41,6 +41,8 @@ import { SelectBox } from '../../courseEditorUi'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useRenameDraft } from '../useRenameDraft'
 import { InlineNameEditor } from './InlineNameEditor'
+import { ItemEmojiButton } from './ChapterEmojiButton'
+import { getItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import { useModalFormHost } from '@components/Objects/Modals/Activities/activityFormKit'
 import dynamic from 'next/dynamic'
 
@@ -68,6 +70,7 @@ function ActivityElement(props: ActivitiyElementProps) {
   // One host is enough: only one edit modal can be open at a time.
   const editHost = useModalFormHost()
   const activityName = renames.activityName(props.activity.activity_uuid, props.activity.name)
+  const savedEmoji = getItemEmoji(props.activity)
   const [isPublishing, setIsPublishing] = React.useState<boolean>(false)
   const [deleteModalOpen, setDeleteModalOpen] = React.useState(false)
   const [editVideoModalOpen, setEditVideoModalOpen] = React.useState(false)
@@ -235,8 +238,14 @@ function ActivityElement(props: ActivitiyElementProps) {
             <DotsSixVertical size={18} />
           </div>
 
-          {/* Activity Type Icon */}
-          <ActivityTypeIndicator activityType={props.activity.activity_type} activitySubType={props.activity.activity_sub_type} isMobile={isMobile} />
+          {/* Emoji (staged like a rename) or type icon, then the type */}
+          <ActivityTypeIndicator
+            activityType={props.activity.activity_type}
+            activitySubType={props.activity.activity_sub_type}
+            isMobile={isMobile}
+            emoji={renames.activityEmoji(props.activity.activity_uuid, savedEmoji)}
+            onEmojiChange={(emoji) => renames.setActivityEmoji(props.activity.activity_uuid, emoji, savedEmoji)}
+          />
 
           {/* Activity Name */}
           <div className="flex-1 flex items-center gap-2 min-w-0">
@@ -551,7 +560,7 @@ const ACTIVITIES = {
 
 const UNKNOWN_ACTIVITY = { displayNameKey: 'dynamic', Icon: Browsers }
 
-const ActivityTypeIndicator = ({activityType, activitySubType, isMobile} : { activityType: keyof typeof ACTIVITIES, activitySubType?: string, isMobile: boolean}) => {
+const ActivityTypeIndicator = ({activityType, activitySubType, isMobile, emoji, onEmojiChange} : { activityType: keyof typeof ACTIVITIES, activitySubType?: string, isMobile: boolean, emoji: string, onEmojiChange: (emoji: string) => void}) => {
   const { t } = useTranslation()
   const isMarkdown = activitySubType === 'SUBTYPE_DYNAMIC_MARKDOWN'
   const isEmbed = activitySubType === 'SUBTYPE_DYNAMIC_EMBED'
@@ -566,7 +575,7 @@ const ActivityTypeIndicator = ({activityType, activitySubType, isMobile} : { act
 
   return (
     <div className="flex items-center gap-1.5 flex-shrink-0">
-      <Icon className="size-4 text-neutral-400" />
+      <ItemEmojiButton size="sm" icon={Icon} emoji={emoji} onChange={onEmojiChange} />
       {!isMobile && (
         <span className="text-xs text-neutral-400 font-medium">
           {fallback ? t(`dashboard.courses.structure.activity.types.${displayNameKey}`, fallback) : t(`dashboard.courses.structure.activity.types.${displayNameKey}`)}

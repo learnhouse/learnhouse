@@ -93,9 +93,6 @@ async def _send(
     if not row:
         return 0
     activity, course, org, org_config = row
-    if getattr(org, "is_demo", False):
-        # Demo visitors are strangers to each other: no mail between them.
-        return 0
 
     opted_out = await get_opted_out_user_ids(db_session, mention_ids)
     ids = [i for i in mention_ids if i not in opted_out]

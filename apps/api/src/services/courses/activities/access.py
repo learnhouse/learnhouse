@@ -12,6 +12,7 @@ checks the activity read itself applies.
 from typing import Literal
 
 from fastapi import HTTPException, Request
+from sqlalchemy import String, cast
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -211,12 +212,16 @@ async def verify_activity_reader_access_by_uuid(
     db_session: AsyncSession,
     *,
     course_uuid: str | None = None,
+    files: bool = False,
 ) -> tuple[Activity, Course]:
     """Load the activity and its course, then run the reader gate.
 
     When ``course_uuid`` is given the activity must belong to that course, so a
     path like ``courses/{c}/activities/{a}`` can't mix one course's grant with
     another course's activity.
+
+    ``files`` is for the activity's stored files only: they also open for
+    whoever may read another activity of the course that now shows them.
     """
     # The parent chapter rides along for the lock check, saving it a query.
     row = (await db_session.execute(
@@ -227,6 +232,8 @@ async def verify_activity_reader_access_by_uuid(
         .where(Activity.activity_uuid == activity_uuid)
     )).first()
     if not row:
+        if files and course_uuid is not None:
+            return await verify_moved_files_access(request, activity_uuid, course_uuid, current_user, db_session)
         raise HTTPException(status_code=404, detail="Activity not found")
     activity, course, parent_chapter = row
     if course_uuid is not None and course.course_uuid != course_uuid:
@@ -235,6 +242,39 @@ async def verify_activity_reader_access_by_uuid(
         request, activity, course, current_user, db_session, parent_chapter=parent_chapter
     )
     return activity, course
+
+
+async def verify_moved_files_access(
+    request: Request, activity_uuid: str, course_uuid: str, current_user, db_session: AsyncSession
+) -> tuple[Activity, Course]:
+    """The files of an activity taken out of its course: when lessons are
+    merged, its pictures and videos show on another page while they stay
+    stored under its own uuid. They open for whoever may read a page of the
+    same course that shows them, and for nobody else. Returns that page."""
+    missing = HTTPException(status_code=404, detail="Activity not found")
+    kept = (await db_session.execute(
+        select(Activity.extra_metadata).where(
+            Activity.activity_uuid == activity_uuid, Activity.course_id == None  # noqa: E711
+        )
+    )).first()
+    removed = ((kept[0] if kept else None) or {}).get("removed") or {}
+    if removed.get("course_uuid") != course_uuid:
+        raise missing
+    pages = (await db_session.execute(
+        select(Activity, Course)
+        .join(Course, Course.id == Activity.course_id)  # type: ignore[arg-type]
+        .where(Course.course_uuid == course_uuid, cast(Activity.content, String).contains(activity_uuid))
+        .order_by(Activity.id)  # type: ignore[arg-type]
+        .limit(5)
+    )).all()
+    for page, course in pages:
+        try:
+            await verify_activity_reader_access(request, page, course, current_user, db_session)
+        except HTTPException as refused:
+            missing = refused
+            continue
+        return page, course
+    raise missing
 
 
 async def redact_activity_for_reader(

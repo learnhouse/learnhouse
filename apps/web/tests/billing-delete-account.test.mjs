@@ -57,7 +57,6 @@ beforeEach(() => {
       { role: ADMIN, org: { id: 10 } },
       { role: ADMIN, org: { id: 11 } },
       { role: INSTRUCTOR, org: { id: 12 } },
-      { role: ADMIN, org: { id: 13, is_demo: true } },
     ],
   };
   subscriptions = { 10: [{ id: "sub_plan" }, { id: "sub_pack" }], 11: [{ id: "sub_shared_org" }] };
@@ -97,7 +96,7 @@ describe("POST /api/billing/delete-account", () => {
     expect(calls[0].headers.Authorization).toBe("Bearer tok");
   });
 
-  test("only looks up orgs the caller is an admin of, never the demo", async () => {
+  test("only looks up orgs the caller is an admin of", async () => {
     await post();
     expect(lookups).toEqual([["10", "owner@example.test"], ["11", "owner@example.test"]]);
   });

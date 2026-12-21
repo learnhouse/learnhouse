@@ -10,6 +10,7 @@ from src.db.courses.activities import Activity, ActivityTypeEnum
 from src.db.courses.blocks import Block, BlockTypeEnum
 from src.services.courses.activities.dynamic_content import strip_dynamic_content
 from src.services.courses.activities.comment_marks import strip_comment_marks
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities import experiences as exp
 from src.services.ai.rag.media import Media, status_of, transcript_segments
 from src.services.ai.rag.sources import SourceContext, source
@@ -597,6 +598,14 @@ def _chart(node, parts):
     _append(parts, join(lines))
 
 
+def _registered(node, parts):
+    """A block registered from outside the core editor (content_nodes)."""
+    registered = content_nodes.get(node.get("type"))
+    lines = registered.lines(_attrs(node)) if registered else []
+    if lines:
+        _append(parts, join([f"{registered.label}: {lines[0]}", *lines[1:]]))
+
+
 def _stats(node, parts):
     for item in _attrs(node).get("items") or []:
         if not isinstance(item, dict):
@@ -667,4 +676,5 @@ _NODE_HANDLERS: dict[str, Callable[[dict, list[str]], None]] = {
     "chart": _chart,
     "statHighlights": _stats,
     "fileCard": _file_card,
+    **{name: _registered for name in content_nodes.names()},
 }

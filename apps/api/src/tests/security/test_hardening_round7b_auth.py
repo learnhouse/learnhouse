@@ -723,28 +723,6 @@ class TestVerifyEmailSignInGates:
         assert response.json() == {"message": "Email verified"}
 
 
-# -- 6. Demo guard on the org security policy -------------------------------------
-
-
-class TestOrgPolicyDemoGuard:
-    async def test_demo_org_policy_cannot_be_changed(self, db, org, admin_user):
-        from src.routers.mfa import router as mfa_router
-        from src.security.auth import get_authenticated_user
-
-        org_row = (await db.execute(select(Organization).where(Organization.id == org.id))).scalars().first()
-        org_row.is_demo = True
-        db.add(org_row)
-        await db.commit()
-
-        app = FastAPI()
-        app.include_router(mfa_router, prefix="/api/v1/auth")
-        app.dependency_overrides[get_db_session] = lambda: db
-        app.dependency_overrides[get_authenticated_user] = lambda: admin_user
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-            response = await c.put(f"/api/v1/auth/mfa/org-policy/{org.id}", json={"require_2fa": False})
-        assert response.status_code == 403
-
-
 # -- 7. Resource authorization probe ---------------------------------------------------
 
 

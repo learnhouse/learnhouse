@@ -63,6 +63,16 @@ class BudgetReached(Exception):
     """A metered run reached its credit budget (``max_credits``)."""
 
 
+class OverBudget(HTTPException):
+    """A charge that what is left of the active run's budget can't cover."""
+
+    def __init__(self, amount: int, left: int):
+        super().__init__(
+            status_code=403,
+            detail=f"This run has {left} AI credits left in its budget and this needs {amount}. Nothing was started.",
+        )
+
+
 class DuplicateCharge(HTTPException):
     """The same ``charge_key`` is already charged or in flight."""
 
@@ -89,6 +99,13 @@ class Meter:
     max_credits: Optional[int] = None  # a budget the run may not exceed
     charge_key: str = ""
     reserved: int = 0
+    # Charged by this run's own work under other meters (lessons written from a
+    # chat): counts towards the budget and what the run says it used.
+    elsewhere: int = 0
+    # The meter that was active when this one opened, and the ones opened while
+    # this one was active (a tool with a charge of its own).
+    parent: Optional["Meter"] = field(default=None, repr=False, compare=False)
+    nested: list["Meter"] = field(default_factory=list, repr=False, compare=False)
     usages: list[Usage] = field(default_factory=list)
     settled: bool = False
     credits: int = 0  # charged, once settled
@@ -120,13 +137,27 @@ class Meter:
             return self.minimum
         return pricing.estimate_credits(self.feature, self.units)
 
+    @property
+    def spent_elsewhere(self) -> int:
+        """Charged, or still held, by the meters opened under this one.
+        ``elsewhere`` repeats some of those charges, so the two are not added."""
+        nested = sum((m.credits if m.settled else m.reserved) + m.spent_elsewhere for m in self.nested)
+        return max(self.elsewhere, nested)
+
+    @property
+    def budget_left(self) -> Optional[int]:
+        """What may still be spent under this meter, or None without a budget."""
+        if self.max_credits is None:
+            return None
+        return max(self.max_credits - self.spent_elsewhere - self.credits_due(), 0)
+
     def credits_due(self) -> int:
         # The provider's price today: charging a later announced price on top of
         # the floor would take the margin past MARGIN_FLOOR (4x on Gemini 3.6
         # Flash until its 2027 increase).
         due = pricing.settle_credits(self.feature, self.cost_usd, minimum=self.floor_credits)
         if self.max_credits is not None:
-            due = min(due, self.max_credits)
+            due = min(due, max(self.max_credits - self.spent_elsewhere, 0))
         return due
 
     @property
@@ -146,7 +177,7 @@ class Meter:
         # The published minimum already pays for the first call(s); only real
         # usage plus the next call's headroom above it needs more reserved.
         need = max(self.floor_credits, pricing.credits_for_cost(self.cost_usd) + max(headroom, 0))
-        if self.max_credits is not None and self.produced and need > self.max_credits:
+        if self.max_credits is not None and self.produced and need + self.spent_elsewhere > self.max_credits:
             # The next call would take the run past its budget: stop before it.
             raise BudgetReached(f"Reached the budget of {self.max_credits} credits.")
         if self.max_credits is not None:
@@ -422,6 +453,17 @@ def _forget_lock(key: str) -> None:
         pass
 
 
+def check_budget(amount: int) -> None:
+    """Raise :class:`OverBudget` when a run with a budget is active and has
+    fewer than ``amount`` credits left."""
+    meter = _current.get()
+    while meter is not None:
+        left = None if meter.settled else meter.budget_left
+        if left is not None and 0 < amount and left < amount:
+            raise OverBudget(amount, left)
+        meter = meter.parent
+
+
 async def start(
     feature: str,
     *,
@@ -437,9 +479,8 @@ async def start(
 ) -> Meter:
     """Open a meter and reserve its estimate. Pair with ``meter.settle()``
     (``charge()`` does both). ``estimate`` overrides how much to reserve up front
-    (never less than the minimum)."""
-    from src.security.features_utils.usage import ai_credit_limits, reserve_ai_credit
-
+    (never less than the minimum). Opened while another meter is active, it
+    counts towards that one's budget and is refused when it doesn't fit."""
     pricing.feature(feature)  # unknown feature: fail before charging
     meter = Meter(
         feature=feature,
@@ -454,12 +495,29 @@ async def start(
     amount = max(meter.floor_credits, int(estimate or 0))
     if max_credits is not None:
         amount = min(amount, max_credits)
+    check_budget(amount)
+    meter.parent = _current.get()
+    if meter.parent is not None:
+        # Held from here on, so charges opened side by side can't all take the
+        # same last credits of the budget.
+        meter.reserved = amount
+        meter.parent.nested.append(meter)
+    try:
+        return await _reserve(meter, amount, db, charge_key)
+    except BaseException:
+        meter.reserved = 0
+        raise
+
+
+async def _reserve(meter: Meter, amount: int, db, charge_key: Optional[str]) -> Meter:
+    from src.security.features_utils.usage import ai_credit_limits, reserve_ai_credit
+
     # The org's per-feature AI switches, staff-only Ask AI and monthly cap
     # (Settings > AI). Every model call opens a meter, so this covers routes,
     # jobs and tools alike.
     from src.security.features_utils.ai_features import gate_metered_call
 
-    await gate_metered_call(feature, meter.org_id, db, user_id=meter.user_id, amount=amount)
+    await gate_metered_call(meter.feature, meter.org_id, db, user_id=meter.user_id, amount=amount)
     if charge_key:
         _take_lock(meter.charge_key)
     if amount > 0:

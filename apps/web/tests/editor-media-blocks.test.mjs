@@ -156,7 +156,7 @@ describe("renderHTML is meaningful without JS (exports, @tiptap/static-renderer)
     expect((out.match(/<rect data-mark="/g) ?? []).length).toBe(8);
     expect(out).toContain('aria-label="Q3, Class A: 79"');
     expect(out).toContain('<ul class="lh-chart-legend"><li><span class="lh-chart-swatch" style="background:var(--color-lh-chart-1, #2a78d6)" aria-hidden="true"></span>Class A</li>');
-    expect(out).toContain('<table class="lh-chart-table sr-only"><caption>Average quiz score by quarter</caption><thead><tr><th scope="col">Category</th><th scope="col">Class A</th><th scope="col">Class B</th></tr></thead><tbody><tr><th scope="row">Q1</th><td>68</td><td>62</td></tr>');
+    expect(out).toContain('<div class="sr-only"><table class="lh-chart-table"><caption>Average quiz score by quarter</caption><thead><tr><th scope="col">Category</th><th scope="col">Class A</th><th scope="col">Class B</th></tr></thead><tbody><tr><th scope="row">Q1</th><td>68</td><td>62</td></tr>');
     // Donut: one slice path per label, the total in the middle, no legend.
     const donut = out.slice(out.indexOf('data-chart-type="donut"'));
     expect((donut.match(/<path data-mark="0-\d"/g) ?? []).length).toBe(3);
@@ -383,7 +383,8 @@ describe("chart model", () => {
     expect(flat).toContain('"class":"lh-chart-mark is-active"');
     expect(flat).toContain('"aria-label":"Q3, Class B: 72"');
     expect(C.chartSummary(data, "line")).toBe("Line chart of 2 series (Class A, Class B) over 4 categories, from 62 to 86.");
-    const table = C.chartTable(data, "Scores");
+    const [, wrapper, table] = C.chartTable(data, "Scores");
+    expect(wrapper).toEqual({ class: "sr-only" });
     expect(table[0]).toBe("table");
     expect(JSON.stringify(table)).toContain('["td",{},"86"]');
   });

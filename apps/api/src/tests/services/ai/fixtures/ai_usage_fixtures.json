@@ -656,15 +656,15 @@
     "samples": 1,
     "p50_usage": [
       {
-        "model": "gemini-2.5-flash-preview-tts",
-        "input_tokens": 1700,
+        "model": "gemini-3.8-flash-tts",
+        "input_tokens": 300,
         "audio_output_tokens": 1500
       }
     ],
     "p90_usage": [
       {
-        "model": "gemini-2.5-flash-preview-tts",
-        "input_tokens": 1700,
+        "model": "gemini-3.8-flash-tts",
+        "input_tokens": 300,
         "audio_output_tokens": 1500
       }
     ]

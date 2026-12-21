@@ -403,3 +403,42 @@ async def test_org_tool_reads_and_writes_ai_settings(db, org, admin_user, mock_r
     assert ai["features"]["atlas"] is False and ai["copilot_enabled"] is False and ai["monthly_credit_cap"] == 0
     with pytest.raises(Exception):
         org_tools.AiSettings(section="ai", features={"nope": True})
+
+
+# ── settings only admins may read ──────────────────────────────────────────
+
+
+async def test_admin_only_ai_settings_never_reach_members(db, org):
+    from src.services.orgs.orgs import _build_org_read_with_resolved, _listed_config
+
+    # Settings of Enterprise features are stored here too and stay admin-only.
+    secret = "Admins only."
+    row = await _config(db, org, _v2({"ee": {"note": secret}, "monthly_credit_cap": 5}))
+    for payload in (_build_org_read_with_resolved(org, row).config.config, _listed_config(row).config):
+        assert secret not in str(payload) and "monthly_credit_cap" not in str(payload)
+    v1 = {"config_version": "1.0", "features": {"ai": {"enabled": True, "ee": {"note": secret}}}}
+    assert af.without_private_ai_settings(v1) == {"config_version": "1.0", "features": {"ai": {"enabled": True}}}
+    assert _listed_config(None) == {}
+    assert row.config["admin_toggles"]["ai"]["ee"]["note"] == secret
+
+
+async def test_edition_settings_need_the_enterprise_edition(client, db, org, quiet):
+    await _config(db, org, _v2())
+    url = f"/api/v1/orgs/{org.id}/config/ai/settings"
+    with patch("src.services.orgs.orgs.get_ee_hooks", return_value=None), \
+            patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
+        assert "ee" not in (await client.get(url)).json()
+        refused = await client.put(url, json={"ee": {"tone": "simple"}})
+    assert refused.status_code == 400
+    assert "ee" not in (await _stored(db, org)).get("admin_toggles", {}).get("ai", {})
+
+
+def test_an_edition_can_add_priced_features():
+    from src.services.ai import pricing
+
+    row = pricing.FeaturePrice("extra_thing", "Extra thing", 2, switch="editor_ai")
+    with patch.dict(pricing.FEATURES):
+        pricing.register_features([row])
+        assert pricing.feature("extra_thing") is row
+        assert af.ai_feature_for_pricing("extra_thing") == "editor_ai"
+    assert af.ai_feature_for_pricing("extra_thing") is None
