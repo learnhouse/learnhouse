@@ -11,7 +11,7 @@ import { Callout } from '@/components/mdx'
 Assign a course or learning path to people with a due date, then read who has finished, who is late and who has not started. Everything here works with an API token, so you can run required training from your own frontend or HR system.
 
 <Callout type="info">
-Required training needs the **Business** plan on LearnHouse Cloud, or the Enterprise Edition when self-hosting. Create the token under **Developers → API Access**. Tokens created before this permission existed don't have it: edit them to turn it on.
+Required training needs the **Business** plan on LearnHouse Cloud, or the Enterprise Edition when self-hosting. An organization admin or maintainer creates the token under **Developers → API Access**. A token's permissions can't be changed there later, so if yours was created before this permission existed, create a new one.
 </Callout>
 
 ## Permissions
@@ -25,7 +25,7 @@ Required training needs the **Business** plan on LearnHouse Cloud, or the Enterp
 | **Users** | `read` | Read people data, including who manages whom |
 | **Users** | `update` | Change people data, including a member's manager |
 
-A token only reaches its own organization. The examples use `1` as the organization id, and `$TOKEN` holds your token (it starts with `lh_`).
+A token only reaches its own organization, and stops working here if the person who created it is no longer an admin or maintainer. The examples use `1` as the organization id, and `$TOKEN` holds your token (it starts with `lh_`).
 
 ## Assign a course
 
@@ -45,16 +45,16 @@ curl -X POST https://api.learnhouse.io/api/v1/training/1/assign \
 | --- | --- |
 | `course_uuid` or `path_uuid` | The course or learning path. Give exactly one. |
 | `user_ids` | Members to assign, up to 500 per request |
-| `usergroup_ids` | User groups to assign, up to 50 per request. People who join the group later are assigned too, and people who leave it are unassigned. |
+| `usergroup_ids` | User groups to assign, up to 50 per request. People who join the group later are assigned too, and people who leave it are unassigned, usually within an hour. |
 | `due_date` | A fixed due date. A date without a time means the end of that day, UTC. |
 | `due_days` | Due this many days after assignment, instead of `due_date`. The default is 30. |
-| `name` | The name learners see. Defaults to the name of the course or path. |
+| `name` | The name learners see on a new assignment. Defaults to the name of the course or path. |
 
-The answer lists the assignments of the people you sent, each with its `due_at` and `status`:
+The answer lists the assignments of the people you sent, each with its `due_at` and `status`. `rule_uuids` are the rules they belong to, and `created` says whether a new rule was needed:
 
 ```json
 {
-  "rule_uuid": "trainingrule_…",
+  "rule_uuids": ["trainingrule_…"],
   "created": true,
   "assignments": [
     {
@@ -70,11 +70,13 @@ The answer lists the assignments of the people you sent, each with its `due_at` 
 
 Good to know:
 
-- **Repeating a request changes nothing.** You can safely retry, and you can send one request per person.
-- **A different due date is a second assignment.** To move someone's due date, unassign the course first, then assign it again.
+- **Repeating a request changes nothing.** Someone who already has the course with the same due date (or number of days) keeps their assignment, even if an admin has renamed or edited the rule since. You can send your full list every night.
+- **Send people together.** One request with 500 people is much faster than 500 requests. Changes in one organization run one after the other, so many requests at once can be answered with `429`: wait for the number of seconds in the `Retry-After` header and send it again.
+- **A different due date is a second assignment.** To move someone's due date, unassign the course first, then assign it again. The clock starts over and the person is notified again.
 - **Finished courses count.** Someone who already completed the course is `completed` straight away. If the course has a certificate, they need the certificate too.
-- **People get the usual emails**: when they are assigned, before the due date and when they are late.
-- `skipped_user_ids` lists members marked inactive in their people data. They are never assigned training.
+- **Emails go out once an hour**: when someone is assigned, before the due date and when they are late. If several are due at the same time, only the most urgent one is sent. People who turned these emails off don't get them.
+- **An exemption stays** when you unassign someone and assign them again. Remove it with the exempt endpoint below.
+- `skipped_user_ids` lists the people in `user_ids` who are marked inactive in their people data. They are never assigned training. Inactive members of a user group are left out without being listed.
 
 ## Remove an assignment
 
@@ -85,9 +87,9 @@ curl -X POST https://api.learnhouse.io/api/v1/training/1/unassign \
   -d '{ "course_uuid": "course_1234", "user_ids": [42] }'
 ```
 
-This takes the people and groups you list off every rule for that course, including rules made in the dashboard. Past progress is kept.
+This takes the people and groups you list off every rule for that course, including rules made in the dashboard. Past progress is kept. It can't stop a rule aimed at everyone, a department, a role or a team: change that rule instead.
 
-`still_assigned_user_ids` in the answer lists the members you sent who still have to take the course another way, for example through a user group or because it is required for everyone.
+`still_assigned_user_ids` in the answer lists the members you sent who are still covered by another rule for the same course, for example through a user group or because it is required for everyone. It doesn't look at learning paths that contain the course.
 
 ## A member's assignments
 
@@ -100,8 +102,8 @@ curl https://api.learnhouse.io/api/v1/training/1/people/42 \
 
 | Status | Meaning |
 | --- | --- |
-| `not_started` | Nothing opened yet |
-| `in_progress` | Started, not finished |
+| `not_started` | Not enrolled, and no lesson completed |
+| `in_progress` | Enrolled or completed a lesson, not finished |
 | `completed` | Finished |
 | `overdue` | Past the due date (and any grace period), not finished |
 | `exempted` | An admin excused this person |
@@ -120,7 +122,7 @@ curl "https://api.learnhouse.io/api/v1/training/1/team?manager_id=10" \
 
 `manager_id` is required with an API token. The team includes indirect reports; add `direct_only=true` for direct reports only.
 
-For the whole organization, use `GET /api/v1/training/{org_id}/compliance`. It can be filtered with `rule_uuid`, `department`, `manager_id`, `status` and `q`.
+For the whole organization, use `GET /api/v1/training/{org_id}/compliance`. It can be filtered with `rule_uuid`, `department`, `manager_id`, `status` and `q`. It returns up to 500 rows at a time: use `offset` and `limit` to read the rest, up to `total_rows`.
 
 ## Set a member's manager
 
@@ -160,11 +162,15 @@ Use rules for what the simple assign request can't do: recurring training, a gra
 Deleting a rule also deletes its assignments and their history. To stop a training and keep the record, unassign it, or set `active` to `false` on the rule.
 </Callout>
 
+`PUT` replaces the whole rule, so read it first and send every field back: fields you leave out return to their defaults. Add the `updated_at` you read, and the update is refused with `409` if someone changed the rule in the meantime.
+
 ## Common errors
 
 | Status | Why |
 | --- | --- |
 | `400` | Someone is not a member of the organization, a user group belongs to another one, or `manager_id` is missing |
-| `403` | The token lacks the permission, belongs to another organization, or the plan doesn't include required training |
+| `403` | The token lacks the permission or belongs to another organization, its creator is not an admin or maintainer, or the plan doesn't include required training |
 | `404` | The course, path, rule or member was not found in the organization |
+| `409` | The rule changed since the `updated_at` you sent |
 | `422` | The body is invalid, for example both `due_date` and `due_days` |
+| `429` | Too many training changes at once for this organization. Try again after `Retry-After` seconds. |
