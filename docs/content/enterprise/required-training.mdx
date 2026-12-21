@@ -1,0 +1,99 @@
+---
+title: Required Training
+description: Assign mandatory courses and learning paths, set due dates and email reminders, and track completion and overdue training by team or department.
+seoTitle: "Required Training: Mandatory Courses and Compliance – LearnHouse"
+---
+
+import { Callout } from '@/components/mdx'
+
+# Required Training
+
+Required training lets you choose who must complete a course or [learning path](/platform/paths) and by when. For example, you can give each new member 30 days to finish onboarding, or set one deadline for a whole department.
+
+<Callout>
+Required training is included from the Business plan on LearnHouse Cloud. Self-hosted, you need an [Enterprise license](/enterprise) that includes required training.
+<PlanCta plan="Business" />
+</Callout>
+
+## Assigning training
+
+Organization admins and maintainers can create and edit training rules. Before you assign a private course, check that the people you choose can open it. Assigning training doesn't grant course access.
+
+1. In the dashboard, go to **Training** → **Rules** and click **Create required training**.
+2. Under **What to complete**, choose **A course** or **A learning path**. Select one from the list and check the **Name** learners will see.
+3. Under **Who must complete it**, leave **Everyone in the organization** on, or turn it off to choose an audience. Check the count and sample names below your choices.
+4. Under **When it's due**, choose a deadline. Use **Grace period (days)** to allow extra time.
+5. Review **Re-certification**, **Reminders** and **Escalation**. Leave **Active** on and click **Assign training**.
+
+### Who gets the training
+
+You can combine **User groups**, **Departments**, **Managers' teams**, **Roles** and **Specific people**. A manager's team includes direct and indirect reports. You can't select a company directly.
+
+Members only need to match one choice. If you select a group and a department, someone in both gets just one assignment. LearnHouse skips members marked inactive and automatically assigns training to people who match later.
+
+To set up departments or teams, an admin can select members in **Users** and click **Set department** or **Set manager**.
+
+### Deadlines
+
+| Option | How it works |
+| --- | --- |
+| **After assignment** | Each person gets the number of days you enter in **Days to complete**. The default is 30. |
+| **After joining** | LearnHouse counts the days from when the person joined the organization. Someone who joined months ago may already be overdue when you assign the training. |
+| **On a date** | Pick a shared **Due date**. The dashboard sets the deadline to 11:59 pm in your browser's time zone. For repeating training, someone who joins after the deadline gets the next one. |
+
+The grace period doesn't move the due date. Unfinished training becomes **Overdue** only after the deadline and any grace period have passed.
+
+## What learners see
+
+Signed-in learners see up to six assignments under **Required training** on the home page. **Courses** shows up to three unfinished assignments above the course list. Each entry links to the course or path and shows its status and due or completion date.
+
+## What counts as complete
+
+For a course, learners must finish every published activity. For a path, they must finish all required courses and the specified number of electives.
+
+**Require the certificate when there is one** is on by default. With this on, learners must also earn the certificate if the course or path offers one. For a path, LearnHouse checks the path certificate, not each course certificate.
+
+### Re-certification
+
+Turn on **Repeat** and set the number of months between completion and the next cycle. Work completed before you assigned the training can count for the first cycle. If that completion is old enough, the next cycle can start right away. With **After joining**, later deadlines count from the start of each new cycle.
+
+<Callout type="warning">
+When a new cycle starts, LearnHouse keeps the previous cycle in the learner's history but resets course progress. For a path, this affects every course in the path, including electives. With the certificate option on, LearnHouse also removes the learner's certificates for the affected courses and revokes the path certificate, if any.
+</Callout>
+
+## Reminders and escalation
+
+LearnHouse checks for reminders hourly. Learner emails include the training name, due date and a link to the course or path. LearnHouse skips people who opted out of these emails.
+
+| Setting | What to expect |
+| --- | --- |
+| **Reminders** | By default, LearnHouse emails learners on assignment, 7 days and 1 day before the deadline, and on the due date. Once overdue, learners get a reminder every 7 days by default. Set the overdue interval to 0 for one overdue email. |
+| **Escalation** | The default is to email the learner's second-level manager after 14 days overdue. You can also notify organization admins. Set **Escalate after** to 0 to turn escalation off. |
+
+Only unfinished, non-exempt assignments get reminders. If several learner emails are due at the same check, LearnHouse sends only the most urgent one for that assignment. Learners can also get in-app notifications for new assignments, deadlines within two days and overdue training.
+
+## Tracking completion
+
+Open **Training** → **Compliance** to see completion rates and overdue assignments. Filter by training, department or manager. Click **Overdue** to list late assignments, then **Export CSV** to download the filtered rows.
+
+Click a person's name to see their assignments and **Previous cycles**. Use **Remind** to email them about an unfinished assignment. You can send one manual reminder per assignment every 24 hours. To excuse someone, click **Exempt** and give a reason. **Restore** removes the exemption.
+
+The completion rate on **Compliance** leaves exempt assignments out. **Rules** counts them as done.
+
+### Manager reports
+
+Managers can open **My team** (`/dash/my-team`) and switch between **Everyone** in their reporting line and **Direct reports**. They can also send reminders and export their team's assignments.
+
+With **Weekly digest** on, managers get a Monday email if anyone on their team has unfinished training. It shows what's overdue and what's due in the next 14 days.
+
+## Changing a rule
+
+On **Rules**, click the rule's name to edit it. Changing the deadline updates unfinished assignments. Turn off **Active** to pause assignments and reminders without losing history. **Delete** removes the rule, its assignments and their history, but keeps course progress.
+
+## Atlas and MCP
+
+In Atlas or a [connected AI app](/platform/ai/connect-ai-apps), try asking “Who on my team is overdue on onboarding?” The `people` toolset includes `get_training_compliance`, `list_training_rules` and `assign_required_training`.
+
+Admins and maintainers can check the whole organization, list rules and assign training. Managers can check their own team's progress. A connected app needs admin access to list rules or assign training. Assigning training needs your approval.
+
+If you change a member's department or manager with `update_person` in the MCP `hr` toolset, LearnHouse checks their training rules again.
