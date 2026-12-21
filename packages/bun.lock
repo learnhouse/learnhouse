@@ -7,7 +7,7 @@
     },
     "react": {
       "name": "@learnhouse/react",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "dependencies": {
         "@codemirror/autocomplete": "^6.20.4",
         "@codemirror/lang-cpp": "^6.0.3",
@@ -28,7 +28,7 @@
         "@codemirror/state": "^6.7.6",
         "@codemirror/view": "^6.44.3",
         "@emoji-mart/react": "^1.1.1",
-        "@learnhouse/sdk": "2.0.0",
+        "@learnhouse/sdk": "2.0.1",
         "@phosphor-icons/react": "^2.1.10",
         "@radix-ui/react-dialog": "^1.3.5",
         "@radix-ui/react-hover-card": "^1.3.0",
@@ -104,7 +104,7 @@
     },
     "sdk": {
       "name": "@learnhouse/sdk",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "devDependencies": {
         "openapi-typescript": "7.13.0",
         "tsup": "^9.0.0",
@@ -114,10 +114,10 @@
     },
     "vue": {
       "name": "@learnhouse/vue",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "dependencies": {
-        "@learnhouse/react": "2.0.0",
-        "@learnhouse/sdk": "2.0.0",
+        "@learnhouse/react": "2.0.1",
+        "@learnhouse/sdk": "2.0.1",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
