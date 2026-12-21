@@ -5,6 +5,7 @@
   "audit-logs": "Audit Logs",
   "scorm": "SCORM",
   "live-sessions": "Live Sessions",
+  "required-training": "Required Training",
   "crm": "CRM Integrations",
   "demo-instances": "Demo Instances"
 }
