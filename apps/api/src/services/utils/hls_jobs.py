@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from botocore.exceptions import ClientError
+from sqlalchemy import and_, or_
 from sqlmodel import select
 
 from src.core.events.database import _async_session_factory
@@ -62,6 +63,23 @@ def is_settled(hls: Optional[dict]) -> bool:
     hls = hls or {}
     status = hls.get("status")
     return status in TERMINAL_STATUSES or (status == "failed" and hls.get("error") == "timeout")
+
+def _unsettled_in_sql(column):
+    """``not is_settled(column["hls"])`` as a SQL filter, so the reconciler
+    stops loading every settled video on each tick. A prefilter only: the rows
+    it keeps are still checked in Python, it just must never drop one that
+    is_settled would keep (a missing or non-object hls reads as NULL here and
+    as unsettled there)."""
+    status = column[("hls", "status")].as_string()
+    error = column[("hls", "error")].as_string()
+    return or_(
+        status.is_(None),
+        and_(
+            status.notin_(sorted(TERMINAL_STATUSES)),
+            or_(status != "failed", error.is_(None), error != "timeout"),
+        ),
+    )
+
 
 # _download_source outcomes.
 SOURCE_OK = "ok"
@@ -689,15 +707,15 @@ async def reconcile_unfinished(max_retries: Optional[int] = None) -> dict:
     async with _async_session_factory() as db:
         rows = (await db.execute(
             select(Activity).where(
-                Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+                Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED,
+                Activity.content["filename"].as_string().is_not(None),
+                _unsettled_in_sql(Activity.extra_metadata),
             )
         )).scalars().all()
         for a in rows:
             if not (a.content or {}).get("filename"):
                 continue
-            hls = (a.extra_metadata or {}).get("hls") or {}
-            if is_settled(hls):
-                continue
+            hls = (a.extra_metadata or {}).get("hls") or {}  # unsettled: filtered in SQL
             uuid = a.activity_uuid
             if uuid in pending:
                 skipped += 1
@@ -735,15 +753,18 @@ async def reconcile_unfinished(max_retries: Optional[int] = None) -> dict:
 
         # Video BLOCKS: same retry/lease/dedup logic, keyed by block:{uuid}.
         brows = (await db.execute(
-            select(Block).where(Block.block_type == BlockTypeEnum.BLOCK_VIDEO)
+            select(Block).where(
+                Block.block_type == BlockTypeEnum.BLOCK_VIDEO,
+                Block.content["file_id"].as_string().is_not(None),
+                Block.content["activity_uuid"].as_string().is_not(None),
+                _unsettled_in_sql(Block.content),
+            )
         )).scalars().all()
         for b in brows:
             content = b.content or {}
             if not content.get("file_id"):
                 continue
-            hls = content.get("hls") or {}
-            if is_settled(hls):
-                continue
+            hls = content.get("hls") or {}  # unsettled: filtered in SQL
             activity_uuid = content.get("activity_uuid")
             if not activity_uuid:
                 continue
