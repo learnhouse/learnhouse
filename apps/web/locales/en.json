@@ -8296,7 +8296,8 @@
           "roles_admin": "Roles (Admin API)",
           "newsletter": "Newsletter",
           "crm": "CRM integrations",
-          "agent": "AI agents (Agent API)"
+          "agent": "AI agents (Agent API)",
+          "training": "Required training"
         },
         "resource": "Resource",
         "perm_create": "Create",

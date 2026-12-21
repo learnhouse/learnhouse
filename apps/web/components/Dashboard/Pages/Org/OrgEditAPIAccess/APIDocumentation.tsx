@@ -109,6 +109,9 @@ const ALLOWED_API_TAGS = [
   'crm',
   // Agent API (EE): Atlas and learner agents, conversations, approvals.
   'agent',
+  // Required training and people data (EE, Business and up). Absent without EE.
+  'training',
+  'people',
 ]
 
 const APIDocumentation: React.FC = () => {
