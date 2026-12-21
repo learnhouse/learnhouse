@@ -498,15 +498,16 @@ async def _requeue_stale_processing(stale_after: int = STALE_PROCESSING_SECONDS)
     now = datetime.now(timezone.utc)
     requeued = 0
     async with _async_session_factory() as db:
+        # Only the jobs marked processing: the reaper used to load every
+        # hosted video (content included) on each pass to find them.
         rows = (await db.execute(
             select(Activity).where(
-                Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED
+                Activity.activity_sub_type == ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED,
+                Activity.extra_metadata[("captions", "status")].as_string() == "processing",
             )
         )).scalars().all()
         for a in rows:
-            captions = (a.extra_metadata or {}).get("captions") or {}
-            if captions.get("status") != "processing":
-                continue
+            captions = a.extra_metadata["captions"]
             ts = captions.get("updated_at")
             try:
                 age = (now - datetime.fromisoformat(ts)).total_seconds() if ts else 1e9
