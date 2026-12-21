@@ -7,7 +7,7 @@ exception-swallowing path.
 """
 
 import json
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 from src.services.orgs import cache as cache_module
 from src.services.orgs.cache import (
@@ -29,6 +29,8 @@ def _mock_redis(*, get_val=None, error=None):
         r.get.side_effect = error
         r.setex.side_effect = error
         r.delete.side_effect = error
+        r.register_script.side_effect = error
+        r.pipeline.side_effect = error
         r.mget.side_effect = error
     else:
         r.get.return_value = json.dumps(get_val).encode() if get_val is not None else None
@@ -71,15 +73,16 @@ class TestSetCachedOrgConfig:
         with patch("src.services.orgs.cache.get_redis_client", return_value=None):
             set_cached_org_config(1, {"plan": "free"})  # must not raise
 
-    def test_calls_setex_with_correct_key_and_ttl(self):
+    def test_fills_through_the_fence_script_with_key_and_ttl(self):
         r = MagicMock()
         with patch("src.services.orgs.cache.get_redis_client", return_value=r):
             set_cached_org_config(5, {"plan": "standard"})
-        r.setex.assert_called_once_with(
-            "org_cache:config:5",
-            cache_module.CACHE_TTL_ORG_CONFIG,
-            json.dumps({"plan": "standard"}),
+        r.register_script.assert_called_once_with(cache_module._SET_UNLESS_FENCED_LUA)
+        r.register_script.return_value.assert_called_once_with(
+            keys=["org_cache:config:5", "org_cache:config_fence:5"],
+            args=[cache_module.CACHE_TTL_ORG_CONFIG, json.dumps({"plan": "standard"})],
         )
+        r.setex.assert_not_called()
 
     def test_swallows_redis_exception(self):
         r = _mock_redis(error=RuntimeError("timeout"))
@@ -96,11 +99,17 @@ class TestInvalidateOrgConfigCache:
         with patch("src.services.orgs.cache.get_redis_client", return_value=None):
             invalidate_org_config_cache(1)  # must not raise
 
-    def test_calls_delete_with_correct_key(self):
+    def test_fences_then_deletes_the_key(self):
         r = MagicMock()
+        pipe = r.pipeline.return_value
         with patch("src.services.orgs.cache.get_redis_client", return_value=r):
             invalidate_org_config_cache(7)
-        r.delete.assert_called_once_with("org_cache:config:7")
+        r.pipeline.assert_called_once_with(transaction=False)
+        assert pipe.method_calls[:3] == [
+            call.setex("org_cache:config_fence:7", cache_module.CONFIG_FENCE_SECONDS, 1),
+            call.delete("org_cache:config:7"),
+            call.execute(),
+        ]
 
     def test_swallows_redis_exception(self):
         r = _mock_redis(error=RuntimeError("io error"))
@@ -183,4 +192,5 @@ def test_large_org_entries_are_logged(caplog):
     warned = [rec.getMessage() for rec in caplog.records]
     assert len(warned) == 2
     assert "org_cache:config:7" in warned[0] and "org_cache:slug:big-org" in warned[1]
-    assert r.setex.call_count == 3  # still cached
+    assert r.setex.call_count == 1  # the slug entry
+    assert r.register_script.return_value.call_count == 2  # both config entries

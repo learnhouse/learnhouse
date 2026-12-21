@@ -50,7 +50,7 @@ def get_cached_org_config(org_id: int) -> Optional[dict]:
     if r is None:
         return None
     try:
-        raw = r.get(f"{_KEY_PREFIX}:config:{org_id}")
+        raw = r.get(_config_key(org_id))
         if raw:
             return json.loads(raw)
     except Exception:
@@ -58,26 +58,59 @@ def get_cached_org_config(org_id: int) -> Optional[dict]:
     return None
 
 
+# A reader that loaded the row from the database just before a write
+# committed would otherwise put the old config back right after the writer
+# deleted it, and every request would then read the old config for a whole
+# TTL. Invalidating leaves a short fence instead, and a cache fill only lands
+# when no fence is up. Checked and written in one script so no invalidation
+# can slip in between.
+CONFIG_FENCE_SECONDS = 5
+
+_SET_UNLESS_FENCED_LUA = """
+if redis.call('exists', KEYS[2]) == 1 then
+    return 0
+end
+redis.call('setex', KEYS[1], ARGV[1], ARGV[2])
+return 1
+"""
+
+
+def _config_key(org_id: int) -> str:
+    return f"{_KEY_PREFIX}:config:{org_id}"
+
+
+def _config_fence_key(org_id: int) -> str:
+    return f"{_KEY_PREFIX}:config_fence:{org_id}"
+
+
 def set_cached_org_config(org_id: int, data: dict) -> None:
-    """Cache org config keyed by org_id."""
+    """Cache org config keyed by org_id, unless it was just invalidated."""
     r = get_redis_client()
     if r is None:
         return
     try:
-        key, payload = f"{_KEY_PREFIX}:config:{org_id}", json.dumps(data)
+        key, payload = _config_key(org_id), json.dumps(data)
         _warn_if_large(key, payload)
-        r.setex(key, CACHE_TTL_ORG_CONFIG, payload)
+        set_unless_fenced = r.register_script(_SET_UNLESS_FENCED_LUA)
+        set_unless_fenced(
+            keys=[key, _config_fence_key(org_id)],
+            args=[CACHE_TTL_ORG_CONFIG, payload],
+        )
     except Exception:
         logger.debug("Org config cache write failed for org_id=%s", org_id, exc_info=True)
 
 
 def invalidate_org_config_cache(org_id: int) -> None:
-    """Remove cached org config when config is updated."""
+    """Remove cached org config when config is updated, and hold off cache
+    fills from reads that started before the update for a few seconds."""
     r = get_redis_client()
     if r is None:
         return
     try:
-        r.delete(f"{_KEY_PREFIX}:config:{org_id}")
+        pipe = r.pipeline(transaction=False)
+        pipe.setex(_config_fence_key(org_id), CONFIG_FENCE_SECONDS, 1)
+        pipe.delete(_config_key(org_id))
+        pipe.execute()
     except Exception:
         logger.debug("Org config cache invalidate failed for org_id=%s", org_id, exc_info=True)
 

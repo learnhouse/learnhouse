@@ -82,7 +82,10 @@ async def require_editor(request: Request, db: AsyncSession, user: Any, org: Org
 
 
 async def _org_config(db: AsyncSession, org_id: int) -> Optional[OrganizationConfig]:
-    return (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))).scalars().first()
+    # Read-only: every caller only reads plan, brand and legacy landing keys.
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    return await get_session_org_config(db, org_id)
 
 
 def _plan_of(config: dict) -> str:
