@@ -498,9 +498,14 @@ const OrgEditGeneral: React.FC = () => {
                             <Icon size={16} weight="fill" />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <label htmlFor={id} className={`text-sm font-medium ${locked ? 'text-neutral-500' : 'text-neutral-900 cursor-pointer'}`}>
-                              {t(feature.labelKey)}
-                            </label>
+                            {/* A locked feature has no switch: its name is plain text, not a label for a missing control. */}
+                            {locked ? (
+                              <span className="text-sm font-medium text-neutral-500">{t(feature.labelKey)}</span>
+                            ) : (
+                              <label htmlFor={id} className="text-sm font-medium text-neutral-900 cursor-pointer">
+                                {t(feature.labelKey)}
+                              </label>
+                            )}
                             <p className="text-xs leading-relaxed text-neutral-500">{t(feature.descriptionKey)}</p>
                             {byPlatform && <p className="text-xs text-amber-700 mt-0.5">{t('dashboard.organization.features.platform_disabled')}</p>}
                           </div>

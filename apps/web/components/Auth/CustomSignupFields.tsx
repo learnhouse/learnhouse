@@ -199,7 +199,7 @@ export default function CustomSignupFields({
             )}
 
             {field.help_text && (
-              <p className="mt-1.5 text-xs text-neutral-400">{field.help_text}</p>
+              <p className="mt-1.5 text-xs text-neutral-500">{field.help_text}</p>
             )}
           </Form.Field>
         )

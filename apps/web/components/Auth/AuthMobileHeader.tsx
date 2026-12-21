@@ -6,6 +6,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { cn } from '@/lib/utils'
 import LanguageSwitcher from '@components/Utils/LanguageSwitcher'
 import { ThemeIconButton } from '@components/Objects/Theme/ThemeSwitch'
+import { AccessibilityIconButton } from '@components/Objects/Accessibility/AccessibilityButton'
 import { AuthLogoTile, readAuthBranding, UNSPLASH_UTM } from '@components/Auth/AuthBrandMark'
 
 interface AuthMobileHeaderProps {
@@ -52,6 +53,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
       <div className="flex items-center justify-between gap-3 min-w-0">
         {brand}
         <div className="shrink-0 flex items-center gap-1">
+          <AccessibilityIconButton className="h-9 w-9 text-gray-600 hover:bg-gray-100" />
           <ThemeIconButton className="h-9 w-9 text-gray-600 hover:bg-gray-100" />
           <LanguageSwitcher />
         </div>
@@ -67,6 +69,7 @@ export default function AuthMobileHeader({ org }: AuthMobileHeaderProps) {
         className={cn('absolute inset-0 -z-10', light ? 'bg-gradient-to-t from-black/60 via-black/25 to-black/10' : 'bg-white/40')}
       />
       <div className="absolute top-2 end-2 flex items-center gap-1">
+        <AccessibilityIconButton className={cn('h-9 w-9', light ? 'text-white hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100')} />
         <ThemeIconButton className={cn('h-9 w-9', light ? 'text-white hover:bg-white/10' : 'text-gray-600 hover:bg-gray-100')} />
         <LanguageSwitcher primaryColor={light ? '#000000' : ''} />
       </div>

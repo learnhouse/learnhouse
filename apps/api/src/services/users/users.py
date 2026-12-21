@@ -796,9 +796,13 @@ async def update_user(
     # Connected CRMs (EE) update the member's contact.
     notify_ee_user_changed(user.id)
 
-    user = UserRead.model_validate(user)
+    user_read = UserRead.model_validate(user)
+    if not is_owner:
+        # SECURITY: interface preferences (accessible mode above all) can hint
+        # at a disability. An admin editing a member never sees them.
+        user_read.ui_preferences = None
 
-    return user
+    return user_read
 
 
 async def _check_org_admin_can_edit_account(user: User, db_session: AsyncSession) -> None:

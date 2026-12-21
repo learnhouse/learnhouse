@@ -843,7 +843,7 @@ function ExplorePlayer({ spots, src, game, alt }: { spots: HotspotSpot[]; src: s
             >
               <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white', game.viewed.has(spot.id) ? 'bg-teal-700' : 'bg-teal-500')}>{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{spot.label}</span>
-              {game.viewed.has(spot.id) && <Check size={12} weight="bold" className="text-teal-700" aria-label={t(`${k}viewed`)} />}
+              {game.viewed.has(spot.id) && <Check aria-hidden={false} role="img" size={12} weight="bold" className="text-teal-700" aria-label={t(`${k}viewed`)} />}
             </button>
           </li>
         ))}

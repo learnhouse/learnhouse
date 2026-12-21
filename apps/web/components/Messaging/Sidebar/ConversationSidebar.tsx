@@ -46,6 +46,7 @@ import {
 import { previewText, senderName, shortTime } from '@components/Messaging/utils'
 import { AVAILABILITY } from '@components/Messaging/Dialogs/SettingsDialog'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { a11yActive } from '@/lib/a11y/preferences'
 
 type Filter = 'all' | 'unread' | 'people' | 'groups' | 'courses' | 'agents'
 
@@ -322,7 +323,9 @@ export default function ConversationSidebar({
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || overlayOpen()) return
       const alt = e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')
-      const plain = !e.altKey && !e.shiftKey && (e.key === 'j' || e.key === 'k') && !isTypingTarget(e.target)
+      // j/k are single-key shortcuts, which accessible mode can turn off
+      // (WCAG 2.1.4); Alt+↑/↓ always works.
+      const plain = !e.altKey && !e.shiftKey && (e.key === 'j' || e.key === 'k') && !isTypingTarget(e.target) && !a11yActive('disableSingleKeyShortcuts')
       if (!alt && !plain || !ordered.length) return
       e.preventDefault()
       const down = e.key === 'ArrowDown' || e.key === 'j'

@@ -3,7 +3,9 @@ import { DotsSixVertical } from '@phosphor-icons/react'
 import { DragDropContext, Droppable, Draggable, type DropResult, type DraggableProvidedDragHandleProps } from '@hello-pangea/dnd'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { FolderCard, FolderRow, ItemCard, ItemRow, LIB_ROW_GRID, LIB_TABLE_GRID } from '@components/Dashboard/Library/libraryItems'
+import { FolderCard, FolderRow, ItemCard, ItemRow, LIB_ROW_GRID, LIB_TABLE_GRID, itemName } from '@components/Dashboard/Library/libraryItems'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { moveInList } from '@/lib/a11y/reorder'
 import type { ViewMode } from '@components/Dashboard/Shared/DashKit/DashKit'
 
 type Props = {
@@ -27,13 +29,6 @@ type Props = {
 
 const FOLDER_GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
 const ITEM_GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start'
-
-function reorder<T>(list: T[], from: number, to: number) {
-  const next = Array.from(list)
-  const [moved] = next.splice(from, 1)
-  next.splice(to, 0, moved)
-  return next
-}
 
 function DragHandle({ props, className }: { props: DraggableProvidedDragHandleProps | null | undefined; className: string }) {
   const { t } = useTranslation()
@@ -108,7 +103,7 @@ export default function LibraryGrid({
           <DragDropContext
             onDragEnd={(r: DropResult) => {
               if (!r.destination || r.destination.index === r.source.index) return
-              onReorderFolders!(reorder(folders, r.source.index, r.destination.index))
+              onReorderFolders!(moveInList(folders, r.source.index, r.destination.index))
             }}
           >
             <Droppable droppableId="folders" direction="horizontal">
@@ -124,7 +119,19 @@ export default function LibraryGrid({
                         >
                           <FolderCard
                             {...folderProps(folder)}
-                            dragHandle={<DragHandle props={drag.dragHandleProps} className="-ms-1 -me-1.5" />}
+                            dragHandle={
+                              <span className="-ms-1 -me-1.5 flex items-center">
+                                <DragHandle props={drag.dragHandleProps} className="" />
+                                <MoveButtons
+                                  horizontal
+                                  list="library-folders"
+                                  name={folder.name}
+                                  index={i}
+                                  total={folders.length}
+                                  onMove={(to) => onReorderFolders!(moveInList(folders, i, to))}
+                                />
+                              </span>
+                            }
                           />
                         </div>
                       )}
@@ -148,7 +155,7 @@ export default function LibraryGrid({
           <DragDropContext
             onDragEnd={(r: DropResult) => {
               if (!r.destination || r.destination.index === r.source.index) return
-              onReorderItems!(reorder(items, r.source.index, r.destination.index))
+              onReorderItems!(moveInList(items, r.source.index, r.destination.index))
             }}
           >
             <Droppable droppableId="items" direction="horizontal">
@@ -165,10 +172,20 @@ export default function LibraryGrid({
                           <ItemCard
                             {...itemProps(item)}
                             dragHandle={
-                              <DragHandle
-                                props={drag.dragHandleProps}
-                                className="absolute top-2 start-2 z-10 w-7 h-7 rounded-md bg-white/95 backdrop-blur shadow-sm flex items-center justify-center !text-neutral-500 hover:!text-neutral-900"
-                              />
+                              <span className="absolute top-2 start-2 z-10 flex h-7 items-center rounded-md bg-white/95 px-0.5 shadow-sm backdrop-blur">
+                                <DragHandle
+                                  props={drag.dragHandleProps}
+                                  className="flex h-7 w-6 items-center justify-center !text-neutral-500 hover:!text-neutral-900"
+                                />
+                                <MoveButtons
+                                  horizontal
+                                  list="library-items"
+                                  name={itemName(item, t('library.dash.columns.name'))}
+                                  index={i}
+                                  total={items.length}
+                                  onMove={(to) => onReorderItems!(moveInList(items, i, to))}
+                                />
+                              </span>
                             }
                           />
                         </div>

@@ -61,6 +61,8 @@ export function ScaledPage({ doc, org, orgslug, width = PREVIEW_WIDTH, scale, sc
           className={`absolute start-0 top-0 origin-top-left rtl:origin-top-right ${interactive ? '' : 'pointer-events-none select-none'}`}
           style={{ width, transform: `scale(${scale})` }}
           aria-hidden={!interactive}
+          // A thumbnail: its links and buttons are drawn, not used (no hidden tab stops).
+          inert={!interactive || undefined}
         >
           <LandingRenderer doc={doc} mode="thumbnail" orgslug={orgslug} org={org} scheme={scheme} />
         </div>
@@ -180,10 +182,10 @@ export default function TemplateGallery({ templates, org, orgslug, token, onUse,
               </button>
             ))}
           </div>
-          <label className="relative block w-full lg:w-56">
+          <div className="relative block w-full lg:w-56">
             <MagnifyingGlass size={14} className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('landingBuilder.gallery.search')} aria-label={t('landingBuilder.gallery.search')} className="h-8 w-full rounded-full bg-white ps-8 pe-3 text-[13px] text-neutral-900 ring-1 ring-inset ring-neutral-200 outline-none placeholder:text-neutral-400 focus:ring-neutral-400" />
-          </label>
+          </div>
         </div>
       </div>
       {shown.length ? (

@@ -71,6 +71,7 @@ function EmbedActivity({ activity, editable = false, style }: EmbedActivityProps
           <Globe size={20} weight="duotone" className="text-cyan-400 flex-shrink-0" />
           <input
             type="url"
+            aria-label={t('activities.modal.embed_url')}
             value={editUrl}
             onChange={(e) => setEditUrl(e.target.value)}
             placeholder="https://docs.google.com/document/d/..."
@@ -112,6 +113,7 @@ function EmbedActivity({ activity, editable = false, style }: EmbedActivityProps
         >
           {iframeSandbox && <iframe
             src={iframeSrc}
+            title={activity.name}
             className="w-full h-full border-0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
             allowFullScreen

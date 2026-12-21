@@ -59,6 +59,7 @@ import { useMessaging, useMessagingEnabled } from '@components/Messaging/Messagi
 import { openInDock } from '@components/Messaging/Dock/dockBus'
 import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
 import { useAuditExport } from '@ee/components/Analytics/Users/UserAuditExport'
+import { a11yActive } from '@/lib/a11y/preferences'
 import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import SendEmailButton from '@ee/components/Newsletter/Individual/SendEmailButton'
 import { ADVANCED_ANALYTICS_KEYS, getResolvedFeatures, planOrGrantAllows } from '@lib/features/featureGrants'
@@ -285,6 +286,9 @@ function PanelShell({
       if (e.key === 'Escape') {
         e.preventDefault()
         closeUserPanel()
+      } else if (a11yActive('disableSingleKeyShortcuts')) {
+        // Accessible mode turned single-key shortcuts off (WCAG 2.1.4).
+        return
       } else if (e.key === 'j' && next != null) {
         e.preventDefault()
         openUserPanel(next)

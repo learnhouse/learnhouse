@@ -233,14 +233,16 @@ type ToolbarButtonProps = Omit<ToolbarMenuItem, 'key'>
 function ToolbarButton({ label, icon, variant = '', active, onSelect }: ToolbarButtonProps) {
   return (
     <ToolTip content={label}>
-      <div
-        role="button"
+      <button
+        type="button"
         aria-label={label}
+        aria-pressed={active === undefined ? undefined : !!active}
+        onMouseDown={(e) => e.preventDefault()}
         onClick={onSelect}
         className={`editor-tool-btn ${variant} ${active ? 'is-active' : ''}`}
       >
         {icon}
-      </div>
+      </button>
     </ToolTip>
   )
 }
@@ -267,7 +269,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
     setShowVariables(false)
     setShowCustomVariables(false)
   }
-  const linkButtonRef = React.useRef<HTMLDivElement>(null)
+  const linkButtonRef = React.useRef<HTMLButtonElement>(null)
 
   // Get AI feature from resolved_features
   const orgContext = useOrg() as any
@@ -584,43 +586,52 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
 
   return (
     <div className="editor-toolbar-row flex flex-row items-center justify-start flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible scrollbar-hide gap-[7px] max-[1200px]:gap-[5px]">
-      <div className="editor-tool-btn" onClick={() => editor.chain().focus().undo().run()} aria-label={t('editor.toolbar.undo')}>
-        <ArrowCounterClockwise size={15} />
-      </div>
-      <div className="editor-tool-btn" onClick={() => editor.chain().focus().redo().run()} aria-label={t('editor.toolbar.redo')}>
-        <ArrowClockwise size={15} />
-      </div>
-      <div
+      {/* Real buttons: reachable with Tab, operable with Enter/Space, toggles announce their state. */}
+      <button type="button" className="editor-tool-btn" onClick={() => editor.chain().focus().undo().run()} aria-label={t('editor.toolbar.undo')}>
+        <ArrowCounterClockwise size={15} aria-hidden="true" />
+      </button>
+      <button type="button" className="editor-tool-btn" onClick={() => editor.chain().focus().redo().run()} aria-label={t('editor.toolbar.redo')}>
+        <ArrowClockwise size={15} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
         onClick={() => editor.chain().focus().toggleBold().run()}
         className={`editor-tool-btn ${editor.isActive('bold') ? 'is-active' : ''}`}
         aria-label={t('editor.toolbar.bold')}
+        aria-pressed={editor.isActive('bold')}
       >
-        <TextB size={15} />
-      </div>
-      <div
+        <TextB size={15} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
         onClick={() => editor.chain().focus().toggleItalic().run()}
         className={`editor-tool-btn ${editor.isActive('italic') ? 'is-active' : ''}`}
         aria-label={t('editor.toolbar.italic')}
+        aria-pressed={editor.isActive('italic')}
       >
-        <TextItalic size={15} />
-      </div>
-      <div
+        <TextItalic size={15} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
         onClick={() => editor.chain().focus().toggleStrike().run()}
         className={`editor-tool-btn ${editor.isActive('strike') ? 'is-active' : ''}`}
         aria-label={t('editor.toolbar.strikethrough')}
+        aria-pressed={editor.isActive('strike')}
       >
-        <TextStrikethrough size={15} />
-      </div>
+        <TextStrikethrough size={15} aria-hidden="true" />
+      </button>
       <ToolTip content={t('editor.toolbar.link')}>
         <div style={{ position: 'relative' }}>
-          <div
+          <button
+            type="button"
             ref={linkButtonRef}
             onClick={handleLinkClick}
             className={`editor-tool-btn editor-tool-btn-link ${editor.isActive('link') ? 'is-active' : ''}`}
             aria-label={t('editor.toolbar.link')}
+            aria-pressed={editor.isActive('link')}
           >
-            <Link size={15} />
-          </div>
+            <Link size={15} aria-hidden="true" />
+          </button>
           {showLinkInput && (
             <LinkInputTooltip
               onSave={handleLinkSave}
@@ -632,6 +643,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
       </ToolTip>
       <select
         className="editor-tool-select"
+        aria-label={t('accessibility.text_style')}
         value={
           editor.isActive('heading', { level: 1 }) ? "1" :
           editor.isActive('heading', { level: 2 }) ? "2" :
@@ -674,7 +686,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
         icon={<Table size={15} />}
         items={tableItems}
       />
-      <DividerVerticalIcon
+      <DividerVerticalIcon aria-hidden="true"
         style={{ marginTop: 'auto', marginBottom: 'auto', color: 'grey' }}
       />
       <ToolbarMenu
@@ -719,7 +731,7 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
         variant="editor-tool-btn-badge"
         items={elementItems}
       />
-      <DividerVerticalIcon style={{ marginTop: 'auto', marginBottom: 'auto', color: 'grey', opacity: 0.5 }} />
+      <DividerVerticalIcon aria-hidden="true" style={{ marginTop: 'auto', marginBottom: 'auto', color: 'grey', opacity: 0.5 }} />
       <ToolbarMenu
         id="dynamic"
         openMenu={openMenu}

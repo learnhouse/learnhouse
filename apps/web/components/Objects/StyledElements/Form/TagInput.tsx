@@ -1,5 +1,6 @@
 import React, { useState, Dispatch, SetStateAction, useEffect, useRef } from 'react'
 import { Tag, TagInput } from 'emblor'
+import { useTranslation } from 'react-i18next'
 import { parseTags, serializeTags } from '@/lib/tags'
 
 interface FormTagInputProps {
@@ -9,6 +10,10 @@ interface FormTagInputProps {
   separator?: string
   error?: string
   placeholder?: string
+  /** From a wrapping <Form.Control asChild>: the label's target and the error/hint links. */
+  id?: string
+  'aria-describedby'?: string
+  'aria-invalid'?: boolean | 'true' | 'false'
 }
 
 const toTags = (value: unknown): Tag[] =>
@@ -17,9 +22,19 @@ const toTags = (value: unknown): Tag[] =>
 // Tag field for course and podcast tags. Reads both "a|b" and the older
 // "a,b" form and always writes "a|b", so a comma list stored by an import no
 // longer shows up as one long chip.
-const FormTagInput = ({ value, onChange, error, placeholder }: FormTagInputProps) => {
+const FormTagInput = ({ value, onChange, error, placeholder, id, 'aria-describedby': describedBy, 'aria-invalid': invalid }: FormTagInputProps) => {
+  const { t } = useTranslation()
   const [tags, setTags] = useState<Tag[]>(() => toTags(value))
   const lastEmitted = useRef<string | null>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
+
+  // emblor draws each chip's remove button as a bare icon: give it a name ("Remove design").
+  useEffect(() => {
+    wrapRef.current?.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+      const text = button.parentElement?.textContent?.trim()
+      if (text) button.setAttribute('aria-label', t('accessibility.remove_item', { name: text }))
+    })
+  })
 
   // Follow outside changes (form reset, server data) but not our own echo.
   useEffect(() => {
@@ -41,11 +56,13 @@ const FormTagInput = ({ value, onChange, error, placeholder }: FormTagInputProps
   }
 
   return (
-    <div className="space-y-2">
+    <div ref={wrapRef} className="space-y-2">
       <TagInput
         tags={tags}
         setTags={handleTagsChange}
         placeholder={placeholder}
+        // The text field emblor draws gets the label's target id, so "Tags" names it (1.3.1).
+        inputProps={{ id, 'aria-describedby': describedBy, 'aria-invalid': invalid }}
         addOnPaste
         addTagsOnBlur
         styleClasses={{

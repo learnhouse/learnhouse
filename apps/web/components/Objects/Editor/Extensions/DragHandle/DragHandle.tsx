@@ -4,6 +4,8 @@ import { EditorView } from '@tiptap/pm/view'
 import i18n from '@/lib/i18n'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { Slice, Fragment, Node as PMNode } from '@tiptap/pm/model'
+import { moveBlock } from './moveBlock'
+import { announce } from '@/lib/a11y/announce'
 
 const DRAG_HANDLE_KEY = new PluginKey('dragHandle')
 
@@ -60,6 +62,14 @@ function createDragHandlePlugin() {
           <path d="M104,60A12,12,0,1,1,92,48,12,12,0,0,1,104,60Zm60,12a12,12,0,1,0-12-12A12,12,0,0,0,164,72ZM92,116a12,12,0,1,0,12,12A12,12,0,0,0,92,116Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,116ZM92,184a12,12,0,1,0,12,12A12,12,0,0,0,92,184Zm72,0a12,12,0,1,0,12,12A12,12,0,0,0,164,184Z"/>
         </svg>
       </div>
+      <button class="action-btn move-up-btn" data-action="move-up" aria-label="${i18n.t('common.move_up')}">
+        <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg>
+        <span class="tooltip-text">${i18n.t('common.move_up')}</span>
+      </button>
+      <button class="action-btn move-down-btn" data-action="move-down" aria-label="${i18n.t('common.move_down')}">
+        <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+        <span class="tooltip-text">${i18n.t('common.move_down')}</span>
+      </button>
       <button class="action-btn clear-btn" data-action="clear">
         <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor">
           <path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/>
@@ -194,6 +204,9 @@ function createDragHandlePlugin() {
         view.focus()
         hideHandle()
         return
+      } else if (action === 'move-up' || action === 'move-down') {
+        const tr = moveBlock(view.state, nodePos, action === 'move-up' ? 'up' : 'down')
+        if (tr) view.dispatch(tr)
       } else if (action === 'delete') {
         const tr = view.state.tr.delete(nodePos, nodePos + node.nodeSize)
         view.dispatch(tr)
@@ -511,6 +524,19 @@ function createDragHandlePlugin() {
 
 export const DragHandle = Extension.create({
   name: 'dragHandle',
+
+  // The keyboard way to move the block the cursor is in.
+  addKeyboardShortcuts() {
+    const move = (direction: 'up' | 'down') => () => {
+      if (!this.editor.isEditable) return false
+      const tr = moveBlock(this.editor.state, this.editor.state.selection.from, direction)
+      if (!tr) return true
+      this.editor.view.dispatch(tr)
+      announce(i18n.t(direction === 'up' ? 'accessibility.block_moved_up' : 'accessibility.block_moved_down'))
+      return true
+    }
+    return { 'Alt-Shift-ArrowUp': move('up'), 'Alt-Shift-ArrowDown': move('down') }
+  },
 
   addProseMirrorPlugins() {
     return [createDragHandlePlugin()]

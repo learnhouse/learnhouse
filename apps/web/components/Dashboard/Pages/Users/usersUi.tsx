@@ -99,11 +99,11 @@ export function RolePicker({
         <button
           type="button"
           className={`${chipClass} hover:brightness-[0.98] data-[state=open]:ring-2 transition`}
-          aria-label={t('dashboard.users.dash.members.change_role')}
         >
           <RoleIcon name={name} />
           {roleLabel(role, t) || '—'}
-          <CaretDown size={10} className="opacity-60" />
+          <span className="sr-only">, {t('dashboard.users.dash.members.change_role')}</span>
+          <CaretDown aria-hidden="true" size={10} className="opacity-60" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56 rounded-xl p-1.5">

@@ -3,10 +3,11 @@ import React from 'react'
 import type { Metadata, Viewport } from 'next'
 import Providers from '@components/Providers'
 import ImageFallbackGuard from '@components/Utils/ImageFallbackGuard'
-import { Wix_Madefor_Text, Tajawal } from 'next/font/google'
+import { Wix_Madefor_Text, Tajawal, Atkinson_Hyperlegible, Lexend } from 'next/font/google'
 import { getInstanceMode } from '@lib/saas'
 import { setServerDeploymentMode } from '@services/config/config'
-import { dirInitScript, embedBgScript, runtimeConfigScript, themeInitScript, translateGuardScript } from '@/lib/headScripts'
+import { a11yInitScript, dirInitScript, embedBgScript, runtimeConfigScript, themeInitScript, translateGuardScript } from '@/lib/headScripts'
+import SkipLinks from '@components/Objects/Accessibility/SkipLinks'
 
 // A blocking head script, inline when its source could be read, else the
 // original synchronous tag.
@@ -45,6 +46,29 @@ const tajawal = Tajawal({
   preload: false,
 })
 
+// Accessible mode's reading faces (lib/a11y/preferences.ts `font`). Only a
+// reader who picks one downloads it: nothing is preloaded, and the browser
+// fetches a face only once a rule uses it (styles/accessibility.css).
+// Atkinson Hyperlegible was drawn for low-vision readers (Braille Institute):
+// letters that are easy to tell apart (Il1, 0O). Lexend widens letter shapes
+// and spacing for reading fluency, which many dyslexic readers prefer.
+// Regular and bold only: a semibold label renders bold, which is the
+// clearer reading for this face anyway.
+const a11yLegible = Atkinson_Hyperlegible({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '700'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-a11y-legible',
+  preload: false,
+})
+const a11yReading = Lexend({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-a11y-reading',
+  preload: false,
+})
+
 // viewport-fit=cover lets the phone shell paint under the notch and home
 // indicator; the bars pad themselves with env(safe-area-inset-*). Pinch zoom
 // stays enabled: inputs are 16px on phones so focusing one never auto-zooms.
@@ -79,7 +103,7 @@ export default async function RootLayout({
   // no-JS baseline for crawlers; the script overwrites it for everyone else.
   return (
     <html
-      className={`${wixMadeforText.variable} ${tajawal.variable}`}
+      className={`${wixMadeforText.variable} ${tajawal.variable} ${a11yLegible.variable} ${a11yReading.variable}`}
       lang="en"
       data-lh-mode={deploymentMode}
       suppressHydrationWarning
@@ -89,6 +113,8 @@ export default async function RootLayout({
             dir-init sets <html lang/dir> so an RTL locale never flashes LTR;
             theme-init sets <html data-theme="dark"> for a user who picked
             dark (manual only, never the OS), so dark never flashes white;
+            a11y-init sets the accessible mode attributes (text size,
+            contrast, focus, motion…) so the page never jumps after paint;
             runtime-config must define window.__RUNTIME_CONFIG__ before any
             app JS; embed-bg paints embed routes dark before first paint;
             translate-guard keeps browser page translation from crashing React.
@@ -97,20 +123,27 @@ export default async function RootLayout({
             read falls back to the old synchronous tag, same order. */}
         <HeadScript file="/dir-init.js" text={dirInitScript()} />
         <HeadScript file="/theme-init.js" text={themeInitScript()} />
+        <HeadScript file="/a11y-init.js" text={a11yInitScript()} />
         <HeadScript file="/runtime-config.js" text={runtimeConfigScript()} />
         <HeadScript file="/embed-bg.js" text={embedBgScript()} />
         <HeadScript file="/translate-guard.js" text={translateGuardScript()} />
       </head>
       <body suppressHydrationWarning>
         <Providers>
+          {/* The first Tab stop on every page: skip to the content, open the
+              accessibility settings. */}
+          <SkipLinks />
           <ImageFallbackGuard />
           {/* No fade-in from opacity 0 here: Chrome does not count content
               painted at opacity 0 as contentful, and a compositor-only fade
               never re-reports it, so every page's FCP/LCP waited for the next
-              React render (on the sign-in link pages, the redirect: 5-10 s). */}
-          <main>
+              React render (on the sign-in link pages, the redirect: 5-10 s).
+              No main landmark here: each shell wraps the page content in its
+              own (MainContent, id main-content) after its navigation, so the
+              landmark and the skip link land past the menus, and never nest. */}
+          <div id="lh-app">
             {children}
-          </main>
+          </div>
         </Providers>
       </body>
     </html>

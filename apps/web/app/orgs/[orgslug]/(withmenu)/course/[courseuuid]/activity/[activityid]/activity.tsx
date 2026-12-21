@@ -996,7 +996,8 @@ function ActivityClient(props: ActivityClientProps) {
                                   onError={(e) => {
                                     if (!e.currentTarget.src.endsWith('/empty_thumbnail.png')) e.currentTarget.src = '/empty_thumbnail.png'
                                   }}
-                                  alt=""
+                                  // The link's only content: the image names it after the course.
+                                  alt={course?.name || ''}
                                 />
                               </Link>
                             </div>
@@ -1469,7 +1470,8 @@ export function MarkStatus(props: {
       aria-checked="true"
       // A role=checkbox button gets no name from its contents in Chromium or
       // WebKit; without this screen readers announce an unlabeled checkbox.
-      aria-label={t('activities.mark_as_complete')}
+      // The name is the visible word (2.5.3); "checked" carries the state.
+      aria-label={t('common.completed')}
       onClick={!isLoading ? unmarkActivityAsCompleteFront : undefined}
       disabled={isLoading}
       title={t('activities.nav.undo_hint', 'Completed. Click to mark as not done')}
@@ -1483,7 +1485,9 @@ export function MarkStatus(props: {
       type="button"
       role="checkbox"
       aria-checked="false"
-      aria-label={t('activities.mark_as_complete')}
+      // Explicit, like the checked state (no name from contents for role=checkbox in
+      // Chromium/WebKit); the same words as the visible label, the key hint is aria-hidden.
+      aria-label={isLoading ? t('activities.marking') : t('activities.mark_as_complete')}
       aria-keyshortcuts="m"
       onClick={!isLoading ? markActivityAsCompleteFront : undefined}
       disabled={isLoading}
@@ -1495,7 +1499,8 @@ export function MarkStatus(props: {
         <PhCheckCircle size={17} className={`shrink-0 transition-colors ${props.dark ? 'text-white/50 group-hover:text-white' : 'text-neutral-400 group-hover:text-neutral-700'}`} />
       )}
       {isLoading ? t('activities.marking') : t('activities.mark_as_complete')}
-      {!props.compact && <Keys keys="m" tone={props.dark ? 'onDark' : 'muted'} className="ms-0.5" />}
+      {/* Named by its words; the key hint is visual (aria-keyshortcuts announces it). */}
+      {!props.compact && <span aria-hidden="true" className="contents"><Keys keys="m" tone={props.dark ? 'onDark' : 'muted'} className="ms-0.5" /></span>}
     </button>
   )
 }

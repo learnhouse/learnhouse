@@ -216,12 +216,12 @@ export interface paths {
         };
         /**
          * Get my interface preferences
-         * @description Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.
+         * @description Return the signed-in user's interface preferences: the color theme and the accessible mode setup. Unset fields are null.
          */
         get: operations["api_get_my_preferences_api_v1_users_me_preferences_get"];
         /**
          * Update my interface preferences
-         * @description Change the signed-in user's interface preferences. Only the fields sent are changed. Invalidates the cached session so the next session read carries the new values.
+         * @description Change the signed-in user's interface preferences. Only the fields sent are changed; `accessibility` is replaced as a whole. Invalidates the cached session so the next session read carries the new values.
          */
         put: operations["api_update_my_preferences_api_v1_users_me_preferences_put"];
         post?: never;
@@ -15892,6 +15892,91 @@ export interface components {
              */
             expires_at?: string | null;
         };
+        /**
+         * AccessibilityPreferences
+         * @description Accessible mode: the reader's display and input adjustments.
+         *
+         *     Mirrors the web app's ``lib/a11y/preferences.ts``; the wire and stored
+         *     format is camelCase like the rest of that blob (``textScale``). Every field
+         *     has the standard-look default, so a client that sends only some fields
+         *     still stores a complete setup, and unknown keys are dropped. ``enabled``
+         *     is the mode itself: while it is false nothing applies, but the other
+         *     fields are kept so turning the mode back on restores the reader's setup.
+         */
+        AccessibilityPreferences: {
+            /**
+             * Enabled
+             * @default false
+             */
+            enabled?: boolean;
+            /**
+             * Textscale
+             * @default 100
+             * @enum {integer}
+             */
+            textScale?: 100 | 112 | 125 | 150;
+            /**
+             * Highcontrast
+             * @default false
+             */
+            highContrast?: boolean;
+            /**
+             * Reducemotion
+             * @default false
+             */
+            reduceMotion?: boolean;
+            /**
+             * Strongfocus
+             * @default false
+             */
+            strongFocus?: boolean;
+            /**
+             * Font
+             * @default default
+             * @enum {string}
+             */
+            font?: "default" | "legible" | "reading";
+            /**
+             * Textspacing
+             * @default false
+             */
+            textSpacing?: boolean;
+            /**
+             * Underlinelinks
+             * @default false
+             */
+            underlineLinks?: boolean;
+            /**
+             * Largetargets
+             * @default false
+             */
+            largeTargets?: boolean;
+            /**
+             * Largecursor
+             * @default false
+             */
+            largeCursor?: boolean;
+            /**
+             * Readingguide
+             * @default false
+             */
+            readingGuide?: boolean;
+            /**
+             * Disablesinglekeyshortcuts
+             * @default false
+             */
+            disableSingleKeyShortcuts?: boolean;
+            /**
+             * Captions
+             * @default false
+             */
+            captions?: boolean;
+            /**
+             * Stopautoplay
+             * @default false
+             */
+            stopAutoplay?: boolean;
+        };
         /** ActivityAIChatSessionResponse */
         ActivityAIChatSessionResponse: {
             /** Aichat Uuid */
@@ -28364,19 +28449,24 @@ export interface components {
          *
          *     Only what the client may set is modelled; unknown keys in the stored blob
          *     are ignored on read. ``theme`` is None until the user picks one (the web
-         *     app then keeps the per-browser choice, light by default).
+         *     app then keeps the per-browser choice, light by default);
+         *     ``accessibility`` is None until the user changes an accessible mode
+         *     setting.
          */
         UserPreferences: {
             /** Theme */
             theme?: ("light" | "dark") | null;
+            accessibility?: components["schemas"]["AccessibilityPreferences"] | null;
         };
         /**
          * UserPreferencesUpdate
-         * @description A partial update: only the fields sent are changed.
+         * @description A partial update: only the fields sent are changed. ``accessibility``
+         *     is replaced as a whole (clients send their full setup).
          */
         UserPreferencesUpdate: {
             /** Theme */
             theme?: ("light" | "dark") | null;
+            accessibility?: components["schemas"]["AccessibilityPreferences"] | null;
         };
         /** UserRead */
         UserRead: {
@@ -29574,7 +29664,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown theme value */
+            /** @description Unknown theme or accessibility value */
             422: {
                 headers: {
                     [name: string]: unknown;

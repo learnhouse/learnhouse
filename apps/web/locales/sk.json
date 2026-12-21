@@ -14990,7 +14990,7 @@
       "add_block_hint": "Kliknutím pridáte blok nižšie",
       "add_chapter": "Pridať kapitolu",
       "alt_text": "Alt text",
-      "alt_text_hint": "Čítajú ho nahlas čítače obrazovky. Pri čisto dekoratívnych obrázkoch nechajte prázdne.",
+      "alt_text_hint": "Čítačky obrazovky ho čítajú nahlas. Napíšte, čo obrázok zobrazuje a prečo je tu.",
       "alt_text_label": "Opíšte obrázok",
       "alt_text_placeholder": "Stĺpcový graf znázorňujúci…",
       "audio_link_placeholder": "Vložte odkaz na súbor MP3, WAV, OGG alebo M4A…",
@@ -16012,7 +16012,10 @@
       "end_time": "Čas konca",
       "trim_hint": "Napríklad 1:30. Nechajte prázdne, ak sa má prehrať do konca.",
       "trim": "Orezať",
-      "video_thumbnail_hint": "Zobrazí sa pred prehratím videa."
+      "video_thumbnail_hint": "Zobrazí sa pred prehratím videa.",
+      "alt_missing": "Zatiaľ bez alternatívneho textu. Opíšte tento obrázok alebo ho označte ako dekoratívny.",
+      "decorative": "Dekoratívny obrázok",
+      "decorative_hint": "Čítačky obrazovky ho preskočia. Použite len vtedy, keď obrázok neprináša žiadnu informáciu."
     },
     "history": {
       "named": "Verzia pomenovaná",
@@ -17197,6 +17200,103 @@
         },
         "guiding_optional": "voliteľné",
         "answer_key": "Kľúč odpovedí"
+      }
+    },
+    "a11y_check": {
+      "title": "Kontrola prístupnosti",
+      "title_count": "Kontrola prístupnosti, na opravu: {{number}}",
+      "close": "Zavrieť kontrolu prístupnosti",
+      "must_fix": "Treba opraviť",
+      "should_fix": "Odporúčame opraviť",
+      "check_yourself": "Skontrolujte sami",
+      "none": "Nenašli sa žiadne problémy",
+      "limits": "Táto kontrola nájde bežné problémy, nie všetky. Vyskúšajte stránku aj s klávesnicou a čítačkou obrazovky.",
+      "show": "Zobraziť na stránke",
+      "item": "Položka {{number}}",
+      "save": "Uložiť",
+      "mark_checked": "Skontrolované",
+      "fixed": "Opravené. Zostávajúce položky: {{number}}",
+      "changed": "Stránka sa zmenila. Skúste to znova.",
+      "field_alt": "Opíšte obrázok",
+      "field_title": "Krátky názov",
+      "field_text": "Nový text",
+      "fixes": {
+        "heading": "Zmeniť na nadpis {{level}}",
+        "normal_text": "Zmeniť na bežný text",
+        "make_heading": "Zmeniť na nadpis",
+        "header_row": "Nastaviť prvý riadok ako hlavičku",
+        "remove_color": "Odstrániť farbu textu",
+        "remove_effect": "Odstrániť efekt textu"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Obrázok bez alternatívneho textu",
+          "why": "Opíšte, čo zobrazuje, pre ľudí, ktorí ho nevidia."
+        },
+        "activity_image_no_title": {
+          "title": "Úloha s obrázkom bez názvu",
+          "why": "Čítačky obrazovky prečítajú názov ako opis obrázka."
+        },
+        "audio_no_transcript": {
+          "title": "Zvuk bez prepisu",
+          "why": "Pridajte prepis v zvukovom bloku pre ľudí, ktorí nepočujú."
+        },
+        "table_no_header": {
+          "title": "Tabuľka bez hlavičky",
+          "why": "Čítačky obrazovky používajú hlavičku na vysvetlenie každej bunky."
+        },
+        "button_no_text": {
+          "title": "Tlačidlo bez textu",
+          "why": "Napíšte, čo sa stane po stlačení."
+        },
+        "low_contrast": {
+          "title": "Text sa ťažko číta",
+          "why": "Jeho farba je príliš podobná pozadiu."
+        },
+        "alt_weak": {
+          "title": "Alternatívny text nie je opis",
+          "why": "Názov súboru alebo slovo „obrázok“ nehovorí, čo zobrazuje."
+        },
+        "vague_link": {
+          "title": "Nejasný text odkazu",
+          "why": "Napíšte, kam vedie. Samotné „kliknite sem“ nič neznamená."
+        },
+        "link_url": {
+          "title": "Webová adresa ako text odkazu",
+          "why": "Čítačky obrazovky ju hláskujú. Použite radšej pár slov."
+        },
+        "heading_h1": {
+          "title": "Nadpis 1 na stránke",
+          "why": "Názov stránky je už nadpis 1, preto sa časti začínajú nadpisom 2."
+        },
+        "heading_skip": {
+          "title": "Vynechaná úroveň nadpisu",
+          "why": "Nadpisy klesajú vždy o jednu úroveň, aby bola štruktúra jasná."
+        },
+        "heading_empty": {
+          "title": "Prázdny nadpis",
+          "why": "Čítačky obrazovky ohlásia nadpis bez obsahu."
+        },
+        "fake_heading": {
+          "title": "Tučný text použitý ako nadpis",
+          "why": "Urobte z neho skutočný nadpis, aby sa naň dalo prejsť."
+        },
+        "embed_no_title": {
+          "title": "Vložený obsah bez názvu",
+          "why": "Napíšte pár slovami, čo to je."
+        },
+        "chart_no_title": {
+          "title": "Graf bez názvu",
+          "why": "Napíšte, o čom je graf."
+        },
+        "video_captions": {
+          "title": "Má toto video titulky?",
+          "why": "Ľudia, ktorí nepočujú, potrebujú titulky alebo prepis na stránke."
+        },
+        "pdf_review": {
+          "title": "Je toto PDF prístupné?",
+          "why": "Potrebuje skutočný text, nadpisy a vlastné alternatívne texty alebo rovnaký obsah na stránke."
+        }
       }
     }
   },
@@ -34494,5 +34594,89 @@
       "voided": "Zneplatnené",
       "load_more": "Načítať viac"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Preskakovacie odkazy",
+    "skip_to_content": "Prejsť na hlavný obsah",
+    "open_settings": "Nastavenia prístupnosti",
+    "title": "Prístupnosť",
+    "dialog_subtitle": "Zmeny platia hneď: stránka v pozadí je tvoj náhľad.",
+    "account_subtitle": "Urob LearnHouse ľahším na videnie, čítanie a používanie. Tvoje nastavenia ťa sprevádzajú na každom zariadení.",
+    "mode": "Prístupný režim",
+    "mode_hint": "Väčší text, silnejší kontrast a zameranie, pokojnejší pohyb a zapnuté titulky, jedným prepínačom. Každú úpravu dolaď nižšie.",
+    "use_recommended": "Použiť odporúčané nastavenia",
+    "reset": "Obnoviť",
+    "status_on": "Prístupný režim je zapnutý",
+    "status_off": "Prístupný režim je vypnutý",
+    "saved_account": "Uložené v tvojom účte",
+    "saved_browser": "Uložené v tomto prehliadači",
+    "section_seeing": "Videnie",
+    "section_reading": "Čítanie",
+    "section_motion": "Pohyb a médiá",
+    "section_input": "Klávesnica a ukazovateľ",
+    "text_size": "Veľkosť textu",
+    "text_size_hint": "Zväčší text aj rozhranie okolo neho.",
+    "text_size_default": "Predvolená",
+    "text_size_large": "Veľká",
+    "text_size_larger": "Väčšia",
+    "text_size_largest": "Najväčšia",
+    "high_contrast": "Vysoký kontrast",
+    "high_contrast_hint": "Tmavší vedľajší text, viditeľné okraje, žiadne bledé sivé.",
+    "font": "Písmo na čítanie",
+    "font_hint": "Hyperlegible odlišuje podobné písmená. Lexend rozširuje písmená a medzery pre ľahšie čítanie.",
+    "font_default": "Predvolené",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Podčiarknuť odkazy",
+    "underline_links_hint": "Odkazy sa nikdy nespoliehajú len na farbu.",
+    "large_cursor": "Veľký ukazovateľ",
+    "large_cursor_hint": "Väčší kurzor myši, ktorý sa ľahšie sleduje.",
+    "text_spacing": "Rozostupy textu",
+    "text_spacing_hint": "Vyššie riadky a viac miesta medzi písmenami, slovami a odsekmi.",
+    "reading_guide": "Čítacie pravítko",
+    "reading_guide_hint": "Pás sleduje ukazovateľ a stmaví zvyšok stránky, aby si nestratil miesto.",
+    "reduce_motion": "Obmedziť pohyb",
+    "reduce_motion_hint": "Zastaví animácie, prechody a plynulé posúvanie. Platí aj vtedy, keď zariadenie žiada menej pohybu.",
+    "captions": "Titulky a prepisy",
+    "captions_hint": "Videá sa spúšťajú so zapnutými titulkami a otvoreným prepisom.",
+    "stop_autoplay": "Bez automatického prehrávania",
+    "stop_autoplay_hint": "Videá sa nikdy nespustia samy.",
+    "strong_focus": "Výrazné zameranie",
+    "strong_focus_hint": "Hrubý obrys ukazuje, čo má zameranie klávesnice, na akomkoľvek pozadí.",
+    "large_targets": "Väčšie plochy na kliknutie",
+    "large_targets_hint": "Tlačidlá, karty a začiarkavacie políčka dostanú väčšiu plochu na kliknutie alebo ťuknutie.",
+    "single_key_off": "Vypnúť jednoklávesové skratky",
+    "single_key_off_hint": "Pre hlasové ovládanie a spínače: skratky ako J, K alebo ? sa prestanú spúšťať. ⌘K / Ctrl K stále otvorí vyhľadávanie.",
+    "zoom_tip": "Potrebuješ viac? Priblíženie prehliadača (⌘ + alebo Ctrl +) funguje na každej stránke a pri zväčšovaní prejde na rozloženie pre telefón.",
+    "keyboard_tip": "Pohybuj sa klávesom Tab, otváraj Enterom, zatváraj Esc. Na výučbových stránkach stlač ? a uvidíš všetky skratky.",
+    "button_label": "Nastavenia prístupnosti",
+    "button_label_on": "Nastavenia prístupnosti (prístupný režim zapnutý)",
+    "on_badge": "Zap.",
+    "turn_on": "Zapnúť prístupný režim",
+    "turn_off": "Vypnúť prístupný režim",
+    "shortcuts_off_notice": "Jednoklávesové skratky sú vypnuté v tvojich nastaveniach prístupnosti.",
+    "shortcuts_turn_on": "Znova zapnúť",
+    "lesson_content": "Obsah lekcie",
+    "remove_item": "Odstrániť {{name}}",
+    "select_item": "Vybrať {{name}}",
+    "select_all": "Vybrať všetko",
+    "reorder_item": "Potiahnutím zmeníte poradie: {{name}}",
+    "more_actions": "Ďalšie akcie",
+    "draggable": "presúvateľné",
+    "text_style": "Štýl textu",
+    "move_item_up": "Presunúť {{name}} nahor",
+    "move_item_down": "Presunúť {{name}} nadol",
+    "move_item_earlier": "Presunúť {{name}} skôr",
+    "move_item_later": "Presunúť {{name}} neskôr",
+    "moved_to_position": "{{name}}: presunuté na pozíciu {{position}} z {{total}}",
+    "moved_to_chapter": "{{name}}: presunuté do {{chapter}}",
+    "move_to_chapter": "Presunúť do kapitoly",
+    "move_item_to_chapter": "Presunúť {{name}} do inej kapitoly",
+    "add_to": "Pridať do…",
+    "add_item_to": "Pridať {{name}} do aktivity",
+    "added_to": "{{name}}: pridané do {{target}}",
+    "item_number": "Položka {{number}}",
+    "block_moved_up": "Blok presunutý nahor",
+    "block_moved_down": "Blok presunutý nadol"
   }
 }

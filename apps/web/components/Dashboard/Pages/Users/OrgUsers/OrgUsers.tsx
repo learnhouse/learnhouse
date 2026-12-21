@@ -912,10 +912,10 @@ function OrgUsers() {
                       resetPaging()
                     }}
                     className="inline-flex items-center gap-1 text-start hover:text-neutral-800"
-                    aria-label={t('dashboard.users.dash.members.sort_joined')}
                   >
                     {t('dashboard.users.active_users.table.joined')}
-                    {sortOrder === 'desc' ? <ArrowDown size={12} /> : <ArrowUp size={12} />}
+                    <span className="sr-only">, {t('dashboard.users.dash.members.sort_joined')}</span>
+                    {sortOrder === 'desc' ? <ArrowDown aria-hidden="true" size={12} /> : <ArrowUp aria-hidden="true" size={12} />}
                   </button>
                   {customFields.map((field) => (
                     <span key={field.key} className="truncate">
@@ -1202,7 +1202,7 @@ function ProfileCell({ onOpen, empty, children }: { onOpen: () => void; empty: b
         title={t('hr.people.edit_in_panel')}
         className="min-w-0 max-w-full flex items-center rounded-md text-start hover:underline underline-offset-2 decoration-neutral-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20"
       >
-        {empty ? <span className="text-sm text-neutral-300">—</span> : children}
+        {empty ? <span className="text-sm text-neutral-400">—</span> : children}
       </button>
     </div>
   )
@@ -1240,7 +1240,7 @@ function SignupMethod({ method }: { method?: string }) {
 
 function GroupChips({ groups }: { groups?: any[] }) {
   const list = Array.isArray(groups) ? groups : []
-  if (!list.length) return <span className="text-sm text-neutral-300">—</span>
+  if (!list.length) return <span className="text-sm text-neutral-400">—</span>
   const shown = list.slice(0, 2)
   const rest = list.length - shown.length
   return (

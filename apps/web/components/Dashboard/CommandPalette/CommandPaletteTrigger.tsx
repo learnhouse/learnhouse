@@ -31,14 +31,14 @@ export default function CommandPaletteTrigger({ isCollapsed = false }: Props) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      aria-label={t('dashboard.search.trigger')}
+      aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
       className="group flex h-8 w-full items-center gap-2 rounded-lg bg-white/[0.04] px-2.5 text-start transition-colors hover:bg-white/[0.07]"
     >
-      <MagnifyingGlass size={14} className="shrink-0 text-white/35 group-hover:text-white/60" />
+      <MagnifyingGlass aria-hidden="true" size={14} className="shrink-0 text-white/35 group-hover:text-white/60" />
       <span className="flex-1 text-[12.5px] font-normal text-white/40 group-hover:text-white/60">
         {t('dashboard.search.trigger')}
       </span>
-      <kbd className="hidden sm:inline-flex shrink-0 h-[18px] items-center rounded bg-white/[0.08] px-1.5 font-sans text-[10.5px] font-medium leading-none tracking-wide text-white/50 group-hover:bg-white/10 group-hover:text-white/75">
+      <kbd aria-hidden="true" className="hidden sm:inline-flex shrink-0 h-[18px] items-center rounded bg-white/[0.08] px-1.5 font-sans text-[10.5px] font-medium leading-none tracking-wide text-white/50 group-hover:bg-white/10 group-hover:text-white/75">
         {isMac ? '⌘K' : 'Ctrl K'}
       </kbd>
     </button>

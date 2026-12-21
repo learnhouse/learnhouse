@@ -86,12 +86,11 @@ export default function AuthBrandingPanel({ org, welcomeText, title, subtitle }:
                 href="https://learnhouse.app"
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="LearnHouse"
                 className="w-fit rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               >
                 <img
                   src="/lrn.svg"
-                  alt=""
+                  alt="LearnHouse"
                   width={22}
                   height={22}
                   className={cn('transition-opacity', light ? 'invert opacity-50 hover:opacity-80' : 'opacity-40 hover:opacity-70')}

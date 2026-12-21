@@ -14,6 +14,7 @@ import React from 'react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts';
 import useAdminStatus from '@components/Hooks/useAdminStatus'
+import MainContent from '@components/Objects/Accessibility/MainContent'
 
 
 
@@ -35,7 +36,7 @@ function ClientAdminLayout({
             <SessionGate>
                 <AdminAuthorization authorizationMode="page">
                     <UpgradeModalProvider>
-                        <div translate="no" className="notranslate min-h-screen bg-[#f8f8f8]">{children}</div>
+                        <MainContent translate="no" className="notranslate block min-h-screen bg-[#f8f8f8]">{children}</MainContent>
                     </UpgradeModalProvider>
                 </AdminAuthorization>
             </SessionGate>
@@ -59,14 +60,14 @@ function ClientAdminLayout({
                             <div translate="no" className="notranslate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
                                 {!isMobile && <DashLeftMenu />}
                                 {/* Bottom padding = the mobile tab bar's height (0 on desktop). */}
-                                <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">
+                                <MainContent className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">
                                     {/* Renders nothing outside the demo organization. */}
                                     <DemoBanner />
                                     {/* Self-hosted Enterprise license notices, admins only; nothing elsewhere. */}
                                     <LicenseBanner />
                                     {children}
                                     <OnboardingTracker />
-                                </div>
+                                </MainContent>
                                 <CommandPalette />
                             </div>
                         </AtlasMiniProvider>

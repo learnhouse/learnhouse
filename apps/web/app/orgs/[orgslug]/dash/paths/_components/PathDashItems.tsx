@@ -149,7 +149,7 @@ function JourneyCaption({ path, total, required, electives }: { path: Path; tota
       {t('paths.course_count', { count: total })}
       {electives > 0 && required > 0 && <> · {t('paths.dashboard.journey.required_count', { count: required })}</>}
       {path.certificate_enabled && (
-        <Medal size={11} weight="fill" className="inline ms-1 -mt-0.5 text-amber-500" aria-label={t('paths.certificate_included')} />
+        <Medal aria-hidden={false} role="img" size={11} weight="fill" className="inline ms-1 -mt-0.5 text-amber-500" aria-label={t('paths.certificate_included')} />
       )}
     </span>
   )

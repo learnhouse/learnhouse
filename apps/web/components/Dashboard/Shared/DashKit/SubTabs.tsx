@@ -254,7 +254,8 @@ export function SubTabs<K extends string>({
             type="button"
             role="tab"
             aria-selected={active}
-            aria-controls={panelId(idPrefix, item.key)}
+            // Only the shown panel exists in the DOM: an id reference to an unrendered one is invalid.
+            aria-controls={active ? panelId(idPrefix, item.key) : undefined}
             aria-disabled={item.disabled || undefined}
             tabIndex={active ? 0 : -1}
             disabled={item.disabled}

@@ -275,7 +275,8 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
   )
 
   return (
-    <aside className="lh-toc" data-collapsed={collapsed ? 'true' : undefined}>
+    // Links to this lesson's headings: a named navigation landmark.
+    <nav aria-label={t('activities.toc.title', { defaultValue: 'On this page' })} className="lh-toc" data-collapsed={collapsed ? 'true' : undefined}>
       {/* Wide: a column beside the lesson. */}
       <div className="lh-toc-col">
         {collapsed ? (
@@ -348,7 +349,7 @@ const TableOfContents = ({ editor }: TableOfContentsProps) => {
           <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">{list(() => setSheetOpen(false), true)}</div>
         </DialogContent>
       </Dialog>
-    </aside>
+    </nav>
   )
 }
 

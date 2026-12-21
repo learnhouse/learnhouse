@@ -75,6 +75,13 @@ const oneOf = <T extends string>(values: readonly T[], v: unknown, fallback: T):
 
 export const IMAGE_EXTRA_ATTRS: Record<string, AttrSpec> = {
   alt: textAttr('alt'),
+  // The author said the image carries no information, so a missing alt text is
+  // a choice and not an oversight. null = nobody said so.
+  decorative: {
+    default: null,
+    parseHTML: (el) => (el.getAttribute('data-decorative') === 'true' ? true : null),
+    renderHTML: (attrs) => (attrs.decorative === true ? { 'data-decorative': 'true' } : {}),
+  },
   caption: textAttr('caption'),
   href: textAttr('href', null),
   // Old images always offered the expand-to-viewer button.
@@ -159,18 +166,26 @@ export function safeHref(href: unknown): string | null {
 export interface ImageView {
   width: number | '100%'
   alignment: ImageAlignment
+  /** Empty when the image is decorative, so screen readers skip it. */
   alt: string
+  decorative: boolean
   caption: string
   href: string | null
   lightbox: boolean
   frame: ImageFrame
 }
 
+/** An image with neither a description nor the author's word that it needs none. */
+export const imageNeedsAlt = (attrs: any): boolean =>
+  attrs?.decorative !== true && !(typeof attrs?.alt === 'string' && attrs.alt.trim())
+
 export function resolveImageView(attrs: any): ImageView {
+  const decorative = attrs?.decorative === true
   return {
     width: imageWidthOf(attrs),
     alignment: imageAlignmentOf(attrs),
-    alt: typeof attrs?.alt === 'string' ? attrs.alt : '',
+    alt: !decorative && typeof attrs?.alt === 'string' ? attrs.alt : '',
+    decorative,
     caption: typeof attrs?.caption === 'string' ? attrs.caption : '',
     href: safeHref(attrs?.href),
     lightbox: attrs?.lightbox !== false,
@@ -180,7 +195,18 @@ export function resolveImageView(attrs: any): ImageView {
 
 // ─── Video ─────────────────────────────────────────────────────────────────
 
+/**
+ * The author checked what a machine cannot (captions on a video, a tagged PDF).
+ * Holds the media it was said about, so a new file asks again. null = not said.
+ */
+const CHECKED_ATTR: AttrSpec = {
+  default: null,
+  parseHTML: (el) => el.getAttribute('data-a11y-checked') || null,
+  renderHTML: (attrs) => (attrs.a11yChecked ? { 'data-a11y-checked': String(attrs.a11yChecked) } : {}),
+}
+
 export const VIDEO_EXTRA_ATTRS: Record<string, AttrSpec> = {
+  a11yChecked: CHECKED_ATTR,
   caption: textAttr('caption'),
   startTime: {
     default: null,
@@ -273,6 +299,7 @@ export const AUDIO_EXTRA_ATTRS: Record<string, AttrSpec> = {
 }
 
 export const PDF_EXTRA_ATTRS: Record<string, AttrSpec> = {
+  a11yChecked: CHECKED_ATTR,
   caption: textAttr('caption'),
 }
 
@@ -299,6 +326,7 @@ function secondsAttr(dataName: string): AttrSpec {
 }
 
 export const EMBED_EXTRA_ATTRS: Record<string, AttrSpec> = {
+  a11yChecked: CHECKED_ATTR,
   // The link as pasted (the iframe URL can differ, e.g. youtu.be → /embed/).
   embedSourceUrl: textAttr('source-url', null),
   // Set only by the new smart-paste flow; null keeps the legacy render path.

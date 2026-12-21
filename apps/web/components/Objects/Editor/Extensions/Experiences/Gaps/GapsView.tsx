@@ -489,9 +489,9 @@ function inputWidth(gap: GapToken): string {
 function ResultIcon({ ok }: { ok: boolean }) {
   const { t } = useTranslation()
   return ok ? (
-    <Check size={13} weight="bold" className="shrink-0 text-emerald-600" role="img" aria-label={t('activities.experiences.gaps.correct')} />
+    <Check aria-hidden={false} size={13} weight="bold" className="shrink-0 text-emerald-600" role="img" aria-label={t('activities.experiences.gaps.correct')} />
   ) : (
-    <X size={13} weight="bold" className="shrink-0 text-rose-600" role="img" aria-label={t('activities.experiences.gaps.wrong')} />
+    <X aria-hidden={false} size={13} weight="bold" className="shrink-0 text-rose-600" role="img" aria-label={t('activities.experiences.gaps.wrong')} />
   )
 }
 

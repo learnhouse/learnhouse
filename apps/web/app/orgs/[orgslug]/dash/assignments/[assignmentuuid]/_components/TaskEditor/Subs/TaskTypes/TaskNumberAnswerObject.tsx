@@ -16,7 +16,7 @@ import {
   updateAssignmentTask,
 } from '@services/courses/assignments'
 import { CheckCircle, XCircle } from '@phosphor-icons/react'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useId, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -81,6 +81,8 @@ function TaskNumberAnswerObject({
   onGraded,
 }: TaskNumberAnswerObjectProps) {
   const { t } = useTranslation()
+  // The learner's field is named by the question above it (1.3.1, 4.1.2).
+  const promptId = useId()
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
   const assignmentTaskState = useAssignmentsTask() as any
@@ -414,7 +416,7 @@ function TaskNumberAnswerObject({
         {view === 'student' && (
           <>
             {contents.prompt && (
-              <p className={promptTextClass}>{contents.prompt}</p>
+              <p id={promptId} className={promptTextClass}>{contents.prompt}</p>
             )}
             <div className="relative w-full md:max-w-[260px]">
               <input
@@ -423,6 +425,8 @@ function TaskNumberAnswerObject({
                 value={studentAnswer}
                 onChange={(e) => { if (!answersLocked) { interactedRef.current = true; setStudentAnswer(e.target.value) } }}
                 readOnly={answersLocked}
+                aria-labelledby={contents.prompt ? promptId : undefined}
+                aria-label={contents.prompt ? undefined : t('dashboard.assignments.editor.task_editor.number_answer.your_answer_placeholder')}
                 placeholder={t(
                   'dashboard.assignments.editor.task_editor.number_answer.your_answer_placeholder'
                 )}

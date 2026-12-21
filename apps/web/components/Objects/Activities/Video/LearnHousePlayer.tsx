@@ -25,6 +25,8 @@ import {
   throttle,
 } from '@/lib/video/resume'
 import ResumeChip from './ResumeChip'
+import { useA11yActive } from '@components/Contexts/AccessibilityContext'
+import { useTranslation } from 'react-i18next'
 
 // hls.js is ~half a megabyte; MP4 and embed activities never need it, so the
 // adapter (and hls.js with it) only loads once an HLS source renders.
@@ -363,6 +365,9 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   resumeKey,
 }) => {
   const mediaRef = useRef<HTMLVideoElement | null>(null)
+  // Accessible mode: captions shown from the start, and no autoplay.
+  const a11y = useA11yActive()
+  const { i18n } = useTranslation()
   // The element as state too: the HLS adapter mounts lazily, after the first
   // commit, so effects that attach tracks or listeners key off the element.
   const [mediaEl, setMediaEl] = useState<HTMLVideoElement | null>(null)
@@ -528,7 +533,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   // Autoplay: browsers refuse to start a video with sound before the viewer
   // has interacted with the page (a fresh load, say). Then it starts muted
   // instead of not at all, and the volume button turns the sound on.
-  const autoplay = !!details?.autoplay
+  const autoplay = !!details?.autoplay && !a11y.stopAutoplay
   useEffect(() => {
     if (!autoplay || !mediaEl) return
     let done = false
@@ -616,7 +621,7 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
     ref: setMediaRef,
     playsInline: true,
     preload: effectivePreload,
-    autoPlay: !!details?.autoplay,
+    autoPlay: autoplay,
     muted: !!details?.muted,
     onLoadedMetadata: handleLoadedMetadata,
     onLoadedData: () => setFrameReady(true),
@@ -635,17 +640,25 @@ const LearnHousePlayer: React.FC<LearnHousePlayerProps> = ({
   useEffect(() => {
     const video = mediaEl
     if (!video || !loadedCaptions.length) return
-    const els = loadedCaptions.map((c) => {
+    // With accessible mode's captions on, one track starts showing: the page
+    // language if there is one, else the first. Only `default` is set: setting
+    // the track's mode here as well makes Chrome turn on a second language.
+    const lang = (i18n.language || '').split('-')[0]
+    const showIndex = a11y.captions
+      ? Math.max(0, loadedCaptions.findIndex((c) => c.code.split('-')[0] === lang))
+      : -1
+    const els = loadedCaptions.map((c, i) => {
       const el = document.createElement('track')
       el.kind = 'subtitles'
       el.src = c.blobUrl
       el.srclang = c.code
       el.label = c.label
+      if (i === showIndex) el.default = true
       video.appendChild(el)
       return el
     })
     return () => els.forEach((el) => el.remove())
-  }, [loadedCaptions, mediaEl])
+  }, [loadedCaptions, mediaEl, a11y.captions, i18n.language])
 
   // Chapters: the skin splits the time slider at each cue of a default
   // chapters track and shows the chapter title while scrubbing.

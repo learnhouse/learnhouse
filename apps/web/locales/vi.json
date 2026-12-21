@@ -14463,7 +14463,7 @@
       "add_block_hint": "Nhấp để thêm một khối bên dưới",
       "add_chapter": "Thêm chương",
       "alt_text": "Văn bản thay thế",
-      "alt_text_hint": "Được trình đọc màn hình đọc to. Để trống đối với ảnh chỉ mang tính trang trí.",
+      "alt_text_hint": "Trình đọc màn hình sẽ đọc to. Cho biết hình ảnh thể hiện gì và vì sao có ở đây.",
       "alt_text_label": "Mô tả hình ảnh",
       "alt_text_placeholder": "Biểu đồ cột cho thấy…",
       "audio_link_placeholder": "Dán liên kết đến tệp MP3, WAV, OGG hoặc M4A…",
@@ -15452,7 +15452,10 @@
       "end_time": "Thời điểm kết thúc",
       "trim_hint": "Ví dụ 1:30. Để trống để phát đến hết.",
       "trim": "Cắt",
-      "video_thumbnail_hint": "Hiển thị trước khi video phát."
+      "video_thumbnail_hint": "Hiển thị trước khi video phát.",
+      "alt_missing": "Chưa có văn bản thay thế. Hãy mô tả hình ảnh này hoặc đánh dấu là hình trang trí.",
+      "decorative": "Hình trang trí",
+      "decorative_hint": "Trình đọc màn hình sẽ bỏ qua. Chỉ dùng khi hình ảnh không bổ sung thông tin."
     },
     "history": {
       "named": "Đã đặt tên phiên bản",
@@ -16583,6 +16586,103 @@
         },
         "guiding_optional": "không bắt buộc",
         "answer_key": "Đáp án"
+      }
+    },
+    "a11y_check": {
+      "title": "Kiểm tra khả năng tiếp cận",
+      "title_count": "Kiểm tra khả năng tiếp cận: {{number}} mục cần sửa",
+      "close": "Đóng phần kiểm tra khả năng tiếp cận",
+      "must_fix": "Phải sửa",
+      "should_fix": "Nên sửa",
+      "check_yourself": "Tự kiểm tra",
+      "none": "Không tìm thấy vấn đề",
+      "limits": "Phần kiểm tra này tìm các vấn đề thường gặp, không phải tất cả. Hãy thử trang bằng bàn phím và trình đọc màn hình.",
+      "show": "Hiện trên trang",
+      "item": "Mục {{number}}",
+      "save": "Lưu",
+      "mark_checked": "Tôi đã kiểm tra",
+      "fixed": "Đã sửa. Số mục còn lại: {{number}}",
+      "changed": "Trang đã thay đổi. Hãy thử lại.",
+      "field_alt": "Mô tả hình ảnh",
+      "field_title": "Tiêu đề ngắn",
+      "field_text": "Văn bản mới",
+      "fixes": {
+        "heading": "Đổi thành tiêu đề {{level}}",
+        "normal_text": "Chuyển thành văn bản thường",
+        "make_heading": "Chuyển thành tiêu đề",
+        "header_row": "Đặt hàng đầu làm tiêu đề bảng",
+        "remove_color": "Bỏ màu chữ",
+        "remove_effect": "Bỏ hiệu ứng chữ"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Hình ảnh không có văn bản thay thế",
+          "why": "Mô tả nội dung hình cho người không nhìn thấy."
+        },
+        "activity_image_no_title": {
+          "title": "Hoạt động hình ảnh không có tiêu đề",
+          "why": "Trình đọc màn hình đọc tiêu đề này để mô tả hình."
+        },
+        "audio_no_transcript": {
+          "title": "Âm thanh không có bản chép lời",
+          "why": "Thêm bản chép lời trong khối âm thanh cho người không nghe được."
+        },
+        "table_no_header": {
+          "title": "Bảng không có tiêu đề",
+          "why": "Trình đọc màn hình dùng tiêu đề để cho biết mỗi ô nói về gì."
+        },
+        "button_no_text": {
+          "title": "Nút không có chữ",
+          "why": "Cho biết điều gì xảy ra khi nhấn."
+        },
+        "low_contrast": {
+          "title": "Chữ khó đọc",
+          "why": "Màu chữ quá gần với màu nền."
+        },
+        "alt_weak": {
+          "title": "Văn bản thay thế không phải là mô tả",
+          "why": "Tên tệp hoặc từ như “hình ảnh” không cho biết hình có gì."
+        },
+        "vague_link": {
+          "title": "Chữ liên kết không rõ",
+          "why": "Cho biết liên kết dẫn đến đâu. Riêng “nhấp vào đây” không có nghĩa gì."
+        },
+        "link_url": {
+          "title": "Địa chỉ web làm chữ liên kết",
+          "why": "Trình đọc màn hình đánh vần từng ký tự. Hãy dùng vài từ thay thế."
+        },
+        "heading_h1": {
+          "title": "Tiêu đề 1 trong trang",
+          "why": "Tên trang đã là tiêu đề 1, nên các phần bắt đầu từ tiêu đề 2."
+        },
+        "heading_skip": {
+          "title": "Bỏ qua cấp tiêu đề",
+          "why": "Tiêu đề xuống từng cấp một để dễ theo dõi bố cục."
+        },
+        "heading_empty": {
+          "title": "Tiêu đề trống",
+          "why": "Trình đọc màn hình thông báo một tiêu đề không có nội dung."
+        },
+        "fake_heading": {
+          "title": "Chữ đậm dùng làm tiêu đề",
+          "why": "Đổi thành tiêu đề thật để mọi người có thể chuyển thẳng tới đó."
+        },
+        "embed_no_title": {
+          "title": "Nội dung nhúng không có tên",
+          "why": "Cho biết đây là gì bằng vài từ."
+        },
+        "chart_no_title": {
+          "title": "Biểu đồ không có tiêu đề",
+          "why": "Cho biết biểu đồ nói về gì."
+        },
+        "video_captions": {
+          "title": "Video này có phụ đề không?",
+          "why": "Người không nghe được cần phụ đề hoặc bản chép lời trên trang."
+        },
+        "pdf_review": {
+          "title": "PDF này có dễ tiếp cận không?",
+          "why": "Tệp cần có văn bản thật, tiêu đề và văn bản thay thế riêng, hoặc cùng nội dung đó trên trang."
+        }
       }
     }
   },
@@ -32997,5 +33097,89 @@
       "voided": "Đã vô hiệu",
       "load_more": "Tải thêm"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Liên kết bỏ qua",
+    "skip_to_content": "Chuyển đến nội dung chính",
+    "open_settings": "Cài đặt trợ năng",
+    "title": "Trợ năng",
+    "dialog_subtitle": "Thay đổi áp dụng ngay: trang phía sau chính là bản xem trước.",
+    "account_subtitle": "Giúp LearnHouse dễ nhìn, dễ đọc và dễ dùng hơn. Thiết lập của bạn theo bạn trên mọi thiết bị.",
+    "mode": "Chế độ trợ năng",
+    "mode_hint": "Chữ lớn hơn, tương phản và tiêu điểm rõ hơn, chuyển động êm hơn và bật phụ đề, chỉ với một công tắc. Tinh chỉnh từng mục bên dưới.",
+    "use_recommended": "Dùng cài đặt đề xuất",
+    "reset": "Đặt lại",
+    "status_on": "Chế độ trợ năng đang bật",
+    "status_off": "Chế độ trợ năng đang tắt",
+    "saved_account": "Đã lưu vào tài khoản của bạn",
+    "saved_browser": "Đã lưu trong trình duyệt này",
+    "section_seeing": "Thị giác",
+    "section_reading": "Đọc",
+    "section_motion": "Chuyển động và đa phương tiện",
+    "section_input": "Bàn phím và con trỏ",
+    "text_size": "Cỡ chữ",
+    "text_size_hint": "Phóng to chữ và giao diện xung quanh.",
+    "text_size_default": "Mặc định",
+    "text_size_large": "Lớn",
+    "text_size_larger": "Lớn hơn",
+    "text_size_largest": "Lớn nhất",
+    "high_contrast": "Tương phản cao",
+    "high_contrast_hint": "Chữ phụ đậm hơn, viền rõ ràng, không còn màu xám nhạt.",
+    "font": "Phông chữ đọc",
+    "font_hint": "Hyperlegible phân biệt các chữ trông giống nhau. Lexend nới rộng chữ và khoảng cách để đọc dễ hơn.",
+    "font_default": "Mặc định",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Gạch chân liên kết",
+    "underline_links_hint": "Liên kết không bao giờ chỉ dựa vào màu sắc.",
+    "large_cursor": "Con trỏ lớn",
+    "large_cursor_hint": "Con trỏ chuột lớn hơn, dễ theo dõi hơn.",
+    "text_spacing": "Giãn cách chữ",
+    "text_spacing_hint": "Dòng cao hơn và nhiều khoảng trống hơn giữa chữ, từ và đoạn văn.",
+    "reading_guide": "Thước đọc",
+    "reading_guide_hint": "Một dải sáng đi theo con trỏ và làm tối phần còn lại của trang, giúp bạn không lạc dòng.",
+    "reduce_motion": "Giảm chuyển động",
+    "reduce_motion_hint": "Dừng hiệu ứng động, chuyển cảnh và cuộn mượt. Cũng áp dụng khi thiết bị của bạn yêu cầu ít chuyển động.",
+    "captions": "Phụ đề và bản ghi",
+    "captions_hint": "Video bắt đầu với phụ đề bật và bản ghi mở sẵn.",
+    "stop_autoplay": "Không tự phát",
+    "stop_autoplay_hint": "Video không bao giờ tự phát.",
+    "strong_focus": "Viền tiêu điểm rõ",
+    "strong_focus_hint": "Một viền dày cho biết phần tử nào đang có tiêu điểm bàn phím, trên mọi nền.",
+    "large_targets": "Vùng nhấn lớn hơn",
+    "large_targets_hint": "Nút, thẻ và ô đánh dấu có vùng nhấp hoặc chạm rộng hơn.",
+    "single_key_off": "Tắt phím tắt một phím",
+    "single_key_off_hint": "Dành cho nhập liệu bằng giọng nói và công tắc: các phím tắt như J, K hoặc ? sẽ không kích hoạt nữa. ⌘K / Ctrl K vẫn mở tìm kiếm.",
+    "zoom_tip": "Cần thêm? Thu phóng trình duyệt (⌘ + hoặc Ctrl +) dùng được trên mọi trang và chuyển sang bố cục điện thoại khi phóng lớn.",
+    "keyboard_tip": "Di chuyển bằng Tab, mở bằng Enter, đóng bằng Esc. Trên trang học, nhấn ? để xem mọi phím tắt.",
+    "button_label": "Cài đặt trợ năng",
+    "button_label_on": "Cài đặt trợ năng (đang bật chế độ trợ năng)",
+    "on_badge": "Bật",
+    "turn_on": "Bật chế độ trợ năng",
+    "turn_off": "Tắt chế độ trợ năng",
+    "shortcuts_off_notice": "Phím tắt một phím đang tắt trong cài đặt trợ năng của bạn.",
+    "shortcuts_turn_on": "Bật lại",
+    "lesson_content": "Nội dung bài học",
+    "remove_item": "Xóa {{name}}",
+    "select_item": "Chọn {{name}}",
+    "select_all": "Chọn tất cả",
+    "reorder_item": "Kéo để sắp xếp lại {{name}}",
+    "more_actions": "Thao tác khác",
+    "draggable": "có thể kéo",
+    "text_style": "Kiểu văn bản",
+    "move_item_up": "Di chuyển {{name}} lên",
+    "move_item_down": "Di chuyển {{name}} xuống",
+    "move_item_earlier": "Di chuyển {{name}} về trước",
+    "move_item_later": "Di chuyển {{name}} về sau",
+    "moved_to_position": "Đã di chuyển {{name}} đến vị trí {{position}} trên {{total}}",
+    "moved_to_chapter": "Đã di chuyển {{name}} đến {{chapter}}",
+    "move_to_chapter": "Di chuyển đến chương",
+    "move_item_to_chapter": "Di chuyển {{name}} sang chương khác",
+    "add_to": "Thêm vào…",
+    "add_item_to": "Thêm {{name}} vào một hoạt động",
+    "added_to": "Đã thêm {{name}} vào {{target}}",
+    "item_number": "Mục {{number}}",
+    "block_moved_up": "Đã di chuyển khối lên",
+    "block_moved_down": "Đã di chuyển khối xuống"
   }
 }

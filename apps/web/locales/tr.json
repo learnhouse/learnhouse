@@ -14498,7 +14498,7 @@
       "add_block_hint": "Altına blok eklemek için tıklayın",
       "add_chapter": "Bölüm ekle",
       "alt_text": "Alternatif metin",
-      "alt_text_hint": "Ekran okuyucular tarafından sesli okunur. Yalnızca süs amaçlı görseller için boş bırakın.",
+      "alt_text_hint": "Ekran okuyucular sesli okur. Görselin ne gösterdiğini ve neden burada olduğunu yazın.",
       "alt_text_label": "Görseli açıklayın",
       "alt_text_placeholder": "Şunu gösteren bir çubuk grafik…",
       "audio_link_placeholder": "MP3, WAV, OGG veya M4A dosyasına bağlantı yapıştırın…",
@@ -15488,7 +15488,10 @@
       "end_time": "Bitiş zamanı",
       "trim_hint": "Örneğin 1:30. Sonuna kadar oynatmak için boş bırakın.",
       "trim": "Kırp",
-      "video_thumbnail_hint": "Video oynatılmadan önce gösterilir."
+      "video_thumbnail_hint": "Video oynatılmadan önce gösterilir.",
+      "alt_missing": "Henüz alternatif metin yok. Bu görseli açıklayın veya dekoratif olarak işaretleyin.",
+      "decorative": "Dekoratif görsel",
+      "decorative_hint": "Ekran okuyucular bunu atlar. Yalnızca görsel bilgi eklemiyorsa kullanın."
     },
     "history": {
       "named": "Sürüm adlandırıldı",
@@ -16619,6 +16622,103 @@
         },
         "guiding_optional": "isteğe bağlı",
         "answer_key": "Cevap anahtarı"
+      }
+    },
+    "a11y_check": {
+      "title": "Erişilebilirlik denetimi",
+      "title_count": "Erişilebilirlik denetimi: düzeltilecek {{number}}",
+      "close": "Erişilebilirlik denetimini kapat",
+      "must_fix": "Düzeltilmeli",
+      "should_fix": "Düzeltilmesi iyi olur",
+      "check_yourself": "Kendiniz kontrol edin",
+      "none": "Sorun bulunmadı",
+      "limits": "Bu denetim yaygın sorunları bulur, hepsini değil. Sayfayı klavyeyle ve ekran okuyucuyla da deneyin.",
+      "show": "Sayfada göster",
+      "item": "Öğe {{number}}",
+      "save": "Kaydet",
+      "mark_checked": "Kontrol ettim",
+      "fixed": "Düzeltildi. Kalan öğe: {{number}}",
+      "changed": "Sayfa değişti. Tekrar deneyin.",
+      "field_alt": "Görseli açıklayın",
+      "field_title": "Kısa başlık",
+      "field_text": "Yeni metin",
+      "fixes": {
+        "heading": "Başlık {{level}} yap",
+        "normal_text": "Normal metne dönüştür",
+        "make_heading": "Başlığa dönüştür",
+        "header_row": "İlk satırı başlık satırı yap",
+        "remove_color": "Metin rengini kaldır",
+        "remove_effect": "Metin efektini kaldır"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Alternatif metni olmayan görsel",
+          "why": "Göremeyen kişiler için ne gösterdiğini açıklayın."
+        },
+        "activity_image_no_title": {
+          "title": "Başlığı olmayan görsel etkinliği",
+          "why": "Ekran okuyucular görsel için başlığı okur."
+        },
+        "audio_no_transcript": {
+          "title": "Metin dökümü olmayan ses",
+          "why": "Duyamayan kişiler için ses bloğuna metin dökümünü ekleyin."
+        },
+        "table_no_header": {
+          "title": "Başlıkları olmayan tablo",
+          "why": "Ekran okuyucular her hücrenin neyle ilgili olduğunu başlıklarla anlatır."
+        },
+        "button_no_text": {
+          "title": "Metni olmayan düğme",
+          "why": "Basıldığında ne olacağını yazın."
+        },
+        "low_contrast": {
+          "title": "Metin zor okunuyor",
+          "why": "Rengi arka plana çok yakın."
+        },
+        "alt_weak": {
+          "title": "Alternatif metin bir açıklama değil",
+          "why": "Dosya adı veya “görsel” gibi bir kelime ne gösterdiğini anlatmaz."
+        },
+        "vague_link": {
+          "title": "Belirsiz bağlantı metni",
+          "why": "Nereye götürdüğünü yazın. “Buraya tıklayın” tek başına bir şey anlatmaz."
+        },
+        "link_url": {
+          "title": "Bağlantı metni olarak web adresi",
+          "why": "Ekran okuyucular adresi harf harf okur. Bunun yerine birkaç kelime kullanın."
+        },
+        "heading_h1": {
+          "title": "Sayfa içinde Başlık 1",
+          "why": "Sayfa adı zaten Başlık 1, bu yüzden bölümler Başlık 2 ile başlar."
+        },
+        "heading_skip": {
+          "title": "Atlanmış başlık düzeyi",
+          "why": "Yapının anlaşılması için başlıklar her seferinde bir düzey iner."
+        },
+        "heading_empty": {
+          "title": "Boş başlık",
+          "why": "Ekran okuyucular içi boş bir başlık duyurur."
+        },
+        "fake_heading": {
+          "title": "Başlık yerine kalın metin",
+          "why": "İnsanların doğrudan gidebilmesi için gerçek bir başlık yapın."
+        },
+        "embed_no_title": {
+          "title": "Adı olmayan gömülü içerik",
+          "why": "Ne olduğunu birkaç kelimeyle yazın."
+        },
+        "chart_no_title": {
+          "title": "Başlığı olmayan grafik",
+          "why": "Grafiğin neyle ilgili olduğunu yazın."
+        },
+        "video_captions": {
+          "title": "Bu videonun altyazısı var mı?",
+          "why": "Duyamayan kişilerin altyazıya veya sayfada metin dökümüne ihtiyacı var."
+        },
+        "pdf_review": {
+          "title": "Bu PDF erişilebilir mi?",
+          "why": "Gerçek metin, başlıklar ve kendi alternatif metinleri ya da aynı içeriğin sayfada olması gerekir."
+        }
       }
     }
   },
@@ -33042,5 +33142,89 @@
       "voided": "Geçersiz kılındı",
       "load_more": "Daha fazla yükle"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Atlama bağlantıları",
+    "skip_to_content": "Ana içeriğe atla",
+    "open_settings": "Erişilebilirlik ayarları",
+    "title": "Erişilebilirlik",
+    "dialog_subtitle": "Değişiklikler hemen uygulanır: arkadaki sayfa önizlemendir.",
+    "account_subtitle": "LearnHouse'u görmeyi, okumayı ve kullanmayı kolaylaştır. Ayarların tüm cihazlarında seninle gelir.",
+    "mode": "Erişilebilir mod",
+    "mode_hint": "Daha büyük metin, daha güçlü kontrast ve odak, daha sakin hareket ve açık altyazılar, tek anahtarla. Her ayarı aşağıdan ince ayarla.",
+    "use_recommended": "Önerilen ayarları kullan",
+    "reset": "Sıfırla",
+    "status_on": "Erişilebilir mod açık",
+    "status_off": "Erişilebilir mod kapalı",
+    "saved_account": "Hesabına kaydedildi",
+    "saved_browser": "Bu tarayıcıya kaydedildi",
+    "section_seeing": "Görme",
+    "section_reading": "Okuma",
+    "section_motion": "Hareket ve medya",
+    "section_input": "Klavye ve işaretçi",
+    "text_size": "Metin boyutu",
+    "text_size_hint": "Metni ve çevresindeki arayüzü büyütür.",
+    "text_size_default": "Varsayılan",
+    "text_size_large": "Büyük",
+    "text_size_larger": "Daha büyük",
+    "text_size_largest": "En büyük",
+    "high_contrast": "Yüksek kontrast",
+    "high_contrast_hint": "Daha koyu ikincil metin, görünür kenarlar, soluk griler yok.",
+    "font": "Okuma yazı tipi",
+    "font_hint": "Hyperlegible birbirine benzeyen harfleri ayırır. Lexend daha kolay okuma için harfleri ve aralıkları genişletir.",
+    "font_default": "Varsayılan",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Bağlantıların altını çiz",
+    "underline_links_hint": "Bağlantılar asla yalnızca renge dayanmaz.",
+    "large_cursor": "Büyük işaretçi",
+    "large_cursor_hint": "Takip etmesi daha kolay, daha büyük bir fare işaretçisi.",
+    "text_spacing": "Metin aralığı",
+    "text_spacing_hint": "Daha yüksek satırlar ve harfler, kelimeler ve paragraflar arasında daha fazla boşluk.",
+    "reading_guide": "Okuma kılavuzu",
+    "reading_guide_hint": "Bir şerit işaretçini izler ve sayfanın geri kalanını karartır, böylece yerini kaybetmezsin.",
+    "reduce_motion": "Hareketi azalt",
+    "reduce_motion_hint": "Animasyonları, geçişleri ve yumuşak kaydırmayı durdurur. Cihazın daha az hareket istediğinde de geçerlidir.",
+    "captions": "Altyazılar ve dökümler",
+    "captions_hint": "Videolar altyazılar açık ve dökümü açık olarak başlar.",
+    "stop_autoplay": "Otomatik oynatma yok",
+    "stop_autoplay_hint": "Videolar asla kendiliğinden başlamaz.",
+    "strong_focus": "Belirgin odak halkası",
+    "strong_focus_hint": "Kalın bir çerçeve, hangi öğenin klavye odağında olduğunu her arka planda gösterir.",
+    "large_targets": "Daha büyük tıklama alanları",
+    "large_targets_hint": "Düğmeler, sekmeler ve onay kutuları tıklamak veya dokunmak için daha geniş bir alan alır.",
+    "single_key_off": "Tek tuşlu kısayolları kapat",
+    "single_key_off_hint": "Sesle kontrol ve anahtar kullanıcıları için: J, K veya ? gibi kısayollar artık tetiklenmez. ⌘K / Ctrl K aramayı açmaya devam eder.",
+    "zoom_tip": "Daha fazlası mı lazım? Tarayıcı yakınlaştırması (⌘ + veya Ctrl +) her sayfada çalışır ve büyüdükçe telefon düzenine geçer.",
+    "keyboard_tip": "Tab ile ilerle, Enter ile aç, Esc ile kapat. Öğrenme sayfalarında tüm klavye kısayollarını görmek için ? tuşuna bas.",
+    "button_label": "Erişilebilirlik ayarları",
+    "button_label_on": "Erişilebilirlik ayarları (erişilebilir mod açık)",
+    "on_badge": "Açık",
+    "turn_on": "Erişilebilir modu aç",
+    "turn_off": "Erişilebilir modu kapat",
+    "shortcuts_off_notice": "Tek tuşlu kısayollar erişilebilirlik ayarlarında kapalı.",
+    "shortcuts_turn_on": "Yeniden aç",
+    "lesson_content": "Ders içeriği",
+    "remove_item": "{{name}} öğesini kaldır",
+    "select_item": "{{name}} öğesini seç",
+    "select_all": "Tümünü seç",
+    "reorder_item": "{{name}} öğesini yeniden sıralamak için sürükle",
+    "more_actions": "Diğer işlemler",
+    "draggable": "sürüklenebilir",
+    "text_style": "Metin stili",
+    "move_item_up": "{{name}} öğesini yukarı taşı",
+    "move_item_down": "{{name}} öğesini aşağı taşı",
+    "move_item_earlier": "{{name}} öğesini öne taşı",
+    "move_item_later": "{{name}} öğesini arkaya taşı",
+    "moved_to_position": "{{name}}, {{total}} öğe içinde {{position}}. sıraya taşındı",
+    "moved_to_chapter": "{{name}}, {{chapter}} bölümüne taşındı",
+    "move_to_chapter": "Bölüme taşı",
+    "move_item_to_chapter": "{{name}} öğesini başka bir bölüme taşı",
+    "add_to": "Şuraya ekle…",
+    "add_item_to": "{{name}} öğesini bir etkinliğe ekle",
+    "added_to": "{{name}}, {{target}} etkinliğine eklendi",
+    "item_number": "Öğe {{number}}",
+    "block_moved_up": "Blok yukarı taşındı",
+    "block_moved_down": "Blok aşağı taşındı"
   }
 }

@@ -1,6 +1,8 @@
 'use client'
 import React, { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { moveInList } from '@/lib/a11y/reorder'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-hot-toast'
 import { useQueryClient } from '@tanstack/react-query'
@@ -190,12 +192,13 @@ export default function PreviewsTab() {
     }
   }
 
-  const handleDragEnd = async (result: DropResult) => {
-    if (!result.destination) return
-    const items = Array.from(previews)
-    const [moved] = items.splice(result.source.index, 1)
-    items.splice(result.destination.index, 0, moved)
-    const reordered = items.map((item, index) => ({ ...item, order: index }))
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination || result.destination.index === result.source.index) return
+    reorderPreviews(result.source.index, result.destination.index)
+  }
+
+  const reorderPreviews = async (from: number, to: number) => {
+    const reordered = moveInList(previews, from, to).map((item, index) => ({ ...item, order: index }))
     const before = previews
     setPreviews(reordered)
     const toastId = toast.loading(t('dashboard.organization.images.toasts.updating_order'))
@@ -334,15 +337,24 @@ export default function PreviewsTab() {
                           <span
                             {...dragProvided.dragHandleProps}
                             aria-label={t('dashboard.organization.images.drag_to_reorder')}
-                            className="absolute -start-1.5 -top-1.5 flex h-6 w-6 cursor-grab items-center justify-center rounded-full bg-white text-neutral-500 opacity-0 shadow ring-1 ring-black/10 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+                            className="absolute -start-1.5 -top-1.5 flex h-6 w-6 cursor-grab items-center justify-center rounded-full bg-white text-neutral-500 opacity-0 shadow ring-1 ring-black/10 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing"
                           >
                             <DotsSixVertical size={14} weight="bold" />
                           </span>
+                          <MoveButtons
+                            horizontal
+                            list="org-previews"
+                            name={t('accessibility.item_number', { number: index + 1 })}
+                            index={index}
+                            total={previews.length}
+                            onMove={(to) => reorderPreviews(index, to)}
+                            className="absolute bottom-1.5 start-1/2 -translate-x-1/2 rounded-md bg-white/95 shadow ring-1 ring-black/10 rtl:translate-x-1/2"
+                          />
                           <button
                             type="button"
                             onClick={() => removePreview(preview.id)}
                             aria-label={t('common.remove', { defaultValue: 'Remove' })}
-                            className="absolute -end-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-neutral-500 opacity-0 shadow ring-1 ring-black/10 transition-opacity hover:text-rose-600 group-hover:opacity-100"
+                            className="absolute -end-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-neutral-500 opacity-0 shadow ring-1 ring-black/10 transition-opacity hover:text-rose-600 group-hover:opacity-100 group-focus-within:opacity-100"
                           >
                             <X size={12} weight="bold" />
                           </button>

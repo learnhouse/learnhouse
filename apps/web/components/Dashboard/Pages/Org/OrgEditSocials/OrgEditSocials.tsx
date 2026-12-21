@@ -58,6 +58,8 @@ export default function OrgEditSocials({
                 value={socials?.[key] || ''}
                 onChange={(e) => onChange({ socials: { ...socials, [key]: e.target.value } })}
                 placeholder={t(`dashboard.organization.socials.placeholders.${key}`)}
+                // The group has one visible label; each field is named by its network ("Twitter profile URL").
+                aria-label={t(`dashboard.organization.socials.placeholders.${key}`)}
                 disabled={disabled}
                 className={INPUT}
               />

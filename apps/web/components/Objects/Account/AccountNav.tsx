@@ -2,25 +2,27 @@
 import React, { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import { Bell, CircleHalf, IconContext, Notepad, Plugs, Receipt, ShieldCheck, UserCircle } from '@phosphor-icons/react'
+import { ICON_DEFAULTS } from '@/lib/a11y/icons'
+import { Bell, CircleHalf, IconContext, Notepad, PersonArmsSpread, Plugs, Receipt, ShieldCheck, UserCircle } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getUriWithOrg } from '@services/config/config'
 
-export type AccountSection = 'general' | 'security' | 'notifications' | 'appearance' | 'notes' | 'purchases' | 'ai-apps'
+export type AccountSection = 'general' | 'security' | 'notifications' | 'appearance' | 'accessibility' | 'notes' | 'purchases' | 'ai-apps'
 
 export const ACCOUNT_SECTIONS: { id: AccountSection; icon: React.ElementType; labelKey: string }[] = [
   { id: 'general', icon: UserCircle, labelKey: 'account.profile' },
   { id: 'security', icon: ShieldCheck, labelKey: 'account.security' },
   { id: 'notifications', icon: Bell, labelKey: 'notifications.title' },
   { id: 'appearance', icon: CircleHalf, labelKey: 'account.appearance' },
+  { id: 'accessibility', icon: PersonArmsSpread, labelKey: 'accessibility.title' },
   { id: 'notes', icon: Notepad, labelKey: 'notes.title' },
   { id: 'purchases', icon: Receipt, labelKey: 'account.purchases' },
   { id: 'ai-apps', icon: Plugs, labelKey: 'account.ai_apps' },
 ]
 
 // Tab and nav icons use Phosphor's duotone (semi-filled) weight.
-const DUOTONE = { weight: 'duotone' as const }
+const DUOTONE = { ...ICON_DEFAULTS, weight: 'duotone' as const }
 
 /**
  * The account section nav: a sticky list on the start side from md up, an

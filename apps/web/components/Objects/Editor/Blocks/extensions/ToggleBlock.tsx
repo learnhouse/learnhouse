@@ -125,7 +125,7 @@ function ToggleBlockView(props: NodeViewProps) {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="min-w-0 flex-1 text-start text-[15px] font-semibold text-neutral-800"
+            className="min-h-6 min-w-0 flex-1 text-start text-[15px] font-semibold text-neutral-800"
           >
             {summary || t('editor.blocks_v2.toggle_untitled', 'Details')}
           </button>

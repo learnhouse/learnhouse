@@ -14463,7 +14463,7 @@
       "add_block_hint": "Klik untuk menambahkan blok di bawah",
       "add_chapter": "Tambah bab",
       "alt_text": "Teks alt",
-      "alt_text_hint": "Dibacakan oleh pembaca layar. Biarkan kosong untuk gambar yang murni dekoratif.",
+      "alt_text_hint": "Dibacakan oleh pembaca layar. Jelaskan apa yang ditampilkan gambar dan mengapa ada di sini.",
       "alt_text_label": "Deskripsikan gambar",
       "alt_text_placeholder": "Diagram batang yang menunjukkan…",
       "audio_link_placeholder": "Tempel tautan ke file MP3, WAV, OGG, atau M4A…",
@@ -15452,7 +15452,10 @@
       "end_time": "Waktu akhir",
       "trim_hint": "Misalnya 1:30. Biarkan kosong untuk memutar sampai selesai.",
       "trim": "Potong",
-      "video_thumbnail_hint": "Ditampilkan sebelum video diputar."
+      "video_thumbnail_hint": "Ditampilkan sebelum video diputar.",
+      "alt_missing": "Belum ada teks alternatif. Deskripsikan gambar ini atau tandai sebagai dekoratif.",
+      "decorative": "Gambar dekoratif",
+      "decorative_hint": "Pembaca layar melewatinya. Gunakan hanya jika gambar tidak menambah informasi."
     },
     "history": {
       "named": "Versi diberi nama",
@@ -16583,6 +16586,103 @@
         },
         "guiding_optional": "opsional",
         "answer_key": "Kunci jawaban"
+      }
+    },
+    "a11y_check": {
+      "title": "Pemeriksaan aksesibilitas",
+      "title_count": "Pemeriksaan aksesibilitas: {{number}} perlu diperbaiki",
+      "close": "Tutup pemeriksaan aksesibilitas",
+      "must_fix": "Wajib diperbaiki",
+      "should_fix": "Sebaiknya diperbaiki",
+      "check_yourself": "Periksa sendiri",
+      "none": "Tidak ada masalah",
+      "limits": "Pemeriksaan ini menemukan masalah umum, bukan semuanya. Coba juga halaman ini dengan keyboard dan pembaca layar.",
+      "show": "Tampilkan di halaman",
+      "item": "Item {{number}}",
+      "save": "Simpan",
+      "mark_checked": "Sudah saya periksa",
+      "fixed": "Diperbaiki. Item tersisa: {{number}}",
+      "changed": "Halaman telah berubah. Coba lagi.",
+      "field_alt": "Deskripsikan gambar",
+      "field_title": "Judul singkat",
+      "field_text": "Teks baru",
+      "fixes": {
+        "heading": "Ubah ke judul {{level}}",
+        "normal_text": "Jadikan teks biasa",
+        "make_heading": "Jadikan judul",
+        "header_row": "Jadikan baris pertama header",
+        "remove_color": "Hapus warna teks",
+        "remove_effect": "Hapus efek teks"
+      },
+      "rules": {
+        "image_no_alt": {
+          "title": "Gambar tanpa teks alternatif",
+          "why": "Jelaskan isinya untuk orang yang tidak dapat melihatnya."
+        },
+        "activity_image_no_title": {
+          "title": "Aktivitas gambar tanpa judul",
+          "why": "Pembaca layar membacakan judul ini sebagai deskripsi gambar."
+        },
+        "audio_no_transcript": {
+          "title": "Audio tanpa transkrip",
+          "why": "Tambahkan transkrip di blok audio untuk orang yang tidak dapat mendengarnya."
+        },
+        "table_no_header": {
+          "title": "Tabel tanpa header",
+          "why": "Pembaca layar memakai header untuk menjelaskan isi setiap sel."
+        },
+        "button_no_text": {
+          "title": "Tombol tanpa teks",
+          "why": "Jelaskan apa yang terjadi saat ditekan."
+        },
+        "low_contrast": {
+          "title": "Teks sulit dibaca",
+          "why": "Warnanya terlalu mirip dengan latar belakang."
+        },
+        "alt_weak": {
+          "title": "Teks alternatif bukan deskripsi",
+          "why": "Nama file atau kata seperti “gambar” tidak menjelaskan isinya."
+        },
+        "vague_link": {
+          "title": "Teks tautan tidak jelas",
+          "why": "Sebutkan ke mana arahnya. “Klik di sini” saja tidak berarti apa-apa."
+        },
+        "link_url": {
+          "title": "Alamat web sebagai teks tautan",
+          "why": "Pembaca layar mengejanya. Gunakan beberapa kata saja."
+        },
+        "heading_h1": {
+          "title": "Judul 1 di dalam halaman",
+          "why": "Nama halaman sudah menjadi judul 1, jadi bagian dimulai dari judul 2."
+        },
+        "heading_skip": {
+          "title": "Tingkat judul terlewati",
+          "why": "Judul turun satu tingkat setiap kali agar strukturnya mudah diikuti."
+        },
+        "heading_empty": {
+          "title": "Judul kosong",
+          "why": "Pembaca layar mengumumkan judul tanpa isi."
+        },
+        "fake_heading": {
+          "title": "Teks tebal dipakai sebagai judul",
+          "why": "Jadikan judul sungguhan agar orang bisa langsung menuju ke sana."
+        },
+        "embed_no_title": {
+          "title": "Konten sematan tanpa nama",
+          "why": "Jelaskan dalam beberapa kata."
+        },
+        "chart_no_title": {
+          "title": "Grafik tanpa judul",
+          "why": "Jelaskan tentang apa grafik ini."
+        },
+        "video_captions": {
+          "title": "Apakah video ini punya teks?",
+          "why": "Orang yang tidak dapat mendengarnya perlu teks video atau transkrip di halaman."
+        },
+        "pdf_review": {
+          "title": "Apakah PDF ini aksesibel?",
+          "why": "PDF perlu teks asli, judul, dan teks alternatif sendiri, atau konten yang sama di halaman."
+        }
       }
     }
   },
@@ -32997,5 +33097,89 @@
       "voided": "Dibatalkan",
       "load_more": "Muat lebih banyak"
     }
+  },
+  "accessibility": {
+    "skip_links_label": "Tautan lompat",
+    "skip_to_content": "Lompat ke konten utama",
+    "open_settings": "Pengaturan aksesibilitas",
+    "title": "Aksesibilitas",
+    "dialog_subtitle": "Perubahan langsung berlaku: halaman di belakang adalah pratinjaumu.",
+    "account_subtitle": "Buat LearnHouse lebih mudah dilihat, dibaca, dan digunakan. Pengaturanmu ikut ke semua perangkat.",
+    "mode": "Mode aksesibel",
+    "mode_hint": "Teks lebih besar, kontras dan fokus lebih kuat, gerakan lebih tenang, dan teks film aktif, dalam satu sakelar. Sesuaikan tiap pengaturan di bawah.",
+    "use_recommended": "Gunakan pengaturan yang disarankan",
+    "reset": "Atur ulang",
+    "status_on": "Mode aksesibel aktif",
+    "status_off": "Mode aksesibel nonaktif",
+    "saved_account": "Tersimpan di akunmu",
+    "saved_browser": "Tersimpan di browser ini",
+    "section_seeing": "Penglihatan",
+    "section_reading": "Membaca",
+    "section_motion": "Gerakan dan media",
+    "section_input": "Keyboard dan penunjuk",
+    "text_size": "Ukuran teks",
+    "text_size_hint": "Memperbesar teks dan antarmuka di sekitarnya.",
+    "text_size_default": "Bawaan",
+    "text_size_large": "Besar",
+    "text_size_larger": "Lebih besar",
+    "text_size_largest": "Terbesar",
+    "high_contrast": "Kontras tinggi",
+    "high_contrast_hint": "Teks sekunder lebih gelap, tepi terlihat jelas, tanpa abu-abu pucat.",
+    "font": "Font bacaan",
+    "font_hint": "Hyperlegible membedakan huruf yang mirip. Lexend melebarkan huruf dan spasi agar lebih mudah dibaca.",
+    "font_default": "Bawaan",
+    "font_legible": "Hyperlegible",
+    "font_reading": "Lexend",
+    "underline_links": "Garis bawahi tautan",
+    "underline_links_hint": "Tautan tidak pernah hanya mengandalkan warna.",
+    "large_cursor": "Penunjuk besar",
+    "large_cursor_hint": "Penunjuk mouse yang lebih besar dan mudah diikuti.",
+    "text_spacing": "Jarak teks",
+    "text_spacing_hint": "Baris lebih tinggi dan jarak lebih lebar antara huruf, kata, dan paragraf.",
+    "reading_guide": "Panduan membaca",
+    "reading_guide_hint": "Sebuah pita mengikuti penunjukmu dan meredupkan sisa halaman, agar kamu tidak kehilangan posisi.",
+    "reduce_motion": "Kurangi gerakan",
+    "reduce_motion_hint": "Menghentikan animasi, transisi, dan gulir halus. Juga berlaku saat perangkatmu meminta gerakan lebih sedikit.",
+    "captions": "Teks film dan transkrip",
+    "captions_hint": "Video dimulai dengan teks film aktif dan transkrip terbuka.",
+    "stop_autoplay": "Tanpa putar otomatis",
+    "stop_autoplay_hint": "Video tidak pernah mulai sendiri.",
+    "strong_focus": "Cincin fokus tegas",
+    "strong_focus_hint": "Garis tebal menunjukkan apa yang sedang difokuskan keyboard, di latar apa pun.",
+    "large_targets": "Area klik lebih besar",
+    "large_targets_hint": "Tombol, tab, dan kotak centang mendapat area lebih luas untuk diklik atau diketuk.",
+    "single_key_off": "Matikan pintasan satu tombol",
+    "single_key_off_hint": "Untuk input suara dan pengguna sakelar: pintasan seperti J, K, atau ? tidak lagi aktif. ⌘K / Ctrl K tetap membuka pencarian.",
+    "zoom_tip": "Butuh lebih? Zoom browser (⌘ + atau Ctrl +) berfungsi di setiap halaman dan beralih ke tata letak ponsel saat diperbesar.",
+    "keyboard_tip": "Pindah dengan Tab, buka dengan Enter, tutup dengan Esc. Di halaman belajar, tekan ? untuk melihat semua pintasan keyboard.",
+    "button_label": "Pengaturan aksesibilitas",
+    "button_label_on": "Pengaturan aksesibilitas (mode aksesibel aktif)",
+    "on_badge": "Aktif",
+    "turn_on": "Aktifkan mode aksesibel",
+    "turn_off": "Matikan mode aksesibel",
+    "shortcuts_off_notice": "Pintasan satu tombol dimatikan di pengaturan aksesibilitasmu.",
+    "shortcuts_turn_on": "Aktifkan lagi",
+    "lesson_content": "Konten pelajaran",
+    "remove_item": "Hapus {{name}}",
+    "select_item": "Pilih {{name}}",
+    "select_all": "Pilih semua",
+    "reorder_item": "Seret untuk mengurutkan ulang {{name}}",
+    "more_actions": "Tindakan lainnya",
+    "draggable": "dapat diseret",
+    "text_style": "Gaya teks",
+    "move_item_up": "Pindahkan {{name}} ke atas",
+    "move_item_down": "Pindahkan {{name}} ke bawah",
+    "move_item_earlier": "Pindahkan {{name}} lebih awal",
+    "move_item_later": "Pindahkan {{name}} lebih akhir",
+    "moved_to_position": "{{name}} dipindahkan ke posisi {{position}} dari {{total}}",
+    "moved_to_chapter": "{{name}} dipindahkan ke {{chapter}}",
+    "move_to_chapter": "Pindahkan ke bab",
+    "move_item_to_chapter": "Pindahkan {{name}} ke bab lain",
+    "add_to": "Tambahkan ke…",
+    "add_item_to": "Tambahkan {{name}} ke aktivitas",
+    "added_to": "{{name}} ditambahkan ke {{target}}",
+    "item_number": "Item {{number}}",
+    "block_moved_up": "Blok dipindahkan ke atas",
+    "block_moved_down": "Blok dipindahkan ke bawah"
   }
 }

@@ -123,9 +123,13 @@ export function NavProgressHint({ current, total, dark = false }: { current: num
       className={`shrink-0 px-2 text-xs font-medium tabular-nums ${dark ? 'text-white/45' : 'text-neutral-400'}`}
       title={t('activities.nav.position', { defaultValue: 'Activity {{current}} of {{total}}', current, total })}
     >
-      {current}
-      <span className={dark ? 'text-white/25' : 'text-neutral-300'}> / </span>
-      {total}
+      {/* Read as "Activity 3 of 8"; the "3 / 8" drawing (its slash a light separator) is visual only. */}
+      <span aria-hidden="true">
+        {current}
+        <span className={dark ? 'text-white/25' : 'text-neutral-300'}> / </span>
+        {total}
+      </span>
+      <span className="sr-only">{t('activities.nav.position', { defaultValue: 'Activity {{current}} of {{total}}', current, total })}</span>
     </span>
   )
 }

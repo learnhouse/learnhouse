@@ -3,6 +3,7 @@
 import React, { lazy, Suspense, useState } from 'react'
 import { preconnect } from 'react-dom'
 import { youTubeThumbnailUrl } from './videoSource'
+import { useA11yActive } from '@components/Contexts/AccessibilityContext'
 import VideoCover from './VideoCover'
 
 // The YouTube player (iframe + its ~1 MB of scripts) only loads on demand.
@@ -36,6 +37,10 @@ const PRIVACY_HOST = 'https://www.youtube-nocookie.com'
  * plays the video.
  */
 export default function YouTubeFacade({ videoId, playLabel, title, imageUrl, playerVars, eager = false, onReady, onStateChange, onPlaybackRateChange }: YouTubeFacadeProps) {
+  // Accessible mode: an eager player waits for a press instead of starting by
+  // itself, and captions are on from the start (cc_load_policy).
+  const a11y = useA11yActive()
+  const autoStart = !(eager && a11y.stopAutoplay)
   const [active, setActive] = useState(eager)
   const [thumb, setThumb] = useState<'maxres' | 'hq'>('maxres')
 
@@ -58,12 +63,12 @@ export default function YouTubeFacade({ videoId, playLabel, title, imageUrl, pla
           className="absolute inset-0 h-full w-full"
           iframeClassName="h-full w-full"
           title={title}
-          opts={{ host: PRIVACY_HOST, width: '100%', height: '100%', playerVars: { ...playerVars, autoplay: 1 } } as any}
+          opts={{ host: PRIVACY_HOST, width: '100%', height: '100%', playerVars: { ...playerVars, autoplay: autoStart ? 1 : 0, ...(a11y.captions ? { cc_load_policy: 1 } : {}) } } as any}
           videoId={videoId}
           onReady={(event: { target: any }) => {
             onReady?.(event)
             // A press already happened; start even where autoplay is blocked.
-            if (!eager) event.target.playVideo?.()
+            if (!eager && autoStart) event.target.playVideo?.()
           }}
           onStateChange={onStateChange}
           onPlaybackRateChange={onPlaybackRateChange}

@@ -14,11 +14,13 @@ import {
   GlobeStand,
   Moon,
   Sun,
+  PersonArmsSpread,
 } from '@phosphor-icons/react'
 import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
 
 import { useCommandPalette } from './CommandPaletteContext'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
+import { useAccessibility } from '@components/Contexts/AccessibilityContext'
 import { dashboardPages } from '@/lib/dashboard-search/registry'
 import type { SearchMeta } from '@/lib/dashboard-search/types'
 import {
@@ -93,6 +95,7 @@ export default function CommandPalette() {
   const { t } = useTranslation()
   const { open, setOpen } = useCommandPalette()
   const { colorScheme, toggleColorScheme } = useColorScheme()
+  const { prefs: a11yPrefs, openSettings: openA11ySettings, toggleEnabled: toggleA11y } = useAccessibility()
   const plan = usePlan()
   const isWhiteLabel = isWhiteLabelPlan(plan)
   // Atlas (EE, every plan): "Ask Atlas" turns what was typed into a question.
@@ -320,6 +323,44 @@ export default function CommandPalette() {
                   </span>
                   <span className="truncate text-[14px] font-medium text-white/90 group-aria-selected/item:text-white">
                     {colorScheme === 'dark' ? t('common.switch_to_light') : t('common.switch_to_dark')}
+                  </span>
+                </Command.Item>
+              </Command.Group>
+
+              {/* Accessible mode: open its settings, or flip it on / off. */}
+              <Command.Group heading={t('accessibility.title')}>
+                <Command.Item
+                  value={`${t('accessibility.open_settings')} ${t('accessibility.title')} accessibility a11y contrast text size font focus motion`}
+                  onSelect={() => {
+                    track(AnalyticsEvent.CommandPaletteResultSelected, { result_type: 'action', result_index: 0 })
+                    setOpen(false)
+                    requestAnimationFrame(openA11ySettings)
+                  }}
+                  data-testid="palette-a11y-settings"
+                  className="group/item flex cursor-pointer items-center gap-3.5 rounded-lg px-3 py-2.5 text-white/70 transition-colors aria-selected:bg-white/[0.06] aria-selected:text-white"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-white/60 group-aria-selected/item:bg-white/[0.08] group-aria-selected/item:text-white">
+                    <PersonArmsSpread size={15} />
+                  </span>
+                  <span className="truncate text-[14px] font-medium text-white/90 group-aria-selected/item:text-white">
+                    {t('accessibility.open_settings')}
+                  </span>
+                </Command.Item>
+                <Command.Item
+                  value={`${a11yPrefs.enabled ? t('accessibility.turn_off') : t('accessibility.turn_on')} ${t('accessibility.mode')} accessibility a11y`}
+                  onSelect={() => {
+                    track(AnalyticsEvent.CommandPaletteResultSelected, { result_type: 'action', result_index: 0 })
+                    toggleA11y()
+                    setOpen(false)
+                  }}
+                  data-testid="palette-a11y-toggle"
+                  className="group/item flex cursor-pointer items-center gap-3.5 rounded-lg px-3 py-2.5 text-white/70 transition-colors aria-selected:bg-white/[0.06] aria-selected:text-white"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/[0.04] text-white/60 group-aria-selected/item:bg-white/[0.08] group-aria-selected/item:text-white">
+                    <PersonArmsSpread size={15} weight={a11yPrefs.enabled ? 'fill' : 'regular'} />
+                  </span>
+                  <span className="truncate text-[14px] font-medium text-white/90 group-aria-selected/item:text-white">
+                    {a11yPrefs.enabled ? t('accessibility.turn_off') : t('accessibility.turn_on')}
                   </span>
                 </Command.Item>
               </Command.Group>

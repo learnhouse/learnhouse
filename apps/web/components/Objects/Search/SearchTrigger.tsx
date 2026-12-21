@@ -33,7 +33,11 @@ export function SearchTrigger({ className = '', primaryColor = '', isMobile = fa
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={t('search.palette.trigger')}
+        // No aria-label: the name is the words on screen (WCAG 2.5.3, voice
+        // users say what they see), whichever label the header width shows;
+        // the icon-only state has a visually hidden one. The key hint is
+        // announced as a shortcut instead of read out as text.
+        aria-keyshortcuts="Meta+K Control+K"
         aria-haspopup="dialog"
         title={`${t('search.palette.trigger')} (${isMac ? t('search.palette.hint_mac') : t('search.palette.hint_other')})`}
         className={`group flex h-9 w-full min-w-0 items-center gap-2.5 rounded-xl ps-3 pe-1.5 text-start text-sm transition-[background-color,box-shadow,color]
@@ -41,13 +45,15 @@ export function SearchTrigger({ className = '', primaryColor = '', isMobile = fa
                     @max-[9.5rem]:w-9 @max-[9.5rem]:justify-center @max-[9.5rem]:rounded-full @max-[9.5rem]:px-0
                     ${colors.searchBg}`}
       >
-        <MagnifyingGlass size={17} weight="bold" className={`shrink-0 ${colors.searchIcon} transition-colors`} />
+        <MagnifyingGlass size={17} weight="bold" aria-hidden="true" className={`shrink-0 ${colors.searchIcon} transition-colors`} />
         <span className="min-w-0 flex-1 truncate opacity-60 @max-[9.5rem]:hidden">
           <span className="@max-[17rem]:hidden">{t('search.palette.placeholder')}</span>
           <span className="hidden @max-[17rem]:inline">{t('search.palette.trigger')}</span>
         </span>
+        <span className="sr-only hidden @max-[9.5rem]:inline">{t('search.palette.trigger')}</span>
         {!isMobile && (
           <kbd
+            aria-hidden="true"
             className="inline-flex h-6 shrink-0 items-center rounded-lg border border-current/10 bg-current/[0.04] px-1.5
                        font-sans text-[11px] font-medium leading-none tracking-wide opacity-55 @max-[13rem]:hidden"
           >

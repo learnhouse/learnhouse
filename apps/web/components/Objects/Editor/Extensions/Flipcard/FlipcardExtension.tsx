@@ -359,7 +359,7 @@ const FlipcardExtension: React.FC = (props: any) => {
               role: 'button',
               tabIndex: 0,
               'aria-pressed': flipped,
-              'aria-label': `${flipped ? answer : question} — ${flipped ? t('activities.click_to_flip_back') : t('activities.click_to_flip')}`,
+              // Named by the face that is up ("Question", its text, the flip hint); the other face is aria-hidden.
               onClick: flipFromCard,
               onKeyDown: (e: React.KeyboardEvent) => {
                 if (e.key === 'Enter' || e.key === ' ') {

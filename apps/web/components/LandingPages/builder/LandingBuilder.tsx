@@ -569,7 +569,8 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
 
       <div className="relative flex min-h-0 flex-1">
         <aside className="hidden w-[272px] flex-none border-e border-neutral-200/80 bg-white lg:block">{leftPanel}</aside>
-        <main className="min-w-0 flex-1">
+        {/* Not a main element: the dashboard shell already provides the landmark. */}
+        <div className="min-w-0 flex-1">
           <Canvas
             doc={doc}
             breakpoint={breakpoint}
@@ -588,7 +589,7 @@ function Editor({ page, site, onReload }: { page: LandingPageDetail; site: NonNu
             onAction={action}
             onAddFirst={() => setDialog('templates')}
           />
-        </main>
+        </div>
         <aside className="hidden w-[300px] flex-none border-s border-neutral-200/80 bg-white lg:block" data-testid="inspector">{rightPanel}</aside>
 
         {/* Phones and tablets: panels slide over the canvas. */}

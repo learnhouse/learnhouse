@@ -24,6 +24,8 @@ const RECENT_VERSIONS = 4
 
 /** Where the comments rail docks its toggle in the header group. */
 export const COMMENTS_SLOT_ID = 'lh-editor-comments-slot'
+/** Where the accessibility check docks its toggle. */
+export const A11Y_SLOT_ID = 'lh-editor-a11y-slot'
 
 function shortTime(value: string, locale: string): string {
   const date = new Date(value.endsWith('Z') || value.includes('+') ? value : `${value}Z`)
@@ -291,6 +293,8 @@ export default function EditorHeaderControls({
         )}
       </HeaderMenu>
       )}
+      {/* AccessibilityChecker docks its button here */}
+      <span id={A11Y_SLOT_ID} className="contents" />
       {/* ActivityComments docks its "Comments (n)" button here */}
       <span id={COMMENTS_SLOT_ID} className="contents" />
       {manualSave && (

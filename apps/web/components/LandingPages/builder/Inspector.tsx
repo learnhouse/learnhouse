@@ -4,6 +4,8 @@
  * the selected element; the page theme when nothing is selected.
  */
 import React from 'react'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { moveInList } from '@/lib/a11y/reorder'
 import { useTranslation } from 'react-i18next'
 import FontPicker from './FontPicker'
 import { FONT_PAIRINGS, fontStack } from '../model/fonts'
@@ -505,10 +507,7 @@ function ItemsEditor({ field, value, onChange }: { field: Extract<Field, { kind:
   const [drag, setDrag] = React.useState<number | null>(null)
   const move = (from: number, to: number) => {
     if (from === to) return
-    const next = [...list]
-    const [x] = next.splice(from, 1)
-    next.splice(to, 0, x)
-    onChange(next)
+    onChange(moveInList(list, from, to))
     setOpen(to)
   }
   return (
@@ -524,6 +523,13 @@ function ItemsEditor({ field, value, onChange }: { field: Extract<Field, { kind:
             <span draggable onDragStart={() => setDrag(i)} onDragEnd={() => setDrag(null)} className="cursor-grab text-neutral-300 hover:text-neutral-500" aria-hidden>
               <DotsSixVertical size={14} />
             </span>
+            <MoveButtons
+              list={`landing-${field.key}`}
+              name={String(item?.[field.title] || item?.label || '') || `${t('landingBuilder.content.item')} ${i + 1}`}
+              index={i}
+              total={list.length}
+              onMove={(to) => move(i, to)}
+            />
             <button type="button" onClick={() => setOpen(open === i ? null : i)} className="flex-1 min-w-0 truncate text-start text-[12px] font-medium text-neutral-700">
               {String(item?.[field.title] || item?.label || '') || `${t('landingBuilder.content.item')} ${i + 1}`}
             </button>

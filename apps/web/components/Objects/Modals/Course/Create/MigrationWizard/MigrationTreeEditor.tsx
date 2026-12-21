@@ -26,6 +26,9 @@ import {
   MigrationActivityNode,
   UploadedFileInfo,
 } from '@services/courses/migration'
+import MoveButtons from '@components/Objects/Accessibility/MoveButtons'
+import { announce } from '@/lib/a11y/announce'
+import { moveInList } from '@/lib/a11y/reorder'
 import MigrationFileList from './MigrationFileList'
 
 function getFileIcon(ext: string) {
@@ -168,6 +171,62 @@ export default function MigrationTreeEditor({
     onStructureChange({ ...structure, chapters })
   }
 
+  // The same changes as a drop, from buttons and lists instead of a drag.
+  const moveChapter = (from: number, to: number) => {
+    // Open chapters are tracked by position, so they move along.
+    const open = moveInList(structure.chapters.map((_, i) => expandedChapters.has(i)), from, to)
+    setExpandedChapters(new Set(open.flatMap((isOpen, i) => (isOpen ? [i] : []))))
+    onStructureChange({ ...structure, chapters: moveInList(structure.chapters, from, to) })
+  }
+
+  const moveActivity = (chapterIndex: number, from: number, to: number) => {
+    const chapters = structure.chapters.map((ch, i) =>
+      i === chapterIndex ? { ...ch, activities: moveInList(ch.activities, from, to) } : ch
+    )
+    onStructureChange({ ...structure, chapters })
+  }
+
+  const moveActivityToChapter = (chapterIndex: number, actIndex: number, toChapter: number) => {
+    const moved = structure.chapters[chapterIndex].activities[actIndex]
+    const chapters = structure.chapters.map((ch, i) => {
+      if (i === chapterIndex) return { ...ch, activities: ch.activities.filter((_, a) => a !== actIndex) }
+      if (i === toChapter) return { ...ch, activities: [...ch.activities, moved] }
+      return ch
+    })
+    onStructureChange({ ...structure, chapters })
+    announce(t('accessibility.moved_to_chapter', { name: moved.name, chapter: structure.chapters[toChapter].name }))
+  }
+
+  const withFile = (activity: MigrationActivityNode, fileId: string): MigrationActivityNode => {
+    const file = fileLookup[fileId]
+    if (!file) return activity
+    const mapping = EXT_TO_ACTIVITY_TYPE[file.extension] || {
+      type: 'TYPE_DYNAMIC',
+      subType: 'SUBTYPE_DYNAMIC_PAGE',
+    }
+    return {
+      ...activity,
+      file_ids: [...activity.file_ids, fileId],
+      activity_type: mapping.type,
+      activity_sub_type: mapping.subType,
+    }
+  }
+
+  const assignFile = (fileId: string, chapterIndex: number, actIndex: number) => {
+    const chapters = structure.chapters.map((ch, i) =>
+      i === chapterIndex
+        ? { ...ch, activities: ch.activities.map((act, a) => (a === actIndex ? withFile(act, fileId) : act)) }
+        : ch
+    )
+    onStructureChange({ ...structure, chapters })
+    announce(
+      t('accessibility.added_to', {
+        name: fileLookup[fileId]?.filename,
+        target: structure.chapters[chapterIndex].activities[actIndex].name,
+      })
+    )
+  }
+
   const onDragEnd = (result: DropResult) => {
     const { source, destination, draggableId, type } = result
     if (!destination) return
@@ -195,19 +254,7 @@ export default function MigrationTreeEditor({
         const chI = parseInt(parts[1])
         const aI = parseInt(parts[2])
         const acts = [...chapters[chI].activities]
-        const file = fileLookup[fileId]
-        if (file) {
-          const mapping = EXT_TO_ACTIVITY_TYPE[file.extension] || {
-            type: 'TYPE_DYNAMIC',
-            subType: 'SUBTYPE_DYNAMIC_PAGE',
-          }
-          acts[aI] = {
-            ...acts[aI],
-            file_ids: [...acts[aI].file_ids, fileId],
-            activity_type: mapping.type,
-            activity_sub_type: mapping.subType,
-          }
-        }
+        acts[aI] = withFile(acts[aI], fileId)
         chapters[chI] = { ...chapters[chI], activities: acts }
       }
 
@@ -261,6 +308,8 @@ export default function MigrationTreeEditor({
           <MigrationFileList
             files={files}
             assignedFileIds={assignedFileIds}
+            chapters={structure.chapters}
+            onAssign={assignFile}
           />
         </div>
 
@@ -302,13 +351,20 @@ export default function MigrationTreeEditor({
                       >
                         {/* Chapter header */}
                         <div className="flex items-center space-x-2 p-3 bg-gray-50 rounded-t-lg">
-                          <div {...provided.dragHandleProps}>
+                          <div {...provided.dragHandleProps} aria-label={t('accessibility.reorder_item', { name: chapter.name })}>
                             <GripVertical
                               size={14}
                               className="text-gray-300"
                             />
                           </div>
-                          <button onClick={() => toggleChapter(chapterIndex)}>
+                          <MoveButtons
+                            list="migration-chapters"
+                            name={chapter.name}
+                            index={chapterIndex}
+                            total={structure.chapters.length}
+                            onMove={(to) => moveChapter(chapterIndex, to)}
+                          />
+                          <button type="button" aria-expanded={expandedChapters.has(chapterIndex)} aria-label={chapter.name} onClick={() => toggleChapter(chapterIndex)}>
                             {expandedChapters.has(chapterIndex) ? (
                               <ChevronDown
                                 size={14}
@@ -327,6 +383,7 @@ export default function MigrationTreeEditor({
                           />
                           <Input
                             value={chapter.name}
+                            aria-label={t('dashboard.courses.structure.chapter_element.chapter_name_placeholder')}
                             onChange={(e) =>
                               updateChapterName(
                                 chapterIndex,
@@ -337,6 +394,7 @@ export default function MigrationTreeEditor({
                           />
                           <button
                             onClick={() => removeChapter(chapterIndex)}
+                            aria-label={t('accessibility.remove_item', { name: chapter.name })}
                             className="text-gray-300 hover:text-red-500"
                           >
                             <Trash2 size={14} />
@@ -376,14 +434,23 @@ export default function MigrationTreeEditor({
                                             <div className="flex items-center space-x-2">
                                               <div
                                                 {...provided.dragHandleProps}
+                                                aria-label={t('accessibility.reorder_item', { name: activity.name })}
                                               >
                                                 <GripVertical
                                                   size={12}
                                                   className="text-gray-300"
                                                 />
                                               </div>
+                                              <MoveButtons
+                                                list={`migration-activities-${chapterIndex}`}
+                                                name={activity.name}
+                                                index={actIndex}
+                                                total={chapter.activities.length}
+                                                onMove={(to) => moveActivity(chapterIndex, actIndex, to)}
+                                              />
                                               <Input
                                                 value={activity.name}
+                                                aria-label={t('dashboard.courses.structure.activity.name_placeholder')}
                                                 onChange={(e) =>
                                                   updateActivityName(
                                                     chapterIndex,
@@ -399,6 +466,27 @@ export default function MigrationTreeEditor({
                                                   ''
                                                 )}
                                               </span>
+                                              {structure.chapters.length > 1 && (
+                                                <select
+                                                  value=""
+                                                  aria-label={t('accessibility.move_item_to_chapter', { name: activity.name })}
+                                                  onChange={(e) =>
+                                                    moveActivityToChapter(chapterIndex, actIndex, Number(e.target.value))
+                                                  }
+                                                  className="h-6 w-28 shrink-0 rounded border border-gray-200 bg-white px-1 text-xs text-gray-600"
+                                                >
+                                                  <option value="" disabled>
+                                                    {t('accessibility.move_to_chapter')}
+                                                  </option>
+                                                  {structure.chapters.map((ch, i) =>
+                                                    i === chapterIndex ? null : (
+                                                      <option key={i} value={i}>
+                                                        {ch.name}
+                                                      </option>
+                                                    )
+                                                  )}
+                                                </select>
+                                              )}
                                               <button
                                                 onClick={() =>
                                                   removeActivity(
@@ -406,6 +494,7 @@ export default function MigrationTreeEditor({
                                                     actIndex
                                                   )
                                                 }
+                                                aria-label={t('accessibility.remove_item', { name: activity.name })}
                                                 className="text-gray-300 hover:text-red-500 flex-shrink-0"
                                               >
                                                 <Trash2 size={12} />
@@ -451,6 +540,7 @@ export default function MigrationTreeEditor({
                                                                 fid
                                                               )
                                                             }
+                                                            aria-label={t('accessibility.remove_item', { name: file.filename })}
                                                             className="text-gray-300 hover:text-red-500"
                                                           >
                                                             <X size={10} />

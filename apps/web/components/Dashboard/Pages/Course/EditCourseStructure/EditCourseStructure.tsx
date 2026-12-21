@@ -43,6 +43,8 @@ export type OrderPayload =
     }
   | undefined
 
+export type ActivityPlace = { chapterUuid: string; index: number }
+
 const EditCourseStructure = (props: EditCourseStructureProps) => {
   const { t } = useTranslation()
   const { track } = useLHAnalytics('dashboard')
@@ -102,6 +104,21 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     setNewChapterModal(false)
   }
 
+  /** Moves an activity within its chapter or to another one, same as a drop. */
+  const moveActivity = (from: ActivityPlace, to: ActivityPlace) =>
+    updateStructure({
+      type: 'activity',
+      source: { droppableId: from.chapterUuid, index: from.index },
+      destination: { droppableId: to.chapterUuid, index: to.index },
+    })
+
+  const moveChapter = (from: number, to: number) =>
+    updateStructure({
+      type: 'chapter',
+      source: { droppableId: 'chapters', index: from },
+      destination: { droppableId: 'chapters', index: to },
+    })
+
   const updateStructure = (result: any) => {
     const { destination, source, type } = result
     if (!destination) return
@@ -160,7 +177,7 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-neutral-500 tabular-nums">
                 {t('dashboard.courses.editor.content.chapter_count', { count: chapters.length })}
-                <span className="mx-1.5 text-neutral-300">·</span>
+                <span aria-hidden="true" className="mx-1.5 text-neutral-300">·</span>
                 {t('dashboard.courses.editor.content.activity_count', { count: activityCount })}
               </p>
               <Button variant="primary" icon={<Plus size={14} />} onClick={() => setNewChapterModal(true)}>
@@ -184,6 +201,9 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
                         orgslug={props.orgslug}
                         course_uuid={course_uuid}
                         chapter={chapter}
+                        chapters={chapters}
+                        onMoveChapter={moveChapter}
+                        onMoveActivity={moveActivity}
                         autoOpenNewActivity={index === 0 && autoOpenFirstActivity}
                       />
                     )

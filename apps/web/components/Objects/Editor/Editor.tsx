@@ -50,6 +50,7 @@ import { CourseProvider } from '@components/Contexts/CourseContext'
 const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
 const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
 const ActivityComments = dynamic(() => import('./Comments/ActivityComments'), { ssr: false, loading: () => null })
+const AccessibilityChecker = dynamic(() => import('./Accessibility/AccessibilityChecker'), { ssr: false, loading: () => null })
 const SelectionBubble = dynamic(() => import('./Blocks/bubble/SelectionBubble'), { ssr: false, loading: () => null })
 import AIStreamingMark from './Extensions/AIStreaming/AIStreamingMark'
 import AISelectionHighlight from './Extensions/AISelectionHighlight/AISelectionHighlight'
@@ -331,6 +332,8 @@ function Editor(props: EditorProps) {
     // In collaborative mode the content comes from the room
     content: props.collab ? undefined : editorContent,
     immediatelyRender: false,
+    // The editing surface is a named, multi-line text field for screen readers.
+    editorProps: { attributes: { 'aria-label': t('accessibility.lesson_content'), 'aria-multiline': 'true' } },
     onCreate: ({ editor }) => {
       // Re-baseline against the editor's own normalized doc. The initial
       // snapshot is taken from props.content (the stored ProseMirror doc),
@@ -669,7 +672,7 @@ function Editor(props: EditorProps) {
                 </Link>
                 <div className="activity-editor-doc-name">
                   {' '}
-                  <b>{props.course.name}</b> <SlashIcon /> {props.activity.name}{' '}
+                  <b>{props.course.name}</b> <SlashIcon aria-hidden="true" /> {props.activity.name}{' '}
                 </div>
               </div>
               <div className="activity-editor-buttons-wrapper">
@@ -851,6 +854,7 @@ function Editor(props: EditorProps) {
             <RemotePointers editor={editor} session={props.collab} canBroadcast={!props.readOnly} />
           )}
 
+          {editorReady && editor && <AccessibilityChecker editor={editor} />}
           {editorReady && <ActivityComments editor={editor} activity={props.activity} />}
 
           {/* AI Editor Side Panel */}

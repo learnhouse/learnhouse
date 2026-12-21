@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useA11yActive } from '@components/Contexts/AccessibilityContext'
 import { useTranslation } from 'react-i18next'
 import { CaretDown, TextAlignLeft } from '@phosphor-icons/react'
 import { cueIndexAt, formatClock, parseVttCues, type CaptionTrack, type TranscriptCue } from './videoSource'
@@ -16,7 +17,12 @@ interface VideoTranscriptProps {
  */
 export default function VideoTranscript({ captions, video }: VideoTranscriptProps) {
   const { t, i18n } = useTranslation()
-  const [open, setOpen] = useState(false)
+  // Accessible mode's "captions on" opens the transcript too.
+  const a11yCaptions = useA11yActive().captions
+  const [open, setOpen] = useState(a11yCaptions)
+  useEffect(() => {
+    if (a11yCaptions) setOpen(true)
+  }, [a11yCaptions])
   // Prefer the page language, else the first ready track.
   const initial = useMemo(() => {
     const lang = (i18n.language || '').split('-')[0]
