@@ -17,7 +17,6 @@ from src.db.folders.folders import (
     FolderUpdateOrder,
 )
 from src.db.folders.folder_content import FolderContent
-from src.db.organization_config import OrganizationConfig
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
@@ -51,11 +50,9 @@ async def _get_folders_sort_mode(db_session: AsyncSession, org_id: int) -> str:
     Stored at config["general"]["folders"]["sort_mode"]. Falls back to the v1
     features.folders location, then to the deterministic default "name_asc".
     """
-    org_config = (
-        await db_session.execute(
-            select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
-        )
-    ).scalars().first()
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    org_config = await get_session_org_config(db_session, org_id)
     if org_config is None:
         return "name_asc"
 

@@ -14,7 +14,6 @@ from src.db.communities.discussions import Discussion
 from src.db.courses.activities import Activity, ActivityLockType
 from src.db.courses.courses import Course
 from src.db.folders.folders import Folder
-from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
 from src.db.paths import Path
 from src.db.podcasts.podcasts import Podcast
@@ -55,9 +54,9 @@ async def _get_org_by_slug(db_session: AsyncSession, org_slug: str) -> Organizat
 
 
 async def org_seo_config(db_session: AsyncSession, org_id: int) -> dict:
-    row = (
-        await db_session.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == org_id))
-    ).scalars().first()
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    row = await get_session_org_config(db_session, org_id)
     config = (row.config if row else None) or {}
     seo = (config.get("customization") or {}).get("seo") or config.get("seo") or {}
     return seo if isinstance(seo, dict) else {}
