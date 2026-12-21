@@ -506,3 +506,147 @@ class TestContentFilesRouter:
 
         assert anon_response.status_code == 401
         assert no_storage_response.status_code == 500
+
+
+# ---------------------------------------------------------------------------
+# GET without the HEAD: the first chunk's Content-Range carries the size
+# ---------------------------------------------------------------------------
+
+
+class _RangeS3Client:
+    """Answers ranged GETs like S3: Content-Range, InvalidRange past the end."""
+
+    def __init__(self, payload: bytes):
+        self.payload = payload
+        self.calls: list[tuple] = []
+
+    def head_object(self, Bucket, Key):
+        self.calls.append(("head",))
+        return {"ContentLength": len(self.payload)}
+
+    def get_object(self, Bucket, Key, Range):
+        from botocore.exceptions import ClientError
+
+        start, end = (int(x) for x in Range.replace("bytes=", "").split("-"))
+        self.calls.append(("get", start, end))
+        size = len(self.payload)
+        if start >= size:
+            raise ClientError({"Error": {"Code": "InvalidRange", "Message": "416"}}, "GetObject")
+        end = min(end, size - 1)
+        return {"Body": _Body(self.payload[start : end + 1]), "ContentRange": f"bytes {start}-{end}/{size}"}
+
+
+def _serve(mp, s3):
+    mp.setattr(content_files, "get_storage_client", lambda: s3)
+    mp.setattr(content_files, "get_s3_bucket_name", lambda: "bucket")
+
+
+class TestContentGetWithoutHead:
+    async def test_full_get_skips_the_head(self, client):
+        s3 = _RangeS3Client(b"abcdef")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/avatar.png")
+        assert resp.status_code == 200 and resp.content == b"abcdef"
+        assert resp.headers["content-length"] == "6"
+        assert s3.calls == [("get", 0, content_files.CHUNK_SIZE - 1)]
+
+    async def test_full_get_of_a_multi_chunk_file_continues_after_the_first(self, client):
+        payload = bytes(range(256)) * 5
+        s3 = _RangeS3Client(payload)
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(content_files, "CHUNK_SIZE", 512)
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/file.pdf")
+        assert resp.content == payload
+        assert [c[0] for c in s3.calls] == ["get", "get", "get"]
+
+    async def test_range_get_skips_the_head_and_trims_the_first_chunk(self, client):
+        s3 = _RangeS3Client(b"abcdefghij")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/v.mp4", headers={"Range": "bytes=2-4"})
+        assert resp.status_code == 206 and resp.content == b"cde"
+        assert resp.headers["content-range"] == "bytes 2-4/10"
+        assert resp.headers["content-length"] == "3"
+        assert ("head",) not in s3.calls and len(s3.calls) == 1
+
+    async def test_open_range_and_unparsable_range(self, client):
+        s3 = _RangeS3Client(b"abcdefghij")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            open_end = await client.get("/content/users/u/v.mp4", headers={"Range": "bytes=7-"})
+            garbage = await client.get("/content/users/u/v.mp4", headers={"Range": "bytes=x-y"})
+        assert open_end.status_code == 206 and open_end.content == b"hij"
+        assert garbage.status_code == 206 and garbage.content == b"abcdefghij"
+        assert garbage.headers["content-range"] == "bytes 0-9/10"
+        assert ("head",) not in s3.calls
+
+    async def test_suffix_range_still_asks_for_the_size(self, client):
+        s3 = _RangeS3Client(b"abcdefghij")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/v.mp4", headers={"Range": "bytes=-3"})
+        assert resp.status_code == 206 and resp.content == b"hij"
+        assert s3.calls[0] == ("head",)
+
+    async def test_start_past_the_end_is_clamped_like_before(self, client):
+        s3 = _RangeS3Client(b"abcdefghij")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/v.mp4", headers={"Range": "bytes=50-60"})
+        # InvalidRange on the guess, then HEAD and the old clamp to the last byte.
+        assert resp.status_code == 206 and resp.content == b"j"
+        assert resp.headers["content-range"] == "bytes 9-9/10"
+        assert s3.calls[1] == ("head",)
+
+    async def test_clamped_guess_refetches_from_the_real_start(self, client):
+        # A store that answers past-the-end ranges with the tail instead of
+        # refusing them: the prefetched bytes don't start where the clamp
+        # lands, so they are dropped.
+        class _Lenient(_RangeS3Client):
+            def get_object(self, Bucket, Key, Range):
+                start, end = (int(x) for x in Range.replace("bytes=", "").split("-"))
+                self.calls.append(("get", start, end))
+                size = len(self.payload)
+                start = min(start, size - 1)
+                end = min(end, size - 1)
+                return {"Body": _Body(self.payload[start : end + 1]), "ContentRange": f"bytes {start}-{end}/{size}"}
+
+        s3 = _Lenient(b"abcdefghij")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/v.mp4", headers={"Range": "bytes=50-"})
+        assert resp.content == b"j"
+        assert ("head",) not in s3.calls and len(s3.calls) == 2
+
+    async def test_empty_object_falls_back_to_head(self, client):
+        s3 = _RangeS3Client(b"")
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, s3)
+            resp = await client.get("/content/users/u/empty.txt")
+        assert resp.status_code == 200 and resp.content == b""
+        assert resp.headers["content-length"] == "0"
+        assert s3.calls[-1] == ("head",)
+
+    async def test_first_chunk_storage_errors_map_like_head(self, client):
+        from botocore.exceptions import ClientError
+
+        class _Denied(_RangeS3Client):
+            def get_object(self, Bucket, Key, Range):
+                raise ClientError({"Error": {"Code": "AccessDenied", "Message": "no"}}, "GetObject")
+
+        with pytest.MonkeyPatch.context() as mp:
+            _serve(mp, _Denied(b"abc"))
+            resp = await client.get("/content/users/u/avatar.png")
+        assert resp.status_code == 403
+
+    def test_object_size_parsing(self):
+        assert content_files._object_size("bytes 0-9/10") == 10
+        assert content_files._object_size("bytes */10") == 10
+        assert content_files._object_size("bytes 0-9/*") is None
+        assert content_files._object_size(None) is None
+
+    def test_prefetched_bytes_never_exceed_the_range(self):
+        out = list(content_files._stream_object(None, "b", "k", 0, -1, b"x"))
+        assert out == []
