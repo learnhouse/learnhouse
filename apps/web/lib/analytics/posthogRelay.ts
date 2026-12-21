@@ -65,7 +65,13 @@ export function posthogRelayTarget(url: URL, origin: string = POSTHOG_INGEST_ORI
   const { pathname, search } = url
   if (pathname !== POSTHOG_RELAY_PREFIX && !pathname.startsWith(`${POSTHOG_RELAY_PREFIX}/`)) return null
   const rest = pathname.slice(POSTHOG_RELAY_PREFIX.length) || '/'
-  return new URL(`${rest}${search}`, origin)
+  // Set the path on a URL already pinned to the PostHog origin: resolving
+  // `${rest}` against it would treat '//other.host/x' as protocol-relative
+  // and send the request (with the caller's body) to another host.
+  const target = new URL(origin)
+  target.pathname = rest
+  target.search = search
+  return target
 }
 
 /** Request headers to send upstream: no credentials, no hop-by-hop headers. */

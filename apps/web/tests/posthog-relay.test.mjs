@@ -23,6 +23,13 @@ describe("posthogRelayTarget", () => {
     expect(t("/lhrel")).toBe(`${POSTHOG_INGEST_ORIGIN}/`);
   });
 
+  test("never leaves the PostHog host", () => {
+    for (const p of ["/lhrel//evil.test/x", "/lhrel///evil.test/s/?a=1", "/lhrel/%2F%2Fevil.test/x"]) {
+      const target = posthogRelayTarget(new URL(p, "https://acme.platform.test"));
+      expect(target.origin).toBe(POSTHOG_INGEST_ORIGIN);
+    }
+  });
+
   test("ignores look-alike paths", () => {
     for (const p of ["/lhrelay", "/course/lhrel", "/"]) {
       expect(posthogRelayTarget(new URL(p, "https://acme.platform.test"))).toBeNull();
