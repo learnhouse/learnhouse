@@ -1,0 +1,170 @@
+---
+title: "Required Training"
+description: "Assign courses with a due date from your own app, read each member's status, follow a manager's team and set who reports to whom, with an API token."
+seoTitle: "Required Training API: Assign Courses and Track Status – LearnHouse"
+---
+
+import { Callout } from '@/components/mdx'
+
+# Required Training
+
+Assign a course or learning path to people with a due date, then read who has finished, who is late and who has not started. Everything here works with an API token, so you can run required training from your own frontend or HR system.
+
+<Callout type="info">
+Required training needs the **Business** plan on LearnHouse Cloud, or the Enterprise Edition when self-hosting. Create the token under **Developers → API Access**. Tokens created before this permission existed don't have it: edit them to turn it on.
+</Callout>
+
+## Permissions
+
+| Permission | Action | What it allows |
+| --- | --- | --- |
+| **Required training** | `read` | Read rules, assignments and status |
+| **Required training** | `create` | Assign training, create rules |
+| **Required training** | `update` | Change rules, exempt a member from an assignment |
+| **Required training** | `delete` | Unassign training, delete rules |
+| **Users** | `read` | Read people data, including who manages whom |
+| **Users** | `update` | Change people data, including a member's manager |
+
+A token only reaches its own organization. The examples use `1` as the organization id, and `$TOKEN` holds your token (it starts with `lh_`).
+
+## Assign a course
+
+```bash
+curl -X POST https://api.learnhouse.io/api/v1/training/1/assign \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "course_uuid": "course_1234",
+        "user_ids": [42, 43],
+        "usergroup_ids": [7],
+        "due_date": "2030-01-31"
+      }'
+```
+
+| Field | Description |
+| --- | --- |
+| `course_uuid` or `path_uuid` | The course or learning path. Give exactly one. |
+| `user_ids` | Members to assign, up to 500 per request |
+| `usergroup_ids` | User groups to assign, up to 50 per request. People who join the group later are assigned too, and people who leave it are unassigned. |
+| `due_date` | A fixed due date. A date without a time means the end of that day, UTC. |
+| `due_days` | Due this many days after assignment, instead of `due_date`. The default is 30. |
+| `name` | The name learners see. Defaults to the name of the course or path. |
+
+The answer lists the assignments of the people you sent, each with its `due_at` and `status`:
+
+```json
+{
+  "rule_uuid": "trainingrule_…",
+  "created": true,
+  "assignments": [
+    {
+      "assignment_uuid": "training_…",
+      "user": { "id": 42, "name": "…", "email": "…" },
+      "status": "not_started",
+      "due_at": "2030-01-31T23:59:00+00:00"
+    }
+  ],
+  "skipped_user_ids": []
+}
+```
+
+Good to know:
+
+- **Repeating a request changes nothing.** You can safely retry, and you can send one request per person.
+- **A different due date is a second assignment.** To move someone's due date, unassign the course first, then assign it again.
+- **Finished courses count.** Someone who already completed the course is `completed` straight away. If the course has a certificate, they need the certificate too.
+- **People get the usual emails**: when they are assigned, before the due date and when they are late.
+- `skipped_user_ids` lists members marked inactive in their people data. They are never assigned training.
+
+## Remove an assignment
+
+```bash
+curl -X POST https://api.learnhouse.io/api/v1/training/1/unassign \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "course_uuid": "course_1234", "user_ids": [42] }'
+```
+
+This takes the people and groups you list off every rule for that course, including rules made in the dashboard. Past progress is kept.
+
+`still_assigned_user_ids` in the answer lists the members you sent who still have to take the course another way, for example through a user group or because it is required for everyone.
+
+## A member's assignments
+
+```bash
+curl https://api.learnhouse.io/api/v1/training/1/people/42 \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+`assignments` has one entry per training, with `target` (the course or path), `status`, `due_at`, `completed_at` and `days_overdue`. Entries with `"inactive": true` are past assignments that no longer apply.
+
+| Status | Meaning |
+| --- | --- |
+| `not_started` | Nothing opened yet |
+| `in_progress` | Started, not finished |
+| `completed` | Finished |
+| `overdue` | Past the due date (and any grace period), not finished |
+| `exempted` | An admin excused this person |
+
+## A manager's team
+
+```bash
+curl "https://api.learnhouse.io/api/v1/training/1/team?manager_id=10" \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+- `summary`: how many assignments are in each status, and the completion rate.
+- `people`: the same counts for each person in the team.
+- `rows`: every assignment of the team, with its status and due date.
+- `overdue`: only the late ones.
+
+`manager_id` is required with an API token. The team includes indirect reports; add `direct_only=true` for direct reports only.
+
+For the whole organization, use `GET /api/v1/training/{org_id}/compliance`. It can be filtered with `rule_uuid`, `department`, `manager_id`, `status` and `q`.
+
+## Set a member's manager
+
+```bash
+curl -X PUT https://api.learnhouse.io/api/v1/people/1/members/42 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{ "manager_user_id": 10 }'
+```
+
+Send `null` to remove the manager. The manager must be a member of the organization, and can't report to the person you are changing. The same endpoint takes `department`, `title`, `employee_id`, `cost_center`, `location` and `employment_status`; fields you leave out stay as they are.
+
+## All endpoints
+
+| Method | Endpoint | Permission |
+| --- | --- | --- |
+| `POST` | `/api/v1/training/{org_id}/assign` | Required training: `create` |
+| `POST` | `/api/v1/training/{org_id}/unassign` | Required training: `delete` |
+| `GET` | `/api/v1/training/{org_id}/people/{user_id}` | Required training: `read` |
+| `GET` | `/api/v1/training/{org_id}/team` | Required training: `read` |
+| `GET` | `/api/v1/training/{org_id}/compliance` | Required training: `read` |
+| `GET` | `/api/v1/training/{org_id}/rules` | Required training: `read` |
+| `POST` | `/api/v1/training/{org_id}/rules` | Required training: `create` |
+| `GET` | `/api/v1/training/{org_id}/rules/{rule_uuid}` | Required training: `read` |
+| `PUT` | `/api/v1/training/{org_id}/rules/{rule_uuid}` | Required training: `update` |
+| `DELETE` | `/api/v1/training/{org_id}/rules/{rule_uuid}` | Required training: `delete` |
+| `POST` | `/api/v1/training/{org_id}/assignments/{assignment_uuid}/exempt` | Required training: `update` |
+| `DELETE` | `/api/v1/training/{org_id}/assignments/{assignment_uuid}/exempt` | Required training: `update` |
+| `GET` | `/api/v1/people/{org_id}/members` | Users: `read` |
+| `GET` | `/api/v1/people/{org_id}/members/{user_id}` | Users: `read` |
+| `PUT` | `/api/v1/people/{org_id}/members/{user_id}` | Users: `update` |
+| `GET` | `/api/v1/people/{org_id}/managers` | Users: `read` |
+
+Use rules for what the simple assign request can't do: recurring training, a grace period, custom reminders, or an audience made of departments, roles or whole teams.
+
+<Callout type="warning">
+Deleting a rule also deletes its assignments and their history. To stop a training and keep the record, unassign it, or set `active` to `false` on the rule.
+</Callout>
+
+## Common errors
+
+| Status | Why |
+| --- | --- |
+| `400` | Someone is not a member of the organization, a user group belongs to another one, or `manager_id` is missing |
+| `403` | The token lacks the permission, belongs to another organization, or the plan doesn't include required training |
+| `404` | The course, path, rule or member was not found in the organization |
+| `422` | The body is invalid, for example both `due_date` and `due_days` |

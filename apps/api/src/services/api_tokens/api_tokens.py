@@ -749,6 +749,8 @@ _TOKEN_BUCKET_CAPS = {
     # Agent API (EE): conversations with Atlas and the copilot; "update" lets
     # the token approve the agent's risky actions itself. Org-level.
     "agent": "organizations",
+    # Required training (EE): rules, assignments and everyone's status.
+    "training": "organizations",
 }
 
 

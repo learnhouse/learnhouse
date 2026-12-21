@@ -41,6 +41,11 @@ API_TOKEN_TAGS = {
     "crm",
     # Agent API (EE: ee/routers/agent_api.py; absent without EE).
     "agent",
+    # Required training and people data (EE: ee/routers/training.py and
+    # people.py; absent without EE). Routes that need a signed-in member lead
+    # with "training-dashboard" / "people-dashboard" and stay out.
+    "training",
+    "people",
 }
 # Tag prefix of the tools API routes (normalized "tools/courses" -> "toolscourses").
 TOOLS_TAG_PREFIX = "tools"
@@ -77,6 +82,21 @@ TAG_DOCS = {
         "(without it a person approves). **delete**: delete conversations. "
         "Atlas needs the Pro plan; every turn uses AI credits and follows the organization's AI switches. "
         "Conversations belong to the token that started them."
+    ),
+    "training": (
+        "Scope `training` (token rights: read, create, update, delete). "
+        "**read**: required training rules, a member's assignments with due date and status, the status of a "
+        "manager's team (`manager_id` is required with a token) and of the whole organization. "
+        "**create**: assign a course or learning path to members and user groups; create rules. "
+        "**update**: change a rule, exempt a member or remove an exemption. "
+        "**delete**: unassign members and groups; delete a rule with its history. "
+        "Needs the Business plan."
+    ),
+    "people": (
+        "Scope `users` (token rights: read, update). "
+        "**read**: members with their people data (manager, department, title, employee id) and the list of managers. "
+        "**update**: change a member's people data, including their manager. "
+        "Needs the Business plan."
     ),
 }
 SCHEMA_REF_PREFIX = "#/components/schemas/"
