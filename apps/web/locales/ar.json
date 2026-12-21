@@ -13670,7 +13670,10 @@
         "podcast_scripts": "جارٍ كتابة النصوص…",
         "podcast_plan": "جارٍ التخطيط للبودكاست…",
         "podcast_edit": "جارٍ تعديل النص…",
-        "podcast_cover": "جارٍ رسم الغلاف…"
+        "podcast_cover": "جارٍ رسم الغلاف…",
+        "listen_scan": "يتصفح الدروس…",
+        "listen_read": "يقرأ الفيديوهات والمستندات…",
+        "listen_write": "يكتب نصًا للاستماع…"
       },
       "view": {
         "label": "عرض Atlas",
@@ -36574,5 +36577,37 @@
     "skip": "تخطَّ",
     "note_lessons_parallel": "يكتب {{active}} في آن واحد · {{done}} من {{total}} جاهزة",
     "note_lessons_building": "يجمع الدورة: الصفحات والصور والغلاف"
+  },
+  "listening": {
+    "title": "استمع إلى هذا الدرس",
+    "play": "تشغيل {{title}}",
+    "pause": "إيقاف {{title}} مؤقتًا",
+    "position": "الموضع",
+    "back": "رجوع 15 ثانية",
+    "forward": "تقديم 15 ثانية",
+    "speed": "السرعة {{speed}}×",
+    "details": "الفصول والنص",
+    "choose": "اختر ما تريد الاستماع إليه",
+    "transcript": "نص التسجيل",
+    "loading": "جارٍ التحميل",
+    "no_transcript": "تعذّر عرض النص.",
+    "failed": "تعذّر التشغيل. حاول مرة أخرى.",
+    "not_recorded": "مكتوب ولم يُسجَّل بعد",
+    "draft": "مخفي",
+    "outdated": "قديم",
+    "outdated_help": "تغيّر الدرس بعد هذا التسجيل.",
+    "unrecorded": "تغييرات لم تُسجَّل",
+    "publish": "نشر",
+    "hide": "إخفاء عن المتعلمين",
+    "not_saved": "لم يُحفظ",
+    "count_one": "درس صوتي واحد",
+    "count_other": "{{count}} درس صوتي",
+    "styles": {
+      "lesson": "درس صوتي",
+      "conversation": "حوار",
+      "recap": "مراجعة",
+      "narration": "قراءة بصوت عالٍ",
+      "episode": "بودكاست"
+    }
   }
 }

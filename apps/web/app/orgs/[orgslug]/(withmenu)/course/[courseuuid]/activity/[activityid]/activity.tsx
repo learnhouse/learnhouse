@@ -47,6 +47,7 @@ import { BookCopy, ChevronLeft as BackIcon } from 'lucide-react'
 import { ArrowsOut, CheckCircle as PhCheckCircle, CircleNotch, PencilSimple } from '@phosphor-icons/react'
 import { readFocusPref, useFocusPref, writeFocusPref } from '@components/Pages/Activity/focusModePref'
 import CompanyContextChip from '@ee/components/Companies/CompanyContextChip'
+import LessonListen from '@ee/components/Listening/LessonListen'
 import { FocusTopBar, useChromeIdle, useFocusSwipe } from './FocusChrome'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
@@ -1101,7 +1102,14 @@ function ActivityClient(props: ActivityClientProps) {
                           {activity.content.paid_access == false ? (
                             <PaidCourseActivityDisclaimer course={course} activity={activity} />
                           ) : (
-                            // Video activities sit on a dark theater band (theater.css).
+                            <>
+                            {/* Something to listen to beside the lesson, when there is. */}
+                            <LessonListen
+                              activity={activity}
+                              hidden={focusDark}
+                              className={isFocusMode ? `mx-auto mb-4 w-full ${focusStageClass(activity.activity_type)}` : 'mb-4'}
+                            />
+                            {/* Video activities sit on a dark theater band (theater.css). */}
                             <div className={activity.activity_type === 'TYPE_VIDEO' ? (isFocusMode ? 'lh-focus-stage relative' : 'lh-theater-band py-8 sm:py-12') : (isFocusMode ? 'lh-focus-stage relative' : '')}>
                             {activity.activity_type === 'TYPE_VIDEO' && !isFocusMode && (
                               <button
@@ -1142,6 +1150,7 @@ function ActivityClient(props: ActivityClientProps) {
                               </AuthenticatedClientElement>
                             </div>
                             </div>
+                            </>
                           )}
                         </>
                       ) : null}

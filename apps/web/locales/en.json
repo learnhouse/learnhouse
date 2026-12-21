@@ -12804,7 +12804,10 @@
         "podcast_scripts": "Writing the scripts…",
         "podcast_plan": "Planning the podcast…",
         "podcast_edit": "Changing the script…",
-        "podcast_cover": "Drawing the cover…"
+        "podcast_cover": "Drawing the cover…",
+        "listen_scan": "Going through the lessons…",
+        "listen_read": "Reading the videos and documents…",
+        "listen_write": "Writing for the ear…"
       },
       "view": {
         "label": "Atlas view",
@@ -33845,5 +33848,37 @@
     "skip": "Skip ahead",
     "note_lessons_parallel": "Writing {{active}} at once · {{done}} of {{total}} done",
     "note_lessons_building": "Putting the course together: pages, pictures and cover"
+  },
+  "listening": {
+    "title": "Listen to this lesson",
+    "play": "Play {{title}}",
+    "pause": "Pause {{title}}",
+    "position": "Position",
+    "back": "Back 15 seconds",
+    "forward": "Forward 15 seconds",
+    "speed": "Speed {{speed}}×",
+    "details": "Chapters and words",
+    "choose": "Choose what to listen to",
+    "transcript": "Words of the recording",
+    "loading": "Loading",
+    "no_transcript": "The words could not be shown.",
+    "failed": "Could not play this. Try again.",
+    "not_recorded": "Written, not recorded yet",
+    "draft": "Hidden",
+    "outdated": "Outdated",
+    "outdated_help": "The lesson changed after this was recorded.",
+    "unrecorded": "Changes not recorded",
+    "publish": "Publish",
+    "hide": "Hide from learners",
+    "not_saved": "Not saved",
+    "count_one": "{{count}} audio lesson",
+    "count_other": "{{count}} audio lessons",
+    "styles": {
+      "lesson": "Audio lesson",
+      "conversation": "Conversation",
+      "recap": "Recap",
+      "narration": "Read aloud",
+      "episode": "Podcast"
+    }
   }
 }
