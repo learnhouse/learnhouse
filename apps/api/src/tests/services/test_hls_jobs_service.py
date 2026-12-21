@@ -593,6 +593,32 @@ async def test_reconcile_gives_up_after_max_retries(monkeypatch, db, org, course
     assert r.pushed == [] and out["gaveup"] == 1
 
 
+async def _time_out(db, a):
+    a.extra_metadata = {"hls": {"status": "failed", "error": "timeout"}}
+    db.add(a)
+    await db.commit()
+
+
+def test_timed_out_job_is_settled():
+    assert hls_jobs.is_settled({"status": "failed", "error": "timeout"})
+    assert hls_jobs.is_settled({"status": "ready"})
+    assert not hls_jobs.is_settled({"status": "failed", "error": "exception"})
+    assert not hls_jobs.is_settled(None)
+
+
+async def test_reconcile_does_not_requeue_a_timed_out_job(monkeypatch, db, org, course, chapter, activity):
+    """A transcode that hit JOB_TIMEOUT_SECONDS would hit it again: it waits
+    for a new upload instead of being retried every reconcile pass."""
+    _bind_session(monkeypatch, db)
+    await _time_out(db, await _add_video_activity(db, org, course, "slow1", filename="a.mp4"))
+    await _add_video_activity(db, org, course, "fail2", filename="b.mp4", hls_status="failed")
+    r = _FakeRedis()
+    monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
+    out = await hls_jobs.reconcile_unfinished()
+    assert r.pushed == ["fail2"] and out["requeued"] == 1
+    assert "slow1" not in await hls_jobs._pending_targets()
+
+
 async def test_reconcile_no_redis(monkeypatch):
     monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: None)
     out = await hls_jobs.reconcile_unfinished()
@@ -930,3 +956,37 @@ async def test_upload_output_local_copy_skips_files_once_stopped(monkeypatch, tm
     release.set()
     await asyncio.sleep(0.2)
     assert len(copied) == 1
+
+
+async def test_reconcile_loads_only_activities_that_need_work(monkeypatch, db, org, course, chapter, activity):
+    """Settled and fileless hosted videos are filtered in SQL."""
+    from sqlalchemy import event
+
+    _bind_session(monkeypatch, db)
+    await _add_video_activity(db, org, course, "sql_ready", filename="a.mp4", hls_status="ready")
+    await _add_video_activity(db, org, course, "sql_gone", filename="b.mp4", hls_status="source_missing")
+    await _add_video_activity(db, org, course, "sql_nofile", filename=None, hls_status="failed")
+    await _add_video_activity(db, org, course, "sql_todo", filename="c.mp4")
+    await _add_video_activity(db, org, course, "sql_failed", filename="d.mp4", hls_status="failed")
+    # Falsy but present: SQL keeps it, the Python check still skips it.
+    empty = await _add_video_activity(db, org, course, "sql_empty", filename="x.mp4")
+    empty.content = {"filename": ""}
+    db.add(empty)
+    await db.commit()
+    db.expunge_all()
+
+    loaded: list[str] = []
+
+    def _on_load(target, context):
+        loaded.append(target.activity_uuid)
+
+    event.listen(Activity, "load", _on_load)
+    r = _FakeRedis()
+    monkeypatch.setattr(hls_jobs, "get_redis_client", lambda: r)
+    try:
+        await hls_jobs.reconcile_unfinished()
+    finally:
+        event.remove(Activity, "load", _on_load)
+
+    assert sorted(loaded) == ["sql_empty", "sql_failed", "sql_todo"]
+    assert sorted(r.pushed) == ["sql_failed", "sql_todo"]

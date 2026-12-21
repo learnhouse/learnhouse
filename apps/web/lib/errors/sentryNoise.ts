@@ -23,6 +23,15 @@ export function isClientNoise(message: string, frames: Frame[] = []): boolean {
   if (message.includes("(reading 'success')") && frames.some((f) => (f.function ?? '').includes('_worker'))) {
     return true
   }
+  // An injected listener hook can throw while React is registering a listener.
+  // Require both hook frames at the throw site to keep app tagName errors.
+  if (
+    message === "Cannot read properties of null (reading 'tagName')" &&
+    frames.at(-1)?.function === 'addEL_hook' &&
+    frames.at(-2)?.function === 'top.addEventListener'
+  ) {
+    return true
+  }
   return false
 }
 

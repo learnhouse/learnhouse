@@ -294,6 +294,36 @@ async def test_generate_crash_before_reserve_does_not_refund(bound, org, course,
     assert engine_mocks["refunds"] == []
 
 
+async def test_generate_without_speech_records_no_speech_quietly(bound, org, course, engine_mocks, monkeypatch, caplog):
+    """A silent or music-only video is not a crash: the job records it and
+    refunds the reservation without logging an error."""
+    async def _silent(*a, **k):
+        raise cj.cap.NoSpeechError("transcription produced no cues")
+
+    monkeypatch.setattr(cj.cap, "transcribe_to_vtt", _silent)
+    await _add(bound, org, course, "silent", captions=_enabled("fr"))
+    with caplog.at_level(logging.INFO, logger=cj.logger.name):
+        assert await cj.generate_activity_captions("silent") is False
+    cap = await _captions(bound, "silent")
+    assert cap["status"] == "failed" and cap["error"] == "no_speech"
+    assert engine_mocks["refunds"] == [2]
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+
+
+async def test_generate_without_audio_track_records_no_speech(bound, org, course, engine_mocks, monkeypatch, caplog):
+    async def _no_track(src, out):
+        raise cj.cap.NoSpeechError("no audio track")
+
+    monkeypatch.setattr(cj.cap, "extract_audio_chunks", _no_track)
+    await _add(bound, org, course, "mute", captions=_enabled("fr"))
+    with caplog.at_level(logging.INFO, logger=cj.logger.name):
+        assert await cj.generate_activity_captions("mute") is False
+    assert (await _captions(bound, "mute"))["error"] == "no_speech"
+    # Nothing was reserved yet, so nothing is refunded.
+    assert engine_mocks["refunds"] == []
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+
+
 async def test_generate_propagates_cancellation(bound, org, course, engine_mocks, monkeypatch):
     """Shutdown cancels jobs; the consumer re-queues them, so the job must not
     swallow the cancellation as a failure."""

@@ -220,6 +220,39 @@ async def test_requeue_stale_processing(monkeypatch, db, org, course, chapter, a
     assert n == 1 and pushed == ["stale"]
 
 
+async def test_requeue_stale_loads_only_processing_jobs(monkeypatch, db, org, course, chapter, activity):
+    """The reaper filters in SQL instead of loading every hosted video."""
+    from sqlalchemy import event
+
+    _bind_session(monkeypatch, db)
+    old = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
+    await _add_caption_activity(db, org, course, "proc_old", captions={"status": "processing", "updated_at": old})
+    await _add_caption_activity(db, org, course, "proc_nots", captions={"status": "processing"})
+    await _add_caption_activity(db, org, course, "done1", captions={"status": "ready"})
+    await _add_caption_activity(db, org, course, "failed1", captions={"status": "failed"})
+    await _add_caption_activity(db, org, course, "nocaps")
+    db.expunge_all()
+    loaded: list[str] = []
+
+    def _on_load(target, context):
+        loaded.append(target.activity_uuid)
+
+    pushed = []
+
+    class _R:
+        def rpush(self, k, v):
+            pushed.append(v)
+
+    monkeypatch.setattr(cj, "get_redis_client", lambda: _R())
+    event.listen(Activity, "load", _on_load)
+    try:
+        n = await cj._requeue_stale_processing(stale_after=1200)
+    finally:
+        event.remove(Activity, "load", _on_load)
+    assert sorted(loaded) == ["proc_nots", "proc_old"]
+    assert n == 2 and sorted(pushed) == ["proc_nots", "proc_old"]
+
+
 async def test_requeue_stale_no_redis(monkeypatch):
     monkeypatch.setattr(cj, "get_redis_client", lambda: None)
     assert await cj._requeue_stale_processing() == 0

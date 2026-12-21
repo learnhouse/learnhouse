@@ -82,6 +82,11 @@ async def _pause_drip(db_session: AsyncSession, org_id: int, to_plan: str) -> li
     rank = PLAN_HIERARCHY.index(to_plan) if to_plan in PLAN_HIERARCHY else 0
     if rank >= PLAN_HIERARCHY.index(required):
         return []
+    # Drip granted from the backoffice stays on whatever the plan.
+    from src.security.features_utils.plan_check import org_grant
+
+    if await org_grant(org_id, "drip", db_session):
+        return []
     paused: list[int] = []
     courses = (await db_session.execute(select(Course).where(Course.org_id == org_id))).scalars().all()
     for course in courses:
@@ -217,13 +222,18 @@ async def preview_downgrade(
     """What moving from ``from_plan`` to ``to_plan`` would change, before it
     happens: features that lock, courses that turn private, members and
     admins over the new limits (kept, but no new ones can be added)."""
+    from src.security.features_utils.grants import saas_grant
+    from src.services.orgs.org_config_lookup import get_session_org_config
     from src.services.orgs.plan_overview import FEATURE_AREAS, _plan_has
 
+    # A feature granted from the backoffice does not lock with the plan.
+    org_config = await get_session_org_config(db_session, org_id)
+    config = getattr(org_config, "config", None)
     features = [
         key
         for keys in FEATURE_AREAS.values()
         for key in keys
-        if _plan_has(from_plan, key) and not _plan_has(to_plan, key)
+        if _plan_has(from_plan, key) and not _plan_has(to_plan, key) and not saas_grant(config, key)
     ]
     cap = public_course_cap(to_plan)
     ranked = await rank_public_courses(db_session, org_id)
@@ -231,7 +241,7 @@ async def preview_downgrade(
     made_private = ranked[cap:] if cap else []
 
     drip_courses = 0
-    if "drip" not in features:
+    if "drip" not in features and not saas_grant(config, "drip"):
         from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS, PLAN_HIERARCHY
 
         if PLAN_HIERARCHY.index(to_plan) < PLAN_HIERARCHY.index(FEATURE_PLAN_REQUIREMENTS["drip"]):

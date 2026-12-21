@@ -1,6 +1,16 @@
 import { getAPIUrl } from '@services/config/config'
-import { RequestBodyWithAuthHeader, detailMessage } from '@services/utils/ts/requests'
+import { RequestBodyWithAuthHeader, detailMessage, getResponseMetadata } from '@services/utils/ts/requests'
 import type { CopilotSource } from '@/lib/copilot/sources'
+
+async function activityChatResponse(result: Response) {
+  const response = await getResponseMetadata(result)
+  return {
+    ...response,
+    errorMessage: response.success
+      ? ''
+      : detailMessage(response.data?.detail, response.HTTPmessage || `HTTP error ${response.status}`),
+  }
+}
 
 export async function startActivityAIChatSession(
   message: string,
@@ -15,22 +25,7 @@ export async function startActivityAIChatSession(
     `${getAPIUrl()}ai/start/activity_chat_session`,
     RequestBodyWithAuthHeader('POST', data, null, access_token)
   )
-  const json = await result.json()
-  if (result.status === 200) {
-    return {
-      success: true,
-      data: json,
-      status: result.status,
-      HTTPmessage: result.statusText,
-    }
-  } else {
-    return {
-      success: false,
-      data: json,
-      status: result.status,
-      HTTPmessage: result.statusText,
-    }
-  }
+  return activityChatResponse(result)
 }
 
 export async function sendActivityAIChatMessage(
@@ -49,22 +44,7 @@ export async function sendActivityAIChatMessage(
     RequestBodyWithAuthHeader('POST', data, null, access_token)
   )
 
-  const json = await result.json()
-  if (result.status === 200) {
-    return {
-      success: true,
-      data: json,
-      status: result.status,
-      HTTPmessage: result.statusText,
-    }
-  } else {
-    return {
-      success: false,
-      data: json,
-      status: result.status,
-      HTTPmessage: result.statusText,
-    }
-  }
+  return activityChatResponse(result)
 }
 
 // Streaming response types

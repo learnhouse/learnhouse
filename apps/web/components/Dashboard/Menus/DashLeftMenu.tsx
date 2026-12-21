@@ -731,13 +731,13 @@ function DashLeftMenu() {
                   <HoverMenuItem asChild>
                     <Link href="/dash/users/settings/usergroups" className={MENU_ITEM_CLASS}>
                       <UsersThree size={16} weight="duotone" />
-                      <span className="flex items-center">{t('dashboard.users.settings.tabs.usergroups')}<PlanBadge currentPlan={plan} requiredPlan="standard" variant="dark" /></span>
+                      <span className="flex items-center">{t('dashboard.users.settings.tabs.usergroups')}<PlanBadge currentPlan={plan} requiredPlan="standard" variant="dark" feature="usergroups" /></span>
                     </Link>
                   </HoverMenuItem>
                   <HoverMenuItem asChild>
                     <Link href="/dash/users/settings/roles" className={MENU_ITEM_CLASS}>
                       <Shield size={16} weight="duotone" />
-                      <span className="flex items-center">{t('dashboard.users.settings.tabs.roles')}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" /></span>
+                      <span className="flex items-center">{t('dashboard.users.settings.tabs.roles')}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" feature="roles" /></span>
                     </Link>
                   </HoverMenuItem>
                   <HoverMenuItem asChild>
@@ -804,7 +804,7 @@ function DashLeftMenu() {
                     <HoverMenuItem asChild>
                       <Link href="/dash/analytics" className={MENU_ITEM_CLASS}>
                         <ChartLine size={16} weight="duotone" />
-                        <span className="flex items-center">{t('analytics.tabs.advanced')}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" /></span>
+                        <span className="flex items-center">{t('analytics.tabs.advanced')}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" feature="course_analytics" /></span>
                       </Link>
                     </HoverMenuItem>
                   </HoverMenuContent>
@@ -904,19 +904,19 @@ function DashLeftMenu() {
                   <HoverMenuItem asChild>
                     <Link href="/dash/developers/api" className={MENU_ITEM_CLASS}>
                       <Key size={16} weight="duotone" />
-                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.api', { defaultValue: 'API Access' })}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" /></span>
+                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.api', { defaultValue: 'API Access' })}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" feature="api_access" /></span>
                     </Link>
                   </HoverMenuItem>
                   <HoverMenuItem asChild>
                     <Link href="/dash/developers/automations" className={MENU_ITEM_CLASS}>
                       <FlowArrow size={16} weight="duotone" />
-                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.automations', { defaultValue: 'Automations' })}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" /></span>
+                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.automations', { defaultValue: 'Automations' })}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" feature="webhooks" /></span>
                     </Link>
                   </HoverMenuItem>
                   <HoverMenuItem asChild>
                     <Link href="/dash/developers/domains" className={MENU_ITEM_CLASS}>
                       <LinkSimple size={16} weight="duotone" />
-                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.domains', { defaultValue: 'Domains' })}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" /></span>
+                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.domains', { defaultValue: 'Domains' })}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" feature="custom_domains" /></span>
                     </Link>
                   </HoverMenuItem>
                   <HoverMenuItem asChild>
@@ -928,7 +928,7 @@ function DashLeftMenu() {
                   <HoverMenuItem asChild>
                     <Link href="/dash/developers/sso" className={MENU_ITEM_CLASS}>
                       <Lock size={16} weight="duotone" />
-                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.sso', { defaultValue: 'SSO' })}<PlanBadge currentPlan={plan} requiredPlan="business" variant="dark" /></span>
+                      <span className="flex items-center">{t('dashboard.organization.settings.tabs.sso', { defaultValue: 'SSO' })}<PlanBadge currentPlan={plan} requiredPlan="business" variant="dark" feature="sso" /></span>
                     </Link>
                   </HoverMenuItem>
                 </HoverMenuContent>

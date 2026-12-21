@@ -413,6 +413,17 @@ async def test_tool_list_asks_for_the_org(db, org, other_org, both, sessions, ha
     assert "organization" in found["items"][0]["input_schema"]["required"]
 
 
+async def test_tool_list_batches_memberships_and_roles(db, org, other_org, both, sessions, handlers):
+    who = principal(both, org, other_org)
+    with patch.object(db, "execute", AsyncMock(wraps=db.execute)) as execute:
+        tools = (await handlers.list_tools(ctx_for(who), None)).tools
+
+    assert "where_am_i" in {tool.name for tool in tools}
+    sql = [str(call.args[0]) for call in execute.await_args_list]
+    assert sum("FROM userorganization" in statement for statement in sql) == 1
+    assert not any("FROM role" in statement for statement in sql)
+
+
 def test_no_tool_has_its_own_organization_argument():
     """The server takes `organization` off every call before the tool sees it."""
     for spec in get_mcp_registry().specs():
@@ -583,3 +594,63 @@ async def test_a_membership_left_by_a_deleted_org_is_ignored(db, org, other_org,
         await db.delete(row)
     await db.commit()
     assert await oauth.grant_org_ids(grant, db) == []
+
+
+
+def _per_org_lookups(statements):
+    """The selects that name a single organization: org, config or membership."""
+    single = ("organization.id = ", "organizationconfig.org_id = ", "userorganization.org_id = ")
+    return [s for s in statements if any(clause in s for clause in single)]
+
+
+async def _with_configs(db, *orgs):
+    for o in orgs:
+        db.add(OrganizationConfig(org_id=o.id, config={"config_version": "2.0"}, creation_date="", update_date=""))
+    await db.commit()
+
+
+async def test_looking_everywhere_loads_each_org_once(db, org, other_org, third_org, both, user_role, sessions, handlers):
+    await join(db, both, third_org, user_role.id)
+    await _with_configs(db, org, other_org, third_org)
+    who = principal(both, org, other_org, third_org)
+    with patch.object(db, "execute", AsyncMock(wraps=db.execute)) as execute:
+        found = await run(handlers, who, "search")
+        opened = await run(handlers, who, "fetch", course_uuid="course_9")
+    assert [o["organization"] for o in found["organizations"]] == ["other-org", "test-org", "third-org"]
+    assert opened["organization"] == "other-org"
+    sql = [" ".join(str(call.args[0]).split()) for call in execute.await_args_list]
+    assert _per_org_lookups(sql) == []
+    # Admin access still holds only where the member is an admin.
+    where = await h.Handlers._in_each_org(handlers, who)
+    assert [(here.org_id, here.can_admin, rows.org.slug) for here, _, rows in where] == [
+        (other_org.id, False, "other-org"), (org.id, True, "test-org"), (third_org.id, False, "third-org"),
+    ]
+
+
+async def test_resources_and_prompts_load_each_org_once(db, org, other_org, third_org, both, user_role, sessions, handlers):
+    await join(db, both, third_org, user_role.id)
+    await _with_configs(db, org, other_org, third_org)
+    who = principal(both, org, other_org, third_org)
+    with patch.object(db, "execute", AsyncMock(wraps=db.execute)) as execute:
+        resources = (await handlers.list_resources(ctx_for(who), None)).resources
+        prompts = (await handlers.list_prompts(ctx_for(who), None)).prompts
+    assert resources and prompts
+    sql = [" ".join(str(call.args[0]).split()) for call in execute.await_args_list]
+    assert _per_org_lookups(sql) == []
+
+
+async def test_preloaded_rows_follow_the_org_config(db, org, other_org, both, sessions):
+    await _with_configs(db, org)
+    who = principal(both, org, other_org)
+    rows = await srv.preload_org_rows(who, [org.id, other_org.id], db)
+    db.expunge_all()
+    loaded, config = await srv.open_org(db, org.id, rows[org.id])
+    assert loaded.slug == "test-org" and config == {"config_version": "2.0"}
+    assert (await srv.open_org(db, other_org.id, rows[other_org.id]))[1] == {}
+    token = MCPPrincipal(
+        user=APITokenUser(org_id=org.id, created_by_user_id=both.id), org_id=org.id, scopes=frozenset({"mcp:read"}),
+        kind="api_token", client_name="token", grant_uuid="", org_ids=(org.id, other_org.id),
+    )
+    assert {o: r.memberships for o, r in (await srv.preload_org_rows(token, [org.id, other_org.id], db)).items()} == {
+        org.id: [], other_org.id: [],
+    }

@@ -28,7 +28,7 @@ function pathHref(orgslug: string, path: Path) {
 
 function usePathCover(path: Path) {
   const org = useOrg() as any
-  return path.thumbnail_image ? getPathThumbnailMediaDirectory(org?.org_uuid, path.path_uuid, path.thumbnail_image) : null
+  return getPathThumbnailMediaDirectory(org?.org_uuid, path.path_uuid, path.thumbnail_image) || null
 }
 
 /**

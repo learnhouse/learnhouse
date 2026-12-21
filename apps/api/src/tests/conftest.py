@@ -564,6 +564,20 @@ def no_legacy_link_markers():
 
 
 @pytest.fixture(autouse=True)
+def no_org_config_redis():
+    """Keep the cross-request org config cache off any real Redis.
+
+    Gates read the org config through it on almost every request, and the
+    in-memory test database reuses org ids, so a local Redis would hand one
+    test the config another test wrote. Tests of the cache layer patch these
+    functions themselves.
+    """
+    with patch("src.services.orgs.cache.get_cached_org_config", return_value=None), \
+            patch("src.services.orgs.cache.set_cached_org_config"):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def analytics_queue():
     """Collect the events ``track()`` sends instead of handing them to EE.
 

@@ -42250,7 +42250,7 @@
           "tools/teaching"
         ],
         "summary": "Create assignment tasks",
-        "description": "Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct), short_answer, number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.\n\nTier: create. Toolset: teaching.\nToken right needed: assignments.action_create.",
+        "description": "Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer, number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.\n\nTier: create. Toolset: teaching.\nToken right needed: assignments.action_create.",
         "operationId": "tool_create_assignment_tasks",
         "parameters": [
           {
@@ -84169,6 +84169,19 @@
             "minLength": 1,
             "title": "Text",
             "description": "Question text."
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation",
+            "description": "Shown after grading when answers are revealed."
           },
           "options": {
             "items": {

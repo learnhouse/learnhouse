@@ -19,6 +19,9 @@ export interface DashTabItem {
   disabled?: boolean
   disabledTooltip?: React.ReactNode
   requiresPlan?: PlanLevel
+  // resolved_features key behind the tab: the plan badge hides when the org
+  // already has it (plan or grant). Optional; without it only the plan is compared.
+  feature?: string
   // Shows a small amber dot: the tab holds unsaved edits.
   dirty?: boolean
 }
@@ -130,7 +133,7 @@ export function DashTabBar({ tabs, className = '', prefetch = true }: DashTabBar
               <span className="shrink-0 [&>svg]:size-4"><TabIcon icon={tab.icon} /></span>
               <span className="flex items-center whitespace-nowrap">
                 {tab.label}
-                {tab.requiresPlan && <PlanBadge currentPlan={currentPlan} requiredPlan={tab.requiresPlan} />}
+                {tab.requiresPlan && <PlanBadge currentPlan={currentPlan} requiredPlan={tab.requiresPlan} feature={tab.feature} />}
               </span>
               {tab.dirty && (
                 <span

@@ -4,7 +4,30 @@
 // previous/next links, ordered by the _meta.json files next to the pages.
 import fs from 'node:fs'
 import path from 'node:path'
-import { docs } from '@/.source/server'
+import { defineCollections } from 'fumadocs-mdx/macro'
+import { z } from 'zod'
+
+// Docs content: every .mdx under content/. Navigation order comes from the
+// _meta.json files, read below (not by fumadocs).
+const docs = defineCollections({
+  type: 'doc',
+  dir: 'content',
+  async: false,
+  lastModified: true,
+  schema: z.object({
+    title: z.string().optional(),
+    description: z.string().optional(),
+    // The search result title (<title>, Open Graph, JSON-LD headline), when it
+    // should differ from the page heading and sidebar label. Used as-is,
+    // without the " – LearnHouse Docs" suffix, so it can hold the words
+    // people actually search for.
+    seoTitle: z.string().optional(),
+    // npm package the page documents (e.g. @learnhouse/react). Adds
+    // SoftwareSourceCode structured data so search and AI engines can tie
+    // the page to the package.
+    package: z.string().optional(),
+  }),
+})
 
 const SITE_URL = 'https://docs.learnhouse.app'
 
@@ -61,7 +84,7 @@ function extractFaq(toc, structured) {
 
 // ── Pages ────────────────────────────────────────────────────────────────
 
-const pages = docs.docs.map((doc) => {
+const pages = docs.entries.map((doc) => {
   const route = toRoute(doc.info.path)
   const h1 = doc.toc.find((item) => item.depth === 1)
   return {

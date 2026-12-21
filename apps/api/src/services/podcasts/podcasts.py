@@ -39,15 +39,15 @@ from src.security.backoffice import is_user_backoffice_staff
 from src.services.podcasts.thumbnails import upload_podcast_thumbnail
 from fastapi import HTTPException, Request, UploadFile, status
 from datetime import datetime
-from src.db.organization_config import OrganizationConfig
 
 
 async def _is_podcasts_feature_enabled(org_id: int, db_session: AsyncSession) -> bool:
     """Check if podcasts feature is enabled for the organization."""
     from src.security.features_utils.resolve import resolve_feature
 
-    statement = select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
-    org_config = (await db_session.execute(statement)).scalars().first()
+    from src.services.orgs.org_config_lookup import get_session_org_config
+
+    org_config = await get_session_org_config(db_session, org_id)
 
     if org_config is None:
         return False

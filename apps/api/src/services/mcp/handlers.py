@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from src.core.events.database import _async_session_factory
 from src.security.backoffice import block_backoffice_org_bypass
 from src.security.mcp_auth import MCPPrincipal, principal_from_request
+from src.security.org_auth import prime_user_org_rows
 from src.services.ai.tools.base import ActionTier, ToolOutcome, ToolSpec
 from src.security.org_scope import org_scope
 from src.services.ai.tools import known_toolsets
@@ -248,6 +249,14 @@ def invalid_fields(spec: ToolSpec, arguments: dict[str, Any]) -> list[dict] | No
 MAX_ORGS_AT_ONCE = 10
 
 
+async def _preload(principal: MCPPrincipal, orgs: list, db_session) -> dict[int, srv.OrgRows]:
+    """The rows each organization's own step starts from, for all of them at
+    once; nothing to batch with a single organization."""
+    if len(orgs) < 2:
+        return {}
+    return await srv.preload_org_rows(principal, [o.id for o in orgs], db_session)
+
+
 def _org_error(code: str, message: str, orgs: list) -> types.CallToolResult:
     return srv.error_result(code, message, organizations=[o.public() for o in orgs])
 
@@ -258,23 +267,27 @@ class Handlers:
 
     # ─── organizations ────────────────────────────────────────────────────
 
-    async def _in_each_org(self, principal: MCPPrincipal, wanted: str | None = None) -> list[tuple[MCPPrincipal, str]]:
-        """(connection acting in it, name) for every organization to look in,
-        or for the `wanted` one only."""
+    async def _in_each_org(
+        self, principal: MCPPrincipal, wanted: str | None = None
+    ) -> list[tuple[MCPPrincipal, str, srv.OrgRows | None]]:
+        """(connection acting in it, name, its preloaded rows) for every
+        organization to look in, or for the `wanted` one only."""
         if not principal.multi_org and wanted is None:
-            return [(principal, "")]
+            return [(principal, "", None)]
         async with _async_session_factory() as db_session:
             orgs = await srv.connected_orgs(principal, db_session)
             if wanted is not None:
                 found = srv.match_org(orgs, wanted)
                 orgs = [found] if found else []
+            orgs = orgs[:MAX_ORGS_AT_ONCE]
+            rows = await _preload(principal, orgs, db_session)
             return [
-                (await srv.act_in(principal, o.id, db_session), o.name) for o in orgs[:MAX_ORGS_AT_ONCE]
+                (await srv.act_in(principal, o.id, db_session), o.name, rows.get(o.id)) for o in orgs
             ]
 
     async def _choose_org(
         self, principal: MCPPrincipal, spec: ToolSpec, wanted: Any
-    ) -> MCPPrincipal | list[MCPPrincipal] | types.CallToolResult:
+    ) -> MCPPrincipal | list[tuple[MCPPrincipal, srv.OrgRows | None]] | types.CallToolResult:
         """Where a call acts: one organization, several for a search or fetch
         that names none, or the answer to return instead."""
         if _rate_limited(principal):
@@ -298,12 +311,15 @@ class Handlers:
                 return _org_error(
                     "organization_required", f"{spec.name} needs `organization`: this connection covers {len(orgs)}.", orgs
                 )
-            return [await srv.act_in(principal, o.id, db_session) for o in orgs]
+            rows = await _preload(principal, orgs, db_session)
+            return [(await srv.act_in(principal, o.id, db_session), rows.get(o.id)) for o in orgs]
 
     async def _orgs_overview(self, principal: MCPPrincipal, orgs: list, db_session) -> dict[str, Any]:
         """get_context for a connection that covers several organizations."""
         from src.security.org_auth import get_user_org_role
 
+        if principal.kind == "oauth":
+            await prime_user_org_rows(principal.user.id, [org.id for org in orgs], db_session)
         listed = []
         for org in orgs:
             here = await srv.act_in(principal, org.id, db_session)
@@ -319,15 +335,15 @@ class Handlers:
         }
 
     async def _call_in_each(
-        self, ctx: Any, params: types.CallToolRequestParams, principals: list[MCPPrincipal],
-        spec: ToolSpec, arguments: dict[str, Any],
+        self, ctx: Any, params: types.CallToolRequestParams,
+        principals: list[tuple[MCPPrincipal, srv.OrgRows | None]], spec: ToolSpec, arguments: dict[str, Any],
     ) -> types.CallToolResult:
         """search and fetch without an organization: fetch answers from the
         one that has the id, search puts every organization's answer together."""
         answers: list[dict] = []
         refusal: types.CallToolResult | None = None
-        for principal in principals:
-            result = await self._call_in_org(ctx, params, principal, spec, dict(arguments))
+        for principal, rows in principals:
+            result = await self._call_in_org(ctx, params, principal, spec, dict(arguments), rows)
             if result.is_error:
                 # Bad arguments are bad everywhere; a missing id is not.
                 if result.structured_content["error"]["code"] in ("invalid_args", "rate_limited"):
@@ -370,6 +386,8 @@ class Handlers:
         usable: set[str] = set()
         async with _async_session_factory() as db_session:
             orgs = await srv.connected_orgs(principal, db_session)
+            if principal.kind == "oauth":
+                await prime_user_org_rows(principal.user.id, [org.id for org in orgs], db_session)
             for org in orgs:
                 here = await srv.act_in(principal, org.id, db_session)
                 rights = await srv.member_role_rights(here, org.id, db_session)
@@ -514,7 +532,7 @@ class Handlers:
 
     async def _call_in_org(
         self, ctx: Any, params: types.CallToolRequestParams, principal: MCPPrincipal,
-        spec: ToolSpec, arguments: dict[str, Any],
+        spec: ToolSpec, arguments: dict[str, Any], rows: srv.OrgRows | None = None,
     ) -> types.CallToolResult | types.InputRequiredResult:
         """One call in the organization the principal acts in."""
         call = approvals.call_args(arguments)
@@ -524,7 +542,7 @@ class Handlers:
             return srv.error_result("rate_limited", "Too many calls in the last minute")
 
         async with _async_session_factory() as db_session:
-            org, config = await srv.load_org_and_config(db_session, principal.org_id)
+            org, config = await srv.open_org(db_session, principal.org_id, rows)
             if org is None:
                 return srv.error_result("org_not_found", "The connected organization no longer exists")
             # A rollback expires ORM rows; keep the id as a plain value.
@@ -661,14 +679,16 @@ class Handlers:
 
     # ─── resources ────────────────────────────────────────────────────────
 
-    async def _read_tool(self, principal: MCPPrincipal, name: str, args: dict) -> Any:
+    async def _read_tool(
+        self, principal: MCPPrincipal, name: str, args: dict, rows: srv.OrgRows | None = None
+    ) -> Any:
         """A resource read is the matching read tool, with the same gates as
         calling it: rate limit, org policy and whether this member may use it."""
         if _rate_limited(principal):
             raise MCPError(_RESOURCE_NOT_FOUND, "Too many calls in the last minute")
         spec = self.registry.get(name)
         async with _async_session_factory() as db_session:
-            org, config = await srv.load_org_and_config(db_session, principal.org_id)
+            org, config = await srv.open_org(db_session, principal.org_id, rows)
             if org is None or spec is None or not srv.mcp_allowed(config):
                 raise MCPError(_RESOURCE_NOT_FOUND, "Resource not available")
             blocked = await _apply_org_policy(principal, org.id, db_session)
@@ -688,18 +708,18 @@ class Handlers:
     async def _read_anywhere(self, principal: MCPPrincipal, name: str, args: dict, wanted: str | None = None) -> Any:
         """_read_tool in the first organization that has what is asked for."""
         missing: MCPError | None = None
-        for here, _name in await self._in_each_org(principal, wanted):
+        for here, _name, rows in await self._in_each_org(principal, wanted):
             try:
-                return await self._read_tool(here, name, args)
+                return await self._read_tool(here, name, args, rows)
             except MCPError as e:
                 missing = missing or e
         raise missing or MCPError(_RESOURCE_NOT_FOUND, "Resource not available")
 
-    async def _open_org(self, principal: MCPPrincipal) -> tuple[Any, dict, Any] | None:
+    async def _open_org(self, principal: MCPPrincipal, rows: srv.OrgRows | None = None) -> tuple[Any, dict, Any] | None:
         """(org id, config, role rights) while the connected org exists and
         allows AI app connections; None otherwise."""
         async with _async_session_factory() as db_session:
-            org, config = await srv.load_org_and_config(db_session, principal.org_id)
+            org, config = await srv.open_org(db_session, principal.org_id, rows)
             if org is None or not srv.mcp_allowed(config):
                 return None
             org_id = org.id
@@ -711,8 +731,8 @@ class Handlers:
         if principal is None:
             return types.ListResourcesResult(resources=[])
         places = [
-            (here, name) for here, name in await self._in_each_org(principal)
-            if await self._open_org(here) is not None
+            (here, name, rows) for here, name, rows in await self._in_each_org(principal)
+            if await self._open_org(here, rows) is not None
         ]
         if not places:
             return types.ListResourcesResult(resources=[])
@@ -725,8 +745,8 @@ class Handlers:
             if resource.arg is None:
                 # The block catalog is the same everywhere; the overview and
                 # branding are each organization's own.
-                per_org = places if resource.reader != "static" else [(principal, "")]
-                for here, name in per_org:
+                per_org = places if resource.reader != "static" else [(principal, "", None)]
+                for here, name, _rows in per_org:
                     slug = slugs.get(here.org_id) if name else None
                     listed.append(
                         types.Resource(
@@ -750,10 +770,10 @@ class Handlers:
             if resource.listed_by is None:
                 continue
             tool, args = resource.listed_by
-            for here, org_name in places:
+            for here, org_name, rows in places:
                 slug = slugs.get(here.org_id) if org_name else None
                 try:
-                    found = await self._read_tool(here, tool, dict(args))
+                    found = await self._read_tool(here, tool, dict(args), rows)
                 except MCPError:
                     continue
                 for item in (found or {}).get("items") or []:
@@ -805,7 +825,7 @@ class Handlers:
         resource, ident = parsed
         wanted = uri_organization(uri)
         if resource.reader == "static":
-            if not any([await self._open_org(here) for here, _ in await self._in_each_org(principal)]):
+            if not any([await self._open_org(here, rows) for here, _, rows in await self._in_each_org(principal)]):
                 raise MCPError(_RESOURCE_NOT_FOUND, "Resource not available")
             try:
                 text = static_text(resource, ident)
@@ -866,8 +886,8 @@ class Handlers:
             return lambda p: True
         # With several organizations, what any one of them allows.
         filters = []
-        for here, _name in await self._in_each_org(principal):
-            opened = await self._open_org(here)
+        for here, _name, rows in await self._in_each_org(principal):
+            opened = await self._open_org(here, rows)
             if opened is None:
                 continue
             org_id, config, rights = opened
@@ -931,9 +951,9 @@ class Handlers:
             return empty
         values: list[str] = []
         has_more = False
-        for here, _name in await self._in_each_org(principal):
+        for here, _name, rows in await self._in_each_org(principal):
             try:
-                found = await self._read_tool(here, tool, args)
+                found = await self._read_tool(here, tool, args, rows)
             except MCPError:
                 continue
             values += [v for v in completion_values(found, by=by) if v not in values]

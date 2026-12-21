@@ -153,6 +153,7 @@ class QuizOption(BaseModel):
 
 class QuizQuestion(BaseModel):
     text: str = Field(..., min_length=1, max_length=1000, description="Question text.")
+    explanation: str | None = Field(None, max_length=2000, description="Shown after grading when answers are revealed.")
     options: list[QuizOption] = Field(
         ..., min_length=2, max_length=10, description="2 to 10 options; mark at least one correct."
     )
@@ -388,6 +389,7 @@ def _storage_contents(content: BaseModel, previous: dict | None = None) -> dict:
                     "questionText": q.text,
                     "response_type": response,
                     "options": options,
+                    **({"explanation": q.explanation} if q.explanation else {}),
                 }
             )
         mode = GRADING_MODE_PARTIAL_CREDIT if content.partial_credit else GRADING_MODE_ALL_OR_NOTHING
@@ -488,13 +490,14 @@ def _simple_contents(task_type: AssignmentTaskTypeEnum, contents: Any, with_keys
                 if with_keys:
                     option["correct"] = bool(o.get("assigned_right_answer"))
                 options.append(option)
-            questions.append(
-                {
-                    "text": clip(q.get("questionText") or "", results.DETAIL_TEXT),
-                    "response_type": resolve_response_type(q),
-                    "options": options,
-                }
-            )
+            question = {
+                "text": clip(q.get("questionText") or "", results.DETAIL_TEXT),
+                "response_type": resolve_response_type(q),
+                "options": options,
+            }
+            if with_keys and q.get("explanation"):
+                question["explanation"] = clip(q["explanation"], 2000)
+            questions.append(question)
         return {"questions": questions, "partial_credit": resolve_grading_mode(c) == GRADING_MODE_PARTIAL_CREDIT}
     if task_type == AssignmentTaskTypeEnum.FORM:
         questions = []
@@ -1634,8 +1637,8 @@ SPECS: list[ToolSpec] = [
         name="create_assignment_tasks",
         description=(
             "Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks "
-            "its fields: quiz (questions with options marked correct), short_answer (matched against accepted "
-            "answers), written_answer (an open question that AI or a teacher grades), number_answer, form (blanks), file_submission, code (tests), custom. Ids are "
+            "its fields: quiz (questions with options marked correct and an optional explanation), short_answer (matched against "
+            "accepted answers), written_answer (an open question that AI or a teacher grades), number_answer, form (blanks), file_submission, code (tests), custom. Ids are "
             "generated for you."
         ),
         params_model=CreateAssignmentTasksParams,

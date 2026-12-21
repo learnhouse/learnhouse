@@ -146,7 +146,7 @@ def token_may(ctx: ToolContext, bucket: str, action: AccessAction = AccessAction
 async def _require_pro_for_token(ctx: ToolContext) -> None:
     """The admin API (the only HTTP way a token reads progress) needs Pro."""
     plan = await get_org_plan(ctx.org.id, ctx.db_session)
-    if not plan_meets_requirement(plan, "pro"):
+    if not plan_meets_requirement(plan, "pro") and not await plan_check.org_grant(ctx.org.id, "api_tokens", ctx.db_session):
         raise HTTPException(
             status_code=403,
             detail="Reading learner progress with an API token needs a Pro plan or higher.",
@@ -929,7 +929,10 @@ async def _audit_gate(ctx: ToolContext) -> str | None:
         await verify_org_admin(acting_id, ctx.org.id, ctx.db_session)
         # Looked up on the module so tests can pin the deployment mode.
         if plan_check._check_mode_bypass("analytics_advanced") is None:
-            if not plan_meets_requirement(await get_org_plan(ctx.org.id, ctx.db_session), "pro"):
+            plan = await get_org_plan(ctx.org.id, ctx.db_session)
+            if not plan_meets_requirement(plan, "pro") and not await plan_check.org_grant(
+                ctx.org.id, "analytics_advanced", ctx.db_session
+            ):
                 return "Student audit & analytics requires a Pro plan or higher."
     except HTTPException as e:
         return str(e.detail)

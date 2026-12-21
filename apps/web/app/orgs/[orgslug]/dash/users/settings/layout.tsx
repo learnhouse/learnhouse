@@ -74,21 +74,22 @@ export default function UsersSettingsLayout(props: { children: React.ReactNode; 
     key: string,
     label: string,
     icon: React.ReactNode,
-    requiresPlan?: PlanLevel
-  ): DashTabItem => ({ key, label, icon, href: `${base}/${key}`, active: segment === key, requiresPlan })
+    requiresPlan?: PlanLevel,
+    feature?: string
+  ): DashTabItem => ({ key, label, icon, href: `${base}/${key}`, active: segment === key, requiresPlan, feature })
 
   const tabs: DashTabItem[] = [
     tab('users', t('dashboard.users.settings.tabs.users'), <Users size={16} />),
-    tab('usergroups', t('dashboard.users.settings.tabs.usergroups'), <UsersThree size={16} />, 'standard'),
-    tab('roles', t('dashboard.users.settings.tabs.roles'), <Shield size={16} />, 'pro'),
+    tab('usergroups', t('dashboard.users.settings.tabs.usergroups'), <UsersThree size={16} />, 'standard', 'usergroups'),
+    tab('roles', t('dashboard.users.settings.tabs.roles'), <Shield size={16} />, 'pro', 'roles'),
     tab('signups', t('dashboard.users.settings.tabs.signups_invite'), <UserPlus size={16} />),
     tab('sign-in', t('dashboard.users.settings.tabs.sign_in', { defaultValue: 'Sign-in' }), <Key size={16} />),
     // SCIM provisioning and audit logs are Enterprise code: hidden in OSS
     // (getUpgradeUrl() is null there, so their upgrade card would be a dead end).
-    ...(isFeatureAvailable('scim') ? [tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business')] : []),
+    ...(isFeatureAvailable('scim') ? [tab('provisioning', t('hr.scim.tab'), <ArrowsClockwise size={16} />, 'business', 'scim')] : []),
     ...(canManageOrg ? [tab('reports', t('dashboard.users.settings.tabs.reports'), <Flag size={16} />)] : []),
     tab('two-factor', t('dashboard.users.settings.tabs.two_factor', { defaultValue: 'Two-factor' }), <ShieldCheck size={16} />),
-    ...(isFeatureAvailable('audit_logs') ? [tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business')] : []),
+    ...(isFeatureAvailable('audit_logs') ? [tab('audit-logs', t('dashboard.users.settings.tabs.audit_logs'), <ClipboardText size={16} />, 'business', 'audit_logs')] : []),
   ]
 
   return (

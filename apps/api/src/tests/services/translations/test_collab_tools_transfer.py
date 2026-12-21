@@ -7,9 +7,11 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
+from sqlalchemy import text
 from sqlmodel import select
 
 from src.db.courses.translations import ActivityTranslation, CourseTranslation
+from src.db.users import APITokenUser
 from src.routers.courses import translations as tr_router
 from src.routers.courses.activities import collab as collab_router
 from src.services.ai.tools import build_registry, run_tool
@@ -162,6 +164,112 @@ class TestTools:
         assert v["type"] == "view" and v["components"][1]["rows"][0]["status"] == "Published"
         out = await run_tool(reg, "remove_course_language", {"course_uuid": "course_test", "locale": "fr", "confirm": True}, ctx)
         assert out.status in ("executed", "denied", "pending")
+
+    @pytest.mark.parametrize("use_token", [False, True])
+    @pytest.mark.parametrize("write_kind", ["segments", "name", "course"])
+    async def test_translation_write_records_acting_user(
+        self, db, org, admin_user, page, video, use_token, write_kind,
+    ):
+        reg = build_registry()
+        admin_ctx = _ctx(db, org, admin_user)
+        out = await run_tool(reg, "add_course_language", {"course_uuid": "course_test", "locale": "fr"}, admin_ctx)
+        assert out.status == "executed", out.result
+        # The shared SQLite fixture does not enforce foreign keys by default.
+        # Use the production constraint here to reproduce the reported failure.
+        await db.commit()
+        await db.execute(text("PRAGMA foreign_keys=ON"))
+        try:
+            assert (await db.execute(text("PRAGMA foreign_keys"))).scalar_one() == 1
+            user = admin_user
+            if use_token:
+                # The token id deliberately has no corresponding User row.
+                user = APITokenUser(
+                    id=999, org_id=org.id, created_by_user_id=admin_user.id,
+                    rights={"courses": {"action_read": True, "action_update": True}},
+                )
+            ctx = _ctx(db, org, user)
+            if write_kind == "course":
+                out = await run_tool(reg, "update_course_translation", {
+                    "course_uuid": "course_test", "locale": "fr", "name": "Cours",
+                }, ctx)
+                assert out.status == "executed", out.result
+                row = (await db.execute(select(CourseTranslation).where(
+                    CourseTranslation.course_id == page.course_id, CourseTranslation.locale == "fr",
+                ))).scalars().one()
+            else:
+                activity = page if write_kind == "segments" else video
+                args = {"activity_uuid": activity.activity_uuid, "locale": "fr", "name": "Titre"}
+                if write_kind == "segments":
+                    info = await run_tool(reg, "get_activity_translation", {
+                        "activity_uuid": activity.activity_uuid, "locale": "fr",
+                    }, ctx)
+                    assert info.status == "executed", info.result
+                    args["source_hash"] = info.result["source_hash"]
+                    args["segments"] = {
+                        s["id"]: "FR " + s["text"] for s in info.result["segments"] if s["kind"] == "attr"
+                    }
+                    assert args["segments"]
+                out = await run_tool(reg, "write_activity_translation", args, ctx)
+                assert out.status == "executed", out.result
+                row = (await db.execute(select(ActivityTranslation).where(
+                    ActivityTranslation.activity_id == activity.id, ActivityTranslation.locale == "fr",
+                ))).scalars().one()
+            assert row.name == ("Cours" if write_kind == "course" else "Titre")
+            assert row.updated_by_id == admin_user.id
+        finally:
+            await db.execute(text("PRAGMA foreign_keys=OFF"))
+
+    async def test_token_with_missing_or_zero_creator_falls_back_to_null_actor(
+        self, db, org, page, video,
+    ):
+        reg = build_registry()
+        await db.commit()
+        await db.execute(text("PRAGMA foreign_keys=ON"))
+        try:
+            for idx, creator_id in enumerate((0, 88888)):
+                locale = "de" if idx == 0 else "es"
+                token = APITokenUser(
+                    id=999, org_id=org.id, created_by_user_id=creator_id,
+                    rights={"courses": {"action_read": True, "action_update": True}},
+                )
+                ctx = _ctx(db, org, token)
+                out = await run_tool(reg, "add_course_language", {"course_uuid": "course_test", "locale": locale}, ctx)
+                assert out.status == "executed", out.result
+                out = await run_tool(reg, "write_activity_translation", {
+                    "activity_uuid": video.activity_uuid, "locale": locale, "name": "Titel",
+                }, ctx)
+                assert out.status == "executed", out.result
+                row = (await db.execute(select(ActivityTranslation).where(
+                    ActivityTranslation.activity_id == video.id, ActivityTranslation.locale == locale,
+                ))).scalars().one()
+                assert row.updated_by_id is None
+        finally:
+            await db.execute(text("PRAGMA foreign_keys=OFF"))
+
+    async def test_readonly_token_cannot_write_translation(self, db, org, admin_user, page):
+        reg = build_registry()
+        out = await run_tool(reg, "add_course_language", {"course_uuid": "course_test", "locale": "fr"}, _ctx(db, org, admin_user))
+        assert out.status == "executed", out.result
+        token = APITokenUser(
+            id=999, org_id=org.id, created_by_user_id=admin_user.id,
+            rights={"courses": {"action_read": True, "action_update": False}},
+        )
+        ctx = _ctx(db, org, token)
+        out = await run_tool(reg, "write_activity_translation", {
+            "activity_uuid": page.activity_uuid, "locale": "fr", "name": "Denied",
+        }, ctx)
+        assert out.status == "denied"
+        assert (await db.execute(select(ActivityTranslation).where(
+            ActivityTranslation.activity_id == page.id, ActivityTranslation.locale == "fr",
+        ))).scalars().first() is None
+        out = await run_tool(reg, "update_course_translation", {
+            "course_uuid": "course_test", "locale": "fr", "name": "Denied",
+        }, ctx)
+        assert out.status == "denied"
+        row = (await db.execute(select(CourseTranslation).where(
+            CourseTranslation.course_id == page.course_id, CourseTranslation.locale == "fr",
+        ))).scalars().one()
+        assert row.name != "Denied"
 
     async def test_tool_limits_and_approval_needs(self, db, org, admin_user, page):
         from src.services.ai.tools import translations as t

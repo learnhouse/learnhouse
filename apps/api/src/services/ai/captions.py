@@ -40,6 +40,15 @@ TRANSCRIBE_CONCURRENCY = 3
 _TS = r"(?:\d+:)?\d{1,2}:\d{2}[.,]\d{3}"
 _CUE_TIME_RE = re.compile(rf"({_TS})\s*-->\s*({_TS})")
 
+# What ffmpeg prints when ``-vn`` leaves nothing to write: the source has no
+# audio track (a screen recording or a silent clip).
+_NO_AUDIO_STREAM = "does not contain any stream"
+
+
+class NoSpeechError(ValueError):
+    """The media has nothing to caption: no audio track, or no speech in it
+    (silence, music). An expected outcome for some uploads, not a failure."""
+
 
 # --------------------------------------------------------------------------
 # ffmpeg audio extraction
@@ -86,7 +95,8 @@ async def extract_audio_chunks(src_path: str, out_dir: str) -> list[str]:
     """Extract mono 16 kHz MP3 audio and split it into CHUNK_SECONDS segments.
 
     Returns the ordered list of chunk file paths (chunk N covers
-    [N*CHUNK_SECONDS, (N+1)*CHUNK_SECONDS)). Empty list on failure.
+    [N*CHUNK_SECONDS, (N+1)*CHUNK_SECONDS)). Empty list on failure. Raises
+    NoSpeechError when the source has no audio track.
     """
     pattern = os.path.join(out_dir, "chunk_%04d.mp3")
     rc, _, stderr = await asyncio.to_thread(
@@ -96,6 +106,8 @@ async def extract_audio_chunks(src_path: str, out_dir: str) -> list[str]:
          "-f", "segment", "-segment_time", str(CHUNK_SECONDS), pattern],
         AUDIO_EXTRACT_TIMEOUT_S,
     )
+    if rc != 0 and _NO_AUDIO_STREAM in (stderr or b"").decode(errors="replace"):
+        raise NoSpeechError("no audio track")
     if rc != 0:
         logger.error("Caption audio extraction failed (rc=%s): %s", rc, (stderr or b"").decode()[:400])
         return []
@@ -266,8 +278,8 @@ async def transcribe_to_vtt(
 ) -> str:
     """Transcribe ordered audio chunks and stitch into one WebVTT document.
 
-    Chunk N's timestamps are offset by N*CHUNK_SECONDS. Raises ValueError if the
-    result has no cues (nothing usable transcribed).
+    Chunk N's timestamps are offset by N*CHUNK_SECONDS. Raises NoSpeechError if
+    the result has no cues (nothing usable transcribed).
     """
     if not audio_chunks:
         raise ValueError("no audio to transcribe")
@@ -281,7 +293,7 @@ async def transcribe_to_vtt(
     pieces = [shift_vtt(vtt, i * CHUNK_SECONDS) for i, vtt in enumerate(vtts)]
     merged = merge_vtt_chunks(pieces)
     if not has_cues(merged):
-        raise ValueError("transcription produced no cues")
+        raise NoSpeechError("transcription produced no cues")
     return merged
 
 

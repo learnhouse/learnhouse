@@ -623,7 +623,62 @@ async def load_org_and_config(
             select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
         )
     ).scalars().first()
+    # The org policy gates read the same row: keep it for them.
+    from src.services.orgs.org_config_lookup import remember_org_config
+
+    remember_org_config(db_session, org_id, row)
     return org, (row.config or {}) if row else {}
+
+
+@dataclass
+class OrgRows:
+    """The rows every per-organization step starts from (the organization,
+    its config, the member's memberships), loaded for all organizations of a
+    request at once. Each step runs in its own session and adopts them there
+    instead of selecting them again."""
+
+    org: Organization
+    config: OrganizationConfig | None
+    user_id: int | None = None
+    memberships: list = field(default_factory=list)
+
+
+async def preload_org_rows(principal: MCPPrincipal, org_ids: list[int], db_session) -> dict[int, OrgRows]:
+    """{org_id: OrgRows} for several organizations: three queries in all."""
+    from src.security.org_auth import load_user_org_pairs
+
+    orgs = (await db_session.execute(select(Organization).where(Organization.id.in_(org_ids)))).scalars().all()
+    configs = {
+        row.org_id: row
+        for row in (
+            await db_session.execute(select(OrganizationConfig).where(OrganizationConfig.org_id.in_(org_ids)))
+        ).scalars().all()
+    }
+    user_id, memberships = None, {}
+    if principal.kind == "oauth":
+        user_id = principal.user.id
+        memberships = await load_user_org_pairs(user_id, org_ids, db_session)
+    return {
+        org.id: OrgRows(org, configs.get(org.id), user_id, memberships.get(org.id, []))
+        for org in orgs
+    }
+
+
+async def open_org(db_session, org_id: int, rows: OrgRows | None = None) -> tuple[Organization | None, dict]:
+    """``load_org_and_config``, taken from preloaded rows when there are some."""
+    if rows is None:
+        return await load_org_and_config(db_session, org_id)
+    from src.security.org_auth import adopt_user_org_pairs
+    from src.services.orgs.org_config_lookup import remember_org_config
+
+    org = await db_session.merge(rows.org, load=False)
+    config = None
+    if rows.config is not None:
+        config = await db_session.merge(rows.config, load=False)
+        remember_org_config(db_session, org_id, config)
+    if rows.user_id is not None:
+        await adopt_user_org_pairs(rows.user_id, org_id, rows.memberships, db_session)
+    return org, (config.config or {}) if config else {}
 
 
 @dataclass(frozen=True)

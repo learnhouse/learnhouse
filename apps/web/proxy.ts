@@ -2,6 +2,7 @@ import { getAPIUrl } from './services/config/config'
 import { NextResponse, userAgent } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isThirdPartyRelayPath, withoutCredentialHeaders } from './lib/thirdPartyRelay'
+import { isScannerProbe } from './lib/routing/scannerProbe'
 import { landingDecision, threadRedirect } from './lib/seo/legacyRedirect'
 import { orgMovedTarget } from './lib/routing/orgMoved'
 import { healSessionMarker } from './lib/auth/sessionMarker'
@@ -275,16 +276,22 @@ export const config = {
      * 5. /examples and /emails (inside /public; /emails holds email images)
      * 6. all root files inside /public (e.g. /favicon.ico)
      * 7. /embed (activity embeds)
-     * 8. /lhrel (PostHog reverse proxy; must reach the next.config rewrite
-     *    untouched; otherwise the middleware mis-routes it and ingestion 404s.
-     *    Named neutrally because filter lists target PostHog's usual /ingest)
+     * 8. /lhrel (PostHog relay). Ingestion is a route handler that strips
+     *    credentials itself: running the proxy for it made Next buffer every
+     *    upload's whole body before forwarding it.
      *
-     * /lhrel and /monitoring are matched again below on their own, only so
-     * the credentials can be stripped before the rewrite forwards them.
+     * /lhrel/static (a GET-only rewrite) and /monitoring (the Sentry tunnel
+     * rewrite) are matched again below on their own, only so the credentials
+     * can be stripped before the rewrite forwards them.
      */
     '/((?!api|_next|fonts|umami|lhrel|examples|emails/|embed|monitoring|[\\w-]+\\.\\w+).*)',
-    '/lhrel/:path*',
+    '/lhrel/static/:path*',
     '/monitoring/:path*',
+    // Scanner probes for server files (/wp-config.php, /site.sql, ...). Root
+    // files skip the pattern above, so without this they rendered the 404
+    // page; the proxy answers them with a plain 404. Same list as
+    // PROBE_EXTENSIONS in lib/routing/scannerProbe.ts.
+    '/((?!api/|_next/).*\\.(?:php|php3|php4|php5|php7|phtml|asp|aspx|ashx|jsp|cgi|env|sql|bak|old|orig|swp|config|tfstate|zip|tar|gz|tgz|rar|7z))',
     '/sitemap.xml',
     '/robots.txt',
     // Per-org feeds, llms.txt, manifest, IndexNow key, Markdown home (see lib/seo/publicRoutes).
@@ -321,6 +328,14 @@ async function route(req: NextRequest) {
   // let the rewrite run; no tenancy routing applies to them.
   if (isThirdPartyRelayPath(req.nextUrl.pathname)) {
     return NextResponse.next({ request: { headers: withoutCredentialHeaders(req.headers) } })
+  }
+  // /.env, /wp-config.php and the like: a plain 404 without tenant lookups or
+  // a page render (see lib/routing/scannerProbe).
+  if (isScannerProbe(req.nextUrl.pathname)) {
+    return new NextResponse('Not Found', {
+      status: 404,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    })
   }
 
   const instance = await getInstanceInfo()

@@ -584,7 +584,7 @@ function Editor(props: EditorProps) {
   const versioningControls = {
     enabled: canUseVersioning,
     badge: canUseVersioning ? undefined : (
-      <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.versioning?.required_plan || 'pro') as PlanLevel} size="sm" />
+      <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.versioning?.required_plan || 'pro') as PlanLevel} size="sm" feature="versioning" />
     ),
   }
 
@@ -729,7 +729,7 @@ function Editor(props: EditorProps) {
                       >
                         <AIMark size={20} alt="" className="opacity-50 grayscale" />
                         <span>{t('editor.ai_editor')}</span>
-                        <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" />
+                        <PlanBadge currentPlan={currentPlan} requiredPlan={(rf?.ai?.required_plan || 'standard') as PlanLevel} size="sm" feature="ai" />
                       </div>
                     )}
                   </div>

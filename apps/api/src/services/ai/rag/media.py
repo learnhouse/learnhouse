@@ -45,6 +45,8 @@ class TranscriptStatus:
     FAILED = "failed"
     DISABLED = "disabled"
     NO_CREDITS = "skipped_no_credits"
+    # No audio track, or nothing in it was speech. Final for this file.
+    NO_SPEECH = "no_speech"
 
 
 @dataclass(frozen=True)
@@ -174,6 +176,12 @@ async def transcribe(media: Media) -> bool:
         if meter is not None and not meter.settled:
             await meter.settle(failed=True)
         raise
+    except cap.NoSpeechError as e:
+        logger.info("RAG: no speech to index in %s (%s)", media.source_key, e)
+        await _set_status(media, TranscriptStatus.NO_SPEECH)
+        if meter is not None and not meter.settled:
+            await meter.settle(failed=True)
+        return False
     except Exception as e:
         logger.error("RAG: transcription failed for %s: %s", media.source_key, e)
         await _set_status(media, TranscriptStatus.FAILED, error="exception")

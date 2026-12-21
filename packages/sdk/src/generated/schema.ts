@@ -12743,7 +12743,7 @@ export interface paths {
         put?: never;
         /**
          * Create assignment tasks
-         * @description Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct), short_answer, number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.
+         * @description Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer, number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.
          *
          *     Tier: create. Toolset: teaching.
          *     Token right needed: assignments.action_create.
@@ -29017,6 +29017,11 @@ export interface components {
              * @description Question text.
              */
             text: string;
+            /**
+             * Explanation
+             * @description Shown after grading when answers are revealed.
+             */
+            explanation?: string | null;
             /**
              * Options
              * @description 2 to 10 options; mark at least one correct.

@@ -30,6 +30,7 @@ import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { ContentLanguageSwitcher, TranslationFallbackNotice, contentLangProps } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
 import { courseDefaultLocale, servedLocale, showsTranslationFallback } from '@/lib/contentLanguage'
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'
+import { startViewTransition } from '@/lib/viewTransition'
 import CourseAccessError from '@components/Objects/Courses/CourseAccessError/CourseAccessError'
 import { useMediaQuery } from 'usehooks-ts'
 import PaidCourseActivityDisclaimer from '@ee/components/Payments/PaidCourseActivityDisclaimer'
@@ -428,10 +429,8 @@ function ActivityClient(props: ActivityClientProps) {
     const apply = () => writeFocusPref(isPhone, value)
     // A cross-fade between the two layouts where the browser can do it, and
     // an instant switch for reduced motion.
-    const doc = document as Document & { startViewTransition?: (_cb: () => void) => unknown }
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(apply))
-    else apply()
+    if (reduce || !startViewTransition(() => flushSync(apply))) apply()
   }, [isPhone]);
   const { contributorStatus } = useContributorStatus(courseuuid);
   const router = useRouter();

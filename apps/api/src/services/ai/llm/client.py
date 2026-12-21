@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import logging
-from typing import Any, AsyncGenerator, AsyncIterator, Callable, Optional, Sequence, Type, Union
+from typing import Any, AsyncGenerator, AsyncIterator, Callable, Optional, Sequence, Union
 
 from pydantic_ai import Agent
 from pydantic_ai.messages import (
@@ -26,6 +26,7 @@ from pydantic_ai.messages import (
     VideoUrl,
 )
 from pydantic_ai.models import Model
+from pydantic_ai.output import OutputSpec
 from pydantic_ai.settings import ModelSettings
 
 from src.services.ai.llm.provider import build_model
@@ -158,7 +159,7 @@ async def generate(
     user_prompt: UserPrompt,
     system_prompt: Optional[str] = None,
     history: Any = None,
-    output_type: Type[Any] = str,
+    output_type: OutputSpec[Any] = str,
     max_tokens: Optional[int] = None,
     temperature: Optional[float] = None,
     timeout: float = DEFAULT_TIMEOUT,

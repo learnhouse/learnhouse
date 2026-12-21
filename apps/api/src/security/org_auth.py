@@ -30,49 +30,78 @@ def _expired(row) -> bool:
         return False
 
 
-async def get_user_org_rows(user_id: int, org_id: int, db_session: AsyncSession) -> list[UserOrganization]:
-    """Every membership row the user has in the org (normally exactly one).
+def _membership_cache(db_session: AsyncSession) -> dict:
+    cache = getattr(db_session, "_user_org_cache", None)
+    if not isinstance(cache, dict):
+        cache = db_session._user_org_cache = {}
+    return cache
 
-    Membership, admin status and role lookups all start from these rows, and a
-    single request asks several of those questions about the same user and org.
-    Memoized per session so they share one query. Does NOT check backoffice.
-    """
-    _cache = getattr(db_session, '_user_org_cache', None)
-    if _cache is None:
-        db_session._user_org_cache = {}
-        _cache = db_session._user_org_cache
-    key = (user_id, org_id)
-    # A rollback (or a commit) since expires the rows: reading one then would
-    # load it outside an await and fail, so load them again.
-    if key in _cache and not any(_expired(row) for row in _cache[key]):
-        return _cache[key]
-    # Each row's role comes along: the role check that usually follows needs it.
+
+def _remembered(user_id: int, org_id: int, db_session: AsyncSession) -> Optional[list[UserOrganization]]:
+    """The memoized rows, or None. A rollback (or a commit) since expires them:
+    reading one then would load it outside an await and fail, so load again."""
+    rows = _membership_cache(db_session).get((user_id, org_id))
+    return None if rows is None or any(_expired(row) for row in rows) else rows
+
+
+async def _membership_pairs(user_id: int, org_matches, db_session: AsyncSession):
     statement = (
         select(UserOrganization, Role)
         .outerjoin(Role, Role.id == UserOrganization.role_id)  # type: ignore[arg-type]
-        .where(
-            UserOrganization.user_id == user_id,
-            UserOrganization.org_id == org_id,
-        )
+        .where(UserOrganization.user_id == user_id, org_matches)
     )
-    pairs = (await db_session.execute(statement)).all()
+    return (await db_session.execute(statement)).all()
+
+
+def _remember_memberships(user_id: int, org_id: int, pairs, db_session: AsyncSession) -> list[UserOrganization]:
     rows = [membership for membership, _ in pairs]
-    # Only cache positive memberships. Caching a "not a member" result is
-    # unsafe: a membership granted later within the same request/session
-    # (e.g. add-to-org immediately followed by an authz check) would otherwise
-    # keep returning the stale "not a member" answer and incorrectly deny
-    # access. Positive rows are safe to memoize for the request's lifetime.
+    # Keep only positive results so a membership added in this session can be seen.
     if rows:
-        _cache[key] = rows
-        # The roles go in the session memo, which a write, commit or rollback
-        # clears: after any of those the caller queries roles afresh instead
-        # of reading expired (or deleted) membership rows.
+        _membership_cache(db_session)[(user_id, org_id)] = rows
         memo = session_memo(db_session)
         if memo is not None:
             memo[("org_roles", user_id, org_id)] = {
                 membership.role_id: role for membership, role in pairs
             }
     return rows
+
+
+async def get_user_org_rows(user_id: int, org_id: int, db_session: AsyncSession) -> list[UserOrganization]:
+    """The user's membership rows, memoized with their roles. Does not check backoffice."""
+    existing = _remembered(user_id, org_id, db_session)
+    if existing is not None:
+        return existing
+    pairs = await _membership_pairs(user_id, UserOrganization.org_id == org_id, db_session)
+    return _remember_memberships(user_id, org_id, pairs, db_session)
+
+
+async def load_user_org_pairs(user_id: int, org_ids, db_session: AsyncSession) -> dict[int, list]:
+    """{org_id: [(membership, role)]} for several organizations in one query,
+    memoized in this session as ``get_user_org_rows`` would."""
+    pairs = await _membership_pairs(user_id, UserOrganization.org_id.in_(list(org_ids)), db_session)
+    by_org: dict[int, list] = {}
+    for membership, role in pairs:
+        by_org.setdefault(membership.org_id, []).append((membership, role))
+    for org_id, memberships in by_org.items():
+        _remember_memberships(user_id, org_id, memberships, db_session)
+    return by_org
+
+
+async def prime_user_org_rows(user_id: int, org_ids: list[int], db_session: AsyncSession) -> None:
+    """Batch the membership data for a listing that checks several organizations."""
+    pending = {org_id for org_id in org_ids if _remembered(user_id, org_id, db_session) is None}
+    if pending:
+        await load_user_org_pairs(user_id, pending, db_session)
+
+
+async def adopt_user_org_pairs(user_id: int, org_id: int, pairs: list, db_session: AsyncSession) -> None:
+    """Memoize in this session membership rows another session loaded with
+    ``load_user_org_pairs``, so the checks here don't select them again."""
+    adopted = []
+    for membership, role in pairs:
+        role = await db_session.merge(role, load=False) if role is not None else None
+        adopted.append((await db_session.merge(membership, load=False), role))
+    _remember_memberships(user_id, org_id, adopted, db_session)
 
 
 def roles_of_memberships(
@@ -126,6 +155,9 @@ async def get_user_org_role(user_id: int, org_id: int, db_session: AsyncSession)
     user_org = await get_user_org(user_id, org_id, db_session)
     if not user_org:
         return None
+    roles = roles_of_memberships(db_session, user_id, org_id, [user_org])
+    if roles is not None:
+        return roles[0] if roles else None
     statement = select(Role).where(Role.id == user_org.role_id)
     return (await db_session.execute(statement)).scalars().first()
 

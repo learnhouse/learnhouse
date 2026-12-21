@@ -5,11 +5,13 @@ Central feature resolution logic (v2 config).
 """
 
 from src.core.deployment_mode import get_deployment_mode, EE_ONLY_FEATURES, OSS_BLOCKED_FEATURES, is_ee_feature_licensed
+from src.security.features_utils.grants import is_granted
 from src.security.features_utils.plans import (
     FEATURE_PLAN_REQUIREMENTS,
     get_plan_feature_config,
     get_upgrade_plan,
     is_paying_plan,
+    plan_includes,
 )
 
 
@@ -38,6 +40,21 @@ ALL_FEATURES = [
     "sso", "usergroups", "versioning", "scim", "required_training", "company_seats", "newsletter",
     "crm", "crm_salesforce", "peer_review", "xapi",
 ]
+
+# Plan-gated features that have no plan feature config and no admin toggle:
+# the API gates them by key (require_plan(..., feature=...)). In SaaS they are
+# resolved too, so the web gates them by what the API allows (a backoffice
+# grant included) instead of guessing from the plan name.
+GATE_ONLY_FEATURES = [
+    key for key in FEATURE_PLAN_REQUIREMENTS if key not in ALL_FEATURES
+]
+
+# Keys the web uses for a feature the API knows under another key. Resolved as
+# a copy of the API key, so a FeatureGate on the web key follows the gate.
+WEB_FEATURE_ALIASES = {
+    "api_access": "api_tokens",
+    "course_analytics": "analytics_advanced",
+}
 
 
 def _get_plan_from_config(config: dict) -> str:
@@ -203,18 +220,21 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
     # SaaS mode: full resolution
     plan = _get_plan_from_config(config)
 
-    # Layer 1: Plan (what the org's plan makes AVAILABLE)
+    # Layer 1: Plan (what the org's plan makes AVAILABLE). plan_includes reads
+    # the plan's feature config first, then the plan tier for the features
+    # gated by key only (certifications, custom domains, drip...), the same
+    # answer the API's plan dependencies give.
     plan_config = get_plan_feature_config(plan, feature)
-    plan_enabled = plan_config.get("enabled", False)
+    plan_enabled = plan_includes(plan, feature)
     plan_limit = plan_config.get("limit", 0)
 
-    # Layer 2: Overrides (comp grants beyond the plan)
+    # Layer 2: Overrides (a backoffice grant beyond the plan; see grants.py)
     overrides = _get_overrides(config, feature)
-    force_enabled = overrides.get("force_enabled", False)
+    force_enabled = is_granted(config, feature)
     extra_limit = overrides.get("extra_limit", 0)
 
     # "available" = the org is entitled to this feature: the plan includes it,
-    # or it was comp-granted via an override. This is kept SEPARATE from whether
+    # or staff granted it from the backoffice. This is kept SEPARATE from whether
     # it has been toggled off.
     available = plan_enabled or force_enabled
 
@@ -238,13 +258,27 @@ def resolve_feature(feature: str, config: dict, org_id: int = 0, _extras: dict |
     plan_guaranteed = plan_enabled and is_paying_plan(plan)
     off_by = _toggle_off_reason(admin_toggle, platform_applies=not plan_guaranteed)
 
-    return _state(off_by is None, True, effective_limit, required_plan, off_by)
+    state = _state(off_by is None, True, effective_limit, required_plan, off_by)
+    if force_enabled and not plan_enabled:
+        state["granted"] = True
+    return state
 
 
 def resolve_all_features(config: dict, org_id: int = 0) -> dict:
-    """Resolve all features for an organization config."""
+    """Resolve all features for an organization config.
+
+    In SaaS the plan-gated keys without a plan config (GATE_ONLY_FEATURES) and
+    the web's aliases are resolved too. Self-hosted modes keep the original
+    list: no plan gates them there, and the web has its own mode rules.
+    """
     extras = _fetch_purchased_extras(org_id) if org_id else None
-    return {
+    resolved = {
         feature: resolve_feature(feature, config, org_id, extras)
         for feature in ALL_FEATURES
     }
+    if get_deployment_mode() == "saas":
+        for feature in GATE_ONLY_FEATURES:
+            resolved[feature] = resolve_feature(feature, config, org_id, extras)
+        for alias, feature in WEB_FEATURE_ALIASES.items():
+            resolved[alias] = dict(resolved[feature])
+    return resolved
