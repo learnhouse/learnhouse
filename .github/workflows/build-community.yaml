@@ -34,7 +34,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 # See api-lint.yaml: one live run per PR, dev runs always finish.
 concurrency:
@@ -47,6 +46,9 @@ env:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      packages: write
     name: Build (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -59,6 +61,8 @@ jobs:
             runner: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -119,6 +123,8 @@ jobs:
         service: [api, web, collab]
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
@@ -133,6 +139,9 @@ jobs:
           cache-to: type=gha,mode=max,scope=service-${{ matrix.service }}
 
   merge:
+    permissions:
+      contents: read
+      packages: write
     name: Create multi-platform manifest
     runs-on: ubuntu-latest
     if: github.event_name == 'push'

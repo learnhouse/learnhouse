@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Ruff lint
         # Pinned so lint stays deterministic and matched to the project config.
         run: pipx run ruff==0.15.9 check --output-format=github ./apps/api
