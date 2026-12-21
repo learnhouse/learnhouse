@@ -47,6 +47,7 @@ import WebPreview from './Extensions/WebPreview/WebPreview'
 import { lowlight } from './editorLowlight'
 import { LHCodeBlock as CodeBlockLowlight, ToggleBlock, DividerStyle, TableControls, TEXT_MARKS } from './Blocks/extensions'
 import { CourseProvider } from '@components/Contexts/CourseContext'
+const EmbeddedBar = dynamic(() => import('./EmbeddedBar'), { ssr: false, loading: () => null })
 const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
 const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
 const ActivityComments = dynamic(() => import('./Comments/ActivityComments'), { ssr: false, loading: () => null })
@@ -144,6 +145,8 @@ interface EditorProps {
   liveEditing?: LiveEditingControl
   /** Shown above the content (live editing status: reconnecting, unavailable, read-only). */
   notice?: React.ReactNode
+  /** Inside another surface (a panel): the page and its tools, without the page's own bars and side panels. */
+  embedded?: boolean
 }
 
 export interface LiveEditingControl {
@@ -585,8 +588,24 @@ function Editor(props: EditorProps) {
     ),
   }
 
+  const saveState = manualSave ? {
+    status: hasUnsavedChanges ? 'unsaved' as const : 'saved' as const,
+    lastSavedAt: null,
+    onRetry: props.embedded && hasUnsavedChanges ? () => handleSave(false) : undefined,
+  } : {
+    status: autosaveIndicatorStatus(autosave.status, {
+      connecting: !!props.connecting,
+      readOnly: !!props.readOnly,
+      dirty: autosave.dirty,
+      savedOnce: autosave.lastSavedAt !== null,
+    }),
+    lastSavedAt: autosave.lastSavedAt,
+    // The choice between versions needs the full editor.
+    onRetry: autosave.status === 'conflict' && !props.embedded ? () => setShowConflictModal(true) : autosave.flush,
+  }
+
   return (
-    <div className="activity-editor-page">
+    <div className={`activity-editor-page${props.embedded ? ' is-embedded' : ''}`}>
       {/* Version History Panel: only mount when first opened so the chunk
           + the versions list fetch don't run on every editor load. */}
       {canUseVersioning && showVersionHistory && !editorLocale && (
@@ -634,6 +653,9 @@ function Editor(props: EditorProps) {
               onClose={() => setTemplatesMode(null)}
             />
           )}
+          {props.embedded ? (
+            <EmbeddedBar editor={editor} collab={props.collab} save={saveState} />
+          ) : (
           <div className="activity-editor-top">
             <ActivitySwitcher
               course={props.course}
@@ -734,19 +756,7 @@ function Editor(props: EditorProps) {
                     liveEditing={editorLocale ? undefined : props.liveEditing}
                     hideHistory={!!editorLocale}
                     manualSave={manualSave ? { dirty: hasUnsavedChanges, onSave: () => handleSave(false), conflict: !!conflictInfo?.hasConflict } : undefined}
-                    save={manualSave ? {
-                      status: hasUnsavedChanges ? 'unsaved' : 'saved',
-                      lastSavedAt: null,
-                    } : {
-                      status: autosaveIndicatorStatus(autosave.status, {
-                        connecting: !!props.connecting,
-                        readOnly: !!props.readOnly,
-                        dirty: autosave.dirty,
-                        savedOnce: autosave.lastSavedAt !== null,
-                      }),
-                      lastSavedAt: autosave.lastSavedAt,
-                      onRetry: autosave.status === 'conflict' ? () => setShowConflictModal(true) : autosave.flush,
-                    }}
+                    save={saveState}
                     previewHref={`/course/${course_uuid}/activity/${activity_uuid}`}
                     onViewAs={() => setShowViewAs(true)}
                     canName={!props.readOnly}
@@ -802,6 +812,7 @@ function Editor(props: EditorProps) {
               </div>
             </div>
           </div>
+          )}
         <motion.div
           // Content shows at once: no entrance fade (switching to live editing
           // also remounts the editor on the same content)
@@ -817,10 +828,10 @@ function Editor(props: EditorProps) {
           // Phone layout (sticky top bar, edge-to-edge page) lives in
           // styles/mobile-dashboard.css under .activity-editor-body.
           className={`activity-editor-body flex gap-5${editorLocale ? ' lh-translation-mode' : ''}`}
-          style={{ position: 'relative', margin: '0 40px' }}
+          style={{ position: 'relative', margin: props.embedded ? 0 : '0 40px' }}
         >
           {editorLocale && <TranslationSourcePane activity={props.activity} />}
-          <div className="activity-editor-content-wrapper" style={{ flex: 1, margin: 0, marginTop: '97px' }}>
+          <div className="activity-editor-content-wrapper" style={{ flex: 1, minWidth: props.embedded ? 0 : undefined, margin: 0, marginTop: props.embedded ? 0 : '97px' }}>
             {editorLocale && <TranslationBar activity={props.activity} course={props.course} />}
             {props.notice}
             <AIEditorToolkit activity={props.activity} editor={editor} />
@@ -851,10 +862,10 @@ function Editor(props: EditorProps) {
             <RemotePointers editor={editor} session={props.collab} canBroadcast={!props.readOnly} />
           )}
 
-          {editorReady && <ActivityComments editor={editor} activity={props.activity} />}
+          {editorReady && !props.embedded && <ActivityComments editor={editor} activity={props.activity} />}
 
           {/* AI Editor Side Panel */}
-          {editorReady && canUseAI && aiEditorOn && (
+          {editorReady && canUseAI && aiEditorOn && !props.embedded && (
             <AIEditorSidePanel
               editor={editor}
               activity={props.activity}

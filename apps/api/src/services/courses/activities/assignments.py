@@ -528,6 +528,19 @@ SERVER_VERIFIED_TASK_TYPES = frozenset(
 )
 
 
+# A short answer with this match mode is an open question: the learner writes
+# freely and AI (or a teacher) grades it, so there is nothing to match.
+OPEN_ANSWER_MODE = "manual"
+
+
+def is_open_answer(task) -> bool:
+    """Whether a task is a written answer that needs a reader to grade it."""
+    return (
+        task.assignment_type == AssignmentTaskTypeEnum.SHORT_ANSWER
+        and (task.contents or {}).get("match_mode") == OPEN_ANSWER_MODE
+    )
+
+
 def _check_short_answer(answer, accepted, mode) -> bool:
     """
     Server-side mirror of TaskShortAnswerObject.tsx > checkShortAnswer.
@@ -901,6 +914,8 @@ async def _server_verified_task_grade(task, task_submission):
         return None
     if task_submission is None:
         return 0
+    if is_open_answer(task):
+        return None
 
     contents = task.contents or {}
     submission_data = task_submission.task_submission or {}
@@ -3291,7 +3306,8 @@ async def create_assignment_submission(
         assignment_tasks = (await db_session.execute(tasks_statement)).scalars().all()
 
         all_auto_gradable = bool(assignment_tasks) and all(
-            t.assignment_type in AUTO_GRADABLE_TASK_TYPES for t in assignment_tasks
+            t.assignment_type in AUTO_GRADABLE_TASK_TYPES and not is_open_answer(t)
+            for t in assignment_tasks
         )
 
         if all_auto_gradable:
@@ -3571,10 +3587,14 @@ async def read_user_assignment_submissions(
         AssignmentUserSubmission.user_id == user_id,
     )
 
-    # return assignment tasks read
+    from src.services.courses.activities.assignment_ai_grading import auto_grading_under_way
+
+    submissions = list((await db_session.execute(statement)).scalars().all())
     return [
-        AssignmentUserSubmissionRead.model_validate(assignment_user_submission)
-        for assignment_user_submission in (await db_session.execute(statement)).scalars().all()
+        AssignmentUserSubmissionRead.model_validate(
+            submission, update={"ai_grading": await auto_grading_under_way(db_session, assignment, submission)}
+        )
+        for submission in submissions
     ]
 
 

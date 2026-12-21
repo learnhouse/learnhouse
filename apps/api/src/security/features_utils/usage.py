@@ -214,17 +214,6 @@ async def log_usage_event(
     if feature not in PLAN_BASED_FEATURES:
         return
 
-    # UsageEvent is the billing ledger that get_peak_usage and
-    # calculate_billable_overage read. The demo generator never calls this, but
-    # the demo creates and destroys members and courses on every refresh, so a
-    # future caller wiring usage logging into a path the refresh touches would
-    # quietly start billing against synthetic churn. Cheaper to make that
-    # impossible here than to re-audit every call site later.
-    from src.services.demo.guards import is_demo_org
-
-    if await is_demo_org(org_id, db_session):
-        return
-
     # Get current actual count
     usage_after = await _get_actual_usage(feature, org_id, db_session)
 
@@ -804,13 +793,6 @@ async def get_all_orgs_with_overage(
 # Admin Seat Management
 # ============================================================================
 
-async def _seat_cap_exempt(org_id: int, db_session: AsyncSession) -> bool:
-    """The shared demo org joins every visitor as an admin: never capped."""
-    from src.services.demo.guards import is_demo_org
-
-    return await is_demo_org(org_id, db_session)
-
-
 async def check_admin_seat_limit(
     org_id: int,
     db_session: AsyncSession,
@@ -848,8 +830,6 @@ async def check_admin_seat_limit(
     limit = get_plan_limit(org_plan, "admin_seats")
     if limit <= 0:
         return True  # 0 == unlimited
-    if await _seat_cap_exempt(org_id, db_session):
-        return True
 
     current = await _get_actual_admin_seat_count(org_id, db_session)
     if current >= limit:
@@ -894,7 +874,7 @@ async def enforce_admin_seat_limit_for_role_rights_change(
     already hold instantly converts all N into admin seats, a bulk grant that
     the per-assignment gate cannot see. This validates the projected seat total
     (current seats + the holders about to be converted) against the plan limit.
-    No-op for non-SaaS, unlimited seats, the demo org, or a role held by nobody.
+    No-op for non-SaaS, unlimited seats, or a role held by nobody.
     """
     if _is_non_saas():
         return
@@ -917,8 +897,6 @@ async def enforce_admin_seat_limit_for_role_rights_change(
     limit = get_plan_limit(org_plan, "admin_seats")
     if limit <= 0:
         return  # unlimited
-    if await _seat_cap_exempt(org_id, db_session):
-        return
 
     # Holders of a non-dashboard role are not currently counted as seats, so the
     # projected total is the current seat count plus everyone about to convert.
@@ -1132,58 +1110,6 @@ return redis.call("INCRBY", KEYS[1], amount)
 """
 
 
-# The demo org is one shared organization whose credit pool every visitor
-# draws from; without a per-visitor ceiling one visitor can drain it for all.
-DEMO_AI_DAILY_REQUESTS_PER_USER = 20
-_DEMO_AI_DAILY_KEY = "ai_demo_daily:{org_id}:{user_id}:{day}"
-_DEMO_AI_DAILY_TTL_SECONDS = 2 * 24 * 3600
-
-
-async def _enforce_demo_visitor_ai_cap(org_id: int, db_session: AsyncSession) -> None:
-    """Cap each demo visitor at ``DEMO_AI_DAILY_REQUESTS_PER_USER`` AI requests/day.
-
-    The acting user comes from ``enforce_ai_rate_limit``, which every AI route
-    calls first. Calls without one (background jobs) fall through to the org
-    pool. Raises 429 using the shared rate-limit envelope.
-    """
-    from datetime import timezone
-
-    from src.services.demo.guards import is_demo_org
-    from src.services.security.rate_limiting import ai_acting_user
-
-    acting = ai_acting_user.get()
-    if not acting or acting[1] != int(org_id):
-        return
-    if not await is_demo_org(org_id, db_session):
-        return
-
-    user_id = acting[0]
-    r = _get_redis_client()
-    day = datetime.now(timezone.utc).strftime("%Y%m%d")
-    key = _DEMO_AI_DAILY_KEY.format(org_id=org_id, user_id=user_id, day=day)
-    try:
-        count = int(r.incr(key))
-        if count == 1:
-            r.expire(key, _DEMO_AI_DAILY_TTL_SECONDS)
-    except Exception:
-        # Fail closed, like the credit reservation itself.
-        raise HTTPException(
-            status_code=503,
-            detail="AI credit store temporarily unavailable. Please retry.",
-        )
-    if count > DEMO_AI_DAILY_REQUESTS_PER_USER:
-        raise HTTPException(
-            status_code=429,
-            detail={
-                "code": "RATE_LIMITED",
-                "message": (
-                    f"The demo allows {DEMO_AI_DAILY_REQUESTS_PER_USER} AI requests "
-                    "per visitor per day. Try again tomorrow."
-                ),
-            },
-        )
-
-
 async def _load_org_config_for_ai(org_id: int, db_session: AsyncSession):
     # Every metered AI call reads this row three times (the feature gate, the
     # reservation, the settlement limits), and Atlas again before each model
@@ -1219,8 +1145,6 @@ async def reserve_ai_credit(
             status_code=403,
             detail="AI is not enabled for this organization",
         )
-
-    await _enforce_demo_visitor_ai_cap(org_id, db_session)
 
     # Non-SaaS deployments do not enforce limits but still track usage.
     if _is_non_saas():

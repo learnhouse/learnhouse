@@ -38,4 +38,5 @@ export {
 export { newId, newBlockId, shuffle, starsFromRatio, normalizeAnswer, answersMatch, clamp, asArray, asString, asNumber } from './utils'
 export { jsonAttr, blockIdAttr } from './attrs'
 export { buzz } from './feel'
+export { ExperienceResultContext, useReportResult } from './result'
 export type { BlockTone } from '../../../Blocks/ui/BlockChrome'

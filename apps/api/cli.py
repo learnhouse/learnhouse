@@ -36,11 +36,6 @@ from src.services.courses.lms_import.cli import app as lms_import_cli
 
 cli.add_typer(lms_import_cli, name="lms-import")
 
-# Commands that ship with the Enterprise Edition. Adds nothing without it.
-from src.core.ee_hooks import register_ee_cli
-
-register_ee_cli(cli)
-
 
 def _async_engine(url: str):
     """An engine for a CLI command, on the driver LEARNHOUSE_DB_DRIVER picks,

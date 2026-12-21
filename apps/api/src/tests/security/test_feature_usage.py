@@ -273,12 +273,6 @@ class TestFeatureUsage:
                     await usage.check_admin_seat_limit(org.id, db)
             assert pro_exc.value.status_code == 403
 
-            # The shared demo org joins every visitor as an admin: never capped.
-            with patch("src.security.features_utils.usage._get_org_plan", return_value="pro"), \
-                 patch("src.security.features_utils.usage.get_plan_limit", return_value=10), \
-                 patch("src.security.features_utils.usage._seat_cap_exempt", new_callable=AsyncMock, return_value=True):
-                assert await usage.check_admin_seat_limit(org.id, db) is True
-
             # Free plan at its cap → 403 "limit reached", NOT "not enabled".
             with patch("src.security.features_utils.usage._get_org_plan", return_value="free"), \
                  patch("src.security.features_utils.usage.get_plan_limit", return_value=1), \
@@ -599,3 +593,16 @@ class TestGetOrgConfigCacheHit:
              patch("src.services.orgs.cache.set_cached_org_config"):
             result = await usage._get_org_config(org.id, db)
         assert result is not None
+
+
+def test_set_ai_credits_overwrites_the_purchased_balance():
+    """``set_ai_credits`` writes an absolute purchased balance (it does not add to it)."""
+    import fakeredis
+
+    r = fakeredis.FakeRedis()
+    r.set("ai_credits_purchased:3", 500)
+
+    with patch.object(usage, "_get_redis_client", return_value=r):
+        assert usage.set_ai_credits(3, 120) == 120
+
+    assert int(r.get("ai_credits_purchased:3")) == 120

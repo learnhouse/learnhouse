@@ -6,8 +6,8 @@ import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { PlanLevel } from '@services/plans/plans'
 import { AIMark } from '@components/Objects/AI/AIBrand'
 import { useOrg } from '@components/Contexts/OrgContext'
-import useAIFeature from '@components/Hooks/useAIFeature'
 import AIFeatureOffNotice from '@components/Objects/AI/AIFeatureOffNotice'
+import { useAICourseAccess } from './useAICourse'
 
 interface CourseCreationTypeSelectorProps {
   onSelectType: (type: 'scratch' | 'ai' | 'migrate') => void
@@ -19,9 +19,7 @@ function CourseCreationTypeSelector({ onSelectType, currentPlan }: CourseCreatio
   const org = useOrg() as any
   const rf = org?.config?.config?.resolved_features
   // Off in Settings > AI: the card stays, greyed, with a short note instead of an upsell.
-  const builderOn = useAIFeature('course_builder')
-  const turnedOff = rf?.ai?.available !== false && !builderOn
-  const canUseAI = rf?.ai?.enabled === true && builderOn
+  const { canUse: canUseAI, turnedOff } = useAICourseAccess()
 
   return (
     <div className="sm:min-w-[650px] py-2">

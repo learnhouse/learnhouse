@@ -10,6 +10,7 @@ import secrets
 import unicodedata
 from typing import Optional
 
+from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -35,26 +36,29 @@ def slugify(value: str) -> str:
     return text[:MAX_SLUG_LENGTH].strip("-")
 
 
-def _demo_slug() -> Optional[str]:
-    """The shared demo's slug while it runs (EE), so no org can claim it."""
-    from src.core.ee_hooks import get_ee_module
-
-    flags = get_ee_module("ee.services.demo.flags")
-    return flags.demo_slug() if flags is not None and flags.demo_enabled() else None
-
-
 def slug_problem(slug: str) -> Optional[str]:
     """Why a slug can't be used regardless of who holds it, or None."""
     if not slug or len(slug) > MAX_SLUG_LENGTH or not ORG_SLUG_LABEL.fullmatch(slug):
         return "invalid"
-    if slug in RESERVED_SLUGS or slug == _demo_slug():
+    if slug in RESERVED_SLUGS:
         return "reserved"
     return None
 
 
-async def is_taken(slug: str, db_session: AsyncSession) -> bool:
-    row = (await db_session.execute(select(Organization.id).where(Organization.slug == slug))).first()
-    return row is not None
+async def is_taken(slug: str, db_session: AsyncSession, *, org_id: Optional[int] = None) -> bool:
+    """Held by an organization (other than ``org_id``). Case-insensitive.
+    Where former addresses are kept (Enterprise Edition), one of another
+    org's old addresses is taken too: it still redirects to that org."""
+    from src.core.ee_hooks import get_ee_module
+
+    wanted = (slug or "").lower()
+    current = select(Organization.id).where(func.lower(Organization.slug) == wanted)
+    if org_id is not None:
+        current = current.where(Organization.id != org_id)
+    if (await db_session.execute(current.limit(1))).first() is not None:
+        return True
+    history = get_ee_module("ee.services.org_address")
+    return history is not None and await history.held_by_another(wanted, db_session, org_id=org_id)
 
 
 async def suggest_slug(base: str, db_session: AsyncSession) -> str:

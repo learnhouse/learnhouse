@@ -285,7 +285,7 @@ function DashLeftMenu() {
   // Staff of a single school (an instructor, say) have no use for the platform
   // hub or for creating organizations; only people who run one do.
   const managesAnyOrg = seesPlatformHubFromSession(session)
-  // Any second organization, the demo included, is somewhere to switch back from.
+  // Any second organization is somewhere to switch back to.
   const showOrgSwitcher = managesAnyOrg || myOrgs.length > 1
   // A small dot next to the plan name; the name itself stays muted.
   const planDotColor =

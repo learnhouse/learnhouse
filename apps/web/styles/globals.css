@@ -2253,6 +2253,34 @@
   cursor: pointer;
 }
 
+/* The editor inside another surface (a panel): that surface is the page. */
+.activity-editor-page.is-embedded {
+  min-height: 0;
+  padding-top: 0;
+  background-image: none;
+}
+.activity-editor-page.is-embedded .activity-editor-content-wrapper {
+  box-shadow: none;
+  outline: none;
+  border-radius: 0;
+}
+/* Room for the handle that moves a block. */
+.activity-editor-page.is-embedded .ProseMirror {
+  padding-inline: 48px 24px;
+}
+.activity-editor-embedded-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 12px;
+  background-color: var(--color-white);
+  border-bottom: 1px solid var(--color-neutral-100);
+}
+.activity-editor-embedded-bar .editor-toolbar-row { flex-wrap: wrap; }
+
 /* Activity Editor Content Wrapper with ProseMirror styles */
 .activity-editor-content-wrapper {
   margin: 40px;

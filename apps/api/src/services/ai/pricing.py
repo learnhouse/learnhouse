@@ -113,6 +113,19 @@ MODEL_PRICES: dict[str, ModelPrice | DatedPrice] = {
     "gemini-3-pro-image-preview": ModelPrice(input=2.00, output=12.00, image_output=120.00),
     "gemini-2.5-flash-image": ModelPrice(input=0.30, output=2.50, image_output=30.00),  # ~$0.039 / image
     # Speech (TTS): text in, audio tokens out (~25 audio tokens per second).
+    # The current speech models. Audio is 25 tokens a second (1,500 a minute); both
+    # double on 2027-01-01 (https://ai.google.dev/gemini-api/docs/pricing). Without a
+    # row of their own they fell back to the text model's price, under half the cost.
+    "gemini-3.8-flash-tts": DatedPrice(
+        ModelPrice(input=0.50, output=9.00, audio_output=9.00),
+        date(2027, 1, 1),
+        ModelPrice(input=1.00, output=18.00, audio_output=18.00),
+    ),
+    "gemini-3.8-flash-lite-tts": DatedPrice(
+        ModelPrice(input=0.50, output=6.00, audio_output=6.00),
+        date(2027, 1, 1),
+        ModelPrice(input=1.00, output=12.00, audio_output=12.00),
+    ),
     "gemini-2.5-flash-preview-tts": ModelPrice(input=0.50, output=10.00, audio_output=10.00),
     "gemini-2.5-pro-preview-tts": ModelPrice(input=1.00, output=20.00, audio_output=20.00),
     "gemini-3.1-flash-tts-preview": ModelPrice(input=1.00, output=20.00, audio_output=20.00),
@@ -312,7 +325,7 @@ FEATURES: dict[str, FeaturePrice] = {
         # analytics answer 5 ($0.023 today: 2.2x).
         _f("atlas_chat", "Atlas message", 3, "message", metered=True, group="atlas", edition="ee", p90_cost_usd=0.0462,
            note="Charged by usage: a long multi-step job costs more"),
-        _f("atlas_scheduled", "Scheduled agent run", 3, "run", metered=True, group="atlas", edition="ee", typical=8, p90_cost_usd=0.130),
+        _f("atlas_scheduled", "Agent run", 3, "run", metered=True, group="atlas", edition="ee", typical=8, p90_cost_usd=0.130),
         _f("course_builder_plan", "Course builder: course plan", 4, "plan", metered=True, group="atlas", edition="ee", typical=6),
         _f("course_builder_lesson", "Course builder: lesson", 4, "lesson", metered=True, group="atlas", edition="ee", typical=9),
         _f("ai_editor_turn", "AI Editor message", 3, "message", metered=True, group="atlas", edition="ee", typical=5, p90_cost_usd=0.130),
@@ -323,6 +336,9 @@ FEATURES: dict[str, FeaturePrice] = {
         _f("course_planning", "Course planning", 2, "request", metered=True, typical=4, p90_cost_usd=0.0317),
         _f("editor_ai", "Editor AI actions", 1, "request", metered=True, typical=3, p90_cost_usd=0.0174),
         _f("magic_block", "Magic block", 3, "generation", metered=True, p90_cost_usd=0.0031),
+        # A 3D scene or diagram drawn from a brief: a long prompt with worked examples
+        # in, 2-8k tokens of data out, sometimes asked twice.
+        _f("visual_generation", "3D scene or diagram", 3, "drawing", metered=True, edition="ee", typical=6),
         _f("quiz_generation", "Quiz generation", 2, "request", metered=True, typical=4, p90_cost_usd=0.0785),
         _f("assignment_generation", "Assignment generation", 3, "request", metered=True, typical=4, p90_cost_usd=0.0460),
         _f("scenario_generation", "Scenario generation", 2, "request", metered=True, typical=4, p90_cost_usd=0.0285),
@@ -331,6 +347,9 @@ FEATURES: dict[str, FeaturePrice] = {
         _f("landing_generation", "Landing page generation", 3, "page", metered=True, typical=4),
         _f("landing_copy", "Landing page copy", 1, "request", metered=True),
         _f("course_import", "Course import", 1, "request", metered=True),
+        # One provider search: $0.014 per query plus a small model call. Inside an
+        # Atlas run it is part of that run's cost instead.
+        _f("web_search", "Web and video search", 3, "search", metered=True, edition="ee", p90_cost_usd=0.0160),
         _f("boards_playground", "Board playground", 3, "generation", metered=True),
         _f("translation", "Course translation", 1, "item", metered=True, p90_cost_usd=0.0004),
         # Learners.
@@ -340,7 +359,10 @@ FEATURES: dict[str, FeaturePrice] = {
         _f("messaging_agent", "AI messaging agent", 2, "reply", metered=True, group="learners"),
         # Media.
         _f("podcast_script", "Podcast script", 1, "script", metered=True, group="media", typical=3, p90_cost_usd=0.0135),
-        _f("podcast_audio", "Podcast / voice audio", 4, "minute", metered=True, group="media", p90_cost_usd=0.0159),
+        # A minute of speech costs $0.0135 today and $0.027 from 2027-01-01.
+        _f("podcast_audio", "Podcast / voice audio", 6, "minute", metered=True, group="media", p90_cost_usd=0.0275),
+        # Atlas's podcast studio (EE): an episode is outlined, written and edited.
+        _f("podcast_episode", "Podcast episode script", 8, "episode", metered=True, group="media", edition="ee", typical=71, p90_cost_usd=0.400),
         _f("captions", "Video captions", 1, "minute", metered=True, group="media"),
         _f("video_chapters", "Video chapters", 1, "request", metered=True, group="media"),
         # Live sessions (EE): summary of a recording's transcript (transcription uses "captions").

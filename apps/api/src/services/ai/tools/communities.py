@@ -277,6 +277,9 @@ class ListDiscussionsParams(Paging):
     author_uuid: str | None = Field(
         None, max_length=200, description="Only posts by this member (user_uuid, username or email)."
     )
+    unanswered: bool = Field(
+        False, description="Only open discussions nobody but their author has replied to, to find who waits for an answer."
+    )
     sort: Literal["recent", "top", "hot"] = Field(
         "recent", description="recent = newest first, top = most upvoted, hot = upvotes weighted by age."
     )
@@ -503,6 +506,11 @@ async def _list_discussions(ctx: ToolContext, p: ListDiscussionsParams):
     if p.author_uuid:
         author = await refs.load_member(ctx, p.author_uuid)
         conditions.append(Discussion.author_id == author.id)
+    if p.unanswered:
+        replied = select(DiscussionComment.id).where(
+            DiscussionComment.discussion_id == Discussion.id, DiscussionComment.author_id != Discussion.author_id
+        )
+        conditions += [~replied.exists(), Discussion.answer_comment_id.is_(None), Discussion.is_locked.isnot(True)]
 
     total = (
         await ctx.db_session.execute(select(func.count()).select_from(Discussion).where(*conditions))
@@ -791,7 +799,7 @@ SPECS: list[ToolSpec] = [
         name="list_discussions",
         description=(
             "List discussions in one community, or across every community you can read. Filter by "
-            "label, pinned, locked or author; sort recent, top or hot. Items carry link, author, "
+            "label, pinned, locked, unanswered or author; sort recent, top or hot. Items carry link, author, "
             "comment count and a clipped body. Paged."
         ),
         params_model=ListDiscussionsParams,

@@ -3,6 +3,7 @@ import logging
 from datetime import datetime
 from typing import Literal, Optional
 from uuid import uuid4
+from pydantic import ValidationError
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.security.org_auth import (
@@ -35,9 +36,10 @@ from fastapi import HTTPException, UploadFile, status, Request
 
 from src.services.orgs.uploads import upload_org_logo, upload_org_preview, upload_org_thumbnail, upload_org_landing_content, upload_org_auth_background, upload_org_og_image, upload_org_favicon, upload_org_square_logo
 from src.db.organization_config import AuthBrandingConfig, SeoOrgConfig
-from src.core.ee_hooks import is_multi_org_allowed
+from src.core.ee_hooks import get_ee_hooks, is_multi_org_allowed
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.orgs.name_check import reject_throwaway_org_name
+from src.services.onboarding.slugs import is_taken as slug_is_taken
 
 
 async def _get_org_config_cached(org_id: int, db_session: AsyncSession) -> Optional[OrganizationConfig]:
@@ -74,17 +76,14 @@ def _build_org_read_with_resolved(org, org_config) -> OrganizationRead:
     if org_config and org_config.config:
         resolved = resolve_all_features(org_config.config, org.id or 0)
         # Inject into the config dict so it's returned in the response
-        config_dict = org_config.config.copy() if org_config.config else {}
+        # This payload is public (slug reads): the monthly credit cap and the
+        # assistant's instructions stay with the admin-only AI settings route.
+        from src.security.features_utils.ai_features import public_ai_state, without_private_ai_settings
+        config_dict = without_private_ai_settings(org_config.config)
         config_dict["resolved_features"] = resolved
-        # Per-feature AI state, so every AI entry point can hide itself. This
-        # payload is public (slug reads): only the booleans the UI needs. The
-        # monthly credit cap stays with the admin-only AI settings route.
-        from src.security.features_utils.ai_features import public_ai_state
+        # Per-feature AI state, so every AI entry point can hide itself: only
+        # the booleans the UI needs.
         config_dict["resolved_ai"] = public_ai_state(org_config.config, org.id or 0)
-        toggles = config_dict.get("admin_toggles")
-        if isinstance(toggles, dict) and isinstance(toggles.get("ai"), dict) and "monthly_credit_cap" in toggles["ai"]:
-            ai_toggle = {k: v for k, v in toggles["ai"].items() if k != "monthly_credit_cap"}
-            config_dict["admin_toggles"] = {**toggles, "ai": ai_toggle}
         org_read.config = OrganizationConfig(
             id=org_config.id,
             org_id=org_config.org_id,
@@ -94,6 +93,22 @@ def _build_org_read_with_resolved(org, org_config) -> OrganizationRead:
         )
 
     return org_read
+
+
+def _listed_config(org_config):
+    """An org's config as its members' lists carry it: without the parts only
+    admins may read."""
+    if not org_config:
+        return {}
+    from src.security.features_utils.ai_features import without_private_ai_settings
+
+    return OrganizationConfig(
+        id=org_config.id,
+        org_id=org_config.org_id,
+        config=without_private_ai_settings(org_config.config),
+        creation_date=org_config.creation_date,
+        update_date=org_config.update_date,
+    )
 
 
 async def _redact_org_email_unless_manager(
@@ -208,20 +223,12 @@ async def _enforce_free_org_cap(
 
     Only orgs where the user is admin count toward the cap. A user with at least
     one paid organization is exempt (a customer, not free-tier).
-
-    The shared demo organization is excluded. Visitors are joined to it as
-    admin, so without this filter simply looking at the demo would consume one
-    of a user's three free slots, and a user who looked at it three times over
-    could not create a real organization at all.
     """
     admin_org_ids = (
         await db_session.execute(
-            select(UserOrganization.org_id)
-            .join(Organization, Organization.id == UserOrganization.org_id)
-            .where(
+            select(UserOrganization.org_id).where(
                 UserOrganization.user_id == int(current_user.id),
                 UserOrganization.role_id == ADMIN_ROLE_ID,
-                Organization.is_demo.is_(False),
             )
         )
     ).scalars().all()
@@ -326,7 +333,8 @@ async def create_org(
     statement = select(Organization).where(Organization.slug == org_object.slug)
     org = (await db_session.execute(statement)).scalars().first()
 
-    if org:
+    # Another org's former address still redirects to it: taken too.
+    if org or await slug_is_taken(org_object.slug, db_session):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"The slug '{org_object.slug}' is already taken. Please choose a different slug.",
@@ -434,7 +442,8 @@ async def create_org_with_config(
     statement = select(Organization).where(Organization.slug == org_object.slug)
     org = (await db_session.execute(statement)).scalars().first()
 
-    if org:
+    # Another org's former address still redirects to it: taken too.
+    if org or await slug_is_taken(org_object.slug, db_session):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"The slug '{org_object.slug}' is already taken. Please choose a different slug.",
@@ -545,37 +554,10 @@ async def update_org(
         org_object.slug = normalize_org_slug(org_object.slug)
     # Test / demo / random-letter names: refused when the name or slug
     # changes, so existing orgs can still save their other settings.
-    if not org.is_demo:
-        new_name = org_object.name if org_object.name is not None and org_object.name != org.name else None
-        new_slug = org_object.slug if org_object.slug is not None and org_object.slug != org.slug else None
-        if new_name is not None or new_slug is not None:
-            reject_throwaway_org_name(new_name, new_slug)
-
-    # Everything else on the demo org is fair game; editing the name or logo
-    # is part of what a prospect is here to try, and the refresh puts it back.
-    # Two fields are not:
-    #
-    # `slug` is how the demo is reached and how visitors are joined to it, so
-    # one visitor renaming it would take the demo offline for everyone until
-    # the next provision.
-    #
-    # `scripts` is arbitrary JavaScript: OrgScripts injects each entry as a
-    # real <script> element on every page of the org. Every demo visitor holds
-    # admin, and the demo is a shared public subdomain, so without this one
-    # visitor could run code in every later visitor's browser. The refresh also
-    # resets it, but this stops it being set at all rather than merely being
-    # undone at the next tick.
-    if org.is_demo:
-        if org_object.slug is not None and org_object.slug != org.slug:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="The demo organization's address cannot be changed.",
-            )
-        if org_object.scripts is not None:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Custom scripts cannot be set on the demo organization.",
-            )
+    new_name = org_object.name if org_object.name is not None and org_object.name != org.name else None
+    new_slug = org_object.slug if org_object.slug is not None and org_object.slug != org.slug else None
+    if new_name is not None or new_slug is not None:
+        reject_throwaway_org_name(new_name, new_slug)
 
     # `scripts` runs as JavaScript on every page of the org, and slug/email
     # are its identity: changing any of them takes the organizations.update
@@ -602,6 +584,15 @@ async def update_org(
             detail="Organization slug already exists",
         )
 
+    # A new address follows the address rules (reserved names, other orgs'
+    # former addresses); the old one is kept so it redirects here.
+    old_slug = org.slug
+    if new_slug is not None:
+        from src.services.orgs import slug_change
+
+        org_object.slug = await slug_change.validate_new_slug(org, new_slug, db_session)
+        await slug_change.record_slug_change(db_session, org.id, old_slug, org_object.slug)
+
     org_before = OrganizationRead.model_validate(org).model_dump(mode="json")
     # Update only the fields that were passed in
     for var, value in vars(org_object).items():
@@ -614,6 +605,8 @@ async def update_org(
     db_session.add(org)
     await db_session.commit()
     await db_session.refresh(org)
+    if new_slug is not None:
+        slug_change.invalidate_after_slug_change(old_slug, org.slug, [_acting_user_id(current_user)])
 
     org = OrganizationRead.model_validate(org)
     from src.core.ee_hooks import audit_event
@@ -883,13 +876,6 @@ async def purge_org(org: Organization, db_session: AsyncSession) -> None:
     cleanup, so both delete exactly the same way."""
     from src.routers.users import _invalidate_session_cache
 
-    # Last line of defence: every caller checks first, but the shared demo org
-    # is torn down only by its own teardown, never through here.
-    if org.is_demo:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The demo organization cannot be deleted.",
-        )
     affected_users = (await db_session.execute(
         select(UserOrganization.user_id).where(UserOrganization.org_id == org.id)
     )).scalars().all()
@@ -922,18 +908,6 @@ async def delete_org(
         raise HTTPException(
             status_code=404,
             detail="Organization not found",
-        )
-
-    # The demo organization is shared, and every visitor holds admin on it, so
-    # the RBAC check below would happily let any one of them delete it for
-    # everybody. It also has its own teardown path: this one leaves the org's
-    # media behind in storage and sends a "your organization was deleted"
-    # email, which is the wrong message for something that was always shared
-    # and temporary.
-    if org.is_demo:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The demo organization cannot be deleted.",
         )
 
     # Store org info for logging before deletion
@@ -995,14 +969,6 @@ async def wipe_org_content(
         raise HTTPException(
             status_code=404,
             detail="Organization not found",
-        )
-
-    # Shared: every visitor is an admin of the demo, so one of them would wipe
-    # it for everybody (and its bundle media in storage) until the refresh.
-    if org.is_demo:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="The demo organization's content cannot be wiped.",
         )
 
     # RBAC check - verifies the caller is an admin of THIS organization
@@ -1113,7 +1079,7 @@ async def get_orgs_by_user_admin(
     # Process results in memory
     orgsWithConfig = []
     for org, org_config in org_data:
-        config = OrganizationConfig.model_validate(org_config) if org_config else {}
+        config = _listed_config(org_config)
         org_read = OrganizationRead(**org.model_dump(), config=config)
         orgsWithConfig.append(org_read)
 
@@ -1150,7 +1116,7 @@ async def get_orgs_by_user(
     # Process results in memory
     orgsWithConfig = []
     for org, org_config in org_data:
-        config = OrganizationConfig.model_validate(org_config) if org_config else {}
+        config = _listed_config(org_config)
         org_read = OrganizationRead(**org.model_dump(), config=config)
         orgsWithConfig.append(org_read)
 
@@ -1350,10 +1316,11 @@ async def update_org_ai_settings(
     features: Optional[dict[str, bool]] = None,
     ask_ai_staff_only: Optional[bool] = None,
     monthly_credit_cap: Optional[int] = None,
+    atlas: Optional[dict] = None,
 ) -> dict:
     """The AI settings page: master switch, one switch per AI surface, who may
-    use Ask AI and an optional monthly credit cap. Fields left None keep their
-    value. Returns the resolved settings (see resolve_ai_settings)."""
+    use Ask AI, an optional monthly credit cap and, with the Enterprise Edition,
+    how Atlas works (``atlas``). Fields left None keep their value. Returns the resolved settings (see resolve_ai_settings)."""
     from src.security.features_utils.ai_features import (
         AI_FEATURE_KEYS,
         MAX_MONTHLY_CREDIT_CAP,
@@ -1400,6 +1367,11 @@ async def update_org_ai_settings(
         toggle["ask_ai_staff_only"] = ask_ai_staff_only
     if monthly_credit_cap is not None:
         toggle["monthly_credit_cap"] = int(monthly_credit_cap)
+    if atlas:
+        merge = getattr(get_ee_hooks(), "merge_atlas_settings", None)
+        if merge is None:
+            raise HTTPException(status_code=400, detail="Atlas settings need the Enterprise Edition.")
+        toggle["atlas"] = merge(updated_config, atlas)
 
     config_before = org_config.config
     org_config.config = updated_config
@@ -2062,7 +2034,6 @@ async def update_org_course_end_config(
     # Validate/normalise via the pydantic model (drops unknown keys, fills defaults).
     # The link is rendered as an href for every learner, so a bad scheme is a 400,
     # not something to store and sanitise later.
-    from pydantic import ValidationError
     from src.db.organization_config import CourseEndConfig
 
     try:

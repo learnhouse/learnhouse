@@ -20,7 +20,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field, model_validator
 from sqlmodel import select
 
-from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
+from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum, ActivityUpdate
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import (
     ActivityOrder,
@@ -37,6 +37,7 @@ from src.security.rbac import AccessAction, check_resource_access
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.results import changed, clip
+from src.services.courses.activities.activities import update_activity
 from src.services.courses.chapters import (
     create_chapter,
     delete_chapter,
@@ -44,10 +45,12 @@ from src.services.courses.chapters import (
     reorder_chapters_and_activities,
     update_chapter,
 )
+from src.services.courses.emojis import EmojiChange, NewEmoji, emoji_of, emoji_patch, new_item_emoji
 
 # Most activities an outline lists before it is cut (keeps results small).
 OUTLINE_MAX_ACTIVITIES = 200
 MAX_MOVES = 100
+MAX_EMOJIS = 100
 
 
 # ─── shared helpers ──────────────────────────────────────────────────────────
@@ -106,7 +109,8 @@ async def can_edit_course(ctx: ToolContext, course_uuid: str) -> bool:
 
 async def course_of(ctx: ToolContext, course_id: int, kind: str, uuid: str) -> Course:
     """The course a chapter or activity belongs to, in this organization."""
-    course = await ctx.db_session.get(Course, course_id)
+    # A deleted lesson that can still be put back is in no course.
+    course = await ctx.db_session.get(Course, course_id) if course_id else None
     if course is None or course.org_id != ctx.org.id:
         raise refs.not_found(kind, uuid)
     return course
@@ -125,6 +129,17 @@ async def activity_ref(ctx: ToolContext, course_uuid: str, activity: Any, **extr
         activity.name,
         url,
         type=activity_type(activity.activity_type, activity.activity_sub_type),
+        emoji=emoji_of(getattr(activity, "extra_metadata", None)),
+        **extra,
+    )
+
+
+def chapter_ref(chapter: Any, **extra) -> dict:
+    return refs.ref(
+        "chapter",
+        chapter.chapter_uuid,
+        chapter.name,
+        emoji=emoji_of(getattr(chapter, "extra_metadata", None)),
         **extra,
     )
 
@@ -158,7 +173,7 @@ async def outline(ctx: ToolContext, course: Course, *, editor: bool) -> dict:
             if activity.is_locked:
                 extra["locked"] = True
             activities.append(await activity_ref(ctx, course.course_uuid, activity, **extra))
-        entry = refs.ref("chapter", chapter.chapter_uuid, chapter.name, activities=activities)
+        entry = chapter_ref(chapter, activities=activities)
         if hidden:
             entry["more_activities"] = hidden
             truncated = True
@@ -283,6 +298,7 @@ class CreateChapterParams(BaseModel):
     position: int | None = Field(
         None, ge=0, le=1000, description="0-based place among the chapters; omit to add at the end."
     )
+    emoji: NewEmoji = None
 
 
 class UpdateChapterParams(BaseModel):
@@ -297,6 +313,7 @@ class UpdateChapterParams(BaseModel):
             "assigned to the chapter in the dashboard, plus admins)."
         ),
     )
+    emoji: EmojiChange = None
 
 
 class DeleteChapterParams(BaseModel):
@@ -338,6 +355,19 @@ class MoveCourseItemsParams(BaseModel):
     )
 
 
+class ItemEmoji(BaseModel):
+    uuid: str = Field(..., max_length=100, description="The chapter_... or activity_... to change.")
+    emoji: EmojiChange = Field(...)
+
+
+class SetCourseEmojisParams(BaseModel):
+    course_uuid: str = _COURSE_UUID
+    items: list[ItemEmoji] = Field(
+        ..., min_length=1, max_length=MAX_EMOJIS,
+        description="The chapters and activities of this course to change, each with its emoji.",
+    )
+
+
 # ─── executors ───────────────────────────────────────────────────────────────
 
 
@@ -350,6 +380,7 @@ async def _create_chapter(ctx: ToolContext, p: CreateChapterParams):
             description=p.description,
             org_id=course.org_id,
             course_id=course.id,
+            extra_metadata={"emoji": new_item_emoji(p.emoji, p.name, "chapter")},
         ),
         ctx.user,
         ctx.db_session,
@@ -358,7 +389,7 @@ async def _create_chapter(ctx: ToolContext, p: CreateChapterParams):
         await place_chapter(ctx, course, chapter.id, p.position)
     return changed(
         f"Created chapter '{chapter.name}' in '{course.name}'.",
-        chapter=refs.ref("chapter", chapter.chapter_uuid, chapter.name),
+        chapter=chapter_ref(chapter),
         course=await course_ref(ctx, course),
         editor_url=await refs.web_url(ctx, "course_editor", course=course.course_uuid),
     )
@@ -369,27 +400,22 @@ async def _update_chapter(ctx: ToolContext, p: UpdateChapterParams):
     patch = p.model_dump(include={"name", "description"}, exclude_none=True)
     if p.lock is not None:
         patch["lock_type"] = LockType(p.lock)
+    if p.emoji is not None:
+        patch["extra_metadata"] = emoji_patch(p.emoji)
     if not patch:
-        raise HTTPException(status_code=400, detail="Nothing to change: pass name, description or lock.")
+        raise HTTPException(status_code=400, detail="Nothing to change: pass name, description, lock or emoji.")
     previous = {
         "name": chapter.name,
         "description": chapter.description or "",
         "lock": getattr(chapter.lock_type, "value", chapter.lock_type),
+        "emoji": emoji_of(chapter.extra_metadata) or "",
     }
     updated = await update_chapter(ctx.request, ChapterUpdate(**patch), chapter.id, ctx.user, ctx.db_session)
-    fields = ", ".join(sorted(k if k != "lock_type" else "lock" for k in patch))
-    undo_args = {"chapter_uuid": chapter.chapter_uuid}
-    for key in patch:
-        name = "lock" if key == "lock_type" else key
-        undo_args[name] = previous[name]
+    fields = [{"lock_type": "lock", "extra_metadata": "emoji"}.get(k, k) for k in patch]
+    undo_args = {"chapter_uuid": chapter.chapter_uuid, **{name: previous[name] for name in fields}}
     return changed(
-        f"Updated chapter '{updated.name}' ({fields}).",
-        chapter=refs.ref(
-            "chapter",
-            chapter.chapter_uuid,
-            updated.name,
-            lock=getattr(updated.lock_type, "value", updated.lock_type),
-        ),
+        f"Updated chapter '{updated.name}' ({', '.join(sorted(fields))}).",
+        chapter=chapter_ref(updated, lock=getattr(updated.lock_type, "value", updated.lock_type)),
         course=await course_ref(ctx, course),
         undo={"tool": "update_chapter", "args": undo_args},
     )
@@ -559,6 +585,51 @@ def _restore_order(course: Course, before: Order, chapters: dict, activities: di
     return {"tool": "move_course_items", "args": {"course_uuid": course.course_uuid, "moves": moves}}
 
 
+async def _set_course_emojis(ctx: ToolContext, p: SetCourseEmojisParams):
+    course = await refs.load(ctx, "course", p.course_uuid)
+    _order, chapters, activities = await current_order(ctx, course)
+    # Every id and the rights first, so a call never stops halfway.
+    wanted = {item.uuid: item.emoji or "" for item in p.items}
+    for uuid in wanted:
+        kind = _kind(uuid, "uuid")
+        _id_in(course.name, uuid, chapters if kind == "chapter" else activities, kind)
+    await check_resource_access(
+        ctx.request, ctx.db_session, ctx.user, course.course_uuid, AccessAction.UPDATE
+    )
+    done: list[dict] = []
+    previous: list[dict] = []
+    for uuid, emoji in wanted.items():
+        kind = _kind(uuid, "uuid")
+        row = await refs.load(ctx, kind, uuid)
+        before = emoji_of(row.extra_metadata) or ""
+        if before == emoji:
+            continue
+        if kind == "chapter":
+            await update_chapter(
+                ctx.request, ChapterUpdate(extra_metadata=emoji_patch(emoji)), row.id, ctx.user, ctx.db_session
+            )
+        else:
+            await update_activity(
+                ctx.request, ActivityUpdate(extra_metadata=emoji_patch(emoji)), uuid, ctx.user, ctx.db_session
+            )
+        previous.append({"uuid": uuid, "emoji": before})
+        done.append(refs.ref(kind, uuid, row.name, emoji=emoji or None))
+    out = changed(
+        f"Set the emoji of {len(done)} item{'s' if len(done) != 1 else ''} in '{course.name}'."
+        if done else "Nothing to change: every item has that emoji already.",
+        course=await course_ref(ctx, course),
+        items=done,
+    )
+    if len(done) < len(wanted):
+        out["already"] = len(wanted) - len(done)
+    if previous:
+        out["undo"] = {
+            "tool": "set_course_emojis",
+            "args": {"course_uuid": course.course_uuid, "items": previous},
+        }
+    return out
+
+
 # ─── specs ───────────────────────────────────────────────────────────────────
 
 SPECS: list[ToolSpec] = [
@@ -582,7 +653,7 @@ SPECS: list[ToolSpec] = [
         name="update_chapter",
         title="Update chapter",
         description=(
-            "Rename a chapter, change its description, or set who may open its "
+            "Rename a chapter, change its description or emoji, or set who may open its "
             "activities (lock). Only send what changes. Changing the lock needs approval."
         ),
         params_model=UpdateChapterParams,
@@ -632,5 +703,24 @@ SPECS: list[ToolSpec] = [
         approval_in_call=True,
         idempotent=True,
         summarize=lambda p: f"Move {len(p.moves)} item(s) in the course structure",
+    ),
+    ToolSpec(
+        name="set_course_emojis",
+        title="Set course emojis",
+        toolset="advanced",
+        description=(
+            f"Set the emoji icon of up to {MAX_EMOJIS} chapters and lessons of a course in one call: one "
+            "specific emoji for each, with the ids from get_course. An empty string removes it; nothing "
+            "else changes. One item: update_chapter or update_activity."
+        ),
+        params_model=SetCourseEmojisParams,
+        tier=ActionTier.EDIT,
+        rights_bucket="coursechapters",
+        access_action=AccessAction.UPDATE,
+        execute=_set_course_emojis,
+        target_param="course_uuid",
+        target_kind="course",
+        idempotent=True,
+        summarize=lambda p: f"Set the emoji of {len(p.items)} item(s) in the course",
     ),
 ]

@@ -23,6 +23,7 @@ import AIMarkdownRenderer from './AIMarkdownRenderer'
 import AIFollowUpSuggestions from './AIFollowUpSuggestions'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { AIButton, AIMark } from '@components/Objects/AI/AIBrand'
+import { LessonAtlas } from '@ee/components/Atlas/LessonAtlas'
 
 // Phones (<768px, the shell's breakpoint) can't spare a 380px column for the
 // side panel, so it floats above the bottom bar instead.
@@ -68,7 +69,9 @@ function AIActivityAsk(props: AIActivityAskProps) {
           <ActivityChatMessageBox activity={props.activity} />
           {/* The Ask AI pill from the shared AI kit: one soft violet ramp,
               the bare AI mark, a 1px inner ring and a soft shadow. */}
-          <AIButton data-testid="ask-ai-button" onClick={handleOpenAI}>{t('ai.ask_ai')}</AIButton>
+          <LessonAtlas place="button" activity={props.activity} onOpen={handleOpenAI}>
+            <AIButton data-testid="ask-ai-button" onClick={handleOpenAI}>{t('ai.ask_ai')}</AIButton>
+          </LessonAtlas>
         </div>
       )}
     </>
@@ -319,6 +322,15 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
             className="fixed top-0 start-0 w-full h-full z-[9999] flex justify-center items-center "
             style={{ pointerEvents: 'none' }}
           >
+            <LessonAtlas
+              place="hover"
+              activity={props.activity}
+              onClose={closeModal}
+              onSwitch={() => {
+                setMode('side')
+                dispatchAIChatBot({ type: 'switchToSideMode' })
+              }}
+            >
             <div
               style={{
                 pointerEvents: 'auto',
@@ -570,6 +582,7 @@ function ActivityChatMessageBox(props: ActivityChatMessageBoxProps) {
                 )}
               </div>
             </div>
+            </LessonAtlas>
           </motion.div>
         </>
       )}
@@ -858,6 +871,18 @@ function AISidePanelInline(props: AISidePanelProps) {
   const panelHeight = isSecondaryBarVisible ? 'calc(100vh - 220px)' : 'calc(100vh - 160px)'
 
   return (
+    <LessonAtlas
+      place="side"
+      activity={props.activity}
+      isPhone={isPhone}
+      height={panelHeight}
+      top={topPosition}
+      onClose={closeSidePanel}
+      onSwitch={() => {
+        setMode('hover')
+        dispatchAIChatBot({ type: 'switchToHoverMode' })
+      }}
+    >
     <motion.div
       initial={isInitialRender.current ? false : { opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -1101,6 +1126,7 @@ function AISidePanelInline(props: AISidePanelProps) {
             )}
           </div>
         </motion.div>
+    </LessonAtlas>
   )
 }
 

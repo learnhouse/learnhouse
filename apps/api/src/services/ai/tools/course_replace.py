@@ -208,6 +208,8 @@ async def _replace_in_course(ctx: ToolContext, p: ReplaceInCourseParams):
                 await update_activity(ctx.request, ActivityUpdate(name=name), row.activity_uuid, ctx.user, ctx.db_session)
         uuid = row.chapter_uuid if kind == "chapter" else row.activity_uuid
         renamed.append({"kind": kind, "uuid": uuid, "from": old, "to": name})
+        what = "chapter" if kind == "chapter" else "activity"
+        undo.append({"tool": f"update_{what}", "args": {f"{what}_uuid": uuid, "name": old}})
 
     where = f"{len(pages)} page{'s' if len(pages) != 1 else ''}"
     if renamed:

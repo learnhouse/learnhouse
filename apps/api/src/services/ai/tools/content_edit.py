@@ -33,6 +33,7 @@ from src.services.ai.tools import markdown as md
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, jsonable, require_approval
 from src.services.courses.activities.activities import get_activity, update_activity
+from src.services.courses.activities.removed import course_removed_from
 from src.services.courses.activities.comment_marks import (
     COMMENT_MARK,
     comment_thread_ids,
@@ -96,7 +97,7 @@ async def load_page(ctx: ToolContext, activity_uuid: str, action: AccessAction) 
     """The activity, only from this organization, after checking the caller
     may `action` its course (the same check the activity services make)."""
     activity = await refs.load(ctx, "activity", activity_uuid)
-    course = await ctx.db_session.get(Course, activity.course_id)
+    course = await ctx.db_session.get(Course, activity.course_id) if activity.course_id else None
     if course is None or course.org_id != ctx.org.id:
         raise refs.not_found("activity", activity_uuid)
     await check_resource_access(
@@ -400,12 +401,19 @@ def _json(doc: dict, p: GetContentParams) -> dict:
 
 async def _get_content(ctx: ToolContext, p: GetContentParams):
     row = await refs.load(ctx, "activity", p.activity_uuid)
-    course = await ctx.db_session.get(Course, row.course_id)
-    if course is None:
+    course = await ctx.db_session.get(Course, row.course_id) if row.course_id else None
+    taken_out = None if course else await course_removed_from(ctx.db_session, row)
+    if course is None and taken_out is None:
         raise refs.not_found("activity", p.activity_uuid)
-    # The service checks read access, hides drafts and redacts locked or paid
-    # content for this reader, exactly as the page itself would.
-    activity = jsonable(await get_activity(ctx.request, p.activity_uuid, ctx.user, ctx.db_session))
+    if taken_out is not None:
+        # No longer in the course, so no page shows it: its editors may still
+        # read it, to put it back or to use what it said.
+        await check_resource_access(ctx.request, ctx.db_session, ctx.user, taken_out.course_uuid, AccessAction.UPDATE)
+        course, activity = taken_out, {"content": row.content, "current_version": row.current_version}
+    else:
+        # The service checks read access, hides drafts and redacts locked or paid
+        # content for this reader, exactly as the page itself would.
+        activity = jsonable(await get_activity(ctx.request, p.activity_uuid, ctx.user, ctx.db_session))
     page = Page(row, course)
     # Editor comment anchors are not page content: the agent neither sees nor
     # writes them, only learns which blocks have some (has_comments).
@@ -418,6 +426,8 @@ async def _get_content(ctx: ToolContext, p: GetContentParams):
         "format": p.format,
         "top_level_blocks": len(d.children(doc)),
     }
+    if taken_out is not None:
+        out["taken_out_of_the_course"] = True
     if p.format == "outline":
         out.update(_outline(doc, p))
         if commented:
@@ -506,7 +516,7 @@ async def _write_content(ctx: ToolContext, p: WriteContentParams):
     page, old_doc = await load_editable(ctx, p.activity_uuid, p.expected_version)
     converted = await _in_thread(md.convert, p.markdown, keep_blocks=p.mode == "replace", media=True)
     check_media(converted.media)
-    new_doc = converted.doc
+    new_doc = converted.doc if p.mode == "append" else d.without_title(converted.doc, page.activity.name)
     notes = list(converted.notes)
     kept: list[dict] = []
     removed: list[dict] = []
@@ -546,7 +556,7 @@ async def _write_content(ctx: ToolContext, p: WriteContentParams):
     if media:
         after = media.pop("version_after", after)
     out = results.changed(
-        f"Wrote {len(body)} block{'s' if len(body) != 1 else ''} ({p.mode}) to '{page.activity.name}'.",
+        f"{'Rewrote' if p.mode == 'replace' else 'Added to'} '{page.activity.name}': {len(body)} block{'s' if len(body) != 1 else ''}.",
         activity=await page.ref(ctx),
         version_before=before,
         version_after=after,
@@ -833,6 +843,18 @@ def _run_ops(doc: dict, ops: list, blocks: dict[int, list[dict]]) -> list[dict]:
     return out
 
 
+# What each op did, in the words a member reads.
+DONE_WORDS = {
+    "replace_text": "changed wording",
+    "set_text": "rewrote text",
+    "set_attrs": "changed settings",
+    "insert": "added content",
+    "replace_block": "replaced a block",
+    "delete": "removed content",
+    "move": "moved content",
+}
+
+
 async def _edit_content(ctx: ToolContext, p: EditContentParams):
     page, doc = await load_editable(ctx, p.activity_uuid, p.expected_version)
     total_md = sum(
@@ -853,7 +875,7 @@ async def _edit_content(ctx: ToolContext, p: EditContentParams):
     before, after, undo = await save(ctx, page, doc)
     kinds = sorted({op.op for op in p.ops})
     out = results.changed(
-        f"Applied {len(p.ops)} change{'s' if len(p.ops) != 1 else ''} ({', '.join(kinds)}) to '{page.activity.name}'.",
+        f"Edited '{page.activity.name}': {', '.join(DONE_WORDS[k] for k in kinds)}.",
         activity=await page.ref(ctx),
         version_before=before,
         version_after=after,

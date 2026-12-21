@@ -8,7 +8,7 @@ import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
 import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { getUriWithOrg } from '@services/config/config'
 import { useCourseCertification } from '@components/Hooks/useCourseCertification'
-import { ChapterEmoji, getChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
+import { ChapterEmoji, ItemEmoji, getChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import { useCourseProgress, type ProgressActivity, type ProgressChapter } from './courseProgress'
 import { ActivityTypeGlyph, CourseOutlineList, StatusMark } from './CourseOutlineList'
 
@@ -63,7 +63,10 @@ function ActivityTip({ item, ch }: { item: ProgressActivity; ch: ProgressChapter
       <div className="mt-1 flex items-start gap-2">
         <StatusMark item={item} size={16} />
         <div className="min-w-0">
-          <p className="text-sm font-medium text-neutral-900 leading-snug">{item.activity.name}</p>
+          <p className="text-sm font-medium text-neutral-900 leading-snug">
+            <ItemEmoji item={item.activity} />
+            {item.activity.name}
+          </p>
           <p className="mt-0.5 flex items-center gap-1 text-xs text-neutral-500">
             <ActivityTypeGlyph activity={item.activity} size={12} />
             {status(item)}

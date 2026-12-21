@@ -129,7 +129,7 @@ async def _org(db_session: AsyncSession, record: dict) -> Organization:
     org = (await db_session.execute(
         select(Organization).where(Organization.org_uuid == record["org_uuid"])
     )).scalars().first()
-    if org is None or org.is_demo:
+    if org is None:
         raise HTTPException(status_code=404, detail=INVALID)
     return org
 
@@ -168,7 +168,7 @@ async def _db_invitation(db_session: AsyncSession, token: str, *, allow_accepted
     if status != "pending" and not (allow_accepted and status == "accepted"):
         raise HTTPException(status_code=404, detail=INVALID)
     org = await db_session.get(Organization, inv.org_id)
-    if org is None or org.is_demo:
+    if org is None:
         raise HTTPException(status_code=404, detail=INVALID)
     return inv, org
 
@@ -545,8 +545,8 @@ async def resolve_invite_token(db_session: AsyncSession, token: Optional[str]) -
     """The usable invitation behind a personal link token: ``{"email", "org",
     "inv"}`` for a database invitation (pending, unexpired), or ``{"email",
     "org", "legacy": (digest, record, key, invite)}`` for an older Redis one.
-    None for anything else (unknown, used, withdrawn, expired, a demo org, no
-    Redis to check): the caller then falls back to its usual rules."""
+    None for anything else (unknown, used, withdrawn, expired, no Redis to
+    check): the caller then falls back to its usual rules."""
     from src.services.orgs.invitations.apply import invitation_by_token
     from src.services.orgs.invitations.policy import effective_status
 
@@ -557,7 +557,7 @@ async def resolve_invite_token(db_session: AsyncSession, token: Optional[str]) -
         if effective_status(inv) != "pending":
             return None
         org = await db_session.get(Organization, inv.org_id)
-        if org is None or org.is_demo:
+        if org is None:
             return None
         return {"email": inv.email, "org": org, "inv": inv}
     r = _redis()

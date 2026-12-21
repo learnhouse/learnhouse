@@ -160,6 +160,11 @@ export function usedKeys(sources, en) {
     for (const m of code.matchAll(/['"`]([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)['"`]/g)) {
       if (exists(m[1])) keys.add(m[1])
     }
+    // Prefixes kept in a variable, like const p = 'activities.experiences.gaps.'
+    // and then t(`${p}check`): keep the whole subtree.
+    for (const m of code.matchAll(/['"`]([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)\.['"`]/g)) {
+      if (exists(m[1])) keys.add(m[1])
+    }
     // Template keys like t(`editor.blocks.${type}`): keep the whole subtree.
     for (const m of code.matchAll(/`([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)\.\$\{/g)) {
       if (exists(m[1])) keys.add(m[1])

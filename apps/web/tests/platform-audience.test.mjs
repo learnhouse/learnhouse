@@ -1,4 +1,4 @@
-// Who gets the platform hub (workspace switcher, create organization, demo) and
+// Who gets the platform hub (workspace switcher, create organization) and
 // where an auth flow lands by default. A school's members only see the school.
 
 import { describe, expect, test } from "bun:test";
@@ -29,10 +29,6 @@ describe("managesAnyOrgFromSession", () => {
     expect(managesAnyOrgFromSession(session([role(1, false), role(2, true)]))).toBe(true);
   });
 
-  test("the demo sandbox, which makes every visitor an admin, does not count", () => {
-    expect(managesAnyOrgFromSession(session([role(1, false), role(9, true, { is_demo: true })]))).toBe(false);
-  });
-
   test("a backoffice staff member does", () => {
     expect(managesAnyOrgFromSession(session([], { is_backoffice_staff: true }))).toBe(true);
   });
@@ -48,13 +44,9 @@ describe("seesPlatformHubFromSession", () => {
     expect(seesPlatformHubFromSession(session([role(1, true)]))).toBe(true);
   });
 
-  test("a prospect whose only organization is the demo does", () => {
-    expect(seesPlatformHubFromSession(session([role(9, true, { is_demo: true })]))).toBe(true);
-  });
-
-  test("members of schools don't, even with the demo on the side", () => {
+  test("members of schools don't", () => {
     expect(seesPlatformHubFromSession(session([role(1, false)]))).toBe(false);
-    expect(seesPlatformHubFromSession(session([role(1, false), role(9, true, { is_demo: true })]))).toBe(false);
+    expect(seesPlatformHubFromSession(session([role(1, false), role(2, false)]))).toBe(false);
   });
 
   test("no roles, no hub", () => {

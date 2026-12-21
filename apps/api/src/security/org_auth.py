@@ -8,6 +8,8 @@ Backoffice bypass is baked in: backoffice staff pass every check automatically.
 import logging
 from typing import Optional
 from fastapi import HTTPException, status
+from sqlalchemy import inspect as sa_inspect
+from sqlalchemy.exc import NoInspectionAvailable
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -19,6 +21,13 @@ from src.security.backoffice import is_user_backoffice_staff, backoffice_org_byp
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 
 logger = logging.getLogger(__name__)
+
+
+def _expired(row) -> bool:
+    try:
+        return bool(sa_inspect(row).expired_attributes)
+    except NoInspectionAvailable:
+        return False
 
 
 async def get_user_org_rows(user_id: int, org_id: int, db_session: AsyncSession) -> list[UserOrganization]:
@@ -33,7 +42,9 @@ async def get_user_org_rows(user_id: int, org_id: int, db_session: AsyncSession)
         db_session._user_org_cache = {}
         _cache = db_session._user_org_cache
     key = (user_id, org_id)
-    if key in _cache:
+    # A rollback (or a commit) since expires the rows: reading one then would
+    # load it outside an await and fail, so load them again.
+    if key in _cache and not any(_expired(row) for row in _cache[key]):
         return _cache[key]
     # Each row's role comes along: the role check that usually follows needs it.
     statement = (

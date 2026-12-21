@@ -214,7 +214,7 @@ function StepPanel({
   const btn =
     'inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2 text-xs font-bold text-white nice-shadow transition-colors hover:bg-gray-800'
   const cta = step.id === 'create_course' ? (
-    // One click to a first course: a template draft or the AI builder.
+    // One click to a first course: a template draft or AI.
     <span className="inline-flex flex-wrap items-center gap-2">
       <FirstCourseActions onStart={() => track(AnalyticsEvent.OnboardingStepActionClicked, { step_id: step.id })} />
     </span>

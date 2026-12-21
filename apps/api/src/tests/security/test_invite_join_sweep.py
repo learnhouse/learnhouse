@@ -244,12 +244,9 @@ async def test_apply_all_pending_invites_edges(world, mock_request, db, redis, c
     with patch.object(hub, "_db_pending", AsyncMock(side_effect=RuntimeError("db"))):
         assert await hub.apply_all_pending_invites(mock_request, db, kim, via="t") == []
 
-    # A demo org is skipped, a failing acceptance is logged, a Redis record for
-    # an org that also has a database invitation defers to it, and a failing
-    # Redis acceptance is logged too.
-    world.other_org.is_demo = True
-    db.add(world.other_org)
-    db.add(_pending(world, "kim@test.com", org=world.other_org))
+    # A failing acceptance is logged, a Redis record for an org that also has a
+    # database invitation defers to it, and a failing Redis acceptance is
+    # logged too.
     db.add(_pending(world, "kim@test.com", role_id=9))
     await db.commit()
     _legacy(redis, "kim@test.com", world.org)
@@ -260,9 +257,6 @@ async def test_apply_all_pending_invites_edges(world, mock_request, db, redis, c
 
     lou = await _user(db, 73, "lou@test.com")
     db.add(_pending(world, "lou@test.com"))
-    await db.commit()
-    world.other_org.is_demo = False
-    db.add(world.other_org)
     await db.commit()
     _legacy(redis, "lou@test.com", world.other_org)
     with patch("src.services.orgs.invitations.apply.accept_invitation", AsyncMock(side_effect=RuntimeError("x"))), patch.object(
@@ -598,13 +592,6 @@ async def test_resolve_invite_token_and_accept_after_google_edges(world, mock_re
     await db.commit()
     assert await invite_links.resolve_invite_token(db, token) is None
     token2, inv2 = await _token_for(world, mock_request, db, "jay@test.com")
-    world.org.is_demo = True
-    db.add(world.org)
-    await db.commit()
-    assert await invite_links.resolve_invite_token(db, token2) is None
-    world.org.is_demo = False
-    db.add(world.org)
-    await db.commit()
     # Unknown in Redis, Redis failing, no Redis at all.
     assert await invite_links.resolve_invite_token(db, "y" * 43) is None
     with patch.object(invite_links, "_load", side_effect=RuntimeError("redis down")):

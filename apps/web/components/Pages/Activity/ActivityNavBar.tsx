@@ -2,6 +2,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { CaretLeft, CaretRight, Flag } from '@phosphor-icons/react'
+import { ItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 
 /*
   The course reader's bottom navigation: one slim bar with the previous
@@ -74,12 +75,15 @@ export function NavDivider({ dark = false }: { dark?: boolean }) {
 export function NavStepButton({
   direction,
   title,
+  emoji = '',
   finish = false,
   onClick,
   dark = false,
 }: {
   direction: 'prev' | 'next'
   title: string
+  /** The activity's emoji, before its title. */
+  emoji?: string
   /** Last activity: Next becomes "Finish course" with a flag. */
   finish?: boolean
   onClick: () => void
@@ -109,7 +113,10 @@ export function NavStepButton({
       }`}
     >
       {direction === 'prev' && chevron}
-      <span className="truncate max-w-[120px] lg:max-w-[200px]">{label}</span>
+      <span className="truncate max-w-[120px] lg:max-w-[200px]">
+        {!finish && <ItemEmoji emoji={emoji} />}
+        {label}
+      </span>
       {direction === 'next' && chevron}
     </button>
   )

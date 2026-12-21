@@ -22,6 +22,7 @@ files are fetched (a few at a time) and each link becomes its block.
 
 from __future__ import annotations
 
+import io
 import ipaddress
 import tempfile
 from dataclasses import dataclass
@@ -223,6 +224,14 @@ async def fetch_page(url: str) -> tuple[str, str, bool]:
         raise HTTPException(status_code=400, detail=f"Could not fetch the URL ({type(e).__name__}).")
 
 
+async def guarded_fetch(url: str, label: str, media: MediaKind, read) -> Any:
+    """Fetch a public URL through the guarded fetcher (public addresses only,
+    checked redirects) and hand the response to ``read(response, final_url)``.
+    For other kinds of file than the built-in ones; the caller sets its own
+    deadline and turns the fetcher's errors into its own."""
+    return await _fetch(url, label, media, read=read)
+
+
 async def _read_page(response: httpx.Response, url: str) -> tuple[str, str, bool]:
     declared = response.headers.get("content-type", "").split(";")[0].strip().lower()
     if declared not in ("text/html", "application/xhtml+xml", "text/plain", "text/markdown", ""):
@@ -390,8 +399,21 @@ def check_media(media: list[md.Media]) -> None:
             raise HTTPException(status_code=400, detail=f"{item.kind.capitalize()} {item.url[:120]}: {e.detail}")
 
 
+def _trusted_image_hosts() -> frozenset[str]:
+    """Image sites whose pictures need no approval: an EE image search names
+    the free-image library it searches (nothing about the organization leaves
+    through it). None without EE."""
+    from src.core.ee_hooks import get_ee_hooks
+
+    hook = getattr(get_ee_hooks(), "trusted_image_hosts", None)
+    return frozenset(hook()) if hook else frozenset()
+
+
 def media_reason(media: list[md.Media]) -> str | None:
     """Why the call needs approval for its files, or None without any."""
+    trusted = _trusted_image_hosts()
+    if trusted:
+        media = [m for m in media if m.kind != "image" or (urlsplit(m.url).hostname or "") not in trusted]
     if not media:
         return None
     hosts = sorted({urlsplit(item.url).hostname or "" for item in media})
@@ -464,6 +486,13 @@ async def attach_media(ctx: ToolContext, activity_uuid: str, media: list[md.Medi
         out["failed"] = failed
         out["note"] = "Files that failed stay as links; add them later with add_media_block."
     return out
+
+
+async def stored_image_node(ctx: ToolContext, page_uuid: str, data: bytes, mime: str) -> dict:
+    """Store a picture made here (not fetched) for a page; its image block,
+    ready to put in the page."""
+    ext = {"image/jpeg": "jpg", "image/webp": "webp"}.get(mime, "png")
+    return _node("image", await _store(ctx, "image", Fetched(io.BytesIO(data), len(data), mime, ext, ""), page_uuid))
 
 
 async def _add_media(ctx: ToolContext, p: AddMediaParams):

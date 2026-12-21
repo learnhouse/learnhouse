@@ -194,12 +194,8 @@ async def _serialize_one(db_session: AsyncSession, code: OrgInviteCode) -> dict:
 async def create_code(request: Request, db_session: AsyncSession, org_id: int, body: InviteCodeCreate, current_user: Caller) -> dict:
     from src.services.analytics import events as analytics_events
     from src.services.analytics.analytics import track
-    from src.services.demo.guards import require_not_demo_org
     from src.services.security.account_age import enforce_free_tier_age_gate
 
-    # Every visitor to the shared demo holds admin on it: a code minted there
-    # would let anyone have the platform onboard strangers under our domain.
-    await require_not_demo_org(org_id, db_session)
     org = await policy.load_org(db_session, org_id)
     acting = await policy.require_invite_manager(request, db_session, org, current_user)
     # Shareable links are a self-service onboarding primitive: a free org

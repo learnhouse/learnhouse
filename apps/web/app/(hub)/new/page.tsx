@@ -23,7 +23,7 @@ import {
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import UserAvatar from '@components/Objects/UserAvatar'
-import DemoEntryCard from '@ee/components/Demo/DemoEntryCard'
+import AtlasNewAcademyPage, { hasAtlasLaunch } from '@ee/app/onboarding/NewAcademyPage'
 import PendingInvites from '@components/Onboarding/PendingInvites'
 import { INTENTS } from '@components/Dashboard/Onboarding/onboardingCopy'
 import { useLHAnalytics } from '@services/analytics/useLHAnalytics'
@@ -154,7 +154,6 @@ function GoalStep({ goal, onPick, onSkip }: { goal: OnboardingGoal | null; onPic
       <button type="button" onClick={onSkip} className="mx-auto text-xs text-neutral-400 underline-offset-2 hover:text-neutral-600 hover:underline">
         {t('onb2.new.goal_skip')}
       </button>
-      <DemoEntryCard className="mt-2" />
     </div>
   )
 }
@@ -376,7 +375,15 @@ function StartStep({
 
 // ── Page ────────────────────────────────────────────────────────────────────
 
-export default function CreateNewOrgPage() {
+// With the Enterprise Edition, Atlas sets the new academy up from one sentence.
+// The instance reports 'oss' when EE is present but its license is inactive
+// (the launch route answers 503 then), so that keeps this flow too.
+export default function NewOrgPage() {
+  const atlas = hasAtlasLaunch && getDeploymentMode() !== 'oss'
+  return atlas ? <AtlasNewAcademyPage /> : <CreateNewOrgPage />
+}
+
+function CreateNewOrgPage() {
   const { t } = useTranslation()
   const router = useRouter()
   const queryClient = useQueryClient()

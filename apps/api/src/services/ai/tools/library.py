@@ -480,6 +480,23 @@ async def _list_media(ctx: ToolContext, p: ListMediaParams):
     return results.page_of(matches, p, **extra)
 
 
+# ─── for tool modules outside this file ──────────────────────────────────────
+
+
+async def folder_limited_to_groups(ctx: ToolContext, folder: Folder | None) -> bool:
+    """Whether what is placed in ``folder`` opens only for some user groups
+    (every member opens the rest, learners included)."""
+    return bool((await _restrictions(ctx, folder))[1])
+
+
+def media_ref(media, detail: bool = False) -> dict:
+    return _media_ref(media, detail)
+
+
+async def folder_ref(ctx: ToolContext, folder, **extra) -> dict:
+    return await _folder_ref(ctx, folder, **extra)
+
+
 # ─── specs ───────────────────────────────────────────────────────────────────
 
 SPECS: list[ToolSpec] = [

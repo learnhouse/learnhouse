@@ -159,12 +159,8 @@ class TestPeek:
         assert (await call(app, "/peek", {"token": old})).status_code == 404
         assert (await call(app, "/peek", {"token": new})).status_code == 200
 
-    async def test_missing_or_demo_org(self, make_app, db, org, fake_redis):
+    async def test_missing_org(self, make_app, db, org, fake_redis):
         token, digest = invite(fake_redis, org)
-        org.is_demo = True
-        db.add(org)
-        await db.commit()
-        assert (await call(make_app(), "/peek", {"token": token})).status_code == 404
         rec = json.loads(fake_redis.get(f"invite_link:{digest}"))
         rec["org_uuid"] = "org_gone"
         fake_redis.set(f"invite_link:{digest}", json.dumps(rec))

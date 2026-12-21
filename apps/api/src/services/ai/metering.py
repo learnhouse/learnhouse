@@ -89,6 +89,9 @@ class Meter:
     max_credits: Optional[int] = None  # a budget the run may not exceed
     charge_key: str = ""
     reserved: int = 0
+    # Charged by this run's own work under other meters (lessons written from a
+    # chat): counts towards the budget and what the run says it used.
+    elsewhere: int = 0
     usages: list[Usage] = field(default_factory=list)
     settled: bool = False
     credits: int = 0  # charged, once settled
@@ -126,7 +129,7 @@ class Meter:
         # Flash until its 2027 increase).
         due = pricing.settle_credits(self.feature, self.cost_usd, minimum=self.floor_credits)
         if self.max_credits is not None:
-            due = min(due, self.max_credits)
+            due = min(due, max(self.max_credits - self.elsewhere, 0))
         return due
 
     @property
@@ -146,7 +149,7 @@ class Meter:
         # The published minimum already pays for the first call(s); only real
         # usage plus the next call's headroom above it needs more reserved.
         need = max(self.floor_credits, pricing.credits_for_cost(self.cost_usd) + max(headroom, 0))
-        if self.max_credits is not None and self.produced and need > self.max_credits:
+        if self.max_credits is not None and self.produced and need + self.elsewhere > self.max_credits:
             # The next call would take the run past its budget: stop before it.
             raise BudgetReached(f"Reached the budget of {self.max_credits} credits.")
         if self.max_credits is not None:

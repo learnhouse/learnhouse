@@ -251,6 +251,9 @@ def render_definition(task) -> str:
         parts.append(
             "Accepted answers (reference): " + "; ".join(esc(a) for a in contents.get("correct_answers") or [])
         )
+    if t == AssignmentTaskTypeEnum.SHORT_ANSWER and not contents.get("correct_answers") and contents.get("explanation"):
+        # An open question: the author's own answer, to judge against.
+        parts.append(f"Model answer (reference, other good answers count too): {esc(contents.get('explanation'))}")
     if t == AssignmentTaskTypeEnum.NUMBER_ANSWER and contents.get("correct_value") is not None:
         parts.append(
             f"Expected value: {esc(contents.get('correct_value'))} "

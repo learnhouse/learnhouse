@@ -361,8 +361,8 @@ _WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 _ALWAYS_ALLOWED = re.compile(r"^/api/v1/auth/impersonation/(status|end|switch|targets)/?$")
 
 # Browser analytics ingest: answered 202 and dropped, so impersonated page views
-# and clicks never land in the org's analytics, the demo tracker or the CRM.
-_SWALLOWED = re.compile(r"^/api/v1/(signals/batch|analytics/events|demo-instance/track)/?$")
+# and clicks never land in the org's analytics or the CRM.
+_SWALLOWED = re.compile(r"^/api/v1/(signals/batch|analytics/events)/?$")
 
 # Reads under /auth that pages make on every load and that hold no secret
 # (the org's 2FA policy banner); everything else under /auth stays refused.
@@ -406,7 +406,7 @@ _DENIED: tuple[tuple[Optional[frozenset], re.Pattern], ...] = (
     (_ALL, re.compile(r"^/mcp(/|$)")),
     (_ALL, re.compile(r"^/api/v1/integrations(/|$)")),
     (_ALL, re.compile(r"^/api/v1/tools(/|$)")),
-    (_ALL, re.compile(r"^/api/v1/(dev|demo-control|cloud_internal|internal)(/|$)")),
+    (_ALL, re.compile(r"^/api/v1/(dev|cloud_internal|internal)(/|$)")),
     (_ALL, re.compile(r"^/api/v1/notifications/devices(/|$)")),
     # Holding the stream open is what shows a member as online.
     (_ALL, re.compile(r"^/api/v1/messaging/stream/?$")),

@@ -51,6 +51,7 @@ import { buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import ActivityIndicators from '@components/Pages/Courses/ActivityIndicators'
 import CourseAuthorsLine from '@components/Objects/Courses/CourseAuthorsLine'
+import { ItemEmoji, getItemEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 import { useTranslation } from 'react-i18next'
 import { useDirection } from '@hooks/useDirection'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -804,6 +805,7 @@ function ActivityClient(props: ActivityClientProps) {
 
   const activityNameFromCourse = allActivities[currentIndex]?.name ?? ''
   const displayName = activity?.name ?? activityNameFromCourse
+  const displayEmoji = getItemEmoji(activity ?? allActivities[currentIndex])
   const displayActivityType = allActivities[currentIndex]?.activity_type
 
   if (activity?.is_locked && activity?.drip_reason) {
@@ -886,6 +888,7 @@ function ActivityClient(props: ActivityClientProps) {
                     orgslug={orgslug}
                     courseuuid={courseuuid}
                     activityName={displayName}
+                    activityEmoji={displayEmoji}
                     activityId={activityid}
                     trailData={trailData}
                     dark={focusDark}
@@ -1041,7 +1044,10 @@ function ActivityClient(props: ActivityClientProps) {
                             <div className="flex flex-col -space-y-1 min-w-0">
                               {/* The chapter is named in the progress strip above. */}
                               <h1 className="font-bold text-gray-950 text-base sm:text-2xl max-sm:text-[22px] max-sm:leading-tight max-sm:pt-1 text-start">
-                                <span lang={activity?.locale || courseContentLang} dir="auto">{displayName}</span>
+                                <span lang={activity?.locale || courseContentLang} dir="auto">
+                                  <ItemEmoji emoji={displayEmoji} />
+                                  {displayName}
+                                </span>
                               </h1>
                               <CourseAuthorsLine
                                 authors={course.authors}
@@ -1551,6 +1557,7 @@ function NextActivityButton({ course, currentActivityId, orgslug, dark = false }
     <NavStepButton
       direction="next"
       title={isLastActivity ? '' : nextActivity.name}
+      emoji={isLastActivity ? '' : getItemEmoji(nextActivity)}
       finish={isLastActivity}
       onClick={navigateToActivity}
       dark={dark}
@@ -1597,7 +1604,7 @@ function PreviousActivityButton({ course, currentActivityId, orgslug, dark = fal
 
   return (
     <>
-      <NavStepButton direction="prev" title={previousActivity.name} onClick={navigateToActivity} dark={dark} />
+      <NavStepButton direction="prev" title={previousActivity.name} emoji={getItemEmoji(previousActivity)} onClick={navigateToActivity} dark={dark} />
       <NavDivider dark={dark} />
     </>
   );

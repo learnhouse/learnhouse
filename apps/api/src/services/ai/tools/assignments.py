@@ -57,7 +57,9 @@ from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.learners import iso, member_refs
 from src.services.courses.activities.activities import create_activity, delete_activity
+from src.services.courses.emojis import NewEmoji, emoji_of, new_item_emoji
 from src.services.courses.activities.assignments import (
+    OPEN_ANSWER_MODE,
     _is_assignment_instructor,
     authorize_assignment_access,
     compute_assignment_grade,
@@ -111,6 +113,8 @@ _TYPE_OF = {
     "form": AssignmentTaskTypeEnum.FORM,
     "code": AssignmentTaskTypeEnum.CODE,
     "short_answer": AssignmentTaskTypeEnum.SHORT_ANSWER,
+    # Stored as a short answer with nothing to match (see is_open_answer).
+    "written_answer": AssignmentTaskTypeEnum.SHORT_ANSWER,
     "number_answer": AssignmentTaskTypeEnum.NUMBER_ANSWER,
     "file_submission": AssignmentTaskTypeEnum.FILE_SUBMISSION,
     "custom": AssignmentTaskTypeEnum.CUSTOM,
@@ -235,6 +239,14 @@ class ShortAnswerContent(BaseModel):
         return self
 
 
+class WrittenAnswerContent(BaseModel):
+    type: Literal["written_answer"]
+    prompt: str = Field(..., min_length=1, max_length=2000, description="The open question learners answer in writing.")
+    model_answer: str | None = Field(
+        None, max_length=4000, description="What a strong answer says. The grader reads it; learners see it once answers are revealed."
+    )
+
+
 class NumberAnswerContent(BaseModel):
     type: Literal["number_answer"]
     prompt: str = Field(..., min_length=1, max_length=2000, description="The question learners answer.")
@@ -297,6 +309,10 @@ class ShortAnswerTask(_TaskCommon, ShortAnswerContent):
     pass
 
 
+class WrittenAnswerTask(_TaskCommon, WrittenAnswerContent):
+    pass
+
+
 class NumberAnswerTask(_TaskCommon, NumberAnswerContent):
     pass
 
@@ -321,6 +337,7 @@ TaskContent = Annotated[
     Union[
         QuizContent,
         ShortAnswerContent,
+        WrittenAnswerContent,
         NumberAnswerContent,
         FormContent,
         FileSubmissionContent,
@@ -330,7 +347,9 @@ TaskContent = Annotated[
     Field(discriminator="type"),
 ]
 TaskSpec = Annotated[
-    Union[QuizTask, ShortAnswerTask, NumberAnswerTask, FormTask, FileSubmissionTask, CodeTask, CustomTask],
+    Union[
+        QuizTask, ShortAnswerTask, WrittenAnswerTask, NumberAnswerTask, FormTask, FileSubmissionTask, CodeTask, CustomTask
+    ],
     Field(discriminator="type"),
 ]
 
@@ -404,6 +423,11 @@ def _storage_contents(content: BaseModel, previous: dict | None = None) -> dict:
         }
         if content.explanation:
             out["explanation"] = content.explanation
+        return out
+    if isinstance(content, WrittenAnswerContent):
+        out = {"prompt": content.prompt, "correct_answers": [], "match_mode": OPEN_ANSWER_MODE}
+        if content.model_answer:
+            out["explanation"] = content.model_answer
         return out
     if isinstance(content, NumberAnswerContent):
         out = {
@@ -680,6 +704,22 @@ class CreateAssignmentParams(BaseModel):
     allow_retries: bool = Field(False, description="Let learners try again after grading.")
     max_retries: int = Field(0, ge=0, le=100, description="Maximum attempts when retries are allowed; 0 means unlimited.")
     show_correct_answers: bool = Field(False, description="Reveal answer keys to learners once graded.")
+    ai_grading_mode: AIGradingMode | None = Field(
+        None,
+        description=(
+            "AI grading of hand-ins: auto (graded and applied on submit, spends AI credits), suggest (drafts a "
+            "teacher reviews) or off. Omit for the default, suggest."
+        ),
+    )
+    ai_grading_instructions: str | None = Field(
+        None,
+        max_length=MAX_AI_GRADING_INSTRUCTIONS_CHARS,
+        description=(
+            "The private rubric the AI grader follows, one criterion per line with its points and what earns full, "
+            "partial and no credit. Only teachers see it."
+        ),
+    )
+    emoji: NewEmoji = None
 
     @field_validator("due_date")
     @classmethod
@@ -977,6 +1017,7 @@ async def _create_assignment(ctx: ToolContext, p: CreateAssignmentParams):
             activity_type=ActivityTypeEnum.TYPE_ASSIGNMENT,
             activity_sub_type=ActivitySubTypeEnum.SUBTYPE_ASSIGNMENT_ANY,
             published=False,
+            extra_metadata={"emoji": new_item_emoji(p.emoji, p.title, "assignment")},
         ),
         ctx.user,
         ctx.db_session,
@@ -992,6 +1033,8 @@ async def _create_assignment(ctx: ToolContext, p: CreateAssignmentParams):
                 grading_type=GradingTypeEnum(p.grading_type.upper()),
                 auto_grading=p.auto_grading,
                 show_correct_answers=p.show_correct_answers,
+                **({"ai_grading_mode": AIGradingModeEnum(p.ai_grading_mode.upper())} if p.ai_grading_mode else {}),
+                ai_grading_instructions=p.ai_grading_instructions,
                 allow_retries=p.allow_retries,
                 max_retries=p.max_retries if p.allow_retries else 0,
                 org_id=activity.org_id,
@@ -1022,6 +1065,7 @@ async def _create_assignment(ctx: ToolContext, p: CreateAssignmentParams):
             await refs.web_url(ctx, "activity", course=course.course_uuid, activity=activity.activity_uuid)
             if course
             else None,
+            emoji=emoji_of(activity.extra_metadata),
         ),
         url=url,
     )
@@ -1590,8 +1634,8 @@ SPECS: list[ToolSpec] = [
         name="create_assignment_tasks",
         description=(
             "Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks "
-            "its fields: quiz (questions with options marked correct), short_answer, "
-            "number_answer, form (blanks), file_submission, code (tests), custom. Ids are "
+            "its fields: quiz (questions with options marked correct), short_answer (matched against accepted "
+            "answers), written_answer (an open question that AI or a teacher grades), number_answer, form (blanks), file_submission, code (tests), custom. Ids are "
             "generated for you."
         ),
         params_model=CreateAssignmentTasksParams,

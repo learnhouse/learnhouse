@@ -566,6 +566,34 @@
       }
     ]
   },
+  "web_search": {
+    "units": 1,
+    "note": "Two live searches on 2026-12-17 (one video, one web) cost $0.0286 together, most of it the search fee ($0.014 per query). p90: a model that ran two queries.",
+    "p50_usage": [
+      {
+        "model": "gemini-3.6-flash",
+        "input_tokens": 250,
+        "output_tokens": 250
+      },
+      {
+        "model": "google-search",
+        "requests": 0,
+        "cost_usd_override": 0.014
+      }
+    ],
+    "p90_usage": [
+      {
+        "model": "gemini-3.6-flash",
+        "input_tokens": 600,
+        "output_tokens": 600
+      },
+      {
+        "model": "google-search",
+        "requests": 0,
+        "cost_usd_override": 0.028
+      }
+    ]
+  },
   "ai_grading": {
     "units": 1,
     "p50_usage": [
@@ -656,15 +684,15 @@
     "samples": 1,
     "p50_usage": [
       {
-        "model": "gemini-2.5-flash-preview-tts",
-        "input_tokens": 1700,
+        "model": "gemini-3.8-flash-tts",
+        "input_tokens": 300,
         "audio_output_tokens": 1500
       }
     ],
     "p90_usage": [
       {
-        "model": "gemini-2.5-flash-preview-tts",
-        "input_tokens": 1700,
+        "model": "gemini-3.8-flash-tts",
+        "input_tokens": 300,
         "audio_output_tokens": 1500
       }
     ]
@@ -929,5 +957,64 @@
       }
     ],
     "note": "Estimated: one text (up to 4,000 chars) + instruction in, the rewrite out (no live sample yet; Gemini key 403 locally)."
+  },
+  "visual_generation": {
+    "units": 1,
+    "measured": true,
+    "samples": 5,
+    "note": "Measured live 2026-12-17: a kit scene (p50) and a scene of hand-made parts (p90).",
+    "p50_usage": [
+      {
+        "model": "gemini-3.6-flash",
+        "input_tokens": 5587,
+        "output_tokens": 2923,
+        "cached_input_tokens": 0,
+        "audio_input_tokens": 0,
+        "image_output_tokens": 0,
+        "audio_output_tokens": 0,
+        "requests": 1
+      }
+    ],
+    "p90_usage": [
+      {
+        "model": "gemini-3.6-flash",
+        "input_tokens": 5588,
+        "output_tokens": 12835,
+        "cached_input_tokens": 0,
+        "audio_input_tokens": 0,
+        "image_output_tokens": 0,
+        "audio_output_tokens": 0,
+        "requests": 1
+      }
+    ]
+  },
+  "podcast_episode": {
+    "units": 1,
+    "measured": true,
+    "samples": 2,
+    "p50_usage": [
+      {
+        "model": "gemini-3.1-pro-preview",
+        "input_tokens": 45022,
+        "output_tokens": 21719,
+        "cached_input_tokens": 0,
+        "audio_input_tokens": 0,
+        "image_output_tokens": 0,
+        "audio_output_tokens": 0,
+        "requests": 3
+      }
+    ],
+    "p90_usage": [
+      {
+        "model": "gemini-3.1-pro-preview",
+        "input_tokens": 60481,
+        "output_tokens": 23123,
+        "cached_input_tokens": 0,
+        "audio_input_tokens": 0,
+        "image_output_tokens": 0,
+        "audio_output_tokens": 0,
+        "requests": 4
+      }
+    ]
   }
 }

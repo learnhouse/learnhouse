@@ -626,6 +626,58 @@ async def test_auto_job_never_raises(db, regular_user, assignment, assignment_ta
     assert await svc.run_auto_ai_grading(assignment.id, regular_user.id, db) is None
 
 
+async def test_learner_sees_grading_under_way_until_the_run_ends(
+    db, mock_request, regular_user, assignment, assignment_task, user_submission, task_submission, ai
+):
+    async def under_way() -> bool:
+        await db.refresh(assignment)
+        await db.refresh(user_submission)
+        return await svc.auto_grading_under_way(db, assignment, user_submission)
+
+    user_submission.update_date = str(datetime.now())
+    db.add(user_submission)
+    await db.commit()
+    assert not await under_way()  # SUGGEST: a teacher decides
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    assert await under_way()
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO, ungraded=True)
+    assert not await under_way()
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    await svc.run_auto_ai_grading(assignment.id, regular_user.id, db)
+    assert not await under_way()
+
+    # Handed in long ago without a result: it waits for a teacher, not for the AI.
+    user_submission.submission_status = AssignmentUserSubmissionStatus.SUBMITTED
+    user_submission.attempt_number = 2
+    db.add(user_submission)
+    await db.commit()
+    assert await under_way()
+    user_submission.update_date = "2020-01-01 10:00:00"
+    db.add(user_submission)
+    await db.commit()
+    assert not await under_way()
+
+
+async def test_failed_auto_grading_goes_to_the_teacher(
+    db, regular_user, assignment, assignment_task, user_submission, task_submission, ai, monkeypatch
+):
+    notify = AsyncMock()
+    monkeypatch.setattr("src.services.feature_notifications.notify_submission_to_grade", notify)
+    await _set_mode(db, assignment, AIGradingModeEnum.AUTO)
+    user_submission.update_date = str(datetime.now())
+    db.add(user_submission)
+    await db.commit()
+    learner, assignment_id = regular_user.id, assignment.id
+    ai.grade.side_effect = RuntimeError("model down")
+    assert await svc.run_auto_ai_grading(assignment_id, learner, db) is None
+    notify.assert_awaited_once()
+    assert notify.await_args.kwargs["learner_id"] == learner
+    await db.refresh(assignment)
+    await db.refresh(user_submission)
+    assert (await _row(db, assignment, learner)).status == "FAILED"
+    assert not await svc.auto_grading_under_way(db, assignment, user_submission)
+
+
 async def test_auto_job_opens_its_own_session(engine, db, regular_user, assignment, user_submission, ai):
     factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     with patch("src.core.events.database._async_session_factory", factory):

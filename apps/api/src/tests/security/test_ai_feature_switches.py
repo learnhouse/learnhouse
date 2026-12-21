@@ -403,3 +403,31 @@ async def test_org_tool_reads_and_writes_ai_settings(db, org, admin_user, mock_r
     assert ai["features"]["atlas"] is False and ai["copilot_enabled"] is False and ai["monthly_credit_cap"] == 0
     with pytest.raises(Exception):
         org_tools.AiSettings(section="ai", features={"nope": True})
+
+
+# ── settings only admins may read ──────────────────────────────────────────
+
+
+async def test_admin_only_ai_settings_never_reach_members(db, org):
+    from src.services.orgs.orgs import _build_org_read_with_resolved, _listed_config
+
+    # The Atlas instructions (EE) are stored here too and stay admin-only.
+    secret = "Never mention the merger."
+    row = await _config(db, org, _v2({"atlas": {"instructions": secret}, "monthly_credit_cap": 5}))
+    for payload in (_build_org_read_with_resolved(org, row).config.config, _listed_config(row).config):
+        assert secret not in str(payload) and "monthly_credit_cap" not in str(payload)
+    v1 = {"config_version": "1.0", "features": {"ai": {"enabled": True, "atlas": {"instructions": secret}}}}
+    assert af.without_private_ai_settings(v1) == {"config_version": "1.0", "features": {"ai": {"enabled": True}}}
+    assert _listed_config(None) == {}
+    assert row.config["admin_toggles"]["ai"]["atlas"]["instructions"] == secret
+
+
+async def test_atlas_settings_need_the_enterprise_edition(client, db, org, quiet):
+    await _config(db, org, _v2())
+    url = f"/api/v1/orgs/{org.id}/config/ai/settings"
+    with patch("src.services.orgs.orgs.get_ee_hooks", return_value=None), \
+            patch("src.core.ee_hooks.get_ee_hooks", return_value=None):
+        assert "atlas" not in (await client.get(url)).json()
+        refused = await client.put(url, json={"atlas": {"tone": "simple"}})
+    assert refused.status_code == 400
+    assert "atlas" not in (await _stored(db, org)).get("admin_toggles", {}).get("ai", {})

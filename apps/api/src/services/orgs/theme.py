@@ -45,6 +45,20 @@ def _general(config: Any) -> dict:
     return v2 if v2 else _section(config, "general")
 
 
+def general_settings(config: Any) -> dict:
+    """The org's general settings (logo, square logo, favicon, ...), read from
+    either config version."""
+    return _general(config)
+
+
+def writable_general(config: dict) -> dict:
+    """The general settings section of ``config`` to write into, made when
+    missing."""
+    if _is_v2(config):
+        return config.setdefault("customization", {}).setdefault("general", {})
+    return config.setdefault("general", {})
+
+
 def read_org_theme(config: Any) -> ThemeCustomization:
     """The stored theme, validated. Anything invalid falls back to defaults.
 

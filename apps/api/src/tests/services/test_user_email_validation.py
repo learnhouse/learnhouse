@@ -189,13 +189,12 @@ async def test_update_user_cannot_self_promote_email_verified(
     [
         "deleted-user-41@anonymized.local",
         "deleted-user-41@anonymized.example.com",
-        "student-3@demo.example.com",
     ],
 )
 def test_userread_accepts_stored_placeholder_addresses(stored_email):
     """UserRead must render whatever is on the row.
 
-    The GDPR scrub and the demo seeder both write undeliverable placeholders.
+    The GDPR scrub writes undeliverable placeholders.
     email-validator rejects special-use names such as ".local", so typing the
     response model's email as EmailStr made a single such row 500 every
     endpoint that returns its org's users.

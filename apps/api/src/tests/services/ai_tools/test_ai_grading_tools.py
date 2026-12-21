@@ -108,3 +108,16 @@ async def test_list_submissions_shows_ai_grade_state(registry, db, org, admin_us
     mine = await call(registry, ctx_for(db, org, regular_user), "list_submissions", {"assignment_uuid": "assignment_test"})
     if mine.status == "executed":
         assert all("ai_grade" not in item for item in mine.result["items"])
+
+
+async def test_an_assignment_can_be_named_by_its_activity(registry, db, org, admin_user, assignment):
+    from src.db.courses.activities import Activity
+
+    page = await db.get(Activity, assignment.activity_id)
+    out = ok(await call(registry, ctx_for(db, org, admin_user), "update_assignment", {
+        "assignment_uuid": page.activity_uuid, "ai_grading_instructions": RUBRIC,
+    }))
+    assert out["ai_grading"]["has_rubric"] is True
+    row = await db.get(Assignment, assignment.id)
+    await db.refresh(row)
+    assert row.ai_grading_instructions == RUBRIC

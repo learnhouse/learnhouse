@@ -3,6 +3,7 @@ import { NextResponse, userAgent } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isThirdPartyRelayPath, withoutCredentialHeaders } from './lib/thirdPartyRelay'
 import { landingDecision, threadRedirect } from './lib/seo/legacyRedirect'
+import { orgMovedTarget } from './lib/routing/orgMoved'
 import { healSessionMarker } from './lib/auth/sessionMarker'
 import { decideRoute, type InstanceInfo, type ResolvedTenant, type RouteDecision } from './lib/routing/decideRoute'
 import { impersonationClaims } from './lib/auth/impersonationToken'
@@ -345,6 +346,7 @@ async function route(req: NextRequest) {
       isAdminSubdomain: (h) => isAdminSubdomain(h, instance),
       threadRedirect: (slug, pathname) => threadRedirect(getAPIUrl(), slug, pathname, fetch, Date.now(), { isBot: isBot() }),
       landingDecision: (slug, pathname) => landingDecision(getAPIUrl(), slug, pathname, { isBot: isBot() }),
+      orgMoved: (slug) => orgMovedTarget(getAPIUrl(), slug),
     },
   )
   return applyDecision(req, decision, instance)

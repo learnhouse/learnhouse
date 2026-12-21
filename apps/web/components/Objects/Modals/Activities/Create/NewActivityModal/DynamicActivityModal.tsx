@@ -2,11 +2,13 @@ import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ActivityField, ModalFormActions, useModalFormId } from '../../activityFormKit'
+import { ItemEmojiButton } from '@components/Dashboard/Pages/Course/EditCourseStructure/DraggableElements/ChapterEmojiButton'
 
 function DynamicCanvaModal({ submitActivity, chapterId, course }: any) {
   const { t } = useTranslation()
   const formId = useModalFormId()
   const [activityName, setActivityName] = useState('')
+  const [emoji, setEmoji] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -22,6 +24,7 @@ function DynamicCanvaModal({ submitActivity, chapterId, course }: any) {
         published_version: 1,
         version: 1,
         course_id: course.id,
+        ...(emoji ? { extra_metadata: { emoji } } : {}),
       })
     } finally {
       setIsSubmitting(false)
@@ -35,16 +38,19 @@ function DynamicCanvaModal({ submitActivity, chapterId, course }: any) {
         htmlFor="dynamic-activity-name"
         hint={t('dashboard.courses.editor.activity_form.dynamic_hint')}
       >
-        <input
-          id="dynamic-activity-name"
-          autoFocus
-          value={activityName}
-          onChange={(e) => setActivityName(e.target.value)}
-          type="text"
-          required
-          placeholder={t('dashboard.courses.editor.activity_form.dynamic_placeholder')}
-          className={INPUT}
-        />
+        <div className="flex items-center gap-2">
+          <ItemEmojiButton emoji={emoji} onChange={setEmoji} />
+          <input
+            id="dynamic-activity-name"
+            autoFocus
+            value={activityName}
+            onChange={(e) => setActivityName(e.target.value)}
+            type="text"
+            required
+            placeholder={t('dashboard.courses.editor.activity_form.dynamic_placeholder')}
+            className={INPUT}
+          />
+        </div>
       </ActivityField>
       <ModalFormActions
         submitting={isSubmitting}
