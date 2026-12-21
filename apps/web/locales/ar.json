@@ -8800,7 +8800,8 @@
           "roles_admin": "الأدوار (Admin API)",
           "newsletter": "النشرة البريدية",
           "crm": "تكاملات CRM",
-          "agent": "وكلاء الذكاء الاصطناعي (Agent API)"
+          "agent": "وكلاء الذكاء الاصطناعي (Agent API)",
+          "training": "التدريب الإلزامي"
         },
         "resource": "المورد",
         "perm_create": "إنشاء",

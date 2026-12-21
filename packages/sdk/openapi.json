@@ -40414,7 +40414,7 @@
           "tools/advanced"
         ],
         "summary": "Put lessons back",
-        "description": "Undo for a course: put back lessons deleted in the last 30 days (with their content and learners' progress) and take pages back to an earlier version, in one call. It can be undone itself.\n\nTier: edit. Toolset: advanced.\nToken right needed: activities.action_update.",
+        "description": "Undo for a course: put back lessons deleted in the last 30 days (with their content and learners' progress) and take pages back to an earlier version, in one call. It can be undone itself.\n\nTier: edit. Toolset: advanced.\nToken right needed: activities.action_update.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_restore_course_items",
         "parameters": [
           {

@@ -118,6 +118,14 @@ export interface APITokenRights {
     action_update: boolean
     action_delete: boolean
   }
+  // Required training (EE): read status, create/delete assign and unassign,
+  // update changes rules and exemptions. Optional for older tokens.
+  training?: {
+    action_create: boolean
+    action_read: boolean
+    action_update: boolean
+    action_delete: boolean
+  }
 }
 
 export interface APIToken {
@@ -244,6 +252,12 @@ export const getDefaultRights = (): APITokenRights => ({
     action_update: false,
     action_delete: false,
   },
+  training: {
+    action_create: false,
+    action_read: false,
+    action_update: false,
+    action_delete: false,
+  },
 })
 
 // Full permissions template
@@ -347,6 +361,12 @@ export const getFullRights = (): APITokenRights => ({
     action_update: false,
     action_delete: true,
   },
+  training: {
+    action_create: true,
+    action_read: true,
+    action_update: true,
+    action_delete: true,
+  },
 })
 
 // Read-only permissions template
@@ -443,6 +463,12 @@ export const getReadOnlyRights = (): APITokenRights => ({
     action_update: false,
   },
   agent: {
+    action_create: false,
+    action_read: true,
+    action_update: false,
+    action_delete: false,
+  },
+  training: {
     action_create: false,
     action_read: true,
     action_update: false,

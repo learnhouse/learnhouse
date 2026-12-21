@@ -12115,6 +12115,7 @@ export interface paths {
          *
          *     Tier: edit. Toolset: advanced.
          *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
          */
         post: operations["tool_restore_course_items"];
         delete?: never;
