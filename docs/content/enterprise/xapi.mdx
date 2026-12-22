@@ -1,0 +1,116 @@
+---
+title: xAPI and cmi5
+description: Run Tin Can and cmi5 packages, record learning events in the built-in Learning Record Store (LRS) and send xAPI statements to other systems.
+seoTitle: "xAPI and cmi5 LMS: Built-in LRS and Tin Can Packages – LearnHouse"
+---
+
+import { Callout } from '@/components/mdx'
+
+# xAPI and cmi5
+
+LearnHouse runs Tin Can and cmi5 packages in your courses and includes a Learning Record Store (LRS). The LRS stores xAPI statements that describe what a learner did, such as completing a lesson. You can send statements to another LRS or let other systems read and write statements in LearnHouse.
+
+<Callout>
+xAPI needs the Business or Enterprise plan on LearnHouse Cloud. Self-hosted, you need an [Enterprise license](/enterprise) that includes xAPI or SCORM. Package imports also need SCORM.
+<PlanCta plan="Business" />
+</Callout>
+
+## Recording learning events
+
+1. As an organization admin, go to **Developers** → **xAPI** in the dashboard.
+2. On **Overview**, turn on **Record learning events as xAPI statements**. Leave it off if you only want records from packages.
+3. Expand the event count under **Learning records** and check the events you want to record. Changes save automatically, so check the switch again when you're done.
+
+| Selection | Events in the dashboard |
+| --- | --- |
+| Selected by default | Course enrollments, withdrawals and completions, lesson views and completions, video progress, quiz and code submissions, assignment submissions and grades, course certificates, learning path enrollments and completions, and live session joins. |
+| Optional | Time spent on lessons, course page views, podcast plays, discussions and comments, sign-ins, joining the organization and messages to the AI assistant. |
+
+Anonymous visits don't produce LearnHouse statements. Browser events such as video progress also depend on your analytics collection settings.
+
+Open **Statements** to filter by source and click a row to see the full statement.
+
+### Identifying learners
+
+Under **Identify learners by**, choose the identifier for LearnHouse events and Tin Can launches.
+
+| Option | What the statement includes |
+| --- | --- |
+| **Email address** (default) | The learner's email and, when available, their name. |
+| **Hashed email (private)** | A hash of the email instead of the address, without the learner's name. |
+| **Account on your site** | The site address, the learner's LearnHouse ID and, when available, their name. |
+
+cmi5 launches always use the account option. LearnHouse also uses an account ID if the learner has no email address. Changing this setting doesn't rewrite stored statements or replace the identity supplied by another system.
+
+## Adding a Tin Can or cmi5 package
+
+Use the [SCORM](/enterprise/scorm) importer for both formats. Upload a ZIP with `tincan.xml` or `cmi5.xml` at the top level. The default package size limit is 5 GB.
+
+1. In the course editor, add an activity to a chapter and choose **SCORM**.
+2. Select your ZIP and click **Analyze Package**.
+3. Choose the units to import, edit their names and click the import button. Each selected unit becomes a published activity in the chapter.
+
+To start a new course instead, go to **Courses** → **Import** → **SCORM Package**. Upload the ZIP, click **Analyze Package**, fill in **Course Details** and use **Assign Activities to Chapters**. Click **Create Course**.
+
+Learners must sign in to open a package. It runs in the lesson unless it requests a separate window, in which case learners click **Open activity**.
+
+### Completion and scores
+
+| Format | When the activity counts as done in course progress |
+| --- | --- |
+| Tin Can | The package reports a pass, or reports completion without a failed result for the activity. |
+| cmi5 | The unit meets its `moveOn` rule: completion, a pass, both or either. With `NotApplicable`, no pass or completion result is required. |
+
+A score alone doesn't count as a pass. If a cmi5 unit sets a mastery score, LearnHouse rejects a pass reported with a scaled score below it.
+
+Open the activity's edit dialog to see **Learner results**, including completion, success, score and time. LearnHouse displays package scores on a 0–100 scale when it can convert them. For example, a scaled score of 0.9 appears as 90.
+
+## Sending statements to another LRS
+
+LearnHouse can forward statements to any LRS that accepts xAPI 1.0.3 or 2.0. Presets help you enter the right endpoint for Learning Locker, SCORM Cloud, Watershed, Veracity, Yet Analytics SQL LRS, Ralph, TRAX and Moodle.
+
+1. Under **Developers** → **xAPI** → **LRS connections**, click **Add connection**.
+2. Choose the LRS, give the connection a **Name** and paste the destination's **xAPI endpoint**.
+3. Choose **Key and secret (Basic)** or **Token (Bearer)** and enter the credentials from that LRS. Set **xAPI version** to 1.0.3 or 2.0 to match the destination.
+4. Under **Send**, choose your sources. **LearnHouse events** and **Package content** are selected by default. Select **From other systems** to forward statements received through your LRS credentials too.
+5. Click **Test** to check the connection, then **Add connection** to save it.
+
+To check that the LRS accepts writes, open **Manage** and click **Send a test statement**. The test statement is stored in that LRS and can identify you.
+
+You can add more than one connection. LearnHouse queues new statements for each matching connection, not earlier records. Pausing a connection stops delivery and skips new statements while it's paused. Deleting it drops undelivered statements for that connection.
+
+When a delivery fails, LearnHouse tries again at increasing intervals, for about 14 hours. After that, or if the LRS refuses a statement, it counts as failed. Once the problem is fixed, use **Manage** → **Retry failed** to send failed and waiting statements again. Failed statements can be retried for 30 days after they were first queued.
+
+## Letting another system use the built-in LRS
+
+The built-in LRS supports statements, attachments, activity state, activity profiles and agent profiles.
+
+1. Open **Built-in LRS** and check that **Accept credentials** is on.
+2. Copy the **Endpoint** shown for your site. It ends in `/api/v1/xapi/lrs/`.
+3. Name the system and select only the permissions it needs. For example, keep only `statements/read` for a reporting tool or only `statements/write` for a tool that sends statements.
+4. Click **Create credential** and copy the **Key** and **Secret**. The secret is shown only once.
+5. In the other system, use Basic authentication with the key as the username and the secret as the password.
+
+To stop one system's access, switch off its credential or use **Revoke credential**. This doesn't delete the statements it sent.
+
+## Keeping and deleting statements
+
+On **Overview**, **Keep statements** defaults to **Forever**. You can choose 90, 180, 365, 730 or 1,825 days instead. LearnHouse removes older statements from the built-in LRS based on when they were stored.
+
+Removing a member from your organization doesn't delete their statements. Deleting the learner's account removes statements linked to that account, not every statement another system may have sent about them.
+
+Neither account deletion nor the retention setting deletes copies held by another LRS: remove those there. Before you delete an account for privacy reasons, check that your connections have no statements waiting.
+
+## Frequently asked questions
+
+### Do I need a separate LRS to run packages?
+
+No. Packages report to the built-in LRS even when recording LearnHouse events is off. You don't need to create credentials for them.
+
+### Does the built-in LRS support xAPI 2.0?
+
+Use xAPI 1.0.3 for the built-in LRS. It advertises versions 1.0.0 through 1.0.3, not 2.0. The 2.0 option is for sending statements to another LRS.
+
+### Can another LMS mark a LearnHouse lesson complete by sending a statement?
+
+No. Statements sent with LRS credentials are stored as records, not applied to course progress.

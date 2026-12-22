@@ -4,6 +4,7 @@
   "lti": "LTI 1.3",
   "audit-logs": "Audit Logs",
   "scorm": "SCORM",
+  "xapi": "xAPI and cmi5",
   "live-sessions": "Live Sessions",
   "required-training": "Required Training",
   "crm": "CRM Integrations"
