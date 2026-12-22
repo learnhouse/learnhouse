@@ -4211,15 +4211,24 @@ async def _apply_grade_and_finalize(
             },
         )
         # Quiz tasks are graded here, server-side, from the stored answers: one
-        # quiz_submitted per quiz the learner handed in with this attempt.
-        for row in computed["tasks"]:
-            if row["assignment_type"] == AssignmentTaskTypeEnum.QUIZ and row["submitted"]:
+        # quiz_submitted per quiz the learner handed in with this attempt. It
+        # names the lesson: xAPI has nothing to attach a quiz result to without it.
+        quizzes = [
+            row for row in computed["tasks"]
+            if row["assignment_type"] == AssignmentTaskTypeEnum.QUIZ and row["submitted"]
+        ]
+        if quizzes:
+            activity_uuid = (await db_session.execute(
+                select(Activity.activity_uuid).where(Activity.id == assignment.activity_id)
+            )).scalar_one_or_none()
+            for row in quizzes:
                 await track(
                     event_name=analytics_events.QUIZ_SUBMITTED,
                     org_id=course.org_id,
                     user_id=user_id,
                     properties={
                         "course_uuid": course.course_uuid,
+                        "activity_uuid": activity_uuid,
                         "score": row["grade"],
                         "max_score": row["max_grade"],
                         "passed": row["passed"],

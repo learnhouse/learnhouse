@@ -363,6 +363,7 @@ class TestQuizManualOverride:
         }
         assert events["quiz_submitted"]["properties"] == {
             "course_uuid": course.course_uuid,
+            "activity_uuid": activity.activity_uuid,
             "score": 67,
             "max_score": 100,
             "passed": computed["tasks"][0]["passed"],
