@@ -34,7 +34,6 @@ import {
   Key,
   Lock,
   Wrench,
-  ChartLine,
   MagnifyingGlass,
   ChalkboardSimple,
   ShoppingBag,
@@ -787,38 +786,15 @@ function DashLeftMenu() {
               />
             )}
 
-            {/* Analytics with hover menu */}
             {showAnalytics && (
-              <HoverMenu
-                anchorRef={navRef}
-                content={
-                  <HoverMenuContent className="w-64">
-                    <HoverMenuLabel className="text-white/70 font-medium">{t('common.analytics')}</HoverMenuLabel>
-                    <HoverMenuSeparator />
-                    <HoverMenuItem asChild>
-                      <Link href="/dash/analytics" className={MENU_ITEM_CLASS}>
-                        <ChartBar size={16} weight="duotone" />
-                        <span>{t('analytics.tabs.overview')}</span>
-                      </Link>
-                    </HoverMenuItem>
-                    <HoverMenuItem asChild>
-                      <Link href="/dash/analytics" className={MENU_ITEM_CLASS}>
-                        <ChartLine size={16} weight="duotone" />
-                        <span className="flex items-center">{t('analytics.tabs.advanced')}<PlanBadge currentPlan={plan} requiredPlan="pro" variant="dark" feature="course_analytics" /></span>
-                      </Link>
-                    </HoverMenuItem>
-                  </HoverMenuContent>
-                }
-              >
-                <NavRow
-                  href="/dash/analytics"
-                  icon={ChartBar}
-                  label={t('common.analytics')}
-                  collapsed={isCollapsed}
-                  active={isActivePath('/dash/analytics')}
-                  hasMenu
-                />
-              </HoverMenu>
+              <NavRow
+                href="/dash/analytics"
+                icon={ChartBar}
+                label={t('common.analytics')}
+                collapsed={isCollapsed}
+                tooltipSide={tooltipSide}
+                active={isActivePath('/dash/analytics')}
+              />
             )}
           </NavSection>
 
