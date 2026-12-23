@@ -198,7 +198,7 @@ class TestPendingAndComplete:
             response = await client.get(f"/api/v1/orgs/{org.id}/signup-fields/pending")
 
         assert response.status_code == 200
-        assert response.json() == {"fields": []}
+        assert response.json() == {"fields": [], "full_name": False}
 
     @pytest.mark.asyncio
     async def test_pending_is_empty_for_non_members(self, client, db, org):
@@ -213,7 +213,7 @@ class TestPendingAndComplete:
         with patch("src.security.org_auth.is_org_member", return_value=False):
             response = await client.get(f"/api/v1/orgs/{org.id}/signup-fields/pending")
         assert response.status_code == 200
-        assert response.json() == {"fields": []}
+        assert response.json() == {"fields": [], "full_name": False}
 
     @pytest.mark.asyncio
     async def test_complete_stores_answers_and_clears_pending(
@@ -272,3 +272,54 @@ class TestPendingAndComplete:
                 json={"company": "Acme"},
             )
         assert response.status_code == 403
+
+
+class TestRequireFullName:
+    async def _put(self, client, org, body):
+        with patch("src.services.orgs.orgs.rbac_check", new_callable=AsyncMock):
+            response = await client.put(
+                f"/api/v1/orgs/{org.id}/config/signup-fields", json=body
+            )
+        assert response.status_code == 200
+
+    async def _pending(self, client, org):
+        response = await client.get(f"/api/v1/orgs/{org.id}/signup-fields/pending")
+        assert response.status_code == 200
+        return response.json()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("version,section", [("2.0", "customization"), ("1.4", "general")])
+    async def test_fields_and_switch_are_saved_separately(self, client, db, org, version, section):
+        await _make_config(db, org, version)
+
+        await self._put(client, org, {"fields": [TEXT_FIELD]})
+        await self._put(client, org, {"require_full_name": True})
+        stored = (await _read_config(db, org)).config[section]["signup_fields"]
+        assert stored["require_full_name"] is True
+        assert [f["key"] for f in stored["fields"]] == ["company"]
+
+        await self._put(client, org, {"fields": []})
+        stored = (await _read_config(db, org)).config[section]["signup_fields"]
+        assert stored == {"fields": [], "require_full_name": True}
+
+        await self._put(client, org, {"require_full_name": False})
+        stored = (await _read_config(db, org)).config[section]["signup_fields"]
+        assert stored["require_full_name"] is False
+
+    @pytest.mark.asyncio
+    async def test_pending_asks_only_who_misses_a_name(self, client, db, org, admin_user):
+        await _make_config(db, org)
+        user = (await db.execute(select(User).where(User.id == admin_user.id))).scalars().first()
+        user.first_name, user.last_name = "Ada", " "
+        db.add(user)
+        await db.commit()
+
+        assert await self._pending(client, org) == {"fields": [], "full_name": False}
+
+        await self._put(client, org, {"require_full_name": True})
+        assert await self._pending(client, org) == {"fields": [], "full_name": True}
+
+        user.last_name = "Lovelace"
+        db.add(user)
+        await db.commit()
+        assert await self._pending(client, org) == {"fields": [], "full_name": False}

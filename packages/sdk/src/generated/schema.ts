@@ -2228,7 +2228,7 @@ export interface paths {
         get?: never;
         /**
          * Update custom signup fields
-         * @description Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible.
+         * @description Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.
          */
         put: operations["api_update_org_signup_fields_config_api_v1_orgs__org_id__config_signup_fields_put"];
         post?: never;
@@ -2247,7 +2247,7 @@ export interface paths {
         };
         /**
          * List unanswered required signup fields
-         * @description Required custom signup fields the authenticated user has not answered yet. Google sign-in skips the signup form, so those users are asked to complete their profile afterwards. Returns an empty list when there is nothing outstanding, and for a caller who is not a member of the organization (nothing to complete there).
+         * @description Required custom signup fields the authenticated user has not answered yet. Google sign-in skips the signup form, so those users are asked to complete their profile afterwards. Returns an empty list when there is nothing outstanding, and for a caller who is not a member of the organization (nothing to complete there). `full_name` is true when the organization asks for a full name and the user's first or last name is missing; they add it to their profile.
          */
         get: operations["api_get_pending_signup_fields_api_v1_orgs__org_id__signup_fields_pending_get"];
         put?: never;
