@@ -22,6 +22,14 @@ describe('text that was never markup stays as typed', () => {
     'It costs $5 and $10',
     'Pick $5-$10, ($5)-($6) or $5,$6',
     'US$5 or A$7 or 5$',
+    'Revenue ($) and cost ($)',
+    'Price ($), quantity, total ($)',
+    'Total ($) = price ($/kg) * 3, in $',
+    'Between $5 and 10$ per unit',
+    'Pay $5 (not 7$)',
+    'The signs “$”, “€” and “$”, "$" or "$", \'$\' or \'$\', [$] or [$]',
+    'Is the place $, $$ or $$$? ($$) or ($$)',
+    'In bash, $1 and $2, "$@" or $2, "$#"',
     'echo $HOME/$PATH and $HOME',
     'Which matches: ^a$|^b$ or (a)$|(b)$',
     'What does \\(\\d+\\) match? And \\[a-z\\]?',
@@ -46,6 +54,13 @@ describe('the four forms', () => {
     expect(parseRichText('\\(a-b\\)')[0]).toMatchObject({ type: 'math', value: 'a-b', display: false })
     expect(kinds('$5 for $x$')).toEqual(['text', 'math'])
     expect(kinds('$a$, $b$ and ($c$)')).toEqual(['math', 'text', 'math', 'text', 'math', 'text'])
+  })
+
+  test.each([
+    '$]0, 1[$', '$[0, 1)$', '$.5$', '$5$', '$5 + 10$', '$3 x 4$', '$2 sin 30$', '$10 kg$', "$f'$", '$(a, b)$', '$-1$',
+    '$5 \\text{ and } 10$', '$1 if x = 1$', '$ABC$', '$distance / time$', '$$x$$',
+  ])('%s is a formula', (text) => {
+    expect(kinds(text)).toEqual(['math'])
   })
 
   test('display math, over several lines too', () => {
@@ -75,6 +90,8 @@ describe('the four forms', () => {
   test('long unclosed input is read quickly', () => {
     const started = performance.now()
     parseRichText('$x '.repeat(5000) + '\\('.repeat(2000) + '[a'.repeat(2000))
+    parseRichText('https://a.b/' + ')'.repeat(20000))
+    parseRichText('($) and '.repeat(5000))
     expect(performance.now() - started).toBeLessThan(1500)
   })
 })
