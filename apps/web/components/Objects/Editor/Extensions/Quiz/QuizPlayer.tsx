@@ -14,6 +14,7 @@ import React from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowCounterClockwise, Check, CheckCircle, Lightbulb, Question as QuestionIcon, X } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import RichText from '@components/Objects/RichText/RichText'
 import { cn } from '@/lib/utils'
 import { QUIZ_RESPONSE_SINGLE } from '@/lib/quiz/modes'
 import { useReportResult } from '../Experiences/shared/result'
@@ -169,7 +170,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                     {t('editor.blocks.quiz_block.question_label', { defaultValue: 'Question' })} {qi + 1}
                   </span>
                   <span className="block px-1 mb-1.5 text-neutral-800 text-sm max-md:text-[15px] font-semibold break-words leading-snug">
-                    {q.question || (
+                    {q.question ? <RichText text={q.question} /> : (
                       <span className="text-neutral-300 italic font-normal">{t('editor.blocks.quiz_block.question_placeholder')}</span>
                     )}
                   </span>
@@ -259,7 +260,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                               ? ai === 0
                                 ? tf.true
                                 : tf.false
-                              : a.answer || <span className="text-neutral-300 italic">{t('editor.blocks.quiz_block.answer_placeholder')}</span>}
+                              : a.answer ? <RichText text={a.answer} /> : <span className="text-neutral-300 italic">{t('editor.blocks.quiz_block.answer_placeholder')}</span>}
                           </span>
                           {isCorrectReveal && (
                             <>
@@ -275,7 +276,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                           )}
                         </label>
                         {showFeedback && (
-                          <p className={cn('mt-0.5 ps-10 text-[11px] leading-snug', a.correct ? 'text-emerald-700' : 'text-red-700')}>{a.feedback}</p>
+                          <p className={cn('mt-0.5 ps-10 text-[11px] leading-snug', a.correct ? 'text-emerald-700' : 'text-red-700')}><RichText text={a.feedback} /></p>
                         )}
                       </div>
                     )
@@ -288,7 +289,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                     <Lightbulb weight="duotone" size={13} className="mt-px shrink-0 text-amber-500" aria-hidden />
                     <span>
                       <span className="sr-only">{t('editor.blocks_v2.quiz.explanation', 'Explanation')}: </span>
-                      {q.explanation}
+                      <RichText text={q.explanation} />
                     </span>
                   </div>
                 )}

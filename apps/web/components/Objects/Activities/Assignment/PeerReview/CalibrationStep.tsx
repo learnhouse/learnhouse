@@ -1,6 +1,7 @@
 'use client'
 import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import RichText from '@components/Objects/RichText/RichText'
 import { useQuery } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import ReactMarkdown from 'react-markdown'
@@ -65,7 +66,7 @@ export function CalibrationComparison({ rubric, result }: { rubric: PeerReviewCr
           <Lightbulb size={16} className='mt-0.5 shrink-0 text-amber-600' aria-hidden='true' />
           <div className='min-w-0'>
             <p className='text-xs font-semibold uppercase tracking-wide text-amber-800'>{t('peer_review.learner.cal_why_title')}</p>
-            <p className='mt-0.5 text-sm leading-relaxed text-amber-900/90 whitespace-pre-wrap break-words'>{result.explanation}</p>
+            <p className='mt-0.5 text-sm leading-relaxed text-amber-900/90 whitespace-pre-wrap break-words'><RichText text={result.explanation} /></p>
           </div>
         </div>
       )}

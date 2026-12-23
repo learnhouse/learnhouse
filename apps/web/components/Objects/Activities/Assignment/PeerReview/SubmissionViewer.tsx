@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import RichText from '@components/Objects/RichText/RichText'
 import { CheckSquare, DownloadSimple, FileText, LockSimple, Square } from '@phosphor-icons/react'
 import { Button } from '@/design'
 import { getLanguageById } from '@components/Objects/Editor/Extensions/CodePlayground/languages'
@@ -18,7 +19,7 @@ function Empty() {
 
 function Prompt({ text }: { text?: string | null }) {
   if (!text || !String(text).trim()) return null
-  return <p className='text-sm text-neutral-500 whitespace-pre-wrap break-words'>{text}</p>
+  return <p className='text-sm text-neutral-500 whitespace-pre-wrap break-words'><RichText text={text} /></p>
 }
 
 function TextAnswer({ value, suffix }: { value: unknown; suffix?: string | null }) {
@@ -42,7 +43,7 @@ function FormAnswer({ contents, submission }: { contents: any; submission: any }
     <dl className='flex flex-col gap-3'>
       {questions.map((q, qi) => (
         <div key={q?.questionUUID || qi} className='flex flex-col gap-1.5'>
-          <dt className='text-sm font-medium text-neutral-700 break-words'>{q?.questionText}</dt>
+          <dt className='text-sm font-medium text-neutral-700 break-words'><RichText text={q?.questionText} /></dt>
           {(Array.isArray(q?.blanks) ? q.blanks : []).map((b: any, bi: number) => (
             <dd key={b?.blankUUID || bi} className='flex flex-col gap-0.5'>
               {b?.placeholder && <span className='text-xs text-neutral-400'>{b.placeholder}</span>}
@@ -69,7 +70,7 @@ function QuizAnswer({ contents, submission }: { contents: any; submission: any }
         const anyChosen = options.some((o) => chosen(q?.questionUUID, o?.optionUUID))
         return (
           <li key={q?.questionUUID || qi} className='flex flex-col gap-2'>
-            <p className='text-sm font-medium text-neutral-700 break-words'>{q?.questionText}</p>
+            <p className='text-sm font-medium text-neutral-700 break-words'><RichText text={q?.questionText} /></p>
             <ul className='flex flex-col gap-1.5'>
               {options.map((o, oi) => {
                 const on = chosen(q?.questionUUID, o?.optionUUID)
@@ -84,7 +85,7 @@ function QuizAnswer({ contents, submission }: { contents: any; submission: any }
                       <Square size={16} className='mt-0.5 shrink-0 text-neutral-300' aria-hidden='true' />
                     )}
                     <span className='break-words'>
-                      {o?.type && o.type !== 'text' && !o?.text ? t('peer_review.learner.media_option', { n: oi + 1 }) : o?.text}
+                      {o?.type && o.type !== 'text' && !o?.text ? t('peer_review.learner.media_option', { n: oi + 1 }) : <RichText text={o?.text} />}
                       {on && <span className='sr-only'> ({t('peer_review.learner.chosen')})</span>}
                     </span>
                   </li>
@@ -229,7 +230,7 @@ export default function SubmissionViewer({ tasks, reviewUuid }: { tasks: PeerRev
               <div className='min-w-0'>
                 <p className='text-sm font-semibold leading-snug text-neutral-900 break-words'>{title}</p>
                 {task.description && task.description !== title && (
-                  <p className='mt-0.5 text-sm text-neutral-500 whitespace-pre-wrap break-words'>{task.description}</p>
+                  <p className='mt-0.5 text-sm text-neutral-500 whitespace-pre-wrap break-words'><RichText text={task.description} /></p>
                 )}
               </div>
             </div>

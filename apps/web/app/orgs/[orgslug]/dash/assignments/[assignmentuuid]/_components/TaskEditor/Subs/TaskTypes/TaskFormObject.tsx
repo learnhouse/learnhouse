@@ -10,6 +10,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { v4 as uuidv4 } from 'uuid';
 import { useTranslation } from 'react-i18next';
+import RichText from '@components/Objects/RichText/RichText';
+import RichTextField from '@components/Objects/RichText/RichTextField';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { applyManualGrade } from './applyManualGrade';
@@ -543,19 +545,22 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
                         <div key={qIndex} className="flex flex-col space-y-1.5">
                             <div className="flex space-x-2 items-center">
                                 {view === 'teacher' ? (
-                                    <input
-                                        value={question.questionText}
-                                        onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
-                                        placeholder={t('dashboard.assignments.editor.task_editor.form.question_placeholder')}
-                                        className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold"
-                                    />
+                                    <RichTextField text={question.questionText} className="w-full" textClassName="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold">
+                                        <textarea
+                                            value={question.questionText}
+                                            onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
+                                            placeholder={t('dashboard.assignments.editor.task_editor.form.question_placeholder')}
+                                            rows={Math.min(10, question.questionText.split('\n').length)}
+                                            className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold resize-none [field-sizing:content]"
+                                        />
+                                    </RichTextField>
                                 ) : view === 'student' ? (
                                     <p className="w-full text-[15px] font-semibold leading-snug text-neutral-900">
-                                        {question.questionText}
+                                        <RichText text={question.questionText} />
                                     </p>
                                 ) : (
                                     <p className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold">
-                                        {question.questionText}
+                                        <RichText text={question.questionText} />
                                     </p>
                                 )}
                                 {view === 'teacher' && (
@@ -596,7 +601,7 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
                                             </span>
                                         )}
                                         {blank.hint && (
-                                            <p className="text-xs text-sky-700">💡 {blank.hint}</p>
+                                            <p className="text-xs text-sky-700">💡 <RichText text={blank.hint} /></p>
                                         )}
                                     </div>
                                 ) : (
@@ -641,7 +646,7 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
                                                         <span className="font-semibold">{t('dashboard.assignments.editor.task_editor.form.expected')}</span> {blank.correctAnswer}
                                                     </div>
                                                     {blank.hint && (
-                                                        <div className="mx-2 text-xs text-blue-600 italic">💡 {blank.hint}</div>
+                                                        <div className="mx-2 text-xs text-blue-600 italic">💡 <RichText text={blank.hint} /></div>
                                                     )}
                                                 </div>
                                             ) : (
@@ -672,7 +677,7 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
                                                         </div>
                                                     )}
                                                     {blank.hint && (
-                                                        <div className="mx-2 text-xs text-blue-600 italic">💡 {blank.hint}</div>
+                                                        <div className="mx-2 text-xs text-blue-600 italic">💡 <RichText text={blank.hint} /></div>
                                                     )}
                                                 </div>
                                             )}

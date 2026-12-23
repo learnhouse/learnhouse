@@ -13,6 +13,7 @@
 import React from 'react'
 import { ChatCircleText, Check, DotsSixVertical, Lightbulb, Plus, Question as QuestionIcon, Trash } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import RichTextField from '@components/Objects/RichText/RichTextField'
 import { cn } from '@/lib/utils'
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import { useAISettings } from '@components/Hooks/useAIFeature'
@@ -222,16 +223,18 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
             )}
             {t('editor.blocks.quiz_block.question_label', { defaultValue: 'Question' })} {index + 1}
           </div>
-          <DraftText
-            ref={register(`q:${qid}`)}
-            value={q.question}
-            maxLength={2000}
-            ariaLabel={t('editor.blocks_v2.quiz.question_n', { n: index + 1, defaultValue: 'Question {{n}}' })}
-            placeholder={t('editor.blocks.quiz_block.question_placeholder')}
-            onCommit={(v) => commit((qs) => updateQuestion(qs, qid, (x) => ({ ...x, question: v })))}
-            onEnter={() => focus(q.answers[0] ? `a:${q.answers[0].answer_id}` : `q:${qid}`)}
-            className="text-neutral-800 text-sm font-semibold leading-snug placeholder:text-neutral-300"
-          />
+          <RichTextField text={q.question} textClassName="text-neutral-800 text-sm font-semibold leading-snug">
+            <DraftText
+              ref={register(`q:${qid}`)}
+              value={q.question}
+              maxLength={2000}
+              ariaLabel={t('editor.blocks_v2.quiz.question_n', { n: index + 1, defaultValue: 'Question {{n}}' })}
+              placeholder={t('editor.blocks.quiz_block.question_placeholder')}
+              onCommit={(v) => commit((qs) => updateQuestion(qs, qid, (x) => ({ ...x, question: v })))}
+              onEnter={() => focus(q.answers[0] ? `a:${q.answers[0].answer_id}` : `q:${qid}`)}
+              className="text-neutral-800 text-sm font-semibold leading-snug placeholder:text-neutral-300"
+            />
+          </RichTextField>
         </div>
         <button
           type="button"
@@ -350,24 +353,26 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
                   {a.correct ? <Check weight="bold" size={12} /> : letter}
                 </button>
                 <div className="flex-1 min-w-0">
-                  <DraftText
-                    ref={register(`a:${a.answer_id}`)}
-                    value={a.answer}
-                    multiline={false}
-                    maxLength={1000}
-                    ariaLabel={t('editor.blocks_v2.quiz.option_n', { letter, defaultValue: 'Option {{letter}}' })}
-                    placeholder={t('editor.blocks.quiz_block.answer_placeholder')}
-                    onCommit={(v) => commit((qs) => updateAnswer(qs, qid, a.answer_id, { answer: v }))}
-                    onEnter={() => {
-                      // Like a list: move into the next option while it is still
-                      // empty, otherwise start a new one below.
-                      const next = q.answers[ai + 1]
-                      if (next && !next.answer.trim()) focus(`a:${next.answer_id}`)
-                      else addOptionAfter(a.answer_id)
-                    }}
-                    onEmptyBackspace={q.answers.length > 1 ? () => removeOption(a.answer_id, true) : undefined}
-                    className="text-sm leading-6 text-neutral-700"
-                  />
+                  <RichTextField text={a.answer} textClassName="text-sm leading-6 text-neutral-700">
+                    <DraftText
+                      ref={register(`a:${a.answer_id}`)}
+                      value={a.answer}
+                      multiline={false}
+                      maxLength={1000}
+                      ariaLabel={t('editor.blocks_v2.quiz.option_n', { letter, defaultValue: 'Option {{letter}}' })}
+                      placeholder={t('editor.blocks.quiz_block.answer_placeholder')}
+                      onCommit={(v) => commit((qs) => updateAnswer(qs, qid, a.answer_id, { answer: v }))}
+                      onEnter={() => {
+                        // Like a list: move into the next option while it is still
+                        // empty, otherwise start a new one below.
+                        const next = q.answers[ai + 1]
+                        if (next && !next.answer.trim()) focus(`a:${next.answer_id}`)
+                        else addOptionAfter(a.answer_id)
+                      }}
+                      onEmptyBackspace={q.answers.length > 1 ? () => removeOption(a.answer_id, true) : undefined}
+                      className="text-sm leading-6 text-neutral-700"
+                    />
+                  </RichTextField>
                 </div>
                 <button
                   type="button"
@@ -446,18 +451,20 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
           <Lightbulb weight="duotone" size={13} className="mt-1 shrink-0 text-amber-500" />
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold text-neutral-500">{t('editor.blocks_v2.quiz.explanation', 'Explanation')}</div>
-            <DraftText
-              ref={register(`e:${qid}`)}
-              value={q.explanation ?? ''}
-              maxLength={2000}
-              ariaLabel={t('editor.blocks_v2.quiz.explanation', 'Explanation')}
-              placeholder={t('editor.blocks_v2.quiz.explanation_placeholder', 'Shown to learners after they submit')}
-              onCommit={(v) => commit((qs) => updateQuestion(qs, qid, (x) => withOptionalText(x, 'explanation', v)))}
-              onFocusChange={(f) => {
-                if (!f && !q.explanation?.trim()) setExplanationOpen(false)
-              }}
-              className="text-xs leading-5 text-neutral-600 placeholder:text-neutral-300"
-            />
+            <RichTextField text={q.explanation} textClassName="text-xs leading-5 text-neutral-600">
+              <DraftText
+                ref={register(`e:${qid}`)}
+                value={q.explanation ?? ''}
+                maxLength={2000}
+                ariaLabel={t('editor.blocks_v2.quiz.explanation', 'Explanation')}
+                placeholder={t('editor.blocks_v2.quiz.explanation_placeholder', 'Shown to learners after they submit')}
+                onCommit={(v) => commit((qs) => updateQuestion(qs, qid, (x) => withOptionalText(x, 'explanation', v)))}
+                onFocusChange={(f) => {
+                  if (!f && !q.explanation?.trim()) setExplanationOpen(false)
+                }}
+                className="text-xs leading-5 text-neutral-600 placeholder:text-neutral-300"
+              />
+            </RichTextField>
           </div>
         </div>
       )}

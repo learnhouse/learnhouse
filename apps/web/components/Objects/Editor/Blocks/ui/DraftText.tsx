@@ -114,6 +114,7 @@ export const DraftText = React.forwardRef<DraftTextHandle, Props>(function Draft
     <textarea
       ref={el}
       rows={1}
+      data-single-line={multiline ? undefined : ''}
       dir={dir}
       value={draft}
       maxLength={maxLength}
