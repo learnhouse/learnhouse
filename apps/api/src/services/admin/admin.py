@@ -51,7 +51,7 @@ from src.services.courses.certifications import (
 )
 from src.services.email.utils import get_base_url_from_request, get_org_signup_base_url
 from src.services.orgs.join_notifications import notify_user_joined_org
-from src.services.orgs.users import _revoke_org_grants, _rights_within
+from src.services.orgs.users import _drop_accepted_invites, _revoke_org_grants, _rights_within
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
 from src.services.webhooks.dispatch import dispatch_webhooks
@@ -1495,9 +1495,11 @@ async def remove_user_from_org_admin(
     )).scalars().one()
     await db_session.delete(membership)
     # Same clean-up as a removal from the dashboard: groups, authorship, API
-    # tokens, connected AI apps and private notes end with the membership.
+    # tokens, connected AI apps, private notes and pending invitations end with
+    # the membership.
     await _revoke_org_grants(db_session, org, [user_id])
     await db_session.commit()
+    await _drop_accepted_invites(db_session, org, [user_id])
 
     try:
         from src.routers.users import _invalidate_session_cache
