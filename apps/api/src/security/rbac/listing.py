@@ -15,6 +15,7 @@ from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.security.org_auth import is_org_member
 from src.security.rbac.rbac import (
+    _EDITING_AUTHORSHIPS,
     _load_applicable_roles,
     authorization_verify_org_admin_by_id,
 )
@@ -56,11 +57,13 @@ async def assigned_items_clause(
     if not await is_org_member(user_id, org_id, db_session):
         return sa_false()
 
+    # Reporters are credited but may not edit, nor open a draft.
     is_author = (
         select(ResourceAuthor.id)
         .where(
             ResourceAuthor.resource_uuid == uuid_column,
             ResourceAuthor.user_id == user_id,
+            ResourceAuthor.authorship.in_(_EDITING_AUTHORSHIPS),  # type: ignore[attr-defined]
             ResourceAuthor.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE,
         )
         .exists()

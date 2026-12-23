@@ -163,6 +163,14 @@ class TestAssignedListings:
         )
         assert await _names(db, mock_request, instructor, kind) == ["shared"]
 
+    async def test_reporter_has_nothing_to_manage(self, db, org, instructor, mock_request, kind):
+        for name, published in (("reported", True), ("reported_draft", False)):
+            await _author(
+                db, await _item(db, org, kind, name, published=published), instructor,
+                authorship=ResourceAuthorshipEnum.REPORTER,
+            )
+        assert await _names(db, mock_request, instructor, kind) == []
+
     async def test_items_shared_with_their_group(
         self, db, org, instructor, regular_user, mock_request, kind
     ):
