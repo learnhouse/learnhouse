@@ -41244,6 +41244,8 @@ export interface operations {
                 lang?: string | null;
                 /** @description Only courses available in this language (default or published translation). */
                 language?: string | null;
+                /** @description For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens. */
+                assigned_only?: boolean;
             };
             header?: never;
             path: {
@@ -56868,6 +56870,8 @@ export interface operations {
         parameters: {
             query?: {
                 include_unpublished?: boolean;
+                /** @description For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens. */
+                assigned_only?: boolean;
             };
             header?: never;
             path: {

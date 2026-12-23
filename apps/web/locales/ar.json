@@ -5887,6 +5887,7 @@
     "minutes_ago": "منذ {{count}} دقائق"
   },
   "dashboard": {
+    "shared": "مشترك",
     "nav": {
       "sidebar_navigation": "شريط التنقل الجانبي للوحة التحكم",
       "mobile_navigation": "تنقل لوحة التحكم للجوال",

@@ -18,10 +18,14 @@ export type DashQueryCtx = {
   token?: string
 }
 
-// Every course incl. drafts, as the dashboard lists them.
+// The dashboard lists what a person works on, drafts included: everything for
+// roles that manage all content, their own and their groups' for an instructor.
+// The API decides which applies.
+const ASSIGNED = { assignedOnly: true }
+
 export const dashCoursesQuery = (orgslug: string, token?: string) => ({
   queryKey: queryKeys.courses.dashAll(orgslug),
-  queryFn: () => getAllOrgCourses(orgslug, token),
+  queryFn: () => getAllOrgCourses(orgslug, token, true, ASSIGNED),
   staleTime: 60_000,
 })
 
@@ -50,7 +54,7 @@ export const dashPathsQuery = (orgId: number, token?: string) => ({
 
 export const dashBoardsQuery = (orgslug: string, orgId: number, token: string) => ({
   queryKey: queryKeys.boards.list(orgslug),
-  queryFn: () => getBoards(orgId, token),
+  queryFn: () => getBoards(orgId, token, ASSIGNED),
   staleTime: 60_000,
 })
 
@@ -62,7 +66,7 @@ export const dashCommunitiesQuery = (orgId: number, token?: string) => ({
 
 export const dashPodcastsQuery = (orgslug: string, token?: string) => ({
   queryKey: queryKeys.podcasts.dashList(orgslug),
-  queryFn: async () => asArray<any>(await getOrgPodcasts(orgslug, null, token, true)),
+  queryFn: async () => asArray<any>(await getOrgPodcasts(orgslug, null, token, true, ASSIGNED)),
   staleTime: 30_000,
 })
 

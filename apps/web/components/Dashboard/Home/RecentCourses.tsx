@@ -14,6 +14,7 @@ import {
   SectionCard,
   formatRelative,
 } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { useCanEditContent } from '@/hooks/useCanEditContent'
 import { useHomeCourses } from './homeData'
 import { CardLink, ListSkeleton } from './homeKit'
 
@@ -69,7 +70,8 @@ function CourseRow({ course }: { course: any }) {
   const { t, i18n } = useTranslation()
   const org = useOrg() as any
   const courseId = course.course_uuid?.replace('course_', '')
-  const href = `/dash/courses/course/${courseId}/general`
+  const editable = useCanEditContent('courses')(course)
+  const href = editable ? `/dash/courses/course/${courseId}/general` : `/course/${courseId}`
   const thumbnail = course.thumbnail_image
     ? getCourseThumbnailMediaDirectory(org?.org_uuid, course.course_uuid, course.thumbnail_image)
     : null
@@ -116,16 +118,18 @@ function CourseRow({ course }: { course: any }) {
         </div>
       </div>
       <div className="hidden sm:block shrink-0">{status}</div>
-      <Link
-        prefetch={false}
-        href={`/dash/courses/course/${courseId}/content`}
-        className={`${BTN_SECONDARY_SM} shrink-0`}
-        aria-label={t('dashboard.courses.home.edit')}
-        title={t('dashboard.courses.home.edit')}
-      >
-        <PencilSimpleLine size={14} />
-        <span className="hidden sm:inline">{t('dashboard.courses.home.edit')}</span>
-      </Link>
+      {editable && (
+        <Link
+          prefetch={false}
+          href={`/dash/courses/course/${courseId}/content`}
+          className={`${BTN_SECONDARY_SM} shrink-0`}
+          aria-label={t('dashboard.courses.home.edit')}
+          title={t('dashboard.courses.home.edit')}
+        >
+          <PencilSimpleLine size={14} />
+          <span className="hidden sm:inline">{t('dashboard.courses.home.edit')}</span>
+        </Link>
+      )}
     </li>
   )
 }

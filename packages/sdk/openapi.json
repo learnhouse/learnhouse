@@ -14585,6 +14585,18 @@
               "title": "Language"
             },
             "description": "Only courses available in this language (default or published translation)."
+          },
+          {
+            "name": "assigned_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens.",
+              "default": false,
+              "title": "Assigned Only"
+            },
+            "description": "For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens."
           }
         ],
         "responses": {
@@ -34575,6 +34587,18 @@
               "default": false,
               "title": "Include Unpublished"
             }
+          },
+          {
+            "name": "assigned_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens.",
+              "default": false,
+              "title": "Assigned Only"
+            },
+            "description": "For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens."
           }
         ],
         "responses": {

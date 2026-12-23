@@ -5517,6 +5517,7 @@
     "minutes_ago": "{{count}} minutes ago"
   },
   "dashboard": {
+    "shared": "Shared",
     "nav": {
       "sidebar_navigation": "Dashboard sidebar navigation",
       "mobile_navigation": "Dashboard mobile navigation",

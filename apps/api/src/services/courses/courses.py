@@ -46,6 +46,7 @@ from src.security.rbac import (
     check_resource_access,
 )
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
+from src.security.rbac.listing import assigned_items_clause
 from src.security.backoffice import is_user_backoffice_staff
 from src.services.ai.rag.queue import enqueue_course, index_course
 from src.services.courses.thumbnails import upload_thumbnail
@@ -353,6 +354,7 @@ async def get_courses_orgslug(
     limit: int = 10,
     include_unpublished: bool = False,
     language: Optional[str] = None,
+    assigned_only: bool = False,
 ) -> List[CourseRead]:
     # Cap limit to prevent excessive DB reads; never let a caller produce a
     # negative OFFSET or LIMIT (Postgres rejects both).
@@ -368,7 +370,7 @@ async def get_courses_orgslug(
 
     # For anonymous users viewing public courses, try Redis cache first
     is_anon = isinstance(current_user, AnonymousUser)
-    if is_anon and not include_unpublished and not language:
+    if is_anon and not include_unpublished and not language and not assigned_only:
         from src.services.courses.cache import get_cached_courses_list
         cached = get_cached_courses_list(org_slug, page, limit)
         if cached is not None:
@@ -386,6 +388,8 @@ async def get_courses_orgslug(
     if is_token:
         _require_token_course_listing(current_user, org.id)
     current_user = await viewer_for_org(db_session, current_user, org.id)
+    if assigned_only and isinstance(current_user, AnonymousUser):
+        return []
 
     # Check if user can view unpublished courses (must be admin/editor in org)
     can_view_unpublished = False
@@ -412,62 +416,31 @@ async def get_courses_orgslug(
                     break
 
     # Base query
-    needs_distinct = False
     query = (
         select(Course)
         .join(Organization)
         .where(Organization.slug == org_slug)
     )
 
-    if isinstance(current_user, AnonymousUser):
-        # For anonymous users, only show public AND published courses
-        query = query.where(Course.public == True, Course.published == True)
-    elif is_token:
-        if not can_view_unpublished:
-            query = query.where(Course.published == True)
-    else:
-        # For authenticated users with admin access viewing dashboard, show all courses
-        if can_view_unpublished:
-            # Admins see all courses in the organization (no additional filter)
-            pass
-        else:
-            # For regular users, show:
-            # 1. Published AND public courses
-            # 2. Published courses not in any UserGroup
-            # 3. Courses (including unpublished) in UserGroups where the user is a member
-            # 4. Courses (including unpublished) where the user is a resource author
-            #
-            # This allows UserGroup members and course authors to see unpublished courses
-            # they have access to, while other users only see published courses.
-            needs_distinct = True
-            query = (
-                query
-                .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
-                .outerjoin(UserGroupUser, and_(
-                    UserGroupUser.usergroup_id == UserGroupResource.usergroup_id,
-                    UserGroupUser.user_id == acting_user_id,
-                    ugr_granting(),
-                    ugu_current(),
-                ))
-                .outerjoin(ResourceAuthor, and_(
-                    ResourceAuthor.resource_uuid == Course.course_uuid,
-                    ResourceAuthor.user_id == acting_user_id,
-                    ResourceAuthor.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
-                ))  # type: ignore
-                .where(or_(
-                    and_(Course.published == True, Course.public == True),  # Published public courses
-                    and_(  # Published courses not in any UserGroup: org-wide, so members of its org only
-                        Course.published == True,
-                        UserGroupResource.resource_uuid.is_(None),
-                        select(UserOrganization.id).where(
-                            UserOrganization.user_id == acting_user_id,
-                            UserOrganization.org_id == Course.org_id,
-                        ).exists(),
-                    ),
-                    UserGroupUser.user_id == acting_user_id,  # Courses in UserGroups where user is a member (including unpublished)
-                    ResourceAuthor.user_id.isnot(None)  # Courses where user is an ACTIVE resource author
-                ))
+    # Admins with include_unpublished (and tokens, for their own org) see every
+    # course; everyone else sees what they may open.
+    if not can_view_unpublished:
+        query = query.where(
+            accessible_courses_filter(
+                acting_user_id,
+                is_anonymous=isinstance(current_user, AnonymousUser),
+                is_api_token=is_token,
+                is_backoffice_staff=False,
             )
+        )
+
+    # A token acts through its own rights and is never assigned anything.
+    if assigned_only and not is_token:
+        assigned = await assigned_items_clause(
+            acting_user_id, org.id, "courses", Course.course_uuid, Course.published, db_session
+        )
+        if assigned is not None:
+            query = query.where(assigned)
 
     if language:
         # Courses available in that language: written in it, or with a
@@ -476,10 +449,7 @@ async def get_courses_orgslug(
 
         query = query.where(available_in_language(language))
 
-    # Apply ordering and pagination; only use DISTINCT when outerjoins may produce duplicates
     query = query.order_by(Course.creation_date.desc()).offset(offset).limit(limit)
-    if needs_distinct:
-        query = query.distinct()
 
     courses = (await db_session.execute(query)).scalars().all()
 
@@ -566,42 +536,14 @@ async def get_courses_count_orgslug(
             return 0
         _require_token_course_listing(current_user, org_id)
         query = query.where(Course.published == True)
-    elif await is_user_backoffice_staff(acting_user_id, db_session):
-        # Backoffice staff see all courses (no additional filter)
-        pass
     else:
-        # For authenticated users, count:
-        # 1. Published AND public courses
-        # 2. Published courses not in any UserGroup
-        # 3. Courses (including unpublished) in UserGroups where the user is a member
-        # 4. Courses (including unpublished) where the user is a resource author
-        query = (
-            query
-            .outerjoin(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)  # type: ignore
-            .outerjoin(UserGroupUser, and_(
-                UserGroupUser.usergroup_id == UserGroupResource.usergroup_id,
-                UserGroupUser.user_id == acting_user_id,
-                ugr_granting(),
-                ugu_current(),
-            ))
-            .outerjoin(ResourceAuthor, and_(
-                ResourceAuthor.resource_uuid == Course.course_uuid,
-                ResourceAuthor.user_id == acting_user_id,
-                ResourceAuthor.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
-            ))  # type: ignore
-            .where(or_(
-                and_(Course.published == True, Course.public == True),  # Published public courses
-                and_(  # Published courses not in any UserGroup: org-wide, so members of its org only
-                    Course.published == True,
-                    UserGroupResource.resource_uuid.is_(None),
-                    select(UserOrganization.id).where(
-                        UserOrganization.user_id == acting_user_id,
-                        UserOrganization.org_id == Course.org_id,
-                    ).exists(),
-                ),
-                UserGroupUser.user_id == acting_user_id,  # Courses in UserGroups where user is a member (including unpublished)
-                ResourceAuthor.user_id.isnot(None)  # Courses where user is an ACTIVE resource author
-            ))
+        query = query.where(
+            accessible_courses_filter(
+                acting_user_id,
+                is_anonymous=False,
+                is_api_token=False,
+                is_backoffice_staff=await is_user_backoffice_staff(acting_user_id, db_session),
+            )
         )
 
     count = (await db_session.execute(query)).scalar_one()
@@ -617,8 +559,8 @@ def accessible_courses_filter(
 ):
     """SQL boolean selecting the courses ``acting_user_id`` may see in a listing.
 
-    One definition shared by course search and everything that hangs off a
-    course (lesson search), so a lesson can never surface from a course its
+    One definition shared by the course list, count and search and everything
+    that hangs off a course (lesson search), so a lesson can never surface from a course its
     reader could not open. Built from EXISTS subqueries rather than joins so
     it composes into any query without DISTINCT.
 
