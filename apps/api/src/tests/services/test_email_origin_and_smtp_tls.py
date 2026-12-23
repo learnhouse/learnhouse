@@ -17,6 +17,8 @@ import ssl
 from contextlib import contextmanager
 import time
 from datetime import datetime
+from email import message_from_string
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -353,6 +355,18 @@ class TestSmtpTls:
         assert context.check_hostname is True
         assert context.minimum_version is ssl.TLSVersion.TLSv1_2
         smtp_client.login.assert_called_once_with("smtp-user", "smtp-pass")
+
+    def test_message_carries_date_and_message_id_of_the_sender_domain(self):
+        smtp_client = Mock()
+        with _patch_config(email_provider="smtp"), patch(
+            "src.services.email.transport.smtplib.SMTP", return_value=smtp_client
+        ):
+            send_email("to@test.com", "Hi", "<p>b</p>")
+
+        sender, _, raw = smtp_client.sendmail.call_args.args
+        message = message_from_string(raw)
+        assert parsedate_to_datetime(message["Date"]).tzinfo is not None
+        assert message["Message-ID"].endswith(f"@{sender.rpartition('@')[2]}>")
 
     def test_implicit_tls_port_uses_smtp_ssl_with_the_same_context(self):
         smtp_client = Mock()
