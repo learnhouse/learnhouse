@@ -166,8 +166,8 @@ export default function PlanUsage({
       await billingCancel({ orgId: org.id })
       toast.success(t('billing.cancel_success', { defaultValue: 'Subscription will be canceled at the end of the billing period.' }))
       onChanged()
-    } catch {
-      toast.error(t('billing.cancel_error', { defaultValue: 'Failed to cancel subscription. Please try again.' }))
+    } catch (err: any) {
+      toast.error(err?.message ?? t('billing.cancel_error', { defaultValue: 'Failed to cancel subscription. Please try again.' }))
     } finally {
       setCancelLoading(false)
     }
