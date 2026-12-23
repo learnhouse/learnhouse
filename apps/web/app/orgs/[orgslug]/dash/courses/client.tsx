@@ -339,6 +339,7 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
                   onCreated={refresh}
                   newCourseButton={newCourseButton}
                   startRequest={startRequest}
+                  initialImport={searchParams.get('import')}
                 />
               </AuthenticatedClientElement>
             }

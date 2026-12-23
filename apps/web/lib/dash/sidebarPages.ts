@@ -10,7 +10,7 @@ import type { PlanLevel } from '@services/plans/plans'
 export const SIDEBAR_SECTIONS = {
   create: ['paths', 'assignments', 'playgrounds', 'boards', 'podcasts', 'library'],
   people: ['users', 'my_team', 'training', 'communities', 'live_sessions'],
-  grow: ['analytics', 'newsletter', 'payments', 'companies'],
+  grow: ['analytics', 'newsletter', 'payments', 'companies', 'integrations'],
 } as const
 
 export type SidebarSectionKey = keyof typeof SIDEBAR_SECTIONS
