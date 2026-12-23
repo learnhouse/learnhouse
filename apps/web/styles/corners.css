@@ -1,0 +1,80 @@
+/* Smooth corners, everywhere: a corner eases into its sides instead of
+   turning into an arc at once. Browsers without `corner-shape` draw the plain
+   round corner of the same visual size. Circles and pills stay true arcs, so
+   anything with a 50% or 999px radius outside `rounded-full` has to say
+   `corner-shape: round`. */
+
+:root {
+  /* The dashboard page and the panels beside it. */
+  --lh-sheet-radius: 14px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    corner-shape: superellipse(1.5);
+  }
+  /* Circles and pills with an inline radius. */
+  [style*='border-radius: 50%'],
+  [style*='border-radius: 999'] {
+    corner-shape: round;
+  }
+}
+
+@utility rounded-full {
+  corner-shape: round;
+}
+@utility rounded-s-full {
+  corner-shape: round;
+}
+@utility rounded-e-full {
+  corner-shape: round;
+}
+@utility rounded-t-full {
+  corner-shape: round;
+}
+@utility rounded-b-full {
+  corner-shape: round;
+}
+
+/* The smooth corner cuts less off than an arc of the same radius, so the scale
+   is 1.4 times larger where it is drawn, to look as round as before. */
+@supports (corner-shape: superellipse(1.5)) {
+  :root {
+    --lh-sheet-radius: 20px;
+    --radius-xs: 0.175rem;
+    --radius-sm: 0.35rem;
+    --radius-md: 0.525rem;
+    --radius-lg: 0.7rem;
+    --radius-xl: 1.05rem;
+    --radius-2xl: 1.4rem;
+    --radius-3xl: 2.1rem;
+    --radius-4xl: 2.8rem;
+  }
+}
+
+/* A panel that opens over the dashboard page (a member, an audit entry, an
+   agent): the page's own rounded sheet and gap. It fills phones and tablets. */
+@media (min-width: 1024px) {
+  .lh-side-sheet {
+    inset-block: var(--lh-page-gap);
+    inset-inline-end: var(--lh-page-gap);
+    overflow: hidden;
+    border-radius: var(--lh-sheet-radius);
+  }
+}
+.lh-side-sheet {
+  scrollbar-color: rgb(0 0 0 / 0.2) transparent;
+}
+html[data-theme='dark']:not(:has([data-adm-theme])) .lh-side-sheet {
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+  /* The page's thin edge; its shadow doesn't show on dark. */
+  outline: 1px solid rgb(255 255 255 / 0.12);
+  outline-offset: -1px;
+}
+@layer base {
+  .lh-side-sheet * {
+    scrollbar-width: thin;
+  }
+}

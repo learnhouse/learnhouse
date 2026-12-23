@@ -111,7 +111,7 @@ function PageFrame({ animated }: { animated: boolean }) {
         animated && 'transition-[inset-inline-start] duration-200 ease-lh-out',
       )}
     >
-      <div className="absolute bottom-(--lh-page-gap) end-[calc(var(--lh-page-gap)+var(--lh-page-shift,0px))] start-px top-(--lh-page-gap) rounded-[14px] border border-[var(--lh-edge)] shadow-[0_0_0_100vmax_var(--lh-bar)] transition-[inset-inline-end] duration-200 ease-in-out [corner-shape:superellipse(1.5)] supports-[corner-shape:squircle]:rounded-[20px]">
+      <div className="absolute bottom-(--lh-page-gap) end-[calc(var(--lh-page-gap)+var(--lh-page-shift,0px))] start-px top-(--lh-page-gap) rounded-(--lh-sheet-radius) border border-[var(--lh-edge)] shadow-[0_0_0_100vmax_var(--lh-bar)] transition-[inset-inline-end] duration-200 ease-in-out">
         <PageScrollbar />
       </div>
     </div>

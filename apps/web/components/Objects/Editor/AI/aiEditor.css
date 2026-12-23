@@ -64,6 +64,7 @@
   height: 18px;
   padding-inline: 6px;
   border-radius: 999px;
+  corner-shape: round;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;

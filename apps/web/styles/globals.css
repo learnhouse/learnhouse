@@ -22,6 +22,9 @@
 /* Experiences blocks: motion and canvas resets (styles/experiences.css). */
 @import "./experiences.css";
 
+/* Smooth corners and the sheets that use them. */
+@import "./corners.css";
+
 /* Dark mode: manual only, keyed off <html data-theme="dark">
    (lib/theme/colorScheme.ts). Never follows the OS. */
 @import "./dark.css";
@@ -1148,6 +1151,7 @@
   height: 6px;
   background: #3b82f6;
   border-radius: 50%;
+  corner-shape: round;
   top: 50%;
   transform: translateY(-50%);
 }

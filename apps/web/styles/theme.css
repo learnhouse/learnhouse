@@ -159,6 +159,11 @@
   border-radius: var(--lh-radius-btn);
 }
 
+/* pill buttons keep true arcs (styles/corners.css) */
+.lh-theme:is([data-lh-btn-shape='pill'], [data-lh-radius='round']:not([data-lh-btn-shape])) .lh-t-btn {
+  corner-shape: round;
+}
+
 /* elevation: flat cards trade the shadow for a hairline; lifted ones float */
 .lh-theme[data-lh-elevation='flat'] .lh-t-card {
   box-shadow: none;

@@ -145,12 +145,12 @@ export default function AuditLogDrawer({ orgId, token, entryId, onClose, onOpen 
     : null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="audit-drawer-title">
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="audit-drawer-title">
       <button type="button" aria-label={text('actions.close')} className="absolute inset-0 bg-neutral-900/30 backdrop-blur-[1px] cursor-default" onClick={onClose} />
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="relative h-full w-full sm:max-w-xl bg-white shadow-2xl flex flex-col outline-none animate-in fade-in duration-150"
+        className="lh-side-sheet absolute inset-y-0 end-0 w-full sm:max-w-xl bg-white shadow-2xl flex flex-col outline-none animate-in fade-in duration-150"
       >
         <header className="flex items-start gap-3 px-4 sm:px-6 pt-5 pb-4 border-b border-neutral-100">
           <div className="flex-1 min-w-0">
