@@ -68,7 +68,7 @@ const CLOUD_CARDS = [
   {
     prefix: ['/platform', '/enterprise'],
     title: 'Try it in your own academy',
-    text: 'Everything on this page works on LearnHouse Cloud, and the Free plan gets you started.',
+    text: 'LearnHouse Cloud is free for 14 days, no card needed.',
   },
 ]
 const DEFAULT_CARD = { title: 'Start your academy', text: 'Create courses and invite learners today. Free to start.' }
