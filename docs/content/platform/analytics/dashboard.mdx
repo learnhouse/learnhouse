@@ -1,93 +1,149 @@
 ---
-description: "Read the LearnHouse analytics dashboard, from live users and enrollment funnels to feature adoption and advanced retention widgets, and export the data."
+description: "Use the learning analytics dashboard to see where learners stop, compare enrollments, check sales and export reports in CSV or JSON."
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Analytics Dashboard
 
-Open **Analytics** in the dashboard sidebar to see organization-wide numbers. The page has three tabs, **Overview**, **Features** and **Advanced**, and a time range picker with **7d**, **30d**, **90d** and **12m** (30 days by default). The range applies to every widget that uses one. Admins also see how long data is kept (for example "1 year"), which links to the [analytics settings](/platform/analytics#settings).
+Open **Analytics** in the dashboard sidebar to see activity across your organization. To see where learners may be falling behind, open **Courses** → **Where learners stop** (Pro). For one person, open their [learner record](/platform/users/learner-analytics) from **Users** (Pro).
 
 <Callout type="info">
-The dashboard needs the Enterprise Edition when self-hosted, or an eligible plan on LearnHouse Cloud. See [Analytics](/platform/analytics) for availability.
+On LearnHouse Cloud, Standard includes all eight tabs. The tables below mark the extra cards included with Pro and higher plans. Without advanced access, you see an upgrade message in place of each locked chart. See [Analytics availability](/platform/analytics#availability) for permissions and self-hosting.
 </Callout>
+
+## Set the view
+
+| Control | What it does |
+| --- | --- |
+| Tabs | Start on **Overview** and switch tabs without losing the date range. |
+| **Date range** | Choose **7 days**, **30 days** (default), **90 days** or **12 months** (365 days). |
+| **Compare with previous period** | Show changes against the preceding period of the same length where available. The switch is on by default. |
+| Here now | This counts visitors and members active in the last five minutes and refreshes every 30 seconds. Click it to see signed-in page visitors, their latest page, device, country and last visit. The list can be shorter than the count. |
+| Data kept | The retention period links to [analytics settings](/platform/analytics#settings). On smaller screens, use the gear icon. |
+| **Export** | Download data for the current tab and range. |
+
+Copy the page address to share the tab, range and comparison setting with another admin. A minimum window in the tables below means the card looks back at least that far, even if you select a shorter range.
 
 ## Overview
 
-<img src="/img/pages/analytics/analytics-overview.webp" alt="The Overview tab of the Analytics dashboard with Live Now, Signups, Enrollments, Completions, Submissions and the Daily Active Users chart" width={1600} height={900} style={{ borderRadius: 10 }} />
-
-### Headline numbers
-
-| Widget | What it shows |
+| Card | What it shows |
 | --- | --- |
-| **Live Now** | Users active in the last 5 minutes. Click it to see each user's current page, device, country and last seen time. |
-| **Visitors** | Unique visitors in the selected range, with their page views. |
-| **Signups** | New registrations in the range. Click it for the list with email and signup method. |
-| **Enrollments** | Course enrollments in the range. Click it for the list. |
-| **Completions** | Course completions in the range. Click it for the list. |
-| **Submissions** | Assignment submissions in the range. |
-| **Traffic** | Visitors and signed-in learners per day. Hover a day for its device split, top countries and top referrer. |
-| **Countries** / **Top Countries** | Where visitors come from. Needs a CDN or proxy that sets a country header, such as Cloudflare. |
-| **Devices** | Split between **Desktop**, **Mobile** and **Tablet**. |
-| **Top Referrers** | The sites that send you traffic. |
+| **Visitors** | Distinct visitors who opened a page. An anonymous visitor can count again the next day. |
+| **Active learners** | Signed-in members with recorded activity, not just course completions. |
+| **New sign-ups**, **Enrollments**, **Completions** | New accounts, courses joined and courses finished. Click a number to see the list. |
+| **Net revenue** | Payments minus refunds, shown when there were purchases in either period and a single currency. |
+| **Visitors and active learners** | Daily counts for both groups. |
+| **What stands out** | Highlights such as changes in traffic and the course with the most enrollments among the top courses. |
+| **Learner journey** | Counts of visitors, sign-ups, people who enrolled and people who finished. These need not be the same people at each step. |
+| **Most popular courses** | Courses ranked by enrollments among the 20 most viewed. |
+| **Where visitors come from** | Traffic grouped by referral source. |
+| **Activities completed**, **Time spent learning**, **Searches** | Activities finished, time recorded on activities and searches made. |
+| **Completion rate** | Of the learners who enrolled in the period, the share who finished at least one course. |
 
-### Core widgets
+## Learners
 
-| Widget | What it shows |
+| Card | What it shows |
 | --- | --- |
-| **Enrollment Funnel** | **Page Views**, **Course Views**, **Enrollments** and **Completions**, with conversion rates for **View → Enroll**, **Enroll → Complete** and **Page → Complete**. |
-| **Top Courses** | Your most viewed courses, with views, enrollments and completions. |
-| **Activity Engagement** | The lessons learners spend the most time on, with type and average time. |
+| **Active learners**, **New sign-ups**, **Time per learner** | Active members, new accounts and average learning time per active member. |
+| **Returning learners** (Pro) | Share of active days from returning learners. A learner active on three days counts once on each day. Without advanced access, you see a dash. |
+| **Active learners per day**, **New sign-ups** | Daily counts of active learners and new accounts. |
+| **Most engaged learners** | Ranking based on page views, progress and time spent learning. |
+| **Newest members** | Recent sign-ups and how each person joined. |
+| **How people sign up** | Sign-ups by method. |
+| **Do new learners come back?** (Pro) | Activity 1, 2, 4 and 8 weeks after the week learners signed up. Minimum 90 days. |
+| **New and returning learners** (Pro) | First-time and returning learners each day. |
+| **How far learners get** (Pro) | Progress bands across courses. Each learner counts once per course, based on activities viewed or completed in the period rather than the whole course outline. Minimum 90 days. |
+| **Does the community help?** (Pro) | Completion rates for learners who started discussions and those who did not. Minimum 90 days. |
 
-<img src="/img/pages/analytics/analytics-core-widgets.webp" alt="Countries, Devices and Top Referrers above the Enrollment Funnel, Top Courses and Activity Engagement widgets" width={1600} height={900} style={{ borderRadius: 10 }} />
+Select a name in either learner list to open [learner analytics](/platform/users/learner-analytics) on Pro or higher. Without advanced access you can see the lists, but selecting a name opens an upgrade prompt.
+
+## Courses
+
+| Card | What it shows |
+| --- | --- |
+| **All courses** | Sort by views, enrollments or completion rate. Only the 20 most viewed courses are included. On Pro, select a name for [course analytics](/platform/analytics/course-analytics). |
+| **Where learners stop** (Pro) | The last activity completed by learners who enrolled but did not finish in the period. Minimum 90 days. |
+| **Time to finish** (Pro) | Median days from enrollment to completion by course. Minimum 180 days. |
+| **Most opened activities** | Viewers, completions, finish rate and average time on each activity. |
+| **Which formats get finished** (Pro) | Completion rates by activity type. |
+| **How learners score** | Submissions, pass rates and average scores by assessment type. |
+| **Certificates claimed** (Pro) | Certificate claims compared with course finishers. Minimum 90 days. |
+
+Use **Where learners stop** to pick an activity to review, not as a list of dropouts. A learner who finished the previous activity a few minutes ago can still count. To look at one course on its own, open its [course analytics](/platform/analytics/course-analytics#activities).
+
+## Engagement
+
+| Card | What it shows |
+| --- | --- |
+| **When people learn** (Pro) | Activity by day of the week and hour in UTC. |
+| **What people do** | How often each action occurred and how many people took it. |
+| **Which features people use** | Usage by feature, such as learning, search and community. |
+| **Activities completed per day** | Daily totals of finished activities. |
+
+## Traffic
+
+| Card | What it shows |
+| --- | --- |
+| **Visitors**, **Page views**, **Pages per visitor** | Distinct page visitors, total views and views per visitor. |
+| **Visitor → sign-up** | Sign-ups divided by visitors during the period. |
+| **Daily visitors** | Visitor counts by day. |
+| **Traffic sources** | Visits grouped by source, with **Top referring sites**. |
+| **Countries**, **Devices** | Visitors by country and device type. |
+| **Top pages** | Page addresses ranked by views, with visitors and entries from referring sites. |
+
+## Search
+
+| Card | What it shows |
+| --- | --- |
+| **Searches**, **Searches with no results**, **No-result rate** | Search volume, how often searches returned nothing and the percentage that did so. |
+| **Searches per day** | Daily searches split by whether they returned results. |
+| **Top searches** (Pro) | Frequent terms and how often they returned no results. |
+| **Content gaps** (Pro) | Terms with unsuccessful searches among the 50 most frequent terms, ranked by unsuccessful searches. |
+
+## Sales
+
+| Card | What it shows |
+| --- | --- |
+| **Net revenue**, **Purchases** | Payments less refunds and the number of successful payments. |
+| **Average order** | Gross revenue divided by purchases. |
+| **Store conversion** | Total buyers across the listed offers divided by total viewers across those offers. |
+| **Refunds** | Number of refunds and amount refunded. |
+| **Revenue per day** | Daily net revenue for the displayed currency, with negative days shown as zero. |
+| **Offers** | Viewers, purchases, conversion, refunds and net revenue by offer. |
+
+If you sell in several currencies, check each currency separately in the daily revenue data in the [export](#export-a-report).
 
 ## Features
 
-The **Features** tab shows how each part of LearnHouse is used in the selected range.
-
-| Section | What it shows |
+| Card | What it shows |
 | --- | --- |
-| **Feature adoption** | People using each feature (learning, assessments, community, AI assistant, podcasts, boards, playgrounds, learning paths, search, messaging, library and certificates), compared with the previous period. Click a feature to chart it. |
-| **Video engagement** | How far viewers get through each video. |
-| **Podcast listening** | Plays per episode and how many listen to the end. |
-| **Assessments** | Submissions, pass rate and average score for assignments, quizzes and code exercises. |
-| **Community activity** | Discussions, comments, reactions and upvotes per day, and the top communities. |
-| **AI assistant** | Messages sent, people using the assistant and where it is used. |
-| **Sign-up and sign-in** | Sign-ups, joins, logins and invites. |
-| **Email nudges** | Nudges sent and how many people came back within 7 days. |
-| **Learning paths**, **Boards and playgrounds**, **Library** | Use of each of these features. |
-| **Content creation** | Courses created and published, activities, boards, playgrounds and podcast episodes your team made. |
+| **Feature adoption** | People using each feature compared with the previous period, even when the comparison switch is off. Select a feature to chart it. |
+| **Video engagement** | How many viewers reached each quarter of a video. |
+| **Podcast listening** | Listeners who played each episode and those who reached the end. |
+| **Assessments** | Submissions, pass rates and average scores. |
+| **Community activity** | Discussions, comments and other activity by day and community. |
+| **AI assistant** | Messages, people using the assistant and where they use it. |
+| **Sign-up and sign-in** | How people register, join and sign in. |
+| **Email nudges** | Nudges sent and returns within seven days. |
+| **Learning paths** | Enrollments and completions by path. |
+| **Boards and playgrounds** | Viewers by board or playground. |
+| **Library** | Opens by resource. |
+| **Content creation** | What your team created during the period. |
 
-## Advanced
+## Export a report
 
-The **Advanced** tab adds deeper widgets. Each one shows a plan badge and an upgrade link when your organization is not eligible.
+Select **Export**, then **Download CSV** or **Download JSON**. The file name includes the range in days, for example `analytics_30d.csv` or `analytics_365d.json`. The CSV file has a separate section for each report. Some reports include the previous period even if you turn comparisons off on screen. If you do not have advanced access, the export leaves out the Pro breakdowns.
 
-<img src="/img/pages/analytics/analytics-advanced.webp" alt="The Advanced tab with Org Growth Trend, New vs Returning Users, Cohort Retention and Peak Usage Hours" width={1600} height={900} style={{ borderRadius: 10 }} />
-
-| Widget | Description |
+| Tab | Data in the file |
 | --- | --- |
-| **Org Growth Trend** | Weekly signups, enrollments, completions |
-| **New vs Returning Users** | Growth vs retention health |
-| **Cohort Retention** | % users active after signup week |
-| **Peak Usage Hours** | Event volume by day and hour |
-| **Course Dropoff** | Where users stop per course |
-| **Time to Completion** | Median days to complete each course |
-| **Completion Velocity** | Avg days between activity completions |
-| **Content Type Effectiveness** | Completion rate by activity type |
-| **Course Effectiveness Matrix** | Activity count vs completion rate (sized by enrollments) |
-| **Community Correlation** | Completion rate: discussors vs non-discussors |
-| **Learner Engagement Score** | Top learners by composite engagement |
-| **User Progress Snapshot** | Users at each completion bracket per course |
-| **Grade Distribution** | Assignment grade histogram |
-| **Certification Rate** | % of completers who claim certificates |
-| **Search Effectiveness** | Top queries and zero-result rate |
+| **Overview** | Headline numbers, daily trends, top courses, referrals and enrollment funnel. |
+| **Learners** | Daily counts, sign-up methods and available retention, progress and community breakdowns. |
+| **Courses** | Top courses, activity and assessment results, plus available completion and certificate breakdowns. |
+| **Engagement** | Actions, feature use, daily counts and peak hours when available. |
+| **Traffic** | Daily traffic, referrals, countries, devices and pages. |
+| **Search** | Daily search results and, with advanced access, search terms. |
+| **Sales** | Daily revenue and sales by offer. |
+| **Features** | Feature usage and the breakdowns for individual tools. |
 
-**Time to Completion** always covers the last 180 days, whatever the range picker says.
-
-## Exporting
-
-Click **Export** in the page header and choose **Download JSON** or **Download CSV**. The file holds the data behind the tab you are on (Overview, Features or Advanced) for the selected range, and is named like `analytics_30d.csv`. Exporting needs the same admin rights and plan as viewing the widgets.
-
-## Data freshness
-
-Results are cached for up to 1 minute on the overview and 5 minutes on the advanced tab. **Live Now** is always live.
+The export uses the selected range, not the longer minimum windows on some cards. For example, with **30 days** selected, **Time to finish** looks back 180 days on screen and 30 days in the file.

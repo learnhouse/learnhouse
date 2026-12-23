@@ -1,54 +1,58 @@
 ---
-description: "See how learners find, enroll in, move through and finish one LearnHouse course with the course analytics tab, its widgets and its exports."
+description: "Check how far learners get in one course, compare activity completions by chapter and export enrollment and progress reports."
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Course Analytics
 
-Every course has its own analytics. Open the course in the dashboard and go to the **Analytics** tab. You see how learners find, enroll in, move through and finish that one course.
+Open a course in the dashboard and select **Analytics**. Under **Progress**, check **Chapter by chapter** for a drop in completions between two activities.
 
 <YouTube video="growth-10" />
 
 <Callout type="info">
-Course analytics needs the **Pro** plan or higher on LearnHouse Cloud. On self-hosted instances it needs the [Enterprise Edition](/enterprise). The API only returns course analytics to organization admins.
+Course analytics needs Pro or higher on LearnHouse Cloud, or the [Enterprise Edition](/enterprise) with analytics on a self-hosted instance. The tab requires permission to update the course. To read the data, you also need permission to update the organization.
 <PlanCta plan="Pro" />
 </Callout>
 
-## Widgets
+Choose **7 days**, **30 days** (default), **90 days** or **12 months**. Some cards look back further when you choose a short range.
 
-A **7d** / **30d** / **90d** picker at the top sets the time range (30 days by default). The top row shows **Views**, **Enrollments**, **Completions** and **Completion Rate** for the course.
+## Course totals
 
-<img src="/img/pages/analytics/course-analytics.webp" alt="The Analytics tab of a course with Views, Enrollments, Completions, Completion Rate and the trend charts below" width={1600} height={900} style={{ borderRadius: 10 }} />
-
-| Widget | Description |
+| Card | What it shows |
 | --- | --- |
-| **Enrollment Trend** | Daily new enrollments over time |
-| **Active Learners** | Daily unique active learners in this course |
-| **Course Viewers** | Daily unique visitors to this course page |
-| **View → Enrollment** | How many viewers become enrolled learners |
-| **Daily Completions** | Activity completions per day |
-| **Activity Completion Funnel** | Views vs completions per activity |
-| **Time Spent per Activity** | Average time learners spend on each activity |
-| **Drop-off Points** | Where learners stop progressing (last completed activity) |
-| **Activity Type Breakdown** | Distribution and completion rates by content type |
-| **Engagement by Content Type** | Learner engagement metrics per activity type |
-| **Completion Velocity** | How quickly learners progress from one activity to the next. Lower is better. |
-| **Time to Completion** | How long it takes learners to finish this course |
-| **Certification Rate** | % of completers who claimed their certificate |
-| **Daily Time per Learner** | Average time each learner spends per day |
-| **Learner Progress** | How many activities learners have completed |
-| **Peak Learning Hours** | When learners are most active in this course |
-| **Learner Retention** | % of learners returning after first activity |
-| **Top Learners** | Most active learners by completions |
-| **Recent Enrollments** | Latest learners who enrolled in this course |
+| **Viewers** | Distinct visitors who opened the course page, including anonymous visitors when counted. |
+| **Enrollments** | People who joined the course in the period. |
+| **Completion rate** | Learners who finished the course, as a share of those who enrolled in the period. |
+| **Time to finish** | Median days between enrollment and completion for learners with both dates in the window. Minimum 180 days. |
+| **Time per study day** | Average time per learner on days with recorded study time. |
 
-Use the expand icon on a widget to open its detail view. For example, **Drop-off Points** lists each activity with the number of learners for whom it is the last one they finished. Learners who finished the course count on its last activity, so the final lesson usually shows a bar too.
+## Progress
 
-<img src="/img/pages/analytics/course-analytics-dropoff.webp" alt="The Drop-off Points detail view listing activities by how many learners last finished them" width={1600} height={900} style={{ borderRadius: 10 }} />
+| Card | What it shows |
+| --- | --- |
+| **Activity over time** | Active learners and new enrollments each day. |
+| **Chapter by chapter** | Viewer and completion counts for each activity, in course order. Minimum 90 days. |
 
-Use **Export** to download the course data as JSON or CSV.
+## Activities
 
-## Who can open the tab
+| Card | What it shows |
+| --- | --- |
+| **Where learners stop** | The last activity completed by learners who haven't finished the course. Minimum 90 days. |
+| **Longest activities** | Activities ranked by average recorded time. |
 
-The tab appears for users who can update the course. The data itself comes from admin-only API endpoints, so in practice you need a role that can update the organization (the Admin role by default).
+A learner who completed an activity a few minutes ago counts too, so read this as a list of activities to review, not a list of dropouts.
+
+## Learners
+
+| Card | What it shows |
+| --- | --- |
+| **When people learn** | Activity by weekday and hour in UTC. |
+| **Do learners keep going?** | Share of learners active 1, 3, 7, 14, 21 and 30 days after their first activity view or completion in the period. Minimum 90 days. |
+| **Top learners** | Learners ranked by activities completed, with their study time. Minimum 90 days. |
+| **Recent enrollments** | The latest learners to join the course. |
+| **Certificates** | Learners who claimed a certificate compared with learners who finished the course. Minimum 90 days. |
+
+## Export course data
+
+Use **Export** to download a CSV or JSON file for the course, including enrollments, activity progress and learner reports. The file uses the selected range even for cards that show at least 90 or 180 days on screen.
