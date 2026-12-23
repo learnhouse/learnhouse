@@ -1,61 +1,121 @@
 ---
-description: "Learn how LearnHouse analytics collects and stores learner activity, who can see it, and how to set retention and privacy for your organization."
+description: "Set up LMS analytics in LearnHouse, choose what to track and how long to keep it, and download raw events for LMS reporting."
 ---
-
-import { Callout } from '@/components/mdx'
 
 # Analytics
 
-LearnHouse records what learners do (page views, enrollments, completions, submissions and more) and turns it into dashboards for admins. There are three views:
+Use LearnHouse analytics to see how many people visit your school, which courses people finish and where learners stop.
 
-- **[Analytics dashboard](/platform/analytics/dashboard)**: organization-wide numbers under **Analytics** in the dashboard, with **Overview**, **Features** and **Advanced** tabs.
-- **[Course analytics](/platform/analytics/course-analytics)**: the **Analytics** tab of a single course.
-- **[Learner analytics](/platform/users/learner-analytics)**: one learner's full record, opened from the **Users** list.
+| View | Where to start |
+| --- | --- |
+| [Analytics dashboard](/platform/analytics/dashboard) | Open **Analytics** in the dashboard for eight tabs: **Overview**, **Learners**, **Courses**, **Engagement**, **Traffic**, **Search**, **Sales** and **Features**. |
+| [Course analytics](/platform/analytics/course-analytics) | Open a course in the dashboard and select **Analytics** to compare progress across chapters and activities. |
+| [Learner analytics](/platform/users/learner-analytics) | Open a member's record from **Users** to review their courses, assignments, sign-ins and certificates. |
 
 ## Availability
 
-| Deployment | Overview and Features tabs | Course analytics | Learner analytics | Advanced tab |
-| --- | --- | --- | --- | --- |
-| LearnHouse Cloud | Standard plan and above | Pro plan and above | Pro plan and above | Enterprise plan |
-| Self-hosted, open source | No | No | No | No |
-| Self-hosted, Enterprise Edition | Yes | Yes | Yes | Yes |
+You need permission to update the organization to read analytics or change the settings.
 
-Analytics is part of the [Enterprise Edition](/enterprise). Open source instances don't collect or store any analytics. Analytics data is only visible to organization admins: users whose role can update the organization (the Admin role by default, or a custom role with that permission).
+| Feature | Minimum LearnHouse Cloud plan |
+| --- | --- |
+| All eight dashboard tabs, report exports and analytics settings | Standard |
+| Advanced cards within the tabs | Pro |
+| Course analytics and individual learner records | Pro |
+| Keep data for 2 or 3 years | Business |
+| Keep data for 5 or 7 years, or download raw events | Enterprise |
 
-## How it works
-
-Analytics runs inside the LearnHouse API and stores events in the main PostgreSQL database. Nothing is sent to a third-party analytics service.
-
-1. The web app sends browsing events (page, course and activity views, searches, podcast plays and more) in small batches to `POST /api/v1/signals/batch`. The path is neutral on purpose, so ad blockers don't drop learners from your numbers. Visitors who aren't signed in are counted for public events only. Time spent, video progress and AI assistant use are only recorded for signed-in members. Only known event names and properties are accepted, and bots are ignored.
-2. The API records server-side events itself when something happens: enrollments, completions, assignment and quiz submissions, grading, sign-ups, logins, certificates, discussions, payments, live sessions, messages and more.
-3. A background job in the API refreshes daily summaries every 5 minutes and deletes events past the organization's retention period once a day.
-
-Each event carries the organization, the user (or an anonymous visitor ID) and a session ID. Time spent on a lesson is capped at 4 hours per event.
-
-Query results are cached in Redis to keep the dashboards fast: 1 minute for overview and course widgets, 5 minutes for advanced widgets, 30 seconds for detail views. The **Live Now** counter is never cached. If Redis is down, queries go straight to PostgreSQL.
-
-## Privacy
-
-- **No cookies.** Visitors are not tracked with cookies.
-- **No stored IP addresses.** A visitor who isn't signed in is counted with a hash that changes every day, so the same person can't be followed across days or across organizations. Signed-in users who aren't members of the organization are counted the same way.
-- **Country only.** The country comes from a geo header your CDN or proxy adds (`cf-ipcountry`, `x-vercel-ip-country`, `cloudfront-viewer-country` or `x-country-code`). LearnHouse never looks up IP addresses.
+Self-hosted instances need the [Enterprise Edition](/enterprise) with the relevant features licensed. With analytics enabled, self-hosted admins can keep up to seven years of data and download raw events. The open source edition does not include analytics.
 
 ## Settings
 
-Admins can change how their organization's analytics are collected and kept under **Organization** → **Analytics** (`/dash/org/settings/analytics`). The analytics dashboard header also shows how long data is kept, with a link to this tab. The same settings are available through `GET` and `PUT /api/v1/analytics/settings`.
+Go to **Organization** → **Analytics** or follow the retention link in the [analytics dashboard](/platform/analytics/dashboard). You can edit all four sections before saving your changes.
+
+### Privacy & retention
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Data retention** | Sets how long to keep analytics events. | **1 year** |
+| **Count visitors who aren't signed in** | Include public activity such as page views from visitors who are not signed-in members. | On |
+| **Store visitor country** | Record the country when your hosting provider supplies it. | On |
+| **Leave admins and maintainers out of stats** | Skip page, course and activity views, study time and video progress for people who can update the organization. This does not exclude their enrollments. | Off |
+| **Respect Do Not Track** | Ignore browser activity when the browser sends Do Not Track or Global Privacy Control. | Off |
+
+| Retention period | Minimum Cloud plan |
+| --- | --- |
+| **90 days**, **6 months** or **1 year** | Standard |
+| **2 years** or **3 years** | Business |
+| **5 years** or **7 years** | Enterprise |
+
+Before saving a shorter period, check the total event count, the oldest event date and how many events fall outside the new period. The next daily cleanup deletes older data. If you switch to a plan with a shorter limit, cleanup follows that limit even if you selected a longer period.
+
+**What we collect** explains how LearnHouse counts visitors and links back to the dashboard with **Open analytics**.
+
+### What to track
+
+All categories start on. Turn off a category to stop recording new activity in that group.
+
+| Category | Examples |
+| --- | --- |
+| **Page views** | Pages opened and where visitors came from. |
+| **Courses & progress** | Course and activity views, study time, video progress, enrollments, completions and certificates. |
+| **Assessments** | Assignment, quiz and code exercise submissions and assignment grades. |
+| **Search** | Search terms and result counts. |
+| **Community & messages** | Discussions, comments, reactions and messages sent. |
+| **Plays & boards** | Plays and boards people open or create. |
+| **Store & payments** | Offer views, purchases and refunds. |
+| **AI assistant** | Assistant opens and messages sent, not message content. |
+| **Podcasts & library** | Episode plays, listening progress and library items opened. |
+| **Live sessions** | People joining sessions. |
+| **Learning paths** | Path views, enrollments and completions. |
+
+Turning off categories does not disable tracking for sign-ups, sign-ins, invitations or email nudges.
+
+### Filters
 
 | Setting | What it does |
 | --- | --- |
-| **Data retention** | How long events are kept: 90 days, 6 months or 1 year (the default). On the Enterprise plan: 2, 3, 5 or 7 years. Shortening it deletes older data at the next nightly cleanup. |
-| **Count visitors who aren't signed in** | Count page and course views from people without an account. On by default. |
-| **Store visitor country** | Record the country a visit comes from. On by default. |
-| **Leave admins and maintainers out of stats** | Leave out browsing by people who manage the organization, so your own testing doesn't skew the numbers. Off by default. |
+| **Bot filtering** | **Standard** (default) drops known bots and crawlers. **Strict** also drops requests that do not look like a browser and can miss some real visitors. |
+| **Exclude email domains** | Leave out activity from members whose email addresses match a listed domain or its subdomains. |
+| **Exclude IP addresses** | Ignore browser visits from a single address or a network. |
 
-On the Enterprise plan, admins can also download every stored event as CSV with **Download raw events (CSV)** on the same tab, or with `GET /api/v1/analytics/export/events`.
+Enter a domain, address or network and select **Add**. Each list accepts up to 50 entries.
+
+### Your data
+
+| Action | What it does |
+| --- | --- |
+| **Download raw events** | Export individual events rather than the totals in a dashboard report. On LearnHouse Cloud this requires Enterprise. |
+| **Delete analytics data** | Select **Delete all data** and confirm to permanently remove all analytics events and summaries for this organization. Your settings stay in place. |
+
+For a raw export, choose a **Period** of 7, 30, 90 or 365 days if shorter than your retention period, or select **Everything kept**. Under **Events**, select one category or **All events**. Under **Format**, choose CSV for a spreadsheet or JSON for one event per line in a `.jsonl` file.
+
+## How it works
+
+The web app sends browsing activity in batches to `POST /api/v1/signals/batch`. For study time, video progress and AI assistant opens, LearnHouse counts only signed-in members. The server also records actions such as enrollments, course completions and payments. LearnHouse stores analytics in its own PostgreSQL database, not in a third-party analytics service. Each report of time spent on an activity counts for at most four hours. A background job refreshes summaries every five minutes and checks retention once a day. Collection settings can take up to a minute to refresh across servers.
+
+| Dashboard results | Time in the server cache |
+| --- | --- |
+| Most dashboard and course cards | 1 minute |
+| Advanced cards | 5 minutes, except **Where learners stop** on **Courses** (1 minute) |
+| Detail lists, including **Top learners** and **Recent enrollments** in a course | 30 seconds |
+| Live count and its list | Not cached |
+
+If Redis is unavailable, the dashboard reads directly from PostgreSQL.
+
+## Privacy
+
+- **No cookies.** A random ID kept in the browser tab groups the events of one visit.
+- **No stored IP addresses.** Visitors who are signed out or aren't members are counted with an ID that changes every day and differs between organizations. LearnHouse makes it from a shortened IP address, which it doesn't store.
+- **Country only.** The country comes from a header your CDN or proxy adds (`cf-ipcountry`, `x-vercel-ip-country`, `cloudfront-viewer-country` or `x-country-code`). LearnHouse never looks up IP addresses.
+- **Members' activity is linked to their account**, so admins can follow their progress.
+
+## API access
+
+Admins can use `GET` to read settings and `PUT` to update them at `/api/v1/analytics/settings`. Where raw exports are available, `GET /api/v1/analytics/export/events` defaults to the last 30 days in CSV.
 
 ## Setting up analytics on a self-hosted instance
 
-There is nothing to set up beyond the [Enterprise Edition](/enterprise) license: the database migrations create the analytics tables, and the API starts collecting as soon as the license is active. The summary and retention job runs inside the API. Set `LEARNHOUSE_ANALYTICS_MAINTENANCE=false` only if you run that job somewhere else.
+With an active [Enterprise Edition](/enterprise) license, the database migrations set up analytics storage. The summary and retention job runs inside the API. Set `LEARNHOUSE_ANALYTICS_MAINTENANCE=false` only if you run that job somewhere else.
 
 ### Migrating from Tinybird
 
