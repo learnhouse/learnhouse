@@ -10,7 +10,7 @@ import { exportToast } from '@components/Objects/StyledElements/Toast/ExportToas
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getCourseMetadata } from '@services/courses/courses'
-import { ArrowRight, BookOpen, Copy, DownloadSimple, DotsThree, PencilSimpleLine, SlidersHorizontal, CheckSquare, Square, Lock } from '@phosphor-icons/react'
+import { ArrowRight, BookOpen, CheckCircle, Copy, DownloadSimple, DotsThree, PencilSimpleLine, SlidersHorizontal, CheckSquare, Square, Lock } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useRouter } from 'next/navigation'
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'
@@ -30,6 +30,8 @@ import CourseCard from '@components/Objects/Thumbnails/CourseCard'
 import { Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { coursePath } from '@/lib/seo/paths'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
+import { useTrail } from '@/hooks/queries/useTrail'
+import { courseProgress } from '@/lib/courses/completion'
 import { CourseLanguageBadges } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
 
 // Admin-only; course cards are mostly seen by learners.
@@ -80,6 +82,10 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
   const { lang: contentLang } = useContentLanguage()
 
   const cleanUuid = removeCoursePrefix(course.course_uuid)
+
+  // One request for all the cards on a page, and none for signed-out visitors.
+  const { data: trail } = useTrail(isDashboard ? undefined : org?.id)
+  const progress = isDashboard ? null : courseProgress(trail, course.course_uuid)
 
   const handleCardOpen = () => {
     track(AnalyticsEvent.CourseCardOpened, {
@@ -176,10 +182,16 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
             {course.published ? t('courses.published') : t('courses.unpublished')}
           </Chip>
         ) : (
-          // "EN · FR" when the course has published translations; nothing otherwise.
-          <CourseLanguageBadges course={course} />
+          <>
+            {progress?.completed && (
+              <Chip tone="emerald" icon={<CheckCircle size={12} />}>{t('common.completed')}</Chip>
+            )}
+            {/* "EN · FR" when the course has published translations; nothing otherwise. */}
+            <CourseLanguageBadges course={course} />
+          </>
         )
       }
+      progress={progress && !progress.completed ? progress.percent || undefined : undefined}
       topStart={
         isDashboard && onToggleSelect ? (
           <button
@@ -207,8 +219,15 @@ function CourseThumbnail({ course, orgslug, customLink, isDashboard = false, isS
           onClick={handleCardOpen}
           className="lh-t-link inline-flex items-center gap-1 h-7 px-2 rounded-md text-xs font-semibold text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
         >
-          {t('courses.start_learning')}
-          <ArrowRight size={12} weight="bold" className="rtl:rotate-180" />
+          {progress?.completed ? (
+            t('courses.completed_of', { completed: progress.done, total: progress.total })
+          ) : (
+            <>
+              {progress ? t('courses.continue_learning') : t('courses.start_learning')}
+              {!!progress?.percent && <span className="tabular-nums">· {progress.percent}%</span>}
+              <ArrowRight size={12} weight="bold" className="rtl:rotate-180" />
+            </>
+          )}
         </Link>
       }
     />

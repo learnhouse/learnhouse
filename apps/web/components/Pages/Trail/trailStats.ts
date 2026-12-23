@@ -1,6 +1,8 @@
 // Numbers the Progress page shows, computed from the trail the learner
 // already loads (runs + completed steps with their timestamps). No extra API.
 
+import { runProgress } from '@/lib/courses/completion'
+
 // The API stores "2026-11-04 22:54:15.878736"; Safari needs the "T".
 export function parseTrailDate(value?: string | null): Date | null {
   if (!value) return null
@@ -29,9 +31,6 @@ export function summarizeRuns(trail: any): RunSummary[] {
     .filter((run) => run?.course?.course_uuid)
     .map((run) => {
       const steps: any[] = Array.isArray(run.steps) ? run.steps : []
-      const done = steps.filter((s) => s?.complete !== false).length
-      const total = Number(run.course_total_steps) || 0
-      const percent = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0
       const stamps = [run.update_date, run.creation_date, ...steps.map((s) => s?.update_date || s?.creation_date)]
         .map(parseTrailDate)
         .filter(Boolean) as Date[]
@@ -39,10 +38,7 @@ export function summarizeRuns(trail: any): RunSummary[] {
         run,
         course: run.course,
         courseUuid: String(run.course.course_uuid),
-        done,
-        total,
-        percent,
-        completed: total > 0 && done >= total,
+        ...runProgress(run),
         lastActive: stamps.length ? new Date(Math.max(...stamps.map((d) => d.getTime()))) : null,
       }
     })

@@ -50,6 +50,7 @@ export default function CourseCard({
   orgUuid,
   href,
   badges,
+  progress,
   topStart,
   topEnd,
   footerEnd,
@@ -66,6 +67,8 @@ export default function CourseCard({
   href: string
   /** Chips over the bottom of the cover (status, visibility, "Free"…). */
   badges?: React.ReactNode
+  /** Percentage drawn as a thin bar along the bottom edge of the cover. */
+  progress?: number
   /** Top-left over the cover, e.g. a selection checkbox. Shown on hover unless `selected`. */
   topStart?: React.ReactNode
   /** Top-right over the cover, e.g. an actions menu. Shown on hover. */
@@ -103,6 +106,11 @@ export default function CourseCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         {badges && <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5">{badges}</div>}
+        {progress !== undefined && (
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-black/20">
+            <div className="lh-t-progress h-full bg-teal-500" style={{ width: `${progress}%` }} />
+          </div>
+        )}
       </Link>
 
       {topStart && (
