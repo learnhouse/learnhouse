@@ -84,7 +84,7 @@ export default function SidebarResizeHandle({
           liveCollapsed = next.collapsed
           setSidebarPrefs(next)
         }
-        nav.style.width = `${next.collapsed ? SIDEBAR_COLLAPSED_WIDTH : next.width}px`
+        nav.style.setProperty('--lh-nav-w', `${next.collapsed ? SIDEBAR_COLLAPSED_WIDTH : next.width}px`)
       })
     }
 

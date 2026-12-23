@@ -775,6 +775,10 @@ html[data-theme='dark']:not(:has([data-adm-theme])) :is(button, a, [role='button
    decorative dot grid and glow are for the light page only. */
 html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-nav {
   --lh-edge: rgb(255 255 255 / 0.1);
+  --lh-thumb: rgb(255 255 255 / 0.25);
+}
+html[data-theme='dark']:not(:has([data-adm-theme])) .lh-dash-main {
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
 }
 html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-sidebar {
   --lh-bar: var(--lhd-canvas);

@@ -59,8 +59,9 @@ function ClientAdminLayout({
                                 overlaps it) without rising above portalled dialogs. */}
                             <div translate="no" className="notranslate isolate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
                                 {!isMobile && <DashLeftMenu />}
-                                {/* Bottom padding = the mobile tab bar's height (0 on desktop). */}
-                                <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">
+                                {/* Bottom padding: the phone tab bar's height. On desktop
+                                    styles/globals.css insets the page instead. */}
+                                <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate max-lg:pb-[var(--lh-mobile-nav-h)]">
                                     {/* Self-hosted Enterprise license notices, admins only; nothing elsewhere. */}
                                     <LicenseBanner />
                                     {children}

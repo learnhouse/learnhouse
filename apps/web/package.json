@@ -64,7 +64,6 @@
     "@react-email/components": "1.0.12",
     "@sentry/nextjs": "11.12.0",
     "@tanstack/react-query": "^5.108.7",
-    "@tanstack/react-query-devtools": "^5.108.7",
     "@tiptap/core": "3.35.2",
     "@tiptap/extension-bullet-list": "3.35.2",
     "@tiptap/extension-code-block-lowlight": "3.35.2",

@@ -2873,6 +2873,38 @@ html.lh-sidebar-resizing * {
 .board-pop-enter { animation: board-pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1); }
 @media (prefers-reduced-motion: reduce) { .board-pop-enter { animation: none; } }
 
+/* On desktop the dashboard page is a sheet with a gap around it, drawn by the
+   sidebar (PageFrame in DashLeftMenu.tsx). Content starts inside the gap, and
+   full-height pages are that much shorter, the way they make room for the tab
+   bar on phones (styles/mobile-dashboard.css). */
+:root {
+  --lh-page-gap: 12px;
+}
+/* Behind it is the bar's color, also when the window overscrolls (dark mode
+   already has it there). The gap stays empty: the scrollbar is drawn inside
+   the sheet (PageScrollbar.tsx). */
+html:has(nav.lh-dash-nav) {
+  background-color: #05040c;
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+}
+html:has(nav.lh-dash-sidebar) {
+  background-color: #0f0f10;
+}
+@media (min-width: 1024px) {
+  .lh-dash-main {
+    --lh-mobile-nav-h: calc(2 * var(--lh-page-gap));
+    padding-block: var(--lh-page-gap);
+    padding-inline-end: var(--lh-page-gap);
+    /* Pages that scroll inside themselves get the same slim look. */
+    scrollbar-color: rgb(0 0 0 / 0.2) transparent;
+  }
+  .lh-dash-main .h-screen,
+  .lh-dash-main .lg\:h-screen {
+    height: calc(100dvh - 2 * var(--lh-page-gap));
+  }
+}
+
 /* Loading a dashboard page. The page lies on the sidebar like a sheet, so
    instead of a bar across the window, a thin line of light slides down the
    page's edge. The top loader still decides when: it puts nprogress-busy on
@@ -2882,7 +2914,7 @@ html:has(nav.lh-dash-nav) #nprogress {
 }
 .lh-page-light {
   position: absolute;
-  inset-block: 14px 0;
+  inset-block: calc(var(--lh-page-gap) + 14px);
   inset-inline-end: 0;
   width: 12px;
   overflow: hidden;

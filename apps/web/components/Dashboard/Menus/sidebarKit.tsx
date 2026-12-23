@@ -160,9 +160,9 @@ export function SidebarRow({
     </>
   )
   const className = cn(
-    'flex h-9 min-w-0 flex-1 items-center rounded-[10px] text-[13.5px] font-medium',
+    'flex min-w-0 flex-1 items-center rounded-[10px] text-[13.5px] font-medium',
     FOCUS_RING,
-    collapsed ? 'justify-center' : 'gap-3 ps-2.5 pe-2',
+    collapsed ? 'h-(--lh-row) justify-center' : 'h-(--lh-row) gap-3 ps-2.5 pe-2',
   )
   const main = href ? (
     // Full prefetch: dashboard pages are dynamic, so the default would only
@@ -203,7 +203,8 @@ export function SidebarSubList({ open, label, children }: { open: boolean; label
       )}
     >
       <div role="group" aria-label={label} className="min-h-0 overflow-hidden">
-        <div className="my-1 ms-[18.5px] flex flex-col gap-0.5 border-s border-white/[0.09] ps-2.5">{children}</div>
+        {/* A short window shows two, so the pages below stay in view. */}
+        <div className="my-1 ms-[18.5px] flex flex-col gap-0.5 border-s border-white/[0.09] ps-2.5 [@media(max-height:1080px)]:[&>*:nth-child(n+3):not(:has([aria-current]))]:hidden">{children}</div>
       </div>
     </div>
   )
@@ -229,7 +230,7 @@ export function SidebarSubRow({ href, icon: Icon, leading, label, active = false
         title={title}
         aria-current={active ? 'page' : undefined}
         onClick={onClick}
-        className={cn('flex h-8 min-w-0 flex-1 items-center gap-2.5 rounded-lg ps-2 pe-2 text-[13px]', FOCUS_RING)}
+        className={cn('flex h-(--lh-sub) min-w-0 flex-1 items-center gap-2.5 rounded-lg ps-2 pe-2 text-[13px]', FOCUS_RING)}
       >
         <RowPending />
         {(leading || Icon) && (
@@ -253,7 +254,7 @@ export function SidebarSubSkeleton({ rows }: { rows: number }) {
   return (
     <div aria-hidden="true" className="flex flex-col gap-0.5">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex h-8 items-center gap-2.5 ps-2 pe-6">
+        <div key={i} className="flex h-(--lh-sub) items-center gap-2.5 ps-2 pe-6">
           <span className="size-[18px] shrink-0 rounded-[5px] bg-white/[0.06]" />
           <span className="h-2 rounded-full bg-white/[0.06]" style={{ width: `${78 - (i % 3) * 16}%` }} />
         </div>
@@ -263,18 +264,60 @@ export function SidebarSubSkeleton({ rows }: { rows: number }) {
 }
 
 /** Rows under a small title. Collapsed, the title becomes a short divider. */
-export function SidebarSection({ label, collapsed, children }: { label?: string; collapsed: boolean; children: React.ReactNode }) {
+export function SidebarSection({ label, collapsed, open = true, onToggle, action, icons, children }: {
+  label: string
+  collapsed: boolean
+  open?: boolean
+  /** The title folds the section. */
+  onToggle?: () => void
+  /** At the end of the title, on hover. */
+  action?: React.ReactNode
+  /** Stands in for the rows of a folded section. */
+  icons?: React.ReactNode
+  children: React.ReactNode
+}) {
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-0.5 [&:not(:has(a,button))]:hidden">
+    <div role="group" aria-label={label} className="flex flex-col gap-px [&:not(:has(a))]:hidden">
       {collapsed ? (
-        <div aria-hidden="true" className="mx-auto my-2.5 h-px w-6 bg-white/[0.08]" />
-      ) : label ? (
-        <div aria-hidden="true" className="select-none truncate px-2.5 pb-1.5 pt-5 text-xs font-medium text-white/35">{label}</div>
+        <div aria-hidden="true" className="mx-auto my-[calc(var(--lh-gap)/2+2px)] h-px w-6 bg-white/[0.08]" />
       ) : (
-        <div aria-hidden="true" className="h-4" />
+        <div className="group/head mt-(--lh-gap) flex h-7 items-center pe-2">
+          {onToggle ? (
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={onToggle}
+              className={cn('flex h-6 min-w-0 flex-1 items-center gap-1.5 rounded-md ps-2.5 text-xs font-medium text-white/35 transition-colors hover:text-white/70', FOCUS_RING)}
+            >
+              <span className="truncate">{label}</span>
+              <span className={cn('transition-opacity', open && 'opacity-0 group-focus-within/head:opacity-100 group-hover/head:opacity-100')}><Caret open={open} /></span>
+            </button>
+          ) : (
+            <span aria-hidden="true" className="select-none truncate ps-2.5 text-xs font-medium text-white/35">{label}</span>
+          )}
+          {action && <span className="flex opacity-0 transition-opacity focus-within:opacity-100 group-hover/head:opacity-100">{action}</span>}
+        </div>
       )}
-      {children}
+      {open || collapsed ? children : <div className="flex flex-wrap gap-1 px-1 motion-safe:animate-in motion-safe:fade-in">{icons}</div>}
     </div>
+  )
+}
+
+/** A page of a folded section. */
+export function SidebarIconLink({ href, icon: Icon, label, active }: { href: string; icon: PhosphorIcon; label: string; active: boolean }) {
+  return (
+    <SidebarTooltip label={label} side="top">
+      <Link
+        href={href}
+        prefetch
+        aria-label={label}
+        aria-current={active ? 'page' : undefined}
+        className={cn('group/row relative flex size-[34px] items-center justify-center rounded-[10px] transition-colors', surface(active), FOCUS_RING)}
+      >
+        <RowPending />
+        <Icon size={17} weight="fill" className={active ? 'text-white/90' : 'text-white/45 group-hover/row:text-white/75'} />
+      </Link>
+    </SidebarTooltip>
   )
 }
 

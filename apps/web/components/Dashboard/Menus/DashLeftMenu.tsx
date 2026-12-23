@@ -4,10 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
-import {
-  BookOpen, Briefcase, Buildings, ChalkboardSimple, ChartBar, ChatCircleText, Circuitry, CurrencyCircleDollar, Files, FolderSimple,
-  Garage, Gear, Headphones, House, Lightning, Megaphone, Newspaper, SealCheck, Star, TreeStructure, Users, VideoCamera,
-} from '@phosphor-icons/react'
+import { BookOpen, ChatCircleText, Gear, House, Star } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { queryKeys } from '@/lib/query/keys'
@@ -24,38 +21,39 @@ import OnboardingSidebarBox from '@components/Dashboard/Onboarding/OnboardingSid
 import { useDashNavPrefetch } from '@components/Dashboard/Shared/useDashNavPrefetch'
 import { HoverMenu } from '@components/ui/hover-menu'
 import { TooltipProvider } from '@components/ui/tooltip'
-import { getAPIUrl, getDeploymentMode, isMultiOrgModeEnabled } from '@services/config/config'
+import { getAPIUrl, isMultiOrgModeEnabled } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import { getCourseThumbnailMediaDirectory } from '@services/media/media'
-import { OPTIONAL_FEATURES, getOptionalFeatureState, type OptionalFeatureKey } from '@services/features/optionalFeatures'
+import { OPTIONAL_FEATURES, getOptionalFeatureState } from '@services/features/optionalFeatures'
 import { AnalyticsEvent, useLHAnalytics } from '@services/analytics'
 import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
 import AtlasNavItem from '@ee/components/Atlas/AtlasNavItem'
 import { useAtlasSidebarChats } from '@ee/components/Atlas/sidebarChats'
-import TrainingNavItems from '@ee/components/HR/Training/TrainingNavItems'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
+import { sectionOf, type SidebarSectionKey } from '@/lib/dash/sidebarPages'
+import SidebarAddMenu from './SidebarAddMenu'
+import PageScrollbar from './PageScrollbar'
+import { SidebarFlyout, SidebarFlyoutLink } from './SidebarFlyout'
 import SidebarFooter from './SidebarFooter'
-import SidebarGroup, { SidebarFlyout, SidebarFlyoutLink, type SidebarEntry } from './SidebarGroup'
 import SidebarHeader from './SidebarHeader'
 import SidebarResizeHandle from './SidebarResizeHandle'
-import { SidebarMoreFeatures, SidebarSettings } from './SidebarSettings'
+import { SidebarSettings } from './SidebarSettings'
 import SidebarUpgradeBox from './SidebarUpgradeBox'
 import {
-  CourseThumb, SidebarRow, SidebarSection, SidebarSubList, SidebarSubRow, SidebarSubSkeleton, StarButton, useSidebarOpen,
+  CourseThumb, SidebarIconLink, SidebarRow, SidebarSection, SidebarSubList, SidebarSubRow, SidebarSubSkeleton, StarButton, useSidebarOpen,
 } from './sidebarKit'
 import { SIDEBAR_COLLAPSED_WIDTH, setSidebarPrefs, useSidebarPrefs } from './sidebarWidth'
+import { useDashPages } from './useDashPages'
 import { useFavorites } from './useFavorites'
 
 const RECENT_COURSES = 3
 
-/** A dashboard page that can be starred. `path` covers the pages below it. */
+/** A row that leads to a dashboard page and can be starred. */
 interface NavPage {
   key: string
   href: string
   path: string
   label: string
   icon: PhosphorIcon
-  show: boolean
 }
 
 interface FavoriteRow {
@@ -99,15 +97,23 @@ function Backdrop({ at }: { at: 'top' | 'bottom' }) {
   )
 }
 
-/** The page lies on the bar like a sheet: one frame draws the edge between
- *  them, down the side and around the top corner. Its outer shadow paints the
- *  corner in the bar's color, and it starts a pixel inside the bar so no gap
- *  shows at odd zoom levels. Browsers with corner-shape get a continuous
- *  curve, which needs a larger radius to look the same size. */
-function PageFrame() {
+/** The page sits on the bar's color like a sheet: rounded, with a gap around
+ *  it. This draws the sheet's edge and the gap over the page, whatever its
+ *  background, so the page scrolls away underneath. The gap is --lh-page-gap
+ *  (styles/globals.css), which also keeps the page's content inside it. A
+ *  panel beside the page sets --lh-page-shift to the room it takes. */
+function PageFrame({ animated }: { animated: boolean }) {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -end-16 w-[65px] overflow-hidden [mask-image:linear-gradient(to_right,black_18px,transparent_42px)] rtl:[mask-image:linear-gradient(to_left,black_18px,transparent_42px)]">
-      <div className="absolute -bottom-px -end-8 start-px top-0 rounded-ss-[14px] border-s border-t border-[var(--lh-edge)] shadow-[0_0_0_24px_var(--lh-bar)] [corner-shape:superellipse(1.5)] supports-[corner-shape:squircle]:rounded-ss-[20px]" />
+    <div
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none fixed inset-y-0 end-0 start-[calc(var(--lh-nav-w)-1px)] overflow-hidden print:hidden',
+        animated && 'transition-[inset-inline-start] duration-200 ease-lh-out',
+      )}
+    >
+      <div className="absolute bottom-(--lh-page-gap) end-[calc(var(--lh-page-gap)+var(--lh-page-shift,0px))] start-px top-(--lh-page-gap) rounded-[14px] border border-[var(--lh-edge)] shadow-[0_0_0_100vmax_var(--lh-bar)] transition-[inset-inline-end] duration-200 ease-in-out [corner-shape:superellipse(1.5)] supports-[corner-shape:squircle]:rounded-[20px]">
+        <PageScrollbar />
+      </div>
     </div>
   )
 }
@@ -146,9 +152,14 @@ function DashLeftMenu() {
   // Hover/focus on any link below warms its page and data before the click.
   const navPrefetch = useDashNavPrefetch()
   const plan = usePlan()
-  const { canManageOrg, rights } = useAdminStatus()
+  const { canManageOrg } = useAdminStatus()
   const isOrgStaff = useIsOrgStaff()
-  const canSeeUsers = isOrgStaff || rights?.users?.action_read === true
+  const orgPages = useDashPages()
+  const sectionState = {
+    create: useSidebarOpen('create', true),
+    people: useSidebarOpen('people', true),
+    grow: useSidebarOpen('grow', true),
+  }
 
   // ── Courses: the ones opened last, then the newest to fill the list ──────
   const token = session?.data?.tokens?.access_token
@@ -179,45 +190,19 @@ function DashLeftMenu() {
   // The website is part of Home; its page builder lives under the settings.
   const onWebsite = isActivePath('/dash/website') || isActivePath('/dash/org/landing-builder')
 
-  // Optional features: the ones that are on get an entry, the rest are listed
-  // under "More".
+  // Optional features that are off or above the plan: behind the plus of the
+  // section they belong to.
   const resolved = org?.config?.config?.resolved_features
-  const features = OPTIONAL_FEATURES.map((feature) => ({ feature, ...getOptionalFeatureState(resolved?.[feature.key]) }))
-  const isOn = (key: OptionalFeatureKey) => features.some((f) => f.feature.key === key && f.status === 'on')
+  const missing = OPTIONAL_FEATURES
+    .map((feature) => ({ feature, ...getOptionalFeatureState(resolved?.[feature.key]) }))
+    .filter((f) => f.status !== 'on')
 
   // ── Pages ────────────────────────────────────────────────────────────────
   // Keys are stored with favorites: don't rename them.
-  const page = (key: string, path: string, label: string, icon: PhosphorIcon, show = true, href = path): NavPage => ({ key, path, label, icon, show, href })
-  const content = [
-    page('assignments', '/dash/assignments', t('common.assignments'), Files),
-    page('paths', '/dash/paths', t('paths.title'), Circuitry, isOn('paths')),
-    page('library', '/dash/library', t('library.library'), FolderSimple, isOn('folders')),
-    page('playgrounds', '/dash/playgrounds', t('common.playgrounds'), Lightning, isOn('playgrounds')),
-  ]
-  const engage = [
-    page('communities', '/dash/communities', t('communities.title'), Garage, isOn('communities')),
-    page('podcasts', '/dash/podcasts', t('podcasts.podcasts'), Headphones, isOn('podcasts')),
-    page('live_sessions', '/dash/live-sessions', t('live_sessions.title'), VideoCamera, isOn('live_sessions')),
-    page('boards', '/dash/boards', t('boards.boards'), ChalkboardSimple, isOn('boards')),
-    page('newsletter', '/dash/newsletter', t('newsletter.common.title'), Newspaper, isOrgStaff && isOn('newsletter'), '/dash/newsletter/overview'),
-  ]
-  const people = [
-    page('users', '/dash/users', t('common.users'), Users, canSeeUsers, '/dash/users/settings/users'),
-    page('payments', '/dash/payments', t('common.payments'), CurrencyCircleDollar, isOrgStaff && isOn('payments'), '/dash/payments/overview'),
-    // Organizations the academy trains, with their own spaces.
-    page('companies', '/dash/companies', t('companies.title'), Buildings, isOrgStaff && getDeploymentMode() !== 'oss' && resolved?.company_seats?.enabled === true),
-  ]
-  // Their rows come from the extension, which also knows who may see them.
-  const training = resolved?.required_training?.enabled === true
-  const trainingPages = [
-    page('training', '/dash/training', t('hr.training.nav'), SealCheck, training, '/dash/training/compliance'),
-    page('my_team', '/dash/my-team', t('hr.team.title'), TreeStructure, training),
-  ]
-  const analytics = page('analytics', '/dash/analytics', t('common.analytics'), ChartBar, isOrgStaff && isOrgAnalyticsAvailable())
-  const settings = page('settings', '/dash/org', t('common.settings'), Gear, isOrgStaff, '/dash/org/settings/overview')
-  const coursesPage = page('courses', '/dash/courses', t('courses.courses'), BookOpen)
+  const coursesPage: NavPage = { key: 'courses', href: '/dash/courses', path: '/dash/courses', label: t('courses.courses'), icon: BookOpen }
+  const settings: NavPage = { key: 'settings', href: '/dash/org/settings/overview', path: '/dash/org', label: t('common.settings'), icon: Gear }
   const onSettings = !onWebsite && (isActivePath('/dash/org') || isActivePath('/dash/developers'))
-  const pages = [coursesPage, ...content, ...engage, ...people, ...trainingPages, analytics, settings].filter((p) => p.show)
+  const pages: NavPage[] = [coursesPage, ...orgPages, ...(isOrgStaff ? [settings] : [])]
 
   const togglePage = (p: NavPage) => toggleFavorite({ kind: 'page', ref: p.key, label: p.label })
   const toggleCourse = (c: RecentCourse) =>
@@ -235,14 +220,31 @@ function DashLeftMenu() {
       actions={pageStar(p)}
     />
   )
-  const entries = (list: NavPage[]): SidebarEntry[] =>
-    list.filter((p) => p.show).map((p) => ({
-      key: p.key, href: p.href, label: p.label, icon: p.icon,
-      active: isActivePath(p.path), starred: isFavorite('page', p.key), onStar: () => togglePage(p),
-    }))
-  const isWithin = (list: NavPage[]) => list.some((p) => p.show && isActivePath(p.path))
-  const engageEntries = entries(engage)
-  const onTraining = isActivePath('/dash/training') || isActivePath('/dash/my-team')
+  const sectionNames: Record<SidebarSectionKey, string> = {
+    create: t('dashboard.nav.section_create'),
+    people: t('dashboard.nav.section_people'),
+    grow: t('dashboard.nav.section_grow'),
+  }
+  const section = (key: SidebarSectionKey, lead?: { page: NavPage; row: React.ReactNode }) => {
+    const list = orgPages.filter((p) => p.section === key)
+    const [open, toggle] = sectionState[key]
+    return (
+      <SidebarSection
+        key={key}
+        label={sectionNames[key]}
+        collapsed={isCollapsed}
+        open={open}
+        onToggle={toggle}
+        action={canManageOrg && <SidebarAddMenu navRef={navRef} section={sectionNames[key]} features={missing.filter((f) => sectionOf(f.feature.key) === key)} />}
+        icons={[...(lead ? [lead.page] : []), ...list].map((p) => (
+          <SidebarIconLink key={p.key} href={p.href} icon={p.icon} label={p.label} active={isActivePath(p.path)} />
+        ))}
+      >
+        {lead?.row}
+        {list.map(pageRow)}
+      </SidebarSection>
+    )
+  }
 
   // ── Favorites ────────────────────────────────────────────────────────────
   const knownCourse = (uuid: string) => [...(latestCourses.data ?? []), ...visited].find((c) => c.course_uuid === uuid)
@@ -274,18 +276,68 @@ function DashLeftMenu() {
   const inCourses = isActivePath('/dash/courses')
   const courseListed = !!openCourse && courses.some((c) => courseId(c.course_uuid) === openCourse)
 
+  const coursesRow = (
+    <div>
+      <HoverMenu
+        anchorRef={navRef}
+        content={
+          (isCollapsed || !coursesOpen) && courses.length > 0 ? (
+            <SidebarFlyout label={t('courses.courses')}>
+              {courses.map((c) => (
+                <SidebarFlyoutLink key={c.course_uuid} href={courseHref(c.course_uuid)} leading={thumb(c)} label={c.name} active={courseId(c.course_uuid) === openCourse} />
+              ))}
+            </SidebarFlyout>
+          ) : null
+        }
+      >
+        <SidebarRow
+          href="/dash/courses"
+          icon={BookOpen}
+          label={coursesPage.label}
+          collapsed={isCollapsed}
+          hasMenu={courses.length > 0}
+          tooltipSide={tooltipSide}
+          active={inCourses && (isCollapsed || !coursesOpen || !courseListed)}
+          within={inCourses}
+          open={coursesOpen}
+          onToggle={courses.length > 0 ? toggleCourses : undefined}
+          actions={pageStar(coursesPage)}
+        />
+      </HoverMenu>
+      {!isCollapsed && (courses.length > 0 || latestCourses.isPending) && (
+        <SidebarSubList open={coursesOpen} label={t('courses.courses')}>
+          {courses.length === 0 && <SidebarSubSkeleton rows={RECENT_COURSES} />}
+          {courses.map((c) => (
+            <SidebarSubRow
+              key={c.course_uuid}
+              href={courseHref(c.course_uuid)}
+              leading={thumb(c)}
+              label={c.name}
+              title={c.name}
+              active={courseId(c.course_uuid) === openCourse}
+              starred={isFavorite('course', c.course_uuid)}
+              onStar={() => toggleCourse(c)}
+            />
+          ))}
+        </SidebarSubList>
+      )}
+    </div>
+  )
+
   return (
     <TooltipProvider delayDuration={0}>
       <nav
         {...navPrefetch}
         ref={navRef}
         aria-label={t('dashboard.nav.sidebar_navigation')}
-        style={{ width: isCollapsed ? SIDEBAR_COLLAPSED_WIDTH : sidebarPrefs.width }}
+        style={{ '--lh-nav-w': `${isCollapsed ? SIDEBAR_COLLAPSED_WIDTH : sidebarPrefs.width}px` } as React.CSSProperties}
         className={cn(
-          'isolate sticky top-0 z-10 flex h-screen shrink-0 flex-col bg-[var(--lh-bar)] text-white',
+          'isolate sticky top-0 z-10 flex h-screen w-(--lh-nav-w) shrink-0 flex-col bg-[var(--lh-bar)] text-white',
           animateWidth && !resizing && 'transition-[width] duration-200 ease-lh-out',
           // lh-dash-sidebar: in dark mode it takes the page color (styles/dark.css).
-          'lh-dash-nav [--lh-edge:rgb(0_0_0/0.14)]',
+          'lh-dash-nav [--lh-edge:rgb(0_0_0/0.14)] [--lh-thumb:rgb(0_0_0/0.25)]',
+          // Rows sit closer together in a short window, to keep every page in view.
+          '[--lh-gap:14px] [--lh-row:34px] [--lh-sub:30px] [@media(max-height:1080px)]:[--lh-gap:6px] [@media(max-height:1080px)]:[--lh-row:30px] [@media(max-height:1080px)]:[--lh-sub:28px]',
           isOnAtlas ? '[--lh-bar:#05040c]' : 'lh-dash-sidebar [--lh-bar:#0f0f10]',
         )}
       >
@@ -293,7 +345,7 @@ function DashLeftMenu() {
         {/* The upgrade box brings its own pattern. */}
         {!showUpgrade && <Backdrop at="bottom" />}
 
-        <PageFrame />
+        <PageFrame animated={animateWidth && !resizing} />
         {/* While a page loads, light moves down the edge (styles/globals.css). */}
         <div aria-hidden="true" className="lh-page-light" />
 
@@ -322,7 +374,7 @@ function DashLeftMenu() {
           {/* Rows fade out at both ends instead of being cut off.
               No `overscroll-contain`: it stops the wheel from scrolling the page
               over the sidebar even when the list fits. */}
-          <div className={cn('min-h-0 flex-1 overflow-y-auto pb-8 pt-2 scrollbar-hide [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%_-_32px),transparent)]', isCollapsed ? 'px-2.5' : 'px-3')}>
+          <div className={cn('min-h-0 flex-1 overflow-y-auto pb-6 pt-2 scrollbar-hide [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%_-_24px),transparent)]', isCollapsed ? 'px-2.5' : 'px-3')}>
             {showOnboarding && <div className="mb-2"><OnboardingSidebarBox /></div>}
 
             <AdminAuthorization authorizationMode="component">
@@ -358,15 +410,8 @@ function DashLeftMenu() {
                     </HoverMenu>
                   </SidebarSection>
                 )
-              ) : (
-                <div role="group" aria-label={t('dashboard.nav.favorites')} className="flex flex-col gap-0.5">
-                  <div aria-hidden="true" className="select-none truncate px-2.5 pb-1.5 pt-5 text-xs font-medium text-white/35">{t('dashboard.nav.favorites')}</div>
-                  {favoriteRows.length === 0 && (
-                    <p className="flex h-8 items-center gap-3 px-2.5 text-[12.5px] text-white/35">
-                      <span className="flex size-[18px] shrink-0 items-center justify-center"><Star aria-hidden="true" size={15} /></span>
-                      <span className="truncate">{t('dashboard.nav.favorites_empty')}</span>
-                    </p>
-                  )}
+              ) : favoriteRows.length > 0 && (
+                <SidebarSection label={t('dashboard.nav.favorites')} collapsed={false}>
                   {favoriteRows.map((f) => (
                     <SidebarRow
                       key={f.key}
@@ -379,99 +424,19 @@ function DashLeftMenu() {
                       actions={<StarButton name={f.label} starred onToggle={f.onStar} />}
                     />
                   ))}
-                </div>
+                </SidebarSection>
               )}
 
-              <SidebarSection label={t('dashboard.nav.section_content')} collapsed={isCollapsed}>
-                <div>
-                  <HoverMenu
-                    anchorRef={navRef}
-                    content={
-                      (isCollapsed || !coursesOpen) && courses.length > 0 ? (
-                        <SidebarFlyout label={t('courses.courses')}>
-                          {courses.map((c) => (
-                            <SidebarFlyoutLink key={c.course_uuid} href={courseHref(c.course_uuid)} leading={thumb(c)} label={c.name} active={courseId(c.course_uuid) === openCourse} />
-                          ))}
-                        </SidebarFlyout>
-                      ) : null
-                    }
-                  >
-                    <SidebarRow
-                      href="/dash/courses"
-                      icon={BookOpen}
-                      label={coursesPage.label}
-                      collapsed={isCollapsed}
-                      hasMenu={courses.length > 0}
-                      tooltipSide={tooltipSide}
-                      active={inCourses && (isCollapsed || !coursesOpen || !courseListed)}
-                      within={inCourses}
-                      open={coursesOpen}
-                      onToggle={courses.length > 0 ? toggleCourses : undefined}
-                      actions={pageStar(coursesPage)}
-                    />
-                  </HoverMenu>
-                  {!isCollapsed && (courses.length > 0 || latestCourses.isPending) && (
-                    <SidebarSubList open={coursesOpen} label={t('courses.courses')}>
-                      {courses.length === 0 && <SidebarSubSkeleton rows={RECENT_COURSES} />}
-                      {courses.map((c) => (
-                        <SidebarSubRow
-                          key={c.course_uuid}
-                          href={courseHref(c.course_uuid)}
-                          leading={thumb(c)}
-                          label={c.name}
-                          title={c.name}
-                          active={courseId(c.course_uuid) === openCourse}
-                          starred={isFavorite('course', c.course_uuid)}
-                          onStar={() => toggleCourse(c)}
-                        />
-                      ))}
-                    </SidebarSubList>
-                  )}
-                </div>
-                {content.filter((p) => p.show).map(pageRow)}
-              </SidebarSection>
-
-              <SidebarSection collapsed={isCollapsed}>
-                {/* One page doesn't need a group around it. */}
-                {engageEntries.length === 1 && engage.filter((p) => p.show).map(pageRow)}
-                {engageEntries.length > 1 && (
-                  <SidebarGroup
-                    id="engage"
-                    label={t('dashboard.nav.section_engage')}
-                    icon={Megaphone}
-                    entries={engageEntries}
-                    active={isWithin(engage)}
-                    collapsed={isCollapsed}
-                    navRef={navRef}
-                    onExpand={expand}
-                  />
-                )}
-                {canSeeUsers ? (
-                  <SidebarGroup
-                    id="people"
-                    label={t('dashboard.nav.section_people')}
-                    icon={Briefcase}
-                    entries={entries(people)}
-                    active={isWithin(people) || onTraining}
-                    collapsed={isCollapsed}
-                    navRef={navRef}
-                    onExpand={expand}
-                    extraRows={<TrainingNavItems NavRow={SidebarSubRow} collapsed={false} isActivePath={isActivePath} />}
-                    extraLinks={<TrainingNavItems NavRow={SidebarFlyoutLink} collapsed={false} isActivePath={isActivePath} />}
-                  />
-                ) : (
-                  <TrainingNavItems NavRow={SidebarRow} collapsed={isCollapsed} tooltipSide={tooltipSide} isActivePath={isActivePath} />
-                )}
-                <SidebarMoreFeatures navRef={navRef} collapsed={isCollapsed} features={features} canManage={canManageOrg} />
-              </SidebarSection>
+              {section('create', { page: coursesPage, row: coursesRow })}
+              {section('people')}
+              {section('grow')}
             </AdminAuthorization>
           </div>
 
           <AdminAuthorization authorizationMode="component">
-            {(analytics.show || settings.show) && (
+            {isOrgStaff && (
               <div className={cn('flex shrink-0 flex-col gap-0.5 pb-2.5 pt-2', isCollapsed ? 'px-2.5' : 'px-3', noCourseYet && 'opacity-50 transition-opacity focus-within:opacity-100 hover:opacity-100')}>
-                {analytics.show && pageRow(analytics)}
-                {settings.show && <SidebarSettings navRef={navRef} collapsed={isCollapsed} active={onSettings} actions={pageStar(settings)} />}
+                <SidebarSettings navRef={navRef} collapsed={isCollapsed} active={onSettings} actions={pageStar(settings)} />
               </div>
             )}
           </AdminAuthorization>
