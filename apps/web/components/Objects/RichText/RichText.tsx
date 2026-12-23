@@ -40,9 +40,23 @@ function Formula({ token, katex }: { token: Extract<RichToken, { type: 'math' }>
 // Following a link must not pick the answer it is written in.
 const stop = (e: React.SyntheticEvent) => e.stopPropagation()
 
-export default function RichText({ text, className }: { text: string | null | undefined; className?: string }) {
+const LINK = 'text-blue-600 underline decoration-blue-300 underline-offset-2 hover:decoration-blue-600'
+
+export default function RichText({
+  text,
+  className,
+  bareUrls = true,
+  preview = false,
+}: {
+  text: string | null | undefined
+  className?: string
+  /** Whether an address is a link by itself: not in the answers of a quiz. */
+  bareUrls?: boolean
+  /** Links only look like links: they can't be followed, nor tabbed to. */
+  preview?: boolean
+}) {
   const source = String(text ?? '')
-  const tokens = React.useMemo(() => parseRichText(source), [source])
+  const tokens = React.useMemo(() => parseRichText(source, bareUrls), [source, bareUrls])
   const katex = useKatex(tokens.some((token) => token.type === 'math'))
 
   return (
@@ -78,7 +92,11 @@ export default function RichText({ text, className }: { text: string | null | un
           case 'math':
             return <Formula key={i} token={token} katex={katex} />
           case 'link':
-            return (
+            return preview ? (
+              <span key={i} className={LINK}>
+                {token.label}
+              </span>
+            ) : (
               <a
                 key={i}
                 href={token.href}
@@ -86,7 +104,7 @@ export default function RichText({ text, className }: { text: string | null | un
                 rel="noopener noreferrer nofollow"
                 onClick={stop}
                 onKeyDown={stop}
-                className="text-blue-600 underline decoration-blue-300 underline-offset-2 hover:decoration-blue-600"
+                className={LINK}
               >
                 {token.label}
               </a>

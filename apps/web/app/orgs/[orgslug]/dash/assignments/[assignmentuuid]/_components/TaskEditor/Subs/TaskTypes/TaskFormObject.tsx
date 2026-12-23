@@ -550,7 +550,7 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
                                             value={question.questionText}
                                             onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
                                             placeholder={t('dashboard.assignments.editor.task_editor.form.question_placeholder')}
-                                            rows={Math.min(10, question.questionText.split('\n').length)}
+                                            rows={Math.min(10, (question.questionText ?? '').split('\n').length)}
                                             className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold resize-none [field-sizing:content]"
                                         />
                                     </RichTextField>

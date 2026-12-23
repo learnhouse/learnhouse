@@ -260,7 +260,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                               ? ai === 0
                                 ? tf.true
                                 : tf.false
-                              : a.answer ? <RichText text={a.answer} /> : <span className="text-neutral-300 italic">{t('editor.blocks.quiz_block.answer_placeholder')}</span>}
+                              : a.answer ? <RichText text={a.answer} bareUrls={false} /> : <span className="text-neutral-300 italic">{t('editor.blocks.quiz_block.answer_placeholder')}</span>}
                           </span>
                           {isCorrectReveal && (
                             <>

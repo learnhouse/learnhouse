@@ -223,7 +223,7 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
             )}
             {t('editor.blocks.quiz_block.question_label', { defaultValue: 'Question' })} {index + 1}
           </div>
-          <RichTextField text={q.question} textClassName="text-neutral-800 text-sm font-semibold leading-snug">
+          <RichTextField dir="auto" text={q.question} textClassName="text-neutral-800 text-sm font-semibold leading-snug">
             <DraftText
               ref={register(`q:${qid}`)}
               value={q.question}
@@ -353,7 +353,7 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
                   {a.correct ? <Check weight="bold" size={12} /> : letter}
                 </button>
                 <div className="flex-1 min-w-0">
-                  <RichTextField text={a.answer} textClassName="text-sm leading-6 text-neutral-700">
+                  <RichTextField dir="auto" bareUrls={false} text={a.answer} textClassName="text-sm leading-6 text-neutral-700">
                     <DraftText
                       ref={register(`a:${a.answer_id}`)}
                       value={a.answer}
@@ -451,7 +451,7 @@ function QuestionBlock({ question: q, index, total, commit, register, focus, gri
           <Lightbulb weight="duotone" size={13} className="mt-1 shrink-0 text-amber-500" />
           <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold text-neutral-500">{t('editor.blocks_v2.quiz.explanation', 'Explanation')}</div>
-            <RichTextField text={q.explanation} textClassName="text-xs leading-5 text-neutral-600">
+            <RichTextField dir="auto" text={q.explanation} textClassName="text-xs leading-5 text-neutral-600">
               <DraftText
                 ref={register(`e:${qid}`)}
                 value={q.explanation ?? ''}

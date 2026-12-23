@@ -85,7 +85,7 @@ function QuizAnswer({ contents, submission }: { contents: any; submission: any }
                       <Square size={16} className='mt-0.5 shrink-0 text-neutral-300' aria-hidden='true' />
                     )}
                     <span className='break-words'>
-                      {o?.type && o.type !== 'text' && !o?.text ? t('peer_review.learner.media_option', { n: oi + 1 }) : <RichText text={o?.text} />}
+                      {o?.type && o.type !== 'text' && !o?.text ? t('peer_review.learner.media_option', { n: oi + 1 }) : <RichText text={o?.text} bareUrls={false} />}
                       {on && <span className='sr-only'> ({t('peer_review.learner.chosen')})</span>}
                     </span>
                   </li>
@@ -228,7 +228,7 @@ export default function SubmissionViewer({ tasks, reviewUuid }: { tasks: PeerRev
                 {i + 1}
               </span>
               <div className='min-w-0'>
-                <p className='text-sm font-semibold leading-snug text-neutral-900 break-words'>{title}</p>
+                <p className='text-sm font-semibold leading-snug text-neutral-900 break-words'>{task.title ? title : <RichText text={title} />}</p>
                 {task.description && task.description !== title && (
                   <p className='mt-0.5 text-sm text-neutral-500 whitespace-pre-wrap break-words'><RichText text={task.description} /></p>
                 )}

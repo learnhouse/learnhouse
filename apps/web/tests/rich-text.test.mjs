@@ -31,8 +31,11 @@ describe('text that was never markup stays as typed', () => {
     'Is the place $, $$ or $$$? ($$) or ($$)',
     'In bash, $1 and $2, "$@" or $2, "$#"',
     'echo $HOME/$PATH and $HOME',
+    'echo ${HOME}/${USER}',
+    "$('a').add($('b'))",
     'Which matches: ^a$|^b$ or (a)$|(b)$',
     'What does \\(\\d+\\) match? And \\[a-z\\]?',
+    'sed matches \\(foo|bar\\)',
     'A lone ` backtick',
     'An empty $$ or an open ``` fence',
     'javascript:alert(1) and [x](javascript:alert(1))',
@@ -58,7 +61,7 @@ describe('the four forms', () => {
 
   test.each([
     '$]0, 1[$', '$[0, 1)$', '$.5$', '$5$', '$5 + 10$', '$3 x 4$', '$2 sin 30$', '$10 kg$', "$f'$", '$(a, b)$', '$-1$',
-    '$5 \\text{ and } 10$', '$1 if x = 1$', '$ABC$', '$distance / time$', '$$x$$',
+    '$5 \\text{ and } 10$', '$1 if x = 1$', '$ABC$', '$distance / time$', '$$x$$', '\\(P(A|B)\\)', '\\(|x|\\)',
   ])('%s is a formula', (text) => {
     expect(kinds(text)).toEqual(['math'])
   })
@@ -85,6 +88,22 @@ describe('the four forms', () => {
       { type: 'link', href: 'https://a.b/c_(d)', label: 'https://a.b/c_(d)' },
       { type: 'text', value: ').' },
     ])
+  })
+
+  test('Chinese and Japanese need no spaces around them', () => {
+    expect(kinds('求$x$的值')).toEqual(['text', 'math', 'text'])
+    expect(kinds('（$x$）')).toEqual(['text', 'math', 'text'])
+    expect(parseRichText('见https://a.b/c。然后')[1]).toEqual({ type: 'link', href: 'https://a.b/c', label: 'https://a.b/c' })
+  })
+
+  test('in an answer, only a written link is a link', () => {
+    expect(hasRichText('http://paypa1.example/login', false)).toBe(false)
+    expect(parseRichText('http://a.b or $x$', false)).toEqual([
+      { type: 'text', value: 'http://a.b or ' },
+      { type: 'math', value: 'x', display: false, raw: '$x$' },
+    ])
+    expect(kinds('[docs](https://a.b)')).toEqual(['link'])
+    expect(parseRichText('[docs](https://a.b)', false).map((t) => t.type)).toEqual(['link'])
   })
 
   test('long unclosed input is read quickly', () => {
@@ -201,6 +220,33 @@ describe('RichText', () => {
 
     await act(async () => rich.querySelector('textarea').blur())
     expect(rich.querySelector('[data-rich-text-rendered] code')).not.toBeNull()
+  })
+
+  test('the page holds still until the click that leaves a field is over', async () => {
+    const host = await render(
+      createElement('div', null, createElement(RichTextField, { text: '$x$' }, createElement('textarea', { defaultValue: '$x$' })), createElement('button'))
+    )
+    const rendered = () => host.querySelector('[data-rich-text-rendered]')
+    const button = [...host.querySelectorAll('button')].at(-1)
+    await act(async () => host.querySelector('textarea').focus())
+    await act(async () => {
+      button.dispatchEvent(new win.MouseEvent('mousedown', { bubbles: true }))
+      host.querySelector('textarea').blur()
+    })
+    expect(rendered()).toBeNull()
+    await act(async () => {
+      button.dispatchEvent(new win.MouseEvent('mouseup', { bubbles: true }))
+      expect(rendered()).toBeNull()
+      await new Promise((r) => setTimeout(r, 5))
+    })
+    expect(rendered()).not.toBeNull()
+  })
+
+  test('the rendered text of a field has no links to tab to', async () => {
+    const text = 'See https://a.b and [c](https://d.e)'
+    const host = await render(createElement(RichTextField, { text }, createElement('textarea', { defaultValue: text })))
+    expect(host.querySelector('[data-rich-text-rendered]').textContent).toBe('See https://a.b and c')
+    expect(host.querySelector('a')).toBeNull()
   })
 
   test('missing text renders nothing', async () => {
