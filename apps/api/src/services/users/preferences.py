@@ -1,15 +1,33 @@
-"""Per-user interface preferences (theme…), stored on ``user.ui_preferences``.
+"""Per-user interface preferences (theme, favorites…), stored on ``user.ui_preferences``.
 
 The blob is private to its owner: it is read and written only through the
 ``/users/me/preferences`` endpoints and returned in the user's own session.
 """
 
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy.orm.attributes import flag_modified
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.db.users import PublicUser, User, UserPreferences, UserPreferencesUpdate
+from src.db.users import (
+    MAX_FAVORITES,
+    PublicUser,
+    SidebarFavorite,
+    User,
+    UserPreferences,
+    UserPreferencesUpdate,
+)
+
+
+def _favorites_from(raw: object) -> list[SidebarFavorite]:
+    favorites: list[SidebarFavorite] = []
+    for item in raw if isinstance(raw, list) else []:
+        try:
+            favorites.append(SidebarFavorite.model_validate(item))
+        except ValidationError:
+            continue
+    return favorites[:MAX_FAVORITES]
 
 
 def preferences_from(raw: object) -> UserPreferences:
@@ -17,7 +35,10 @@ def preferences_from(raw: object) -> UserPreferences:
     if not isinstance(raw, dict):
         return UserPreferences()
     theme = raw.get("theme")
-    return UserPreferences(theme=theme if theme in ("light", "dark") else None)
+    return UserPreferences(
+        theme=theme if theme in ("light", "dark") else None,
+        favorites=_favorites_from(raw.get("favorites")),
+    )
 
 
 async def _load_user(db_session: AsyncSession, current_user: PublicUser) -> User:

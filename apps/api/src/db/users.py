@@ -2,6 +2,7 @@ import json
 from typing import Literal, Optional, TYPE_CHECKING
 from datetime import datetime
 from pydantic import BaseModel, EmailStr, computed_field, field_validator, model_validator
+from pydantic import Field as PydanticField
 from sqlmodel import Field, SQLModel
 from sqlalchemy import JSON, Boolean, Column, Index
 from sqlalchemy.dialects.postgresql import JSONB
@@ -120,22 +121,43 @@ class UserRead(UserBase):
 
 UiTheme = Literal["light", "dark"]
 
+MAX_FAVORITES = 100
+
+
+class SidebarFavorite(BaseModel):
+    """Something a member starred in the dashboard sidebar.
+
+    ``ref`` is a course uuid or the key of a dashboard page, never an address:
+    the web app decides where a key leads. ``label`` and ``image`` are what it
+    looked like when starred, so the sidebar can draw it without a lookup.
+    """
+
+    org_id: int
+    kind: Literal["course", "page"]
+    ref: str = PydanticField(min_length=1, max_length=200)
+    label: str = PydanticField(default="", max_length=300)
+    image: Optional[str] = PydanticField(default=None, max_length=300)
+
 
 class UserPreferences(BaseModel):
     """Interface preferences that follow the user across browsers and devices.
 
     Only what the client may set is modelled; unknown keys in the stored blob
     are ignored on read. ``theme`` is None until the user picks one (the web
-    app then keeps the per-browser choice, light by default).
+    app then keeps the per-browser choice, light by default). ``favorites``
+    spans every organization the user is in.
     """
 
     theme: Optional[UiTheme] = None
+    favorites: list[SidebarFavorite] = []
 
 
 class UserPreferencesUpdate(BaseModel):
     """A partial update: only the fields sent are changed."""
 
     theme: Optional[UiTheme] = None
+    # The whole list: it replaces the stored one.
+    favorites: Optional[list[SidebarFavorite]] = PydanticField(default=None, max_length=MAX_FAVORITES)
 
 
 class UserReadPublic(SQLModel):

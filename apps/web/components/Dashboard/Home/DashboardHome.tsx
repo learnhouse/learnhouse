@@ -16,6 +16,7 @@ import QuickStats from '@ee/components/Analytics/Home/QuickStats'
 import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import RecentCourses from './RecentCourses'
 import RecentMembers from './RecentMembers'
+import HomeTabs from './HomeTabs'
 import WebsiteCard from './WebsiteCard'
 import ContentOverview from './ContentOverview'
 import UsageOverview, { FeaturesCard } from './UsageOverview'
@@ -50,8 +51,8 @@ export default function DashboardHome() {
           backgroundImage: 'radial-gradient(rgba(0,0,0,0.13) 1px, transparent 1.2px)',
           backgroundSize: '14px 14px',
           backgroundPosition: 'center top',
-          maskImage: 'radial-gradient(110% 100% at 50% 0%, black 0%, transparent 70%)',
-          WebkitMaskImage: 'radial-gradient(110% 100% at 50% 0%, black 0%, transparent 70%)',
+          maskImage: 'radial-gradient(70% 100% at 50% 0%, black 0%, transparent 70%)',
+          WebkitMaskImage: 'radial-gradient(70% 100% at 50% 0%, black 0%, transparent 70%)',
         }}
       />
       <div className="px-4 sm:px-10 pb-10 flex flex-col gap-5 w-full min-w-0">
@@ -96,6 +97,7 @@ export default function DashboardHome() {
             </>
           }
         />
+        <HomeTabs />
         <AdminAuthorization authorizationMode="component">
           <AICreditsBalanceNotice />
         </AdminAuthorization>

@@ -43,8 +43,8 @@ describe('first course after org creation', () => {
 
   test('settings and developer tools are dimmed (not hidden) until a course exists', () => {
     const menu = read('components/Dashboard/Menus/DashLeftMenu.tsx')
-    expect(menu).toContain("collapsed={isCollapsed} quiet={noCourseYet}>")
+    expect(menu).toContain("noCourseYet && 'opacity-50")
     expect(menu).toContain("s.id === 'create_course' && !s.completed")
-    expect(menu).toContain('hover:opacity-100 focus-within:opacity-100')
+    expect(menu).toContain('focus-within:opacity-100 hover:opacity-100')
   })
 })

@@ -44,20 +44,20 @@ class TestPreferences:
     async def test_unset_by_default(self, client):
         res = await client.get(URL)
         assert res.status_code == 200
-        assert res.json() == {"theme": None}
+        assert res.json() == {"theme": None, "favorites": []}
 
     async def test_set_theme_round_trip_and_invalidates_session(self, client, db, admin_user):
         with patch("src.routers.users._invalidate_session_cache") as invalidate:
             res = await client.put(URL, json={"theme": "dark"})
         assert res.status_code == 200
-        assert res.json() == {"theme": "dark"}
+        assert res.json() == {"theme": "dark", "favorites": []}
         invalidate.assert_called_once_with(admin_user.id)
-        assert (await client.get(URL)).json() == {"theme": "dark"}
+        assert (await client.get(URL)).json()["theme"] == "dark"
         assert await _stored(db, admin_user.id) == {"theme": "dark"}
 
         # Back to light.
         res = await client.put(URL, json={"theme": "light"})
-        assert res.json() == {"theme": "light"}
+        assert res.json()["theme"] == "light"
 
     async def test_partial_update_keeps_other_keys(self, client, db, admin_user):
         user = (await db.execute(select(User).where(User.id == admin_user.id))).scalars().first()
@@ -66,12 +66,37 @@ class TestPreferences:
         await db.commit()
         # An empty body changes nothing.
         res = await client.put(URL, json={})
-        assert res.json() == {"theme": "dark"}
+        assert res.json()["theme"] == "dark"
         assert await _stored(db, admin_user.id) == {"theme": "dark", "future": 1}
 
     async def test_rejects_unknown_theme(self, client):
         res = await client.put(URL, json={"theme": "system"})
         assert res.status_code == 422
+
+    async def test_favorites_round_trip_and_leave_the_theme_alone(self, client):
+        await client.put(URL, json={"theme": "dark"})
+        favorites = [
+            {"org_id": 1, "kind": "course", "ref": "course_a", "label": "Solar", "image": "a.jpg"},
+            {"org_id": 2, "kind": "page", "ref": "assignments", "label": "", "image": None},
+        ]
+        res = await client.put(URL, json={"favorites": favorites})
+        assert res.status_code == 200
+        assert (await client.get(URL)).json() == {"theme": "dark", "favorites": favorites}
+        # The list sent replaces the stored one.
+        await client.put(URL, json={"favorites": favorites[1:]})
+        assert (await client.get(URL)).json()["favorites"] == favorites[1:]
+
+    @pytest.mark.parametrize(
+        "favorites",
+        [
+            [{"org_id": 1, "kind": "link", "ref": "https://example.com"}],
+            [{"org_id": 1, "kind": "page", "ref": ""}],
+            [{"org_id": 1, "kind": "page", "ref": "x" * 201}],
+            [{"org_id": 1, "kind": "page", "ref": str(i)} for i in range(101)],
+        ],
+    )
+    async def test_rejects_bad_favorites(self, client, favorites):
+        assert (await client.put(URL, json={"favorites": favorites})).status_code == 422
 
     async def test_api_tokens_have_no_preferences(self, app, client):
         token = APITokenUser(org_id=1, created_by_user_id=1)
@@ -101,3 +126,9 @@ class TestPreferencesFrom:
         assert preferences_from("dark").theme is None
         assert preferences_from({"theme": "neon"}).theme is None
         assert preferences_from({"theme": "dark"}).theme == "dark"
+
+    def test_invalid_favorites_are_dropped_one_by_one(self):
+        good = {"org_id": 1, "kind": "page", "ref": "assignments"}
+        read = preferences_from({"favorites": [good, {"kind": "page"}, "nope"]})
+        assert [f.ref for f in read.favorites] == ["assignments"]
+        assert preferences_from({"favorites": "nope"}).favorites == []

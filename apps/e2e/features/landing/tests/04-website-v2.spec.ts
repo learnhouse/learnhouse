@@ -35,9 +35,9 @@ async function openBuilder(page: Page, uuid: string) {
   await expect(page.getByTestId('landing-builder')).toBeVisible({ timeout: 60_000 })
 }
 
-test('the Website area: sidebar entry, live preview, pages and the gallery', async ({ page }) => {
+test('the Website area: tab of Home, live preview, pages and the gallery', async ({ page }) => {
   await page.goto('/dash')
-  await page.getByRole('link', { name: 'Website', exact: true }).first().click()
+  await page.getByRole('tab', { name: 'Website', exact: true }).click()
   await expect(page).toHaveURL(/\/dash\/website/)
   await expect(page.getByTestId('website-live-preview').locator('.lhp-root')).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('landing-page-row-home')).toBeVisible()

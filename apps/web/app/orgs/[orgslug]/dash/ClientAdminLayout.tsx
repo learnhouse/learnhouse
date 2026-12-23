@@ -54,8 +54,10 @@ function ClientAdminLayout({
                                 and the next render dies on "insertBefore ... not a child of
                                 this node", taking the whole page with it. The dashboard is
                                 already translated by i18n, so opting it out costs nothing.
-                                Public course pages stay translatable. */}
-                            <div translate="no" className="notranslate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
+                                Public course pages stay translatable.
+                                isolate: the sidebar is layered over the page (its corner
+                                overlaps it) without rising above portalled dialogs. */}
+                            <div translate="no" className="notranslate isolate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
                                 {!isMobile && <DashLeftMenu />}
                                 {/* Bottom padding = the mobile tab bar's height (0 on desktop). */}
                                 <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">

@@ -5546,6 +5546,13 @@
       "section_people": "People & business",
       "section_settings": "Settings",
       "resize_sidebar": "Resize sidebar",
+      "favorites": "Favorites",
+      "favorites_empty": "Star anything to keep it here",
+      "favorites_error": "Your favorites could not be saved. Try again.",
+      "add_favorite": "Add {{name}} to favorites",
+      "remove_favorite": "Remove {{name}} from favorites",
+      "show_items": "Show {{name}} items",
+      "hide_items": "Hide {{name}} items",
       "open_account_menu": "Open account menu",
       "trial_caption_one": "{{plan}} trial · {{count}} day left",
       "trial_caption_other": "{{plan}} trial · {{count}} days left"
