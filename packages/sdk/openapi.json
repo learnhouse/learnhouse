@@ -581,7 +581,7 @@
           "users"
         ],
         "summary": "Get my interface preferences",
-        "description": "Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.",
+        "description": "Return the signed-in user's interface preferences: the color theme (null until chosen) and the sidebar favorites.",
         "operationId": "api_get_my_preferences_api_v1_users_me_preferences_get",
         "responses": {
           "200": {
@@ -78686,6 +78686,54 @@
         ],
         "title": "ShortAnswerTask"
       },
+      "SidebarFavorite": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "course",
+              "page"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Ref"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Label",
+            "default": ""
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "kind",
+          "ref"
+        ],
+        "title": "SidebarFavorite",
+        "description": "Something a member starred in the dashboard sidebar.\n\n``ref`` is a course uuid or the key of a dashboard page, never an address:\nthe web app decides where a key leads. ``label`` and ``image`` are what it\nlooked like when starred, so the sidebar can draw it without a lookup."
+      },
       "SignupSettings": {
         "properties": {
           "section": {
@@ -83009,11 +83057,19 @@
               }
             ],
             "title": "Theme"
+          },
+          "favorites": {
+            "items": {
+              "$ref": "#/components/schemas/SidebarFavorite"
+            },
+            "type": "array",
+            "title": "Favorites",
+            "default": []
           }
         },
         "type": "object",
         "title": "UserPreferences",
-        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default)."
+        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default). ``favorites``\nspans every organization the user is in."
       },
       "UserPreferencesUpdate": {
         "properties": {
@@ -83031,6 +83087,21 @@
               }
             ],
             "title": "Theme"
+          },
+          "favorites": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SidebarFavorite"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorites"
           }
         },
         "type": "object",
