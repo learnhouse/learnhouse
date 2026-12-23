@@ -104,7 +104,7 @@ Everything above is open source and free forever. Teams that sell courses, train
 | 🧠 **Boards and Plays** | Collaborative whiteboards and interactive, AI-generated activities |
 | 🏢 **Multiple organizations** | Run several academies from one install, with audit logs |
 
-See [plans and pricing](https://learnhouse.app/pricing) or [talk to us](https://learnhouse.app/contact).
+See [plans and pricing](https://learnhouse.app/pricing) or [talk to us](https://learnhouse.app/contact). Still comparing platforms? [LMS Arena](https://lmsarena.net), made by our team, puts LearnHouse next to the others with a source for every claim.
 
 ## 🧩 Build on it
 
