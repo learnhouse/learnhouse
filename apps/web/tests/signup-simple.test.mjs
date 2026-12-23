@@ -2,7 +2,8 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { inviteSignInHref, inviteTokenFrom, splitFullName, usernameFromEmail } from '../lib/auth/signup.ts'
+import { inviteSignInHref, inviteTokenFrom, signupName, splitFullName, usernameFromEmail } from '../lib/auth/signup.ts'
+import { readRequireFullName } from '../services/settings/org.ts'
 
 // Signup is one screen, invitation links land on the org's own page, and the
 // password rules stay in step with the API.
@@ -43,8 +44,10 @@ describe('one-screen signup', () => {
   test('no username or bio field, an optional name, a show-password toggle', () => {
     expect(form).not.toContain('name="username"')
     expect(form).not.toContain('name="bio"')
-    expect(form).toContain('name="name"')
-    expect(form).toContain("t('common.optional')")
+    expect(form).toContain('<SignupNameFields')
+    const name = read('components/Auth/SignupNameFields.tsx')
+    expect(name).toContain('name="name"')
+    expect(name).toContain("t('common.optional')")
     expect(form).toContain('<PasswordInput')
     expect(form).toContain('usernameFromEmail(email)')
   })
@@ -148,5 +151,32 @@ describe('post-auth destination fallback', () => {
     const verify = read('app/auth/verify-email/verify-email.tsx')
     expect(verify).toContain('window.location.assign(next || homePath)')
     expect(read('app/auth/login/login.tsx')).toContain('peekPostAuthNext() || defaultPostAuthPath(props.org)')
+  })
+})
+
+describe('full name', () => {
+  const values = { name: 'Jean Pierre Dupont', first_name: ' Jean Pierre ', last_name: ' Dupont ' }
+
+  test('the two fields are sent as typed, the single one is split', () => {
+    expect(signupName(values, true)).toEqual({ first_name: 'Jean Pierre', last_name: 'Dupont' })
+    expect(signupName(values, false)).toEqual({ first_name: 'Jean', last_name: 'Pierre Dupont' })
+  })
+
+  test('the switch is read from both config shapes', () => {
+    const section = { signup_fields: { fields: [], require_full_name: true } }
+    expect(readRequireFullName({ config: { config: { config_version: '2.0', customization: section } } })).toBe(true)
+    expect(readRequireFullName({ config: { config: { config_version: '1.4', general: section } } })).toBe(true)
+    expect(readRequireFullName({ config: { config: { config_version: '2.0' } } })).toBe(false)
+    expect(readRequireFullName(undefined)).toBe(false)
+  })
+
+  test('both signup forms and the profile step ask for it', () => {
+    for (const form of ['app/auth/signup/OpenSignup.tsx', 'app/auth/signup/InviteLinkSignup.tsx']) {
+      const src = read(form)
+      expect(src).toContain('<SignupNameFields requireFullName={requireFullName} formik={formik} />')
+      expect(src).toContain('validateSignupName(values, requireFullName, t)')
+      expect(src).toContain('...signupName(values, requireFullName)')
+    }
+    expect(read('components/Auth/CompleteSignupFields.tsx')).toContain('data?.full_name === true')
   })
 })

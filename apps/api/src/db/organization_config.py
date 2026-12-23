@@ -467,6 +467,8 @@ class SignupFieldItem(BaseModel):
 class SignupFieldsConfig(BaseModel):
     # Empty means the signup form renders exactly as it did before this feature.
     fields: list[SignupFieldItem] = Field(default_factory=list)
+    # A first and a last name are required (certificates print both).
+    require_full_name: bool = False
 
 
 def safe_course_end_link(value: str, field_name: str = "button_link") -> str:

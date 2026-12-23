@@ -2112,7 +2112,8 @@ async def update_org_signup_fields_config(
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
 ):
-    """Replace the org's custom signup field definitions.
+    """Replace the org's custom signup field definitions, and set whether a
+    full name is required.
 
     Note these definitions are served publicly (the signup form is anonymous),
     so labels/options are public strings; the admin UI says as much.
@@ -2133,10 +2134,18 @@ async def update_org_signup_fields_config(
 
     # Validate/normalise via the pydantic model (drops unknown keys, fills defaults)
     from src.db.organization_config import SignupFieldsConfig
+    from src.services.orgs.signup_fields import signup_section
 
-    fields_data = json.loads(
-        SignupFieldsConfig(**(signup_fields_config or {})).model_dump_json()
-    )
+    # The fields and the full name switch are saved from separate cards, so
+    # saving one leaves the other as it is.
+    payload = dict(signup_fields_config or {})
+    stored = signup_section(org_config.config)
+    if "require_full_name" not in payload:
+        payload["require_full_name"] = stored.get("require_full_name") is True
+    elif "fields" not in payload:
+        payload["fields"] = stored.get("fields") or []
+
+    fields_data = json.loads(SignupFieldsConfig(**payload).model_dump_json())
 
     # A field's key is the extra_metadata JSON key already used by everyone who
     # signed up. Duplicates would make one silently shadow the other, so reject

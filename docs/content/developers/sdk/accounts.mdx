@@ -137,8 +137,8 @@ interface SignupInput {
   email: string
   username: string        // unique on the instance
   password: string
-  firstName?: string
-  lastName?: string
+  firstName?: string      // both names are needed when the org
+  lastName?: string       // requires a full name
   orgId?: number          // join this organization
   inviteCode?: string     // an org invite code (needs orgId)
   customFields?: Record<string, unknown> // the org's extra signup fields

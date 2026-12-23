@@ -26,7 +26,8 @@ import { signIn, signOut, useAuth } from '@components/Contexts/AuthContext'
 import { getAllowedAuthMethods } from '@services/auth/authMethods'
 import { getUriWithOrg } from '@services/config/config'
 import { resendVerificationEmail } from '@services/auth/auth'
-import { readSignupFields, type SignupFieldItem } from '@services/settings/org'
+import SignupNameFields, { validateSignupName } from '@components/Auth/SignupNameFields'
+import { readRequireFullName, readSignupFields, type SignupFieldItem } from '@services/settings/org'
 import { getOrganizationContextInfo } from '@services/organizations/orgs'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -44,7 +45,7 @@ import {
   isOrgMember,
   rememberPostAuthNext,
   setLoginHint,
-  splitFullName,
+  signupName,
   takePostAuthNext,
   type InvitePeekOutcome,
 } from '@/lib/auth/signup'
@@ -229,6 +230,7 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
   const passwordAllowed = allowed.has('password')
   const googleAllowed = allowed.has('google')
   const customFields = React.useMemo<SignupFieldItem[]>(() => readSignupFields(inviteOrg), [inviteOrg])
+  const requireFullName = readRequireFullName(inviteOrg)
   const backHere = `/signup?invite=${token}`
 
   const continueWithGoogle = () => {
@@ -252,10 +254,10 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
   }
 
   const formik = useFormik({
-    initialValues: { password: '', name: '', custom_fields: initialCustomFieldValues(customFields) },
+    initialValues: { password: '', name: '', first_name: '', last_name: '', custom_fields: initialCustomFieldValues(customFields) },
     enableReinitialize: true,
     validate: (values) => {
-      const errors: any = {}
+      const errors: any = validateSignupName(values, requireFullName, t)
       if (!values.password) errors.password = t('validation.required')
       else if (!validatePasswordStrength(values.password).isValid) errors.password = t('auth.password_requirements_not_met')
       const custom = validateCustomFields(customFields, values.custom_fields, t)
@@ -273,7 +275,7 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
       const res = await signupWithInviteLink({
         token,
         password: values.password,
-        ...splitFullName(values.name),
+        ...signupName(values, requireFullName),
         ...(customFields.length ? { custom_fields: values.custom_fields } : {}),
       })
       if (!res.ok) {
@@ -537,19 +539,7 @@ export default function InviteLinkSignup({ token, org: propOrg }: { token: strin
             <PasswordStrengthIndicator password={formik.values.password} />
           </Form.Field>
 
-          <Form.Field name="name" className="grid min-w-0">
-            <AuthLabel>{`${t('auth.your_name', { defaultValue: 'Your name' })} (${t('common.optional')})`}</AuthLabel>
-            <Form.Control asChild>
-              <input
-                onChange={formik.handleChange}
-                value={formik.values.name}
-                type="text"
-                autoComplete="name"
-                maxLength={100}
-                className={AUTH_INPUT}
-              />
-            </Form.Control>
-          </Form.Field>
+          <SignupNameFields requireFullName={requireFullName} formik={formik} />
 
           <CustomSignupFields fields={customFields} formik={formik} />
 
