@@ -51,7 +51,7 @@ from src.services.courses.certifications import (
 )
 from src.services.email.utils import get_base_url_from_request, get_org_signup_base_url
 from src.services.orgs.join_notifications import notify_user_joined_org
-from src.services.orgs.users import _rights_within
+from src.services.orgs.users import _revoke_org_grants, _rights_within
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
 from src.services.webhooks.dispatch import dispatch_webhooks
@@ -1490,15 +1490,13 @@ async def remove_user_from_org_admin(
             detail="Cannot remove the last admin of the organization",
         )
 
+    org = (await db_session.execute(
+        select(Organization).where(Organization.id == token_user.org_id)
+    )).scalars().one()
     await db_session.delete(membership)
-    # Connected AI apps end with the membership, so rejoining starts fresh.
-    from src.services.mcp.oauth import revoke_member_grants
-
-    await revoke_member_grants(db_session, user_id, token_user.org_id)
-    # Private notes live as long as the membership does.
-    from src.services.courses.activities.learner_notes import purge_member_notes
-
-    await purge_member_notes(db_session, token_user.org_id, [user_id])
+    # Same clean-up as a removal from the dashboard: groups, authorship, API
+    # tokens, connected AI apps and private notes end with the membership.
+    await _revoke_org_grants(db_session, org, [user_id])
     await db_session.commit()
 
     try:
