@@ -106,7 +106,7 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_AI_PROVIDER` | Provider for generation: `google`, `openai`, `anthropic`, `deepseek`, `moonshot`, `mistral`, `openrouter`, `bedrock`, `ollama`, or another supported Pydantic AI provider. | string | `google` | API |
 | `LEARNHOUSE_AI_API_KEY` | API key for the selected AI provider. Not required for `ollama`; optional for `bedrock`. | secret string | unset; required for most providers | API |
 | `LEARNHOUSE_AI_BASE_URL` | Custom endpoint for OpenAI-compatible or local providers. | URL | unset; Ollama falls back to `http://localhost:11434/v1`, which [does not work from inside the app container](/self-hosting/configuration/ai-setup#ollama-on-the-same-server) | API |
-| `LEARNHOUSE_AI_MODEL_FAST` | Low-latency model tier for MagicBlocks, boards, playgrounds, follow-up suggestions, video chapters and course migration. | model id | `gemini-3.1-flash-lite` | API |
+| `LEARNHOUSE_AI_MODEL_FAST` | Low-latency model tier for MagicBlocks, boards, plays, follow-up suggestions, video chapters and course migration. | model id | `gemini-3.1-flash-lite` | API |
 | `LEARNHOUSE_AI_MODEL_STANDARD` | Standard model tier for chat, RAG, the editor assistant, course planning, quizzes, assignments, captions and other generation, on every plan. | model id | `gemini-3.5-flash` | API |
 | `LEARNHOUSE_AI_MODEL_PRO` | Pro model tier. No built-in feature uses it at the moment. | model id | `gemini-3.1-pro-preview` | API |
 | `LEARNHOUSE_AI_IMAGE_MODEL` | Google image-generation model ("nano banana"). Google-only path (uses the Gemini key regardless of provider). | model id | `gemini-2.5-flash-image` | API |
