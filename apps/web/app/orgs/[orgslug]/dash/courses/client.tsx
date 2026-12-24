@@ -380,14 +380,14 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
           </div>
 
           {/* Toolbar */}
-          <div className="flex flex-col xl:flex-row gap-3 xl:items-center">
+          <div className="@container flex flex-wrap items-center gap-3">
             <SearchInput
               value={search}
               onChange={setSearch}
               placeholder={t('courses.search_courses')}
-              className="xl:max-w-md"
+              className="basis-full @4xl:basis-52 @4xl:max-w-md"
             />
-            <div className="flex flex-wrap items-center gap-2 xl:ms-auto">
+            <div className="flex flex-wrap items-center gap-2 @4xl:ms-auto">
               <SegmentedControl<StatusFilter>
                 value={status}
                 onChange={setStatus}
@@ -453,7 +453,7 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
           {/* Content */}
           {loading ? (
             view === 'grid' ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <div className="grid lh-card-grid gap-4">
                 {Array.from({ length: 8 }).map((_, i) => (
                   <CourseCardSkeleton key={i} />
                 ))}
@@ -504,7 +504,7 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
               )}
             </div>
           ) : view === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid lh-card-grid gap-4">
               {paginatedItems.map((course) => (
                 <CourseCard
                   key={course.course_uuid}
@@ -519,42 +519,44 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
               ))}
             </div>
           ) : (
-            <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${COURSE_TABLE_GRID}`}>
-              <div className={`hidden ${COURSE_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-                <span className="flex items-center">
-                  {isAdmin ? (
-                    <input
-                      type="checkbox"
-                      checked={pageAllSelected}
-                      onChange={togglePageSelection}
-                      aria-label={t('courses.select_all')}
-                      className="w-4 h-4 rounded border-neutral-300 accent-neutral-900 cursor-pointer"
+            <div className="@container">
+              <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${COURSE_TABLE_GRID}`}>
+                <div className={`hidden ${COURSE_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+                  <span className="flex items-center">
+                    {isAdmin ? (
+                      <input
+                        type="checkbox"
+                        checked={pageAllSelected}
+                        onChange={togglePageSelection}
+                        aria-label={t('courses.select_all')}
+                        className="w-4 h-4 rounded border-neutral-300 accent-neutral-900 cursor-pointer"
+                      />
+                    ) : (
+                      <span className="w-5" />
+                    )}
+                  </span>
+                  <span>{t('dashboard.courses.home.columns.course')}</span>
+                  <span>{t('common.status')}</span>
+                  <span>{t('dashboard.courses.home.columns.visibility')}</span>
+                  <span>{t('dashboard.courses.home.columns.authors')}</span>
+                  <span>{t('dashboard.courses.home.columns.updated')}</span>
+                  <span className="sr-only">{t('courses.actions')}</span>
+                </div>
+                <ul className={`divide-y divide-neutral-100 ${COURSE_ROW_GRID}`}>
+                  {paginatedItems.map((course) => (
+                    <CourseRow
+                      key={course.course_uuid}
+                      course={course}
+                      orgslug={orgslug}
+                      orgUuid={org?.org_uuid}
+                      selected={visibleSelected.has(course.course_uuid)}
+                      selectable={isAdmin}
+                      onToggleSelect={toggleSelect}
+                      onChanged={refresh}
                     />
-                  ) : (
-                    <span className="w-5" />
-                  )}
-                </span>
-                <span>{t('dashboard.courses.home.columns.course')}</span>
-                <span>{t('common.status')}</span>
-                <span>{t('dashboard.courses.home.columns.visibility')}</span>
-                <span>{t('dashboard.courses.home.columns.authors')}</span>
-                <span>{t('dashboard.courses.home.columns.updated')}</span>
-                <span className="sr-only">{t('courses.actions')}</span>
+                  ))}
+                </ul>
               </div>
-              <ul className={`divide-y divide-neutral-100 ${COURSE_ROW_GRID}`}>
-                {paginatedItems.map((course) => (
-                  <CourseRow
-                    key={course.course_uuid}
-                    course={course}
-                    orgslug={orgslug}
-                    orgUuid={org?.org_uuid}
-                    selected={visibleSelected.has(course.course_uuid)}
-                    selectable={isAdmin}
-                    onToggleSelect={toggleSelect}
-                    onChanged={refresh}
-                  />
-                ))}
-              </ul>
             </div>
           )}
 

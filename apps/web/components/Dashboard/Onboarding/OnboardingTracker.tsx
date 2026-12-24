@@ -2,8 +2,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
-import toast from 'react-hot-toast'
-import { useTranslation } from 'react-i18next'
 import { useOnboarding } from '@components/Hooks/useOnboarding'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -13,13 +11,12 @@ import FirstPublishCelebration from '@components/Onboarding/FirstPublishCelebrat
 import { onOpenInviteDialog, openInviteDialog } from '@components/Onboarding/onboardingEvents'
 
 /**
- * Mounted once across the dashboard. Keeps the setup checklist fresh as the
- * admin moves around (the server reads completion from the org's data),
- * celebrates steps as they finish (the first published course gets its own
- * moment), and hosts the invite dialog for every page.
+ * Mounted once across the dashboard. Keeps the setup steps fresh as the admin
+ * moves around (the server reads completion from the org's data), gives the
+ * first published course its own moment, and hosts the invite dialog for every
+ * page.
  */
 export default function OnboardingTracker() {
-  const { t } = useTranslation()
   const org = useOrg() as any
   const pathname = usePathname()
   const queryClient = useQueryClient()
@@ -49,13 +46,7 @@ export default function OnboardingTracker() {
     for (const id of ids) track(AnalyticsEvent.OnboardingStepCompleted, { step_id: id })
     if (ids.includes('publish_course')) setCelebrate(true)
     const others = ids.filter((id) => id !== 'publish_course')
-    if (others.length) {
-      toast.success(
-        t('onboarding.step_completed_toast', { steps: others.map((id) => t(`onboarding.steps.${id}.title`)).join(', ') }),
-        { id: 'onboarding-done' },
-      )
-      markCelebrated(others)
-    }
+    if (others.length) markCelebrated(others)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, pending])
 

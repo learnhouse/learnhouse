@@ -203,18 +203,7 @@ export async function deleteActivity(activity_uuid: any, access_token: string) {
     `${getAPIUrl()}activities/${activity_uuid}`,
     RequestBodyWithAuthHeader('DELETE', null, null, access_token)
   )
-  try {
-    return await errorHandling(result)
-  } catch (error) {
-    // A stale editor can still show an activity another editor already removed.
-    if (
-      error instanceof Error && 'status' in error && error.status === 404 &&
-      error.message === 'Activity not found'
-    ) {
-      return
-    }
-    throw error
-  }
+  return getResponseMetadata(result)
 }
 
 /**

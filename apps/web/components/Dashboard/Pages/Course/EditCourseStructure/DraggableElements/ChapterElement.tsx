@@ -1,5 +1,5 @@
 import ToolTip from '@components/Objects/StyledElements/Tooltip/Tooltip'
-import { CalendarCheck, Globe, CircleNotch, Lock, PencilSimple, Trash } from '@phosphor-icons/react'
+import { CalendarCheck, Globe, CircleNotch, DotsThreeVertical, Lock, PencilSimple, TextAlignLeft, Trash } from '@phosphor-icons/react'
 import { AtlasItemMenu } from '@ee/components/Atlas/CourseAtlas'
 import React from 'react'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
@@ -12,9 +12,7 @@ import {
   removeUserGroupFromChapter,
   updateChapter,
 } from '@services/courses/chapters'
-import { updateActivity } from '@services/courses/activities'
 import LockPopover, { LockType } from './LockPopover'
-import { deleteActivities } from '@/lib/courses/deleteActivities'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -26,10 +24,19 @@ import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import { normalizeRule } from '@/lib/drip'
-import { SelectBox } from '../../courseEditorUi'
+import { ROW_TOOLS } from '../../courseEditorUi'
+import type { ActivitySelection } from '../useActivitySelection'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@components/ui/dropdown-menu'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useRenameDraft } from '../useRenameDraft'
 import { InlineNameEditor } from './InlineNameEditor'
+import { InlineTextEditor } from './InlineTextEditor'
 import { ChapterEmojiButton } from './ChapterEmojiButton'
 import { getChapterEmoji } from '@components/Objects/Courses/ChapterEmoji/ChapterEmoji'
 
@@ -38,6 +45,7 @@ type ChapterElementProps = {
   chapterIndex: number
   orgslug: string
   course_uuid: string
+  selection: ActivitySelection
   // Auto-open the add-activity modal for this chapter (used on the first chapter
   // right after a course is created).
   autoOpenNewActivity?: boolean
@@ -49,10 +57,14 @@ function ChapterElement(props: ChapterElementProps) {
   const session = useLHSession() as any;
   const access_token = session?.data?.tokens?.access_token;
   const [isRenaming, setIsRenaming] = React.useState(false)
+  // What the menu was asked to edit, until it has closed.
+  const editingRef = React.useRef<'name' | 'description' | null>(null)
   const [confirmDelete, setConfirmDelete] = React.useState(false)
-  const [confirmBulkDelete, setConfirmBulkDelete] = React.useState(false)
   const renames = useRenameDraft()
   const chapterName = renames.chapterName(props.chapter.id, props.chapter.name)
+  const savedDescription = String(props.chapter.description ?? '')
+  const chapterDescription = renames.chapterDescription(props.chapter.id, savedDescription)
+  const [isDescribing, setIsDescribing] = React.useState(false)
   const savedEmoji = getChapterEmoji(props.chapter)
   const chapterEmoji = renames.chapterEmoji(props.chapter.id, savedEmoji)
   const course = useCourse() as any;
@@ -63,103 +75,9 @@ function ChapterElement(props: ChapterElementProps) {
 
   const router = useRouter()
 
-  // Selection state
-  const [selectedActivities, setSelectedActivities] = React.useState<Set<string>>(new Set())
-  const [isBulkLoading, setIsBulkLoading] = React.useState(false)
-  const hasSelection = selectedActivities.size > 0
-  const allSelected = activities.length > 0 && selectedActivities.size === activities.length
-
-  const toggleActivitySelection = (activityUuid: string) => {
-    setSelectedActivities((prev) => {
-      const next = new Set(prev)
-      if (next.has(activityUuid)) next.delete(activityUuid)
-      else next.add(activityUuid)
-      return next
-    })
-  }
-
-  const toggleSelectAll = () => {
-    if (allSelected) {
-      setSelectedActivities(new Set())
-    } else {
-      setSelectedActivities(new Set(activities.map((a: any) => a.activity_uuid)))
-    }
-  }
-
-  const clearSelection = () => setSelectedActivities(new Set())
-
-  const updateLocalActivities = (updater: (_activity: any) => any | null) => {
-    const updatedStructure = {
-      ...course.courseStructure,
-      chapters: course.courseStructure.chapters.map((ch: any) => ({
-        ...ch,
-        activities: ch.activities.map(updater).filter(Boolean),
-      })),
-    }
-    // Server-confirmed: patch without touching other unsaved edits.
-    dispatchCourse({ type: 'patchStructure', payload: { chapters: updatedStructure.chapters } })
-  }
-
-  const bulkUpdatePublished = async (published: boolean) => {
-    setIsBulkLoading(true)
-    const count = selectedActivities.size
-    try {
-      const results = await Promise.all(
-        Array.from(selectedActivities).map((uuid) =>
-          updateActivity({ published }, uuid, access_token)
-        )
-      )
-      const failed = results.filter((r) => !r.success).length
-      if (failed > 0) {
-        toast.error(t('dashboard.courses.structure.bulk_actions.partial_error', { failed, total: count }))
-      } else {
-        updateLocalActivities((a: any) =>
-          selectedActivities.has(a.activity_uuid) ? { ...a, published } : a
-        )
-        toast.success(
-          published
-            ? t('dashboard.courses.structure.bulk_actions.publish_success', { count })
-            : t('dashboard.courses.structure.bulk_actions.unpublish_success', { count })
-        )
-      }
-      clearSelection()
-      await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
-      revalidateTags(['courses'], props.orgslug)
-    } catch {
-      toast.error(
-        published
-          ? t('dashboard.courses.structure.bulk_actions.publish_error')
-          : t('dashboard.courses.structure.bulk_actions.unpublish_error')
-      )
-    } finally {
-      setIsBulkLoading(false)
-    }
-  }
-
-  const bulkDelete = async () => {
-    setIsBulkLoading(true)
-    try {
-      const selectedList = activities.filter((a: any) => selectedActivities.has(a.activity_uuid))
-      const { deleted, failed } = await deleteActivities(selectedList, access_token)
-      // Remove deleted activities from local state
-      updateLocalActivities((a: any) =>
-        deleted.includes(a.activity_uuid) ? null : a
-      )
-      // The ones that are still there stay selected, ready for another try.
-      setSelectedActivities(new Set(failed))
-      if (failed.length > 0) {
-        toast.error(t('dashboard.courses.structure.bulk_actions.delete_partial_error', { failed: failed.length, total: selectedList.length }))
-      } else {
-        toast.success(t('dashboard.courses.structure.bulk_actions.delete_success', { count: deleted.length }))
-      }
-      await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
-      revalidateTags(['courses'], props.orgslug)
-    } catch {
-      toast.error(t('dashboard.courses.structure.bulk_actions.delete_error'))
-    } finally {
-      setIsBulkLoading(false)
-    }
-  }
+  const { selection } = props
+  const activityIds: string[] = activities.map((a: any) => a.activity_uuid)
+  const allSelected = activityIds.length > 0 && activityIds.every((id) => selection.ids.has(id))
 
   const deleteChapterUI = async () => {
     try {
@@ -179,7 +97,7 @@ function ChapterElement(props: ChapterElementProps) {
       ? new Date(dripRule.release_at).toLocaleDateString(i18n.language || 'en', { month: 'short', day: 'numeric' })
       : dripRule.mode === 'delay' && dripRule.delay_days > 0
         ? t('dashboard.courses.structure.chapter_element.drip_day', { defaultValue: 'Day {{count}}', count: dripRule.delay_days })
-        : t('dashboard.courses.structure.chapter_element.drip_now', 'Day 0')
+        : null
     : null
 
   async function changeChapterLockType(next: LockType) {
@@ -213,9 +131,6 @@ function ChapterElement(props: ChapterElementProps) {
     await removeUserGroupFromChapter(props.chapter.chapter_uuid, usergroup_uuid, access_token)
   }
 
-  const bulkBtn =
-    'h-8 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap'
-
   return (
     <Draggable
       key={props.chapter.chapter_uuid}
@@ -224,16 +139,15 @@ function ChapterElement(props: ChapterElementProps) {
     >
       {(provided, snapshot) => (
         <div
-          className={`bg-white rounded-2xl nice-shadow ${
-            snapshot.isDragging ? 'shadow-xl ring-2 ring-neutral-900/10' : ''
-          }`}
+          // One card per chapter: its name, then its activities on a white sheet.
+          className={`lh-tray rounded-2xl p-1.5 ${snapshot.isDragging ? 'shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_20px_40px_-16px_rgba(0,0,0,0.2)]!' : ''}`}
           key={props.chapter.chapter_uuid}
           {...provided.draggableProps}
           {...provided.dragHandleProps}
           ref={provided.innerRef}
         >
-          <div className="group flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 pt-4 sm:pt-5 pb-3">
-            <div className="flex grow items-center gap-3 min-w-0">
+          <div className="group @container flex flex-wrap items-start justify-between gap-x-3 gap-y-1 ps-2.5 pe-1.5 pt-1.5 pb-2.5">
+            <div className="flex grow basis-0 items-center gap-3 min-w-0 max-sm:basis-full @max-[440px]:basis-full">
               {/* Staged like a rename: the header Save sends it. */}
               <ChapterEmojiButton
                 emoji={chapterEmoji}
@@ -271,26 +185,73 @@ function ChapterElement(props: ChapterElementProps) {
                         type="button"
                         onClick={() => setIsRenaming(true)}
                         aria-label={t('dashboard.courses.structure.actions.rename_chapter', { defaultValue: 'Rename chapter' })}
-                        className="h-7 w-7 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0"
+                        className={`h-7 w-7 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 shrink-0 max-sm:hidden @max-[440px]:hidden ${ROW_TOOLS}`}
                       >
                         <PencilSimple size={14} />
                       </button>
                     </ToolTip>
+                    {!chapterDescription && !isDescribing && (
+                      <button
+                        type="button"
+                        data-testid="chapter-add-description"
+                        onClick={() => setIsDescribing(true)}
+                        className={`h-7 shrink-0 rounded-lg px-2 text-xs font-medium text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 max-sm:hidden @max-[440px]:hidden ${ROW_TOOLS}`}
+                      >
+                        <span>{t('dashboard.courses.editor.content.add_description', 'Add a description')}</span>
+                      </button>
+                    )}
                   </div>
                 )}
-                <p className="text-xs text-neutral-400 tabular-nums">
-                  {t('dashboard.courses.editor.content.activity_count', { count: activities.length })}
-                </p>
+                {isDescribing ? (
+                  <div className="py-1.5">
+                    <InlineTextEditor
+                      initial={chapterDescription}
+                      placeholder={t('dashboard.courses.editor.chapter_form.description_placeholder')}
+                      onCommit={(text) => {
+                        renames.setChapterDescription(props.chapter.id, text, savedDescription)
+                        setIsDescribing(false)
+                      }}
+                      onCancel={() => setIsDescribing(false)}
+                    />
+                  </div>
+                ) : (
+                  chapterDescription && (
+                    <button
+                      type="button"
+                      data-testid="chapter-description"
+                      onClick={() => setIsDescribing(true)}
+                      title={t('dashboard.courses.editor.content.edit_description', 'Edit description')}
+                      className="block max-w-2xl cursor-text whitespace-pre-line rounded text-start text-[13px] leading-snug text-neutral-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20"
+                    >
+                      <span dir="auto">{chapterDescription}</span>
+                    </button>
+                  )
+                )}
               </div>
             </div>
-            <div className="flex items-center gap-1.5">
-              <AtlasItemMenu chapter={{ uuid: props.chapter.chapter_uuid, name: chapterName, id: props.chapter.id }} />
+            <div className="flex h-10 items-center gap-1 max-sm:h-8 max-sm:basis-full max-sm:ps-[52px] @max-[440px]:h-8 @max-[440px]:basis-full @max-[440px]:ps-[52px]">
+              {selection.active && activityIds.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => selection.toggleAll(activityIds)}
+                  className="h-8 whitespace-nowrap rounded-lg px-2.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-neutral-900 max-sm:me-auto @max-[440px]:me-auto"
+                >
+                  <span>{t(`dashboard.courses.structure.bulk_actions.${allSelected ? 'deselect_all' : 'select_all'}`)}</span>
+                </button>
+              ) : (
+                <span className="whitespace-nowrap pe-1.5 text-xs tabular-nums text-neutral-400 max-sm:me-auto @max-[440px]:me-auto">
+                  {t('dashboard.courses.editor.content.activity_count', { count: activities.length })}
+                </span>
+              )}
+              <span className={ROW_TOOLS}>
+                <AtlasItemMenu chapter={{ uuid: props.chapter.chapter_uuid, name: chapterName, id: props.chapter.id }} />
+              </span>
               {dripSummary && (
                 <ToolTip content={t('dashboard.courses.structure.chapter_element.drip_tooltip', 'Release schedule: edit it in the Schedule tab')} side="top">
                   <Link
                     href={getUriWithOrg(props.orgslug, '') + `/dash/courses/course/${cleanCourseUuid(props.course_uuid)}/schedule`}
                     data-testid="chapter-drip-chip"
-                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100 transition-colors"
+                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-white text-neutral-600 text-xs font-medium ring-1 ring-inset ring-neutral-200 hover:text-neutral-900 transition-colors"
                   >
                     <CalendarCheck size={12} />
                     {dripSummary}
@@ -298,6 +259,7 @@ function ChapterElement(props: ChapterElementProps) {
                 </ToolTip>
               )}
               <LockPopover
+                openClassName={ROW_TOOLS}
                 lockType={(props.chapter.lock_type as LockType) || 'public'}
                 onChangeLockType={changeChapterLockType}
                 fetchAssignedUserGroups={fetchChapterUserGroups}
@@ -306,15 +268,50 @@ function ChapterElement(props: ChapterElementProps) {
                 resourceNoun="chapter"
                 paid={{ courseUuid: props.course_uuid, resourceUuid: props.chapter.chapter_uuid, resourceName: props.chapter.name }}
               />
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(true)}
-                aria-label={t('dashboard.courses.structure.modals.delete_chapter.button')}
-                title={t('dashboard.courses.structure.modals.delete_chapter.button')}
-                className="h-8 w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-              >
-                <Trash size={15} />
-              </button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label={t('common.more_actions', 'More actions')}
+                    className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
+                  >
+                    <DotsThreeVertical size={16} />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-48"
+                  // The field opens once the menu has let go of the focus.
+                  onCloseAutoFocus={(e) => {
+                    if (!editingRef.current) return
+                    e.preventDefault()
+                    if (editingRef.current === 'name') setIsRenaming(true)
+                    else setIsDescribing(true)
+                    editingRef.current = null
+                  }}
+                >
+                  <DropdownMenuItem onClick={() => { editingRef.current = 'name' }}>
+                    <PencilSimple size={14} />
+                    <span>{t('dashboard.courses.structure.actions.rename_chapter', { defaultValue: 'Rename chapter' })}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => { editingRef.current = 'description' }}>
+                    <TextAlignLeft size={14} data-dir-flip="" />
+                    <span>
+                      {chapterDescription
+                        ? t('dashboard.courses.editor.content.edit_description', 'Edit description')
+                        : t('dashboard.courses.editor.content.add_description', 'Add a description')}
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onClick={() => setConfirmDelete(true)}
+                    className="text-rose-600 focus:text-rose-600 focus:bg-rose-50"
+                  >
+                    <Trash size={14} />
+                    <span>{t('dashboard.courses.structure.modals.delete_chapter.button')}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <ConfirmDialog
                 open={confirmDelete}
                 onOpenChange={setConfirmDelete}
@@ -326,68 +323,6 @@ function ChapterElement(props: ChapterElementProps) {
             </div>
           </div>
 
-          {/* Bulk action bar */}
-          {hasSelection && (
-            <div className="mx-3 sm:mx-4 mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-neutral-900 text-white ps-3 pe-1.5 py-1.5 animate-in fade-in duration-150">
-              <SelectBox inverse checked={allSelected} onClick={toggleSelectAll} />
-              <span className="text-xs font-semibold tabular-nums">
-                {t('dashboard.courses.structure.bulk_actions.selected', { count: selectedActivities.size })}
-              </span>
-              <div className="flex-1" />
-              {isBulkLoading ? (
-                <CircleNotch size={16} className="animate-spin text-white/70 me-2" />
-              ) : (
-                <div className="flex items-center gap-0.5">
-                  <ToolTip content={t('dashboard.courses.structure.bulk_actions.publish_tooltip', { defaultValue: 'Publish selected' })} side="top">
-                    <button
-                      type="button"
-                      onClick={() => bulkUpdatePublished(true)}
-                      className={`${bulkBtn} text-white/80 hover:text-white hover:bg-white/10`}
-                    >
-                      <Globe size={13} />
-                      <span className="hidden sm:inline">{t('dashboard.courses.structure.actions.publish')}</span>
-                    </button>
-                  </ToolTip>
-                  <ToolTip content={t('dashboard.courses.structure.bulk_actions.unpublish_tooltip', { defaultValue: 'Unpublish selected' })} side="top">
-                    <button
-                      type="button"
-                      onClick={() => bulkUpdatePublished(false)}
-                      className={`${bulkBtn} text-white/80 hover:text-white hover:bg-white/10`}
-                    >
-                      <Lock size={13} />
-                      <span className="hidden sm:inline">{t('dashboard.courses.structure.actions.unpublish')}</span>
-                    </button>
-                  </ToolTip>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmBulkDelete(true)}
-                    className={`${bulkBtn} text-rose-300 hover:text-white hover:bg-rose-500/80`}
-                  >
-                    <Trash size={13} />
-                    <span className="hidden sm:inline">{t('dashboard.courses.structure.bulk_actions.delete')}</span>
-                  </button>
-                  <span className="w-px h-5 bg-white/15 mx-1" />
-                  <button
-                    type="button"
-                    onClick={clearSelection}
-                    className={`${bulkBtn} text-white/60 hover:text-white hover:bg-white/10`}
-                  >
-                    {t('dashboard.courses.structure.bulk_actions.clear')}
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          <ConfirmDialog
-            open={confirmBulkDelete}
-            onOpenChange={setConfirmBulkDelete}
-            title={t('dashboard.courses.structure.bulk_actions.delete_title')}
-            message={t('dashboard.courses.structure.bulk_actions.delete_confirm', { count: selectedActivities.size })}
-            confirmLabel={t('dashboard.courses.structure.bulk_actions.delete_button')}
-            onConfirm={bulkDelete}
-          />
-
           <Droppable
             key={props.chapter.chapter_uuid}
             droppableId={props.chapter.chapter_uuid}
@@ -397,10 +332,15 @@ function ChapterElement(props: ChapterElementProps) {
               <div
                 {...provided.droppableProps}
                 ref={provided.innerRef}
-                className={`mx-3 sm:mx-4 min-h-[48px] rounded-xl transition-colors duration-75 ${
-                  snapshot.isDraggingOver ? 'bg-neutral-100/70' : ''
+                className={`lh-tray-sheet overflow-hidden rounded-xl transition-colors duration-75 ${
+                  snapshot.isDraggingOver ? 'bg-neutral-50!' : ''
                 }`}
               >
+                {activities.length === 0 && !snapshot.isDraggingOver && (
+                  <p className="flex h-[54px] items-center justify-center text-[13px] text-neutral-400">
+                    {t('dashboard.courses.editor.content.empty_chapter', 'Nothing here yet')}
+                  </p>
+                )}
                 {activities.map((activity: any, index: any) => (
                   <ActivityElement
                     key={activity.activity_uuid}
@@ -410,16 +350,16 @@ function ChapterElement(props: ChapterElementProps) {
                     chapter_name={chapterName}
                     activityIndex={index}
                     activity={activity}
-                    isSelected={selectedActivities.has(activity.activity_uuid)}
-                    onToggleSelect={() => toggleActivitySelection(activity.activity_uuid)}
-                    selectionMode={hasSelection}
+                    isSelected={selection.ids.has(activity.activity_uuid)}
+                    onToggleSelect={(range) => selection.toggle(activity.activity_uuid, range)}
+                    selectionMode={selection.active}
                   />
                 ))}
                 {provided.placeholder}
               </div>
             )}
           </Droppable>
-          <div className="px-3 sm:px-4 pt-1 pb-4">
+          <div className="pt-1">
             <NewActivityButton
               orgslug={props.orgslug}
               chapterId={props.chapter.id}

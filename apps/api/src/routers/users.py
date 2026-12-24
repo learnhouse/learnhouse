@@ -438,7 +438,7 @@ def _require_person(current_user) -> None:
     response_model=UserPreferences,
     tags=["users"],
     summary="Get my interface preferences",
-    description="Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.",
+    description="Return the signed-in user's interface preferences: the color theme (null until chosen) and the sidebar favorites.",
     responses={
         200: {"description": "The current user's preferences.", "model": UserPreferences},
         401: {"description": "Not signed in"},

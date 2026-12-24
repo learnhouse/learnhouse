@@ -53,10 +53,6 @@ def course_migrate_url(base: str) -> str:
     return f"{base}/dash/courses/migrate"
 
 
-def onboarding_url(base: str) -> str:
-    return f"{base}/dash/onboarding"
-
-
 def members_url(base: str) -> str:
     return f"{base}/dash/users"
 

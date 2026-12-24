@@ -36,8 +36,8 @@ import {
 // Desktop table layout for the list view, same subgrid trick as assignments:
 // the card is the grid, header + rows span it so columns line up.
 export const PATH_TABLE_GRID =
-  'xl:grid xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.9fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] xl:gap-x-5'
-export const PATH_ROW_GRID = 'xl:col-span-full xl:grid xl:grid-cols-subgrid xl:items-center xl:gap-x-5'
+  '@4xl:grid @4xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.9fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] @4xl:gap-x-5'
+export const PATH_ROW_GRID = '@4xl:col-span-full @4xl:grid @4xl:grid-cols-subgrid @4xl:items-center @4xl:gap-x-5'
 
 function pathLinks(orgslug: string, path: Path) {
   const short = removePathPrefix(path.path_uuid)
@@ -301,7 +301,7 @@ export function PathListRow({ path, orgslug }: { path: Path; orgslug: string }) 
             >
               {path.name}
             </Link>
-            <span className="xl:hidden shrink-0">
+            <span className="@4xl:hidden shrink-0">
               <PathStatusChip published={path.published} />
             </span>
           </div>
@@ -309,8 +309,8 @@ export function PathListRow({ path, orgslug }: { path: Path; orgslug: string }) 
             {path.description || (path.level ? t(`paths.levels.${path.level}`) : t('paths.levels.all'))}
           </p>
           {/* Below xl the columns collapse: the track sits under the name */}
-          <div className="xl:hidden mt-2.5 max-w-sm">{journey}</div>
-          <div className="xl:hidden mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
+          <div className="@4xl:hidden mt-2.5 max-w-sm">{journey}</div>
+          <div className="@4xl:hidden mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
             <span className="inline-flex items-center gap-1">
               <Users size={12} />
               {t('paths.learner_count', { count: path.enrollment_count })}
@@ -321,25 +321,25 @@ export function PathListRow({ path, orgslug }: { path: Path; orgslug: string }) 
       </div>
 
       {/* Journey */}
-      <div className="hidden xl:block min-w-0 pe-2">{journey}</div>
+      <div className="hidden @4xl:block min-w-0 pe-2">{journey}</div>
 
       {/* Learners */}
-      <div className="hidden xl:flex items-center gap-1.5 text-sm text-neutral-700 tabular-nums">
+      <div className="hidden @4xl:flex items-center gap-1.5 text-sm text-neutral-700 tabular-nums">
         <Users size={14} className="text-neutral-400" />
         {path.enrollment_count}
       </div>
 
       {/* Updated */}
-      <div className="hidden xl:block text-sm text-neutral-500 tabular-nums truncate">{updated ?? '—'}</div>
+      <div className="hidden @4xl:block text-sm text-neutral-500 tabular-nums truncate">{updated ?? '—'}</div>
 
       {/* Status */}
-      <div className="hidden xl:block">
+      <div className="hidden @4xl:block">
         <PathStatusChip published={path.published} />
       </div>
 
       {/* Actions */}
-      <div className="mt-3 xl:mt-0 flex items-center gap-1 xl:justify-end">
-        <Link prefetch href={links.courses} className={`${BTN_SECONDARY_SM} flex-1 xl:flex-none`}>
+      <div className="mt-3 @4xl:mt-0 flex items-center gap-1 @4xl:justify-end">
+        <Link prefetch href={links.courses} className={`${BTN_SECONDARY_SM} flex-1 @4xl:flex-none`}>
           <PencilSimpleLine size={14} />
           {t('paths.cards.edit_journey')}
         </Link>
