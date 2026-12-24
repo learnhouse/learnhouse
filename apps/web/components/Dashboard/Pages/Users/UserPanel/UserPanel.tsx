@@ -995,7 +995,7 @@ function EnrollDialog({
   const [justEnrolled, setJustEnrolled] = useState<Set<string>>(new Set())
 
   const { data: courses, isLoading } = useQuery({
-    queryKey: queryKeys.courses.dashAll(org?.slug),
+    queryKey: queryKeys.courses.pickable(org?.slug),
     queryFn: () => getAllOrgCourses(org.slug, token),
     enabled: open && !!org?.slug && !!token,
     staleTime: 60_000,

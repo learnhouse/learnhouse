@@ -28,13 +28,14 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { getAPIUrl } from '@services/config/config'
 import { OrgUsageResponse, orgUsageFetcher } from '@services/orgs/usage'
-import { cloneCourse, deleteCourseFromBackend, getAllOrgCourses, updateCourse } from '@services/courses/courses'
+import { cloneCourse, deleteCourseFromBackend, updateCourse } from '@services/courses/courses'
 import { exportCoursesBatch, downloadBlob, ExportStatus } from '@services/courses/transfer'
 import { exportToast } from '@components/Objects/StyledElements/Toast/ExportToast'
 import { asArray } from '@services/utils/ts/requests'
 import { getUserGroups, getUserGroupResources } from '@services/usergroups/usergroups'
 import { searchMatchesAny } from '@/lib/search/normalize'
 import { queryKeys } from '@/lib/query/keys'
+import { dashCoursesQuery } from '@/lib/query/dashQueries'
 import { DashCourse, runPool, usePatchCourseInCache } from './_components/courseActions'
 import {
   COURSE_ROW_GRID,
@@ -92,10 +93,8 @@ function CoursesHome({ orgslug }: { orgslug: string }) {
     org?.config?.config?.features?.courses?.enabled !== false
 
   const { data: coursesData, isLoading } = useQuery({
-    queryKey: queryKeys.courses.dashAll(orgslug),
-    queryFn: () => getAllOrgCourses(orgslug, accessToken),
+    ...dashCoursesQuery(orgslug, accessToken),
     enabled: isCoursesEnabled && !!accessToken,
-    staleTime: 60_000,
   })
   const allCourses: DashCourse[] = useMemo(() => coursesData ?? [], [coursesData])
 

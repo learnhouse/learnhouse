@@ -87,6 +87,7 @@ import { cn } from '@/lib/utils'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { courseAssignmentsQuery } from '@/lib/query/dashQueries'
 import { queryKeys } from '@/lib/query/keys'
+import { useCanEditContent } from '@/hooks/useCanEditContent'
 import { RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import { getDeploymentMode } from '@services/config/config'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
@@ -199,7 +200,7 @@ function DashLeftMenu() {
   const { data: coursesData } = useQuery({
     queryKey: [...queryKeys.courses.list(org?.slug || ''), 'recent', 8],
     queryFn: async () => {
-      const url = `${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8`
+      const url = `${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8?assigned_only=true`
       const res = await fetch(url, RequestBodyWithAuthHeader('GET', null, null, access_token))
       if (!res.ok) throw new Error('Failed to fetch courses')
       return res.json()
@@ -207,7 +208,9 @@ function DashLeftMenu() {
     enabled: !!org?.slug,
     staleTime: 60_000,
   })
-  const recentCourses = coursesData?.slice(0, 8) || []
+  // These menus open the editor, so courses only shared with a group stay out.
+  const canEditCourse = useCanEditContent('courses')
+  const recentCourses = (coursesData || []).filter(canEditCourse)
 
   // Lazy-load assignments only when the assignments hover menu is opened
   const [assignmentsFetched, setAssignmentsFetched] = useState(false)
@@ -215,7 +218,7 @@ function DashLeftMenu() {
   const fetchAssignments = () => {
     if (assignmentsFetched || !coursesData || !access_token) return
     setAssignmentsFetched(true)
-    const coursesToFetch = coursesData.slice(0, 5)
+    const coursesToFetch = recentCourses.slice(0, 5)
     // The assignments page's own cache entries: whichever asks first (this
     // menu, the page or its hover prefetch) serves the others.
     const promises = coursesToFetch.map((course: any) =>
