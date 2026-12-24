@@ -41,6 +41,8 @@ export default function RichTextField({
   children,
   className,
   textClassName,
+  bareUrls = true,
+  dir,
 }: {
   text: string | null | undefined
   /** The field itself. */
@@ -48,20 +50,52 @@ export default function RichTextField({
   className?: string
   /** Type and spacing of the rendered text: the same as the field's. */
   textClassName?: string
+  /** See RichText: false for the answers of a quiz. */
+  bareUrls?: boolean
+  /** The field's own `dir`, for its rendered text. */
+  dir?: 'auto'
 }) {
   const { t } = useTranslation()
   const box = React.useRef<HTMLDivElement>(null)
   const [editing, setEditing] = React.useState(false)
   const source = String(text ?? '')
-  const rendered = !editing && hasRichText(source)
+  const rendered = !editing && hasRichText(source, bareUrls)
   const field = () => box.current?.querySelector<Field>('textarea, input') ?? null
+
+  // The rendered text is rarely as tall as the field, so going back to it moves
+  // the page. When a click elsewhere took the focus, that waits until the click
+  // is over: a button that moves between press and release is never clicked.
+  const pressed = React.useRef(false)
+  React.useEffect(() => {
+    if (!editing) return
+    const press = () => {
+      pressed.current = true
+    }
+    const release = () => {
+      pressed.current = false
+      setTimeout(() => {
+        if (!box.current?.contains(document.activeElement)) setEditing(false)
+      })
+    }
+    window.addEventListener('mousedown', press, true)
+    window.addEventListener('mouseup', release, true)
+    window.addEventListener('dragend', release, true)
+    return () => {
+      window.removeEventListener('mousedown', press, true)
+      window.removeEventListener('mouseup', release, true)
+      window.removeEventListener('dragend', release, true)
+      pressed.current = false
+    }
+  }, [editing])
 
   return (
     <div
       ref={box}
       className={cn('relative min-w-0', className)}
       onFocus={() => setEditing(true)}
-      onBlur={() => setEditing(false)}
+      onBlur={() => {
+        if (!pressed.current) setEditing(false)
+      }}
     >
       <div className={rendered ? 'pointer-events-none absolute inset-0 overflow-hidden opacity-0' : undefined}>
         {children}
@@ -70,6 +104,7 @@ export default function RichTextField({
         <div
           aria-hidden="true"
           data-rich-text-rendered=""
+          dir={dir}
           className={cn('cursor-text', textClassName)}
           onMouseDown={(e) => {
             // Keep the browser (and an editor around us) from moving focus elsewhere.
@@ -80,7 +115,7 @@ export default function RichTextField({
             el?.setSelectionRange(el.value.length, el.value.length)
           }}
         >
-          <RichText text={source} className="pointer-events-none" />
+          <RichText text={source} bareUrls={bareUrls} preview className="pointer-events-none" />
         </div>
       )}
       {editing && (
