@@ -3052,6 +3052,11 @@ html:has(nav.lh-dash-nav) {
 html:has(nav.lh-dash-sidebar) {
   background-color: #0f0f10;
 }
+/* A full-screen picker drawn inside the page (the website builder's templates)
+   covers the bar too. */
+.lh-dash-main:has(.fixed.inset-0[role='dialog']) {
+  z-index: var(--z-overlay);
+}
 @media (min-width: 1024px) {
   .lh-dash-main {
     --lh-mobile-nav-h: calc(2 * var(--lh-page-gap));
