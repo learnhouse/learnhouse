@@ -7163,7 +7163,7 @@
             "subtitle": "เลือกระยะเวลาเก็บข้อมูลการวิเคราะห์และสิ่งที่จะเก็บรวบรวม"
           },
           "mcp": {
-            "subtitle": "เชื่อมต่อ Claude, ChatGPT, Cursor และแอป AI อื่นๆ กับองค์กรของคุณ",
+            "subtitle": "เชื่อมต่อ Claude, ChatGPT, Grok Build และแอป AI อื่นๆ กับองค์กรของคุณ",
             "title": "แอป AI (MCP)"
           },
           "plan": {
@@ -11517,7 +11517,7 @@
             "title": "เพิ่มโดเมนที่กำหนดเอง"
           },
           "mcp": {
-            "description": "ใช้ LearnHouse จาก Claude, ChatGPT, Cursor และไคลเอนต์ MCP อื่นๆ",
+            "description": "ใช้ LearnHouse จาก Claude, ChatGPT, Grok Build และไคลเอนต์ MCP อื่นๆ",
             "title": "เชื่อมต่อแอป AI ผ่าน MCP"
           },
           "request": {
@@ -11984,8 +11984,8 @@
       "connections_title": "แอปที่เชื่อมต่อ",
       "copied": "คัดลอกแล้ว",
       "copy": "คัดลอก",
-      "description": "ให้สมาชิกใช้ LearnHouse จาก Claude, ChatGPT, Cursor และแอป AI อื่นๆ ที่รองรับ MCP สมาชิกแต่ละคนลงชื่อเข้าใช้ด้วยบัญชีของตนเอง เลือกองค์กรนี้ และเลือกสิทธิ์แบบอ่านอย่างเดียวหรืออ่านและแก้ไข แอปจะทำได้ไม่เกินสิทธิ์ตามบทบาทของสมาชิก",
-      "description_member": "ใช้ LearnHouse จาก Claude, ChatGPT, Cursor และแอป AI อื่นๆ ที่รองรับ MCP คุณลงชื่อเข้าใช้ด้วยบัญชีนี้ เลือกองค์กร และเลือกสิทธิ์แบบอ่านอย่างเดียวหรืออ่านและแก้ไข แอปจะทำได้ไม่เกินสิทธิ์ตามบทบาทของคุณ",
+      "description": "ให้สมาชิกใช้ LearnHouse จาก Claude, ChatGPT, Grok Build และแอป AI อื่นๆ ที่รองรับ MCP สมาชิกแต่ละคนลงชื่อเข้าใช้ด้วยบัญชีของตนเอง เลือกองค์กรนี้ และเลือกสิทธิ์แบบอ่านอย่างเดียวหรืออ่านและแก้ไข แอปจะทำได้ไม่เกินสิทธิ์ตามบทบาทของสมาชิก",
+      "description_member": "ใช้ LearnHouse จาก Claude, ChatGPT, Grok Build และแอป AI อื่นๆ ที่รองรับ MCP คุณลงชื่อเข้าใช้ด้วยบัญชีนี้ เลือกองค์กร และเลือกสิทธิ์แบบอ่านอย่างเดียวหรืออ่านและแก้ไข แอปจะทำได้ไม่เกินสิทธิ์ตามบทบาทของคุณ",
       "disconnect": "ยกเลิกการเชื่อมต่อ",
       "how_to": "วิธีเชื่อมต่อ",
       "last_used": "ใช้ล่าสุด {{date}}",
@@ -12019,9 +12019,9 @@
           "ลงชื่อเข้าใช้ LearnHouse เมื่อถูกถาม และเลือกองค์กรนี้"
         ],
         "cursor": [
-          "เปิด Cursor Settings > MCP แล้วเพิ่มเซิร์ฟเวอร์ใหม่",
+          "เปิด Grok Build > Customize > MCPs แล้วเพิ่มเซิร์ฟเวอร์ใหม่",
           "ใช้ URL {{url}} เป็นเซิร์ฟเวอร์ HTTP แบบ streamable",
-          "Cursor จะเปิด LearnHouse ให้คุณลงชื่อเข้าใช้"
+          "Grok Build จะเปิด LearnHouse ให้คุณลงชื่อเข้าใช้"
         ],
         "vscode": [
           "รันคำสั่ง MCP: Add Server แล้วเลือก HTTP",
@@ -21303,7 +21303,7 @@
       "step3_body": "ทุกการเรียกถูกจำกัดอัตราและบันทึกในบันทึกการตรวจสอบภายใต้ MCP",
       "endpoint": "เอนด์พอยต์",
       "claude_code": "Claude Code",
-      "json_config": "คอนฟิก JSON (Claude Desktop, Cursor, อื่น ๆ)",
+      "json_config": "คอนฟิก JSON (Claude Desktop, Grok Build, อื่น ๆ)",
       "create_token": "สร้างโทเค็น MCP",
       "safety_title": "สิ่งที่ทำได้และทำไม่ได้",
       "safety_desc": "MCP ของแพลตฟอร์มส่วนใหญ่อ่านอย่างเดียว บทบาทของโทเค็นยังจำกัดทุกเครื่องมือ",

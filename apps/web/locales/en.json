@@ -7176,7 +7176,7 @@
           },
           "mcp": {
             "title": "AI apps (MCP)",
-            "subtitle": "Connect Claude, ChatGPT, Cursor and other AI apps to your organization"
+            "subtitle": "Connect Claude, ChatGPT, Grok Build and other AI apps to your organization"
           },
           "analytics": {
             "title": "Analytics",
@@ -11499,7 +11499,7 @@
           },
           "mcp": {
             "title": "Connect an AI app over MCP",
-            "description": "Use LearnHouse from Claude, ChatGPT, Cursor and other MCP clients."
+            "description": "Use LearnHouse from Claude, ChatGPT, Grok Build and other MCP clients."
           },
           "webhook": {
             "title": "Set up a webhook",
@@ -11993,7 +11993,7 @@
     },
     "mcp": {
       "title": "Connect AI apps",
-      "description": "Let members use LearnHouse from Claude, ChatGPT, Cursor and other AI apps that support MCP. Each member signs in with their own account, picks this organization and chooses read-only or read and edit access. Apps can never do more than the member's role allows.",
+      "description": "Let members use LearnHouse from Claude, ChatGPT, Grok Build and other AI apps that support MCP. Each member signs in with their own account, picks this organization and chooses read-only or read and edit access. Apps can never do more than the member's role allows.",
       "toggle": "Allow AI app connections",
       "on": "On",
       "off": "Off",
@@ -12015,9 +12015,9 @@
           "Sign in to LearnHouse when asked and pick this organization."
         ],
         "cursor": [
-          "Open Cursor Settings > MCP and add a new server.",
+          "Open Grok Build > Customize > MCPs and add a new server.",
           "Use the URL {{url}} as a streamable HTTP server.",
-          "Cursor opens LearnHouse to sign you in."
+          "Grok Build opens LearnHouse to sign you in."
         ],
         "vscode": [
           "Run the command MCP: Add Server and choose HTTP.",
@@ -12047,7 +12047,7 @@
         "error": "Something went wrong",
         "copy_failed": "Could not copy the URL"
       },
-      "description_member": "Use LearnHouse from Claude, ChatGPT, Cursor and other AI apps that support MCP. You sign in with this account, choose one or more organizations and pick read-only or read and edit access. The app can never do more than your role allows.",
+      "description_member": "Use LearnHouse from Claude, ChatGPT, Grok Build and other AI apps that support MCP. You sign in with this account, choose one or more organizations and pick read-only or read and edit access. The app can never do more than your role allows.",
       "org_disabled": "An admin turned off AI app connections for this organization.",
       "connections_description_member": "Apps you connected to this organization. Disconnecting takes effect right away.",
       "plans_note_member": "Available on every plan. Tools for features your plan or role doesn't include stay hidden.",
@@ -21409,7 +21409,7 @@
       "step3_body": "Every call is rate limited and recorded in the audit log under MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "JSON config (Claude Desktop, Cursor, others)",
+      "json_config": "JSON config (Claude Desktop, Grok Build, others)",
       "create_token": "Create an MCP token",
       "safety_title": "What it can and can't do",
       "safety_desc": "The platform MCP is read-mostly. Your token's role still limits every tool.",

@@ -29,7 +29,7 @@ import {
 const CLIENTS: { id: string; name: string }[] = [
   { id: 'claude', name: 'Claude' },
   { id: 'chatgpt', name: 'ChatGPT' },
-  { id: 'cursor', name: 'Cursor' },
+  { id: 'cursor', name: 'Grok Build' },
   { id: 'vscode', name: 'VS Code' },
   { id: 'claude_code', name: 'Claude Code' },
 ]
@@ -39,6 +39,7 @@ const CLIENTS: { id: string; name: string }[] = [
 function clientConfig(client: string, url: string): { file: string; code: string; lang: CodeLang } | null {
   const u = url || 'https://…/mcp'
   switch (client) {
+    // Grok Build was called Cursor and still reads the same file.
     case 'cursor':
       return {
         file: '~/.cursor/mcp.json',
