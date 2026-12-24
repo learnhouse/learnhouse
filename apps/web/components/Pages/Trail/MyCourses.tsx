@@ -4,11 +4,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
 import { ArrowRight, BookOpen, DotsThree, SortAscending, Trash } from '@phosphor-icons/react'
 import { getUriWithOrg } from '@services/config/config'
 import { removeCourse } from '@services/courses/activity'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { queryKeys } from '@/lib/query/keys'
+import { quitCourses } from '@/lib/courses/quitCourses'
 import { searchMatchesAny } from '@/lib/search/normalize'
 import { buttonClass, ConfirmDialog, SearchInput, SegmentedControl, ToolbarSelect } from '@components/Dashboard/Shared/DashKit/DashKit'
 import {
@@ -64,20 +66,22 @@ export default function MyCourses({
     )
   }, [summaries, tab, sort, query])
 
-  // Same as before: quit each course in turn, then refresh once.
   const quitAll = async () => {
     if (!summaries.length) return
     setQuitProgress(0)
     try {
-      for (let i = 0; i < summaries.length; i++) {
-        await removeCourse(summaries[i].courseUuid, orgslug, accessToken)
-        setQuitProgress(Math.round(((i + 1) / summaries.length) * 100))
-      }
-      await revalidateTags(['courses'], orgslug)
-      router.refresh()
-      if (orgId) await queryClient.invalidateQueries({ queryKey: queryKeys.trail.org(orgId) })
+      await quitCourses(summaries.map((s) => s.courseUuid), {
+        quit: (courseUuid) => removeCourse(courseUuid, orgslug, accessToken),
+        onProgress: setQuitProgress,
+        refresh: async () => {
+          await revalidateTags(['courses'], orgslug)
+          router.refresh()
+          if (orgId) await queryClient.invalidateQueries({ queryKey: queryKeys.trail.org(orgId) })
+        },
+      })
     } catch (error) {
       console.error('Error quitting courses:', error)
+      toast.error(t('courses.quit_all_courses_error'))
     } finally {
       setQuitProgress(null)
     }
