@@ -10,6 +10,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { v4 as uuidv4 } from 'uuid';
 import { useTranslation } from 'react-i18next';
+import RichText from '@components/Objects/RichText/RichText';
+import RichTextField from '@components/Objects/RichText/RichTextField';
 import { useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { applyManualGrade } from './applyManualGrade';
@@ -664,19 +666,22 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                         <div key={qIndex} className="flex flex-col space-y-1.5">
                             <div className="flex space-x-2 items-center">
                                 {view === 'teacher' ? (
-                                    <input
-                                        value={question.questionText}
-                                        onChange={(e) => handleQuestionChange(qIndex, { questionText: e.target.value })}
-                                        placeholder={t('dashboard.assignments.editor.task_editor.quiz.question')}
-                                        className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold"
-                                    />
+                                    <RichTextField text={question.questionText} className="w-full" textClassName="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold">
+                                        <textarea
+                                            value={question.questionText}
+                                            onChange={(e) => handleQuestionChange(qIndex, { questionText: e.target.value })}
+                                            placeholder={t('dashboard.assignments.editor.task_editor.quiz.question')}
+                                            rows={Math.min(10, (question.questionText ?? '').split('\n').length)}
+                                            className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold resize-none [field-sizing:content]"
+                                        />
+                                    </RichTextField>
                                 ) : view === 'student' ? (
                                     <p className="w-full text-[15px] font-semibold leading-snug text-neutral-900">
-                                        {question.questionText}
+                                        <RichText text={question.questionText} />
                                     </p>
                                 ) : (
                                     <p className="w-full px-3 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold">
-                                        {question.questionText}
+                                        <RichText text={question.questionText} />
                                     </p>
                                 )}
                                 {view === 'teacher' && (
@@ -747,22 +752,24 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                                 ) : (
                                     <div className="flex" key={oIndex}>
                                         <div
-                                            className="answer outline outline-3 outline-white pe-2 shadow-sm w-full flex items-center space-x-2 hover:bg-opacity-100 hover:shadow-md rounded-lg bg-white text-sm duration-150 ease-linear nice-shadow h-[30px]"
+                                            className="answer outline outline-3 outline-white pe-2 shadow-sm w-full flex items-center space-x-2 hover:bg-opacity-100 hover:shadow-md rounded-lg bg-white text-sm duration-150 ease-linear nice-shadow min-h-[30px]"
                                         >
                                             <div className="font-bold text-base flex flex-none items-center self-stretch w-[40px] rounded-s-md text-slate-800 bg-slate-100/80">
                                                 <p className="mx-auto font-bold text-sm">{String.fromCharCode(65 + oIndex)}</p>
                                             </div>
                                             {view === 'teacher' ? (
-                                                <input
-                                                    type="text"
-                                                    value={option.text}
-                                                    onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
-                                                    placeholder={t('dashboard.assignments.editor.task_editor.quiz.option')}
-                                                    className="w-full mx-2 px-3 pe-6 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold"
-                                                />
+                                                <RichTextField bareUrls={false} text={option.text} className="w-full mx-2 py-0.5" textClassName="w-full px-3 pe-6 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold">
+                                                    <input
+                                                        type="text"
+                                                        value={option.text}
+                                                        onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
+                                                        placeholder={t('dashboard.assignments.editor.task_editor.quiz.option')}
+                                                        className="w-full px-3 pe-6 text-neutral-600 bg-[#00008b00] border-2 border-gray-200 rounded-md border-dotted text-sm font-bold"
+                                                    />
+                                                </RichTextField>
                                             ) : (
                                                 <p className="w-full mx-2 px-3 pe-6 text-neutral-600 bg-[#00008b00] text-sm font-bold">
-                                                    {option.text}
+                                                    <RichText text={option.text} bareUrls={false} />
                                                 </p>
                                             )}
                                             {view === 'teacher' && (
@@ -841,19 +848,21 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                             {view === 'teacher' ? (
                                 <label className="flex flex-col gap-1 text-xs text-neutral-600">
                                     {t('editor.blocks_v2.quiz.explanation')}
-                                    <textarea
-                                        className={TEXTAREA}
-                                        rows={2}
-                                        maxLength={2000}
-                                        value={question.explanation ?? ''}
-                                        onChange={(e) => handleQuestionChange(qIndex, { explanation: e.target.value })}
-                                        placeholder={t('dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder')}
-                                    />
+                                    <RichTextField text={question.explanation} textClassName={TEXTAREA}>
+                                        <textarea
+                                            className={TEXTAREA}
+                                            rows={2}
+                                            maxLength={2000}
+                                            value={question.explanation ?? ''}
+                                            onChange={(e) => handleQuestionChange(qIndex, { explanation: e.target.value })}
+                                            placeholder={t('dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder')}
+                                        />
+                                    </RichTextField>
                                 </label>
                             ) : revealAnswerKey && question.explanation ? (
                                 <div className="rounded-xl bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
                                     <p className="text-xs font-semibold">{t('editor.blocks_v2.quiz.explanation')}</p>
-                                    <p dir="auto" className="whitespace-pre-wrap break-words">{question.explanation}</p>
+                                    <p dir="auto"><RichText text={question.explanation} /></p>
                                 </div>
                             ) : null}
                         </div>
@@ -937,7 +946,7 @@ function StudentQuizOption(props: {
             className={`flex w-full min-h-[52px] md:min-h-[48px] items-center gap-3 rounded-xl border px-3 py-2.5 text-start transition-colors outline-none focus-visible:ring-2 focus-visible:ring-teal-500/40 ${tone} ${locked ? '' : 'cursor-pointer select-none active:scale-[0.99]'}`}
         >
             <span className={`flex h-7 w-7 flex-none items-center justify-center rounded-lg text-xs font-bold transition-colors ${chip}`}>{letter}</span>
-            <span className='flex-1 min-w-0 text-[15px] md:text-sm font-medium leading-snug text-neutral-800 break-words'>{text}</span>
+            <span className='flex-1 min-w-0 text-[15px] md:text-sm font-medium leading-snug text-neutral-800 break-words'><RichText text={text} bareUrls={false} /></span>
             {(chosenRight || missedRight) && (
                 <span className='flex flex-none items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700'>
                     <Check size={11} />{props.correctLabel}

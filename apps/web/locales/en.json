@@ -32827,5 +32827,10 @@
       "voided": "Voided",
       "load_more": "Load more"
     }
+  },
+  "rich_text": {
+    "code": "Code",
+    "link": "Link",
+    "math": "Math (LaTeX)"
   }
 }

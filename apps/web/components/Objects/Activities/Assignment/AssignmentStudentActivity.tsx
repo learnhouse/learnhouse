@@ -14,6 +14,7 @@ import { AlarmClockOff, BookOpenCheck, Calendar, Check, CheckCircle2, Circle, Cl
 import Link from 'next/link';
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next';
+import RichText from '@components/Objects/RichText/RichText';
 import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
 import { ASSIGNMENT_SUBMIT_EVENT, taskSubmissionHasAnswer } from './assignmentUI'
 import PeerReviewCard from './PeerReview/PeerReviewCard'
@@ -250,7 +251,7 @@ function AssignmentStudentActivity() {
 
         {assignments?.assignment_object?.description && (
           <div className='border-t border-neutral-100 px-4 sm:px-5 py-4'>
-            <p className='text-sm leading-relaxed text-neutral-700 whitespace-pre-wrap'>{assignments.assignment_object.description}</p>
+            <p className='text-sm leading-relaxed text-neutral-700 whitespace-pre-wrap'><RichText text={assignments.assignment_object.description} /></p>
           </div>
         )}
       </div>
@@ -382,14 +383,14 @@ function AssignmentStudentActivity() {
                   {t('assignments.task')} {index + 1}
                 </p>
                 <h3 id={`task-${task.assignment_task_uuid}`} className='text-base font-semibold leading-snug text-neutral-900 break-words'>
-                  {task.description}
+                  <RichText text={task.description} />
                 </h3>
                 {(task.hint || task.reference_file) && (
                   <div className='mt-2 flex flex-wrap gap-2'>
                     {task.hint && (
                       <button
                         type='button'
-                        onClick={() => toast(task.hint, { icon: '💡' })}
+                        onClick={() => toast(<RichText text={task.hint} />, { icon: '💡' })}
                         className='flex h-8 items-center gap-1.5 rounded-full bg-amber-50 px-3 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-100'>
                         <Lightbulb size={13} />
                         {t('assignments.hint')}

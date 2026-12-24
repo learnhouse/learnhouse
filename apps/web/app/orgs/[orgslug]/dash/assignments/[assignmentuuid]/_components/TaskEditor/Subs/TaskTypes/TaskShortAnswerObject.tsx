@@ -19,6 +19,8 @@ import { CheckCircle, Plus, X, XCircle } from '@phosphor-icons/react'
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import RichText from '@components/Objects/RichText/RichText'
+import RichTextField from '@components/Objects/RichText/RichTextField'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { applyManualGrade } from './applyManualGrade'
@@ -352,17 +354,19 @@ function TaskShortAnswerObject({
               <label className="text-xs font-semibold text-slate-500">
                 {t('dashboard.assignments.editor.task_editor.short_answer.prompt_label')}
               </label>
-              <textarea
-                value={contents.prompt}
-                onChange={(e) =>
-                  setContents((prev) => ({ ...prev, prompt: e.target.value }))
-                }
-                placeholder={t(
-                  'dashboard.assignments.editor.task_editor.short_answer.prompt_placeholder'
-                )}
-                rows={2}
-                className="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white resize-y"
-              />
+              <RichTextField text={contents.prompt} textClassName="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
+                <textarea
+                  value={contents.prompt}
+                  onChange={(e) =>
+                    setContents((prev) => ({ ...prev, prompt: e.target.value }))
+                  }
+                  placeholder={t(
+                    'dashboard.assignments.editor.task_editor.short_answer.prompt_placeholder'
+                  )}
+                  rows={2}
+                  className="block w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white resize-y"
+                />
+              </RichTextField>
             </div>
 
             <div className="flex flex-col space-y-1">
@@ -438,19 +442,21 @@ function TaskShortAnswerObject({
               <label className="text-xs font-semibold text-slate-500">
                 {t(written ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_label' : 'dashboard.assignments.editor.task_editor.short_answer.explanation_label')}
               </label>
-              <textarea
-                value={contents.explanation ?? ''}
-                onChange={(e) =>
-                  setContents((prev) => ({ ...prev, explanation: e.target.value }))
-                }
-                placeholder={t(
-                  written
-                    ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_placeholder'
-                    : 'dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder'
-                )}
-                rows={written ? 5 : 2}
-                className="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white resize-y"
-              />
+              <RichTextField text={contents.explanation} textClassName="px-3 py-2 text-sm border border-gray-200 rounded-md bg-white">
+                <textarea
+                  value={contents.explanation ?? ''}
+                  onChange={(e) =>
+                    setContents((prev) => ({ ...prev, explanation: e.target.value }))
+                  }
+                  placeholder={t(
+                    written
+                      ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_placeholder'
+                      : 'dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder'
+                  )}
+                  rows={written ? 5 : 2}
+                  className="block w-full px-3 py-2 text-sm border border-gray-200 rounded-md bg-white resize-y"
+                />
+              </RichTextField>
             </div>
           </>
         )}
@@ -462,7 +468,7 @@ function TaskShortAnswerObject({
         {view === 'student' && (
           <>
             {contents.prompt && (
-              <p className={promptTextClass}>{contents.prompt}</p>
+              <p className={promptTextClass}><RichText text={contents.prompt} /></p>
             )}
             {written ? (
               <textarea
@@ -492,7 +498,7 @@ function TaskShortAnswerObject({
                   <CheckCircle size={13} />
                   <span>{t('dashboard.assignments.editor.task_editor.short_answer.model_answer')}</span>
                 </div>
-                <p className="text-sm text-emerald-900/80 whitespace-pre-wrap">{contents.explanation}</p>
+                <p className="text-sm text-emerald-900/80 whitespace-pre-wrap"><RichText text={contents.explanation} /></p>
               </div>
             )}
             {/* No answer-key panel at all when the key was withheld; the
@@ -515,7 +521,7 @@ function TaskShortAnswerObject({
                   ))}
                 </div>
                 {contents.explanation && (
-                  <p className="text-xs text-emerald-800/80 mt-1 whitespace-pre-wrap">{contents.explanation}</p>
+                  <p className="text-xs text-emerald-800/80 mt-1 whitespace-pre-wrap"><RichText text={contents.explanation} /></p>
                 )}
               </div>
             )}
@@ -526,7 +532,7 @@ function TaskShortAnswerObject({
         {view === 'grading' && (
           <>
             {contents.prompt && (
-              <p className="text-sm text-slate-700 whitespace-pre-wrap">{contents.prompt}</p>
+              <p className="text-sm text-slate-700 whitespace-pre-wrap"><RichText text={contents.prompt} /></p>
             )}
             <div className="flex flex-col space-y-1">
               <label className="text-xs font-semibold text-slate-500">
@@ -545,7 +551,7 @@ function TaskShortAnswerObject({
                 <label className="text-xs font-semibold text-slate-500">
                   {t('dashboard.assignments.editor.task_editor.short_answer.model_answer')}
                 </label>
-                <p className="text-sm text-slate-600 whitespace-pre-wrap">{contents.explanation}</p>
+                <p className="text-sm text-slate-600 whitespace-pre-wrap"><RichText text={contents.explanation} /></p>
               </div>
             )}
             {!written && <div className="flex flex-col space-y-1">

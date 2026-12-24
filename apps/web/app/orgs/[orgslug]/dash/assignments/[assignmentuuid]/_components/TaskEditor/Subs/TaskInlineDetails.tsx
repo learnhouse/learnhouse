@@ -3,6 +3,7 @@ import React from 'react'
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import RichTextField from '@components/Objects/RichText/RichTextField';
 import { useQueryClient } from '@tanstack/react-query';
 import { CaretDown, Check, CircleNotch, DownloadSimple, Lightbulb, Paperclip, UploadSimple } from '@phosphor-icons/react'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext';
@@ -100,7 +101,7 @@ function InlineText({
         className: `w-full rounded-lg px-2 -mx-2 bg-transparent hover:bg-neutral-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-900/10 placeholder:text-neutral-400 transition-colors ${className}`,
     }
     return multiline ? (
-        <textarea {...shared} rows={Math.min(6, Math.max(1, draft.split('\n').length))} className={`${shared.className} resize-none py-1`} />
+        <textarea {...shared} rows={Math.min(6, Math.max(1, draft.split('\n').length))} className={`${shared.className} resize-none py-1 [field-sizing:content]`} />
     ) : (
         <input
             {...shared}
@@ -135,14 +136,20 @@ export function TaskTitleAndDescription() {
                 <SaveTick state={stateOf('title')} />
             </div>
             <div className='flex items-start gap-2'>
-                <InlineText
-                    value={task.description ?? ''}
-                    onCommit={(v) => save('description', v)}
-                    placeholder={t('dashboard.assignments.editor.inline.description_placeholder')}
-                    ariaLabel={t('dashboard.assignments.editor.task_editor.general.description')}
-                    className='text-sm text-neutral-600'
-                    multiline
-                />
+                <RichTextField
+                    text={task.description}
+                    className='w-full'
+                    textClassName='w-full rounded-lg px-2 -mx-2 py-1 text-sm text-neutral-600 hover:bg-neutral-50'
+                >
+                    <InlineText
+                        value={task.description ?? ''}
+                        onCommit={(v) => save('description', v)}
+                        placeholder={t('dashboard.assignments.editor.inline.description_placeholder')}
+                        ariaLabel={t('dashboard.assignments.editor.task_editor.general.description')}
+                        className='text-sm text-neutral-600'
+                        multiline
+                    />
+                </RichTextField>
                 <span className='mt-1.5'><SaveTick state={stateOf('description')} /></span>
             </div>
         </div>
