@@ -33403,6 +33403,16 @@ export interface operations {
                 sort_order?: ("asc" | "desc") | null;
                 role_id?: number | null;
                 status?: ("verified" | "unverified") | null;
+                /** @description Filter by department (people data) */
+                department?: string | null;
+                /** @description Only this manager's direct and indirect reports */
+                manager_id?: number | null;
+                /** @description Only members without a manager */
+                no_manager?: boolean;
+                /** @description Only the caller's direct and indirect reports */
+                my_reports?: boolean;
+                /** @description Custom people attribute filters, as key=value */
+                attribute?: string[];
             };
             header?: never;
             path: {
