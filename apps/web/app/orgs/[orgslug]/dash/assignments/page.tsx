@@ -9,6 +9,7 @@ import { apiFetch } from '@services/utils/ts/requests';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/query/keys';
 import { courseAssignmentsQuery, dashCoursesQuery } from '@/lib/query/dashQueries';
+import { useCanEditContent } from '@/hooks/useCanEditContent';
 import {
   ArrowsDownUp,
   Backpack,
@@ -105,10 +106,17 @@ function AssignmentsHome() {
     queryClient.invalidateQueries({ queryKey: queryKeys.courses.list(org?.slug ?? '') });
   };
 
-  const { data: courses } = useQuery({
+  const { data: listedCourses } = useQuery({
     ...dashCoursesQuery(org?.slug ?? '', access_token),
     enabled: !!(org?.slug && access_token),
   })
+  // Assignments are edited and graded here, so a course that is only shared
+  // with someone's group has nothing to offer them on this page.
+  const canEditCourse = useCanEditContent('courses')
+  const courses = useMemo(
+    () => (Array.isArray(listedCourses) ? listedCourses.filter(canEditCourse) : listedCourses),
+    [listedCourses, canEditCourse]
+  )
 
   // One request per course (there is no org-wide assignments endpoint), all
   // fired together. Each response already carries per-assignment submission

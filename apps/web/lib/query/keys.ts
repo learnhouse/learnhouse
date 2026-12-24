@@ -17,9 +17,13 @@ export const queryKeys = {
     // Under the list prefix, so invalidating `list` refreshes it too.
     catalog: (orgSlug: string, lang?: string, language?: string) =>
       lang || language ? (['courses', orgSlug, { lang: lang || '', language: language || '' }] as const) : (['courses', orgSlug] as const),
-    // Every course incl. drafts, as the dashboard lists them. Kept under the
-    // list prefix so invalidating `list` refreshes it too.
+    // The courses the dashboard lists for this person, drafts included: all of
+    // them for whoever manages every course, their own for an instructor. Kept
+    // under the list prefix so invalidating `list` refreshes it too.
     dashAll: (orgSlug: string) => ['courses', orgSlug, 'dash-all'] as const,
+    // Every course the person can open, drafts included, for pickers (enroll a
+    // member, link a group) that are not limited to what they author.
+    pickable: (orgSlug: string) => ['courses', orgSlug, 'pickable'] as const,
     detail: (uuid: string) => ['course', uuid] as const,
     // `lang` = the learner's content language list: each language version is
     // its own entry, still under the meta prefix that save actions invalidate.
@@ -107,7 +111,7 @@ export const queryKeys = {
   },
   podcasts: {
     list: (orgSlug: string) => ['podcasts', orgSlug] as const,
-    // Every podcast incl. drafts, as the dashboard lists them.
+    // The podcasts the dashboard lists for this person, drafts included.
     dashList: (orgSlug: string) => ['podcasts', orgSlug, 'dash'] as const,
     detail: (uuid: string) => ['podcast', uuid] as const,
     meta: (uuid: string) => ['podcast', uuid, 'meta'] as const,

@@ -6,7 +6,7 @@ Uses an in-memory SQLite database with real SQLModel tables.
 """
 
 import pytest
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 from sqlmodel import select
 from fastapi import HTTPException
@@ -14,6 +14,7 @@ from starlette.requests import Request
 
 from src.db.users import APITokenUser, User
 from src.db.organizations import Organization
+from src.db.org_invitations import InvitationStatus, OrgInvitation
 from src.db.user_organizations import UserOrganization
 from src.db.courses.courses import Course
 from src.db.courses.certifications import CertificateUser, Certifications
@@ -1589,6 +1590,46 @@ class TestRemoveUserFromOrg:
             )
         )).scalars().first()
         assert membership is None
+
+    async def test_clears_the_access_left_behind(self, token_user, second_user, db, mock_admin_side_effects):
+        now = str(datetime.now())
+        group = UserGroup(
+            org_id=token_user.org_id, name="Staff", description="", usergroup_uuid="usergroup_staff",
+            creation_date=now, update_date=now,
+        )
+        db.add(group)
+        await db.commit()
+        await db.refresh(group)
+        db.add(UserGroupUser(
+            usergroup_id=group.id, user_id=second_user.id, org_id=token_user.org_id,
+            creation_date=now, update_date=now,
+        ))
+        db.add(APIToken(
+            token_uuid="apitoken_theirs", name="Theirs", token_prefix="lh_theirs", token_hash="x",
+            org_id=token_user.org_id, created_by_user_id=second_user.id, is_active=True,
+            creation_date=now, update_date=now,
+        ))
+        sent = datetime.now(timezone.utc)
+        db.add(OrgInvitation(
+            invitation_uuid="invitation_theirs", org_id=token_user.org_id, email=second_user.email.lower(),
+            expires_at=sent + timedelta(days=3), created_at=sent, updated_at=sent,
+        ))
+        await db.commit()
+
+        await remove_user_from_org_admin(token_user, second_user.id, db)
+
+        assert (await db.execute(
+            select(UserGroupUser).where(UserGroupUser.user_id == second_user.id)
+        )).scalars().all() == []
+        theirs = (await db.execute(
+            select(APIToken).where(APIToken.token_uuid == "apitoken_theirs").execution_options(populate_existing=True)
+        )).scalars().one()
+        assert theirs.is_active is False
+        invitation = (await db.execute(
+            select(OrgInvitation).where(OrgInvitation.invitation_uuid == "invitation_theirs")
+            .execution_options(populate_existing=True)
+        )).scalars().one()
+        assert invitation.status == InvitationStatus.REVOKED.value
 
         still_exists = (await db.execute(select(User).where(User.id == second_user.id))).scalars().first()
         assert still_exists is not None

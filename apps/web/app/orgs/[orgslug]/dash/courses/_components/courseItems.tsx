@@ -9,12 +9,14 @@ import AuthenticatedClientElement from '@components/Security/AuthenticatedClient
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import SharedCourseCard from '@components/Objects/Thumbnails/CourseCard'
 import { AvatarStack, Chip, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
+import SharedChip from '@components/Dashboard/Shared/SharedChip'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getCourseThumbnailMediaDirectory, getUserAvatarMediaDirectory } from '@services/media/media'
 import { getCourseMetadata, getCourseRights } from '@services/courses/courses'
 import { queryKeys } from '@/lib/query/keys'
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'
-import { CourseActionsMenu, DashCourse, cleanCourseUuid, courseEditorHref } from './courseActions'
+import { useCanEditContent } from '@/hooks/useCanEditContent'
+import { CourseActionsMenu, DashCourse, cleanCourseUuid, courseEditorHref, coursePublicHref } from './courseActions'
 
 // Desktop table layout, the same subgrid trick as the assignments list: the
 // card is the grid and every row spans it, so columns line up across rows.
@@ -50,14 +52,14 @@ function authorsOf(course: DashCourse) {
 
 // Warm the editor before the click: its route, the course structure and the
 // rights check it waits on, so opening a course feels instant.
-function useWarmEditor(course: DashCourse, orgslug: string) {
+function useWarmEditor(course: DashCourse, orgslug: string, editable: boolean) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
   const warmed = React.useRef(false)
   return React.useCallback(() => {
-    if (warmed.current || !accessToken) return
+    if (warmed.current || !accessToken || !editable) return
     warmed.current = true
     const uuid = cleanCourseUuid(course.course_uuid)
     prefetchRouteFull(router, courseEditorHref(orgslug, course))
@@ -72,7 +74,7 @@ function useWarmEditor(course: DashCourse, orgslug: string) {
       queryFn: () => getCourseRights(`course_${uuid}`, accessToken),
       staleTime: 60_000,
     })
-  }, [accessToken, course, orgslug, queryClient, router])
+  }, [accessToken, course, editable, orgslug, queryClient, router])
 }
 
 export function StatusChip({ published }: { published?: boolean }) {
@@ -125,8 +127,9 @@ function SelectBox({
 
 export function CourseCard({ course, orgslug, orgUuid, selected, selectable, onToggleSelect, onChanged }: ItemProps) {
   const { t } = useTranslation()
-  const warm = useWarmEditor(course, orgslug)
-  const href = courseEditorHref(orgslug, course)
+  const editable = useCanEditContent('courses')(course)
+  const warm = useWarmEditor(course, orgslug, editable)
+  const href = editable ? courseEditorHref(orgslug, course) : coursePublicHref(orgslug, course)
   const quickLink =
     'h-8 w-8 inline-flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors'
 
@@ -139,7 +142,7 @@ export function CourseCard({ course, orgslug, orgUuid, selected, selectable, onT
       onWarm={warm}
       badges={
         <>
-          <StatusChip published={course.published} />
+          {editable ? <StatusChip published={course.published} /> : <SharedChip />}
           {!course.public && (
             <span
               title={t('courses.private')}
@@ -151,7 +154,7 @@ export function CourseCard({ course, orgslug, orgUuid, selected, selectable, onT
         </>
       }
       topStart={
-        selectable ? (
+        selectable && editable ? (
           <SelectBox selected={selected} onToggle={(shift) => onToggleSelect(course.course_uuid, shift)} className="shadow-sm" />
         ) : undefined
       }
@@ -160,7 +163,7 @@ export function CourseCard({ course, orgslug, orgUuid, selected, selectable, onT
           <CourseActionsMenu course={course} orgslug={orgslug} onChanged={onChanged} />
         </AuthenticatedClientElement>
       }
-      footerEnd={
+      footerEnd={editable && (
         <>
           <Link
             prefetch={false}
@@ -175,15 +178,16 @@ export function CourseCard({ course, orgslug, orgUuid, selected, selectable, onT
             <SlidersHorizontal size={15} />
           </Link>
         </>
-      }
+      )}
     />
   )
 }
 
 export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onToggleSelect, onChanged }: ItemProps) {
   const { t, i18n } = useTranslation()
-  const warm = useWarmEditor(course, orgslug)
-  const href = courseEditorHref(orgslug, course)
+  const editable = useCanEditContent('courses')(course)
+  const warm = useWarmEditor(course, orgslug, editable)
+  const href = editable ? courseEditorHref(orgslug, course) : coursePublicHref(orgslug, course)
   const updated = formatRelative(course.update_date, i18n.language)
   const authors = authorsOf(course)
 
@@ -196,7 +200,7 @@ export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onTo
       } ${COURSE_ROW_GRID}`}
     >
       <div className="flex items-center">
-        {selectable ? (
+        {selectable && editable ? (
           <SelectBox selected={selected} onToggle={(shift) => onToggleSelect(course.course_uuid, shift)} />
         ) : (
           <span className="w-5" />
@@ -224,14 +228,14 @@ export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onTo
             {course.description || t('dashboard.courses.home.no_description')}
           </p>
           <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
-            <StatusChip published={course.published} />
+            {editable ? <StatusChip published={course.published} /> : <SharedChip />}
             <VisibilityChip isPublic={course.public} />
           </div>
         </div>
       </div>
 
       <div className="hidden lg:block">
-        <StatusChip published={course.published} />
+        {editable ? <StatusChip published={course.published} /> : <SharedChip />}
       </div>
       <div className="hidden lg:block">
         <VisibilityChip isPublic={course.public} />
@@ -244,14 +248,16 @@ export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onTo
       </div>
 
       <div className="flex items-center gap-1 justify-end shrink-0">
-        <Link
-          prefetch={false}
-          href={courseEditorHref(orgslug, course, 'content')}
-          className={buttonClass('secondary', 'sm', 'hidden sm:inline-flex')}
-        >
-          <PencilSimpleLine size={14} />
-          {t('dashboard.courses.home.edit')}
-        </Link>
+        {editable && (
+          <Link
+            prefetch={false}
+            href={courseEditorHref(orgslug, course, 'content')}
+            className={buttonClass('secondary', 'sm', 'hidden sm:inline-flex')}
+          >
+            <PencilSimpleLine size={14} />
+            {t('dashboard.courses.home.edit')}
+          </Link>
+        )}
         <AuthenticatedClientElement action="update" ressourceType="courses" checkMethod="roles" orgId={course.org_id}>
           <CourseActionsMenu course={course} orgslug={orgslug} onChanged={onChanged} />
         </AuthenticatedClientElement>

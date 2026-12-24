@@ -9,6 +9,7 @@ import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { queryKeys } from '@/lib/query/keys'
 import { keepOrder, recentWithFallback, useVisitedCourses, type RecentCourse } from '@/lib/dash/recentCourses'
+import { useCanEditContent } from '@/hooks/useCanEditContent'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { usePlan } from '@components/Hooks/usePlan'
@@ -162,16 +163,19 @@ function DashLeftMenu() {
 
   // ── Courses: the ones opened last, then the newest to fill the list ──────
   const token = session?.data?.tokens?.access_token
-  const latestCourses = useQuery<RecentCourse[]>({
+  const latestCourses = useQuery<(RecentCourse & { authors?: any[] })[]>({
     queryKey: [...queryKeys.courses.list(org?.slug || ''), 'recent', 8],
     // The dashboard's list, like the Courses page, not the whole catalog.
     queryFn: () => apiFetch(`${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8?assigned_only=true`, token),
     enabled: !!org?.slug && !!token,
     staleTime: 60_000,
   })
+  // These rows open the editor, so courses only shared with a group stay out.
+  const canEditCourse = useCanEditContent('courses')
+  const editable = (latestCourses.data ?? []).filter(canEditCourse)
   const visited = useVisitedCourses(org?.id, session?.data?.user?.id)
   const [courseOrder, setCourseOrder] = useState<string[]>([])
-  const courses = keepOrder(courseOrder, recentWithFallback(visited, latestCourses.data ?? [], RECENT_COURSES), (c) => c.course_uuid)
+  const courses = keepOrder(courseOrder, recentWithFallback(visited, editable, RECENT_COURSES), (c) => c.course_uuid)
   const nextOrder = courses.map((c) => c.course_uuid)
   if (nextOrder.join() !== courseOrder.join()) setCourseOrder(nextOrder)
   const [coursesOpen, toggleCourses] = useSidebarOpen('courses', true)

@@ -5528,6 +5528,7 @@
     "minutes_ago": "{{count}} minutes ago"
   },
   "dashboard": {
+    "shared": "Shared",
     "nav": {
       "sidebar_navigation": "Dashboard sidebar navigation",
       "mobile_navigation": "Dashboard mobile navigation",
@@ -12103,6 +12104,8 @@
       "access_read": "Read only",
       "disconnect": "Disconnect",
       "toasts": {
+        "publish_on": "{{app}} can now publish without asking",
+        "publish_off": "{{app}} asks before publishing again",
         "enabled": "AI app connections turned on",
         "disabled": "AI app connections turned off",
         "disconnected": "{{app}} disconnected",
@@ -12116,7 +12119,13 @@
       "toolsets_hint": "If an app limits how many tools it loads, add ?toolsets=essentials (or authoring, admin) to the URL, or pick groups such as ?toolsets=courses,content (also: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Search and reading tools are always included.",
       "access_admin": "Admin",
       "also_covers": "Also connected to {{orgs}}",
-      "covers_future": "includes organizations you join later"
+      "covers_future": "includes organizations you join later",
+      "publish_toggle": "Publish without asking me",
+      "publishes_unasked": "Publishes without asking",
+      "publish_title": "Let {{app}} publish without asking?",
+      "publish_message": "In this organization, it can publish, unpublish and make courses, learning paths and podcasts public, and change live courses, without asking you each time. The pages and comments it reads can influence what it does, so turn this on only for an app you keep an eye on.",
+      "publish_still_asks": "It still asks before deleting anything, changing people, roles or organization settings, finalizing grades, or adding embedded code and outside files.",
+      "publish_confirm": "Turn on"
     },
     "tab_bar": {
       "scroll_left": "Scroll tabs left",

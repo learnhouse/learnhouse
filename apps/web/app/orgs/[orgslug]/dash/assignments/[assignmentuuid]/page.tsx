@@ -13,7 +13,7 @@ import toast from 'react-hot-toast';
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { updateActivity } from '@services/courses/activities';
-import { getAllOrgCourses } from '@services/courses/courses';
+import { dashCoursesQuery } from '@/lib/query/dashQueries';
 import { getUriWithOrg } from '@services/config/config';
 // Lazy Loading
 import dynamic from 'next/dynamic';
@@ -266,10 +266,8 @@ function AssignmentTitle() {
     // Same query (and cache entry) the assignments list uses, so coming from
     // there this is free; it only provides the course's display name.
     const { data: courses } = useQuery({
-        queryKey: queryKeys.courses.dashAll(org?.slug ?? ''),
-        queryFn: () => getAllOrgCourses(org.slug, access_token),
+        ...dashCoursesQuery(org?.slug ?? '', access_token),
         enabled: !!(org?.slug && access_token),
-        staleTime: 60_000,
     })
     const course = Array.isArray(courses) ? courses.find((c: any) => c.course_uuid === courseUuid) : null
 
