@@ -12,7 +12,7 @@ import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
 import type { WebhookEndpoint } from '@services/webhooks/webhooks'
 import { isFeatureAvailable } from '@services/plans/plans'
-import { blockedState, countState, type IntegrationState, type IntegrationStates } from './types'
+import { blockedState, countState, isLiveToken, type IntegrationState, type IntegrationStates } from './types'
 
 const list = <T,>(data: T[] | undefined): T[] => (Array.isArray(data) ? data : [])
 
@@ -69,7 +69,7 @@ export function useIntegrationStates(): IntegrationStates {
     scorm: blockedState(scorm, true, noQuery, 'business') ?? ALWAYS,
     website_tags: countState(list(org?.scripts?.scripts).length),
     webhooks: blockedState(webhooks, isOrgStaff, webhooksQ, 'pro') ?? countState(list(webhooksQ.data).filter((w) => w.is_active).length),
-    api: blockedState(api, isOrgStaff, tokensQ, 'pro') ?? countState(list(tokensQ.data).filter((tk) => tk.is_active).length),
+    api: blockedState(api, isOrgStaff, tokensQ, 'pro') ?? countState(list(tokensQ.data).filter((tk) => isLiveToken(tk)).length),
     sso: blockedState(sso, canManageOrg, ssoQ, 'business') ?? { status: ssoQ.data?.enabled ? 'on' : 'off' },
   }
 }
