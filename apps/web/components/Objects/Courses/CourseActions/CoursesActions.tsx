@@ -91,6 +91,9 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
 
   // Clean up course UUID by removing 'course_' prefix if it exists
   const cleanCourseUuid = course.course_uuid?.replace('course_', '');
+  // Come back to this course after signing up or logging in; people sent to
+  // the org home rarely found the course again.
+  const signupHref = getUriWithOrg(orgslug, withNextParam('/signup', `/course/${cleanCourseUuid}`));
   const resourceUuid = cleanCourseUuid ? `course_${cleanCourseUuid}` : null;
 
   const isStarted = trailData?.runs?.find(
@@ -177,15 +180,13 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
         reason: 'unauthenticated',
         intended_action: isStarted ? 'leave_course' : 'start_course',
       })
-      // Come back to this course after signing up or logging in; it used to
-      // drop people on the org home, and most never found the course again.
-      router.push(getUriWithOrg(orgslug, withNextParam('/signup', `/course/${cleanCourseUuid}`)))
+      router.push(signupHref)
       return
     }
 
     // Check if user is part of the organization
     if (!isUserPartOfTheOrg) {
-      router.push(getUriWithOrg(orgslug, withNextParam('/signup', `/course/${cleanCourseUuid}`)))
+      router.push(signupHref)
       return
     }
 
@@ -237,7 +238,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
 
   const handleApplyToContribute = async () => {
     if (!session.data?.user) {
-      router.push(getUriWithOrg(orgslug, '/signup'))
+      router.push(signupHref)
       return
     }
 
@@ -288,7 +289,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
           size="sm"
           variant="ghost"
           icon={<PencilSimpleLine size={13} />}
-          onClick={() => router.push(getUriWithOrg(orgslug, '/signup'))}
+          onClick={() => router.push(signupHref)}
           aria-label={t('auth.sign_up_to_contribute')}
         >
           {t('auth.authenticate_to_contribute')}
@@ -392,7 +393,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
             <p className="mt-0.5 text-xs text-neutral-500">{t('courses.join_org_required_description')}</p>
           </div>
         </div>
-        <a href={getUriWithOrg(orgslug, '/signup')} className={buttonClass('primary', 'lg', 'w-full mt-4')}>
+        <a href={signupHref} className={buttonClass('primary', 'lg', 'w-full mt-4')}>
           <UserPlus size={15} />
           {t('courses.join_organization')}
         </a>
