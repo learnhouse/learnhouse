@@ -33,6 +33,8 @@ function memoryApi() {
   // 'down': the API can't be reached; 'error': it answers 502
   const roles = new Map<number, 'editor' | 'viewer' | 'down' | 'error' | null>()
   const puts: Array<{ uuid: string; body: PutStateBody; at: number }> = []
+  // `down`: saves fail; `hold`: saves wait for it before they are applied
+  const saves = { down: false, hold: null as Promise<void> | null }
   const api: ActivityApi = {
     async getState(uuid) {
       const a = activities.get(uuid)
@@ -41,6 +43,8 @@ function memoryApi() {
     },
     async putState(uuid, body) {
       puts.push({ uuid, body, at: Date.now() })
+      if (saves.hold) await saves.hold
+      if (saves.down) return { status: 503 }
       const a = activities.get(uuid)
       if (!a) return { status: 404 }
       if (body.base_version !== a.version) return { status: 409 }
@@ -53,16 +57,22 @@ function memoryApi() {
       return { status: 200, current_version: a.version, version_number: body.checkpoint ? a.version : null }
     },
   }
-  return { api, activities, roles, puts }
+  return { api, activities, roles, puts, saves }
 }
 
 const noCache: ActivityCache = { get: async () => null, set: async () => {}, delete: async () => {} }
 
 const token = (sub: number) => jwt.sign({ sub }, SECRET, { algorithm: 'HS256', expiresIn: '1h' })
 
-async function startServer(opts: { debounceMs: number; maxDebounceMs: number }) {
+async function startServer(opts: { debounceMs: number; maxDebounceMs: number; retryDelayMs?: number }) {
   const mem = memoryApi()
-  const rooms = createActivityRooms({ api: mem.api, cache: noCache, maxYdocBytes: 5 * 1024 * 1024, log: quietLog })
+  const rooms = createActivityRooms({
+    api: mem.api,
+    cache: noCache,
+    maxYdocBytes: 5 * 1024 * 1024,
+    retryDelayMs: opts.retryDelayMs,
+    log: quietLog,
+  })
   const { kind } = createActivityKind(
     {
       apiUrl: 'http://api.invalid',
@@ -469,5 +479,79 @@ describe('collab server: persistence timing', () => {
     await server.collab.destroy()
     assert.ok(sameDocument(server.mem.activities.get(UUID)!.content as PMNode, doc('x', 'before shutdown')))
     a.provider.destroy()
+  })
+})
+
+describe('collab server: closing while saves are failing or in flight', () => {
+  const docs = (server: Started) => server.collab.server.hocuspocus.documents
+
+  async function start(retryDelayMs: number) {
+    const server = await startServer({ debounceMs: 10_000, maxDebounceMs: 30_000, retryDelayMs })
+    server.mem.activities.set(UUID, { content: doc('x'), version: 1, ydoc: null, ydocVersion: null })
+    server.mem.roles.set(1, 'editor')
+    return server
+  }
+
+  async function editAndLeave(server: Started, text: string) {
+    const a = await connect(server, 1)
+    appendParagraph(a, text)
+    await waitFor(() => server.rooms.inspect(UUID)?.dirty === true, 3000, 'edit received')
+    a.provider.destroy()
+    await waitFor(() => !docs(server).has(ROOM), 3000, 'unload')
+  }
+
+  it('saves the last edits once the API is back, with nobody on the page', async () => {
+    const server = await start(20)
+    server.mem.saves.down = true
+    await editAndLeave(server, 'typed during the outage')
+    assert.ok(sameDocument(server.mem.activities.get(UUID)!.content as PMNode, doc('x')))
+    server.mem.saves.down = false
+    await waitFor(() => server.rooms.inspect(UUID) === null, 3000, 'room saved and released')
+    assert.ok(sameDocument(server.mem.activities.get(UUID)!.content as PMNode, doc('x', 'typed during the outage')))
+    await server.collab.destroy()
+  })
+
+  it('shows the unsaved edits to whoever reopens the page', async () => {
+    const server = await start(60_000)
+    server.mem.saves.down = true
+    await editAndLeave(server, 'typed during the outage')
+    server.mem.saves.down = false
+    const b = await connect(server, 1)
+    assert.ok(sameDocument(json(b), doc('x', 'typed during the outage')))
+    await waitFor(() => server.mem.activities.get(UUID)!.version === 2, 3000, 'saved on reopening')
+    b.provider.destroy()
+    await server.collab.destroy()
+  })
+
+  it('makes a last attempt on shutdown', async () => {
+    const server = await start(60_000)
+    server.mem.saves.down = true
+    await editAndLeave(server, 'typed during the outage')
+    server.mem.saves.down = false
+    await server.collab.destroy()
+    assert.ok(sameDocument(server.mem.activities.get(UUID)!.content as PMNode, doc('x', 'typed during the outage')))
+  })
+
+  it('saves what is typed after a refresh during a save', async () => {
+    const server = await start(20)
+    let release = () => {}
+    server.mem.saves.hold = new Promise((resolve) => (release = resolve))
+    // Opening the page stores its document; the refresh lands during that save
+    const a = await connect(server, 1)
+    await waitFor(() => server.mem.puts.length === 1, 3000, 'save in flight')
+    a.provider.destroy()
+    await waitFor(() => !docs(server).has(ROOM), 3000, 'unload')
+    const refreshed = connect(server, 1)
+    await new Promise((r) => setTimeout(r, 100))
+    server.mem.saves.hold = null
+    release()
+    const b = await refreshed
+    await new Promise((r) => setTimeout(r, 50))
+    appendParagraph(b, 'typed after the refresh')
+    await waitFor(() => server.rooms.inspect(UUID)?.dirty === true, 3000, 'edit recorded')
+    b.provider.destroy()
+    await waitFor(() => server.mem.activities.get(UUID)!.version === 2, 3000, 'saved')
+    assert.ok(sameDocument(server.mem.activities.get(UUID)!.content as PMNode, doc('x', 'typed after the refresh')))
+    await server.collab.destroy()
   })
 })
