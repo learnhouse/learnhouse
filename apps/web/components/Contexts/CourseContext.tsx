@@ -66,7 +66,10 @@ export const useDebounceManager = () => debounceManager
 // Types for better type safety
 export interface CourseState {
   courseStructure: any
-  courseOrder: any
+  // The outline before the moves that wait for Save, or null without any.
+  outlineBase: any[] | null
+  // Counts the edits, so a save only settles the ones it has sent.
+  edits: number
   pendingChanges: Partial<any> // Track pending changes separately
   unsyncedChanges: Partial<any> // Immediate changes not yet debounce-merged into courseStructure
   isSaved: boolean
@@ -79,7 +82,8 @@ export interface CourseState {
 
 export type CourseAction =
   | { type: 'setCourseStructure'; payload: any }
-  | { type: 'setCourseOrder'; payload: any }
+  // Chapters or activities put in another place, until Save.
+  | { type: 'moveOutline'; payload: any[] }
   | { type: 'updateField'; payload: { field: string; value: any } } // New: granular field update
   // Server-confirmed change (publish toggle, rename already saved): update the
   // structure without marking anything unsaved.
@@ -89,12 +93,13 @@ export type CourseAction =
   | { type: 'mergePendingChanges'; payload: Partial<any> } // New: merge pending changes
   | { type: 'setUnsyncedChanges'; payload: Partial<any> } // Immediate changes buffer
   | { type: 'clearUnsyncedChanges' }
-  | { type: 'setIsSaved' }
+  // Up to the edit that was sent: a later one still waits.
+  | { type: 'setIsSaved'; payload?: number }
   | { type: 'setIsNotSaved' }
   | { type: 'setIsLoaded' }
   | { type: 'setSaving'; payload: boolean }
   | { type: 'setSaveError'; payload: string | null }
-  | { type: 'commitChanges' } // New: commit pending changes to courseStructure
+  | { type: 'commitChanges'; payload?: number } // New: commit pending changes to courseStructure
   | { type: 'rollbackChanges' } // New: discard pending changes
   | { type: 'syncFromServer'; payload: { data: any; timestamp: number } } // New: sync from server
 
@@ -152,7 +157,8 @@ export function CourseProvider({
 
   const initialState: CourseState = useMemo(() => ({
     courseStructure: effectiveData || { course_uuid: courseuuid },
-    courseOrder: {},
+    outlineBase: null,
+    edits: 0,
     pendingChanges: {},
     unsyncedChanges: {},
     isSaved: true,
@@ -313,8 +319,14 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
         pendingChanges: {}, // Clear pending changes when structure is set
       }
 
-    case 'setCourseOrder':
-      return { ...state, courseOrder: action.payload }
+    case 'moveOutline':
+      return {
+        ...state,
+        courseStructure: { ...state.courseStructure, chapters: action.payload },
+        outlineBase: state.outlineBase ?? state.courseStructure.chapters,
+        isSaved: false,
+        edits: state.edits + 1,
+      }
 
     case 'updateField':
       return {
@@ -324,6 +336,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
           [action.payload.field]: action.payload.value,
         },
         isSaved: false,
+        edits: state.edits + 1,
       }
 
     case 'patchStructure':
@@ -337,8 +350,11 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
         ...state,
         courseStructure: {
           ...state.courseStructure,
-          chapters: mergeOutline(state.courseStructure.chapters ?? [], action.payload),
+          chapters: state.outlineBase
+            ? mergeOutline(state.courseStructure.chapters ?? [], action.payload, state.outlineBase)
+            : action.payload,
         },
+        outlineBase: state.outlineBase && action.payload,
       }
 
     case 'mergePendingChanges': {
@@ -368,6 +384,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       return { ...state, unsyncedChanges: {} }
 
     case 'commitChanges':
+      if (action.payload !== undefined && action.payload !== state.edits) return state
       // Commit pending changes to courseStructure
       return {
         ...state,
@@ -409,10 +426,11 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       }
 
     case 'setIsSaved':
-      return { ...state, isSaved: true, pendingChanges: {}, unsyncedChanges: {} }
+      if (action.payload !== undefined && action.payload !== state.edits) return state
+      return { ...state, isSaved: true, pendingChanges: {}, unsyncedChanges: {}, outlineBase: null }
 
     case 'setIsNotSaved':
-      return { ...state, isSaved: false }
+      return { ...state, isSaved: false, edits: state.edits + 1 }
 
     case 'setIsLoaded':
       return { ...state, isLoading: false }

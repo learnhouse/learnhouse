@@ -78,15 +78,17 @@ function ChapterElement(props: ChapterElementProps) {
     try {
       // The server deletes what it has in this chapter: tell it first about an
       // activity that was moved out of here and still waits for Save.
-      if (!course.isSaved) {
+      if (course.outlineBase) {
         await updateCourseOrderStructure(props.course_uuid, outlineOrder(course.courseStructure.chapters), access_token)
       }
-      await deleteChapter(props.chapter.id, access_token)
+      // And only what is on screen may go: with anything else in it, nothing does.
+      await deleteChapter(props.chapter.id, access_token, activities.map((a: any) => a.id))
       await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
       await revalidateTags(['courses'], props.orgslug)
       router.refresh()
-    } catch {
-      toast.error(t('common.error_request'))
+    } catch (error: any) {
+      toast.error(error?.status === 409 ? error.message : t('common.error_request'))
+      queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
     }
   }
 

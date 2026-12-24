@@ -1,5 +1,5 @@
-from typing import List
-from fastapi import APIRouter, Depends, Request
+from typing import List, Optional
+from fastapi import APIRouter, Depends, Query, Request
 from src.core.events.database import get_db_session
 from src.db.courses.chapters import (
     ChapterCreate,
@@ -197,12 +197,18 @@ async def api_update_coursechapter(
         200: {"description": "Chapter deleted successfully"},
         403: {"description": "User lacks permission to delete this chapter"},
         404: {"description": "Chapter not found"},
-        409: {"description": "Chapter does not exist"},
+        409: {"description": "The chapter has an activity that `holding` does not name; nothing was deleted"},
     },
 )
 async def api_delete_coursechapter(
     request: Request,
     chapter_id: int,
+    holding: Optional[str] = Query(
+        default=None,
+        max_length=20_000,
+        pattern=r"^[0-9]*(,[0-9]+)*$",
+        description="Ids of the activities you know the chapter has, separated by commas (empty for none). When it has another one, nothing is deleted. Leave it out to delete whatever it has.",
+    ),
     current_user: PublicUser = Depends(get_current_user),
     db_session=Depends(get_db_session),
 ):
@@ -210,7 +216,8 @@ async def api_delete_coursechapter(
     Delete CourseChapters by ID
     """
 
-    return await delete_chapter(request, chapter_id, current_user, db_session)
+    known = None if holding is None else {int(i) for i in holding.split(",") if i}
+    return await delete_chapter(request, chapter_id, current_user, db_session, holding=known)
 
 
 @router.get(

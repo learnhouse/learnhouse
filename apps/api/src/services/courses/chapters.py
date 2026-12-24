@@ -234,7 +234,10 @@ async def delete_chapter(
     chapter_id: int,
     current_user: PublicUser | AnonymousUser,
     db_session: AsyncSession,
+    holding: set[int] | None = None,
 ):
+    """Delete a chapter with its activities. With `holding`, the activities the
+    caller knows it has, one it does not know refuses the whole deletion."""
     statement = select(Chapter).where(Chapter.id == chapter_id)
     chapter = (await db_session.execute(statement)).scalars().first()
 
@@ -244,7 +247,7 @@ async def delete_chapter(
         )
 
     # RBAC check: permissions are held at the course level, not the chapter level
-    statement = select(Course).where(Course.id == chapter.course_id)
+    statement = select(Course).where(Course.id == chapter.course_id).with_for_update(key_share=True)
     course = (await db_session.execute(statement)).scalars().first()
     if not course:
         raise HTTPException(
@@ -252,9 +255,17 @@ async def delete_chapter(
         )
     await check_resource_access(request, db_session, current_user, course.course_uuid, AccessAction.DELETE)
 
+    # Held until the end, so nothing is moved or added into it meanwhile.
+    await db_session.execute(select(Chapter.id).where(Chapter.id == chapter.id).with_for_update())
+
     # Remove all linked chapter activities
     statement = select(ChapterActivity).where(ChapterActivity.chapter_id == chapter.id)
     chapter_activities = (await db_session.execute(statement)).scalars().all()
+    if holding is not None and any(ca.activity_id not in holding for ca in chapter_activities):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This chapter has activities you haven't seen yet. Nothing was deleted.",
+        )
 
     # The activities go with their chapter, the same way delete_activity
     # removes one (content files, then the row). Only unlinking them left them
@@ -689,7 +700,9 @@ async def reorder_chapters_and_activities(
     current_user: PublicUser,
     db_session: AsyncSession,
 ):
-    statement = select(Course).where(Course.course_uuid == course_uuid)
+    # One order at a time, chapters and activities together: two saves that
+    # cross must not leave the chapters of one with the activities of the other.
+    statement = select(Course).where(Course.course_uuid == course_uuid).with_for_update(key_share=True)
     course = (await db_session.execute(statement)).scalars().first()
 
     if not course:
@@ -767,7 +780,7 @@ async def reorder_chapters_and_activities(
     for index, cc in enumerate(left_out, start=len(chapters_order.chapter_order_by_ids)):
         cc.order = index
         db_session.add(cc)
-    await db_session.commit()
+    await db_session.flush()
 
     ###########
     # Activities
@@ -798,15 +811,19 @@ async def reorder_chapters_and_activities(
         )).scalars().all()
         activity_owner_map = {a.id: a for a in rows}
 
-    # Track which activities we want to keep
+    # Track which activities we want to keep, the ones put in another chapter,
+    # and the next free place in each chapter
     activities_to_keep = set()
+    moved_ids = set()
+    place: Counter = Counter()
 
     # Update or create chapter activities based on new order
     for chapter_order in chapters_order.chapter_order_by_ids:
         if chapter_order.chapter_id in gone_chapter_ids:
             continue
-        for index, activity_order in enumerate(chapter_order.activities_order_by_ids):
+        for activity_order in chapter_order.activities_order_by_ids:
             activity_key = (chapter_order.chapter_id, activity_order.activity_id)
+            index = place[chapter_order.chapter_id]
 
             if activity_key in existing_activity_map:
                 activities_to_keep.add(activity_key)
@@ -827,6 +844,7 @@ async def reorder_chapters_and_activities(
                         ),
                     )
                 activities_to_keep.add(activity_key)
+                moved_ids.add(activity_order.activity_id)
                 # Create new chapter activity
                 chapter_activity = ChapterActivity(
                     chapter_id=chapter_order.chapter_id,
@@ -838,19 +856,18 @@ async def reorder_chapters_and_activities(
                     order=index,
                 )
                 db_session.add(chapter_activity)
+            place[chapter_order.chapter_id] += 1
 
-    # An activity placed in another chapter leaves the one it was in. One the
-    # list does not name stays in its chapter, after the ones it does.
-    placed_ids = {activity_id for _, activity_id in activities_to_keep}
-    after = Counter(chapter_id for chapter_id, _ in activities_to_keep)
+    # An activity put in another chapter leaves the one it was in. Anything else
+    # the list does not name stays in its chapter, after the ones it does.
     for ca in sorted(existing_chapter_activities, key=lambda ca: ca.order):
         if (ca.chapter_id, ca.activity_id) in activities_to_keep:
             continue
-        if ca.activity_id in placed_ids:
+        if ca.activity_id in moved_ids:
             await db_session.delete(ca)
             continue
-        ca.order = after[ca.chapter_id]
-        after[ca.chapter_id] += 1
+        ca.order = place[ca.chapter_id]
+        place[ca.chapter_id] += 1
         db_session.add(ca)
     await db_session.commit()
     audit_event(

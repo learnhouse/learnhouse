@@ -21826,6 +21826,26 @@
               "type": "integer",
               "title": "Chapter Id"
             }
+          },
+          {
+            "name": "holding",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "pattern": "^[0-9]*(,[0-9]+)*$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ids of the activities you know the chapter has, separated by commas (empty for none). When it has another one, nothing is deleted. Leave it out to delete whatever it has.",
+              "title": "Holding"
+            },
+            "description": "Ids of the activities you know the chapter has, separated by commas (empty for none). When it has another one, nothing is deleted. Leave it out to delete whatever it has."
           }
         ],
         "responses": {
@@ -21844,7 +21864,7 @@
             "description": "Chapter not found"
           },
           "409": {
-            "description": "Chapter does not exist"
+            "description": "The chapter has an activity that `holding` does not name; nothing was deleted"
           },
           "422": {
             "description": "Validation Error",

@@ -47129,7 +47129,10 @@ export interface operations {
     };
     api_delete_coursechapter_api_v1_chapters__chapter_id__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Ids of the activities you know the chapter has, separated by commas (empty for none). When it has another one, nothing is deleted. Leave it out to delete whatever it has. */
+                holding?: string | null;
+            };
             header?: never;
             path: {
                 chapter_id: number;
@@ -47161,7 +47164,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Chapter does not exist */
+            /** @description The chapter has an activity that `holding` does not name; nothing was deleted */
             409: {
                 headers: {
                     [name: string]: unknown;

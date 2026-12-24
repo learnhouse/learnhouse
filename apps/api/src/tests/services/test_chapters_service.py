@@ -217,6 +217,20 @@ class TestDeleteChapter:
         )
 
     @pytest.mark.asyncio
+    async def test_delete_chapter_refuses_what_the_caller_has_not_seen(
+        self, db, chapter, activity, admin_user, mock_request
+    ):
+        chapter_id, activity_id = chapter.id, activity.id
+        with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
+            with pytest.raises(HTTPException) as refused:
+                await delete_chapter(mock_request, chapter_id, admin_user, db, holding=set())
+            assert refused.value.status_code == 409
+            assert await db.get(Activity, activity_id) is not None
+            # One it knows that is not there any more is fine.
+            await delete_chapter(mock_request, chapter_id, admin_user, db, holding={activity_id, 987654})
+        assert await db.get(Chapter, chapter_id) is None
+
+    @pytest.mark.asyncio
     async def test_delete_chapter_missing_raises(
         self, db, admin_user, mock_request
     ):
@@ -467,14 +481,12 @@ class TestReorderChaptersAndActivities:
         remaining_chapters = (await db.execute(
             select(CourseChapter).where(CourseChapter.course_id == course.id)
         )).scalars().all()
-        # The other chapter stays, after the one that was named. The activity is
-        # only in the chapter that names it.
+        # The other chapter stays, after the one that was named, with what it has.
         assert {cc.chapter_id: cc.order for cc in remaining_chapters} == {chapter.id: 0, extra_chapter.id: 1}
         remaining_activities = (await db.execute(
             select(ChapterActivity).where(ChapterActivity.course_id == course.id)
         )).scalars().all()
-        assert len(remaining_activities) == 1
-        assert remaining_activities[0].chapter_id == chapter.id
+        assert {ca.chapter_id for ca in remaining_activities} == {chapter.id, extra_chapter.id}
 
     @pytest.mark.asyncio
     async def test_reorder_with_a_list_older_than_the_course(
@@ -523,7 +535,7 @@ class TestReorderChaptersAndActivities:
             return {"chapter_id": in_chapter, "activities_order_by_ids": [{"activity_id": i} for i in ids]}
 
         payload = ChapterUpdateOrder.model_validate({"chapter_order_by_ids": [
-            listed(second, moved, taken_out, 987654), listed(chapter_id, known), listed(987654, known),
+            listed(second, 987654, taken_out, moved), listed(chapter_id, known), listed(987654, known),
         ]})
         with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
             await reorder_chapters_and_activities(mock_request, course_uuid, payload, admin_user, db)
@@ -533,11 +545,11 @@ class TestReorderChaptersAndActivities:
         )).scalars().all()
         assert chapters == [second, chapter_id, new_chapter]
         links = (await db.execute(
-            select(ChapterActivity.chapter_id, ChapterActivity.activity_id).where(ChapterActivity.course_id == course_id)
-            .order_by(ChapterActivity.chapter_id, ChapterActivity.order)
+            select(ChapterActivity.chapter_id, ChapterActivity.order, ChapterActivity.activity_id)
+            .where(ChapterActivity.course_id == course_id)
         )).all()
-        placed = {cid: [a for c, a in links if c == cid] for cid in chapters}
-        assert placed == {second: [moved, new, newer], chapter_id: [known], new_chapter: []}
+        placed = {cid: sorted((o, a) for c, o, a in links if c == cid) for cid in chapters}
+        assert placed == {second: [(0, moved), (1, new), (2, newer)], chapter_id: [(0, known)], new_chapter: []}
 
     @pytest.mark.asyncio
     async def test_reorder_creates_missing_links(
