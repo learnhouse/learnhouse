@@ -400,7 +400,7 @@ export function BulkActionBar({
   const { t } = useTranslation()
   if (count === 0) return null
   return (
-    <div className="fixed bottom-5 inset-x-0 z-40 flex justify-center px-4 pointer-events-none">
+    <div data-page-bar className="fixed bottom-5 inset-x-0 z-40 flex justify-center px-4 pointer-events-none lg:end-[var(--lh-page-shift,0px)]">
       <div className="pointer-events-auto flex flex-wrap items-center gap-1.5 max-w-full rounded-2xl bg-neutral-900 text-white shadow-2xl ring-1 ring-black/10 ps-4 pe-2 py-2 animate-in fade-in slide-in-from-bottom-3 duration-200">
         <span className="text-sm font-semibold tabular-nums pe-2">{label}</span>
         <span className="w-px h-5 bg-white/15 me-1" />
@@ -647,7 +647,7 @@ export function StickySaveBar({
   const { t } = useTranslation()
   if (!visible) return null
   return (
-    <div className="sticky bottom-4 z-30 flex justify-center px-4 mt-6 pointer-events-none">
+    <div data-page-bar className="sticky bottom-4 z-30 flex justify-center px-4 mt-6 pointer-events-none">
       <div className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-neutral-900 text-white shadow-2xl ps-4 pe-2 py-2 animate-in fade-in slide-in-from-bottom-3 duration-200">
         <span className="flex items-center gap-2 text-sm font-medium">
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />

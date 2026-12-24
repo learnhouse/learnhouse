@@ -178,11 +178,6 @@
 }
 
 /* Embed service icons scroll animation */
-@keyframes embed-icons-scroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
 /* Chat bubble pop-in on remote cursors */
 @keyframes bubble-in {
   0% { transform: scale(0.6); opacity: 0; }
@@ -287,9 +282,9 @@
   --radius-lh-control: 0.75rem;
   --radius-lh-card: 1rem;
   --radius-lh-pill: 9999px;
-  --shadow-lh-btn-primary: inset 0 1px 0 rgba(255,255,255,0.08),0 1px 1px rgba(0,0,0,0.08),0 0 0 1px rgba(0,0,0,0.9);
-  --shadow-lh-btn-secondary: 0 1px 1px rgba(0,0,0,0.03),0 0 0 1px rgba(0,0,0,0.07);
-  --shadow-lh-btn-danger: inset 0 1px 0 rgba(255,255,255,0.1),0 1px 1px rgba(159,18,57,0.12),0 0 0 1px rgba(159,18,57,0.6);
+  --shadow-lh-btn-primary: 0 1px 2px rgb(17 17 26 / 0.1),0 2px 6px -2px rgb(17 17 26 / 0.16);
+  --shadow-lh-btn-secondary: 0 0 0 1px rgb(17 17 26 / 0.07),0 1px 2px rgb(17 17 26 / 0.04),0 2px 6px -2px rgb(17 17 26 / 0.08);
+  --shadow-lh-btn-danger: 0 1px 2px rgb(136 19 55 / 0.1),0 2px 6px -2px rgb(225 29 72 / 0.22);
   --shadow-lh-segment: 0 1px 2px rgba(0,0,0,0.08),0 0 0 1px rgba(0,0,0,0.06);
   --shadow-lh-floating: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --spacing-lh-gutter: 1rem;
@@ -345,6 +340,74 @@
 
   .light-shadow {
     @apply shadow-lg shadow-gray-300/15 outline outline-1 outline-neutral-200/30;
+  }
+
+  /* A chapter: white at its name, cooling toward the foot, lifted off the page.
+     Its activities lie on it as a pure white sheet. */
+  .lh-tray {
+    background: linear-gradient(#fff, #f5f6f8);
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.07),
+      0 1px 2px rgb(0 0 0 / 0.04),
+      0 12px 28px -18px rgb(0 0 0 / 0.14);
+  }
+  .lh-tray-sheet {
+    background-color: #fff;
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.07),
+      0 1px 2px rgb(15 23 42 / 0.05),
+      0 8px 16px -10px rgb(15 23 42 / 0.14);
+  }
+  html[data-theme='dark'] .lh-tray {
+    background: linear-gradient(rgb(255 255 255 / 0.045), rgb(255 255 255 / 0.02));
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.07);
+  }
+  html[data-theme='dark'] .lh-tray-sheet {
+    background-color: rgb(255 255 255 / 0.04);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  /* A picked row, and the small bar that says what to do with it. */
+  .lh-row-picked {
+    background-color: #f3f6fc;
+  }
+  .lh-float {
+    background-color: #fff;
+    box-shadow:
+      0 0 0 1px rgb(15 23 42 / 0.08),
+      0 2px 4px rgb(15 23 42 / 0.04),
+      0 16px 32px -12px rgb(15 23 42 / 0.22);
+  }
+  html[data-theme='dark'] .lh-row-picked {
+    background-color: rgb(255 255 255 / 0.07);
+  }
+  html[data-theme='dark'] .lh-float {
+    background-color: #1c1c1f;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      0 16px 32px -12px rgb(0 0 0 / 0.7);
+  }
+
+  /* A small raised tile, like a key: light on top, shade inside the bottom. */
+  .lh-key {
+    background-color: #fff;
+    box-shadow:
+      inset 0 -1px 2px rgb(0 0 0 / 0.02),
+      0 0 0 1px rgb(0 0 0 / 0.06),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    transition: box-shadow 150ms ease;
+  }
+  .lh-key:hover {
+    box-shadow:
+      inset 0 -1px 2px rgb(0 0 0 / 0.02),
+      0 0 0 1px rgb(0 0 0 / 0.1),
+      0 1px 3px rgb(0 0 0 / 0.04);
+  }
+  html[data-theme='dark'] .lh-key {
+    background-color: rgb(255 255 255 / 0.05);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 0 0 1px rgb(255 255 255 / 0.07);
   }
 
   /* Hide scrollbar while maintaining scroll functionality */
@@ -801,32 +864,43 @@
   Shared <Modal> (components/ui/dialog.tsx) animations.
   Centering uses the standalone `translate` CSS property (set inline) instead
   of `transform`; that way the keyframes can animate `translate` + `scale`
-  + `opacity` cleanly, and on exit the modal slides DOWN as it fades.
+  + `opacity` cleanly.
 */
+/* A short, soft focus-in; the same thing backwards on close. */
 @keyframes modalEnter {
-  from { opacity: 0; scale: 0.94; }
-  to   { opacity: 1; scale: 1; }
+  from { opacity: 0; scale: 0.98; }
+  to { opacity: 1; scale: 1; }
 }
 
 @keyframes modalExit {
   from { opacity: 1; scale: 1; }
-  to   { opacity: 0; scale: 0.96; }
+  to { opacity: 0; scale: 0.99; }
 }
 
 /*
   Plain CSS classes so Radix's <Presence> reliably detects the animation
   via getComputedStyle(node).animationName on each state flip.
-
-  Easing: out-expo on enter for a natural spring settle (fast start, soft
-  landing); it feels modern without the cartoonish overshoot of a back-out.
-  Exit uses a sharp ease-in so the close feels instant, not draggy.
 */
 .lh-modal-content[data-state="open"] {
-  animation: modalEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: modalEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .lh-modal-content[data-state="closed"] {
-  animation: modalExit 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: modalExit 130ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-modal-content[data-state="open"] {
+    animation: modalOverlayEnter 160ms ease-out backwards;
+  }
+  .lh-modal-content[data-state="closed"] {
+    animation: modalOverlayExit 130ms ease-in forwards;
+  }
+}
+
+/* Gliding between two views (ui/useSizeMorph.ts): no scrollbar on the way. */
+.lh-modal-content[data-resizing] .lh-modal-body {
+  overflow: hidden;
 }
 
 @keyframes modalOverlayEnter {
@@ -840,11 +914,73 @@
 }
 
 .lh-modal-overlay[data-state="open"] {
-  animation: modalOverlayEnter 160ms ease-out forwards;
+  animation: modalOverlayEnter 200ms ease-out backwards;
 }
 
 .lh-modal-overlay[data-state="closed"] {
-  animation: modalOverlayExit 130ms ease-in forwards;
+  animation: modalOverlayExit 160ms ease-in forwards;
+}
+
+/* The soft raised shadow, sized for buttons (DashKit/buttons.ts): a hairline,
+   a contact shadow and a wide one below. Solid buttons need no hairline. */
+@utility lh-btn-shadow {
+  box-shadow: var(--shadow-lh-btn-secondary);
+  &:hover {
+    box-shadow:
+      0 0 0 1px rgb(17 17 26 / 0.09),
+      0 1px 2px rgb(17 17 26 / 0.05),
+      0 4px 10px -3px rgb(17 17 26 / 0.12);
+  }
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px rgb(17 17 26 / 0.25);
+  }
+}
+
+@utility lh-btn-shadow-solid {
+  box-shadow: var(--shadow-lh-btn-primary);
+  &:hover {
+    box-shadow:
+      0 1px 2px rgb(17 17 26 / 0.12),
+      0 4px 10px -3px rgb(17 17 26 / 0.22);
+  }
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px rgb(17 17 26 / 0.35);
+  }
+}
+
+@utility lh-btn-shadow-danger {
+  box-shadow: var(--shadow-lh-btn-danger);
+  &:hover {
+    box-shadow:
+      0 1px 2px rgb(136 19 55 / 0.12),
+      0 4px 10px -3px rgb(225 29 72 / 0.3);
+  }
+  &:focus-visible {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px rgb(225 29 72 / 0.35);
+  }
+}
+
+html[data-theme='dark'] .lh-btn-shadow {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 5px 12px -4px rgb(0 0 0 / 0.5);
+}
+
+/* Picker cards in modals (ModalChoices.tsx): the usual card shadow, a touch
+   deeper under the pointer. */
+.lh-choice {
+  transition: box-shadow 0.2s ease;
+}
+html:not([data-theme='dark']) .lh-choice:hover {
+  box-shadow:
+    0 0 0 1px rgb(17 17 26 / 0.1),
+    0 6px 16px -6px rgb(17 17 26 / 0.14);
 }
 
 /* Flipcard 3D Animation Styles */
@@ -2883,6 +3019,21 @@ html.lh-sidebar-resizing * {
    bar on phones (styles/mobile-dashboard.css). */
 :root {
   --lh-page-gap: 12px;
+  /* The panel beside the page: Atlas, or an activity's preview. */
+  --lh-aside: 440px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --lh-aside: clamp(340px, var(--lh-w-aside, 440px), max(340px, calc(100vw - 720px)));
+  }
+}
+/* While its edge is dragged everything follows the pointer at once. */
+html.lh-panel-resizing iframe {
+  pointer-events: none;
+}
+html.lh-panel-resizing .lh-aside-room,
+html.lh-panel-resizing .lh-page-edge {
+  transition: none !important;
 }
 /* Behind it is the bar's color, also when the window overscrolls (dark mode
    already has it there). The gap stays empty: the scrollbar is drawn inside
@@ -2906,6 +3057,90 @@ html:has(nav.lh-dash-sidebar) {
   .lh-dash-main .h-screen,
   .lh-dash-main .lg\:h-screen {
     height: calc(100dvh - 2 * var(--lh-page-gap));
+  }
+}
+
+/* The foot of the dashboard's page (Dashboard/Menus/PageFoot): what scrolls
+   there goes gently out of focus right before the page's edge. Blur only, no
+   color over it, so it is as clean on a photo as on white. Four layers, each
+   stronger and lower than the last, eased at both ends so none shows a line.
+   It lies under the page's frame, whose round corners cover its ends. Each
+   layer fades by itself: an opacity on the box would switch the blur off. */
+.lh-page-foot {
+  position: absolute;
+  inset-inline: 0 calc(var(--lh-page-gap) + var(--lh-page-shift, 0px));
+  bottom: var(--lh-page-gap);
+  height: 64px;
+  pointer-events: none;
+}
+.lh-page-foot > * {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lh-foot, 0);
+  transition: opacity 260ms ease-out;
+  backdrop-filter: blur(var(--soft));
+  mask-image: linear-gradient(
+    to top,
+    #000,
+    rgb(0 0 0 / 0.84) calc(var(--reach) * 0.25),
+    rgb(0 0 0 / 0.5) calc(var(--reach) * 0.5),
+    rgb(0 0 0 / 0.16) calc(var(--reach) * 0.75),
+    transparent var(--reach)
+  );
+}
+.lh-page-foot > :nth-child(1) {
+  --soft: 1px;
+  --reach: 100%;
+}
+.lh-page-foot > :nth-child(2) {
+  --soft: 2px;
+  --reach: 75%;
+}
+.lh-page-foot > :nth-child(3) {
+  --soft: 4px;
+  --reach: 50%;
+}
+.lh-page-foot > :nth-child(4) {
+  --soft: 8px;
+  --reach: 30%;
+}
+
+/* Dashboard page to page: a short cross-fade (Dashboard/Shared/PageTransition).
+   Clicks go to the new page while it runs. */
+html:has(.lh-dash-main)::view-transition {
+  pointer-events: none;
+}
+html:has(.lh-dash-main)::view-transition-group(root),
+::view-transition-group(.lh-page-change) {
+  animation-duration: 0s;
+}
+html:has(.lh-dash-main)::view-transition-old(root),
+html:has(.lh-dash-main)::view-transition-new(root),
+::view-transition-old(.lh-page-change),
+::view-transition-new(.lh-page-change) {
+  /* Mostly there after a few frames, with a long soft tail: quick, not abrupt. */
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+/* Placeholders wait before they show, so a quick load has none. A picture that
+   pulses while it uploads is already there: it doesn't wait. */
+@media (prefers-reduced-motion: no-preference) {
+  .lh-dash-main .animate-pulse:not([data-page-loading] *, img, video) {
+    animation:
+      lh-placeholder-in 240ms ease-out 180ms backwards,
+      pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 420ms infinite;
+  }
+}
+@keyframes lh-placeholder-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.lh-dash-main)::view-transition-group(*),
+  html:has(.lh-dash-main)::view-transition-old(*),
+  html:has(.lh-dash-main)::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

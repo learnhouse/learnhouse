@@ -63,6 +63,11 @@
     overflow: hidden;
     border-radius: var(--lh-sheet-radius);
   }
+  /* Its width can be dragged (Dashboard/Shared/PanelResizeHandle.tsx). */
+  .lh-resizable {
+    width: min(var(--panel-w), calc(100vw - 320px));
+    max-width: none;
+  }
 }
 .lh-side-sheet {
   scrollbar-color: rgb(0 0 0 / 0.2) transparent;

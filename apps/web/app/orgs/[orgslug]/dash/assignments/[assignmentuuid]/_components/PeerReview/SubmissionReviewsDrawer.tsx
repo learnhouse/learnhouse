@@ -21,6 +21,7 @@ import {
 import { isOutlierSpread, peerScoreMedians, reviewPercentage } from '@/lib/assignments/peerReviewRubric'
 import EvaluateAssignment from '../../subpages/Modals/EvaluateAssignment'
 import { Stars, formatPct, partyName } from './ui'
+import PanelResizeHandle, { panelWidth } from '@components/Dashboard/Shared/PanelResizeHandle'
 
 // Everything about one learner's peer reviews: the combined score, every
 // review (names visible to instructors), discard/restore, their reflection,
@@ -268,7 +269,8 @@ export default function SubmissionReviewsDrawer({
     <>
       <div className='fixed inset-0 z-50' role='dialog' aria-modal='true' aria-labelledby='peer-review-drawer-title'>
         <button type='button' aria-label={t('peer_review.instructor.drawer.close')} className='absolute inset-0 bg-neutral-900/30 backdrop-blur-[1px] cursor-default' onClick={onClose} />
-        <div ref={panelRef} tabIndex={-1} className='lh-side-sheet absolute inset-y-0 end-0 w-full sm:max-w-xl bg-white shadow-2xl flex flex-col outline-none animate-in fade-in duration-150'>
+        <div ref={panelRef} tabIndex={-1} className='lh-resizable lh-side-sheet absolute inset-y-0 end-0 w-full sm:max-w-xl bg-white shadow-2xl flex flex-col outline-none animate-in fade-in duration-150' style={panelWidth('reviews')}>
+          <PanelResizeHandle id="reviews" />
           <header className='flex items-start gap-3 px-4 sm:px-6 pt-5 pb-4 border-b border-neutral-100'>
             <div className='flex-1 min-w-0'>
               <p className='text-xs font-semibold text-neutral-400'>{t('peer_review.instructor.drawer.title')}</p>

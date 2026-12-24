@@ -514,7 +514,9 @@
       "community": "ليس لديك إذن لعرض هذا المجتمع.",
       "discussion": "ليس لديك إذن لعرض هذه المناقشة.",
       "podcast": "ليس لديك إذن لعرض هذا البودكاست."
-    }
+    },
+    "more_actions": "إجراءات أخرى",
+    "resize_panel": "تغيير حجم اللوحة"
   },
   "banner": {
     "viewing_as_guest": "أنت تتصفح {{name}} كضيف.",
@@ -4020,7 +4022,21 @@
       "custom_unavailable": "نشاط مخصص (المعاينة غير متاحة)",
       "unavailable": "المعاينة غير متاحة لهذا النوع من الأنشطة",
       "could_not_load": "تعذّر تحميل النشاط",
-      "none": "لا توجد معاينة متاحة"
+      "none": "لا توجد معاينة متاحة",
+      "open_page": "فتح الصفحة",
+      "open_to_see": "لا توجد معاينة هنا لأنشطة {{type}}. افتح الصفحة لعرضها.",
+      "tasks_one": "مهمة واحدة",
+      "tasks_two": "مهمتان",
+      "tasks_few": "{{count}} مهام",
+      "tasks_many": "{{count}} مهمة",
+      "tasks_other": "{{count}} مهمة",
+      "points_one": "نقطة واحدة",
+      "points_two": "نقطتان",
+      "points_few": "{{count}} نقاط",
+      "points_many": "{{count}} نقطة",
+      "points_other": "{{count}} نقطة",
+      "panel": "معاينة {{name}}",
+      "reload": "إعادة التحميل"
     },
     "embed_activity": {
       "invalid_url": "أدخل رابطًا صالحًا يبدأ بـ http:// أو https://",
@@ -6731,7 +6747,9 @@
           "unpublish_error": "فشل إلغاء نشر بعض الأنشطة",
           "partial_error": "فشل تحديث {{failed}} من أصل {{total}} أنشطة",
           "publish_tooltip": "نشر المحدد",
-          "unpublish_tooltip": "إلغاء نشر المحدد"
+          "unpublish_tooltip": "إلغاء نشر المحدد",
+          "select_all": "تحديد الكل",
+          "deselect_all": "إلغاء تحديد الكل"
         },
         "chapter_element": {
           "chapter_name_placeholder": "اسم الفصل",
@@ -6769,6 +6787,7 @@
           "toasts": {
             "deleting": "جاري حذف النشاط...",
             "delete_success": "تم حذف النشاط بنجاح",
+            "delete_error": "تعذّر حذف النشاط",
             "updating": "جاري تحديث المهمة...",
             "update_success": "تم تحديث النشاط بنجاح",
             "name_update_success": "تم تحديث اسم النشاط بنجاح",
@@ -6944,6 +6963,46 @@
           "closes_days": "أيام الإتاحة",
           "closes_after": "يومًا بعد فتحه",
           "closes_hint": "للمحتوى المؤقت مثل تسجيل جلسة أو مكافأة أسبوع مباشر."
+        },
+        "summary": {
+          "now": "يُفتح فورًا",
+          "start": "يُفتح في تاريخ البدء",
+          "delay_enroll_one": "يُفتح بعد يوم واحد من الانضمام",
+          "delay_enroll": "يُفتح بعد {{count}} يومًا من الانضمام",
+          "delay_start_one": "يُفتح بعد يوم واحد من تاريخ البدء",
+          "delay_start": "يُفتح بعد {{count}} يومًا من تاريخ البدء",
+          "date": "يُفتح في {{date}}",
+          "no_date": "اختر تاريخًا",
+          "finish": "يُفتح عند إكمال «{{name}}»",
+          "after_previous": "وبعد إكمال «{{name}}»",
+          "requires_one": "وبعد إكمال فصل آخر",
+          "requires": "وبعد إكمال {{count}} فصول أخرى",
+          "closes_one": "يُغلق بعد ذلك بيوم",
+          "closes": "يُغلق بعد ذلك بـ {{count}} يومًا"
+        },
+        "plan": {
+          "question": "متى تُفتح الفصول؟",
+          "hint": "يرى المتعلّمون دائمًا ما سيأتي وموعده.",
+          "all_title": "كلها معًا",
+          "all_description": "كل الفصول مفتوحة من البداية.",
+          "steady_title": "فصل كل أسبوع",
+          "steady_description": "أو كل بضعة أيام. أنت تحدد الوتيرة.",
+          "finish_title": "عند الإكمال",
+          "finish_description": "يُفتح الفصل بعد إكمال الذي قبله.",
+          "each_title": "فصلًا بفصل",
+          "each_description": "حدّد تاريخًا أو مدة لكل فصل.",
+          "every": "يُفتح فصل جديد كل",
+          "first": "يُفتح الفصل الأول",
+          "first_label": "متى يُفتح الفصل الأول",
+          "course": "تُفتح الدورة",
+          "on_join": "عند انضمام كل متعلّم",
+          "on_date": "في اليوم نفسه للجميع",
+          "also_wait": "انتظر أيضًا حتى يكملوا الفصل السابق",
+          "list_join": "لمن ينضم اليوم",
+          "list_date": "لكل من في الدورة",
+          "after": "بعد الفصل السابق",
+          "more": "خيارات أخرى",
+          "show_more": "{{count}} أخرى"
         }
       },
       "ai_index": {
@@ -7055,7 +7114,10 @@
           "names_section": "أسماء الفصول والأنشطة",
           "outline_section": "الفصول والأنشطة",
           "rename_failed": "تعذّرت إعادة التسمية: {{names}}",
-          "rename_hint": "Enter للحفظ، Esc للإلغاء"
+          "rename_hint": "Enter للحفظ، Esc للإلغاء",
+          "empty_chapter": "لا شيء هنا بعد",
+          "add_description": "إضافة وصف",
+          "edit_description": "تعديل الوصف"
         },
         "access": {
           "group_count_zero": "{{count}} مجموعة",
@@ -35503,5 +35565,21 @@
       "voided": "ملغاة",
       "load_more": "تحميل المزيد"
     }
+  },
+  "emoji_picker": {
+    "title": "الرموز التعبيرية",
+    "search": "ابحث عن رمز تعبيري",
+    "none": "لا يوجد رمز مطابق",
+    "tone": "لون البشرة",
+    "remove": "إزالة الرمز",
+    "recent": "الأخيرة",
+    "people": "وجوه وأشخاص",
+    "nature": "الطبيعة",
+    "foods": "الطعام",
+    "activity": "الأنشطة",
+    "places": "السفر",
+    "objects": "الأشياء",
+    "symbols": "الرموز",
+    "flags": "الأعلام"
   }
 }
