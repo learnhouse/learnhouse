@@ -1593,6 +1593,7 @@
       "info_title": "Blocked words"
     },
     "create_failed": "Failed to create community.",
+    "vote_failed": "Your vote was not saved. Please try again.",
     "upvote": "Upvote",
     "remove_upvote": "Remove upvote",
     "upvote_reply": "Upvote this reply",

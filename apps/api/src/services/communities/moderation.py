@@ -4,10 +4,12 @@ from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Tuple, Any, Dict
 from urllib.parse import parse_qs, urlparse
 from fastapi import HTTPException, status
+from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.communities.communities import Community, DEFAULT_MODERATION_SETTINGS
+from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
 from src.db.users import User
 
@@ -308,7 +310,9 @@ async def enforce_auto_lock(
 ) -> None:
     """
     Lazily lock a discussion if it has been inactive longer than
-    ``auto_lock_days``. Mutates and commits the discussion in place.
+    ``auto_lock_days``: no new comment and no change to the discussion itself
+    (such as an edit or a moderator reopening it). Mutates and commits the
+    discussion in place.
     """
     if discussion.is_locked or not community:
         return
@@ -319,6 +323,11 @@ async def enforce_auto_lock(
     reference = _parse_iso_datetime(discussion.update_date) or _parse_iso_datetime(discussion.creation_date)
     if reference is None:
         return
+    last_comment = _parse_iso_datetime((await db_session.execute(
+        select(func.max(DiscussionComment.creation_date)).where(DiscussionComment.discussion_id == discussion.id)
+    )).scalar())
+    if last_comment is not None:
+        reference = max(reference, last_comment)
     if datetime.now(timezone.utc) - reference >= timedelta(days=auto_lock_days):
         discussion.is_locked = True
         db_session.add(discussion)
