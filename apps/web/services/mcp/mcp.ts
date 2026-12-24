@@ -41,6 +41,8 @@ export interface MCPConnection {
   scopes: string[]
   created_at: number
   last_used_at: number | null
+  // The member lets this app publish here without asking each time.
+  may_publish?: boolean
   user: {
     user_uuid: string
     username: string
@@ -137,6 +139,21 @@ export async function listMCPConnections(
   )
   if (!res.success) throw new Error(detailOf(res, 'Could not load connected apps'))
   return Array.isArray(res.data) ? res.data : []
+}
+
+export async function setMCPMayPublish(
+  orgId: number,
+  grantUuid: string,
+  mayPublish: boolean,
+  accessToken: string
+): Promise<void> {
+  const res = await getResponseMetadata(
+    await fetch(
+      `${getAPIUrl()}mcp/orgs/${orgId}/connections/${encodeURIComponent(grantUuid)}`,
+      RequestBodyWithAuthHeader('PATCH', { may_publish: mayPublish }, null, accessToken)
+    )
+  )
+  if (!res.success) throw new Error(detailOf(res, 'Could not update the app'))
 }
 
 export async function disconnectMCPConnection(

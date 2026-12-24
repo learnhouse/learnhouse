@@ -159,6 +159,12 @@ class ToolSpec:
     # The tool itself may decide mid-call (require_approval) that this call
     # needs approval, from state the arguments do not show.
     approval_in_call: bool = False
+    # Whether all this call asks a person about is showing content to learners
+    # (publishing, changing a live course). A connection its member lets
+    # publish then runs it unasked. Left out, the tool always asks: set it only
+    # where unpublishing puts things back. What needs a person inside the call
+    # (an outside link) still stops.
+    publishes: Callable[[BaseModel], bool] | None = None
     # Calling twice with the same arguments leaves the same state.
     idempotent: bool = False
     # False where the matching HTTP route refuses API tokens.
@@ -190,6 +196,16 @@ class ToolSpec:
             return bool(self.approval_if(params))
         except Exception:
             return True  # fail closed
+
+    def only_publishes(self, args: dict[str, Any]) -> bool:
+        """Whether "may publish without asking" covers this call. Never a
+        deletion or an admin change, whatever the tool says."""
+        if self.publishes is None or self.tier is ActionTier.DESTRUCTIVE or self.required_access == "admin":
+            return False
+        try:
+            return bool(self.publishes(self.params_model.model_validate(args)))
+        except Exception:
+            return False  # fail closed
 
 
 class ApprovalNeeded(Exception):

@@ -886,6 +886,9 @@ async def grant_org_ids(grant: MCPOAuthGrant, db_session: AsyncSession) -> list[
 
 async def _detach_org(grant: MCPOAuthGrant, org_id: int, db_session: AsyncSession) -> None:
     """Cut a connection off from one organization; the last one ends it."""
+    if org_id in (grant.publish_org_ids or []):
+        grant.publish_org_ids = [i for i in grant.publish_org_ids if i != org_id]
+        db_session.add(grant)
     if grant.all_orgs:
         db_session.add(MCPOAuthGrantOrg(grant_id=grant.id, org_id=org_id, excluded=True))
     else:
@@ -1271,6 +1274,7 @@ async def list_grants(
                 "scopes": grant.scope.split(),
                 "created_at": grant.created_at,
                 "last_used_at": grant.last_used_at,
+                "may_publish": org_id in (grant.publish_org_ids or []),
                 "user": {
                     "user_uuid": user.user_uuid,
                     "username": user.username,
@@ -1282,6 +1286,59 @@ async def list_grants(
             }
         )
     return out
+
+
+async def may_publish(grant_uuid: str, user_id: int, org_id: int, db_session: AsyncSession) -> bool:
+    """Whether the member lets this connection publish in this organization
+    without asking. Read on every such call, so turning it off works at once."""
+    listed = (
+        await db_session.execute(
+            select(MCPOAuthGrant.publish_org_ids).where(
+                MCPOAuthGrant.grant_uuid == grant_uuid,
+                MCPOAuthGrant.user_id == user_id,
+                MCPOAuthGrant.revoked_at.is_(None),
+                _covers(org_id),
+            )
+        )
+    ).scalars().first()
+    return org_id in (listed or [])
+
+
+async def set_may_publish(
+    grant_uuid: str, org_id: int, allowed: bool, user: Any, db_session: AsyncSession
+) -> bool:
+    """The member's own choice for their own connection. False when they have
+    no such connection here, or it can only read."""
+    grant = (
+        await db_session.execute(
+            select(MCPOAuthGrant)
+            .where(
+                MCPOAuthGrant.grant_uuid == grant_uuid,
+                MCPOAuthGrant.user_id == user.id,
+                MCPOAuthGrant.revoked_at.is_(None),
+                _covers(org_id),
+            )
+            .with_for_update()
+        )
+    ).scalars().first()
+    if grant is None or (allowed and SCOPE_WRITE not in grant.scope.split()):
+        return False
+    before = org_id in (grant.publish_org_ids or [])
+    if before == allowed:
+        return True
+    others = [i for i in grant.publish_org_ids or [] if i != org_id]
+    grant.publish_org_ids = [*others, org_id] if allowed else others
+    client_id = grant.client_id
+    db_session.add(grant)
+    await db_session.commit()
+    client = await get_client(client_id, db_session)
+    audit_event(
+        None, action="integrations.mcp.publish_updated", org_id=org_id, actor=user,
+        target_type="mcp_app", target_id=grant_uuid,
+        target_name=getattr(client, "client_name", None),
+        before={"may_publish": before}, after={"may_publish": allowed}, via="ui",
+    )
+    return True
 
 
 async def revoke_grant_by_uuid(

@@ -310,6 +310,36 @@ async def delete_connection(
     return {"detail": "Disconnected"}
 
 
+class ConnectionUpdate(BaseModel):
+    may_publish: bool
+
+
+@router.patch(
+    "/orgs/{org_id}/connections/{grant_uuid}",
+    summary="Let an AI app publish without asking",
+    description="Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.",
+)
+async def update_connection(
+    org_id: int,
+    grant_uuid: str,
+    body: ConnectionUpdate,
+    current_user=Depends(get_current_user),
+    db_session: AsyncSession = Depends(get_db_session),
+):
+    from src.security.org_auth import enforce_org_mfa
+
+    user = _member(current_user)
+    refuse_outside_held_org(org_id)
+    await _org_or_404(org_id, db_session)
+    if not await is_org_member(user.id, org_id, db_session):
+        raise HTTPException(status_code=403, detail="Not a member of this organization")
+    # A standing yes: the session giving it follows the same rules as a single one.
+    await enforce_org_mfa(user.id, org_id, db_session)
+    if not await oauth.set_may_publish(grant_uuid, org_id, body.may_publish, user, db_session):
+        raise HTTPException(status_code=404, detail="Connection not found")
+    return {"may_publish": body.may_publish}
+
+
 class MCPSettingsUpdate(BaseModel):
     enabled: bool
 

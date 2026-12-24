@@ -1614,6 +1614,7 @@ SPECS: list[ToolSpec] = [
         execute=_update_assignment,
         target_kind="assignment",
         approval_in_call=True,
+        publishes=lambda p: True,
         idempotent=True,
         summarize=_update_summary,
         title="Update assignment",

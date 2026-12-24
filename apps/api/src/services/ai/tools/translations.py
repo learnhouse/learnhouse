@@ -333,6 +333,7 @@ SPECS: list[ToolSpec] = [
         target_param="activity_uuid",
         target_kind="activity",
         approval_if=lambda p: bool(p.publish),
+        publishes=lambda p: True,
         summarize=lambda p: f"Save the {p.locale} translation of {p.activity_uuid}",
     ),
     _course_spec(
@@ -357,6 +358,7 @@ SPECS: list[ToolSpec] = [
         access_action=AccessAction.UPDATE,
         execute=_set_language_status,
         approval_if=lambda p: p.status == "published",
+        publishes=lambda p: True,
         summarize=lambda p: f"Set the {p.locale} version of {p.course_uuid} to {p.status}",
     ),
 ]

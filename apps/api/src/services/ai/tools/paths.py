@@ -439,6 +439,7 @@ SPECS: list[ToolSpec] = [
         target_param="path_uuid",
         target_kind="path",
         approval_in_call=True,
+        publishes=lambda p: True,
         idempotent=True,
         summarize=lambda p: (
             ("Publish path" if p.published else "Unpublish path" if p.published is False else "Update path")
