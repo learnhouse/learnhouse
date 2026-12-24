@@ -255,14 +255,17 @@ function ScheduleEditor(props: {
 
   const updateRule = (index: number, patch: Partial<DripRule>) => {
     setByHand(true)
+    edited.current = true
     update({}, rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)))
   }
 
   // Rules set chapter by chapter, by chapter: looking at another plan replaces
   // them in the draft, and coming back brings them back.
   const kept = useRef<Record<string, DripRule> | null>(null)
+  // Rules set by hand can still look like a steady pace.
+  const edited = useRef(false)
   const keepRules = () => {
-    if (planKind(true, rules) === 'each') kept.current = Object.fromEntries(chapters.map((c) => [c.chapter_uuid, c.rule]))
+    if (planKind(true, rules) === 'each' || (kind === 'each' && edited.current)) kept.current = Object.fromEntries(chapters.map((c) => [c.chapter_uuid, c.rule]))
     else if (kind === 'each') kept.current = null
   }
 
@@ -270,6 +273,7 @@ function ScheduleEditor(props: {
     if (next === kind) return
     setByHand(next === 'each')
     if (next === 'each') {
+      edited.current = !!kept.current
       update({ enabled: true, anchor }, chapters.map((c) => kept.current?.[c.chapter_uuid] ?? c.rule))
       return
     }
