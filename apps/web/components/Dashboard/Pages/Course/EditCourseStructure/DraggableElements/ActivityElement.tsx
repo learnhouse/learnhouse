@@ -6,12 +6,13 @@ import EditScormActivityModal from '@components/Objects/Modals/Activities/Edit/E
 import { getUriWithOrg } from '@services/config/config'
 import {
   addUserGroupToActivity,
-  deleteActivity,
   getActivityUserGroups,
   removeUserGroupFromActivity,
   updateActivity,
 } from '@services/courses/activities'
 import { revalidateTags } from '@services/utils/ts/requests'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { deleteActivityAndAssignment } from '@/lib/courses/deleteActivities'
 import LockPopover, { LockType } from './LockPopover'
 import { MarkdownLogo, Globe as GlobePhosphor, Cube, Backpack, Eye, EyeSlash, File, PencilSimpleLine, Globe, DotsSixVertical, CircleNotch, DotsThreeVertical, Lightning, Package, PencilSimple, PuzzlePiece, Radio, Browsers, Trash, VideoCamera } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -22,7 +23,7 @@ import React, { useEffect, useState } from 'react'
 import { Draggable } from '@hello-pangea/dnd'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@lib/query/keys'
-import { deleteAssignmentUsingActivityUUID, getAssignmentFromActivityUUID } from '@services/courses/assignments'
+import { getAssignmentFromActivityUUID } from '@services/courses/assignments'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse, useCourseDispatch } from '@components/Contexts/CourseContext'
 import toast from 'react-hot-toast'
@@ -100,10 +101,13 @@ function ActivityElement(props: ActivitiyElementProps) {
 
   async function deleteActivityUI() {
     const toast_loading = toast.loading(t('dashboard.courses.structure.activity.toasts.deleting'))
-    if (props.activity.activity_type === 'TYPE_ASSIGNMENT') {
-      await deleteAssignmentUsingActivityUUID(props.activity.activity_uuid, access_token)
+    try {
+      await deleteActivityAndAssignment(props.activity, access_token)
+    } catch (error: any) {
+      toast.dismiss(toast_loading)
+      toast.error(getErrorMessage(error?.detail, t('common.error_request')))
+      return
     }
-    await deleteActivity(props.activity.activity_uuid, access_token)
     const updatedStructure = {
       ...course.courseStructure,
       chapters: course.courseStructure.chapters.map((ch: any) => ({

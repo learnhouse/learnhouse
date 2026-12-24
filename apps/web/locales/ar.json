@@ -6717,6 +6717,7 @@
           "delete_button": "حذف الأنشطة",
           "delete_success": "تم حذف {{count}} أنشطة بنجاح",
           "delete_error": "فشل حذف بعض الأنشطة",
+          "delete_partial_error": "تعذّر حذف {{failed}} من أصل {{total}} أنشطة",
           "publish_success": "تم نشر {{count}} أنشطة بنجاح",
           "publish_error": "فشل نشر بعض الأنشطة",
           "unpublish_success": "تم إلغاء نشر {{count}} أنشطة بنجاح",

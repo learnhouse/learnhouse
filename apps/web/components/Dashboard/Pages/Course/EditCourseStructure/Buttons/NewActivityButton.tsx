@@ -12,6 +12,7 @@ import {
 import { useBackgroundTasks } from '@components/Contexts/BackgroundTasksContext'
 import { getOrganizationContextInfoWithoutCredentials } from '@services/organizations/orgs'
 import { revalidateTags } from '@services/utils/ts/requests'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { Stack } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useRouter } from 'next/navigation'
@@ -54,16 +55,16 @@ function NewActivityButton(props: NewActivityButtonProps) {
 
   // Submit new activity
   const submitActivity = async (activity: any) => {
-    let org = await getOrganizationContextInfoWithoutCredentials(
-      props.orgslug,
-      { revalidate: 1800 }
-    )
     const toast_loading = toast.loading(t('dashboard.courses.structure.activity.toasts.creating'))
     try {
+      const org = await getOrganizationContextInfoWithoutCredentials(
+        props.orgslug,
+        { revalidate: 1800 }
+      )
       await createActivity(activity, props.chapterId, org.id, access_token)
     } catch (error: any) {
       toast.dismiss(toast_loading)
-      toast.error(error?.message || t('dashboard.courses.structure.activity.toasts.create_error', 'Could not create the activity'))
+      toast.error(getErrorMessage(error?.detail, t('dashboard.courses.structure.activity.toasts.create_error', 'Could not create the activity')))
       return
     }
     track(AnalyticsEvent.ActivityCreated, { activity_type: activity?.type ?? activity?.activity_type })
@@ -178,7 +179,7 @@ function NewActivityButton(props: NewActivityButtonProps) {
       )
     } catch (error: any) {
       toast.dismiss(toast_loading)
-      toast.error(error?.message || t('dashboard.courses.structure.activity.toasts.create_error', 'Could not create the activity'))
+      toast.error(getErrorMessage(error?.detail, t('dashboard.courses.structure.activity.toasts.create_error', 'Could not create the activity')))
       return
     }
     track(AnalyticsEvent.ActivityFileUploaded, { file_type: 'video', upload_succeeded: true })

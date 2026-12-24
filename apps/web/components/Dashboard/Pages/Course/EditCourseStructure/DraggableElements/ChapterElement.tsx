@@ -12,9 +12,9 @@ import {
   removeUserGroupFromChapter,
   updateChapter,
 } from '@services/courses/chapters'
-import { deleteActivity, updateActivity } from '@services/courses/activities'
+import { updateActivity } from '@services/courses/activities'
 import LockPopover, { LockType } from './LockPopover'
-import { deleteAssignmentUsingActivityUUID } from '@services/courses/assignments'
+import { deleteActivities } from '@/lib/courses/deleteActivities'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
@@ -138,21 +138,20 @@ function ChapterElement(props: ChapterElementProps) {
 
   const bulkDelete = async () => {
     setIsBulkLoading(true)
-    const count = selectedActivities.size
     try {
       const selectedList = activities.filter((a: any) => selectedActivities.has(a.activity_uuid))
-      for (const activity of selectedList) {
-        if (activity.activity_type === 'TYPE_ASSIGNMENT') {
-          await deleteAssignmentUsingActivityUUID(activity.activity_uuid, access_token)
-        }
-        await deleteActivity(activity.activity_uuid, access_token)
-      }
+      const { deleted, failed } = await deleteActivities(selectedList, access_token)
       // Remove deleted activities from local state
       updateLocalActivities((a: any) =>
-        selectedActivities.has(a.activity_uuid) ? null : a
+        deleted.includes(a.activity_uuid) ? null : a
       )
-      clearSelection()
-      toast.success(t('dashboard.courses.structure.bulk_actions.delete_success', { count }))
+      // The ones that are still there stay selected, ready for another try.
+      setSelectedActivities(new Set(failed))
+      if (failed.length > 0) {
+        toast.error(t('dashboard.courses.structure.bulk_actions.delete_partial_error', { failed: failed.length, total: selectedList.length }))
+      } else {
+        toast.success(t('dashboard.courses.structure.bulk_actions.delete_success', { count: deleted.length }))
+      }
       await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
       revalidateTags(['courses'], props.orgslug)
     } catch {

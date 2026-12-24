@@ -6327,6 +6327,7 @@
           "delete_button": "Delete Activities",
           "delete_success": "{{count}} activities deleted successfully",
           "delete_error": "Failed to delete some activities",
+          "delete_partial_error": "{{failed}} of {{total}} activities could not be deleted",
           "publish_success": "{{count}} activities published successfully",
           "publish_error": "Failed to publish some activities",
           "unpublish_success": "{{count}} activities unpublished successfully",
