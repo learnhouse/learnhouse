@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "資料やスライド、他サービスからの書き出しがすでにあるなら、打ち直さずそのまま {org_name} に取り込めます。",
     "nudge.activation.import_existing_d5.cta": "教材をインポートする",
 
-    "nudge.activation.setup_checklist_d7.subject": "15分で使えるアカデミーに",
-    "nudge.activation.setup_checklist_d7.heading": "短いチェックリスト",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} はまだ最初のコースを待っています。セットアップのチェックリストが数ステップで案内します。多くの方は15分ほどで終わります。",
-    "nudge.activation.setup_checklist_d7.cta": "チェックリストを開く",
-
     "nudge.activation.whats_blocking_d14.subject": "何かつまずきましたか",
     "nudge.activation.whats_blocking_d14.heading": "何が止めてしまったか、伺えますか",
     "nudge.activation.whats_blocking_d14.body": "{org_name} を作成されてから2週間ほど経ちますが、まだコースが追加されていません。分かりにくい点や足りない点があれば知りたいので、このメールにそのまま返信してください。私たちに直接届きます。",

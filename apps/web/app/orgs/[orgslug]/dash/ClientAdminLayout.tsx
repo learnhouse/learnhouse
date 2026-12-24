@@ -2,6 +2,7 @@
 import DashLeftMenu from '@components/Dashboard/Menus/DashLeftMenu';
 import DashMobileMenu from '@components/Dashboard/Menus/DashMobileMenu';
 import OnboardingTracker from '@components/Dashboard/Onboarding/OnboardingTracker';
+import PageTransition from '@components/Dashboard/Shared/PageTransition';
 import LicenseBanner from '@components/License/LicenseBanner';
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
@@ -9,6 +10,7 @@ import { CommandPaletteProvider } from '@components/Dashboard/CommandPalette/Com
 import CommandPalette from '@components/Dashboard/CommandPalette/CommandPalette'
 import { UpgradeModalProvider } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { AtlasMiniProvider } from '@ee/components/Atlas/AtlasMiniContext'
+import { ActivitySidePanelProvider } from '@components/Objects/Activities/ActivityPreview/ActivitySidePanel'
 import React from 'react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts';
@@ -47,6 +49,7 @@ function ClientAdminLayout({
                 <CommandPaletteProvider>
                     <UpgradeModalProvider>
                         <AtlasMiniProvider>
+                        <ActivitySidePanelProvider>
                             {isMobile && <DashMobileMenu />}
                             {/* Built-in page translation (Chrome/Edge/Firefox) swaps text
                                 nodes out from under React. On the editor, where nodes are
@@ -54,18 +57,23 @@ function ClientAdminLayout({
                                 and the next render dies on "insertBefore ... not a child of
                                 this node", taking the whole page with it. The dashboard is
                                 already translated by i18n, so opting it out costs nothing.
-                                Public course pages stay translatable. */}
-                            <div translate="no" className="notranslate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
+                                Public course pages stay translatable.
+                                isolate: the sidebar is layered over the page (its corner
+                                overlaps it) without rising above portalled dialogs. */}
+                            <div translate="no" className="notranslate isolate flex flex-col lg:flex-row min-h-screen bg-[#f8f8f8]">
                                 {!isMobile && <DashLeftMenu />}
-                                {/* Bottom padding = the mobile tab bar's height (0 on desktop). */}
-                                <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate pb-[var(--lh-mobile-nav-h)] lg:pb-0">
+                                {/* Bottom padding: the phone tab bar's height. On desktop
+                                    styles/globals.css insets the page instead. */}
+                                <div className="lh-dash-main flex flex-col w-full min-w-0 relative isolate max-lg:pb-[var(--lh-mobile-nav-h)]">
                                     {/* Self-hosted Enterprise license notices, admins only; nothing elsewhere. */}
                                     <LicenseBanner />
                                     {children}
                                     <OnboardingTracker />
                                 </div>
                                 <CommandPalette />
+                                <PageTransition />
                             </div>
+                        </ActivitySidePanelProvider>
                         </AtlasMiniProvider>
                     </UpgradeModalProvider>
                 </CommandPaletteProvider>

@@ -11,10 +11,11 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import {
-  ArrowRight, ArrowSquareOut, Copy, File, FilePlus, Globe, House, LinkSimple, Palette, PencilSimple, Rocket, SquaresFour, Swatches,
+  ArrowRight, ArrowSquareOut, Copy, File, FilePlus, House, LinkSimple, Palette, PencilSimple, Rocket, SquaresFour, Swatches,
 } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import HomeTabs from '@components/Dashboard/Home/HomeTabs'
 import { Button, Chip, DashPage, DashPageHeader, Modal, SectionCard, buttonClass, formatRelative } from '@/design'
 import { getUriWithOrg } from '@services/config/config'
 import {
@@ -178,7 +179,10 @@ export default function WebsiteHome() {
   return (
     <DashPage>
       <DashPageHeader
-        breadcrumbs={[{ label: t('website.title'), href: '/dash/website', icon: <Globe size={14} /> }]}
+        breadcrumbs={[
+          { label: t('common.home'), href: '/dash', icon: <House size={14} /> },
+          { label: t('website.title'), href: '/dash/website' },
+        ]}
         title={t('website.title')}
         subtitle={t('website.subtitle')}
         actions={
@@ -192,6 +196,7 @@ export default function WebsiteHome() {
           </>
         }
       />
+      <HomeTabs />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="overflow-hidden rounded-2xl bg-white nice-shadow" data-testid="website-live-preview">

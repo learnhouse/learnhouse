@@ -22,6 +22,9 @@ import toast from 'react-hot-toast'
 import { Button, EmptyState } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useModalFormHost } from '@components/Objects/Modals/Activities/activityFormKit'
 import { EditorPage } from '../courseEditorUi'
+import SelectionBar from './SelectionBar'
+import { ActivityPeekProvider } from '@components/Objects/Activities/ActivityPreview/ActivityPeek'
+import { useActivitySelection } from './useActivitySelection'
 
 type EditCourseStructureProps = {
   orgslug: string
@@ -42,6 +45,8 @@ export type OrderPayload =
       ]
     }
   | undefined
+
+const NO_CHAPTERS: any[] = []
 
 const EditCourseStructure = (props: EditCourseStructureProps) => {
   const { t } = useTranslation()
@@ -147,13 +152,16 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     setwinReady(true)
   }, [props.course_uuid, course_structure, course])
 
+  const chapters: any[] = course_structure?.chapters || NO_CHAPTERS
+  const selection = useActivitySelection(chapters)
+
   if (!course) return <PageLoading></PageLoading>
 
-  const chapters: any[] = course_structure.chapters || []
   const activityCount = chapters.reduce((sum, ch) => sum + (ch.activities?.length || 0), 0)
 
   return (
     <EditorPage>
+      <ActivityPeekProvider>
       {winReady ? (
         <DragDropContext onDragEnd={updateStructure}>
           {chapters.length > 0 && (
@@ -184,6 +192,7 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
                         orgslug={props.orgslug}
                         course_uuid={course_uuid}
                         chapter={chapter}
+                        selection={selection}
                         autoOpenNewActivity={index === 0 && autoOpenFirstActivity}
                       />
                     )
@@ -210,12 +219,14 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
             <button
               type="button"
               onClick={() => setNewChapterModal(true)}
-              className="w-full h-12 flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-neutral-200 text-[13px] font-medium text-neutral-500 hover:text-neutral-900 hover:border-neutral-300 hover:bg-white transition-colors"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-[13px] font-medium text-neutral-500 ring-1 ring-inset ring-neutral-200 hover:bg-white hover:text-neutral-900 transition-colors"
             >
-              <Hexagon size={16} />
-              {t('dashboard.courses.structure.actions.add_chapter')}
+              <Plus size={14} weight="bold" />
+              <span>{t('dashboard.courses.structure.actions.add_chapter')}</span>
             </button>
           )}
+
+          <SelectionBar selection={selection} courseUuid={course_uuid} orgslug={props.orgslug} />
 
           {/* New Chapter Modal */}
           <Modal
@@ -239,6 +250,7 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
       ) : (
         <></>
       )}
+      </ActivityPeekProvider>
     </EditorPage>
   )
 }

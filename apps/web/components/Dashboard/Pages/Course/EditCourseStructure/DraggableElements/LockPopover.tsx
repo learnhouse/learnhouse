@@ -27,6 +27,8 @@ type LockPopoverProps = {
   disabled?: boolean
   // Where payments are available: whether it is sold, or a free preview.
   paid?: PaidTarget
+  /** Extra classes while it is open to everyone, the state nobody needs to see. */
+  openClassName?: string
 }
 
 type UserGroup = {
@@ -79,6 +81,7 @@ export default function LockPopover({
   resourceNoun,
   disabled,
   paid,
+  openClassName = '',
 }: LockPopoverProps) {
   const paidAccess = usePaidAccess(paid, resourceNoun)
   const { t } = useTranslation()
@@ -160,6 +163,7 @@ export default function LockPopover({
     trigger = { titleKey: 'course.lock.trigger_free_preview_title', titleFallback: 'Access: free preview', className: 'bg-emerald-50 text-emerald-600 hover:bg-emerald-100', Icon: Eye }
   }
   const TriggerIcon = trigger.Icon
+  const isDefault = TriggerIcon === LockOpen
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -169,7 +173,7 @@ export default function LockPopover({
           disabled={disabled}
           title={t(trigger.titleKey, trigger.titleFallback)}
           aria-label={paid ? `Access for ${paid.resourceName}` : t(trigger.titleKey, trigger.titleFallback)}
-          className={`h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg transition-colors ${trigger.className} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg transition-colors ${trigger.className} ${isDefault ? openClassName : ''} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <TriggerIcon size={14} />
         </button>

@@ -6,14 +6,13 @@ import EditScormActivityModal from '@components/Objects/Modals/Activities/Edit/E
 import { getUriWithOrg } from '@services/config/config'
 import {
   addUserGroupToActivity,
-  deleteActivity,
   getActivityUserGroups,
   removeUserGroupFromActivity,
   updateActivity,
 } from '@services/courses/activities'
 import { revalidateTags } from '@services/utils/ts/requests'
 import LockPopover, { LockType } from './LockPopover'
-import { MarkdownLogo, Globe as GlobePhosphor, Cube, Backpack, Eye, EyeSlash, File, PencilSimpleLine, Globe, DotsSixVertical, CircleNotch, DotsThreeVertical, Lightning, Package, PencilSimple, PuzzlePiece, Radio, Browsers, Trash, VideoCamera } from '@phosphor-icons/react'
+import { Eye, EyeSlash, File, PencilSimpleLine, Globe, DotsSixVertical, CircleNotch, DotsThreeVertical, Lightning, Package, PencilSimple, Trash, VideoCamera } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -22,11 +21,10 @@ import React, { useEffect, useState } from 'react'
 import { Draggable } from '@hello-pangea/dnd'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@lib/query/keys'
-import { deleteAssignmentUsingActivityUUID, getAssignmentFromActivityUUID } from '@services/courses/assignments'
+import { getAssignmentFromActivityUUID } from '@services/courses/assignments'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse, useCourseDispatch } from '@components/Contexts/CourseContext'
 import toast from 'react-hot-toast'
-import { useMediaQuery } from 'usehooks-ts'
 import { useTranslation } from 'react-i18next'
 import {
   DropdownMenu,
@@ -35,10 +33,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
-import { ActivityPreviewHoverCard } from '@components/Objects/Activities/ActivityPreview/ActivityPreview'
+import { useActivityPeek } from '@components/Objects/Activities/ActivityPreview/ActivityPeek'
+import { useActivitySidePanel } from '@components/Objects/Activities/ActivityPreview/ActivitySidePanel'
 import { AtlasItemMenu } from '@ee/components/Atlas/CourseAtlas'
-import { SelectBox } from '../../courseEditorUi'
+import { ROW_TOOLS, SelectBox } from '../../courseEditorUi'
+import { activityDisplay } from '../../activityDisplay'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { removeActivity } from '../removeActivity'
 import { useRenameDraft } from '../useRenameDraft'
 import { InlineNameEditor } from './InlineNameEditor'
 import { ItemEmojiButton } from './ChapterEmojiButton'
@@ -57,7 +58,7 @@ type ActivitiyElementProps = {
   chapter_id?: number
   chapter_name?: string
   isSelected?: boolean
-  onToggleSelect?: () => void
+  onToggleSelect?: (_range?: boolean) => void
   selectionMode?: boolean
 }
 
@@ -66,6 +67,7 @@ function ActivityElement(props: ActivitiyElementProps) {
   const session = useLHSession() as any;
   const access_token = session?.data?.tokens?.access_token;
   const [isRenaming, setIsRenaming] = React.useState(false)
+  const renamingRef = React.useRef(false)
   const renames = useRenameDraft()
   // One host is enough: only one edit modal can be open at a time.
   const editHost = useModalFormHost()
@@ -78,7 +80,6 @@ function ActivityElement(props: ActivitiyElementProps) {
   const [editScormModalOpen, setEditScormModalOpen] = React.useState(false)
   const [editPlayModalOpen, setEditPlayModalOpen] = React.useState(false)
   const activityUUID = props.activity.activity_uuid
-  const isMobile = useMediaQuery('(max-width: 767px)')
   const org = useOrg() as any;
   const course = useCourse() as any;
   const dispatchCourse = useCourseDispatch() as any;
@@ -100,10 +101,12 @@ function ActivityElement(props: ActivitiyElementProps) {
 
   async function deleteActivityUI() {
     const toast_loading = toast.loading(t('dashboard.courses.structure.activity.toasts.deleting'))
-    if (props.activity.activity_type === 'TYPE_ASSIGNMENT') {
-      await deleteAssignmentUsingActivityUUID(props.activity.activity_uuid, access_token)
+    const deleted = await removeActivity(props.activity, access_token).catch(() => false)
+    if (!deleted) {
+      toast.dismiss(toast_loading)
+      toast.error(t('dashboard.courses.structure.activity.toasts.delete_error'))
+      return
     }
-    await deleteActivity(props.activity.activity_uuid, access_token)
     const updatedStructure = {
       ...course.courseStructure,
       chapters: course.courseStructure.chapters.map((ch: any) => ({
@@ -190,6 +193,13 @@ function ActivityElement(props: ActivitiyElementProps) {
     }
   }
 
+  const { displayNameKey, Icon: TypeIcon, fallback } = activityDisplay(
+    props.activity.activity_type,
+    props.activity.activity_sub_type
+  )
+  const typeKey = `dashboard.courses.structure.activity.types.${displayNameKey}`
+  const typeLabel = fallback ? t(typeKey, fallback) : t(typeKey)
+
   const router = useRouter()
   const editHref = props.activity.activity_type === 'TYPE_DYNAMIC'
     ? getUriWithOrg(org?.slug || props.orgslug, '') +
@@ -204,6 +214,20 @@ function ActivityElement(props: ActivitiyElementProps) {
   const previewHref = getUriWithOrg(props.orgslug, '') +
     `/course/${props.course_uuid.replace('course_', '')}/activity/${props.activity.activity_uuid.replace('activity_', '')}`
 
+  const sidePanel = useActivitySidePanel()
+  // Resting on the row shows what is in the activity.
+  const peek = useActivityPeek(
+    {
+      activity: props.activity,
+      title: activityName,
+      type: typeLabel,
+      Icon: TypeIcon,
+      emoji: renames.activityEmoji(props.activity.activity_uuid, savedEmoji),
+      href: previewHref,
+    },
+    isRenaming || props.selectionMode,
+  )
+
   return (
     <Draggable
       key={props.activity.activity_uuid}
@@ -212,43 +236,54 @@ function ActivityElement(props: ActivitiyElementProps) {
     >
       {(provided, snapshot) => (
         <div
-          className={`group flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 py-2 px-3 mb-1.5 w-full rounded-xl text-neutral-500 transition-colors
-            ${snapshot.isDragging
-              ? 'bg-white shadow-xl ring-2 ring-neutral-900/10 z-drag-overlay rotate-1 scale-[1.02]'
-              : props.isSelected
-              ? 'bg-neutral-50 ring-1 ring-inset ring-neutral-900/20'
-              : 'bg-white ring-1 ring-inset ring-neutral-200/70 hover:ring-neutral-300 hover:bg-neutral-50/60'
-            }`}
-          key={props.activity.id}
+          className={`group @container relative flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1 min-h-[54px] py-1.5 ps-4 pe-2 w-full text-neutral-500 transition-colors ${
+            snapshot.isDragging
+              ? 'rounded-xl bg-white shadow-xl ring-1 ring-neutral-900/10 z-drag-overlay'
+              : `border-b border-neutral-200/50 last:border-b-0 ${props.isSelected || sidePanel.shownId === props.activity.activity_uuid ? 'lh-row-picked' : 'hover:bg-neutral-50'} ${props.selectionMode ? 'cursor-pointer select-none' : ''}`
+          }`}
+          // While picking, the whole row is the checkbox.
+          onClick={(e) => {
+            if (!props.selectionMode || (e.target as HTMLElement).closest('button, a, input, [role=dialog], [role=menu]')) return
+            props.onToggleSelect?.(e.shiftKey)
+          }}
+          {...peek.row}
           {...provided.draggableProps}
           ref={provided.innerRef}
           style={{ ...provided.draggableProps.style }}
         >
-          {/* Selection checkbox */}
-          <SelectBox
-            checked={!!props.isSelected}
-            onClick={(e) => { e.stopPropagation(); props.onToggleSelect?.() }}
-          />
-
-          {/* Drag Handle */}
           <div
             {...provided.dragHandleProps}
-            className="flex-shrink-0 cursor-grab active:cursor-grabbing text-neutral-300 hover:text-neutral-500 transition-colors p-1.5 -m-1.5 sm:p-0 sm:m-0 touch-none"
+            className={`absolute inset-y-0 start-0 flex w-5 items-center justify-center cursor-grab active:cursor-grabbing text-neutral-400 hover:text-neutral-600 touch-none ${ROW_TOOLS}`}
           >
-            <DotsSixVertical size={18} />
+            <DotsSixVertical size={14} />
           </div>
 
-          {/* Emoji (staged like a rename) or type icon, then the type */}
-          <ActivityTypeIndicator
-            activityType={props.activity.activity_type}
-            activitySubType={props.activity.activity_sub_type}
-            isMobile={isMobile}
+          {/* Its place in the chapter; a checkbox under the pointer */}
+          <div className="relative flex size-6 shrink-0 items-center justify-center">
+            {!props.selectionMode && (
+              <span className="text-xs font-medium tabular-nums text-neutral-400 transition-opacity duration-150 group-hover:opacity-0 group-has-[:focus-visible]:opacity-0 [@media(hover:none)]:opacity-0">
+                {props.activityIndex + 1}
+              </span>
+            )}
+            <SelectBox
+              checked={!!props.isSelected}
+              onClick={(e) => { e.stopPropagation(); props.onToggleSelect?.(e.shiftKey) }}
+              className={`absolute inset-0 m-auto ${props.selectionMode ? '' : ROW_TOOLS}`}
+            />
+          </div>
+
+          {/* Emoji (staged like a rename) or type icon */}
+          <ItemEmojiButton
+            size="row"
+            icon={TypeIcon}
             emoji={renames.activityEmoji(props.activity.activity_uuid, savedEmoji)}
-            onEmojiChange={(emoji) => renames.setActivityEmoji(props.activity.activity_uuid, emoji, savedEmoji)}
+            onChange={(emoji) => renames.setActivityEmoji(props.activity.activity_uuid, emoji, savedEmoji)}
           />
 
-          {/* Activity Name */}
-          <div className="flex-1 flex items-center gap-2 min-w-0">
+          {/* Name, with the type under it. It has the row to itself until the
+              tools show up over its end. */}
+          <div className={`flex-1 min-w-0 ${props.selectionMode ? '' : 'sm:group-hover:pe-26 sm:group-has-[:focus-visible]:pe-26 sm:[@media(hover:none)]:pe-26'}`}>
+          <div className="flex items-center gap-2 min-w-0">
             {isRenaming ? (
               <InlineNameEditor
                 initial={activityName}
@@ -262,14 +297,15 @@ function ActivityElement(props: ActivitiyElementProps) {
               />
             ) : (
               <>
-                <ActivityPreviewHoverCard activity={props.activity}>
-                  <p
-                    className="text-sm font-medium text-neutral-800 truncate cursor-default"
-                    onDoubleClick={() => setIsRenaming(true)}
-                  >
-                    {activityName}
-                  </p>
-                </ActivityPreviewHoverCard>
+                <p
+                  className="text-sm font-medium text-neutral-800 truncate cursor-default"
+                  onDoubleClick={() => {
+                    peek.cancel()
+                    setIsRenaming(true)
+                  }}
+                >
+                  {activityName}
+                </p>
                 {renames.isActivityRenamed(props.activity.activity_uuid) && (
                   <span
                     className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
@@ -280,41 +316,24 @@ function ActivityElement(props: ActivitiyElementProps) {
               </>
             )}
           </div>
+            {!isRenaming && <p className="truncate text-xs text-neutral-400">{typeLabel}</p>}
+          </div>
 
-          {/* Status badge + quick actions; their own row under the name on phones */}
+          {props.selectionMode && (
+            <span className="ms-auto flex shrink-0 items-center gap-1.5 pe-3 text-xs font-medium text-neutral-500">
+              <span className={`size-1.5 rounded-full ${props.activity.published ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+              <span>
+                {props.activity.published
+                  ? t('dashboard.courses.structure.activity.status.published')
+                  : t('dashboard.courses.structure.activity.status.draft')}
+              </span>
+            </span>
+          )}
+
+          {/* Tools on hover, then the status; under the name on phones */}
           {!props.selectionMode && (
-            <div className="flex items-center gap-2 flex-shrink-0 min-w-0 ms-auto basis-full sm:basis-auto justify-between sm:justify-start">
-              <button
-                onClick={changePublicStatus}
-                disabled={isPublishing}
-                title={props.activity.published
-                  ? t('dashboard.courses.structure.actions.unpublish')
-                  : t('dashboard.courses.structure.actions.publish')}
-                className={`flex items-center gap-1 h-6 px-2.5 rounded-full text-[11px] font-semibold min-w-[84px] justify-center transition-colors ${
-                  isPublishing
-                    ? 'opacity-50 cursor-not-allowed'
-                    : 'cursor-pointer'
-                } ${
-                  props.activity.published
-                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                    : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-700'
-                }`}
-              >
-                {isPublishing ? (
-                  <CircleNotch size={10} className="animate-spin" />
-                ) : props.activity.published ? (
-                  <Globe size={10} />
-                ) : (
-                  <EyeSlash size={10} />
-                )}
-                <span>
-                  {props.activity.published
-                    ? t('dashboard.courses.structure.activity.status.published')
-                    : t('dashboard.courses.structure.activity.status.draft')}
-                </span>
-              </button>
-              <div className="hidden sm:block w-px h-5 bg-neutral-200 mx-0.5" />
-              <div className="flex items-center gap-0.5 sm:gap-1">
+            <div className="relative flex items-center gap-1 flex-shrink-0 min-w-0 ms-auto max-sm:basis-full max-sm:ps-20">
+              <div className={`flex items-center gap-0.5 max-sm:order-1 max-sm:ms-auto sm:absolute sm:end-full sm:inset-y-0 ${ROW_TOOLS}`}>
               <AtlasItemMenu
                 activity={{
                   uuid: props.activity.activity_uuid,
@@ -456,12 +475,25 @@ function ActivityElement(props: ActivitiyElementProps) {
               <ToolTip content={t('dashboard.courses.structure.actions.preview_activity')} side="top">
                 <Link
                   href={previewHref}
+                  // Marks it as a link that never leaves the editor: no
+                  // unsaved-changes question, no loading bar.
+                  target="_blank"
+                  aria-pressed={sidePanel.shownId === props.activity.activity_uuid}
+                  // Beside the outline, live; a new tab stays a new tab.
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    if (sidePanel.shownId === props.activity.activity_uuid) sidePanel.close()
+                    else sidePanel.open({ activity: props.activity, courseUuid: props.course_uuid, title: activityName, type: typeLabel, Icon: TypeIcon, emoji: renames.activityEmoji(props.activity.activity_uuid, savedEmoji), href: previewHref })
+                  }}
                   className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
                 >
                   <Eye size={15} />
                 </Link>
               </ToolTip>
+              </div>
               <LockPopover
+                openClassName={`max-sm:order-1 ${ROW_TOOLS}`}
                 lockType={(props.activity.lock_type as LockType) || 'public'}
                 onChangeLockType={changeLockType}
                 fetchAssignedUserGroups={fetchActivityUserGroups}
@@ -470,14 +502,50 @@ function ActivityElement(props: ActivitiyElementProps) {
                 resourceNoun="activity"
                 paid={{ courseUuid: props.course_uuid, resourceUuid: props.activity.activity_uuid, resourceName: props.activity.name }}
               />
+              <button
+                onClick={changePublicStatus}
+                disabled={isPublishing}
+                title={props.activity.published
+                  ? t('dashboard.courses.structure.actions.unpublish')
+                  : t('dashboard.courses.structure.actions.publish')}
+                className={`flex items-center gap-1.5 h-7 px-2 rounded-lg text-xs font-medium sm:@min-[420px]:min-w-[92px] sm:ms-1 transition-colors disabled:cursor-not-allowed ${
+                  props.activity.published
+                    ? 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800'
+                    : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+                }`}
+              >
+                {isPublishing ? (
+                  <CircleNotch size={10} className="animate-spin" />
+                ) : (
+                  <span className={`size-1.5 rounded-full ${props.activity.published ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+                )}
+                <span className="sm:@max-[420px]:hidden">
+                  {props.activity.published
+                    ? t('dashboard.courses.structure.activity.status.published')
+                    : t('dashboard.courses.structure.activity.status.draft')}
+                </span>
+              </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors">
+                  <button
+                    aria-label={t('common.more_actions', 'More actions')}
+                    className="max-sm:order-2 h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition-colors"
+                  >
                     <DotsThreeVertical size={16} />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem onClick={() => setIsRenaming(true)}>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-48"
+                  // The name field opens once the menu has let go of the focus.
+                  onCloseAutoFocus={(e) => {
+                    if (!renamingRef.current) return
+                    e.preventDefault()
+                    renamingRef.current = false
+                    setIsRenaming(true)
+                  }}
+                >
+                  <DropdownMenuItem onClick={() => { renamingRef.current = true }}>
                     <PencilSimple size={14} />
                     <span>{t('dashboard.courses.structure.actions.rename')}</span>
                   </DropdownMenuItem>
@@ -503,7 +571,6 @@ function ActivityElement(props: ActivitiyElementProps) {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              </div>
             </div>
           )}
 
@@ -519,69 +586,6 @@ function ActivityElement(props: ActivitiyElementProps) {
         </div>
       )}
     </Draggable>
-  )
-}
-
-const ACTIVITIES = {
-  'TYPE_VIDEO': {
-    displayNameKey: 'video',
-    Icon: VideoCamera
-  },
-  'TYPE_DOCUMENT': {
-    displayNameKey: 'document',
-    Icon: File
-  },
-  'TYPE_ASSIGNMENT': {
-    displayNameKey: 'assignment',
-    Icon: Backpack
-  },
-  'TYPE_DYNAMIC': {
-    displayNameKey: 'dynamic',
-    Icon: Browsers
-  },
-  'TYPE_SCORM': {
-    displayNameKey: 'scorm',
-    Icon: Package
-  },
-  'TYPE_LIVE_SESSION': {
-    displayNameKey: 'livesession',
-    Icon: Radio
-  },
-  'TYPE_PLAY': {
-    displayNameKey: 'play',
-    Icon: Lightning,
-    fallback: 'Play'
-  },
-  'TYPE_CUSTOM': {
-    displayNameKey: 'custom',
-    Icon: PuzzlePiece
-  }
-}
-
-const UNKNOWN_ACTIVITY = { displayNameKey: 'dynamic', Icon: Browsers }
-
-const ActivityTypeIndicator = ({activityType, activitySubType, isMobile, emoji, onEmojiChange} : { activityType: keyof typeof ACTIVITIES, activitySubType?: string, isMobile: boolean, emoji: string, onEmojiChange: (emoji: string) => void}) => {
-  const { t } = useTranslation()
-  const isMarkdown = activitySubType === 'SUBTYPE_DYNAMIC_MARKDOWN'
-  const isEmbed = activitySubType === 'SUBTYPE_DYNAMIC_EMBED'
-  const isResource = activitySubType === 'SUBTYPE_DYNAMIC_RESOURCE'
-  const {displayNameKey, Icon, fallback} = (isMarkdown
-    ? { displayNameKey: 'markdown', Icon: MarkdownLogo }
-    : isEmbed
-    ? { displayNameKey: 'embed', Icon: GlobePhosphor }
-    : isResource
-    ? { displayNameKey: 'resource', Icon: Cube }
-    : ACTIVITIES[activityType] ?? UNKNOWN_ACTIVITY) as { displayNameKey: string; Icon: React.ElementType; fallback?: string }
-
-  return (
-    <div className="flex items-center gap-1.5 flex-shrink-0">
-      <ItemEmojiButton size="sm" icon={Icon} emoji={emoji} onChange={onEmojiChange} />
-      {!isMobile && (
-        <span className="text-xs text-neutral-400 font-medium">
-          {fallback ? t(`dashboard.courses.structure.activity.types.${displayNameKey}`, fallback) : t(`dashboard.courses.structure.activity.types.${displayNameKey}`)}
-        </span>
-      )}
-    </div>
   )
 }
 
