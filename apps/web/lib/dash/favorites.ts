@@ -22,8 +22,10 @@ export function parseFavorites(raw: unknown): Favorite[] {
   )
 }
 
-/** Add it at the end, or take it out. A full list drops its oldest entry. */
-export function toggleFavorite(list: Favorite[], favorite: Favorite): Favorite[] {
-  if (list.some((f) => sameFavorite(f, favorite))) return list.filter((f) => !sameFavorite(f, favorite))
-  return [...list, favorite].slice(-MAX_FAVORITES)
+/** Add it at the end, or take it out. A full list drops its oldest entry. The
+ *  same change can be applied twice: it says what should be true, not "flip". */
+export function withFavorite(list: Favorite[], favorite: Favorite, starred: boolean): Favorite[] {
+  const listed = list.some((f) => sameFavorite(f, favorite))
+  if (listed === starred) return list
+  return starred ? [...list, favorite].slice(-MAX_FAVORITES) : list.filter((f) => !sameFavorite(f, favorite))
 }
