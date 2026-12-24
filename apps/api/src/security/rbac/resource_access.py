@@ -24,17 +24,20 @@ from sqlalchemy import inspect as sa_inspect
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.session_memo import session_memo
 from src.db.users import AnonymousUser, PublicUser, APITokenUser, BackofficeAPITokenUser
 from src.security.backoffice import backoffice_org_bypass_blocked
-from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipEnum, ResourceAuthorshipStatusEnum
+from src.db.resource_authors import ResourceAuthor
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.security.rbac.types import AccessAction, AccessContext, AccessDecision, ResourceConfig
 from src.security.rbac.config import get_resource_config, RESOURCE_CONFIGS
 from src.security.org_scope import get_org_scope
 from src.security.rbac.rbac import (
+    _is_editing_authorship,
     authorization_verify_based_on_roles,
     authorization_verify_based_on_org_admin_status,
+    remember_resource_authors,
 )
 
 logger = logging.getLogger(__name__)
@@ -119,25 +122,25 @@ class ResourceAccessChecker:
                 )).scalars().all():
                     links[link.resource_uuid].append(link)
             self._usergroup_links.update(links)
+            # Each listing asks for the viewer's groups afresh.
+            (session_memo(self.db_session) or {}).pop(("listed_groups", user_id), None)
 
         pending = [u for u in uuids if u not in self._author_cache]
         if user_id == 0 or not pending:
             return
 
-        authored = set(
-            (await self.db_session.execute(
-                select(ResourceAuthor.resource_uuid).where(
-                    ResourceAuthor.resource_uuid.in_(pending),
-                    ResourceAuthor.user_id == user_id,
-                    ResourceAuthor.authorship.in_([
-                        ResourceAuthorshipEnum.CREATOR,
-                        ResourceAuthorshipEnum.MAINTAINER,
-                        ResourceAuthorshipEnum.CONTRIBUTOR,
-                    ]),
-                    ResourceAuthor.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE,
-                )
-            )).scalars().all()
-        )
+        author_rows: dict[str, list[ResourceAuthor]] = {uuid: [] for uuid in pending}
+        for row in (await self.db_session.execute(
+            select(ResourceAuthor).where(
+                ResourceAuthor.resource_uuid.in_(pending),
+                ResourceAuthor.user_id == user_id,
+            )
+        )).scalars().all():
+            author_rows[row.resource_uuid].append(row)
+        for resource_uuid, rows in author_rows.items():
+            # The role check asks about authorship too, once per resource.
+            remember_resource_authors(self.db_session, resource_uuid, user_id, rows)
+        authored = {uuid for uuid, rows in author_rows.items() if any(map(_is_editing_authorship, rows))}
         from src.security.org_auth import is_org_member
 
         # Same rule as _is_resource_author, membership resolved once per org.
@@ -1027,27 +1030,47 @@ class ResourceAccessChecker:
         # Check if user is a member of any linked UserGroup. Every link keeps
         # the resource restricted, but only links whose access window is open
         # grant access, and only to memberships that have not expired.
-        from src.services.usergroups.windows import ugu_current
-
         now = datetime.now(timezone.utc)
         usergroup_ids = [
             ugr.usergroup_id for ugr in usergroup_resources
             if _window_open(getattr(ugr, "starts_at", None), getattr(ugr, "expires_at", None), now)
         ]
-        membership = None
-        if usergroup_ids:
-            membership_stmt = select(UserGroupUser).where(
-                UserGroupUser.usergroup_id.in_(usergroup_ids),
-                UserGroupUser.user_id == user_id,
-                ugu_current(now),
-            )
-            membership = (await self.db_session.execute(membership_stmt)).scalars().first()
+        in_group = bool(usergroup_ids) and not (
+            await self._current_groups_among(user_id, usergroup_ids, resource_uuid in self._usergroup_links, now)
+        ).isdisjoint(usergroup_ids)
 
-        result = membership is not None and await self._is_member_of_resource_org(
+        result = in_group and await self._is_member_of_resource_org(
             resource_uuid, user_id
         )
         self._usergroup_cache[cache_key] = result
         return result
+
+    async def _current_groups_among(
+        self, user_id: int, usergroup_ids: list[int], listed: bool, now: datetime
+    ) -> set[int]:
+        """The groups the user is in, among those of one resource. For a
+        ``listed`` (primed) one, among those of the whole listing: asked once,
+        kept in the session memo, which any write drops."""
+        from src.services.usergroups.windows import ugu_current
+
+        memo = session_memo(self.db_session) if listed else None
+        key = ("listed_groups", user_id)
+        asked = set(usergroup_ids)
+        if memo is not None:
+            known, joined = memo.get(key, (set(), set()))
+            if asked <= known:
+                return joined
+            asked.update(link.usergroup_id for links in self._usergroup_links.values() for link in links)
+        joined = set((await self.db_session.execute(
+            select(UserGroupUser.usergroup_id).where(
+                UserGroupUser.usergroup_id.in_(asked),
+                UserGroupUser.user_id == user_id,
+                ugu_current(now),
+            )
+        )).scalars().all())
+        if memo is not None:
+            memo[key] = (asked, joined)
+        return joined
 
     async def _is_member_of_resource_org(self, resource_uuid: str, user_id: int) -> bool:
         """Is the caller a member of the organization that owns this resource?

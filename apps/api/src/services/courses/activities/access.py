@@ -46,6 +46,29 @@ async def can_edit_course(request: Request, course_uuid: str, current_user, db_s
     return decision.allowed
 
 
+def _lock_uuids(activity: Activity, course: Course, parent_chapter: Chapter | None) -> list[str]:
+    """What a user group may be linked to that opens this activity's locks."""
+    uuids = [course.course_uuid]
+    if (activity.lock_type or "public") == "restricted":
+        uuids.append(activity.activity_uuid)
+    if parent_chapter and (parent_chapter.lock_type or "public") == "restricted":
+        uuids.append(parent_chapter.chapter_uuid)
+    return uuids
+
+
+async def load_lock_access(
+    rows: list[tuple[Activity, Course, Chapter | None]], current_user, db_session: AsyncSession
+) -> None:
+    """Ask which locks the user's groups open for many activities at once, so
+    ``verify_activity_reader_access`` finds each answer in the session memo."""
+    if rows and not isinstance(current_user, AnonymousUser):
+        await batch_accessible_restricted_uuids(
+            resolve_acting_user_id(current_user),
+            [uuid for row in rows for uuid in _lock_uuids(*row)],
+            db_session,
+        )
+
+
 async def apply_activity_lock(
     activity_read: ActivityRead,
     activity: Activity,
@@ -82,11 +105,7 @@ async def apply_activity_lock(
             .where(ChapterActivity.activity_id == activity.id)
         )).scalars().first()
 
-    check_uuids: list[str] = [course.course_uuid]
-    if (activity.lock_type or "public") == "restricted":
-        check_uuids.append(activity.activity_uuid)
-    if parent_chapter_row and (parent_chapter_row.lock_type or "public") == "restricted":
-        check_uuids.append(parent_chapter_row.chapter_uuid)
+    check_uuids = _lock_uuids(activity, course, parent_chapter_row)
 
     accessible: set[str] = set()
     if not is_anon:
