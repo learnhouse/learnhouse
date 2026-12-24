@@ -262,6 +262,7 @@ async def _create_path(ctx: ToolContext, p: CreatePathParams):
 
 
 _PRESENTATION_FIELDS = {"path_uuid", "name", "description", "about", "level", "published", "members_only"}
+_COMPLETION_FIELDS = {"electives_required", "certificate_enabled", "certificate_name", "certificate_description"}
 
 
 def _visible_change(path, p: UpdatePathParams) -> bool:
@@ -289,6 +290,9 @@ async def _update_path(ctx: ToolContext, p: UpdatePathParams):
         raise HTTPException(status_code=400, detail="Nothing to change: pass at least one field.")
     if _visible_change(row, p):
         require_approval(ctx, "Publishing, unpublishing or changing who sees a published path needs the user's approval.")
+    if row.published and _COMPLETION_FIELDS & set(p.model_dump(exclude_none=True)):
+        # Like changing its courses: someone may finish, and get the certificate, under the new rule.
+        require_approval(ctx, "Changing what learners of a published path must finish, or its certificate, needs the user's approval.")
     read = await update_path(ctx.request, row.path_uuid, PathUpdate(**patch), ctx.user, ctx.db_session)
     changes = ", ".join(sorted({"members_only" if k == "public" else k for k in patch}))
     return results.changed(
@@ -431,8 +435,8 @@ SPECS: list[ToolSpec] = [
         name="update_path",
         description=(
             "Change a learning path's text, level, ordering rule, electives or certificate, or "
-            "publish it. Send only what changes. Publishing, unpublishing and changing who sees "
-            "a published path need approval."
+            "publish it. Send only what changes. Publishing, unpublishing, and changing who sees "
+            "a published path, its electives or its certificate need approval."
         ),
         params_model=UpdatePathParams,
         tier=ActionTier.EDIT,
