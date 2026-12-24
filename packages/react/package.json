@@ -108,7 +108,7 @@
     "get-youtube-id": "^1.0.1",
     "github-markdown-css": "^5.9.0",
     "highlight.js": "^11.13.0",
-    "i18next": "^27.2.13",
+    "i18next": "^27.2.16",
     "katex": "^0.19.1",
     "lowlight": "^3.3.0",
     "lucide-react": "^1.94.0",

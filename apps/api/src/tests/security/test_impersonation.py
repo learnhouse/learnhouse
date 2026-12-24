@@ -92,14 +92,16 @@ class TestToken:
         assert imp.decode_impersonation_token("not-a-jwt") == ("none", None)
         assert imp.decode_impersonation_token(_token(expires_at=int(time.time()) - 5)) == ("expired", None)
         forged = jwt.encode({"sub": "x", "exp": int(time.time()) + 60, "purpose": "impersonation"}, "wrong-key-wrong-key-wrong-key-123", algorithm=ALGORITHM)
-        assert imp.decode_impersonation_token(forged) == ("invalid", None)
+        assert imp.decode_impersonation_token(forged) == ("none", None)
+        incomplete = jwt.encode({"sub": "x", "purpose": imp.IMPERSONATION_PURPOSE}, SECRET_KEY, algorithm=ALGORITHM)
+        assert imp.decode_impersonation_token(incomplete) == ("invalid", None)
         session = jwt.encode({"sub": "x", "exp": int(time.time()) + 60, "purpose": "session"}, SECRET_KEY, algorithm=ALGORITHM)
         assert imp.decode_impersonation_token(session) == ("none", None)
         expired_session = jwt.encode({"sub": "x", "exp": int(time.time()) - 60, "purpose": "session"}, SECRET_KEY, algorithm=ALGORITHM)
         assert imp.decode_impersonation_token(expired_session) == ("none", None)
         bad_other = jwt.encode({"sub": "x", "exp": int(time.time()) + 60}, "wrong-key-wrong-key-wrong-key-123", algorithm=ALGORITHM)
         assert imp.decode_impersonation_token(bad_other) == ("none", None)
-        assert imp._unverified_purpose("a.b.c") is None
+        assert imp._signed_purpose("a.b.c") is None
 
     @pytest.mark.parametrize("payload", [
         None,
