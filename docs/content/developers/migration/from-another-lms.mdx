@@ -96,17 +96,23 @@ Media in formats LearnHouse cannot play (such as `.mov` or `.bmp`) is converted 
 
 ## From the command line
 
-The converter ships in the LearnHouse image as `learnhouse-lms-import`:
+The converter ships in the LearnHouse image as `learnhouse-lms-import`. Run these from the installation directory, where `docker-compose.yml` is.
 
 ```bash
-# What is in this export?
-docker exec -it learnhouse learnhouse-lms-import inspect /data/backup.mbz
+# Copy the export into the container
+docker compose cp ./backup.mbz learnhouse-app:/tmp/backup.mbz
 
-# Convert to a LearnHouse course package (import it from the dashboard: Import Course › LearnHouse Courses)
-docker exec -it learnhouse learnhouse-lms-import convert /data/backup.mbz -o /data/course.zip --report /data/report.json
+# What is in this export?
+docker compose exec learnhouse-app learnhouse-lms-import inspect /tmp/backup.mbz
+
+# Convert to a LearnHouse course package
+docker compose exec learnhouse-app learnhouse-lms-import convert /tmp/backup.mbz -o /tmp/course.zip --report /tmp/report.json
+
+# Copy the package back out (import it from the dashboard: Import Course › LearnHouse Courses)
+docker compose cp learnhouse-app:/tmp/course.zip ./course.zip
 
 # Convert and import into an instance in one step, with an API token
-learnhouse-lms-import push backup.mbz --url https://learn.example.com --token lh_... --org-id 1
+docker compose exec learnhouse-app learnhouse-lms-import push /tmp/backup.mbz --url https://learn.example.com --token lh_... --org-id 1
 ```
 
 From a source checkout, run it from `apps/api`: `uv run python cli.py lms-import --help`.
