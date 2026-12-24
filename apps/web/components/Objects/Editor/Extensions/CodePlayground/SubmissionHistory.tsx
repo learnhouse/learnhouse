@@ -12,7 +12,7 @@ import {
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { getAPIUrl } from '@services/config/config'
-import { parseApiDate } from '@/lib/format'
+import { parseApiDate } from '@/lib/intl'
 
 interface Submission {
   id: string

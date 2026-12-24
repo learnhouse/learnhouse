@@ -6,7 +6,7 @@ import { Warning, CaretDown, CaretRight, Info, SquaresFour, ListBullets, CircleN
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import AskAtlasButton from '@ee/components/Atlas/AskAtlasButton'
-import { parseApiDate } from '@/lib/format'
+import { parseApiDate } from '@/lib/intl'
 
 // The dashboard look first built for assignments, shared so every dashboard
 // page reads as one set: soft white cards, neutral greys, rounded-xl
