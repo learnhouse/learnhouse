@@ -299,6 +299,7 @@ SPECS: list[ToolSpec] = [
         params_model=UpdatePodcastParams, tier=ActionTier.EDIT, rights_bucket="podcasts",
         access_action=AccessAction.UPDATE, execute=_update_podcast, target_param="podcast_uuid", target_kind="podcast",
         approval_if=lambda p: p.published is not None or p.public is not None, idempotent=True,
+        publishes=lambda p: True,
         summarize=lambda p: f"Update podcast {p.podcast_uuid}: " + ", ".join(p.model_dump(exclude={"podcast_uuid"}, exclude_none=True) or ["nothing"]),
     ),
     ToolSpec(
@@ -325,6 +326,7 @@ SPECS: list[ToolSpec] = [
         params_model=UpdateEpisodeParams, tier=ActionTier.EDIT, rights_bucket="podcasts",
         access_action=AccessAction.UPDATE, execute=_update_episode, target_param="episode_uuid", target_kind="episode",
         approval_if=lambda p: p.published is not None, idempotent=True,
+        publishes=lambda p: True,
         summarize=lambda p: f"Update episode {p.episode_uuid}: " + ", ".join(p.model_dump(exclude={"episode_uuid"}, exclude_none=True) or ["nothing"]),
     ),
     ToolSpec(

@@ -277,6 +277,7 @@ SPECS: list[ToolSpec] = [
         target_param="course_uuid",
         target_kind="course",
         approval_in_call=True,
+        publishes=lambda p: True,
         summarize=_summary,
     ),
 ]
