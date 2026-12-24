@@ -144,7 +144,7 @@ Uploads (`users.updateAvatar`, `assignments.uploadTaskFile`) take a `File`, a `B
 | `session` / `getSession` | | An embed session, or a function that fetches one (renewed before expiry and on a 401) |
 | `mediaUrl` | `baseUrl` | Origin serving `content/...` files, if different |
 | `headers` | | Sent with every request |
-| `timeoutMs` | `30000` | Per attempt, including the response body. `0` disables |
+| `timeoutMs` | `30000` | Per attempt, including the response body. `0` disables. `users.updateAvatar`, `assignments.uploadTaskFile` and `agent.sendMessage` have none unless the call sets one |
 | `retry` | `2` | GET/HEAD on network errors, timeouts and 5xx, and any method on 429, with backoff. `false` disables |
 | `fetch` | global `fetch` | Custom implementation |
 | `onRequest` / `onResponse` | | Hooks; `onRequest` may edit `ctx.init.headers` |
@@ -250,9 +250,11 @@ const same = await lh.agent.sendMessage(conversation.id, 'Summarize chapter 2') 
 ```
 
 - Dropped connections are resumed automatically from the last event id
-  (`reconnect`, default 3 attempts; `onReconnect` reports them). Pick a turn up
-  later with `lh.agent.resume(id, { lastEventId: stream.lastEventId })`; every
-  event also carries its SSE `id`.
+  (`reconnect`, default 3 attempts; `onReconnect` reports them). A reconnect
+  that gets no response or a `5xx` uses up one attempt; a `4xx` ends the stream.
+  Pick a turn up later with
+  `lh.agent.resume(id, { lastEventId: stream.lastEventId })`; every event also
+  carries its SSE `id`.
 - Approvals: `lh.agent.approve(approvalId, { confirmationPhrase })` and
   `lh.agent.deny(approvalId, { reason })` stream the continuation (same
   `message_id`), or pass `stream: false` to get the finished Message. While
