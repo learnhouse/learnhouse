@@ -34,7 +34,7 @@ earlier-time, and the create-path past-due-403 / instructor-bypass / no-due-date
 allow paths). We only add what those miss.
 """
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -166,6 +166,17 @@ class TestIsAssignmentPastDueEdge:
         """tz-aware future datetime: tzinfo stripped, still in the future."""
         a = SimpleNamespace(due_date="2999-01-01T00:00:00+00:00")
         assert _is_assignment_past_due(a) is False
+
+    @pytest.mark.parametrize("offset_hours", [-8, 0, 9])
+    def test_offset_datetime_is_compared_as_an_instant(self, offset_hours):
+        """The offset is part of the deadline: the same wall-clock time closes
+        earlier or later depending on it."""
+        tz = timezone(timedelta(hours=offset_hours))
+        now = datetime.now(tz)
+        still_open = SimpleNamespace(due_date=(now + timedelta(minutes=30)).isoformat())
+        closed = SimpleNamespace(due_date=(now - timedelta(minutes=30)).isoformat())
+        assert _is_assignment_past_due(still_open) is False
+        assert _is_assignment_past_due(closed) is True
 
     def test_space_separated_datetime_in_past_returns_true(self):
         """A space-separated (not 'T') datetime parses and the time component

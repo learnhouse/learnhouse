@@ -205,9 +205,10 @@ def _is_assignment_past_due(assignment: Assignment) -> bool:
 
     due_date is stored as a free-form string. We parse it defensively: if it
     is empty or unparseable, we treat the deadline as NOT set (return False)
-    so a malformed value never locks students out. Comparison is done with a
-    naive ``datetime.now()`` to match the rest of this module (all timestamps
-    here are naive local-time strings produced by ``datetime.now()``).
+    so a malformed value never locks students out. A value with a UTC offset
+    is an exact instant; one without is compared with a naive
+    ``datetime.now()`` to match the rest of this module (all timestamps here
+    are naive local-time strings produced by ``datetime.now()``).
     """
     raw = getattr(assignment, "due_date", None)
     if not raw or not str(raw).strip():
@@ -217,15 +218,13 @@ def _is_assignment_past_due(assignment: Assignment) -> bool:
         parsed = datetime.fromisoformat(raw_str)
     except (ValueError, TypeError):
         return False
-    if parsed.tzinfo is not None:
-        parsed = parsed.replace(tzinfo=None)
     # A date-only deadline (e.g. "2026-06-12", produced by an HTML
     # <input type="date">) parses to midnight. The whole due day should still
     # count as on time, so treat a value with no time component as end-of-day
     # by shifting the cutoff to the following midnight.
     if "T" not in raw_str and ":" not in raw_str:
         parsed = parsed + timedelta(days=1)
-    return parsed < datetime.now()
+    return parsed < datetime.now(parsed.tzinfo)
 
 
 def _strip_answer_key(contents, keep_answer_keys: bool = False):
