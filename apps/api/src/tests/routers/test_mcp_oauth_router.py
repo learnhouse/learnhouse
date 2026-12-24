@@ -180,23 +180,23 @@ async def test_only_the_member_lets_their_app_publish(app, client, org, other_or
     here = f"/api/v1/mcp/orgs/{org.id}/connections/g"
     with patch.object(mcp_oauth.oauth, "set_may_publish", new_callable=AsyncMock, return_value=True) as save:
         as_user(app, AnonymousUser())
-        assert (await client.patch(here, json={"may_publish": True})).status_code == 401
+        assert (await client.put(here, json={"may_publish": True})).status_code == 401
         # Neither an API token nor another organization's member.
         as_user(app, APITokenUser(org_id=org.id))
-        assert (await client.patch(here, json={"may_publish": True})).status_code == 401
+        assert (await client.put(here, json={"may_publish": True})).status_code == 401
         as_user(app, regular_user)
-        assert (await client.patch(f"/api/v1/mcp/orgs/{other_org.id}/connections/g", json={"may_publish": True})).status_code == 403
-        assert (await client.patch(here, json={})).status_code == 422
+        assert (await client.put(f"/api/v1/mcp/orgs/{other_org.id}/connections/g", json={"may_publish": True})).status_code == 403
+        assert (await client.put(here, json={})).status_code == 422
         with patch("src.security.org_auth.enforce_org_mfa", new_callable=AsyncMock, side_effect=HTTPException(status_code=403, detail="2FA")):
-            assert (await client.patch(here, json={"may_publish": True})).status_code == 403
+            assert (await client.put(here, json={"may_publish": True})).status_code == 403
         save.assert_not_awaited()
-        assert (await client.patch(here, json={"may_publish": True})).json() == {"may_publish": True}
+        assert (await client.put(here, json={"may_publish": True})).json() == {"may_publish": True}
         assert save.await_args.args[:3] == ("g", org.id, True)
         # Being an admin gives no say over someone else's app: the save is always in the caller's name.
         as_user(app, admin_user)
-        await client.patch(here, json={"may_publish": True})
+        await client.put(here, json={"may_publish": True})
         assert save.await_args.args[3].id == admin_user.id
-    assert (await client.patch(here, json={"may_publish": True})).status_code == 404
+    assert (await client.put(here, json={"may_publish": True})).status_code == 404
 
 
 async def test_consent_for_several_orgs_and_disconnecting_everywhere(app, client, org, admin_user, regular_user):

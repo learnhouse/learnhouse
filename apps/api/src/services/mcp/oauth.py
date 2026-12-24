@@ -886,8 +886,14 @@ async def grant_org_ids(grant: MCPOAuthGrant, db_session: AsyncSession) -> list[
 
 async def _detach_org(grant: MCPOAuthGrant, org_id: int, db_session: AsyncSession) -> None:
     """Cut a connection off from one organization; the last one ends it."""
-    if org_id in (grant.publish_org_ids or []):
-        grant.publish_org_ids = [i for i in grant.publish_org_ids if i != org_id]
+    # Read again under a lock: the member may be changing it for another org.
+    listed = (
+        await db_session.execute(
+            select(MCPOAuthGrant.publish_org_ids).where(MCPOAuthGrant.id == grant.id).with_for_update()
+        )
+    ).scalars().first()
+    if org_id in (listed or []):
+        grant.publish_org_ids = [i for i in listed if i != org_id]
         db_session.add(grant)
     if grant.all_orgs:
         db_session.add(MCPOAuthGrantOrg(grant_id=grant.id, org_id=org_id, excluded=True))
@@ -1319,6 +1325,7 @@ async def set_may_publish(
                 _covers(org_id),
             )
             .with_for_update()
+            .execution_options(populate_existing=True)
         )
     ).scalars().first()
     if grant is None or (allowed and SCOPE_WRITE not in grant.scope.split()):

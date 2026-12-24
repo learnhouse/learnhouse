@@ -314,7 +314,7 @@ class ConnectionUpdate(BaseModel):
     may_publish: bool
 
 
-@router.patch(
+@router.put(
     "/orgs/{org_id}/connections/{grant_uuid}",
     summary="Let an AI app publish without asking",
     description="Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.",

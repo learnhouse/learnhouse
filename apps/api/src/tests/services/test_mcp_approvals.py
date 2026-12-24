@@ -165,6 +165,12 @@ async def _ok(ctx, params):
     return {"ok": True, "approved": ctx.approved}
 
 
+async def _changes_a_live_course(ctx, params):
+    if params.publish:
+        require_approval(ctx, "Changes what learners of a published course see")
+    return {"ok": True, "approved": ctx.approved}
+
+
 async def _fetches_a_link(ctx, params):
     require_approval(ctx, "Fetches an image from an outside link.", person=True)
     return {"ok": True, "approved": ctx.approved}
@@ -201,6 +207,11 @@ def _registry():
             name="publish_with_link", description="l", params_model=_Params, tier=ActionTier.EDIT,
             rights_bucket="courses", access_action=AccessAction.UPDATE, execute=_fetches_a_link,
             approval_if=lambda p: p.publish, approval_in_call=True, publishes=lambda p: True,
+        ),
+        ToolSpec(
+            name="edit_live", description="e", params_model=_Params, tier=ActionTier.EDIT,
+            rights_bucket="courses", access_action=AccessAction.UPDATE, execute=_changes_a_live_course,
+            approval_in_call=True, publishes=lambda p: True,
         ),
         # Marked by mistake: deletions and admin changes ask all the same.
         ToolSpec(
@@ -546,9 +557,30 @@ def test_the_tools_that_may_publish():
     with patch("src.services.ai.tools._ee_modules", return_value=[]):
         marked = {s.name for s in build_registry().specs() if s.publishes is not None}
     assert marked == {
-        "update_course", "update_activity", "update_assignment", "replace_in_course", "update_path",
-        "update_podcast", "update_podcast_episode", "write_activity_translation", "set_language_status",
+        "update_course", "update_activity", "replace_in_course", "update_path",
+        "update_podcast", "update_podcast_episode", "set_language_status",
     }
+
+
+def test_certificate_rules_are_not_publishing():
+    """Loosening them on the way to publishing would hand out certificates
+    that putting them back does not take away."""
+    spec = build_registry().get("update_path")
+    assert spec.only_publishes({"path_uuid": "path_1", "published": True, "members_only": False, "name": "New"})
+    for rule in ({"electives_required": 0}, {"certificate_enabled": True}, {"certificate_name": "x"}, {"sequential": False}):
+        assert not spec.only_publishes({"path_uuid": "path_1", "published": True, **rule}), rule
+
+
+async def test_the_log_says_so_only_when_it_mattered(db, connected, sessions):
+    org, user = connected
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    handlers = h.Handlers(_registry())
+    ctx = ctx_for(member(user, org))
+    with patch.object(h.audit, "record") as log:
+        await handlers.call_tool(ctx, call("publish_course", {"publish": False}))
+        await handlers.call_tool(ctx, call("edit_live", {"publish": False}))
+        await handlers.call_tool(ctx, call("edit_live", {"publish": True}))
+    assert [c.kwargs["approval"] for c in log.call_args_list] == [None, None, "may publish"]
 
 
 def test_adding_co_authors_is_not_publishing():

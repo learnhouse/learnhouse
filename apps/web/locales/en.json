@@ -12057,8 +12057,8 @@
       "publish_toggle": "Publish without asking me",
       "publishes_unasked": "Publishes without asking",
       "publish_title": "Let {{app}} publish without asking?",
-      "publish_message": "In this organization, it can publish and change what is live for learners without asking you each time. The pages and comments it reads can influence what it does, so turn this on only for an app you keep an eye on.",
-      "publish_still_asks": "Deleting, people and roles, organization settings, grades, embedded code and outside files always need your approval.",
+      "publish_message": "In this organization, it can publish, unpublish and make courses, learning paths and podcasts public, and change live courses, without asking you each time. The pages and comments it reads can influence what it does, so turn this on only for an app you keep an eye on.",
+      "publish_still_asks": "It still asks before deleting anything, changing people, roles or organization settings, finalizing grades, or adding embedded code and outside files.",
       "publish_confirm": "Turn on"
     },
     "tab_bar": {

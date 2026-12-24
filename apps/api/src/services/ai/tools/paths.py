@@ -261,6 +261,9 @@ async def _create_path(ctx: ToolContext, p: CreatePathParams):
     )
 
 
+_PRESENTATION_FIELDS = {"path_uuid", "name", "description", "about", "level", "published", "members_only"}
+
+
 def _visible_change(path, p: UpdatePathParams) -> bool:
     """Whether the call changes what learners see: publishing, unpublishing,
     or the audience of a published path."""
@@ -439,7 +442,8 @@ SPECS: list[ToolSpec] = [
         target_param="path_uuid",
         target_kind="path",
         approval_in_call=True,
-        publishes=lambda p: True,
+        # What learners must finish and what earns the certificate is not publishing.
+        publishes=lambda p: set(p.model_dump(exclude_none=True)) <= _PRESENTATION_FIELDS,
         idempotent=True,
         summarize=lambda p: (
             ("Publish path" if p.published else "Unpublish path" if p.published is False else "Update path")

@@ -333,7 +333,6 @@ SPECS: list[ToolSpec] = [
         target_param="activity_uuid",
         target_kind="activity",
         approval_if=lambda p: bool(p.publish),
-        publishes=lambda p: True,
         summarize=lambda p: f"Save the {p.locale} translation of {p.activity_uuid}",
     ),
     _course_spec(

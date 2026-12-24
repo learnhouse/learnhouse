@@ -150,7 +150,7 @@ export async function setMCPMayPublish(
   const res = await getResponseMetadata(
     await fetch(
       `${getAPIUrl()}mcp/orgs/${orgId}/connections/${encodeURIComponent(grantUuid)}`,
-      RequestBodyWithAuthHeader('PATCH', { may_publish: mayPublish }, null, accessToken)
+      RequestBodyWithAuthHeader('PUT', { may_publish: mayPublish }, null, accessToken)
     )
   )
   if (!res.success) throw new Error(detailOf(res, 'Could not update the app'))

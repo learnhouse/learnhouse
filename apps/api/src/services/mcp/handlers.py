@@ -621,7 +621,7 @@ class Handlers:
             channel = None
             if approved:
                 channel = f"link {arguments.get('approval_id')}" if arguments.get("approval_id") else "form"
-            elif standing:
+            elif standing and (tool_ctx.policy_used or spec.approval_for(spec.params_model.model_validate(call))):
                 channel = "may publish"
             audit.record(principal, org_id, spec, call, outcome.status, outcome.denied_code, approval=channel)
         if outcome.status == "executed":

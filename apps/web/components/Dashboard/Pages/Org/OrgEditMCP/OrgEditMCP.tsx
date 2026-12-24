@@ -374,6 +374,7 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
           </>
         }
         confirmLabel={t('dashboard.mcp.publish_confirm')}
+        tone="info"
         onConfirm={() => (publishTarget ? setMayPublish(publishTarget, true) : undefined)}
       />
 
