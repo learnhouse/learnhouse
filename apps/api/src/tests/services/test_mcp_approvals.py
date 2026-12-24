@@ -468,6 +468,10 @@ async def test_publishing_asks_until_the_member_says_otherwise(db, connected, se
         done = await handlers.call_tool(ctx, call("publish_course", _pub("course_1")))
     assert done.structured_content["ok"] is True
     assert log.call_args.kwargs["approval"] == "may publish"
+    # Turning on what is on changes nothing, and logs nothing.
+    with patch.object(oauth, "audit_event") as event:
+        assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    event.assert_not_called()
     # Off again, it counts from the next call on.
     assert await oauth.set_may_publish("mcpgrant_x", org.id, False, user, db)
     assert err(await handlers.call_tool(ctx, call("publish_course", _pub("course_1"))))["code"] == "approval_required"
