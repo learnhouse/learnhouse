@@ -12,6 +12,7 @@ import {
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import { getAPIUrl } from '@services/config/config'
+import { parseApiDate } from '@/lib/format'
 
 interface Submission {
   id: string
@@ -117,7 +118,7 @@ export default function SubmissionHistory({
     <div className="space-y-2">
       {data.submissions.map((sub) => {
         const isExpanded = expandedId === sub.id
-        const date = new Date(sub.created_at)
+        const date = parseApiDate(sub.created_at)
         const dateStr = date.toLocaleDateString(undefined, {
           month: 'short',
           day: 'numeric',

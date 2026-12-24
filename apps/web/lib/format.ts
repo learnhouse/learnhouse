@@ -110,6 +110,20 @@ export async function loadDateLocale(lng?: string): Promise<void> {
   }
 }
 
+const API_DATE_TIME = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})?$/i
+
+/**
+ * Read a date from the API. Many are UTC without saying so
+ * ("2026-12-24 10:00:00.123456"), and `new Date` takes those for the visitor's
+ * local time. A zone in the value wins; anything that isn't a date-time (a bare
+ * day, a number, a Date) parses as usual. Not for times a person picked, such
+ * as assignment due dates.
+ */
+export function parseApiDate(value: string | number | Date): Date {
+  const match = typeof value === 'string' ? API_DATE_TIME.exec(value.trim()) : null
+  return match ? new Date(`${match[1]}T${match[2]}${match[3] || 'Z'}`) : new Date(value)
+}
+
 /**
  * Absolute date. Goes through Intl rather than dayjs on purpose: dayjs's `ar`
  * locale emits Arabic-Indic digits in its date formats, which is exactly what
@@ -124,7 +138,7 @@ export function formatDate(
     dateStyle: 'medium',
     calendar: 'gregory',
     ...options,
-  }).format(new Date(value))
+  }).format(parseApiDate(value))
 }
 
 export function formatDateTime(
@@ -137,7 +151,7 @@ export function formatDateTime(
 
 /** "2 hours ago". Words, not digits, which is why dayjs is fine here. */
 export function formatRelative(value: string | number | Date, lng?: string): string {
-  return dayjs(value).locale(baseCode(lng)).fromNow()
+  return dayjs(parseApiDate(value)).locale(baseCode(lng)).fromNow()
 }
 
 export function formatNumber(

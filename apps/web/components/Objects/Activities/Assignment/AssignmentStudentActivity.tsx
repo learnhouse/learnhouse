@@ -3,6 +3,7 @@ import { isAIGrading, useAssignmentSubmission, useAssignmentTaskSubmissions } fr
 import { useCourse } from '@components/Contexts/CourseContext';
 import { useOrg } from '@components/Contexts/OrgContext';
 import { getAssignmentSolutionFileDir, getTaskRefFileDir } from '@services/media/media';
+import { intlLocale } from '@/lib/format';
 import TaskFileObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskFileObject';
 import TaskQuizObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskQuizObject'
 import TaskFormObject from 'app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/TaskEditor/Subs/TaskTypes/TaskFormObject'
@@ -139,7 +140,7 @@ function AssignmentStudentActivity() {
   const dueDateLabel = useMemo(() => {
     const parsed = parseDueDate(dueDateRaw);
     if (!parsed) return dueDateRaw ?? '';
-    const locale = i18n.language === 'fr' ? 'fr-FR' : 'en-US';
+    const locale = intlLocale(i18n.language);
     return parsed.hasTime
       ? parsed.at.toLocaleString(locale, {
           year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',

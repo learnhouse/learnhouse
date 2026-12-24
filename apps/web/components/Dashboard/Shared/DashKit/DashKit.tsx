@@ -6,6 +6,7 @@ import { Warning, CaretDown, CaretRight, Info, SquaresFour, ListBullets, CircleN
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import AskAtlasButton from '@ee/components/Atlas/AskAtlasButton'
+import { parseApiDate } from '@/lib/format'
 
 // The dashboard look first built for assignments, shared so every dashboard
 // page reads as one set: soft white cards, neutral greys, rounded-xl
@@ -540,7 +541,7 @@ export function FieldLabel({ children, hint, error }: { children: React.ReactNod
 // "3 min ago" style dates for list rows, falling back to a short date.
 export function formatRelative(value: string | null | undefined, locale: string): string | null {
   if (!value) return null
-  const date = new Date(value)
+  const date = parseApiDate(value)
   const time = date.getTime()
   if (isNaN(time)) return null
   const seconds = Math.round((time - Date.now()) / 1000)
