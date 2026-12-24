@@ -185,6 +185,8 @@ function ActivityElement(props: ActivitiyElementProps) {
       } else {
         toast.error(t('dashboard.courses.structure.activity.toasts.update_error'))
       }
+    } catch {
+      toast.error(t('dashboard.courses.structure.activity.toasts.update_error'))
     } finally {
       setIsPublishing(false)
     }

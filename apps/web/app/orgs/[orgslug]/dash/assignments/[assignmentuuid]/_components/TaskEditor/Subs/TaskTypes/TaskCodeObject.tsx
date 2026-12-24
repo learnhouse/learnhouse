@@ -16,6 +16,8 @@ import {
   handleAssignmentTaskSubmission,
   updateAssignmentTask,
 } from '@services/courses/assignments'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed } from '@services/utils/ts/requests'
 import { getAPIUrl } from '@services/config/config'
 import {
   PLAYGROUND_LANGUAGES,
@@ -383,17 +385,17 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
       starter_code: code,
     }
     const values = { contents: updatedContents }
-    const res = await updateAssignmentTask(
+    const res = await orFailed(updateAssignmentTask(
       values,
       assignmentTaskState.assignmentTask.assignment_task_uuid,
       assignment.assignment_object.assignment_uuid,
       access_token
-    )
+    ))
     if (res.success) {
       assignmentTaskStateHook({ type: 'reload' })
       toast.success(t('dashboard.assignments.editor.toasts.task_updated'))
     } else {
-      toast.error(t('dashboard.assignments.editor.toasts.task_update_error'))
+      toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_update_error')))
     }
   }
 
