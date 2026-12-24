@@ -7,7 +7,7 @@ Object.assign(globalThis, {
   FileReader: win.FileReader, IS_REACT_ACT_ENVIRONMENT: true,
   IntersectionObserver: class { observe() {} disconnect() {} },
 })
-const { createElement, act } = await import('react')
+const { createContext, createElement, act } = await import('react')
 const { createRoot } = await import('react-dom/client')
 
 // Hooks hand back the same object on every render, as the real ones do.
@@ -37,7 +37,7 @@ mock.module('@components/Contexts/OrgContext', () => ({ useOrg: () => org, useOr
 mock.module('@components/Contexts/PodcastContext', () => ({
   usePodcast: () => ({ podcast, episodes, isLoading: false, refreshPodcast, setPodcast() {}, setEpisodes() {} }),
 }))
-mock.module('@components/Contexts/CourseContext', () => ({ useCourse: () => course, useCourseDispatch: () => dispatchCourse }))
+mock.module('@components/Contexts/CourseContext', () => ({ CourseContext: createContext(null), CourseDispatchContext: createContext(null), useCourse: () => course, useCourseDispatch: () => dispatchCourse }))
 mock.module('@components/Contexts/AuthContext', () => ({ signOut() {} }))
 mock.module('@components/Hooks/useAdminStatus', () => ({
   default: () => ({ rights: { folders: { action_update: true } }, isAdmin: true }),
@@ -53,7 +53,7 @@ mock.module('@components/Objects/StyledElements/Modal/Modal', () => ({
   default: ({ isDialogOpen, dialogContent, footer }) => (isDialogOpen ? createElement('div', { id: 'modal' }, dialogContent, footer) : null),
 }))
 mock.module('@components/Objects/StyledElements/Tooltip/Tooltip', () => ({ default: pass }))
-mock.module('@components/Objects/Activities/ActivityPreview/ActivityPreview', () => ({ ActivityPreviewHoverCard: pass }))
+mock.module('@components/Objects/Activities/ActivityPreview/ActivityPreview', () => ({ default: () => null }))
 mock.module('@components/Objects/Editor/editorPrefetch', () => ({ prefetchActivityEditor() {} }))
 for (const kind of ['Video', 'Document', 'Scorm']) {
   mock.module(`@components/Objects/Modals/Activities/Edit/Edit${kind}ActivityModal`, () => ({ default: () => null }))
