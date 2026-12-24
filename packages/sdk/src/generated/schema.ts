@@ -6467,7 +6467,7 @@ export interface paths {
         get?: never;
         /**
          * Reorder chapters and activities
-         * @description Update the ordering of chapters and the activities nested inside them for a given course.
+         * @description Update the ordering of chapters and the activities nested inside them for a given course. Nothing leaves the course: chapters and activities the list does not name stay, after the ones it does.
          */
         put: operations["api_update_chapter_meta_api_v1_chapters_course__course_uuid__order_put"];
         post?: never;

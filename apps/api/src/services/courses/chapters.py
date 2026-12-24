@@ -1,3 +1,4 @@
+from collections import Counter
 from datetime import datetime
 from typing import List
 from uuid import uuid4
@@ -725,16 +726,24 @@ async def reorder_chapters_and_activities(
         )).scalars().all()
         chapter_owner_map = {c.id: c for c in rows}
 
+    # The list is often older than the course: someone may have added or deleted
+    # a chapter or an activity since it was read. So it only moves things. What
+    # it leaves out stays in the course, after what it names, and what is gone
+    # is skipped.
+    gone_chapter_ids = {i for i in unlinked_chapter_ids if i not in chapter_owner_map}
+
     # Update or create course chapters based on new order
     for index, chapter_order in enumerate(chapters_order.chapter_order_by_ids):
+        if chapter_order.chapter_id in gone_chapter_ids:
+            continue
         if chapter_order.chapter_id in existing_chapter_map:
             # Update existing chapter order
             course_chapter = existing_chapter_map[chapter_order.chapter_id]
             course_chapter.order = index
             db_session.add(course_chapter)
         else:
-            owner = chapter_owner_map.get(chapter_order.chapter_id)
-            if owner is None or owner.course_id != course.id or owner.org_id != course.org_id:
+            owner = chapter_owner_map[chapter_order.chapter_id]
+            if owner.course_id != course.id or owner.org_id != course.org_id:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"Chapter {chapter_order.chapter_id} is not part of this course",
@@ -750,11 +759,14 @@ async def reorder_chapters_and_activities(
             )
             db_session.add(course_chapter)
 
-    # Remove chapters that are no longer in the order
-    chapter_ids_to_keep = {co.chapter_id for co in chapters_order.chapter_order_by_ids}
-    for cc in existing_course_chapters:
-        if cc.chapter_id not in chapter_ids_to_keep:
-            await db_session.delete(cc)
+    # Chapters the list does not name go after the ones it does
+    listed_chapter_ids = {co.chapter_id for co in chapters_order.chapter_order_by_ids}
+    left_out = sorted(
+        (cc for cc in existing_course_chapters if cc.chapter_id not in listed_chapter_ids), key=lambda cc: cc.order
+    )
+    for index, cc in enumerate(left_out, start=len(chapters_order.chapter_order_by_ids)):
+        cc.order = index
+        db_session.add(cc)
     await db_session.commit()
 
     ###########
@@ -774,7 +786,6 @@ async def reorder_chapters_and_activities(
         for ca in existing_chapter_activities
     }
 
-    valid_chapter_ids = {co.chapter_id for co in chapters_order.chapter_order_by_ids}
     requested_activity_ids = {
         ao.activity_id
         for co in chapters_order.chapter_order_by_ids
@@ -792,6 +803,8 @@ async def reorder_chapters_and_activities(
 
     # Update or create chapter activities based on new order
     for chapter_order in chapters_order.chapter_order_by_ids:
+        if chapter_order.chapter_id in gone_chapter_ids:
+            continue
         for index, activity_order in enumerate(chapter_order.activities_order_by_ids):
             activity_key = (chapter_order.chapter_id, activity_order.activity_id)
 
@@ -803,12 +816,9 @@ async def reorder_chapters_and_activities(
                 db_session.add(chapter_activity)
             else:
                 owner = activity_owner_map.get(activity_order.activity_id)
-                if (
-                    chapter_order.chapter_id not in valid_chapter_ids
-                    or owner is None
-                    or owner.course_id != course.id
-                    or owner.org_id != course.org_id
-                ):
+                if owner is None or (owner.course_id is None and owner.org_id == course.org_id):
+                    continue  # deleted, or taken out of the course, since
+                if owner.course_id != course.id or owner.org_id != course.org_id:
                     raise HTTPException(
                         status_code=status.HTTP_400_BAD_REQUEST,
                         detail=(
@@ -829,10 +839,19 @@ async def reorder_chapters_and_activities(
                 )
                 db_session.add(chapter_activity)
 
-    # Remove activities that are no longer in any chapter
-    for ca in existing_chapter_activities:
-        if (ca.chapter_id, ca.activity_id) not in activities_to_keep:
+    # An activity placed in another chapter leaves the one it was in. One the
+    # list does not name stays in its chapter, after the ones it does.
+    placed_ids = {activity_id for _, activity_id in activities_to_keep}
+    after = Counter(chapter_id for chapter_id, _ in activities_to_keep)
+    for ca in sorted(existing_chapter_activities, key=lambda ca: ca.order):
+        if (ca.chapter_id, ca.activity_id) in activities_to_keep:
+            continue
+        if ca.activity_id in placed_ids:
             await db_session.delete(ca)
+            continue
+        ca.order = after[ca.chapter_id]
+        after[ca.chapter_id] += 1
+        db_session.add(ca)
     await db_session.commit()
     audit_event(
         request, action="content.reordered", org_id=course.org_id, actor=current_user,

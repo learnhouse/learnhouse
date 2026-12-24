@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useReducer, useMemo, useCa
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { queryKeys } from '@/lib/query/keys'
+import { mergeOutline } from '@/lib/courseOutline'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 
 
@@ -83,6 +84,8 @@ export type CourseAction =
   // Server-confirmed change (publish toggle, rename already saved): update the
   // structure without marking anything unsaved.
   | { type: 'patchStructure'; payload: Partial<any> }
+  // The server's chapters, while something here waits for Save.
+  | { type: 'mergeOutline'; payload: any[] }
   | { type: 'mergePendingChanges'; payload: Partial<any> } // New: merge pending changes
   | { type: 'setUnsyncedChanges'; payload: Partial<any> } // Immediate changes buffer
   | { type: 'clearUnsyncedChanges' }
@@ -181,6 +184,9 @@ export function CourseProvider({
               type: 'syncFromServer',
               payload: { data: courseStructureData, timestamp: Date.now() }
             })
+          } else if (courseStructureData.chapters) {
+            // Unsaved edits stay, and so does what was added or deleted meanwhile.
+            dispatch({ type: 'mergeOutline', payload: courseStructureData.chapters })
           }
         }
       } catch (e) {
@@ -324,6 +330,15 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       return {
         ...state,
         courseStructure: { ...state.courseStructure, ...action.payload },
+      }
+
+    case 'mergeOutline':
+      return {
+        ...state,
+        courseStructure: {
+          ...state.courseStructure,
+          chapters: mergeOutline(state.courseStructure.chapters ?? [], action.payload),
+        },
       }
 
     case 'mergePendingChanges': {

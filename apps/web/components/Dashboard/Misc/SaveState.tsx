@@ -1,5 +1,6 @@
 'use client'
 import { updateCourseOrderStructure } from '@services/courses/chapters'
+import { outlineOrder } from '@/lib/courseOutline'
 import { revalidateTags } from '@services/utils/ts/requests'
 import {
   useCourse,
@@ -170,17 +171,7 @@ function SaveState(props: { orgslug: string }) {
   const handleCourseOrder = useCallback((structure: any) => {
     if (!Array.isArray(structure?.chapters)) return
 
-    const chapter_order_by_ids = structure.chapters.map((chapter: any) => ({
-      chapter_id: chapter.id,
-      activities_order_by_ids: (chapter.activities ?? []).map((activity: any) => ({
-        activity_id: activity.id,
-      })),
-    }))
-
-    dispatchCourse({
-      type: 'setCourseOrder',
-      payload: { chapter_order_by_ids },
-    })
+    dispatchCourse({ type: 'setCourseOrder', payload: outlineOrder(structure.chapters) })
   }, [dispatchCourse])
 
   // Initialize order on mount and when structure changes

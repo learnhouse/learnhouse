@@ -5,13 +5,7 @@ import React from 'react'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
 import ActivityElement from './ActivityElement'
 import NewActivityButton from '../Buttons/NewActivityButton'
-import {
-  addUserGroupToChapter,
-  deleteChapter,
-  getChapterUserGroups,
-  removeUserGroupFromChapter,
-  updateChapter,
-} from '@services/courses/chapters'
+import { addUserGroupToChapter, deleteChapter, getChapterUserGroups, removeUserGroupFromChapter, updateChapter, updateCourseOrderStructure } from '@services/courses/chapters'
 import LockPopover, { LockType } from './LockPopover'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
@@ -24,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import { normalizeRule } from '@/lib/drip'
+import { outlineOrder } from '@/lib/courseOutline'
 import { ROW_TOOLS } from '../../courseEditorUi'
 import type { ActivitySelection } from '../useActivitySelection'
 import {
@@ -81,6 +76,11 @@ function ChapterElement(props: ChapterElementProps) {
 
   const deleteChapterUI = async () => {
     try {
+      // The server deletes what it has in this chapter: tell it first about an
+      // activity that was moved out of here and still waits for Save.
+      if (!course.isSaved) {
+        await updateCourseOrderStructure(props.course_uuid, outlineOrder(course.courseStructure.chapters), access_token)
+      }
       await deleteChapter(props.chapter.id, access_token)
       await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
       await revalidateTags(['courses'], props.orgslug)

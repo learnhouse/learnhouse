@@ -1,4 +1,4 @@
-import { OrderPayload } from '@components/Dashboard/Pages/Course/EditCourseStructure/EditCourseStructure'
+import type { outlineOrder } from '@/lib/courseOutline'
 import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyWithAuthHeader,
@@ -52,7 +52,7 @@ export async function updateChapter(
 
 export async function updateCourseOrderStructure(
   course_uuid: any,
-  data: OrderPayload,
+  data: ReturnType<typeof outlineOrder>,
   access_token: any
 ) {
   const result: any = await fetch(

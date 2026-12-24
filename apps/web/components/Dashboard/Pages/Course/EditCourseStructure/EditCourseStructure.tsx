@@ -126,7 +126,11 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     }
 
     if (type === 'activity') {
-      const newChapterOrder = Array.from(newCourseStructure.chapters)
+      // Copies: these arrays also belong to the cached server answer.
+      const newChapterOrder = newCourseStructure.chapters.map((chapter: any) => ({
+        ...chapter,
+        activities: [...(chapter.activities ?? [])],
+      }))
       const sourceChapter = newChapterOrder.find(
         (chapter: any) => chapter.chapter_uuid === source.droppableId
       ) as any
