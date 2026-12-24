@@ -13098,7 +13098,7 @@ export interface paths {
         put?: never;
         /**
          * Update path
-         * @description Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing and changing who sees a published path need approval.
+         * @description Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing, and changing who sees a published path, its electives or its certificate need approval.
          *
          *     Tier: edit. Toolset: paths.
          *     Token right needed: courses.action_update.

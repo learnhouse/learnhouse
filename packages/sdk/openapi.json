@@ -43328,7 +43328,7 @@
           "tools/paths"
         ],
         "summary": "Update path",
-        "description": "Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing and changing who sees a published path need approval.\n\nTier: edit. Toolset: paths.\nToken right needed: courses.action_update.\nPlan feature: paths.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
+        "description": "Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing, and changing who sees a published path, its electives or its certificate need approval.\n\nTier: edit. Toolset: paths.\nToken right needed: courses.action_update.\nPlan feature: paths.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_update_path",
         "parameters": [
           {
