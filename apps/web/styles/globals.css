@@ -921,6 +921,12 @@
   animation: modalOverlayExit 160ms ease-in forwards;
 }
 
+/* Cards of a dashboard list: up to four columns, by the room the page has left
+   beside an open side panel rather than by the window. */
+@utility lh-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--card-min, 13rem), (100% - 3rem) / 4)), 1fr));
+}
+
 /* The soft raised shadow, sized for buttons (DashKit/buttons.ts): a hairline,
    a contact shadow and a wide one below. Solid buttons need no hairline. */
 @utility lh-btn-shadow {

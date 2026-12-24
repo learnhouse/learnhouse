@@ -62,8 +62,8 @@ export const podcastPublicHref = (orgslug: string, podcast: Pick<DashPodcast, 'p
 // Desktop table: the card is the grid and every row spans it with subgrid,
 // so columns line up, as in the course list.
 export const PODCAST_TABLE_GRID =
-  'lg:grid lg:grid-cols-[minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] lg:gap-x-4'
-export const PODCAST_ROW_GRID = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
+  '@3xl:grid @3xl:grid-cols-[minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] @3xl:gap-x-4'
+export const PODCAST_ROW_GRID = '@3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid @3xl:items-center @3xl:gap-x-4'
 
 function coverSrc(orgUuid: string | undefined, podcast: DashPodcast) {
   return podcast.thumbnail_image && orgUuid
@@ -408,24 +408,24 @@ export function PodcastRow({ podcast, orgslug, orgUuid, onChanged }: ItemProps) 
           <p className="text-xs text-neutral-500 truncate" dir="auto">
             {podcast.description || t('podcasts.dashboard.list.no_description')}
           </p>
-          <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="@3xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
             {editable ? <PodcastStatusChip published={podcast.published} /> : <SharedChip />}
             <PodcastVisibilityChip isPublic={podcast.public} />
           </div>
         </div>
       </div>
 
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         {editable ? <PodcastStatusChip published={podcast.published} /> : <SharedChip />}
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <PodcastVisibilityChip isPublic={podcast.public} />
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 tabular-nums">{podcast.episode_count ?? 0}</div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block text-sm text-neutral-600 tabular-nums">{podcast.episode_count ?? 0}</div>
+      <div className="hidden @3xl:block">
         {authors.length ? <AvatarStack people={authors} size={24} /> : <span className="text-sm text-neutral-300">—</span>}
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 truncate" title={podcast.update_date}>
+      <div className="hidden @3xl:block text-sm text-neutral-600 truncate" title={podcast.update_date}>
         {updated ?? '—'}
       </div>
 
@@ -463,7 +463,7 @@ export function PodcastCardSkeleton() {
 
 export function PodcastRowSkeleton() {
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse lg:col-span-full">
+    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse @3xl:col-span-full">
       <div className="w-11 h-11 rounded-lg bg-neutral-100" />
       <div className="flex-1 space-y-2">
         <div className="h-3.5 bg-neutral-100 rounded w-1/3" />
