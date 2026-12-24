@@ -132,6 +132,9 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
     setSavingPublish(true)
     try {
       await setMCPMayPublish(org.id, connection.grant_uuid, allowed, accessToken as string)
+      queryClient.setQueryData<MCPConnection[]>(connectionsKey, (list) =>
+        list?.map((c) => (c.grant_uuid === connection.grant_uuid ? { ...c, may_publish: allowed } : c))
+      )
       queryClient.invalidateQueries({ queryKey: ['org', org?.id, 'mcp', 'connections'] })
       toast.success(
         t(allowed ? 'dashboard.mcp.toasts.publish_on' : 'dashboard.mcp.toasts.publish_off', { app: connection.client_name })
