@@ -9,7 +9,7 @@ import { Callout } from '@/components/mdx'
 
 Dynamic Page activities are written in a block-based editor. You build a page by stacking blocks (text, images, quizzes, code challenges, embeds) and rearranging them.
 
-To open it, go to a course in the dashboard, open the **Content** tab and click **Edit Page** on a Dynamic Page activity. The editor only works on a desktop browser. On a phone it shows **Desktop Only**.
+To open it, go to a course in the dashboard, open the **Content** tab and click **Edit Page** on a Dynamic Page activity. The editor is easiest to use on a computer, but it also opens on a phone.
 
 <img src="/img/pages/editor/slash-menu.webp" alt="The editor with the slash menu open, listing Paragraph and heading blocks under Text" width={1600} height={900} style={{ borderRadius: 10 }} />
 
@@ -19,7 +19,7 @@ To open it, go to a course in the dashboard, open the **Content** tab and click 
 - **Toolbar**: see below.
 - **Paste or drop files**: images, MP4 or WebM videos and PDFs dropped or pasted into the page are uploaded and become blocks.
 - **Drag handle**: hover a block and drag the handle on its left to move it.
-- **Activity switcher**: jump to another activity of the same course without leaving the editor. If you have unsaved changes, you are asked to save first.
+- **Activity switcher**: jump to another activity of the same course without leaving the editor. If you have changes that are not saved yet, you are asked to save first.
 
 ## The toolbar
 
@@ -33,27 +33,30 @@ Related tools are grouped into dropdown menus, so the toolbar stays on one or tw
 | **Table** | Insert a 3 by 3 table, add a row below, add a column to the right, delete the current row or column. |
 | **Callout** | **Info**, **Warning**, **Tip**, **Success** or **Error**. |
 | Media buttons | **Image**, **Video**, **Audio**, **PDF Document** and **Library**, each its own button. |
-| Embed menu | **External Object (Embed)**, **YouTube Video** and **Web Preview**. |
-| **Math Equation (LaTeX)** | Single button. |
-| **Code Block** | **Code Block** and **Code Playground**. |
-| Interactive buttons | **Interactive Quiz**, **Flipcard**, **Interactive Scenarios** and **H5P Interactive Content**. |
+| **External Object (Embed)** | **External Object (Embed)**, **YouTube Video** and **Web Preview**. |
+| **Math equation (LaTeX)** | Single button. |
+| **Code Block** | **Code Block** and **Code playground**. |
+| Interactive buttons | **Interactive quiz** and **H5P interactive content**, each its own button. |
+| **Experiences** | A gallery of interactive blocks, such as scenarios and flashcards. |
 | **Elements** | **Divider**, **Badges**, **Button** and **User**. |
-| **Personalize** | Variables, conditional content and community tags. See [Dynamic Content](/platform/editor/dynamic-content). |
+| **Templates & variables** | Saved templates, variables, conditional content and community tags. See [Dynamic Content](/platform/editor/dynamic-content). |
 | **Magic Block (AI Generated)** | Inserts an AI-generated interactive block. Greyed out when AI is not available to your organization. |
 
 Click a menu to open it. Clicking outside or pressing `Esc` closes it.
 
 ## Templates
 
-The **Templates** button in the editor header opens your organization's saved blocks and pages, plus ready-made starters. Type `/` and pick **Save as template** to save a selection or a page. See [Templates](/platform/editor/dynamic-content#templates).
+In the toolbar, open **Templates & variables** and choose **Insert a template…** to see your organization's saved blocks and pages, plus ready-made starters. Choose **Save this page as a template…** to save a page, or type `/` and pick **Save as template** to save a selection. See [Templates](/platform/editor/dynamic-content#templates).
 
 ## Saving and version history
 
-Click **Save** to save the page. Every save creates a new version of the activity.
+Your changes save automatically, and the editor header shows whether the page is saved. LearnHouse keeps earlier versions of the activity as you work.
 
-To see older versions, open the menu on the right of **Save** (**More save options**) and click **Version History**. You can preview any saved version and click **Restore this version** to go back to it. Up to 20 versions are kept per activity.
+To see older versions, open the **History** menu in the editor header and click **Version History**. You can preview any saved version and click **Restore this version** to go back to it. Up to 20 versions are kept per activity. Click **Name this version…** to make a point easy to find later.
 
-If another teacher saved the same page while you were editing, the save button turns amber and LearnHouse asks which version to keep:
+To save by hand instead, open **History** and choose **Off for this activity** under **Live collaboration & autosave**. A **Save** button then appears in the header.
+
+If another teacher saved the same page while you were editing without live collaboration, LearnHouse tells you that someone else made changes. Choose **Overwrite with my changes** or **Discard my changes, use remote**, or click **Show their changes** to compare first:
 
 | Option | What happens |
 | --- | --- |
@@ -67,15 +70,15 @@ On LearnHouse Cloud, Version History needs the Pro plan or higher. Self-hosted i
 
 ## AI Editor
 
-Click **AI Editor** in the editor header to open a chat panel that edits the page with you. Select a block to focus the request on it, or ask about the whole page. Quick actions include **Improve writing**, **Add examples**, **Simplify**, **Expand**, **Add quiz**, **Translate**, **Add summary**, **Add tip** and **Add definition**.
+Click **AI Editor** in the editor header to open a chat panel that edits the page with you. Select a block to focus the request on it, or ask about the whole page. Type `/` in the panel to see the quick actions, which include **Improve writing**, **Add examples**, **Shorten**, **Expand**, **Translate**, **Add key takeaways** and **Generate a quiz**.
 
-<img src="/img/pages/editor/ai-editor-panel.webp" alt="The AI Editor panel open next to a lesson, with suggested prompts and the quick actions" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/editor/ai-editor-panel.webp" alt="The AI Editor panel open next to a lesson, with the quick actions listed after typing a slash" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 Each message uses one AI credit. See [AI for Teachers](/platform/ai/for-teachers).
 
 ## Preview
 
-Click the preview button (the eye icon) to open the activity as learners see it, in a new tab. The menu next to it holds **View as**, which shows the page for a given learner profile when it uses [dynamic content](/platform/editor/dynamic-content#previewing-with-view-as).
+Open the **Preview** menu (the eye icon) and click **Open learner view** to open the activity as learners see it, in a new tab. **View as**, in the same menu, shows the page for a given learner profile when it uses [dynamic content](/platform/editor/dynamic-content#previewing-with-view-as).
 
 ## Learn More
 

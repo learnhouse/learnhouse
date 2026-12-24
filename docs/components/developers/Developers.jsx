@@ -277,7 +277,7 @@ export function AuthModes() {
         </div>
         <code style={{ alignSelf: 'flex-start' }}>{"createClient({ baseUrl, token: 'lh_…' })"}</code>
         <ul>
-          <li>An org API token, from Dashboard → Developers → API Access.</li>
+          <li>An org API token, from Dashboard → Settings → Developers → API Access.</li>
           <li>Acts on that org with the token’s permissions.</li>
           <li>Next.js route handlers, workers, scripts, CI.</li>
         </ul>

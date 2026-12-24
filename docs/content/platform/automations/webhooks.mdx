@@ -13,7 +13,7 @@ Webhooks deliver real-time event notifications to any endpoint you control. When
 <WebhookFlowDiagram />
 
 <Callout type="info">
-Webhooks are available on the **Pro plan** or higher. Manage endpoints under **Developers → Automations** in the organization dashboard, or through the [REST API](#api-reference) while signed in. API tokens cannot manage webhooks.
+Webhooks are available on the **Pro plan** or higher. Manage endpoints under **Settings → Developers → Automations** in the organization dashboard, or through the [REST API](#api-reference) while signed in. API tokens cannot manage webhooks.
 <PlanCta plan="Pro" />
 </Callout>
 
@@ -26,7 +26,7 @@ Webhooks are available on the **Pro plan** or higher. Manage endpoints under **D
 
 ## Quick start
 
-1. In the dashboard go to **Developers → Automations** and click **Add Endpoint**.
+1. In the dashboard go to **Settings → Developers → Automations** and click **Add Endpoint**.
 2. Enter the **Endpoint URL**. It must resolve to a public address, so `localhost` and private IPs are refused. Use `https://` in production. `http://` is accepted, but payloads then travel unencrypted. To test a server on your machine, expose it through a tunnel.
 3. Add an optional **Description** and select the **Events** you want. **Select all** and **Clear** help with long lists. See the [Event Catalogue](/platform/automations/events) for the full list.
 4. Click **Create Endpoint**. The **Signing Secret** is shown **once** on the next screen, so copy it into your server's secret store before you click **Done**.
@@ -200,7 +200,7 @@ In the dashboard, the **View delivery logs** icon on an endpoint card opens **De
 
 ## Regenerating a secret
 
-If a secret leaks, expand the endpoint's card under **Developers → Automations** and click **Rotate Secret**, then **Regenerate**. The new secret is returned once and replaces the old one immediately. Every subsequent delivery will be signed with the new secret, so update your consumer before regenerating (or accept a brief window of rejected signatures while you roll out the change).
+If a secret leaks, expand the endpoint's card under **Settings → Developers → Automations** and click **Rotate Secret**, then **Regenerate**. The new secret is returned once and replaces the old one immediately. Every subsequent delivery will be signed with the new secret, so update your consumer before regenerating (or accept a brief window of rejected signatures while you roll out the change).
 
 ## API reference
 
