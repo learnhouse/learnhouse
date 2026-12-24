@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // After creating an org the first stop is a first course: the dashboard leads
-// with it, the launch plan's first step makes one in a click, and settings /
-// developer areas stay in the background until it exists.
+// with it, and settings / developer areas stay in the background until it
+// exists.
 const root = join(import.meta.dir, '..')
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
@@ -15,12 +15,9 @@ describe('first course after org creation', () => {
     expect(page).toContain('`/dash?first=${first}`')
   })
 
-  test('the dashboard leads with the first course, before the tour and launch plan', () => {
+  test('the dashboard leads with the first course', () => {
     const home = read('components/Dashboard/Home/DashboardHome.tsx')
-    const hero = home.indexOf('<FirstCourseHero />')
-    expect(hero).toBeGreaterThan(-1)
-    expect(hero).toBeLessThan(home.indexOf('<WelcomeTourCard />'))
-    expect(home.indexOf('<WelcomeTourCard />')).toBeLessThan(home.indexOf('<OnboardingHomeCard />'))
+    expect(home).toContain('<FirstCourseHero />')
     // Analytics, members and settings step back from the header until then.
     expect(home).toContain('!firstRun && isOrgAnalyticsAvailable()')
   })
@@ -32,9 +29,7 @@ describe('first course after org creation', () => {
     expect(hero).toContain('courses.length === 0')
   })
 
-  test('the launch plan makes the first course in one click on both surfaces', () => {
-    expect(read('components/Dashboard/Onboarding/OnboardingHomeCard.tsx')).toContain("next.id === 'create_course' ? (")
-    expect(read('components/Dashboard/Onboarding/LaunchPlan.tsx')).toContain("step.id === 'create_course' ? (")
+  test('the first course is made in one click', () => {
     const hook = read('components/Dashboard/Onboarding/useFirstCourse.tsx')
     expect(hook).toContain('createFirstCourse(token, org.id)')
     expect(hook).toContain('router.push(getUriWithOrg(org.slug, courseEditorPath(course_uuid)))')
