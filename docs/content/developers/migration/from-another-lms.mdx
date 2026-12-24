@@ -108,7 +108,7 @@ docker compose exec learnhouse-app learnhouse-lms-import inspect /tmp/backup.mbz
 # Convert to a LearnHouse course package
 docker compose exec learnhouse-app learnhouse-lms-import convert /tmp/backup.mbz -o /tmp/course.zip --report /tmp/report.json
 
-# Copy the package back out (import it from the dashboard: Import Course › LearnHouse Courses)
+# Copy the package back out (import it from the dashboard: Import › LearnHouse Courses)
 docker compose cp learnhouse-app:/tmp/course.zip ./course.zip
 
 # Convert and import into an instance in one step, with an API token
