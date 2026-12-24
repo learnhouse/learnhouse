@@ -34,6 +34,7 @@ import {
   CustomDomainSSLStatus,
 } from '@services/custom_domains/custom_domains'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
 import {
   Button,
   Chip,
@@ -67,13 +68,16 @@ const OrgEditDomains: React.FC = () => {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
   const [selectedDomain, setSelectedDomain] = useState<CustomDomain | null>(null)
   const [verificationInfo, setVerificationInfo] = useState<CustomDomainVerificationInfo | null>(null)
+  const [verificationError, setVerificationError] = useState<unknown>(null)
+  // The latest records request, so a late answer never lands in another domain's dialog.
+  const recordsRequest = useRef(0)
   const [newDomain, setNewDomain] = useState('')
   const [isVerifying, setIsVerifying] = useState(false)
   const [sslStatuses, setSslStatuses] = useState<Record<string, CustomDomainSSLStatus>>({})
   const [sslLoading, setSslLoading] = useState<Record<string, boolean>>({})
 
   // Fetch domains
-  const { data: domains, isLoading } = useQuery<CustomDomain[]>({
+  const { data: domains, isLoading, isLoadingError, error, refetch } = useQuery<CustomDomain[]>({
     queryKey: org?.id ? ['org', org.id, 'domains'] : ['domains-disabled'],
     queryFn: () => listCustomDomains(org.id, access_token),
     enabled: !!(org?.id && access_token),
@@ -116,11 +120,14 @@ const OrgEditDomains: React.FC = () => {
   }
 
   const loadVerificationInfo = async (domainUuid: string) => {
+    const request = ++recordsRequest.current
+    setVerificationError(null)
     try {
       const info = await getVerificationInfo(org.id, domainUuid, access_token)
-      setVerificationInfo(info)
+      if (request === recordsRequest.current) setVerificationInfo(info)
     } catch (error) {
       console.error('Failed to load verification info:', error)
+      if (request === recordsRequest.current) setVerificationError(error)
     }
   }
 
@@ -224,6 +231,7 @@ const OrgEditDomains: React.FC = () => {
   }
 
   const closeVerify = () => {
+    recordsRequest.current++
     setIsVerifyDialogOpen(false)
     setSelectedDomain(null)
     setVerificationInfo(null)
@@ -349,6 +357,10 @@ const OrgEditDomains: React.FC = () => {
                   <div className="h-6 w-20 bg-neutral-100 rounded-full" />
                 </div>
               ))}
+            </div>
+          ) : isLoadingError ? (
+            <div className="lg:col-span-full">
+              <LoadError error={error} onRetry={() => refetch()} />
             </div>
           ) : domainList.length === 0 ? (
             <div className="lg:col-span-full">
@@ -552,6 +564,13 @@ const OrgEditDomains: React.FC = () => {
                     value={verificationInfo.cname_record_value}
                   />
                 </div>
+              </div>
+            ) : verificationError ? (
+              <div className="rounded-xl ring-1 ring-inset ring-neutral-200/80">
+                <LoadError
+                  error={verificationError}
+                  onRetry={() => selectedDomain && loadVerificationInfo(selectedDomain.domain_uuid)}
+                />
               </div>
             ) : (
               <div className="rounded-xl ring-1 ring-inset ring-neutral-200/80 p-4 animate-pulse space-y-3">

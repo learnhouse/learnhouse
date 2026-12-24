@@ -15,6 +15,7 @@ import {
   DiscussionWithAuthor,
 } from '@services/communities/discussions'
 import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
 import { queryKeys } from '@/lib/query/keys'
 import { CommentCard } from './CommentCard'
 import { readDraft, writeDraft } from './communityUi'
@@ -62,7 +63,7 @@ export function CommentSection({
   const canComment = isAuthenticated && isUserPartOfTheOrg
 
   const commentsKey = queryKeys.discussion.comments(discussionUuid, 1)
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isLoadingError, error: loadError, refetch } = useQuery({
     queryKey: commentsKey,
     queryFn: () => getComments(discussionUuid, 1, 100, null, accessToken),
     enabled: !!discussionUuid && session?.status !== 'loading',
@@ -228,6 +229,8 @@ export function CommentSection({
             </div>
           ))}
         </div>
+      ) : isLoadingError ? (
+        <LoadError error={loadError} onRetry={() => refetch()} />
       ) : comments.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-10 px-4 text-center">
           <span className="w-10 h-10 rounded-xl bg-neutral-100 text-neutral-400 flex items-center justify-center">

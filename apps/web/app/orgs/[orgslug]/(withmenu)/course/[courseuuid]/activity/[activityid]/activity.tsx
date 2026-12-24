@@ -32,6 +32,9 @@ import { courseDefaultLocale, servedLocale, showsTranslationFallback } from '@/l
 import { prefetchRouteFull } from '@/lib/navigation/prefetchRoute'
 import { startViewTransition } from '@/lib/viewTransition'
 import CourseAccessError from '@components/Objects/Courses/CourseAccessError/CourseAccessError'
+import SessionLocked from '@components/Objects/Activities/ActivitySession/SessionLocked'
+import { accessFromError } from '@components/Objects/Activities/ActivitySession/useActivitySession'
+import { Panel } from '@/design'
 import { useMediaQuery } from 'usehooks-ts'
 import PaidCourseActivityDisclaimer from '@ee/components/Payments/PaidCourseActivityDisclaimer'
 import { useContributorStatus } from '../../../../../../../../hooks/useContributorStatus'
@@ -287,6 +290,20 @@ function ActivityPageSkeleton() {
   )
 }
 
+/** In place of a lesson (or its assignment) that did not load: gone, no access, or worth another try. */
+function LessonLoadError({ error, orgslug, courseHref, onRetry }: {
+  error: unknown
+  orgslug: string
+  courseHref: string
+  onRetry: () => void
+}) {
+  return (
+    <Panel>
+      <SessionLocked access={accessFromError(error)} orgslug={orgslug} courseHref={courseHref} onRetry={onRetry} />
+    </Panel>
+  )
+}
+
 interface ActivityClientProps {
   activityid: string
   courseuuid: string
@@ -402,7 +419,7 @@ function ActivityClient(props: ActivityClientProps) {
   const { data: course, isLoading: courseQueryLoading, error: courseError } = useCourseMeta(courseuuid, langOpts)
   // "end" is the course-end screen, not an activity: asking the API for it
   // only ever answered 404 (useActivity skips an empty uuid).
-  const { data: activity, isLoading: activityQueryLoading } = useActivity(activityid === 'end' ? '' : activityid, langOpts)
+  const { data: activity, isLoading: activityQueryLoading, isLoadingError: activityFailed, error: activityError, refetch: refetchActivity } = useActivity(activityid === 'end' ? '' : activityid, langOpts)
   const courseLoading = courseQueryLoading || (!contentLang.ready && !course)
   const activityLoading = activityQueryLoading || (!contentLang.ready && !activity && activityid !== 'end')
   const courseContentLang = course?.locale || course?.default_locale ? servedLocale(course) : undefined
@@ -417,6 +434,8 @@ function ActivityClient(props: ActivityClientProps) {
   const access_token = session?.data?.tokens?.access_token;
   const [bgColor, setBgColor] = React.useState('bg-white nice-shadow')
   const [assignment, setAssignment] = React.useState(null) as any;
+  // Why the assignment could not be loaded; what is already on screen wins over it.
+  const [assignmentError, setAssignmentError] = React.useState<{ status?: number } | null>(null);
   const [_markStatusButtonActive, setMarkStatusButtonActive] = React.useState(false);
   // Focus mode: one tree for both layouts, so toggling it restyles the page
   // around the activity instead of remounting it (a playing video keeps
@@ -768,8 +787,10 @@ function ActivityClient(props: ActivityClientProps) {
 
 
   async function getAssignmentUI() {
-    const assignment = await getAssignmentFromActivityUUID(activity.activity_uuid, access_token)
-    setAssignment(assignment.data)
+    setAssignmentError(null)
+    const res = await getAssignmentFromActivityUUID(activity.activity_uuid, access_token).catch(() => null)
+    if (res?.success && res.data?.assignment_uuid) setAssignment(res.data)
+    else setAssignmentError({ status: res?.status })
   }
 
   useEffect(() => {
@@ -807,6 +828,7 @@ function ActivityClient(props: ActivityClientProps) {
   const displayName = activity?.name ?? activityNameFromCourse
   const displayEmoji = getItemEmoji(activity ?? allActivities[currentIndex])
   const displayActivityType = allActivities[currentIndex]?.activity_type
+  const courseHref = getUriWithOrg(orgslug, coursePath({ slug: course?.slug, course_uuid: courseuuid }))
 
   if (activity?.is_locked && activity?.drip_reason) {
     return (
@@ -1086,7 +1108,9 @@ function ActivityClient(props: ActivityClientProps) {
                       </div>
                     </>)}
 
-                      {activityLoading || !activity ? (
+                      {activityFailed ? (
+                        <LessonLoadError error={activityError} orgslug={orgslug} courseHref={courseHref} onRetry={() => refetchActivity()} />
+                      ) : activityLoading || !activity ? (
                         <ActivityContentSkeleton activityType={displayActivityType} />
                       ) : activity.published == false ? (
                         <div className="p-7 rounded-lg bg-gray-800">
@@ -1137,10 +1161,14 @@ function ActivityClient(props: ActivityClientProps) {
                                   <ArrowsOut size={14} />
                                 </button>
                                 )}
-                                {/* lang/dir of the language the content is in (dir only for RTL). */}
-                                <div className="contents" {...activityContentAttrs}>
-                                  {activityContent}
-                                </div>
+                                {assignmentError && !assignment ? (
+                                  <LessonLoadError error={assignmentError} orgslug={orgslug} courseHref={courseHref} onRetry={getAssignmentUI} />
+                                ) : (
+                                  /* lang/dir of the language the content is in (dir only for RTL). */
+                                  <div className="contents" {...activityContentAttrs}>
+                                    {activityContent}
+                                  </div>
+                                )}
                               </div>
                               <Suspense fallback={null}>
                                 <AISidePanelInline activity={activity} />

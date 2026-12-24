@@ -15,6 +15,8 @@ import { getFolderById, removeFolderPrefix } from '@services/folders/folders'
 import { getUriWithOrg } from '@services/config/config'
 import { shareFolderLink } from '@components/Dashboard/Library/shareFolder'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
+import { Panel } from '@/design'
 import { FolderSimple, LinkSimple } from '@phosphor-icons/react'
 import { FolderCard, LibraryItemCard } from '../../library-cards'
 import { useTrackView, AnalyticsEvent } from '@services/analytics'
@@ -41,7 +43,7 @@ function FolderClient({
     ? org?.config?.config?.general?.folders?.sort_mode ?? 'name_asc'
     : 'manual'
 
-  const { data: folder, isLoading } = useQuery({
+  const { data: folder, isLoading, isLoadingError, error, refetch } = useQuery({
     queryKey: queryKeys.folders.detail(folderUuid),
     queryFn: () => getFolderById(folderUuid, access_token),
     enabled: !!folderid,
@@ -137,7 +139,13 @@ function FolderClient({
                 </div>
               )}
 
-              {isEmpty && (
+              {isLoadingError && (
+                <Panel>
+                  <LoadError error={error} onRetry={() => refetch()} />
+                </Panel>
+              )}
+
+              {isEmpty && !isLoadingError && (
                 <div className="col-span-full flex flex-col justify-center items-center py-12 px-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
                   <div className="p-4 bg-white rounded-full nice-shadow mb-4">
                     <FolderSimple className="w-8 h-8 text-gray-300" weight="duotone" />

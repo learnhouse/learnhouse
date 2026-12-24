@@ -8,6 +8,8 @@ import { getAPIUrl, getUriWithOrg, getLEARNHOUSE_PLATFORM_URL_VAL } from '@servi
 import { apiFetch } from '@services/utils/ts/requests'
 import { signOut } from '@components/Contexts/AuthContext'
 import OrgSquareLogo from '@components/Objects/Org/OrgSquareLogo'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
+import { Panel } from '@/design'
 import { deleteOrganization, leaveOrg } from '@services/organizations/orgs'
 import { ChevronRight, Languages, Check, LogOut, Settings, LogIn, Plus, MoreVertical, CreditCard, Trash2, AlertTriangle, LayoutDashboard, UserPlus } from 'lucide-react'
 import PendingInvites from '@components/Onboarding/PendingInvites'
@@ -56,7 +58,7 @@ function HomeClient() {
   // matches the server HTML, then the link appears.
   const platformUrl = useSyncExternalStore(noSubscription, getLEARNHOUSE_PLATFORM_URL_VAL, () => '')
 
-  const { data: orgs, isLoading: orgsLoading } = useQuery({
+  const { data: orgs, isLoading: orgsLoading, isLoadingError: orgsFailed, error: orgsError, refetch: refetchOrgs } = useQuery({
     queryKey: ['orgs', 'user'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/user/page/1/limit/50`, access_token),
     enabled: isAuthenticated,
@@ -234,6 +236,11 @@ function HomeClient() {
                 </Link>
               )}
 
+              {isAuthenticated && orgsFailed && (
+                <Panel>
+                  <LoadError error={orgsError} onRetry={() => refetchOrgs()} />
+                </Panel>
+              )}
 
               {isAuthenticated &&
                 orgs &&
