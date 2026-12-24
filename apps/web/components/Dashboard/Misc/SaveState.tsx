@@ -99,7 +99,11 @@ function SaveState(props: { orgslug: string }) {
 
       if (hasDrafts) {
         const before = done
-        const draftFailures = await saveDrafts((d) => setProgress({ done: before + d, total }))
+        const draftFailures = await saveDrafts(
+          (d) => setProgress({ done: before + d, total }),
+          // The schedule is about the order of the chapters: it waits for that to be saved.
+          failed.length ? { ids: ['schedule'], message: failed[0].message } : undefined
+        )
         failed.push(...draftFailures)
         if (draftFailures.length < draftCount) anySaved = true
       }

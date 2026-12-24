@@ -52,34 +52,42 @@ describe('rulesFor', () => {
     const rules = planRules(kind, ids.map(() => DEFAULT_DRIP_RULE), options)
     return ids.map((id, i) => row(id, rules[i]))
   }
-  const plan = { enabled: true, keepPlan: true }
 
   test('"as they finish" starts from the chapter that is first now', () => {
-    const out = rulesFor(named('b', 'a', 'c'), laid('finish', ['a', 'b', 'c']), plan)
+    const out = rulesFor(named('b', 'a', 'c'), laid('finish', ['a', 'b', 'c']), 'finish')
     expect(out.map((r) => [r.chapter_uuid, r.rule.require_previous])).toEqual([['b', false], ['a', true], ['c', true]])
   })
 
   test('a steady pace follows the new order, and takes in a new chapter', () => {
     const rows = laid('steady', ['a', 'b'], { every: 2, unit: 'weeks', wait: true })
-    const out = rulesFor(named('b', 'a', 'c'), rows, plan)
+    const out = rulesFor(named('b', 'a', 'c'), rows, 'steady')
     expect(out.map((r) => [r.chapter_uuid, r.rule.delay_days, r.rule.require_previous])).toEqual([['b', 0, false], ['a', 14, true], ['c', 28, true]])
   })
 
-  test('rules set by hand go with their chapter', () => {
-    const rows = [row('a', { mode: 'date', release_at: '2027-01-01T00:00:00Z' }), row('b', { mode: 'delay', delay_days: 3 }), row('c')]
-    const out = rulesFor(named('c', 'b', 'a'), rows, plan)
-    expect(out.map((r) => r.rule)).toEqual([rows[2].rule, rows[1].rule, rows[0].rule])
+  test('a pace that no longer fits gets the longest one that does', () => {
+    const ids = Array.from({ length: 14 }, (_, i) => `c${i}`)
+    const out = rulesFor(named(...ids), laid('steady', ids.slice(0, 12), { every: 47, unit: 'weeks' }), 'steady')
+    expect(planKind(true, out.map((r) => r.rule))).toBe('steady')
   })
 
-  test('saved rules are shown as they are until something is picked', () => {
-    const rows = laid('finish', ['a', 'b'])
-    const out = rulesFor(named('b', 'a'), rows, { enabled: true, keepPlan: false })
-    expect(out.map((r) => [r.chapter_uuid, r.rule.require_previous])).toEqual([['b', true], ['a', false]])
+  test('rules set by hand go with their chapter, also when they look like a pace', () => {
+    const rows = [row('a'), row('b', { mode: 'delay', delay_days: 5 })]
+    expect(planKind(true, rows.map((r) => r.rule))).toBe('steady')
+    for (const plan of ['each', null]) {
+      const out = rulesFor(named('b', 'a'), rows, plan)
+      expect(out.map((r) => [r.chapter_uuid, r.rule.delay_days])).toEqual([['b', 5], ['a', 0]])
+    }
+  })
+
+  test('a chapter added by someone else keeps the rule they gave it', () => {
+    const date = { mode: 'date', release_at: '2027-05-01T08:00:00Z' }
+    const now = [...named('a', 'b'), { chapter_uuid: 'c', name: 'C', rule: date }]
+    expect(rulesFor(now, [row('a'), row('b', { delay_days: 3, mode: 'delay' })], 'each')[2].rule).toEqual({ ...DEFAULT_DRIP_RULE, ...date })
   })
 
   test('a deleted chapter is dropped, also as a requirement', () => {
     const rows = [row('a'), row('b', { require_chapters: ['gone', 'a'] }), row('gone')]
-    const out = rulesFor(named('a', 'b'), rows, plan)
+    const out = rulesFor(named('a', 'b'), rows)
     expect(out.map((r) => r.chapter_uuid)).toEqual(['a', 'b'])
     expect(out[1].rule.require_chapters).toEqual(['a'])
   })
