@@ -8,8 +8,6 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { usePlan } from '@components/Hooks/usePlan'
 import { BTN_GHOST, BTN_PRIMARY, DashPageHeader } from '@components/Dashboard/Shared/DashKit/DashKit'
-import OnboardingHomeCard from '@components/Dashboard/Onboarding/OnboardingHomeCard'
-import WelcomeTourCard from '@components/Dashboard/Onboarding/WelcomeTourCard'
 import FirstCourseHero from '@components/Dashboard/Onboarding/FirstCourseHero'
 import { useHomeCourses } from './homeData'
 import QuickStats from '@ee/components/Analytics/Home/QuickStats'
@@ -104,11 +102,8 @@ export default function DashboardHome() {
 
         <AdminAuthorization authorizationMode="component">
           <div className="flex flex-col gap-5">
-            {/* No course yet: the first course leads. Then the welcome tour and
-                the launch plan until setup is done. */}
+            {/* No course yet: the first course leads. */}
             <FirstCourseHero />
-            <WelcomeTourCard />
-            <OnboardingHomeCard />
 
             <ContentOverview />
 

@@ -30,6 +30,7 @@ import {
 } from '@components/ui/dropdown-menu'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import { AvatarStack, Chip, ConfirmDialog, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
+import SharedChip from '@components/Dashboard/Shared/SharedChip'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getPodcastThumbnailMediaDirectory, getUserAvatarMediaDirectory } from '@services/media/media'
@@ -42,6 +43,7 @@ import {
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { queryKeys } from '@/lib/query/keys'
+import { useCanEditContent } from '@/hooks/useCanEditContent'
 
 // Dashboard-only podcast cards and rows. The public catalog keeps its own
 // PodcastThumbnail; these follow the course list (cards, subgrid rows, one
@@ -60,8 +62,8 @@ export const podcastPublicHref = (orgslug: string, podcast: Pick<DashPodcast, 'p
 // Desktop table: the card is the grid and every row spans it with subgrid,
 // so columns line up, as in the course list.
 export const PODCAST_TABLE_GRID =
-  'lg:grid lg:grid-cols-[minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] lg:gap-x-4'
-export const PODCAST_ROW_GRID = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
+  '@3xl:grid @3xl:grid-cols-[minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.7fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] @3xl:gap-x-4'
+export const PODCAST_ROW_GRID = '@3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid @3xl:items-center @3xl:gap-x-4'
 
 function coverSrc(orgUuid: string | undefined, podcast: DashPodcast) {
   return podcast.thumbnail_image && orgUuid
@@ -281,7 +283,8 @@ function useTrackOpen(podcast: DashPodcast) {
 
 export function PodcastCard({ podcast, orgslug, orgUuid, onChanged }: ItemProps) {
   const { t, i18n } = useTranslation()
-  const href = podcastEditorHref(orgslug, podcast)
+  const editable = useCanEditContent('podcasts')(podcast)
+  const href = editable ? podcastEditorHref(orgslug, podcast) : podcastPublicHref(orgslug, podcast)
   const cover = coverSrc(orgUuid, podcast)
   const updated = formatRelative(podcast.update_date, i18n.language)
   const authors = authorsOf(podcast)
@@ -318,7 +321,7 @@ export function PodcastCard({ podcast, orgslug, orgUuid, onChanged }: ItemProps)
           />
         </div>
         <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5">
-          <PodcastStatusChip published={podcast.published} />
+          {editable ? <PodcastStatusChip published={podcast.published} /> : <SharedChip />}
           {!podcast.public && (
             <span
               title={t('podcasts.private')}
@@ -360,15 +363,17 @@ export function PodcastCard({ podcast, orgslug, orgUuid, onChanged }: ItemProps)
             <AvatarStack people={authors} size={22} />
             {updated && <span className="text-xs text-neutral-400 truncate">{updated}</span>}
           </div>
-          <Link
-            prefetch={false}
-            href={podcastEditorHref(orgslug, podcast, 'content')}
-            title={t('podcasts.dashboard.list.edit_episodes')}
-            aria-label={t('podcasts.dashboard.list.edit_episodes')}
-            className="h-7 w-7 inline-flex items-center justify-center rounded-md text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors shrink-0"
-          >
-            <PencilSimpleLine size={15} />
-          </Link>
+          {editable && (
+            <Link
+              prefetch={false}
+              href={podcastEditorHref(orgslug, podcast, 'content')}
+              title={t('podcasts.dashboard.list.edit_episodes')}
+              aria-label={t('podcasts.dashboard.list.edit_episodes')}
+              className="h-7 w-7 inline-flex items-center justify-center rounded-md text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors shrink-0"
+            >
+              <PencilSimpleLine size={15} />
+            </Link>
+          )}
         </div>
       </div>
     </div>
@@ -377,7 +382,8 @@ export function PodcastCard({ podcast, orgslug, orgUuid, onChanged }: ItemProps)
 
 export function PodcastRow({ podcast, orgslug, orgUuid, onChanged }: ItemProps) {
   const { t, i18n } = useTranslation()
-  const href = podcastEditorHref(orgslug, podcast)
+  const editable = useCanEditContent('podcasts')(podcast)
+  const href = editable ? podcastEditorHref(orgslug, podcast) : podcastPublicHref(orgslug, podcast)
   const cover = coverSrc(orgUuid, podcast)
   const updated = formatRelative(podcast.update_date, i18n.language)
   const authors = authorsOf(podcast)
@@ -402,36 +408,38 @@ export function PodcastRow({ podcast, orgslug, orgUuid, onChanged }: ItemProps) 
           <p className="text-xs text-neutral-500 truncate" dir="auto">
             {podcast.description || t('podcasts.dashboard.list.no_description')}
           </p>
-          <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
-            <PodcastStatusChip published={podcast.published} />
+          <div className="@3xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+            {editable ? <PodcastStatusChip published={podcast.published} /> : <SharedChip />}
             <PodcastVisibilityChip isPublic={podcast.public} />
           </div>
         </div>
       </div>
 
-      <div className="hidden lg:block">
-        <PodcastStatusChip published={podcast.published} />
+      <div className="hidden @3xl:block">
+        {editable ? <PodcastStatusChip published={podcast.published} /> : <SharedChip />}
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <PodcastVisibilityChip isPublic={podcast.public} />
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 tabular-nums">{podcast.episode_count ?? 0}</div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block text-sm text-neutral-600 tabular-nums">{podcast.episode_count ?? 0}</div>
+      <div className="hidden @3xl:block">
         {authors.length ? <AvatarStack people={authors} size={24} /> : <span className="text-sm text-neutral-300">—</span>}
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 truncate" title={podcast.update_date}>
+      <div className="hidden @3xl:block text-sm text-neutral-600 truncate" title={podcast.update_date}>
         {updated ?? '—'}
       </div>
 
       <div className="flex items-center gap-1 justify-end shrink-0">
-        <Link
-          prefetch={false}
-          href={podcastEditorHref(orgslug, podcast, 'content')}
-          className={buttonClass('secondary', 'sm', 'hidden sm:inline-flex')}
-        >
-          <PencilSimpleLine size={13} />
-          {t('podcasts.dashboard.list.episodes_short')}
-        </Link>
+        {editable && (
+          <Link
+            prefetch={false}
+            href={podcastEditorHref(orgslug, podcast, 'content')}
+            className={buttonClass('secondary', 'sm', 'hidden sm:inline-flex')}
+          >
+            <PencilSimpleLine size={13} />
+            {t('podcasts.dashboard.list.episodes_short')}
+          </Link>
+        )}
         <AuthenticatedClientElement action="update" ressourceType="podcasts" checkMethod="roles" orgId={podcast.org_id}>
           <PodcastActionsMenu podcast={podcast} orgslug={orgslug} onChanged={onChanged} />
         </AuthenticatedClientElement>
@@ -455,7 +463,7 @@ export function PodcastCardSkeleton() {
 
 export function PodcastRowSkeleton() {
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse lg:col-span-full">
+    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse @3xl:col-span-full">
       <div className="w-11 h-11 rounded-lg bg-neutral-100" />
       <div className="flex-1 space-y-2">
         <div className="h-3.5 bg-neutral-100 rounded w-1/3" />

@@ -2,6 +2,7 @@
 import DashLeftMenu from '@components/Dashboard/Menus/DashLeftMenu';
 import DashMobileMenu from '@components/Dashboard/Menus/DashMobileMenu';
 import OnboardingTracker from '@components/Dashboard/Onboarding/OnboardingTracker';
+import PageTransition from '@components/Dashboard/Shared/PageTransition';
 import LicenseBanner from '@components/License/LicenseBanner';
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import { SessionGate } from '@components/Contexts/LHSessionContext'
@@ -9,6 +10,7 @@ import { CommandPaletteProvider } from '@components/Dashboard/CommandPalette/Com
 import CommandPalette from '@components/Dashboard/CommandPalette/CommandPalette'
 import { UpgradeModalProvider } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { AtlasMiniProvider } from '@ee/components/Atlas/AtlasMiniContext'
+import { ActivitySidePanelProvider } from '@components/Objects/Activities/ActivityPreview/ActivitySidePanel'
 import React from 'react'
 import { usePathname } from 'next/navigation'
 import { useMediaQuery } from 'usehooks-ts';
@@ -47,6 +49,7 @@ function ClientAdminLayout({
                 <CommandPaletteProvider>
                     <UpgradeModalProvider>
                         <AtlasMiniProvider>
+                        <ActivitySidePanelProvider>
                             {isMobile && <DashMobileMenu />}
                             {/* Built-in page translation (Chrome/Edge/Firefox) swaps text
                                 nodes out from under React. On the editor, where nodes are
@@ -68,7 +71,9 @@ function ClientAdminLayout({
                                     <OnboardingTracker />
                                 </div>
                                 <CommandPalette />
+                                <PageTransition />
                             </div>
+                        </ActivitySidePanelProvider>
                         </AtlasMiniProvider>
                     </UpgradeModalProvider>
                 </CommandPaletteProvider>

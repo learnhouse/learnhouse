@@ -510,7 +510,9 @@
       "community": "You do not have permission to view this community.",
       "discussion": "You do not have permission to view this discussion.",
       "podcast": "You do not have permission to view this podcast."
-    }
+    },
+    "more_actions": "More actions",
+    "resize_panel": "Resize panel"
   },
   "banner": {
     "viewing_as_guest": "You're viewing {{name}} as a guest.",
@@ -3728,7 +3730,15 @@
       "custom_unavailable": "Custom activity (preview unavailable)",
       "unavailable": "Preview unavailable for this activity type",
       "could_not_load": "Could not load activity",
-      "none": "No preview available"
+      "none": "No preview available",
+      "open_page": "Open page",
+      "open_to_see": "{{type}} activities have no preview here. Open the page to see it.",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "panel": "Preview of {{name}}",
+      "reload": "Reload"
     },
     "embed_activity": {
       "invalid_url": "Enter a valid http:// or https:// URL",
@@ -5518,6 +5528,7 @@
     "minutes_ago": "{{count}} minutes ago"
   },
   "dashboard": {
+    "shared": "Shared",
     "nav": {
       "sidebar_navigation": "Dashboard sidebar navigation",
       "mobile_navigation": "Dashboard mobile navigation",
@@ -6341,7 +6352,9 @@
           "unpublish_error": "Failed to unpublish some activities",
           "partial_error": "{{failed}} of {{total}} activities failed to update",
           "publish_tooltip": "Publish selected",
-          "unpublish_tooltip": "Unpublish selected"
+          "unpublish_tooltip": "Unpublish selected",
+          "select_all": "Select all",
+          "deselect_all": "Deselect all"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Chapter name",
@@ -6374,6 +6387,7 @@
           "toasts": {
             "deleting": "Deleting activity...",
             "delete_success": "Activity deleted successfully",
+            "delete_error": "Could not delete the activity",
             "updating": "Updating assignment...",
             "update_success": "The activity has been updated successfully",
             "name_update_success": "Activity name updated successfully",
@@ -6534,6 +6548,46 @@
           "closes_days": "Days open",
           "closes_after": "days after it opens",
           "closes_hint": "For limited-time content like a replay or a live-week bonus."
+        },
+        "summary": {
+          "now": "Opens right away",
+          "start": "Opens on the start date",
+          "delay_enroll_one": "Opens {{count}} day after they join",
+          "delay_enroll": "Opens {{count}} days after they join",
+          "delay_start_one": "Opens {{count}} day after the start date",
+          "delay_start": "Opens {{count}} days after the start date",
+          "date": "Opens on {{date}}",
+          "no_date": "Pick a date",
+          "finish": "Opens when they finish “{{name}}”",
+          "after_previous": "and once “{{name}}” is finished",
+          "requires_one": "and once {{count}} other chapter is finished",
+          "requires": "and once {{count}} other chapters are finished",
+          "closes_one": "closes {{count}} day later",
+          "closes": "closes {{count}} days later"
+        },
+        "plan": {
+          "question": "When do chapters open?",
+          "hint": "Learners always see what is coming next, and when.",
+          "all_title": "All at once",
+          "all_description": "Every chapter is open from the start.",
+          "steady_title": "One every week",
+          "steady_description": "Or every few days. You set the pace.",
+          "finish_title": "As they finish",
+          "finish_description": "A chapter opens once the one before is done.",
+          "each_title": "Chapter by chapter",
+          "each_description": "Set a date or a delay for each one.",
+          "every": "A new chapter opens every",
+          "first": "The first one opens",
+          "first_label": "When the first chapter opens",
+          "course": "The course opens",
+          "on_join": "when each learner joins",
+          "on_date": "on the same day for everyone",
+          "also_wait": "Also wait until they finish the chapter before",
+          "list_join": "For someone who joins today",
+          "list_date": "For everyone in the course",
+          "after": "After the one before",
+          "more": "More options",
+          "show_more": "{{count}} more"
         }
       },
       "ai_index": {
@@ -6625,7 +6679,10 @@
           "name_required": "A chapter or activity name can't be empty.",
           "rename_failed": "Could not rename: {{names}}",
           "rename_hint": "Enter to keep, Esc to cancel",
-          "outline_section": "Chapters and activities"
+          "outline_section": "Chapters and activities",
+          "empty_chapter": "Nothing here yet",
+          "add_description": "Add a description",
+          "edit_description": "Edit description"
         },
         "access": {
           "group_count_one": "{{count}} group",
@@ -12025,6 +12082,8 @@
       "access_read": "Read only",
       "disconnect": "Disconnect",
       "toasts": {
+        "publish_on": "{{app}} can now publish without asking",
+        "publish_off": "{{app}} asks before publishing again",
         "enabled": "AI app connections turned on",
         "disabled": "AI app connections turned off",
         "disconnected": "{{app}} disconnected",
@@ -12094,7 +12153,13 @@
           ],
           "note": "The app has to support remote MCP servers with OAuth sign-in."
         }
-      }
+      },
+      "publish_toggle": "Publish without asking me",
+      "publishes_unasked": "Publishes without asking",
+      "publish_title": "Let {{app}} publish without asking?",
+      "publish_message": "In this organization, it can publish, unpublish and make courses, learning paths and podcasts public, and change live courses, without asking you each time. The pages and comments it reads can influence what it does, so turn this on only for an app you keep an eye on.",
+      "publish_still_asks": "It still asks before deleting anything, changing people, roles or organization settings, finalizing grades, or adding embedded code and outside files.",
+      "publish_confirm": "Turn on"
     },
     "tab_bar": {
       "scroll_left": "Scroll tabs left",
@@ -33014,5 +33079,21 @@
       "voided": "Voided",
       "load_more": "Load more"
     }
+  },
+  "emoji_picker": {
+    "title": "Emojis",
+    "search": "Search emojis",
+    "none": "No emoji found",
+    "tone": "Skin tone",
+    "remove": "Remove emoji",
+    "recent": "Recent",
+    "people": "Smileys and people",
+    "nature": "Nature",
+    "foods": "Food",
+    "activity": "Activities",
+    "places": "Travel",
+    "objects": "Objects",
+    "symbols": "Symbols",
+    "flags": "Flags"
   }
 }

@@ -9,6 +9,7 @@ import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { queryKeys } from '@/lib/query/keys'
 import { keepOrder, recentWithFallback, useVisitedCourses, type RecentCourse } from '@/lib/dash/recentCourses'
+import { useCanEditContent } from '@/hooks/useCanEditContent'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { usePlan } from '@components/Hooks/usePlan'
@@ -17,7 +18,6 @@ import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { useIsOrgStaff } from '@components/Hooks/useIsOrgStaff'
 import AdminAuthorization from '@components/Security/AdminAuthorization'
 import CommandPaletteTrigger from '@components/Dashboard/CommandPalette/CommandPaletteTrigger'
-import OnboardingSidebarBox from '@components/Dashboard/Onboarding/OnboardingSidebarBox'
 import { useDashNavPrefetch } from '@components/Dashboard/Shared/useDashNavPrefetch'
 import { HoverMenu } from '@components/ui/hover-menu'
 import { TooltipProvider } from '@components/ui/tooltip'
@@ -31,6 +31,7 @@ import AtlasNavItem from '@ee/components/Atlas/AtlasNavItem'
 import { useAtlasSidebarChats } from '@ee/components/Atlas/sidebarChats'
 import { sectionOf, type SidebarSectionKey } from '@/lib/dash/sidebarPages'
 import SidebarAddMenu from './SidebarAddMenu'
+import PageFoot from './PageFoot'
 import PageScrollbar from './PageScrollbar'
 import { SidebarFlyout, SidebarFlyoutLink } from './SidebarFlyout'
 import SidebarFooter from './SidebarFooter'
@@ -111,7 +112,8 @@ function PageFrame({ animated }: { animated: boolean }) {
         animated && 'transition-[inset-inline-start] duration-200 ease-lh-out',
       )}
     >
-      <div className="absolute bottom-(--lh-page-gap) end-[calc(var(--lh-page-gap)+var(--lh-page-shift,0px))] start-px top-(--lh-page-gap) rounded-[14px] border border-[var(--lh-edge)] shadow-[0_0_0_100vmax_var(--lh-bar)] transition-[inset-inline-end] duration-200 ease-in-out [corner-shape:superellipse(1.5)] supports-[corner-shape:squircle]:rounded-[20px]">
+      <PageFoot />
+      <div className="lh-page-edge absolute bottom-(--lh-page-gap) end-[calc(var(--lh-page-gap)+var(--lh-page-shift,0px))] start-px top-(--lh-page-gap) rounded-(--lh-sheet-radius) border border-[var(--lh-edge)] shadow-[0_0_0_100vmax_var(--lh-bar)] transition-[inset-inline-end] duration-200 ease-in-out">
         <PageScrollbar />
       </div>
     </div>
@@ -140,14 +142,12 @@ function DashLeftMenu() {
   }, [])
   const expand = () => setSidebarPrefs({ collapsed: false })
 
-  // The setup checklist leads the bar until it is complete or dismissed.
   const onboarding = useOnboarding()
-  const showOnboarding = !isCollapsed && onboarding.welcomeSeen && !onboarding.dismissed && !onboarding.allCompleted
   // Until the first course exists, settings stay in the background so a new
   // school's first stop is a course, not configuration.
   const noCourseYet = onboarding.loaded && onboarding.steps.some((s) => s.id === 'create_course' && !s.completed)
-  // The checklist is still running for this org (known, not put away, not done).
-  const setupOpen = onboarding.loaded && !onboarding.dismissed && !onboarding.allCompleted
+  // No plan to sell before a first course is out.
+  const settingUp = !onboarding.loaded || onboarding.steps.some((s) => s.id === 'publish_course' && !s.completed)
 
   // Hover/focus on any link below warms its page and data before the click.
   const navPrefetch = useDashNavPrefetch()
@@ -163,15 +163,19 @@ function DashLeftMenu() {
 
   // ── Courses: the ones opened last, then the newest to fill the list ──────
   const token = session?.data?.tokens?.access_token
-  const latestCourses = useQuery<RecentCourse[]>({
+  const latestCourses = useQuery<(RecentCourse & { authors?: any[] })[]>({
     queryKey: [...queryKeys.courses.list(org?.slug || ''), 'recent', 8],
-    queryFn: () => apiFetch(`${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8`, token),
+    // The dashboard's list, like the Courses page, not the whole catalog.
+    queryFn: () => apiFetch(`${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8?assigned_only=true`, token),
     enabled: !!org?.slug && !!token,
     staleTime: 60_000,
   })
+  // These rows open the editor, so courses only shared with a group stay out.
+  const canEditCourse = useCanEditContent('courses')
+  const editable = (latestCourses.data ?? []).filter(canEditCourse)
   const visited = useVisitedCourses(org?.id, session?.data?.user?.id)
   const [courseOrder, setCourseOrder] = useState<string[]>([])
-  const courses = keepOrder(courseOrder, recentWithFallback(visited, latestCourses.data ?? [], RECENT_COURSES), (c) => c.course_uuid)
+  const courses = keepOrder(courseOrder, recentWithFallback(visited, editable, RECENT_COURSES), (c) => c.course_uuid)
   const nextOrder = courses.map((c) => c.course_uuid)
   if (nextOrder.join() !== courseOrder.join()) setCourseOrder(nextOrder)
   const [coursesOpen, toggleCourses] = useSidebarOpen('courses', true)
@@ -352,31 +356,12 @@ function DashLeftMenu() {
         {/* Clips labels while the width animates; the resize handle and the
             flyouts sit outside it. */}
         <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
-          <SidebarHeader collapsed={isCollapsed} onCollapse={() => setSidebarPrefs({ collapsed: true })}>
-            {/* Setup progress runs along the header's bottom edge. */}
-            {showOnboarding && (
-              <>
-                <div className="absolute -bottom-px end-0 start-0 h-[2px] bg-indigo-500/15" />
-                <motion.div
-                  className="absolute -bottom-px start-0 h-[2px] rounded-e-full"
-                  style={{
-                    background: 'linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%)',
-                    boxShadow: '0 0 6px rgba(139,92,246,0.85), 0 0 14px rgba(168,85,247,0.55), 0 0 2px rgba(99,102,241,0.9)',
-                  }}
-                  initial={false}
-                  animate={{ width: `${Math.max(onboarding.progress * 100, 6)}%` }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
-                />
-              </>
-            )}
-          </SidebarHeader>
+          <SidebarHeader collapsed={isCollapsed} onCollapse={() => setSidebarPrefs({ collapsed: true })} />
 
           {/* Rows fade out at both ends instead of being cut off.
               No `overscroll-contain`: it stops the wheel from scrolling the page
               over the sidebar even when the list fits. */}
           <div className={cn('min-h-0 flex-1 overflow-y-auto pb-6 pt-2 scrollbar-hide [mask-image:linear-gradient(to_bottom,transparent,black_8px,black_calc(100%_-_24px),transparent)]', isCollapsed ? 'px-2.5' : 'px-3')}>
-            {showOnboarding && <div className="mb-2"><OnboardingSidebarBox /></div>}
-
             <AdminAuthorization authorizationMode="component">
               <div className="flex flex-col gap-0.5">
                 {isCollapsed && <CommandPaletteTrigger side={tooltipSide} className="h-9 w-full rounded-[10px]" />}
@@ -442,7 +427,7 @@ function DashLeftMenu() {
           </AdminAuthorization>
 
           {/* Hidden while the setup checklist is open: it already links to the plans. */}
-          {showUpgrade && !setupOpen && <SidebarUpgradeBox />}
+          {showUpgrade && !settingUp && <SidebarUpgradeBox />}
           <SidebarFooter navRef={navRef} collapsed={isCollapsed} tooltipSide={tooltipSide} onExpand={expand} />
         </div>
 

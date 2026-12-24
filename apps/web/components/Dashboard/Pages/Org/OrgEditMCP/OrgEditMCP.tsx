@@ -22,6 +22,7 @@ import {
   disconnectMCPConnection,
   getMCPSettings,
   listMCPConnections,
+  setMCPMayPublish,
   updateMCPSettings,
 } from '@services/mcp/mcp'
 import { LogoTile } from '@components/Dashboard/Pages/Integrations/brandLogos'
@@ -52,6 +53,8 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
   const [toggling, setToggling] = useState(false)
   const [disconnectTarget, setDisconnectTarget] = useState<MCPConnection | null>(null)
   const [everywhere, setEverywhere] = useState(false)
+  const [publishTarget, setPublishTarget] = useState<MCPConnection | null>(null)
+  const [savingPublish, setSavingPublish] = useState(false)
 
   const settingsKey = ['org', org?.id, 'mcp', 'settings']
   const connectionsKey = ['org', org?.id, 'mcp', 'connections', scope]
@@ -88,6 +91,24 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
       toast.success(t('dashboard.mcp.toasts.disconnected', { app: connection.client_name }))
     } catch (e: any) {
       toast.error(e?.message || t('dashboard.mcp.toasts.error'))
+    }
+  }
+
+  const setMayPublish = async (connection: MCPConnection, allowed: boolean) => {
+    setSavingPublish(true)
+    try {
+      await setMCPMayPublish(org.id, connection.grant_uuid, allowed, accessToken as string)
+      queryClient.setQueryData<MCPConnection[]>(connectionsKey, (list) =>
+        list?.map((c) => (c.grant_uuid === connection.grant_uuid ? { ...c, may_publish: allowed } : c))
+      )
+      queryClient.invalidateQueries({ queryKey: ['org', org?.id, 'mcp', 'connections'] })
+      toast.success(
+        t(allowed ? 'dashboard.mcp.toasts.publish_on' : 'dashboard.mcp.toasts.publish_off', { app: connection.client_name })
+      )
+    } catch (e: any) {
+      toast.error(e?.message || t('dashboard.mcp.toasts.error'))
+    } finally {
+      setSavingPublish(false)
     }
   }
 
@@ -225,6 +246,19 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
                         : ''}
                     </div>
                     {coverage(c) && <div className="text-xs text-neutral-500">{coverage(c)}</div>}
+                    {scope === 'mine' && canWrite && (
+                      <label className="mt-1.5 flex w-fit items-center gap-2 text-xs text-neutral-700 cursor-pointer">
+                        <Switch
+                          checked={!!c.may_publish}
+                          disabled={savingPublish}
+                          onCheckedChange={(on) => (on ? setPublishTarget(c) : setMayPublish(c, false))}
+                        />
+                        {t('dashboard.mcp.publish_toggle')}
+                      </label>
+                    )}
+                    {scope === 'org' && c.may_publish && (
+                      <div className="text-xs text-neutral-500">{t('dashboard.mcp.publishes_unasked')}</div>
+                    )}
                   </div>
                   <Chip
                     tone={canAdmin ? 'violet' : canWrite ? 'amber' : 'sky'}
@@ -247,6 +281,21 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
           </ul>
         )}
       </SectionCard>
+
+      <ConfirmDialog
+        open={!!publishTarget}
+        onOpenChange={(open) => !open && setPublishTarget(null)}
+        title={t('dashboard.mcp.publish_title', { app: publishTarget?.client_name ?? '' })}
+        message={
+          <>
+            <p>{t('dashboard.mcp.publish_message')}</p>
+            <p className="mt-2">{t('dashboard.mcp.publish_still_asks')}</p>
+          </>
+        }
+        confirmLabel={t('dashboard.mcp.publish_confirm')}
+        tone="info"
+        onConfirm={() => (publishTarget ? setMayPublish(publishTarget, true) : undefined)}
+      />
 
       <ConfirmDialog
         open={!!disconnectTarget}

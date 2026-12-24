@@ -581,7 +581,7 @@
           "users"
         ],
         "summary": "Get my interface preferences",
-        "description": "Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.",
+        "description": "Return the signed-in user's interface preferences: the color theme (null until chosen) and the sidebar favorites.",
         "operationId": "api_get_my_preferences_api_v1_users_me_preferences_get",
         "responses": {
           "200": {
@@ -11475,6 +11475,64 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Let an AI app publish without asking",
+        "description": "Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.",
+        "operationId": "update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "grant_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Grant Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/mcp/orgs/{org_id}/settings": {
@@ -14585,6 +14643,18 @@
               "title": "Language"
             },
             "description": "Only courses available in this language (default or published translation)."
+          },
+          {
+            "name": "assigned_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens.",
+              "default": false,
+              "title": "Assigned Only"
+            },
+            "description": "For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens."
           }
         ],
         "responses": {
@@ -34575,6 +34645,18 @@
               "default": false,
               "title": "Include Unpublished"
             }
+          },
+          {
+            "name": "assigned_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens.",
+              "default": false,
+              "title": "Assigned Only"
+            },
+            "description": "For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens."
           }
         ],
         "responses": {
@@ -43270,7 +43352,7 @@
           "tools/paths"
         ],
         "summary": "Update path",
-        "description": "Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing and changing who sees a published path need approval.\n\nTier: edit. Toolset: paths.\nToken right needed: courses.action_update.\nPlan feature: paths.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
+        "description": "Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing, and changing who sees a published path, its electives or its certificate need approval.\n\nTier: edit. Toolset: paths.\nToken right needed: courses.action_update.\nPlan feature: paths.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_update_path",
         "parameters": [
           {
@@ -58947,6 +59029,19 @@
         },
         "type": "object",
         "title": "CommunityUpdate"
+      },
+      "ConnectionUpdate": {
+        "properties": {
+          "may_publish": {
+            "type": "boolean",
+            "title": "May Publish"
+          }
+        },
+        "type": "object",
+        "required": [
+          "may_publish"
+        ],
+        "title": "ConnectionUpdate"
       },
       "ContributionSummary": {
         "properties": {
@@ -78686,6 +78781,54 @@
         ],
         "title": "ShortAnswerTask"
       },
+      "SidebarFavorite": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "course",
+              "page"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Ref"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Label",
+            "default": ""
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "kind",
+          "ref"
+        ],
+        "title": "SidebarFavorite",
+        "description": "Something a member starred in the dashboard sidebar.\n\n``ref`` is a course uuid or the key of a dashboard page, never an address:\nthe web app decides where a key leads. ``label`` and ``image`` are what it\nlooked like when starred, so the sidebar can draw it without a lookup."
+      },
       "SignupSettings": {
         "properties": {
           "section": {
@@ -83009,11 +83152,19 @@
               }
             ],
             "title": "Theme"
+          },
+          "favorites": {
+            "items": {
+              "$ref": "#/components/schemas/SidebarFavorite"
+            },
+            "type": "array",
+            "title": "Favorites",
+            "default": []
           }
         },
         "type": "object",
         "title": "UserPreferences",
-        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default)."
+        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default). ``favorites``\nspans every organization the user is in."
       },
       "UserPreferencesUpdate": {
         "properties": {
@@ -83031,6 +83182,21 @@
               }
             ],
             "title": "Theme"
+          },
+          "favorites": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SidebarFavorite"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorites"
           }
         },
         "type": "object",

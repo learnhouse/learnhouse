@@ -98,6 +98,8 @@ class ToolContext:
     # mode). In-call approvals about course state then pass; ones that need
     # a person (outside links, someone else's words) still stop.
     policy_approved: bool = False
+    # Set when a check inside the call passed because of `policy_approved`.
+    policy_used: bool = False
     # Tiers this caller may run at all (e.g. a scheduled Atlas agent limited
     # to reading). None allows every tier; the pipeline refuses the rest.
     allowed_tiers: frozenset[str] | None = None
@@ -159,6 +161,13 @@ class ToolSpec:
     # The tool itself may decide mid-call (require_approval) that this call
     # needs approval, from state the arguments do not show.
     approval_in_call: bool = False
+    # Whether all this call asks a person about is showing content to learners
+    # (publishing, changing a live course). A connection its member lets
+    # publish then runs it unasked. Left out, the tool always asks: say yes only
+    # to arguments that unpublishing or an undo puts back, not to grading,
+    # certificates, people or messages. What needs a person inside the call (an
+    # outside link) still stops.
+    publishes: Callable[[BaseModel], bool] | None = None
     # Calling twice with the same arguments leaves the same state.
     idempotent: bool = False
     # False where the matching HTTP route refuses API tokens.
@@ -191,6 +200,16 @@ class ToolSpec:
         except Exception:
             return True  # fail closed
 
+    def only_publishes(self, args: dict[str, Any]) -> bool:
+        """Whether "may publish without asking" covers this call. Never a
+        deletion or an admin change, whatever the tool says."""
+        if self.publishes is None or self.tier is ActionTier.DESTRUCTIVE or self.required_access == "admin":
+            return False
+        try:
+            return bool(self.publishes(self.params_model.model_validate(args)))
+        except Exception:
+            return False  # fail closed
+
 
 class ApprovalNeeded(Exception):
     """Raised by a tool, before it changes anything, when this particular call
@@ -215,6 +234,8 @@ def require_approval(ctx: "ToolContext", reason: str, *, person: bool = False) -
         allowed = ctx.approved and not ctx.policy_approved
     else:
         allowed = ctx.approved or ctx.policy_approved
+        if ctx.policy_approved:
+            ctx.policy_used = True
     if not allowed:
         raise ApprovalNeeded(reason)
 

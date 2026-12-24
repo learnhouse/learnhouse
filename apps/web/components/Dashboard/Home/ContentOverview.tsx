@@ -51,7 +51,7 @@ export default function ContentOverview() {
   const podcastsEnabled = isEnabled('podcasts', true)
   const { data: podcastsData, isLoading: podcastsLoading } = useQuery({
     queryKey: [...queryKeys.podcasts.list(orgslug), 'overview'],
-    queryFn: () => getOrgPodcasts(orgslug, null, token, true),
+    queryFn: () => getOrgPodcasts(orgslug, null, token, true, { assignedOnly: true }),
     enabled: !!podcastsEnabled && !!token && !!orgslug,
     staleTime: 60_000,
   })
@@ -59,7 +59,7 @@ export default function ContentOverview() {
   const boardsEnabled = isEnabled('boards', true)
   const { data: boardsData, isLoading: boardsLoading } = useQuery({
     queryKey: [...queryKeys.boards.list(orgslug), 'overview'],
-    queryFn: () => getBoards(orgId, token),
+    queryFn: () => getBoards(orgId, token, { assignedOnly: true }),
     enabled: !!boardsEnabled && !!token && !!orgId,
     staleTime: 60_000,
   })

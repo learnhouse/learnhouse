@@ -12,7 +12,7 @@ import {
 import { useBackgroundTasks } from '@components/Contexts/BackgroundTasksContext'
 import { getOrganizationContextInfoWithoutCredentials } from '@services/organizations/orgs'
 import { revalidateTags } from '@services/utils/ts/requests'
-import { Stack } from '@phosphor-icons/react'
+import { Plus, Stack } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useRouter } from 'next/navigation'
 import React, { useEffect } from 'react'
@@ -212,10 +212,9 @@ function NewActivityButton(props: NewActivityButtonProps) {
         isDialogOpen={newActivityModal}
         onOpenChange={setNewActivityModal}
         size={selectedType ? (selectedView === 'assignments' || selectedView === 'video' || selectedView === 'livesession' || selectedView === 'scorm' || selectedView === 'play' ? 'lg' : 'md') : undefined}
-        // The type picker keeps its original wide grid of pattern cards.
-        minWidth={selectedType ? undefined : 'md'}
+        customWidth={selectedType ? undefined : 'md:w-[860px]'}
         preventClose={host.submitting}
-        icon={selectedType ? <SelectedIcon size={16} /> : undefined}
+        icon={selectedType ? <SelectedIcon size={18} /> : undefined}
         onBack={selectedType && !host.submitting ? () => setSelectedView('home') : undefined}
         dialogTitle={selectedType ? (selectedType.labelDefault ? t(selectedType.labelKey, selectedType.labelDefault) : t(selectedType.labelKey)) : t('dashboard.courses.structure.modals.new_activity.title')}
         dialogDescription={
@@ -245,10 +244,12 @@ function NewActivityButton(props: NewActivityButtonProps) {
         onClick={() => {
           openNewActivityModal(props.chapterId)
         }}
-        className="w-full h-10 flex items-center justify-center gap-2 rounded-xl border border-dashed border-neutral-300 text-[13px] font-medium text-neutral-500 hover:text-neutral-900 hover:border-neutral-400 hover:bg-neutral-50 transition-colors"
+        className="flex h-9 w-full items-center gap-3 rounded-xl ps-4 pe-2 text-[13px] font-medium text-neutral-500 hover:bg-neutral-100/80 hover:text-neutral-900 transition-colors"
       >
-        <Stack size={15} />
-        {t('dashboard.courses.structure.actions.add_activity')}
+        <span className="flex size-6 shrink-0 items-center justify-center">
+          <Plus size={14} weight="bold" />
+        </span>
+        <span>{t('dashboard.courses.structure.actions.add_activity')}</span>
       </button>
     </div>
   )

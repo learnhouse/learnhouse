@@ -15,6 +15,8 @@ from src.security.auth import get_authenticated_user, get_current_user
 from src.services.users.preferences import preferences_from
 
 URL = "/api/v1/users/me/preferences"
+FAVORITE_1 = {"org_id": 1, "kind": "course", "ref": "course_a", "label": "Solar", "image": "a.jpg"}
+FAVORITE_2 = {"org_id": 2, "kind": "page", "ref": "assignments", "label": "", "image": None}
 
 
 @pytest.fixture
@@ -118,6 +120,22 @@ class TestPreferences:
         db.expire_all()
         user = (await db.execute(select(User).where(User.id == admin_user.id))).scalars().first()
         assert UserRead.model_validate(user).ui_preferences == {"theme": "dark"}
+
+    async def test_favorites_stay_out_of_the_user_record(self, client, db, admin_user):
+        await client.put(URL, json={"theme": "dark", "favorites": [FAVORITE_1]})
+        db.expire_all()
+        user = (await db.execute(select(User).where(User.id == admin_user.id))).scalars().first()
+        assert user.ui_preferences["favorites"] == [FAVORITE_1]
+        assert UserRead.model_validate(user).ui_preferences == {"theme": "dark"}
+
+    async def test_a_session_held_to_an_org_only_touches_its_favorites(self, client):
+        await client.put(URL, json={"favorites": [FAVORITE_1, FAVORITE_2]})
+        with patch("src.services.users.preferences.held_org_id", return_value=2):
+            assert (await client.get(URL)).json()["favorites"] == [FAVORITE_2]
+            # Another org's entry sent from here is not taken.
+            res = await client.put(URL, json={"favorites": [{**FAVORITE_1, "ref": "course_sneaked"}]})
+            assert res.json()["favorites"] == []
+        assert (await client.get(URL)).json()["favorites"] == [FAVORITE_1]
 
 
 class TestPreferencesFrom:

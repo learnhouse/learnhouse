@@ -357,6 +357,7 @@ SPECS: list[ToolSpec] = [
         access_action=AccessAction.UPDATE,
         execute=_set_language_status,
         approval_if=lambda p: p.status == "published",
+        publishes=lambda p: True,
         summarize=lambda p: f"Set the {p.locale} version of {p.course_uuid} to {p.status}",
     ),
 ]
