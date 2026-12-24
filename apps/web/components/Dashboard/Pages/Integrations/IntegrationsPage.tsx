@@ -9,7 +9,7 @@ import AgentsPanel from './AgentsPanel'
 import { brandName } from './brandLogos'
 import { INTEGRATIONS, type IntegrationEntry } from './catalog'
 import IntegrationRow from './IntegrationRow'
-import type { IntegrationState } from './types'
+import { isMaybeConnected, type IntegrationState } from './types'
 import { useIntegrationStates } from './useIntegrationStates'
 
 type Filter = 'all' | 'connected'
@@ -56,7 +56,7 @@ export default function IntegrationsPage() {
   const shown = groups
     .map(({ group, entries }) => ({
       group,
-      entries: entries.filter((e) => matches(group, e) && (filter === 'all' || isConnected(stateOf(e)))),
+      entries: entries.filter((e) => matches(group, e) && (filter === 'all' || isMaybeConnected(stateOf(e)))),
     }))
     .filter((g) => g.entries.length > 0)
 

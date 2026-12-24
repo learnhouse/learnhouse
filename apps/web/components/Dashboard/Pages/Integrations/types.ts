@@ -78,3 +78,16 @@ export function blockedState(gate: Gate, allowed: boolean, query: Query, fallbac
 }
 
 export const countState = (count: number): IntegrationState => (count > 0 ? { status: 'on', count } : { status: 'off' })
+
+/** Whether an API token still works: switched on and not past its end date. */
+export function isLiveToken(token: { is_active: boolean; expires_at?: string | null }, now = Date.now()): boolean {
+  if (!token.is_active) return false
+  if (!token.expires_at) return true
+  // An end date nobody can read counts as passed, as it does for the API.
+  return Date.parse(token.expires_at) > now
+}
+
+/** What the "Connected" filter keeps: what is connected, and what isn't known
+ *  yet or couldn't be read, so the list never says "nothing" without knowing. */
+export const isMaybeConnected = ({ status }: IntegrationState) =>
+  status === 'on' || status === 'attention' || status === 'loading' || status === 'error'

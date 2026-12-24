@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { INTEGRATIONS } from "../components/Dashboard/Pages/Integrations/catalog.ts";
-import { blockedState, countState } from "../components/Dashboard/Pages/Integrations/types.ts";
+import { blockedState, countState, isLiveToken, isMaybeConnected } from "../components/Dashboard/Pages/Integrations/types.ts";
 import { AGENTS, agentFromClientName } from "../components/Dashboard/Pages/Org/OrgEditMCP/agentClients.tsx";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -62,6 +62,23 @@ describe("integration state", () => {
     expect(blockedState(open, true, read, "pro")).toBeNull();
     expect(countState(0)).toEqual({ status: "off" });
     expect(countState(2)).toEqual({ status: "on", count: 2 });
+  });
+
+  test("an expired API token no longer counts", () => {
+    const now = Date.parse("2026-06-15T12:00:00Z");
+    const token = (expires_at, is_active = true) => ({ is_active, expires_at });
+    expect(isLiveToken(token(null), now)).toBe(true);
+    expect(isLiveToken(token("2026-06-16T00:00:00Z"), now)).toBe(true);
+    expect(isLiveToken(token("2026-06-14T00:00:00Z"), now)).toBe(false);
+    expect(isLiveToken(token("not a date"), now)).toBe(false);
+    expect(isLiveToken(token(null, false), now)).toBe(false);
+  });
+
+  test("the connected list keeps what could not be checked", () => {
+    const kept = ["on", "attention", "loading", "error"];
+    const left = ["ready", "off", "locked", "disabled", "admin_only"];
+    for (const status of kept) expect(isMaybeConnected({ status }), status).toBe(true);
+    for (const status of left) expect(isMaybeConnected({ status }), status).toBe(false);
   });
 });
 
