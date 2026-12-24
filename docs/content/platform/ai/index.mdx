@@ -18,12 +18,11 @@ AI is controlled per organization in the **AI** tab of the [Organization Setting
 
 | Setting | What it does |
 | --- | --- |
-| **Enable AI Features** | Turns every AI feature on or off for the organization. |
-| **AI Copilot** | Turns on Copilot and the other [agents](/platform/messages#agents) in Messages. They answer from your indexed course material, with citations. |
-
-The editor and activity AI features (**AI-powered content editor assistance** and **AI learning activity interactions**) are always on while AI is enabled.
-
-<img src="/img/pages/ai/ai-settings.webp" alt="The AI tab of the organization settings with Enable AI Features and AI Copilot turned on, and the editor and activity features marked Always on" width={1600} height={900} style={{ borderRadius: 10 }} />
+| **AI Features** | Turns every AI feature on or off for the organization. |
+| One switch per feature | Turns a single feature on or off, such as **Atlas**, **AI Editor**, **Magic blocks**, **AI grading** or **Image generation**. They are all on until you change them. |
+| **Ask AI** | Turns the Ask AI chat on activities on or off. Under **Who can use Ask AI**, choose **Everyone** or **Course staff only**. |
+| **AI agents in Messages** | Turns Copilot and the other [agents](/platform/messages#agents) in Messages on or off. |
+| **Monthly credit cap** | Stops AI for the rest of the month once the organization has used this many credits. Leave it empty for no cap. |
 
 ### Indexing courses for AI
 
@@ -35,7 +34,7 @@ On self-hosted instances AI also has to be configured on the server. LearnHouse 
 
 ## AI credits
 
-AI usage is counted in AI credits per organization. Every AI action reserves its credits before it runs and gives them back if it fails.
+AI usage is counted in AI credits per organization. Every AI action reserves its minimum cost before it runs and gives the credits back if it fails. An Atlas or AI Editor request that stops partway still uses credits for the work it did.
 
 On LearnHouse Cloud, each plan includes a number of credits per billing cycle:
 
@@ -46,7 +45,7 @@ On LearnHouse Cloud, each plan includes a number of credits per billing cycle:
 | Business | 10,000 |
 | Enterprise | Unlimited |
 
-The dashboard home and the **Overview** tab of the organization settings show how many are left, under **AI Credits**. When credits run out, AI actions are refused until the next cycle.
+The dashboard home and the **Overview** tab of the organization settings show how many are left, under **AI Credits**. When credits run out, AI actions are refused until the next cycle, unless you buy more credits or move to a higher plan.
 
 Self-hosted instances have no credit limit. Usage is still counted.
 
@@ -54,25 +53,41 @@ Self-hosted instances have no credit limit. Usage is still counted.
 
 ### Cost per action
 
+A price that starts with "from" is a minimum. Long or heavy requests cost more, because they use credits for the work they actually do. The total is rounded up to a whole credit.
+
 | Action | Credits |
 | --- | --- |
-| **Ask AI** message on an activity | 1 |
-| Agent reply in Messages (Copilot or your own agents) | 2 |
-| AI Editor message | 1 |
-| Magic Block generation or change | 3 |
-| Quiz block generation | 2 |
-| Scenarios generation | 2 |
-| Assignment task generation | 3 |
-| AI Course Creator: plan, change to the plan, or one activity | 1, or 3 with the "pro" model |
-| Course translation with Atlas | 1 per translated item |
-| Image generation | 5 |
-| Audio script | 1 |
-| Audio narration | 3 |
-| Video captions | 1 per started 10 minutes of audio, plus 1 per translated language |
-| Video chapters | 1 |
-| Playground generation | 3 |
-| Board AI Playground generation | 3 |
-| **Organize with AI** when building a course from files | 1 |
+| **Ask AI** message on an activity | From 1, usually about 2 |
+| Agent reply in Messages (Copilot or your own agents) | From 2 |
+| Atlas message | From 3 |
+| Scheduled Atlas agent run | From 3, usually about 8 |
+| AI Editor message | From 3, usually about 5 |
+| AI Editor autocomplete | From 1 per suggestion |
+| Magic Block generation or change | From 3 |
+| Quiz block generation | From 2, usually about 4 |
+| Scenarios generation | From 2, usually about 4 |
+| Assignment task generation | From 3, usually about 4 |
+| [AI grading](/platform/assignments/grading#ai-grading) | From 2 per submission, usually about 3. Audio, video, long documents and more than 4 images add to it. |
+| AI Course Creator: plan, change to the plan, or one activity | From 2, usually about 4 |
+| Course built with Atlas: plan | From 4, usually about 6 |
+| Course built with Atlas: one lesson | From 4, usually about 9 |
+| Course translation with Atlas | From 1 per translated item |
+| Image generation or change | 9 |
+| Course thumbnail made by Atlas | 8 |
+| Audio script | From 1, usually about 3 |
+| Audio narration | From 6 per started minute of audio |
+| Video captions | From 1 per started minute of video, plus the translations |
+| Video chapters | From 1 |
+| Transcribing a video or audio file when a course is indexed for AI | From 1 per started minute, if it has no transcript yet |
+| Playground generation | From 3 |
+| Board AI Playground generation | From 3 |
+| Landing page generation | From 3, usually about 4 |
+| Landing page copy rewrite | From 1 |
+| SEO title and description | From 1, usually about 2 |
+| Newsletter draft | From 2, usually about 3 |
+| **Organize with AI** when building a course from files | From 1 |
+
+Indexing the text of your courses for AI is included. The same prices are in your dashboard, under **What AI features cost** in **Organization** → **Overview** → **AI credits**.
 
 ## Learn More
 

@@ -15,13 +15,29 @@ User groups need the **Standard** plan or higher on LearnHouse Cloud. They are i
 
 ## Creating a group
 
-1. Go to **Users** → **UserGroups**.
-2. Click **Create a UserGroup**, enter a **Name** (required) and a **Description**.
-3. Click **Manage Users** on the group's row to add members. Filter by **All Users**, **In Group** or **Not in Group**, then **Link** or **Unlink** people, or select several and use **Add to Group** / **Remove from Group**.
+1. Go to **Users** → **User groups** and click **New group**.
+2. Choose how people get into the group: **Manual** (you add them, or they use a [join code](#join-codes)), **Smart** (they match rules you set) or **Sub-group** (it sits inside another group and gets everything that group unlocks).
+3. Enter a name and click **Create group**.
+4. For a manual group, open it and click **Add members** in the **Members** tab.
 
-**Edit** renames a group. **Delete** removes it, and every member of the group loses the access it granted.
+On LearnHouse Cloud, smart groups and sub-groups need the **Pro** plan.
 
-<img src="/img/pages/users/user-groups.webp" alt="The UserGroups tab with two groups, each with Manage Users, Edit and Delete" width={1600} height={900} style={{ borderRadius: 10 }} />
+Change a group's name in its **Settings** tab. If you delete a group, its members lose the access it gave them.
+
+## Join codes
+
+With a join code, people add themselves to a group. Creating one needs a role that can manage user groups; being the manager of a group is not enough.
+
+1. Open the group and find **Join codes** in the **Members** tab.
+2. Click **New code**. Every field is optional: a **Label**, a **Use limit**, an **Expires on** date and a **Membership length (days)**, after which people leave the group.
+3. Click **Create code**.
+4. Use **Copy code** to share a code such as `K7Q2-M9XP`, or **Copy join link** to share a link.
+
+People open the link, or go to `/groups/join` on your site and enter the code, then click **Join**. They need to be signed in and already be a member of your organization. To let new people in, use an [invite code](/platform/users/members-and-invites#invite-codes) instead.
+
+- Someone who is already in the group doesn't use up the limit.
+- **Revoke code** stops a code from working. People who already joined stay in the group.
+- A group can have up to 50 active codes. A smart group has none, unless people can also be added by hand.
 
 ## What a group can unlock
 
