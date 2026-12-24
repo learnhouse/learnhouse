@@ -31445,7 +31445,7 @@
       "start_template": "템플릿으로 시작",
       "start_template_desc": "이름을 넣은 {{template}} 웹사이트를 게시하고 편집할 수 있는 첫 코스 초안을 추가합니다.",
       "start_blank": "빈 상태로 시작",
-      "start_blank_desc": "빈 아카데미입니다. 설정 체크리스트가 나머지를 안내합니다.",
+      "start_blank_desc": "빈 아카데미입니다. 첫 코스를 바로 만들 수 있습니다.",
       "trial_note_after": "카드는 필요 없습니다. 체험이 끝나면 계속 사용하거나, 다른 플랜을 고르거나, 무료 플랜을 그대로 쓸 수 있습니다.",
       "trial_note": "{{plan}}을(를) {{days}}일 동안 무료로 사용할 수 있습니다.",
       "just_created": "방금 {{name}}을(를) 만들었습니다.",

@@ -31445,7 +31445,7 @@
       "start_template": "Mulai dari templat",
       "start_template_desc": "Kami menerbitkan situs {{template}} dengan nama Anda dan menambahkan draf kursus pertama yang bisa Anda edit.",
       "start_blank": "Mulai kosong",
-      "start_blank_desc": "Akademi kosong. Daftar pengaturan memandu sisanya.",
+      "start_blank_desc": "Akademi kosong, siap untuk kursus pertama Anda.",
       "trial_note_after": "Tanpa kartu. Setelahnya, pertahankan paket ini, pilih paket lain, atau tetap di paket Gratis.",
       "trial_note": "Anda mendapatkan {{plan}} selama {{days}} hari, gratis.",
       "just_created": "Anda baru saja membuat {{name}}.",

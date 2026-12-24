@@ -22,11 +22,13 @@ import {
   MAX_DELAY_DAYS,
   PlanKind,
   fromLocalInput,
+  maxPace,
   normalizeRule,
   paceStep,
   planKind,
   planRules,
   releaseDate,
+  rulesFor,
   toLocalInput,
   withoutEmptyDates,
 } from '@/lib/drip'
@@ -195,11 +197,17 @@ function ScheduleEditor(props: {
     tab: 'schedule',
     validate: (value: ScheduleDraft) => scheduleError(value, t),
     save: async (value: ScheduleDraft) => {
+      // The outline is saved just before this, maybe from another tab: the
+      // rules go to the chapters it has now, in the order it has now.
+      const now = await getDripSchedule(courseUuid, access_token)
+      const rows = now.success
+        ? rulesFor(now.data.chapters, value.chapters, { enabled: value.settings.enabled, keepPlan: true })
+        : value.chapters
       const res = await updateDripSchedule(
         courseUuid,
         {
           settings: value.settings,
-          chapters: value.chapters.map((c) => ({ chapter_uuid: c.chapter_uuid, rule: c.rule })),
+          chapters: rows.map((c) => ({ chapter_uuid: c.chapter_uuid, rule: c.rule })),
         },
         access_token
       )
@@ -213,14 +221,18 @@ function ScheduleEditor(props: {
       queryClient.setQueryData(['course', cleanUuid, 'drip'], res.data)
     },
   })
-  const current = draft.value ?? fromServer
-  const { settings, chapters } = current
   const setDraft = draft.set
   const P = 'dashboard.courses.schedule.plan'
   const org = useOrg() as any
   const course = useCourse() as any
-  // The chapters themselves: their emoji and what is inside.
+  // The chapters themselves: their emoji and what is inside. In the order they
+  // have on the Content tab, even when that still waits for Save.
   const outline: any[] = course?.courseStructure?.chapters ?? []
+  const { settings, chapters: set } = draft.value ?? fromServer
+  // Rules already saved are shown as they are; a plan picked here is kept.
+  const chapters: ChapterRow[] = outline.length
+    ? rulesFor(outline, set, { enabled: settings.enabled, keepPlan: draft.dirty })
+    : set
   const rules = chapters.map((c) => c.rule)
   // With the schedule off, a start date kept from before means nothing: the
   // course is open to whoever joins.
@@ -286,7 +298,7 @@ function ScheduleEditor(props: {
 
   const setPace = (amount: number, nextUnit: 'days' | 'weeks', wait: boolean = waiting) => {
     setPickedUnit(nextUnit)
-    update({}, planRules('steady', rules, { every: amount, unit: nextUnit, wait }))
+    update({}, planRules('steady', rules, { every: Math.min(amount, maxPace(rules.length, nextUnit)), unit: nextUnit, wait }))
   }
 
   const setAnchor = (next: DripAnchor) => {
@@ -338,7 +350,7 @@ function ScheduleEditor(props: {
               <span>{t(`${P}.every`, 'A new chapter opens every')}</span>
               <NumberInput
                 value={every}
-                max={365}
+                max={maxPace(chapters.length, unit)}
                 onChange={(value) => setPace(value, unit)}
                 className="w-14"
                 aria-label={t('dashboard.courses.schedule.interval.amount', 'Interval')}

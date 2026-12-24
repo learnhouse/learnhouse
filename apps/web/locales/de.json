@@ -31490,7 +31490,7 @@
       "start_template": "Mit einer Vorlage starten",
       "start_template_desc": "Wir veröffentlichen die Website {{template}} mit deinem Namen und legen einen Kursentwurf an, den du bearbeiten kannst.",
       "start_blank": "Leer starten",
-      "start_blank_desc": "Eine leere Akademie. Die Einrichtungs-Checkliste führt dich durch den Rest.",
+      "start_blank_desc": "Eine leere Akademie, bereit für deinen ersten Kurs.",
       "trial_note_after": "Keine Karte nötig. Danach behältst du ihn, wählst einen anderen Plan oder bleibst bei Kostenlos.",
       "trial_note": "Du bekommst {{days}} Tage {{plan}}, kostenlos.",
       "just_created": "Sie haben {{name}} gerade erstellt.",

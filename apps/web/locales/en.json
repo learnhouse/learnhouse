@@ -31832,7 +31832,7 @@
       "start_template": "Start from a template",
       "start_template_desc": "We publish the {{template}} website with your name on it and add a draft first course you can edit.",
       "start_blank": "Start blank",
-      "start_blank_desc": "An empty academy. The setup checklist walks you through the rest.",
+      "start_blank_desc": "An empty academy, ready for your first course.",
       "trial_note_after": "No card needed. Keep it, pick another plan or stay on Free afterwards.",
       "trial_note": "You're getting {{days}} days of {{plan}}, free.",
       "just_created": "You created {{name}} a moment ago.",

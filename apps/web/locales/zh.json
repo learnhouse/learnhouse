@@ -31448,7 +31448,7 @@
       "start_template": "从模板开始",
       "start_template_desc": "我们会以你的名称发布 {{template}} 网站，并添加一门可编辑的首门课程草稿。",
       "start_blank": "从空白开始",
-      "start_blank_desc": "一个空白学院。设置清单会引导你完成其余部分。",
+      "start_blank_desc": "一个空白学院，随时可以创建你的第一门课程。",
       "trial_note_after": "无需绑卡。之后可以保留它、选择其他方案，或继续使用免费版。",
       "trial_note": "你将免费使用 {{plan}} {{days}} 天。",
       "just_created": "你刚刚创建了 {{name}}。",

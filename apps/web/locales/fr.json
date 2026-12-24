@@ -32157,7 +32157,7 @@
       "start_template": "Partir d’un modèle",
       "start_template_desc": "Nous publions le site {{template}} à votre nom et ajoutons un brouillon de premier cours que vous pourrez modifier.",
       "start_blank": "Partir de zéro",
-      "start_blank_desc": "Une académie vide. La liste de configuration vous guide pour le reste.",
+      "start_blank_desc": "Une académie vide, prête pour votre premier cours.",
       "trial_note_after": "Aucune carte requise. Ensuite, gardez-la, choisissez une autre offre ou restez sur Gratuit.",
       "trial_note": "Vous profitez de {{days}} jours de {{plan}}, gratuitement.",
       "just_created": "Vous avez créé {{name}} il y a un instant.",

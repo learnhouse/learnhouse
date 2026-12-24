@@ -32131,7 +32131,7 @@
       "start_template": "Parti da un modello",
       "start_template_desc": "Pubblichiamo il sito {{template}} con il tuo nome e aggiungiamo una bozza del primo corso da modificare.",
       "start_blank": "Parti da zero",
-      "start_blank_desc": "Un'accademia vuota. La checklist di configurazione ti guida nel resto.",
+      "start_blank_desc": "Un'accademia vuota, pronta per il tuo primo corso.",
       "trial_note_after": "Nessuna carta richiesta. Poi puoi tenerlo, scegliere un altro piano o restare su Gratuito.",
       "trial_note": "Hai {{days}} giorni di {{plan}}, gratis.",
       "just_created": "Hai appena creato {{name}}.",
