@@ -102,6 +102,16 @@ class UserRead(UserBase):
     # The signed-in user's own interface choices (theme…), see UserPreferences.
     ui_preferences: Optional[dict] = None
 
+    @field_validator("ui_preferences", mode="before")
+    @classmethod
+    def _without_favorites(cls, value):
+        # Favorites name courses from every org the person has worked in, and
+        # this model also reaches other people (an org's admins, "view as
+        # learner"). They are read from /users/me/preferences only.
+        if isinstance(value, dict) and "favorites" in value:
+            return {k: v for k, v in value.items() if k != "favorites"}
+        return value
+
     @model_validator(mode="before")
     @classmethod
     def _legacy_staff_flag(cls, data):

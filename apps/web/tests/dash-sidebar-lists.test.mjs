@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
-import { MAX_FAVORITES, parseFavorites, toggleFavorite } from '../lib/dash/favorites'
+import { MAX_FAVORITES, parseFavorites, withFavorite } from '../lib/dash/favorites'
 import { MAX_RECENT_COURSES, keepOrder, parseRecentCourses, recentWithFallback, withVisit } from '../lib/dash/recentCourses'
 
 const course = (id, name = `Course ${id}`) => ({ course_uuid: `course_${id}`, name })
@@ -45,19 +45,24 @@ describe('last opened courses', () => {
 describe('favorites', () => {
   const fav = (ref, org_id = 1, kind = 'course') => ({ org_id, kind, ref, label: ref })
 
-  test('toggling adds at the end, then removes', () => {
-    const added = toggleFavorite([fav('a')], fav('b'))
+  test('starring adds at the end, unstarring removes', () => {
+    const added = withFavorite([fav('a')], fav('b'), true)
     expect(added.map((f) => f.ref)).toEqual(['a', 'b'])
-    expect(toggleFavorite(added, fav('a')).map((f) => f.ref)).toEqual(['b'])
+    expect(withFavorite(added, fav('a'), false).map((f) => f.ref)).toEqual(['b'])
+  })
+
+  test('a change another tab already made is not undone', () => {
+    expect(withFavorite([fav('a')], fav('a'), true).map((f) => f.ref)).toEqual(['a'])
+    expect(withFavorite([fav('a')], fav('b'), false).map((f) => f.ref)).toEqual(['a'])
   })
 
   test('the same page in another organization is its own favorite', () => {
-    expect(toggleFavorite([fav('paths', 1, 'page')], fav('paths', 2, 'page'))).toHaveLength(2)
+    expect(withFavorite([fav('paths', 1, 'page')], fav('paths', 2, 'page'), true)).toHaveLength(2)
   })
 
   test('a full list drops its oldest entry', () => {
     const full = Array.from({ length: MAX_FAVORITES }, (_, i) => fav(`c${i}`))
-    const next = toggleFavorite(full, fav('new'))
+    const next = withFavorite(full, fav('new'), true)
     expect(next).toHaveLength(MAX_FAVORITES)
     expect(next[0].ref).toBe('c1')
     expect(next.at(-1).ref).toBe('new')

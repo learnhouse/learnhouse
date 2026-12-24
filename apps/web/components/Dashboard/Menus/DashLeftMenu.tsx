@@ -165,7 +165,8 @@ function DashLeftMenu() {
   const token = session?.data?.tokens?.access_token
   const latestCourses = useQuery<RecentCourse[]>({
     queryKey: [...queryKeys.courses.list(org?.slug || ''), 'recent', 8],
-    queryFn: () => apiFetch(`${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8`, token),
+    // The dashboard's list, like the Courses page, not the whole catalog.
+    queryFn: () => apiFetch(`${getAPIUrl()}courses/org_slug/${org.slug}/page/1/limit/8?assigned_only=true`, token),
     enabled: !!org?.slug && !!token,
     staleTime: 60_000,
   })
