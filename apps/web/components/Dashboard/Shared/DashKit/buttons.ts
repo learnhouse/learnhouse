@@ -4,16 +4,17 @@
 const BTN_BASE =
   'inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap select-none transition-[background-color,box-shadow,color] duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 focus-visible:ring-offset-2'
 
+// Shadows are the picker cards' (styles/globals.css), sized for a button.
 const BTN_VARIANTS = {
   // lh-t-btn: follows the org theme on learner pages (styles/theme.css), inert elsewhere.
   primary:
-    'lh-t-btn text-white bg-neutral-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_1px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.9)] hover:bg-neutral-800',
+    'lh-t-btn text-white bg-neutral-900 lh-btn-shadow-solid hover:bg-neutral-800',
   secondary:
-    'text-neutral-700 bg-white shadow-[0_1px_1px_rgba(0,0,0,0.03),0_0_0_1px_rgba(0,0,0,0.07)] hover:text-neutral-900 hover:bg-neutral-50',
+    'text-neutral-700 bg-white lh-btn-shadow hover:text-neutral-900',
   ghost:
     'text-neutral-600 bg-transparent hover:bg-neutral-100 hover:text-neutral-900',
   danger:
-    'text-white bg-rose-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_1px_1px_rgba(159,18,57,0.12),0_0_0_1px_rgba(159,18,57,0.6)] hover:bg-rose-700',
+    'text-white bg-rose-600 lh-btn-shadow-danger hover:bg-rose-700',
   'danger-ghost':
     'text-rose-600 bg-transparent hover:bg-rose-50 hover:text-rose-700',
 } as const

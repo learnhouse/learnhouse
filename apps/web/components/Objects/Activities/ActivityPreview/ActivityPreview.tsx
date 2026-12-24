@@ -3,11 +3,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import ReactMarkdown, { Components as MarkdownComponents } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from '@components/ui/hover-card'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse } from '@components/Contexts/CourseContext'
@@ -16,12 +11,8 @@ import { getActivityBlockMediaDirectory } from '@services/media/media'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-// Shared, lightweight activity preview. Two surfaces:
-//
-//   <ActivityPreview activity={...} />         // inline body (modals, panels)
-//   <ActivityPreviewHoverCard activity={...}>  // hover-card wrapper around a trigger
-//     <p>Activity name</p>
-//   </ActivityPreviewHoverCard>
+// Shared, lightweight preview of an activity's content, for modals and panels.
+// ActivityPeek shows it in the card over an activity's row.
 //
 // The inline form renders content directly from whatever `activity` it was
 // given. If the activity only has metadata (no `content` field), it can be
@@ -572,45 +563,5 @@ export default function ActivityPreview({
         <EmptyState text={t('activities.preview.none')} />
       )}
     </div>
-  )
-}
-
-// ──────────────────────────────────────────────────────────────────────────
-// Public: hover-card wrapper
-// ──────────────────────────────────────────────────────────────────────────
-
-export type ActivityPreviewHoverCardProps = {
-  activity: any
-  children: React.ReactNode
-}
-
-export function ActivityPreviewHoverCard({
-  activity,
-  children,
-}: ActivityPreviewHoverCardProps) {
-  const [hasOpened, setHasOpened] = useState(false)
-
-  return (
-    <HoverCard
-      openDelay={350}
-      closeDelay={120}
-      onOpenChange={(open) => {
-        if (open) setHasOpened(true)
-      }}
-    >
-      <HoverCardTrigger asChild>{children}</HoverCardTrigger>
-      <HoverCardContent
-        align="start"
-        side="right"
-        sideOffset={8}
-        className="w-[420px] max-w-[90vw] p-0 border border-gray-200 bg-white shadow-xl rounded-xl overflow-hidden"
-      >
-        {hasOpened ? (
-          <ActivityPreview activity={activity} className="max-h-72 overflow-y-auto px-4 py-3" />
-        ) : (
-          <div className="max-h-72 px-4 py-3" />
-        )}
-      </HoverCardContent>
-    </HoverCard>
   )
 }

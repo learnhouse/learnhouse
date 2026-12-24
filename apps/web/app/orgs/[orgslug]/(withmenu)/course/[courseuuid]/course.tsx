@@ -603,6 +603,16 @@ const CourseClient = (props: any) => {
                             </span>
                             <CaretDown size={14} className={`shrink-0 text-neutral-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                           </button>
+                          {isExpanded && !!chapter.description?.trim() && (
+                            <p
+                              data-testid="chapter-description"
+                              className="whitespace-pre-line pb-3 ps-14 pe-5 text-sm leading-relaxed text-neutral-600 sm:ps-[60px]"
+                              lang={contentAttrs.lang}
+                              dir="auto"
+                            >
+                              {chapter.description.trim()}
+                            </p>
+                          )}
                           {isExpanded && (
                             <ul id={panelId} className="pb-2 px-2 sm:px-3">
                               {activities.map((activity: any) => {

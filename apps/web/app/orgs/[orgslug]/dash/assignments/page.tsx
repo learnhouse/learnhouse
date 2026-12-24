@@ -62,8 +62,8 @@ const SORT_KEYS: readonly SortKey[] = ['course', 'needs_grading', 'due', 'title'
 // each row are subgrids spanning it, so every column (including the auto-sized
 // actions column) lines up across rows.
 const TABLE_GRID =
-  'xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] xl:gap-x-4'
-const ROW_GRID = 'xl:col-span-full xl:grid xl:grid-cols-subgrid xl:items-center xl:gap-x-4'
+  '@4xl:grid @4xl:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] @4xl:gap-x-4'
+const ROW_GRID = '@4xl:col-span-full @4xl:grid @4xl:grid-cols-subgrid @4xl:items-center @4xl:gap-x-4'
 
 const shortAssignmentUuid = (uuid: string) => uuid.replace('assignment_', '')
 const shortCourseUuid = (uuid: string) => uuid.replace('course_', '')
@@ -343,14 +343,14 @@ function AssignmentsHome() {
             </div>
 
             {/* Toolbar */}
-            <div className='flex flex-col lg:flex-row gap-3 lg:items-center'>
+            <div className='@container flex flex-wrap items-center gap-3'>
               <SearchInput
                 value={searchQuery}
                 onChange={setSearchQuery}
                 placeholder={t('dashboard.assignments.home.search_placeholder')}
-                className='lg:max-w-sm lg:min-w-[220px]'
+                className='basis-full @2xl:basis-52 @2xl:max-w-sm'
               />
-              <div className='flex flex-wrap items-center gap-2 min-w-0 lg:ms-auto'>
+              <div className='flex flex-wrap items-center gap-2 min-w-0 @2xl:ms-auto'>
                 <SegmentedControl
                   value={statusFilter}
                   onChange={setStatusFilter}
@@ -385,74 +385,76 @@ function AssignmentsHome() {
         {isEmptyOrg ? (
           <AssignmentsIntro onCreate={() => setShowNewAssignment(true)} />
         ) : (
-          <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${TABLE_GRID}`}>
-            {/* Column labels (desktop) */}
-            <div className={`hidden ${ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-              <span>{t('dashboard.assignments.home.assignment_label')}</span>
-              <span>{t('dashboard.assignments.home.course_label')}</span>
-              <span>{t('dashboard.assignments.home.submissions')}</span>
-              <span>{t('assignments.due_date')}</span>
-              <span>{t('common.status')}</span>
-              <span className='sr-only'>{t('dashboard.assignments.home.columns.actions')}</span>
-            </div>
+          <div className='@container'>
+            <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${TABLE_GRID}`}>
+              {/* Column labels (desktop) */}
+              <div className={`hidden ${ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+                <span>{t('dashboard.assignments.home.assignment_label')}</span>
+                <span>{t('dashboard.assignments.home.course_label')}</span>
+                <span>{t('dashboard.assignments.home.submissions')}</span>
+                <span>{t('assignments.due_date')}</span>
+                <span>{t('common.status')}</span>
+                <span className='sr-only'>{t('dashboard.assignments.home.columns.actions')}</span>
+              </div>
 
-            {!loaded && (
-              <div className='animate-pulse divide-y divide-neutral-100 xl:col-span-full'>
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className='flex items-center gap-3 px-5 py-4'>
-                    <div className='flex-1 space-y-2'>
-                      <div className='h-3.5 bg-neutral-100 rounded w-1/3' />
-                      <div className='h-3 bg-neutral-100 rounded w-1/2' />
+              {!loaded && (
+                <div className='animate-pulse divide-y divide-neutral-100 @4xl:col-span-full'>
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div key={i} className='flex items-center gap-3 px-5 py-4'>
+                      <div className='flex-1 space-y-2'>
+                        <div className='h-3.5 bg-neutral-100 rounded w-1/3' />
+                        <div className='h-3 bg-neutral-100 rounded w-1/2' />
+                      </div>
+                      <div className='hidden sm:block h-6 w-20 bg-neutral-100 rounded-full' />
+                      <div className='hidden sm:block h-7 w-24 bg-neutral-100 rounded-lg' />
                     </div>
-                    <div className='hidden sm:block h-6 w-20 bg-neutral-100 rounded-full' />
-                    <div className='hidden sm:block h-7 w-24 bg-neutral-100 rounded-lg' />
-                  </div>
-                ))}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
 
-            {loaded && filteredRows.length === 0 && (
-              <div className='xl:col-span-full'>
-                <EmptyState
-                  icon={<Tray size={22} />}
-                  title={t('dashboard.assignments.home.empty_filtered')}
-                  action={
-                    <Button size='sm' onClick={clearFilters}>
-                      {t('dashboard.assignments.home.clear_filters')}
-                    </Button>
-                  }
-                />
-              </div>
-            )}
-
-            {filteredRows.length > 0 && (
-              <ul className={`divide-y divide-neutral-100 ${ROW_GRID}`}>
-                {filteredRows.map(({ assignment, course, counts }: any) => (
-                  <AssignmentRow
-                    key={assignment.assignment_uuid}
-                    assignment={assignment}
-                    course={course}
-                    apiCounts={counts}
-                    org={org}
-                    expanded={expandedUuid === assignment.assignment_uuid}
-                    onToggleExpanded={() =>
-                      setExpandedUuid((cur) => (cur === assignment.assignment_uuid ? null : assignment.assignment_uuid))
+              {loaded && filteredRows.length === 0 && (
+                <div className='@4xl:col-span-full'>
+                  <EmptyState
+                    icon={<Tray size={22} />}
+                    title={t('dashboard.assignments.home.empty_filtered')}
+                    action={
+                      <Button size='sm' onClick={clearFilters}>
+                        {t('dashboard.assignments.home.clear_filters')}
+                      </Button>
                     }
-                    onTogglePublished={() => togglePublished(assignment)}
-                    onCopyLink={() => copyLink(assignment, course)}
                   />
-                ))}
-              </ul>
-            )}
+                </div>
+              )}
 
-            {loaded && filteredRows.length > 0 && (
-              <div className='px-5 py-3 border-t border-neutral-100 text-xs text-neutral-500 tabular-nums xl:col-span-full'>
-                {t('dashboard.assignments.home.showing_count', {
-                  shown: filteredRows.length,
-                  total: stats.total,
-                })}
-              </div>
-            )}
+              {filteredRows.length > 0 && (
+                <ul className={`divide-y divide-neutral-100 ${ROW_GRID}`}>
+                  {filteredRows.map(({ assignment, course, counts }: any) => (
+                    <AssignmentRow
+                      key={assignment.assignment_uuid}
+                      assignment={assignment}
+                      course={course}
+                      apiCounts={counts}
+                      org={org}
+                      expanded={expandedUuid === assignment.assignment_uuid}
+                      onToggleExpanded={() =>
+                        setExpandedUuid((cur) => (cur === assignment.assignment_uuid ? null : assignment.assignment_uuid))
+                      }
+                      onTogglePublished={() => togglePublished(assignment)}
+                      onCopyLink={() => copyLink(assignment, course)}
+                    />
+                  ))}
+                </ul>
+              )}
+
+              {loaded && filteredRows.length > 0 && (
+                <div className='px-5 py-3 border-t border-neutral-100 text-xs text-neutral-500 tabular-nums @4xl:col-span-full'>
+                  {t('dashboard.assignments.home.showing_count', {
+                    shown: filteredRows.length,
+                    total: stats.total,
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
@@ -640,7 +642,7 @@ function AssignmentRow({
             {assignment.auto_grading && (
               <span className='inline-flex items-center gap-1 text-violet-600' title={t('dashboard.assignments.detail.header_badges.auto_grading')}>
                 <Lightning size={12} />
-                <span className='xl:sr-only'>{t('dashboard.assignments.detail.header_badges.auto_grading')}</span>
+                <span className='@4xl:sr-only'>{t('dashboard.assignments.detail.header_badges.auto_grading')}</span>
               </span>
             )}
             {assignment.anti_copy_paste && (
@@ -650,11 +652,11 @@ function AssignmentRow({
               </span>
             )}
             {/* Below xl the other columns collapse into this line */}
-            <span className='xl:hidden inline-flex items-center gap-1 min-w-0 max-w-full'>
+            <span className='@4xl:hidden inline-flex items-center gap-1 min-w-0 max-w-full'>
               <StackSimple size={12} className='shrink-0' />
               <span className='truncate'>{course.name}</span>
             </span>
-            <span className='xl:hidden'><DueCell value={assignment.due_date} compact /></span>
+            <span className='@4xl:hidden'><DueCell value={assignment.due_date} compact /></span>
           </div>
         </div>
 
@@ -663,7 +665,7 @@ function AssignmentRow({
           href={courseEditorHref}
           prefetch
           title={t('dashboard.assignments.home.course_editor')}
-          className='hidden xl:flex items-center gap-2.5 min-w-0 text-sm text-neutral-700 hover:text-neutral-900'
+          className='hidden @4xl:flex items-center gap-2.5 min-w-0 text-sm text-neutral-700 hover:text-neutral-900'
         >
           <ThumbnailImage
             src={
@@ -677,29 +679,29 @@ function AssignmentRow({
         </Link>
 
         {/* Submissions */}
-        <div className='hidden xl:block min-w-0'><CountsCell counts={counts} /></div>
+        <div className='hidden @4xl:block min-w-0'><CountsCell counts={counts} /></div>
 
         {/* Due date */}
-        <div className='hidden xl:block min-w-0'><DueCell value={assignment.due_date} /></div>
+        <div className='hidden @4xl:block min-w-0'><DueCell value={assignment.due_date} /></div>
 
         {/* Status (quick publish) */}
-        <div className='hidden xl:block'>{publishSwitch}</div>
+        <div className='hidden @4xl:block'>{publishSwitch}</div>
 
         {/* Compact counts + status (below xl) */}
-        <div className='xl:hidden mt-3 flex flex-wrap items-center justify-between gap-2'>
+        <div className='@4xl:hidden mt-3 flex flex-wrap items-center justify-between gap-2'>
           {counts ? <CountsCell counts={counts} /> : <span />}
           {publishSwitch}
         </div>
 
         {/* Actions */}
-        <div className='mt-3 xl:mt-0 flex items-center gap-1.5 xl:justify-end'>
+        <div className='mt-3 @4xl:mt-0 flex items-center gap-1.5 @4xl:justify-end'>
           <Button
             size='sm'
             variant={expanded ? 'primary' : 'secondary'}
             onClick={onToggleExpanded}
             aria-expanded={expanded}
             icon={<ClipboardText size={13} />}
-            className='flex-1 xl:flex-none'
+            className='flex-1 @4xl:flex-none'
           >
             {t('dashboard.assignments.home.submissions')}
             {counts && counts.to_grade > 0 && (
@@ -709,7 +711,7 @@ function AssignmentRow({
             )}
             <CaretDown size={12} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
           </Button>
-          <Link href={editorHref} prefetch className={buttonClass('secondary', 'sm', 'flex-1 xl:flex-none')}>
+          <Link href={editorHref} prefetch className={buttonClass('secondary', 'sm', 'flex-1 @4xl:flex-none')}>
             <PencilSimple size={13} />
             {t('dashboard.assignments.home.editor')}
           </Link>
@@ -726,7 +728,7 @@ function AssignmentRow({
       </div>
 
       {expanded && (
-        <div className='xl:col-span-full px-4 sm:px-5 pb-4'>
+        <div className='@4xl:col-span-full px-4 sm:px-5 pb-4'>
           <SubmissionsPanel
             assignment={assignment}
             submissions={submissions}
