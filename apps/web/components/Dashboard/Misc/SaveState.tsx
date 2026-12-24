@@ -49,6 +49,12 @@ function SaveState(props: { orgslug: string }) {
   const dirty = metaDirty || hasDrafts
   const courseLabel = t('dashboard.courses.editor.save.course_settings')
 
+  // The edits as they are when a request comes back, not when it left.
+  const latestEdits = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    latestEdits.current = course?.edits
+  }, [course?.edits])
+
   // Ref so saveCourseState always reads the latest unsynced changes without stale closure
   const unsyncedChangesRef = useRef<Partial<any>>({})
   useEffect(() => {
@@ -106,10 +112,16 @@ function SaveState(props: { orgslug: string }) {
 
       if (hasDrafts) {
         const before = done
+        // The schedule is about the order of the chapters: it waits until what is
+        // on screen is saved, also when it changed during this save.
+        const waits = failed.length
+          ? failed[0].message
+          : latestEdits.current !== edits
+            ? t('dashboard.courses.editor.save.changed_meanwhile')
+            : null
         const draftFailures = await saveDrafts(
           (d) => setProgress({ done: before + d, total }),
-          // The schedule is about the order of the chapters: it waits for that to be saved.
-          failed.length ? { ids: ['schedule'], message: failed[0].message } : undefined
+          waits === null ? undefined : { ids: ['schedule'], message: waits }
         )
         failed.push(...draftFailures)
         if (draftFailures.length < draftCount) anySaved = true

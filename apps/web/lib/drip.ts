@@ -141,7 +141,7 @@ export function rulesFor(
     !plan || plan === 'each' || same
       ? own
       : planRules(plan, own, {
-          every: Math.min(paceStep(set) || 7, maxPace(now.length, 'days')),
+          every: Math.min(paceStep(set) || 7, Math.floor(MAX_DELAY_DAYS / Math.max(1, now.length - 1))),
           unit: 'days',
           wait: !!set[1]?.require_previous,
         })

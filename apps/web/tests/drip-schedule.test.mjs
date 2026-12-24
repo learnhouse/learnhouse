@@ -64,6 +64,11 @@ describe('rulesFor', () => {
     expect(out.map((r) => [r.chapter_uuid, r.rule.delay_days, r.rule.require_previous])).toEqual([['b', 0, false], ['a', 14, true], ['c', 28, true]])
   })
 
+  test('a pace that still fits stays as it is, however long', () => {
+    const rows = laid('steady', ['a', 'b'], { every: 104, unit: 'weeks' })
+    expect(rulesFor(named('b', 'a'), rows, 'steady').map((r) => r.rule.delay_days)).toEqual([0, 728])
+  })
+
   test('a pace that no longer fits gets the longest one that does', () => {
     const ids = Array.from({ length: 14 }, (_, i) => `c${i}`)
     const out = rulesFor(named(...ids), laid('steady', ids.slice(0, 12), { every: 47, unit: 'weeks' }), 'steady')

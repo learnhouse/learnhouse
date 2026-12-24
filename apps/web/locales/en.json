@@ -6699,6 +6699,7 @@
           "remove_message": "They lose editing access to this course. You can add them again later."
         },
         "save": {
+          "changed_meanwhile": "You changed something while this was being saved. Save again.",
           "course_settings": "Course settings",
           "partial_title": "Some changes were not saved",
           "saving_progress": "Saving {{done}}/{{total}}",
