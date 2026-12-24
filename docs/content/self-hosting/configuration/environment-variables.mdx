@@ -36,8 +36,9 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_FRONTEND_DOMAIN` | Frontend host used by the API when it needs the public frontend domain separately from the backend host. | hostname | `localhost:3000` | API, EE CLI |
 | `LEARNHOUSE_SSL` | Backend-side SSL flag: picks `https` vs `http` for generated links (password reset, email verification, invites, magic links, SSO redirect, media URLs). Accepts `true`/`1`/`yes`/`on` (case-insensitive); anything else is off. Previously any non-empty value enabled it, including the string `false`, so check your value before upgrading. | boolean | `false` | API |
 | `LEARNHOUSE_PORT` | Backend port. Local config defaults to `1338`. In the Docker image it must stay `9000`: the image's internal nginx sends API traffic there. | integer | `1338` locally, `9000` in generated Docker installs | API, CLI, API container |
-| `LEARNHOUSE_ALLOWED_ORIGINS` | Comma-separated CORS allowlist. | CSV of URLs | `http://localhost:3000,http://localhost:3001` | API |
-| `LEARNHOUSE_ALLOWED_REGEXP` | Origin regex used by CORS and CSRF checks, and when validating the base URL of emailed links. The default matches any origin, so set it to your own domain in production, for example `^https://(?:[a-z0-9-]+\.)*example\.com$`. | regex string | `\b((?:https?://)[^\s/$.?#].[^\s]*)\b` (matches everything) | API |
+| `LEARNHOUSE_ALLOWED_ORIGINS` | Comma-separated extra origins accepted by the CSRF check and, in multi-organization mode, as the base URL of emailed links. CORS does not read it. | CSV of URLs | `http://localhost:3000,http://localhost:3001` | API |
+| `LEARNHOUSE_ALLOWED_REGEXP` | Extra origins accepted by the CSRF check, as a pattern. In multi-organization mode, CORS and the base URL of emailed links use it too. A pattern that matches any origin, like the default, is ignored. Without a usable pattern, single mode accepts the configured domain (with or without `www.`) and localhost, and multi mode accepts the configured domain and its subdomains. Example: `^https://(?:[a-z0-9-]+\.)*example\.com$`. | regex string | `\b((?:https?://)[^\s/$.?#].[^\s]*)\b` (ignored) | API |
+| `LEARNHOUSE_BEARER_CORS` | Lets browser apps on other origins call `/api/v1/` with a bearer token and without cookies. Set to `false` to limit browser calls to the instance's own domains. | boolean | `true` | API |
 | `LEARNHOUSE_MAX_REQUEST_BODY_MB` | Largest JSON, form or raw request body the API accepts before returning `413`. Multipart uploads keep their own per-type limits. `0` disables the cap. | integer | `25` | API |
 | `LEARNHOUSE_COOKIE_DOMAIN` | Cookie domain for auth cookies in multi-organization mode (`LEARNHOUSE_TENANCY=multi`). Ignored in single mode, where cookies are host-only. | hostname | unset | API, EE CLI |
 | `LEARNHOUSE_COOKIE_DOMAIN_ALLOW_BROAD` | Acknowledges intentionally broad cookie domains such as `.example.com` and silences the safety warning. | boolean | `false` | API, EE CLI |
@@ -73,6 +74,10 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_GOOGLE_CLIENT_ID` | Google OAuth client ID used by web auth proxy routes. The API also accepts it as a fallback audience for backend token validation. | string | unset unless Google OAuth is enabled | Web, CLI, API |
 | `LEARNHOUSE_GOOGLE_CLIENT_SECRET` | Google OAuth client secret used by the web token exchange route. | secret string | unset unless Google OAuth is enabled | Web, CLI |
 | `LEARNHOUSE_GOOGLE_OAUTH_CLIENT_ID` | Expected Google OAuth audience for backend ID-token validation. Required to enable Google sign-in: if neither this nor `LEARNHOUSE_GOOGLE_CLIENT_ID` is set the audience cannot be checked and Google sign-in is refused. | string | unset | API |
+| `LEARNHOUSE_FAKE_EMAIL_CHECK` | Refuses self-service signups and email changes with an address that can't receive mail: reserved or non-existent domains, domains without a mail server, and known throwaway providers. `true`/`1`/`yes`/`on` turns it on, `false`/`0`/`no`/`off` turns it off. If DNS can't be reached, the address is let through. | boolean | off on self-hosted installs, on in SaaS mode | API |
+| `LEARNHOUSE_BLOCKED_EMAIL_DOMAINS` | Comma-separated extra domains to refuse at signup, subdomains included. Only used when `LEARNHOUSE_FAKE_EMAIL_CHECK` is on. | CSV of domains | unset | API |
+| `LEARNHOUSE_ALLOWED_EMAIL_DOMAINS` | Comma-separated domains that skip the throwaway and DNS checks of `LEARNHOUSE_FAKE_EMAIL_CHECK`, subdomains included. It does not limit signups to these domains. | CSV of domains | unset | API |
+| `LEARNHOUSE_ORG_NAME_CHECK` | Refuses placeholder organization names and slugs (such as `test`, `demo` or random letters) when an organization is created or renamed. Takes the same values as `LEARNHOUSE_FAKE_EMAIL_CHECK`. | boolean | off on self-hosted installs, on in SaaS mode | API |
 
 ## Web runtime
 
@@ -100,10 +105,10 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_GEMINI_API_KEY` | Legacy Google/Gemini key and fallback embeddings key for providers without embeddings. | secret string | unset | API, CLI |
 | `LEARNHOUSE_AI_PROVIDER` | Provider for generation: `google`, `openai`, `anthropic`, `deepseek`, `moonshot`, `mistral`, `openrouter`, `bedrock`, `ollama`, or another supported Pydantic AI provider. | string | `google` | API |
 | `LEARNHOUSE_AI_API_KEY` | API key for the selected AI provider. Not required for `ollama`; optional for `bedrock`. | secret string | unset; required for most providers | API |
-| `LEARNHOUSE_AI_BASE_URL` | Custom endpoint for OpenAI-compatible or local providers. | URL | unset; Ollama falls back to `http://localhost:11434/v1` | API |
-| `LEARNHOUSE_AI_MODEL_FAST` | Low-latency model tier for titles, follow-ups, and migration tasks. | model id | `gemini-3.1-flash-lite` | API |
-| `LEARNHOUSE_AI_MODEL_STANDARD` | Standard model tier for chat, RAG, and standard-plan generation. | model id | `gemini-3.5-flash` | API |
-| `LEARNHOUSE_AI_MODEL_PRO` | Pro model tier for upgraded course planning and generation flows. | model id | `gemini-3.1-pro-preview` | API |
+| `LEARNHOUSE_AI_BASE_URL` | Custom endpoint for OpenAI-compatible or local providers. | URL | unset; Ollama falls back to `http://localhost:11434/v1`, which [does not work from inside the app container](/self-hosting/configuration/ai-setup#ollama-on-the-same-server) | API |
+| `LEARNHOUSE_AI_MODEL_FAST` | Low-latency model tier for MagicBlocks, boards, playgrounds, follow-up suggestions, video chapters and course migration. | model id | `gemini-3.1-flash-lite` | API |
+| `LEARNHOUSE_AI_MODEL_STANDARD` | Standard model tier for chat, RAG, the editor assistant, course planning, quizzes, assignments, captions and other generation, on every plan. | model id | `gemini-3.5-flash` | API |
+| `LEARNHOUSE_AI_MODEL_PRO` | Pro model tier. No built-in feature uses it at the moment. | model id | `gemini-3.1-pro-preview` | API |
 | `LEARNHOUSE_AI_IMAGE_MODEL` | Google image-generation model ("nano banana"). Google-only path (uses the Gemini key regardless of provider). | model id | `gemini-2.5-flash-image` | API |
 | `LEARNHOUSE_AI_TTS_MODEL` | Google text-to-speech model for AI audio / podcast generation. Google-only path. | model id | `gemini-3.8-flash-tts` | API |
 | `LEARNHOUSE_AI_EMBEDDING_PROVIDER` | Optional provider override for RAG embeddings. | string | same as `LEARNHOUSE_AI_PROVIDER` | API |
@@ -125,6 +130,7 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_RESEND_API_KEY` | Resend API key when `LEARNHOUSE_EMAIL_PROVIDER=resend`. | secret string | unset; required to send via Resend | API, CLI |
 | `LEARNHOUSE_SYSTEM_EMAIL_ADDRESS` | Sender address for system email. | email | unset; CLI setup can emit `noreply@{domain}` | API, CLI |
 | `LEARNHOUSE_SYSTEM_EMAIL_SENDER_NAME` | Display name on system email, as in `Name <address>`. The address itself is not configurable per sender. | string | `LearnHouse` | API |
+| `LEARNHOUSE_EMAIL_LOGO_URL` | Public URL of the image shown instead of the LearnHouse wordmark in emails that are not sent for an organization. It is displayed at 150 × 22 pixels. Organization emails use the organization's own logo or name. | URL | LearnHouse wordmark | API |
 | `LEARNHOUSE_SMTP_HOST` | SMTP server hostname when `LEARNHOUSE_EMAIL_PROVIDER=smtp`. | hostname | unset | API, CLI |
 | `LEARNHOUSE_SMTP_PORT` | SMTP server port. | integer | `587` | API, CLI |
 | `LEARNHOUSE_SMTP_USERNAME` | SMTP authentication username. | string | unset | API, CLI |
@@ -331,37 +337,62 @@ These variables do not use the `LEARNHOUSE_` prefix, but the CLI writes them int
 
 ## Full example
 
+These are the variables the setup wizard writes for a Community installation on `learn.example.com`, with automatic SSL and the in-container database. Before you use it, replace the domain, the admin account and every `replace-with-...` value. `openssl rand -hex 32` prints a good random secret.
+
 ```env title=".env"
 # Domain and hosting
 LEARNHOUSE_DOMAIN=learn.example.com
 HTTP_PORT=443
-NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=https://learn.example.com/
+
+# Frontend
 NEXT_PUBLIC_LEARNHOUSE_API_URL=https://learn.example.com/api/v1/
+NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=https://learn.example.com/
 NEXT_PUBLIC_LEARNHOUSE_DOMAIN=learn.example.com
 NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN=example.com
-NEXT_PUBLIC_LEARNHOUSE_HTTPS=true
+NEXT_PUBLIC_LEARNHOUSE_MULTI_ORG=False
 NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG=default
+NEXT_PUBLIC_LEARNHOUSE_HTTPS=true
+
+# NextAuth
+NEXTAUTH_URL=https://learn.example.com
+NEXTAUTH_SECRET=replace-with-at-least-32-random-characters
+
+# Database container
+POSTGRES_USER=learnhouse
+POSTGRES_PASSWORD=replace-with-a-database-password
+POSTGRES_DB=learnhouse
 
 # Backend
-LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://learnhouse:change-me@db:5432/learnhouse
+LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
 LEARNHOUSE_REDIS_CONNECTION_STRING=redis://redis:6379/learnhouse
+LEARNHOUSE_TENANCY=single
+LEARNHOUSE_SSL=true
+LEARNHOUSE_FRONTEND_DOMAIN=learn.example.com
+LEARNHOUSE_MEDIA_URL=https://learn.example.com
 LEARNHOUSE_PORT=9000
 
-# Security and bootstrap
-# Generate each secret with: openssl rand -hex 32
-LEARNHOUSE_AUTH_JWT_SECRET_KEY=
-LEARNHOUSE_INITIAL_ADMIN_EMAIL=admin@example.com
-LEARNHOUSE_INITIAL_ADMIN_PASSWORD=change-this-password
+# Security and first start
+LEARNHOUSE_AUTH_JWT_SECRET_KEY=replace-with-at-least-32-random-characters
+# A real address: the CLI refuses reserved domains such as example.com.
+LEARNHOUSE_INITIAL_ADMIN_EMAIL=admin@yourdomain.com
+LEARNHOUSE_INITIAL_ADMIN_PASSWORD=replace-with-an-admin-password
 LEARNHOUSE_INITIAL_ORG_NAME=Default Organization
 LEARNHOUSE_INITIAL_ORG_SLUG=default
 
 # Collaboration
-COLLAB_INTERNAL_KEY=
+COLLAB_INTERNAL_KEY=replace-with-random-shared-secret
 LEARNHOUSE_REDIS_URL=redis://redis:6379
 NEXT_PUBLIC_COLLAB_URL=wss://learn.example.com/collab
 
-# AI, email, and storage
+# General
+LEARNHOUSE_DEVELOPMENT_MODE=False
+LEARNHOUSE_LOGFIRE_ENABLED=False
+
+# AI (set LEARNHOUSE_GEMINI_API_KEY to turn it on)
 LEARNHOUSE_IS_AI_ENABLED=False
-LEARNHOUSE_EMAIL_PROVIDER=resend
+
+# Content storage
 LEARNHOUSE_CONTENT_DELIVERY_TYPE=filesystem
 ```
+
+Email is off until you add a provider. See [Email Setup](/self-hosting/configuration/email).

@@ -1,0 +1,364 @@
+---
+description: Install LearnHouse with your own Docker Compose file instead of the CLI. Includes the compose file, .env, nginx and Caddy configuration, updates and backups.
+seoTitle: "LearnHouse Docker Compose File: Install Without the CLI"
+---
+
+import { Callout } from '@/components/mdx'
+
+# Docker Compose without the CLI
+
+This page shows how to run the Community edition from a Docker Compose file you write yourself. The files are a shorter version of what the CLI generates.
+
+The [CLI](/self-hosting/installation/quick-install) is still the recommended way to install LearnHouse. Without it you have to do these yourself:
+
+- **Configuration**: the setup wizard generates the secrets and keeps the URLs in `.env` consistent
+- **Updates**: `learnhouse update` backs up the database, checks the version and migrates before the new version starts
+- **Backups**: `learnhouse backup` saves and restores the database, `.env` and uploaded files together
+- **Diagnostics**: `learnhouse doctor` checks the containers, DNS, disk space and `.env`
+
+These commands only work on an installation created by `learnhouse setup`, so you can't use them on this one.
+
+## Before you start
+
+You need Docker with the Compose v2 plugin and a server that meets the [requirements](/self-hosting/installation/requirements). Node.js is not needed. For a public site, point your domain's DNS at the server first.
+
+The examples use `learn.yourdomain.com`. Replace it with your hostname everywhere.
+
+## Step 1: Create the files
+
+Create a directory for the installation:
+
+```bash
+mkdir -p learnhouse/extra
+cd learnhouse
+```
+
+### Compose file
+
+```yaml title="docker-compose.yml"
+name: learnhouse
+
+services:
+  learnhouse-app:
+    image: ghcr.io/learnhouse/app:latest
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOSTNAME: 0.0.0.0
+      LEARNHOUSE_API_URL: http://localhost:9000
+      LEARNHOUSE_INTERNAL_API_URL: http://localhost:9000
+    volumes:
+      - content:/app/api/content
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  nginx:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./extra/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      learnhouse-app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnhouse"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+
+volumes:
+  content:
+  db_data:
+  redis_data:
+```
+
+Uploaded files, the database and Redis each get a named volume, so they survive when the containers are recreated. The database image must include the `pgvector` extension, which the plain `postgres` image does not.
+
+`latest` is the newest release. To choose when you change version, use a version number instead. See [Official container images](/self-hosting/installation#official-container-images).
+
+### Environment file
+
+```env title=".env"
+# Secrets: fill these in from step 2
+POSTGRES_PASSWORD=
+LEARNHOUSE_AUTH_JWT_SECRET_KEY=
+COLLAB_INTERNAL_KEY=
+
+# First admin account and organization
+LEARNHOUSE_INITIAL_ADMIN_EMAIL=admin@yourdomain.com
+LEARNHOUSE_INITIAL_ADMIN_PASSWORD='choose-a-password'
+LEARNHOUSE_INITIAL_ORG_NAME=Your Organization
+LEARNHOUSE_INITIAL_ORG_SLUG=default
+
+# Domain
+HTTP_PORT=8080
+LEARNHOUSE_DOMAIN=learn.yourdomain.com
+LEARNHOUSE_FRONTEND_DOMAIN=learn.yourdomain.com
+LEARNHOUSE_MEDIA_URL=https://learn.yourdomain.com
+LEARNHOUSE_SSL=true
+NEXT_PUBLIC_LEARNHOUSE_API_URL=https://learn.yourdomain.com/api/v1/
+NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=https://learn.yourdomain.com/
+NEXT_PUBLIC_LEARNHOUSE_DOMAIN=learn.yourdomain.com
+NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN=yourdomain.com
+NEXT_PUBLIC_LEARNHOUSE_HTTPS=true
+NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG=default
+NEXT_PUBLIC_COLLAB_URL=wss://learn.yourdomain.com/collab
+
+# Database and Redis containers
+POSTGRES_USER=learnhouse
+POSTGRES_DB=learnhouse
+LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+LEARNHOUSE_REDIS_CONNECTION_STRING=redis://redis:6379/learnhouse
+LEARNHOUSE_REDIS_URL=redis://redis:6379
+```
+
+- `LEARNHOUSE_INITIAL_ORG_SLUG` and `NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG` must be the same. Use lowercase letters, digits and hyphens.
+- The admin email must be a real address. Reserved domains such as `.local` or `.test` stop the first start.
+- Use at least 8 characters for the admin password. Keep the single quotes, so that a `$` in it is not read as a variable.
+
+Every variable is described in the [Environment Variables reference](/self-hosting/configuration/environment-variables). You can add the ones for [AI](/self-hosting/configuration/ai-setup), [email](/self-hosting/configuration/email) and [S3 storage](/self-hosting/configuration/storage) to the same file.
+
+### Proxy
+
+The compose file above is for a server where HTTPS ends at a proxy you already run, such as nginx, Traefik or Nginx Proxy Manager. Its nginx only listens on `127.0.0.1:8080`, so point your proxy there. [SSL and Domain Setup](/self-hosting/configuration/ssl#option-2-your-own-reverse-proxy) has examples. If your proxy runs on another machine or in another container, remove `127.0.0.1:` and keep the port closed to the internet.
+
+```nginx title="extra/nginx.prod.conf"
+server {
+    listen 80;
+    listen [::]:80;
+    server_name _;
+
+    # Same upload limit as the nginx inside the app container.
+    client_max_body_size 6G;
+    client_header_buffer_size 32k;
+    large_client_header_buffers 4 32k;
+
+    location / {
+        proxy_pass http://learnhouse-app:80;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # Keeps the visitor's address, which your own proxy adds.
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # HTTPS ends at your own proxy, so $scheme would be wrong here.
+        proxy_set_header X-Forwarded-Proto https;
+
+        # WebSocket, for real-time editing on /collab
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+        proxy_connect_timeout 75s;
+    }
+}
+```
+
+If you don't run a proxy yet, or only want to try LearnHouse on your computer, use one of these instead.
+
+#### Automatic HTTPS with Caddy
+
+Caddy gets a Let's Encrypt certificate and renews it. Ports 80 and 443 must be free and reachable from the internet. In `docker-compose.yml`, replace the whole `nginx` service with this one, and add the two volumes to the list at the end:
+
+```yaml title="docker-compose.yml"
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./extra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      learnhouse-app:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:
+```
+
+```text title="extra/Caddyfile"
+{
+    email admin@yourdomain.com
+}
+
+learn.yourdomain.com {
+    reverse_proxy learnhouse-app:80
+}
+```
+
+`HTTP_PORT` and `extra/nginx.prod.conf` are not used then.
+
+#### On your own computer
+
+To open LearnHouse on `http://localhost`, change these values in `.env`:
+
+```env title=".env"
+HTTP_PORT=80
+LEARNHOUSE_DOMAIN=localhost
+LEARNHOUSE_FRONTEND_DOMAIN=localhost
+LEARNHOUSE_MEDIA_URL=http://localhost
+LEARNHOUSE_SSL=false
+NEXT_PUBLIC_LEARNHOUSE_API_URL=http://localhost/api/v1/
+NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL=http://localhost/
+NEXT_PUBLIC_LEARNHOUSE_DOMAIN=localhost
+NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN=localhost
+NEXT_PUBLIC_LEARNHOUSE_HTTPS=false
+NEXT_PUBLIC_COLLAB_URL=ws://localhost/collab
+```
+
+In `extra/nginx.prod.conf`, change `X-Forwarded-Proto https` to `X-Forwarded-Proto $scheme`. Keep port 80: the app also calls its public address from inside its own container, where only port 80 answers.
+
+## Step 2: Generate the secrets
+
+Print three random values, then copy them into the matching lines of `.env`:
+
+```bash
+for name in POSTGRES_PASSWORD LEARNHOUSE_AUTH_JWT_SECRET_KEY COLLAB_INTERNAL_KEY; do
+  echo "$name=$(openssl rand -hex 32)"
+done
+```
+
+Make the file readable only by you, and check that Compose can read everything:
+
+```bash
+chmod 600 .env
+docker compose config --quiet
+```
+
+The second command prints nothing when the files are valid.
+
+<Callout type="warning">
+Keep these values. PostgreSQL only reads `POSTGRES_PASSWORD` when its volume is first created, so changing it in `.env` later locks the app out of the database. Changing `LEARNHOUSE_AUTH_JWT_SECRET_KEY` signs every user out.
+</Callout>
+
+## Step 3: Start LearnHouse
+
+```bash
+docker compose up -d
+```
+
+The first start creates the database schema, the organization and the admin account. It usually takes one to two minutes, and the proxy only starts once the app is healthy. Check the state with:
+
+```bash
+docker compose ps
+```
+
+The health endpoint returns `true` when the API can reach the database:
+
+```bash
+curl https://learn.yourdomain.com/api/v1/health
+```
+
+If something fails, read the logs with `docker compose logs learnhouse-app`.
+
+<Callout type="info">
+The organization is created before the admin account. If the email is refused or the password is missing, LearnHouse can still come up, but without an admin. In that case fix `.env`, run `docker compose down --volumes` and start again. This deletes the database, so only do it on a new installation.
+</Callout>
+
+## Step 4: Sign in
+
+Open `https://learn.yourdomain.com/login` (or `http://localhost/login`) and sign in with `LEARNHOUSE_INITIAL_ADMIN_EMAIL` and `LEARNHOUSE_INITIAL_ADMIN_PASSWORD`.
+
+The `LEARNHOUSE_INITIAL_*` values are only used on the first start, while the database is empty. Changing them later does not change the account or the organization.
+
+After any other change to `.env`, run `docker compose up -d` again. It recreates the containers whose configuration changed.
+
+## Back up
+
+Run these from the installation directory. They save the database, the uploaded files and `.env`:
+
+```bash
+mkdir -p backups
+docker compose exec -T db pg_dump -U learnhouse --clean --if-exists learnhouse > backups/db.sql
+docker compose exec -T learnhouse-app tar -C /app/api/content -cf - . > backups/content.tar
+cp .env backups/.env
+```
+
+Each run overwrites the last one, so copy the `backups` directory to another machine. If you use S3 storage, the uploaded files are in your bucket and `content.tar` does not contain them.
+
+To restore, use the `.env` from the backup, then:
+
+```bash
+docker compose up -d
+docker compose stop learnhouse-app
+docker compose exec -T db psql -q -U learnhouse -d learnhouse \
+  -v ON_ERROR_STOP=1 --single-transaction \
+  -c "DROP SCHEMA IF EXISTS public CASCADE" -c "CREATE SCHEMA public" -f - < backups/db.sql
+docker compose up -d
+docker compose exec -T learnhouse-app tar -C /app/api/content -xf - < backups/content.tar
+```
+
+<Callout type="warning">
+Restoring replaces everything in the database. If the restore stops with an error, the database is left as it was.
+</Callout>
+
+## Update
+
+1. Read the [release notes](https://github.com/learnhouse/learnhouse/releases).
+2. [Back up](#back-up).
+3. If you use a version number, change the image tag in `docker-compose.yml`.
+4. Pull the new image and restart:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+The API migrates the database when it starts. If a long migration makes `docker compose up -d` report that the app is unhealthy, follow it with `docker compose logs -f learnhouse-app`, then run `docker compose up -d` again.
+
+To go back to an older version, set its tag and restore the backup you made before the update. An older version may not work with a newer database.
+
+## Stop or remove
+
+`docker compose down` stops LearnHouse and keeps your data. `docker compose down --volumes` also deletes the database and the uploaded files, and can't be undone.
+
+## Next Steps
+
+- [SSL and Domain Setup](/self-hosting/configuration/ssl): proxy examples, and what to do with `www`.
+- [Configuration](/self-hosting/configuration): AI, email, storage and every environment variable.
+- [Troubleshooting](/self-hosting/maintenance/troubleshooting): common problems. Where it uses a CLI command, use the `docker compose` one from this page.
