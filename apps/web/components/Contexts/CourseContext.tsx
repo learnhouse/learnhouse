@@ -93,13 +93,13 @@ export type CourseAction =
   | { type: 'mergePendingChanges'; payload: Partial<any> } // New: merge pending changes
   | { type: 'setUnsyncedChanges'; payload: Partial<any> } // Immediate changes buffer
   | { type: 'clearUnsyncedChanges' }
-  // Up to the edit that was sent: a later one still waits.
-  | { type: 'setIsSaved'; payload?: number }
+  // What was sent: an edit made after it still waits.
+  | { type: 'setIsSaved'; payload?: { edits: number; chapters?: any[] } }
   | { type: 'setIsNotSaved' }
   | { type: 'setIsLoaded' }
   | { type: 'setSaving'; payload: boolean }
   | { type: 'setSaveError'; payload: string | null }
-  | { type: 'commitChanges'; payload?: number } // New: commit pending changes to courseStructure
+  | { type: 'commitChanges'; payload?: { edits: number } } // New: commit pending changes to courseStructure
   | { type: 'rollbackChanges' } // New: discard pending changes
   | { type: 'syncFromServer'; payload: { data: any; timestamp: number } } // New: sync from server
 
@@ -384,7 +384,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       return { ...state, unsyncedChanges: {} }
 
     case 'commitChanges':
-      if (action.payload !== undefined && action.payload !== state.edits) return state
+      if (action.payload && action.payload.edits !== state.edits) return state
       // Commit pending changes to courseStructure
       return {
         ...state,
@@ -426,7 +426,10 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       }
 
     case 'setIsSaved':
-      if (action.payload !== undefined && action.payload !== state.edits) return state
+      if (action.payload && action.payload.edits !== state.edits) {
+        // A move made since started from what is saved now.
+        return { ...state, outlineBase: state.outlineBase && (action.payload.chapters ?? state.outlineBase) }
+      }
       return { ...state, isSaved: true, pendingChanges: {}, unsyncedChanges: {}, outlineBase: null }
 
     case 'setIsNotSaved':

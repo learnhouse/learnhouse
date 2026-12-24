@@ -811,6 +811,10 @@ async def reorder_chapters_and_activities(
         )).scalars().all()
         activity_owner_map = {a.id: a for a in rows}
 
+    made_from = {
+        (co.chapter_id, ao.activity_id) for co in chapters_order.base or [] for ao in co.activities_order_by_ids
+    }
+
     # Track which activities we want to keep, the ones put in another chapter,
     # and the next free place in each chapter
     activities_to_keep = set()
@@ -832,6 +836,8 @@ async def reorder_chapters_and_activities(
                 chapter_activity.order = index
                 db_session.add(chapter_activity)
             else:
+                if activity_key in made_from:
+                    continue  # not moved by this order: someone else moved it, or took it out
                 owner = activity_owner_map.get(activity_order.activity_id)
                 if owner is None or (owner.course_id is None and owner.org_id == course.org_id):
                     continue  # deleted, or taken out of the course, since

@@ -3,14 +3,18 @@
 type Activity = { id: number; activity_uuid: string }
 type Chapter = { id: number; chapter_uuid: string; activities?: Activity[] }
 
-/** The order call's payload for the outline on screen. */
-export function outlineOrder(chapters: Chapter[]) {
-  return {
-    chapter_order_by_ids: chapters.map((chapter) => ({
-      chapter_id: chapter.id,
-      activities_order_by_ids: (chapter.activities ?? []).map((activity) => ({ activity_id: activity.id })),
-    })),
-  }
+const orderOf = (chapters: Chapter[]) =>
+  chapters.map((chapter) => ({
+    chapter_id: chapter.id,
+    activities_order_by_ids: (chapter.activities ?? []).map((activity) => ({ activity_id: activity.id })),
+  }))
+
+/**
+ * The order call's payload: the outline on screen, and the one its moves
+ * started from, so the API can tell them from places that are merely older.
+ */
+export function outlineOrder(chapters: Chapter[], base: Chapter[]) {
+  return { chapter_order_by_ids: orderOf(chapters), base: orderOf(base) }
 }
 
 const ids = (activities: Activity[] | undefined) => (activities ?? []).map((a) => a.activity_uuid)

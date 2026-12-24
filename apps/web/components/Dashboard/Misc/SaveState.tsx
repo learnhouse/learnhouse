@@ -45,7 +45,7 @@ function SaveState(props: { orgslug: string }) {
   const courseStructure = course?.courseStructure
   const metaDirty = !saved
   const moved = !!course?.outlineBase
-  const sent: number | undefined = course?.edits
+  const edits: number | undefined = course?.edits
   const dirty = metaDirty || hasDrafts
   const courseLabel = t('dashboard.courses.editor.save.course_settings')
 
@@ -80,7 +80,7 @@ function SaveState(props: { orgslug: string }) {
           if (moved) {
             await updateCourseOrderStructure(
               courseStructure.course_uuid,
-              outlineOrder(courseStructure.chapters ?? []),
+              outlineOrder(courseStructure.chapters ?? [], course.outlineBase),
               session.data?.tokens?.access_token
             )
           }
@@ -93,6 +93,7 @@ function SaveState(props: { orgslug: string }) {
             throw new Error(typeof res.data?.detail === 'string' ? res.data.detail : t('dashboard.courses.save.error'))
           }
           // Edits made while this was on its way stay unsaved.
+          const sent = edits === undefined ? undefined : { edits, chapters: courseStructure.chapters }
           dispatchCourse({ type: 'commitChanges', payload: sent })
           dispatchCourse({ type: 'setIsSaved', payload: sent })
           anySaved = true
@@ -160,7 +161,8 @@ function SaveState(props: { orgslug: string }) {
     isSaving,
     courseStructure,
     moved,
-    sent,
+    edits,
+    course?.outlineBase,
     courseLabel,
     queryClient,
     session.data?.tokens?.access_token,

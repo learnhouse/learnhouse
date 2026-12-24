@@ -551,6 +551,22 @@ class TestReorderChaptersAndActivities:
         placed = {cid: sorted((o, a) for c, o, a in links if c == cid) for cid in chapters}
         assert placed == {second: [(0, moved), (1, new), (2, newer)], chapter_id: [(0, known)], new_chapter: []}
 
+        # An editor opened before that move, reordering something else: with the
+        # outline it started from, its older place for "moved" does not win...
+        async def save(base):
+            order = {"chapter_order_by_ids": [listed(second, newer, new), listed(chapter_id, moved, known)]}
+            with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
+                await reorder_chapters_and_activities(
+                    mock_request, course_uuid, ChapterUpdateOrder.model_validate({**order, "base": base}), admin_user, db
+                )
+            return set((await db.execute(
+                select(ChapterActivity.chapter_id).where(ChapterActivity.activity_id == moved)
+            )).scalars().all())
+
+        assert await save([listed(second, new, newer), listed(chapter_id, moved, known)]) == {second}
+        # ... and a move it did make does.
+        assert await save([listed(second, new, newer, moved), listed(chapter_id, known)]) == {chapter_id}
+
     @pytest.mark.asyncio
     async def test_reorder_creates_missing_links(
         self, db, org, course, chapter, activity, admin_user, mock_request

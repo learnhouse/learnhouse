@@ -104,7 +104,7 @@ async def api_get_chapter_meta(
 @router.put(
     "/course/{course_uuid}/order",
     summary="Reorder chapters and activities",
-    description="Update the ordering of chapters and the activities nested inside them for a given course. Nothing leaves the course: chapters and activities the list does not name stay, after the ones it does.",
+    description="Update the ordering of chapters and the activities nested inside them for a given course. Nothing leaves the course: chapters and activities the list does not name stay, after the ones it does. With `base`, the outline the order was made from, an activity someone else moved meanwhile stays where they put it.",
     responses={
         200: {"description": "Order updated successfully"},
         403: {"description": "User lacks permission to modify this course"},

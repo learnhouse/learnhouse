@@ -79,7 +79,7 @@ function ChapterElement(props: ChapterElementProps) {
       // The server deletes what it has in this chapter: tell it first about an
       // activity that was moved out of here and still waits for Save.
       if (course.outlineBase) {
-        await updateCourseOrderStructure(props.course_uuid, outlineOrder(course.courseStructure.chapters), access_token)
+        await updateCourseOrderStructure(props.course_uuid, outlineOrder(course.courseStructure.chapters, course.outlineBase), access_token)
       }
       // And only what is on screen may go: with anything else in it, nothing does.
       await deleteChapter(props.chapter.id, access_token, activities.map((a: any) => a.id))

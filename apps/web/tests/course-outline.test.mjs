@@ -58,11 +58,16 @@ describe('mergeOutline', () => {
   })
 })
 
-test('outlineOrder sends every chapter and activity by id', () => {
-  expect(outlineOrder([chapter(2, lesson(10)), { id: 1, chapter_uuid: 'chapter_1' }])).toEqual({
+test('outlineOrder sends the outline and the one it was made from', () => {
+  const base = [chapter(1, lesson(10)), chapter(2)]
+  expect(outlineOrder([chapter(2, lesson(10)), { id: 1, chapter_uuid: 'chapter_1' }], base)).toEqual({
     chapter_order_by_ids: [
       { chapter_id: 2, activities_order_by_ids: [{ activity_id: 10 }] },
       { chapter_id: 1, activities_order_by_ids: [] },
+    ],
+    base: [
+      { chapter_id: 1, activities_order_by_ids: [{ activity_id: 10 }] },
+      { chapter_id: 2, activities_order_by_ids: [] },
     ],
   })
 })
