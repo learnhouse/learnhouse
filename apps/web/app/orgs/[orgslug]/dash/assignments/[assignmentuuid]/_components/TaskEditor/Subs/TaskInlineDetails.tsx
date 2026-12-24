@@ -37,15 +37,15 @@ function useTaskFieldSave() {
         if ((task[field] ?? '') === value) return
         setSaving(field)
         // Only the field that changed: the others may be older than what was just
-        // saved. Every task is graded out of 100; the API still expects the value.
+        // saved, and sending the points again regrades what was handed in.
         const res = await updateAssignmentTask(
-            { [field]: value, max_grade_value: 100 },
+            { [field]: value },
             task.assignment_task_uuid,
             assignment.assignment_object.assignment_uuid,
             access_token
-        )
+        ).catch(() => null)
         setSaving(null)
-        if (res) {
+        if (res?.success) {
             taskDispatch({ type: 'reload' })
             // The task list in the sidebar shows titles too.
             queryClient.invalidateQueries({ queryKey: queryKeys.assignments.tasks(assignment.assignment_object.assignment_uuid) })

@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useReducer, useMemo, useCa
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { queryKeys } from '@/lib/query/keys'
+import { mergeOutline } from '@/lib/courseOutline'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 
 
@@ -65,7 +66,10 @@ export const useDebounceManager = () => debounceManager
 // Types for better type safety
 export interface CourseState {
   courseStructure: any
-  courseOrder: any
+  // The outline before the moves that wait for Save, or null without any.
+  outlineBase: any[] | null
+  // Counts the edits, so a save only settles the ones it has sent.
+  edits: number
   pendingChanges: Partial<any> // Track pending changes separately
   unsyncedChanges: Partial<any> // Immediate changes not yet debounce-merged into courseStructure
   isSaved: boolean
@@ -78,20 +82,24 @@ export interface CourseState {
 
 export type CourseAction =
   | { type: 'setCourseStructure'; payload: any }
-  | { type: 'setCourseOrder'; payload: any }
+  // Chapters or activities put in another place, until Save.
+  | { type: 'moveOutline'; payload: any[] }
   | { type: 'updateField'; payload: { field: string; value: any } } // New: granular field update
   // Server-confirmed change (publish toggle, rename already saved): update the
   // structure without marking anything unsaved.
   | { type: 'patchStructure'; payload: Partial<any> }
+  // The server's chapters, while something here waits for Save.
+  | { type: 'mergeOutline'; payload: any[] }
   | { type: 'mergePendingChanges'; payload: Partial<any> } // New: merge pending changes
   | { type: 'setUnsyncedChanges'; payload: Partial<any> } // Immediate changes buffer
   | { type: 'clearUnsyncedChanges' }
-  | { type: 'setIsSaved' }
+  // What was sent: an edit made after it still waits.
+  | { type: 'setIsSaved'; payload?: { edits: number; chapters?: any[] } }
   | { type: 'setIsNotSaved' }
   | { type: 'setIsLoaded' }
   | { type: 'setSaving'; payload: boolean }
   | { type: 'setSaveError'; payload: string | null }
-  | { type: 'commitChanges' } // New: commit pending changes to courseStructure
+  | { type: 'commitChanges'; payload?: { edits: number } } // New: commit pending changes to courseStructure
   | { type: 'rollbackChanges' } // New: discard pending changes
   | { type: 'syncFromServer'; payload: { data: any; timestamp: number } } // New: sync from server
 
@@ -149,7 +157,8 @@ export function CourseProvider({
 
   const initialState: CourseState = useMemo(() => ({
     courseStructure: effectiveData || { course_uuid: courseuuid },
-    courseOrder: {},
+    outlineBase: null,
+    edits: 0,
     pendingChanges: {},
     unsyncedChanges: {},
     isSaved: true,
@@ -181,6 +190,9 @@ export function CourseProvider({
               type: 'syncFromServer',
               payload: { data: courseStructureData, timestamp: Date.now() }
             })
+          } else if (courseStructureData.chapters) {
+            // Unsaved edits stay, and so does what was added or deleted meanwhile.
+            dispatch({ type: 'mergeOutline', payload: courseStructureData.chapters })
           }
         }
       } catch (e) {
@@ -307,8 +319,14 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
         pendingChanges: {}, // Clear pending changes when structure is set
       }
 
-    case 'setCourseOrder':
-      return { ...state, courseOrder: action.payload }
+    case 'moveOutline':
+      return {
+        ...state,
+        courseStructure: { ...state.courseStructure, chapters: action.payload },
+        outlineBase: state.outlineBase ?? state.courseStructure.chapters,
+        isSaved: false,
+        edits: state.edits + 1,
+      }
 
     case 'updateField':
       return {
@@ -318,12 +336,25 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
           [action.payload.field]: action.payload.value,
         },
         isSaved: false,
+        edits: state.edits + 1,
       }
 
     case 'patchStructure':
       return {
         ...state,
         courseStructure: { ...state.courseStructure, ...action.payload },
+      }
+
+    case 'mergeOutline':
+      return {
+        ...state,
+        courseStructure: {
+          ...state.courseStructure,
+          chapters: state.outlineBase
+            ? mergeOutline(state.courseStructure.chapters ?? [], action.payload, state.outlineBase)
+            : action.payload,
+        },
+        outlineBase: state.outlineBase && action.payload,
       }
 
     case 'mergePendingChanges': {
@@ -353,6 +384,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       return { ...state, unsyncedChanges: {} }
 
     case 'commitChanges':
+      if (action.payload && action.payload.edits !== state.edits) return state
       // Commit pending changes to courseStructure
       return {
         ...state,
@@ -394,10 +426,14 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       }
 
     case 'setIsSaved':
-      return { ...state, isSaved: true, pendingChanges: {}, unsyncedChanges: {} }
+      if (action.payload && action.payload.edits !== state.edits) {
+        // A move made since started from what is saved now.
+        return { ...state, outlineBase: state.outlineBase && (action.payload.chapters ?? state.outlineBase) }
+      }
+      return { ...state, isSaved: true, pendingChanges: {}, unsyncedChanges: {}, outlineBase: null }
 
     case 'setIsNotSaved':
-      return { ...state, isSaved: false }
+      return { ...state, isSaved: false, edits: state.edits + 1 }
 
     case 'setIsLoaded':
       return { ...state, isLoading: false }
