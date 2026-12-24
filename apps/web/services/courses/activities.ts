@@ -202,8 +202,7 @@ export async function deleteActivity(activity_uuid: any, access_token: string) {
     `${getAPIUrl()}activities/${activity_uuid}`,
     RequestBodyWithAuthHeader('DELETE', null, null, access_token)
   )
-  const res = await result.json()
-  return res
+  return getResponseMetadata(result)
 }
 
 /**
