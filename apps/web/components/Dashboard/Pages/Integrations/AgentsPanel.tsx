@@ -71,7 +71,7 @@ export default function AgentsPanel() {
           )}
         </div>
       ) : (
-        <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-10 gap-y-7">
+        <div className="p-5 sm:p-6 grid grid-cols-1 @2xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-10 gap-y-7">
           <AgentSteps agent={agent} url={settings?.mcp_url ?? ''} />
           <div className="flex flex-col gap-5 min-w-0">
             {settings ? (
@@ -160,7 +160,7 @@ function Connected({
           {t(connections.length > SHOWN ? 'dashboard.integrations.actions.see_all' : 'dashboard.integrations.actions.manage')}
         </Link>
       </div>
-      <ul className="px-5 sm:px-6 pb-4 grid grid-cols-1 md:grid-cols-2 gap-x-10">
+      <ul className="px-5 sm:px-6 pb-4 grid grid-cols-1 @xl:grid-cols-2 gap-x-10">
         {connections.slice(0, SHOWN).map((c) => (
           <li key={c.grant_uuid} className="flex items-center gap-3 py-2 min-w-0">
             <LogoTile>

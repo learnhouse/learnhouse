@@ -24,16 +24,16 @@ export default function IntegrationRow({ entry, state }: { entry: IntegrationEnt
   const name = t(`dashboard.integrations.items.${entry.key}.name`)
 
   return (
-    <li id={`integration-${entry.key}`} className="flex max-sm:flex-wrap items-center gap-x-3.5 gap-y-3 px-5 py-4">
+    <li id={`integration-${entry.key}`} className="flex @max-xl:flex-wrap items-center gap-x-3.5 gap-y-3 px-5 py-4">
       <LogoTile>{typeof Logo === 'string' ? <BrandLogo brand={Logo} size={20} /> : <Logo size={20} weight="fill" className="text-neutral-500" />}</LogoTile>
-      <div className="flex-1 min-w-0 max-sm:basis-52">
+      <div className="flex-1 min-w-0 @max-xl:basis-52">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <h3 className="text-sm font-semibold text-neutral-900">{name}</h3>
           {entry.worksWith && <BrandStrip brands={entry.worksWith} />}
         </div>
         <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-500">{t(`dashboard.integrations.items.${entry.key}.description`)}</p>
       </div>
-      <div className="flex items-center gap-3 sm:shrink-0 max-sm:w-full max-sm:ps-[54px] max-sm:flex-row-reverse max-sm:justify-end">
+      <div className="flex items-center gap-3 @xl:shrink-0 @max-xl:w-full @max-xl:ps-[54px] @max-xl:flex-row-reverse @max-xl:justify-end">
         <State state={state} />
         <Action entry={entry} state={state} name={name} orgslug={org?.slug ?? ''} />
       </div>

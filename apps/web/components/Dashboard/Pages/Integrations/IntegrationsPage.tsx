@@ -61,7 +61,7 @@ export default function IntegrationsPage() {
     .filter((g) => g.entries.length > 0)
 
   return (
-    <DashPage>
+    <DashPage className="@container">
       <DashPageHeader
         breadcrumbs={[{ label: t('dashboard.integrations.title'), href: '/dash/integrations', icon: <Plug size={14} weight="fill" /> }]}
         title={t('dashboard.integrations.title')}
@@ -86,7 +86,7 @@ export default function IntegrationsPage() {
             />
           }
         >
-          <SearchInput className="xl:max-w-md" value={query} onChange={setQuery} placeholder={t('dashboard.integrations.search')} />
+          <SearchInput className="@4xl:max-w-md" value={query} onChange={setQuery} placeholder={t('dashboard.integrations.search')} />
         </Toolbar>
       )}
 
@@ -96,9 +96,9 @@ export default function IntegrationsPage() {
             <section
               key={group}
               aria-labelledby={`integrations-${group}`}
-              className="grid grid-cols-1 xl:grid-cols-[14rem_minmax(0,1fr)] gap-x-10 gap-y-3"
+              className="grid grid-cols-1 @4xl:grid-cols-[14rem_minmax(0,1fr)] gap-x-10 gap-y-3"
             >
-              <div className="xl:pt-4">
+              <div className="@4xl:pt-4">
                 <h2 id={`integrations-${group}`} className="text-sm font-semibold text-neutral-900">
                   {t(`dashboard.integrations.groups.${group}.title`)}
                 </h2>
