@@ -998,6 +998,11 @@ async def remove_batch_users_from_org(
             org_id=org_id,
             user_id=uid,
         )
+        await dispatch_webhooks(
+            event_name="user_removed_from_org",
+            org_id=org_id,
+            data={"user_id": uid, "org_id": org_id},
+        )
 
     return {"detail": f"{removed_count} user(s) removed from org"}
 
@@ -1053,8 +1058,15 @@ async def remove_all_users_from_org(
     for uid in removed_user_ids:
         _invalidate_session_cache(uid)
 
-    for _ in removed_user_ids:
+    # In the same loop on purpose: there is no cap on how many members this
+    # removes, and the usage write in between spreads the deliveries out.
+    for uid in removed_user_ids:
         await decrease_feature_usage("members", org_id, db_session)
+        await dispatch_webhooks(
+            event_name="user_removed_from_org",
+            org_id=org_id,
+            data={"user_id": uid, "org_id": org_id},
+        )
 
     return {"detail": f"{len(removed_user_ids)} user(s) removed from org"}
 
