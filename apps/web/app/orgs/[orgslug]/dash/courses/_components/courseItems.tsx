@@ -21,8 +21,8 @@ import { CourseActionsMenu, DashCourse, cleanCourseUuid, courseEditorHref, cours
 // Desktop table layout, the same subgrid trick as the assignments list: the
 // card is the grid and every row spans it, so columns line up across rows.
 export const COURSE_TABLE_GRID =
-  'lg:grid lg:grid-cols-[auto_minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] lg:gap-x-4'
-export const COURSE_ROW_GRID = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
+  '@3xl:grid @3xl:grid-cols-[auto_minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto] @3xl:gap-x-4'
+export const COURSE_ROW_GRID = '@3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid @3xl:items-center @3xl:gap-x-4'
 
 type ItemProps = {
   course: DashCourse
@@ -227,23 +227,23 @@ export function CourseRow({ course, orgslug, orgUuid, selected, selectable, onTo
           <p className="text-xs text-neutral-500 truncate" dir="auto">
             {course.description || t('dashboard.courses.home.no_description')}
           </p>
-          <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="@3xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
             {editable ? <StatusChip published={course.published} /> : <SharedChip />}
             <VisibilityChip isPublic={course.public} />
           </div>
         </div>
       </div>
 
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         {editable ? <StatusChip published={course.published} /> : <SharedChip />}
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <VisibilityChip isPublic={course.public} />
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         {authors.length ? <AvatarStack people={authors} size={24} /> : <span className="text-sm text-neutral-300">—</span>}
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 truncate" title={course.update_date}>
+      <div className="hidden @3xl:block text-sm text-neutral-600 truncate" title={course.update_date}>
         {updated ?? '—'}
       </div>
 
@@ -281,7 +281,7 @@ export function CourseCardSkeleton() {
 
 export function CourseRowSkeleton() {
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse lg:col-span-full">
+    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse @3xl:col-span-full">
       <div className="w-5 h-5 rounded-md bg-neutral-100" />
       <div className="w-20 aspect-video rounded-lg bg-neutral-100" />
       <div className="flex-1 space-y-2">

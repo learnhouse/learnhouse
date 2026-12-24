@@ -15,7 +15,6 @@ import ImpersonationBanner from '@components/Impersonation/ImpersonationBanner'
 import ImpersonationAutoEntry from '@ee/components/Backoffice/Impersonation/ImpersonationAutoEntry'
 import LicenseLockGate from '@components/License/LicenseLockGate'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 import { makeQueryClient } from '@/lib/query/client'
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -47,7 +46,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
           </ColorSchemeProvider>
         </LHSessionProvider>
       </SessionProvider>
-      {process.env.NODE_ENV === 'development' && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>
   )
 }

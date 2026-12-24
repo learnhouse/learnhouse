@@ -3,6 +3,22 @@
 import * as React from "react"
 import * as Portal from "@radix-ui/react-portal"
 import { cn } from "@/lib/utils"
+import { isHeadingTo } from "@/lib/hoverIntent"
+
+const OPEN_DELAY = 50
+/** On its way to the panel, the pointer may pause this long. */
+const REST_DELAY = 250
+/** Off course, it has this long to come back. */
+const STRAY_DELAY = 120
+/** Slipping out of the panel is easy, so that gets longer. */
+const PANEL_LEAVE_DELAY = 250
+
+// There is one pointer, so these are shared by every menu on the page.
+/** The open menu the pointer has left but may still be heading for. Triggers
+ *  it crosses meanwhile wait their turn in `next`. */
+let transit: { next: (() => void) | null } | null = null
+/** A menu kept open by a click; hovering doesn't replace it. */
+let pinned: object | null = null
 
 interface HoverMenuProps {
   children: React.ReactNode
@@ -17,15 +33,18 @@ interface HoverMenuProps {
 const HoverMenu = React.forwardRef<HTMLDivElement, HoverMenuProps>(
   ({ children, content, contentClassName, align = "start", anchorRef }, ref) => {
     const triggerRef = React.useRef<HTMLDivElement>(null)
-    const [isHovered, setIsHovered] = React.useState(false)
+    const panelRef = React.useRef<HTMLDivElement>(null)
+    React.useImperativeHandle(ref, () => panelRef.current as HTMLDivElement)
+    const [isOpen, setIsOpen] = React.useState(false)
+    const [isPinned, setIsPinned] = React.useState(false)
     // Anchored on `left` in LTR and on `right` in RTL. Anchoring from the edge
     // the menu grows away from means we don't need to know its width before it
     // renders, which is what a naive `left: rect.left - width` would require.
     const [position, setPosition] = React.useState<
       { top: number; left: number; right?: undefined } | { top: number; right: number; left?: undefined } | null
     >(null)
-    const hoverTimeoutRef = React.useRef<NodeJS.Timeout | null>(null)
-    const leaveTimeoutRef = React.useRef<NodeJS.Timeout | null>(null)
+    const openTimerRef = React.useRef<number | undefined>(undefined)
+    const stopTransitRef = React.useRef<(() => void) | null>(null)
 
     const updatePosition = React.useCallback(() => {
       if (triggerRef.current) {
@@ -53,32 +72,106 @@ const HoverMenu = React.forwardRef<HTMLDivElement, HoverMenuProps>(
       }
     }, [align, anchorRef])
 
-    const handleMouseEnter = React.useCallback(() => {
-      if (leaveTimeoutRef.current) {
-        clearTimeout(leaveTimeoutRef.current)
-        leaveTimeoutRef.current = null
-      }
-      // Update position immediately, then show after a brief delay
+    const open = React.useCallback(() => {
       updatePosition()
-      hoverTimeoutRef.current = setTimeout(() => {
-        setIsHovered(true)
-      }, 50)
+      setIsOpen(true)
     }, [updatePosition])
 
-    const handleMouseLeave = React.useCallback(() => {
-      if (hoverTimeoutRef.current) {
-        clearTimeout(hoverTimeoutRef.current)
-        hoverTimeoutRef.current = null
+    /** Follows a pointer that left the trigger or the panel, and closes the
+     *  menu once it is clearly not coming (back) to the panel. */
+    const startTransit = React.useCallback((event: React.MouseEvent, leftPanel: boolean) => {
+      stopTransitRef.current?.()
+      const mine: NonNullable<typeof transit> = { next: null }
+      const from = { x: event.clientX, y: event.clientY }
+      let last = from
+      let strayed = leftPanel
+
+      const stop = () => {
+        window.clearTimeout(timer)
+        document.removeEventListener("mousemove", onMove)
+        stopTransitRef.current = null
+        if (transit === mine) transit = null
       }
-      leaveTimeoutRef.current = setTimeout(() => {
-        setIsHovered(false)
-      }, 100)
+      const finish = () => {
+        stop()
+        setIsOpen(false)
+        mine.next?.()
+      }
+      const onMove = (move: MouseEvent) => {
+        const now = { x: move.clientX, y: move.clientY }
+        const panel = panelRef.current?.getBoundingClientRect()
+        // Over the panel, even with a tooltip in between, it has arrived.
+        if (panel && now.x >= panel.left && now.x <= panel.right && now.y >= panel.top && now.y <= panel.bottom) {
+          strayed = false
+          window.clearTimeout(timer)
+          return
+        }
+        const heading = !leftPanel && !!panel && isHeadingTo(panel, from, last, now)
+        last = now
+        if (!heading && strayed) return
+        strayed = !heading
+        window.clearTimeout(timer)
+        timer = window.setTimeout(finish, heading ? REST_DELAY : STRAY_DELAY)
+      }
+
+      let timer = window.setTimeout(finish, leftPanel ? PANEL_LEAVE_DELAY : REST_DELAY)
+      document.addEventListener("mousemove", onMove)
+      stopTransitRef.current = stop
+      transit = mine
     }, [])
+
+    const handleTriggerEnter = () => {
+      if (stopTransitRef.current) return stopTransitRef.current()
+      if (isOpen || pinned) return
+      if (transit) transit.next = open
+      else openTimerRef.current = window.setTimeout(open, OPEN_DELAY)
+    }
+    const handleTriggerLeave = (event: React.MouseEvent) => {
+      window.clearTimeout(openTimerRef.current)
+      if (transit?.next === open) transit.next = null
+      if (isOpen && !isPinned) startTransit(event, false)
+    }
+    const handlePanelLeave = (event: React.MouseEvent) => {
+      if (isOpen && !isPinned) startTransit(event, true)
+    }
+    // A click on a trigger that isn't a link keeps its menu open; another one
+    // closes it.
+    const handleTriggerClick = (event: React.MouseEvent) => {
+      if ((event.target as Element).closest("a")) return
+      window.clearTimeout(openTimerRef.current)
+      if (isPinned) setIsOpen(false)
+      else open()
+      setIsPinned(!isPinned)
+    }
+
+    React.useEffect(() => {
+      if (!isPinned) return
+      const me = {}
+      pinned = me
+      const close = () => {
+        setIsPinned(false)
+        setIsOpen(false)
+      }
+      const onPointerDown = (event: PointerEvent) => {
+        const target = event.target as Node
+        if (!panelRef.current?.contains(target) && !triggerRef.current?.contains(target)) close()
+      }
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") close()
+      }
+      document.addEventListener("pointerdown", onPointerDown, true)
+      document.addEventListener("keydown", onKeyDown)
+      return () => {
+        document.removeEventListener("pointerdown", onPointerDown, true)
+        document.removeEventListener("keydown", onKeyDown)
+        if (pinned === me) pinned = null
+      }
+    }, [isPinned])
 
     React.useEffect(() => {
       return () => {
-        if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current)
-        if (leaveTimeoutRef.current) clearTimeout(leaveTimeoutRef.current)
+        window.clearTimeout(openTimerRef.current)
+        stopTransitRef.current?.()
       }
     }, [])
 
@@ -89,17 +182,20 @@ const HoverMenu = React.forwardRef<HTMLDivElement, HoverMenuProps>(
       <>
         <div
           ref={triggerRef}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
+          onMouseEnter={handleTriggerEnter}
+          onMouseLeave={handleTriggerLeave}
+          onClick={handleTriggerClick}
         >
           {children}
         </div>
         {shouldRenderPortal && (
           <Portal.Root>
             <div
-              ref={ref}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
+              ref={panelRef}
+              onMouseEnter={() => stopTransitRef.current?.()}
+              onMouseLeave={handlePanelLeave}
+              // Choosing something lets go of a menu kept open by a click.
+              onClick={() => setIsPinned(false)}
               style={{
                 position: 'fixed',
                 top: position.top,
@@ -108,7 +204,7 @@ const HoverMenu = React.forwardRef<HTMLDivElement, HoverMenuProps>(
               }}
               className={cn(
                 "z-modal-backdrop pointer-events-none transition-opacity duration-150",
-                isHovered ? "opacity-100 pointer-events-auto" : "opacity-0",
+                isOpen ? "opacity-100 pointer-events-auto" : "opacity-0",
                 contentClassName
               )}
             >

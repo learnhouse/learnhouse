@@ -36,9 +36,10 @@ function useTaskFieldSave() {
         const task = taskState.assignmentTask
         if ((task[field] ?? '') === value) return
         setSaving(field)
-        // Every task is graded out of 100; the API still expects the value.
+        // Only the field that changed: the others may be older than what was just
+        // saved. Every task is graded out of 100; the API still expects the value.
         const res = await updateAssignmentTask(
-            { title: task.title, description: task.description, hint: task.hint, max_grade_value: 100, [field]: value },
+            { [field]: value, max_grade_value: 100 },
             task.assignment_task_uuid,
             assignment.assignment_object.assignment_uuid,
             access_token

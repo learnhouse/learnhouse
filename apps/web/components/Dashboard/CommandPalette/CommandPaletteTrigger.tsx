@@ -2,45 +2,21 @@
 import React from 'react'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import { SidebarIconButton, SidebarTooltip, type TooltipSide } from '@components/Dashboard/Menus/sidebarKit'
 import { useCommandPalette } from './CommandPaletteContext'
 import { useIsMac } from '@/hooks/useIsMac'
 
-interface Props {
-  isCollapsed?: boolean
-}
-
-export default function CommandPaletteTrigger({ isCollapsed = false }: Props) {
+/** Opens the command palette, from the sidebar's header. */
+export default function CommandPaletteTrigger({ side = 'bottom', className }: { side?: TooltipSide | 'bottom'; className?: string }) {
   const { t } = useTranslation()
   const { setOpen } = useCommandPalette()
   const isMac = useIsMac()
-
-  if (isCollapsed) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={t('dashboard.search.trigger')}
-        className="flex h-8 w-full items-center justify-center rounded-lg text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white"
-      >
-        <MagnifyingGlass size={18} />
-      </button>
-    )
-  }
-
+  const label = t('dashboard.search.trigger')
   return (
-    <button
-      type="button"
-      onClick={() => setOpen(true)}
-      aria-label={t('dashboard.search.trigger')}
-      className="group flex h-8 w-full items-center gap-2 rounded-lg bg-white/[0.04] px-2.5 text-start transition-colors hover:bg-white/[0.07]"
-    >
-      <MagnifyingGlass size={14} className="shrink-0 text-white/35 group-hover:text-white/60" />
-      <span className="flex-1 text-[12.5px] font-normal text-white/40 group-hover:text-white/60">
-        {t('dashboard.search.trigger')}
-      </span>
-      <kbd className="hidden sm:inline-flex shrink-0 h-[18px] items-center rounded bg-white/[0.08] px-1.5 font-sans text-[10.5px] font-medium leading-none tracking-wide text-white/50 group-hover:bg-white/10 group-hover:text-white/75">
-        {isMac ? '⌘K' : 'Ctrl K'}
-      </kbd>
-    </button>
+    <SidebarTooltip side={side} label={<>{label} <kbd className="ms-1 font-sans text-white/45">{isMac ? '⌘K' : 'Ctrl K'}</kbd></>}>
+      <SidebarIconButton size="md" label={label} onClick={() => setOpen(true)} className={className}>
+        <MagnifyingGlass size={17} weight="regular" />
+      </SidebarIconButton>
+    </SidebarTooltip>
   )
 }

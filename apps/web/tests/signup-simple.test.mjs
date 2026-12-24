@@ -104,15 +104,6 @@ describe('org picker and sidebar', () => {
     expect(home).not.toContain('data-testid="org-chips"')
     expect(home).toContain('<OrgDetails info={info} />')
   })
-
-  test('the sidebar onboarding box keeps its violet look', () => {
-    const box = read('components/Dashboard/Onboarding/OnboardingSidebarBox.tsx')
-    expect(box).toContain('text-violet-300')
-    expect(box).toContain("t('onboarding.up_next'")
-    expect(box).toContain('bg-indigo-500')
-    const menu = read('components/Dashboard/Menus/DashLeftMenu.tsx')
-    expect(menu).toContain('linear-gradient(90deg, #6366f1 0%, #8b5cf6 55%, #a855f7 100%)')
-  })
 })
 
 describe('post-auth destination fallback', () => {

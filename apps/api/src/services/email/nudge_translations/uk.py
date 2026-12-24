@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "Якщо ваші матеріали вже існують як документи, презентації чи експорт з іншої платформи, їх можна перенести в {org_name}, а не набирати заново.",
     "nudge.activation.import_existing_d5.cta": "Імпортувати матеріали",
 
-    "nudge.activation.setup_checklist_d7.subject": "П'ятнадцять хвилин до робочої академії",
-    "nudge.activation.setup_checklist_d7.heading": "Короткий список кроків",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} досі чекає на перший курс. Список налаштування проведе вас за кілька кроків; більшість вкладається у чверть години.",
-    "nudge.activation.setup_checklist_d7.cta": "Відкрити список",
-
     "nudge.activation.whats_blocking_d14.subject": "Що завадило?",
     "nudge.activation.whats_blocking_d14.heading": "Можна запитати, що вас спинило?",
     "nudge.activation.whats_blocking_d14.body": "Ви створили {org_name} два тижні тому й досі не додали курс. Якщо щось було незрозуміло або чогось бракувало, нам важливо про це знати: просто відповідайте на цей лист, він надійде прямо до нас.",
