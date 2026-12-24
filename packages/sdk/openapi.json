@@ -11475,6 +11475,64 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Let an AI app publish without asking",
+        "description": "Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.",
+        "operationId": "update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "grant_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Grant Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/mcp/orgs/{org_id}/settings": {
@@ -58947,6 +59005,19 @@
         },
         "type": "object",
         "title": "CommunityUpdate"
+      },
+      "ConnectionUpdate": {
+        "properties": {
+          "may_publish": {
+            "type": "boolean",
+            "title": "May Publish"
+          }
+        },
+        "type": "object",
+        "required": [
+          "may_publish"
+        ],
+        "title": "ConnectionUpdate"
       },
       "ContributionSummary": {
         "properties": {
