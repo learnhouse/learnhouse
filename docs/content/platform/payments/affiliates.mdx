@@ -1,0 +1,128 @@
+---
+title: Affiliates
+description: "Run an affiliate program for your online courses. Give members referral links and coupons, set commissions, review sales and record payouts."
+seoTitle: "Affiliates: Run an Affiliate Program for Online Courses – LearnHouse"
+---
+
+import { Callout, Steps } from '@/components/mdx'
+
+# Affiliates
+
+Members share a link or a discount code and earn a commission on sales they refer through Stripe Checkout. As an admin or maintainer, you choose which products pay a commission and how much to pay.
+
+<Callout>
+On LearnHouse Cloud, Payments starts on **Standard**, and the affiliate program is included from the **Pro** plan. Self-hosted, it needs an [Enterprise license](/enterprise) with Payments.
+<PlanCta plan="Pro" />
+</Callout>
+
+## Set up the program
+
+First, [connect Stripe](/platform/payments). LearnHouse tracks referrals through Stripe Checkout, not through an external checkout link.
+
+<Steps>
+
+### Choose who can join
+
+In the dashboard, go to **Payments** → **Affiliates** and click **Set up the program**. To change the program later, open **Settings**.
+
+Switch **Affiliate program on**. Under **Who can join**, choose one of these options:
+
+| Option | How members join |
+| --- | --- |
+| **Invite only** | You add members yourself. |
+| **Apply and approve** | Members apply and wait for your decision. |
+| **Any member** | Members can start as soon as they accept the terms and join. |
+
+### Set the commission
+
+Under **Commission**, choose **Percent** or **Fixed amount** and enter the **Amount**. A percentage applies to the sale after discounts, excluding tax. A fixed amount uses the currency of the sale.
+
+| Setting | What to choose |
+| --- | --- |
+| **On subscriptions** | Choose **First payment only**, **Renewals for some months** or **Every renewal**. For a limited period, enter the number of months to include after the first commission. |
+| **Maximum per order** | Set an optional cap on the commission. Even without a cap, the commission cannot exceed the sale amount after discounts, excluding tax. |
+| **Cookie window** | How many days a referral link counts after a click. The default is 30 days. |
+| **Holding period** | How many days an unflagged commission waits before automatic approval. The default is 30 days. |
+| **Minimum payout** | The approved balance an affiliate needs in one currency before you can create a payout. The default is 50 in each currency. |
+
+For example, if the buyer pays $80 before tax, a 20% commission earns the affiliate $16. With a $12 cap, they earn $12.
+
+### Choose products and save
+
+Under **Offers**, each offer is a [product](/platform/payments/offers). Leave **Every offer** on to include future products too, or turn it off and select the ones that qualify. With none selected and the switch off, no product earns a commission.
+
+To set a rate for one product, choose a percentage or fixed amount beside it. Leave the amount blank to use the program rate.
+
+Add your **Program terms** and click **Save changes**. Once the program is on, click **Open the affiliate page** to view the member page.
+
+</Steps>
+
+## Manage affiliates
+
+Open the **Affiliates** tab inside the program.
+
+| Task | What to do |
+| --- | --- |
+| Invite a member | Click **Invite** and enter an existing member's email. They become active right away. |
+| Review an application | Open the member's row and choose **Approve** or **Reject**. |
+| Stop new commissions | Open the affiliate and click **Pause**. Click **Resume** to let them earn again. |
+| Set a personal rate | Select **Use a custom rate for this affiliate**, enter the rate and click **Save**. This rate takes priority over both product and program rates. |
+
+## Links and discount codes
+
+Each active affiliate has a referral code. A link to any page of your organization ending in `?ref=` and that code counts as theirs. If a buyer follows several links, the last referral recorded in that browser gets credit within the cookie window. Changing an affiliate's **Referral code** stops their old links from crediting them.
+
+LearnHouse counts clicks without keeping visitors' IP addresses. It stores a keyed hash instead, and skips known bots.
+
+To give buyers a discount, open the affiliate, enter a percentage under **Discount coupon** and click **Create coupon**. In each product that should accept the code, turn on **Accept promotion codes at checkout**. See [Promotion Codes](/platform/payments/discounts).
+
+If a buyer follows one affiliate's link but uses another affiliate's coupon at checkout, the coupon wins. The coupon can also credit an affiliate without a link.
+
+The affiliate must be active and the product eligible. For a subscription renewal, LearnHouse checks both again for the original affiliate and product. A fully discounted order earns nothing. LearnHouse excludes self-referrals when the buyer's account or email matches the affiliate's.
+
+## Review commissions
+
+Open **Overview** to see clicks, sales and top affiliates. Renewals can earn commissions, but they don't count as new sales.
+
+In **Commissions**, new commissions start as **Pending**. After the holding period, LearnHouse automatically approves unflagged commissions.
+
+Use **Flagged only** to find commissions that need review. A flag can mean the buyer and affiliate shared an IP address, or different buyers used the same card with that affiliate. Flagged commissions wait for you even after the holding period. Choose **Approve** to release a pending commission or **Reverse** to cancel it.
+
+A partial refund reduces an unpaid commission proportionally. A full refund or a chargeback reverses it. If you already paid the commission, LearnHouse deducts the adjustment from the affiliate's balance instead.
+
+## Pay affiliates
+
+<Callout>
+LearnHouse records payouts. It does not send money to affiliates.
+</Callout>
+
+1. In **Payouts**, click **Create payouts**. LearnHouse adds up approved commissions for each affiliate, separately for each currency. It creates a payout for each positive balance that meets the minimum.
+2. Click **Mark paid** to open a payout. Payout details are stored encrypted and shown masked. If the affiliate supplied payment instructions, click **Show payout details** to see them in full.
+3. Send the money outside LearnHouse. Enter the **Payment reference** and click **Mark paid** to confirm.
+
+To undo a batch before you pay, click **Cancel** and confirm with **Cancel payout**. The approved commissions become available for another batch. **Export CSV** downloads payout records with amounts, currencies, statuses and references.
+
+## What affiliates see
+
+Once the program is on, signed-in members find **Affiliate program** in their profile menu. In an invite-only program, the entry appears only for members who are already in the program.
+
+To join without an invitation, a member selects **I accept the program terms** and clicks **Apply** or **Join the program**. Once active, they can:
+
+- Copy their **Store link** or use **Link to a product or course** under **Your links**. If they have a coupon, **Your coupon** is there too.
+- Enter their payment instructions under **Payout details**.
+- Check clicks, sales and earnings, then review **Recent sales** and **Payout history**. Buyers appear by first name and last initial only.
+
+## Emails
+
+| When | Who gets an email |
+| --- | --- |
+| A member applies to a program with **Apply and approve** | The member, to confirm the application arrived, and up to ten of the organization's admins and maintainers. |
+| You invite a member or approve an application | The affiliate, with their referral code. |
+| A sale or a renewal earns a commission | The affiliate, with the amount and the holding period. |
+| You mark a payout as paid | The affiliate, with the amount and your payment reference. |
+
+## Atlas and connected apps
+
+Admins can ask Atlas for a read-only summary of the program, including top affiliates and commissions by status.
+
+Admins who enable the affiliates toolset in [connected AI apps](/platform/ai/connect-ai-apps) can use MCP to look up affiliates, commissions and payouts. They can also change an affiliate's status or rate and approve or reverse commissions.
