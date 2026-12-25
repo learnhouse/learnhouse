@@ -305,7 +305,7 @@ Secret values are always masked and are entered without echo. Only the variables
 `env` edits a fixed set of variables. For anything else, such as the [AI provider settings](/self-hosting/configuration/ai-setup), edit `.env` directly and run `npx learnhouse start`.
 
 <Callout type="warning">
-Changing `POSTGRES_PASSWORD` in `.env` does not change the password of the running database, because PostgreSQL only reads it when the data volume is first created. Change it in PostgreSQL first (`ALTER USER ... PASSWORD ...`), then in `.env`. To change the domain, re-run `setup`: the URLs, cookie domain and proxy configuration were all generated from it.
+Changing `POSTGRES_PASSWORD` in `.env` does not change the password of the running database, because PostgreSQL only reads it when the data volume is first created. Change it in PostgreSQL first (`ALTER USER ... PASSWORD ...`), then in `.env`. To change the domain, re-run `setup`: the URLs and proxy configuration were all generated from it.
 </Callout>
 
 ## `shell`

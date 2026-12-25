@@ -41,22 +41,24 @@ The file is grouped into commented sections, in this order:
 | Domain & Hosting | `LEARNHOUSE_DOMAIN`, `HTTP_PORT` |
 | Frontend | `NEXT_PUBLIC_LEARNHOUSE_API_URL`, `NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL`, `NEXT_PUBLIC_LEARNHOUSE_DOMAIN`, `NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN`, `NEXT_PUBLIC_LEARNHOUSE_MULTI_ORG`, `NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG`, `NEXT_PUBLIC_LEARNHOUSE_HTTPS` |
 | NextAuth | `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, and `LEARNHOUSE_GOOGLE_CLIENT_ID` / `LEARNHOUSE_GOOGLE_CLIENT_SECRET` when you enable Google OAuth |
-| Backend | `LEARNHOUSE_SQL_CONNECTION_STRING`, `LEARNHOUSE_REDIS_CONNECTION_STRING`, `LEARNHOUSE_COOKIE_DOMAIN`, `LEARNHOUSE_PORT` |
+| Backend | `LEARNHOUSE_SQL_CONNECTION_STRING`, `LEARNHOUSE_REDIS_CONNECTION_STRING`, `LEARNHOUSE_TENANCY=single`, `LEARNHOUSE_SSL`, `LEARNHOUSE_FRONTEND_DOMAIN`, `LEARNHOUSE_MEDIA_URL`, `LEARNHOUSE_PORT` |
 | Security | `LEARNHOUSE_AUTH_JWT_SECRET_KEY`, `LEARNHOUSE_INITIAL_ADMIN_EMAIL`, `LEARNHOUSE_INITIAL_ADMIN_PASSWORD`, `LEARNHOUSE_INITIAL_ORG_NAME`, `LEARNHOUSE_INITIAL_ORG_SLUG` |
 | Collaboration Server | `COLLAB_INTERNAL_KEY`, `LEARNHOUSE_REDIS_URL`, `NEXT_PUBLIC_COLLAB_URL` |
 | General Settings | `LEARNHOUSE_DEVELOPMENT_MODE=False`, `LEARNHOUSE_LOGFIRE_ENABLED=False` (kept for compatibility, not read by the current runtime) |
 | AI Configuration | `LEARNHOUSE_IS_AI_ENABLED`, plus `LEARNHOUSE_GEMINI_API_KEY` when you enable AI |
 | Email Configuration | Only when you enable email: `LEARNHOUSE_EMAIL_PROVIDER`, `LEARNHOUSE_SYSTEM_EMAIL_ADDRESS`, then `LEARNHOUSE_RESEND_API_KEY` or the `LEARNHOUSE_SMTP_*` variables |
-| Content Delivery | `LEARNHOUSE_CONTENT_DELIVERY_TYPE` (`filesystem` or `s3api`), plus `LEARNHOUSE_S3_API_BUCKET_NAME` and `LEARNHOUSE_S3_API_ENDPOINT_URL` for S3 |
+| Content Delivery | `LEARNHOUSE_CONTENT_DELIVERY_TYPE` (`filesystem` or `s3api`), plus, for S3, `LEARNHOUSE_S3_API_BUCKET_NAME`, `LEARNHOUSE_S3_API_ENDPOINT_URL`, `AWS_DEFAULT_REGION`, `LEARNHOUSE_S3_API_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` |
 | Database Configuration | Only with the in-container database: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
 
 Values the CLI derives for you:
 
 - The public URLs use `https://` and `wss://` when HTTPS is on. They include the port when it is not the default, except when you handle SSL in your own proxy.
-- `NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN` is the last two labels of the domain, and `LEARNHOUSE_COOKIE_DOMAIN` is that value with a leading dot (`.localhost` for a local install).
+- `NEXT_PUBLIC_LEARNHOUSE_TOP_DOMAIN` is the last two labels of the domain (`localhost` or the IP address itself for an install without a domain name).
+- `LEARNHOUSE_SSL` is `true` when HTTPS is on, so links the API builds outside a request, for example in background emails, use `https://`.
+- `LEARNHOUSE_COOKIE_DOMAIN` is not written. A Community install does not use it, and re-running `setup` removes it from files written by older CLI versions.
 - With the in-container services, the connection strings point at `db:5432` and `redis:6379`. With external services, they hold the connection strings you entered.
 - `NEXTAUTH_SECRET`, `LEARNHOUSE_AUTH_JWT_SECRET_KEY`, `COLLAB_INTERNAL_KEY` and `POSTGRES_PASSWORD` are random. Re-running `setup` on the same installation keeps them.
 
 <Callout type="info">
-The generated `docker-compose.yml` also sets `HOSTNAME=0.0.0.0` and `LEARNHOUSE_API_URL=http://localhost:9000` for the app container. The setup wizard does not write `LEARNHOUSE_SSL`; add `LEARNHOUSE_SSL=true` yourself when you serve LearnHouse over HTTPS, so links the API builds outside a request (for example in background emails) use `https://`. See [SSL & Domain](/self-hosting/configuration/ssl).
+The generated `docker-compose.yml` also sets `HOSTNAME=0.0.0.0`, `LEARNHOUSE_API_URL=http://localhost:9000` and `LEARNHOUSE_INTERNAL_API_URL=http://localhost:9000` for the app container.
 </Callout>
