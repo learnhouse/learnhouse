@@ -217,6 +217,20 @@ class TestDeleteChapter:
         )
 
     @pytest.mark.asyncio
+    async def test_delete_chapter_refuses_what_the_caller_has_not_seen(
+        self, db, chapter, activity, admin_user, mock_request
+    ):
+        chapter_id, activity_id = chapter.id, activity.id
+        with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
+            with pytest.raises(HTTPException) as refused:
+                await delete_chapter(mock_request, chapter_id, admin_user, db, holding=set())
+            assert refused.value.status_code == 409
+            assert await db.get(Activity, activity_id) is not None
+            # One it knows that is not there any more is fine.
+            await delete_chapter(mock_request, chapter_id, admin_user, db, holding={activity_id, 987654})
+        assert await db.get(Chapter, chapter_id) is None
+
+    @pytest.mark.asyncio
     async def test_delete_chapter_missing_raises(
         self, db, admin_user, mock_request
     ):
@@ -406,7 +420,7 @@ class TestCourseChapters:
 
 class TestReorderChaptersAndActivities:
     @pytest.mark.asyncio
-    async def test_reorder_updates_creates_and_deletes_links(
+    async def test_reorder_never_drops_what_the_list_leaves_out(
         self, db, org, course, chapter, activity, admin_user, mock_request
     ):
         extra_chapter = Chapter(
@@ -467,13 +481,91 @@ class TestReorderChaptersAndActivities:
         remaining_chapters = (await db.execute(
             select(CourseChapter).where(CourseChapter.course_id == course.id)
         )).scalars().all()
-        assert len(remaining_chapters) == 1
-        assert remaining_chapters[0].chapter_id == chapter.id
+        # The other chapter stays, after the one that was named, with what it has.
+        assert {cc.chapter_id: cc.order for cc in remaining_chapters} == {chapter.id: 0, extra_chapter.id: 1}
         remaining_activities = (await db.execute(
             select(ChapterActivity).where(ChapterActivity.course_id == course.id)
         )).scalars().all()
-        assert len(remaining_activities) == 1
-        assert remaining_activities[0].chapter_id == chapter.id
+        assert {ca.chapter_id for ca in remaining_activities} == {chapter.id, extra_chapter.id}
+
+    @pytest.mark.asyncio
+    async def test_reorder_with_a_list_older_than_the_course(
+        self, db, org, course, chapter, activity, admin_user, mock_request
+    ):
+        """While someone had the editor open: lessons and a chapter were added,
+        a lesson was taken out, another one deleted, and a chapter deleted."""
+        dates = {"creation_date": "2024-01-01", "update_date": "2024-01-01"}
+        course_id, org_id, course_uuid = course.id, org.id, course.course_uuid
+        chapter_id, known = chapter.id, activity.id
+
+        async def add_chapter(name, order):
+            row = Chapter(name=name, description="", thumbnail_image="", org_id=org_id, course_id=course_id,
+                          chapter_uuid=f"chapter_{name}", **dates)
+            db.add(row)
+            await db.commit()
+            await db.refresh(row)
+            new_id = row.id
+            db.add(CourseChapter(chapter_id=new_id, course_id=course_id, org_id=org_id, order=order, **dates))
+            await db.commit()
+            return new_id
+
+        async def add_activity(name, in_chapter=None, order=0):
+            row = Activity(name=name, activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+                           activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, content={}, published=True,
+                           org_id=org_id, course_id=course_id if in_chapter else None,
+                           activity_uuid=f"activity_{name}", current_version=1, **dates)
+            db.add(row)
+            await db.commit()
+            await db.refresh(row)
+            new_id = row.id
+            if in_chapter:
+                db.add(ChapterActivity(chapter_id=in_chapter, activity_id=new_id, course_id=course_id, org_id=org_id,
+                                       order=order, **dates))
+                await db.commit()
+            return new_id
+
+        second = await add_chapter("second", 1)
+        moved = await add_activity("moved", chapter_id, 1)
+        new = await add_activity("new", second, 0)
+        newer = await add_activity("newer", second, 1)
+        new_chapter = await add_chapter("new", 2)
+        taken_out = await add_activity("taken_out")
+
+        def listed(in_chapter, *ids):
+            return {"chapter_id": in_chapter, "activities_order_by_ids": [{"activity_id": i} for i in ids]}
+
+        payload = ChapterUpdateOrder.model_validate({"chapter_order_by_ids": [
+            listed(second, 987654, taken_out, moved), listed(chapter_id, known), listed(987654, known),
+        ]})
+        with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
+            await reorder_chapters_and_activities(mock_request, course_uuid, payload, admin_user, db)
+
+        chapters = (await db.execute(
+            select(CourseChapter.chapter_id).where(CourseChapter.course_id == course_id).order_by(CourseChapter.order)
+        )).scalars().all()
+        assert chapters == [second, chapter_id, new_chapter]
+        links = (await db.execute(
+            select(ChapterActivity.chapter_id, ChapterActivity.order, ChapterActivity.activity_id)
+            .where(ChapterActivity.course_id == course_id)
+        )).all()
+        placed = {cid: sorted((o, a) for c, o, a in links if c == cid) for cid in chapters}
+        assert placed == {second: [(0, moved), (1, new), (2, newer)], chapter_id: [(0, known)], new_chapter: []}
+
+        # An editor opened before that move, reordering something else: with the
+        # outline it started from, its older place for "moved" does not win...
+        async def save(base):
+            order = {"chapter_order_by_ids": [listed(second, newer, new), listed(chapter_id, moved, known)]}
+            with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
+                await reorder_chapters_and_activities(
+                    mock_request, course_uuid, ChapterUpdateOrder.model_validate({**order, "base": base}), admin_user, db
+                )
+            return set((await db.execute(
+                select(ChapterActivity.chapter_id).where(ChapterActivity.activity_id == moved)
+            )).scalars().all())
+
+        assert await save([listed(second, new, newer), listed(chapter_id, moved, known)]) == {second}
+        # ... and a move it did make does.
+        assert await save([listed(second, new, newer, moved), listed(chapter_id, known)]) == {chapter_id}
 
     @pytest.mark.asyncio
     async def test_reorder_creates_missing_links(
