@@ -181,6 +181,36 @@ describe('backup / restore: real tar, stubbed database', () => {
     fs.rmSync(out, { recursive: true, force: true })
   })
 
+  it('backup keeps the archive but exits 1 when uploaded content cannot be archived', async () => {
+    dockerMock.dockerExecToFile.mockImplementation((_c: string, cmd: string[], out: string) => {
+      if (cmd[0] === 'tar') {
+        throw Object.assign(new Error('docker exec tar exited with 2'), { stderr: Buffer.from('tar: read error') })
+      }
+      fs.writeFileSync(out, DUMP_SQL)
+    })
+    const warn = vi.spyOn(promptStub.log, 'warn')
+    const error = vi.spyOn(promptStub.log, 'error')
+    const success = vi.spyOn(promptStub.log, 'success')
+    const message = vi.spyOn(promptStub.log, 'message')
+
+    // Scheduled backups only see the exit code.
+    await expect(backupCommand()).rejects.toMatchObject({ code: 1 })
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('tar: read error'))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Backup incomplete'))
+    expect(success).not.toHaveBeenCalled()
+    expect(message).toHaveBeenCalledWith(expect.stringContaining(latestArchive())) // still says where it is
+
+    expect(fs.readdirSync(path.join(installDir, 'backups'))).toHaveLength(1) // the archive, no staging dir
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'lh-br-x-'))
+    execSync(`tar -xzf "${latestArchive()}" -C "${out}"`, { stdio: 'pipe' })
+    const sub = fs.readdirSync(out)[0]
+    expect(fs.readFileSync(path.join(out, sub, 'database.sql'), 'utf-8')).toBe(DUMP_SQL)
+    expect(fs.existsSync(path.join(out, sub, 'content.tar'))).toBe(false)
+    expect(JSON.parse(fs.readFileSync(path.join(out, sub, 'backup.json'), 'utf-8')).content).toBe(false)
+    fs.rmSync(out, { recursive: true, force: true })
+  })
+
   it('backup <archive> without --restore exits 1 and touches nothing', async () => {
     const error = vi.spyOn(promptStub.log, 'error')
     const err = await backupCommand(path.join(home, 'some-backup.tar.gz')).catch((e) => e)
@@ -280,6 +310,51 @@ describe('backup / restore: real tar, stubbed database', () => {
     expect(success).not.toHaveBeenCalled()
     expect(dockerMock.dockerComposeStop).toHaveBeenCalledWith(installDir, 'learnhouse-app')
     expect(dockerMock.dockerComposeUp).toHaveBeenCalledWith(installDir) // not left stopped
+    expect(restoreDirs()).toEqual([])
+  })
+
+  it('restore exits 1 when the uploaded content cannot be put back, with the services started again', async () => {
+    await backupCommand()
+    const archive = latestArchive()
+    dockerMock.dockerExecFromFile.mockImplementation((_c: string, cmd: string[], inPath: string) => {
+      if (cmd[0] === 'tar') {
+        throw Object.assign(new Error('docker exec tar exited with 2'), { stderr: Buffer.from('tar: no space left') })
+      }
+      restoredSql.push(fs.readFileSync(inPath, 'utf-8'))
+    })
+    const warn = vi.spyOn(promptStub.log, 'warn')
+    const error = vi.spyOn(promptStub.log, 'error')
+    const success = vi.spyOn(promptStub.log, 'success')
+
+    await expect(restoreCommand(archive, { yes: true })).rejects.toMatchObject({ code: 1 })
+
+    expect(restoredSql).toEqual([DUMP_SQL]) // the database half did go through
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('tar: no space left'))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Restore incomplete'))
+    expect(success).not.toHaveBeenCalled()
+    expect(dockerMock.dockerComposeStop).toHaveBeenCalledWith(installDir, 'learnhouse-app')
+    expect(dockerMock.dockerComposeUp).toHaveBeenCalledWith(installDir)
+    expect(restoreDirs()).toEqual([])
+    expect(fs.existsSync(archive)).toBe(true)
+  })
+
+  it('restore exits 1 when the app is not running to receive the uploaded content', async () => {
+    await backupCommand()
+    const archive = latestArchive()
+    // Running before the restore, but it does not come back after the restart.
+    dockerMock.composeServiceContainer.mockImplementation((_dir: string, svc: string) =>
+      svc === 'learnhouse-app' && dockerMock.dockerComposeUp.mock.calls.length > 0 ? '' : `cid-${svc}`)
+    const warn = vi.spyOn(promptStub.log, 'warn')
+    const error = vi.spyOn(promptStub.log, 'error')
+    const success = vi.spyOn(promptStub.log, 'success')
+
+    await expect(backupCommand(archive, { restore: true, yes: true })).rejects.toMatchObject({ code: 1 })
+
+    expect(restoredSql).toEqual([DUMP_SQL])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('learnhouse-app is not running'))
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('Restore incomplete'))
+    expect(success).not.toHaveBeenCalled()
+    expect(dockerMock.dockerComposeUp).toHaveBeenCalledWith(installDir)
     expect(restoreDirs()).toEqual([])
   })
 
