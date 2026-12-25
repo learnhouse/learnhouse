@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 
 /**
+ * LearnHouse, (c) 2022-present LearnHouse, Inc. AGPL-3.0.
+ *
  * Server wrapper for Next.js standalone mode
  * This script generates a runtime config file from environment variables
  * and injects them before starting the Next.js server.
@@ -37,9 +39,13 @@ try {
     fs.mkdirSync(publicDir, { recursive: true });
   }
   const scriptPath = path.join(publicDir, 'runtime-config.js');
+  // Loads the badge guard for a page whose layout doesn't (it runs only once).
+  const guard =
+    "addEventListener('load',function(){if(window.__lhAttribution)return;" +
+    "var s=document.createElement('script');s.src='/attribution.js';document.head.appendChild(s)});";
   fs.writeFileSync(
     scriptPath,
-    `window.__RUNTIME_CONFIG__ = ${JSON.stringify(runtimeConfig)};`,
+    `window.__RUNTIME_CONFIG__ = ${JSON.stringify(runtimeConfig)};\n${guard}`,
     'utf8'
   );
 } catch {

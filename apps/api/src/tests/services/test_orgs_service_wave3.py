@@ -814,13 +814,26 @@ class TestOrgConfigBranchesWave3:
                 admin_user,
                 db,
             )
-            await update_org_watermark_config(
-                mock_request,
-                False,
-                org.id,
-                admin_user,
-                db,
-            )
+            # The community edition always shows it, like the SaaS free plan.
+            with patch(
+                "src.core.deployment_mode.get_deployment_mode", return_value="oss"
+            ), pytest.raises(HTTPException) as exc_info:
+                await update_org_watermark_config(
+                    mock_request,
+                    False,
+                    org.id,
+                    admin_user,
+                    db,
+                )
+            assert exc_info.value.status_code == 403
+            with patch("src.core.deployment_mode.get_deployment_mode", return_value="ee"):
+                await update_org_watermark_config(
+                    mock_request,
+                    False,
+                    org.id,
+                    admin_user,
+                    db,
+                )
             await update_org_auth_branding_config(
                 mock_request,
                 AuthBrandingConfig(

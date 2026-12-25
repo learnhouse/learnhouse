@@ -7,7 +7,8 @@ import { getLEARNHOUSE_DOMAIN_VAL, getLEARNHOUSE_HTTP_PROTOCOL_VAL } from '@serv
 import Image from 'next/image'
 import { useActivity } from '@/hooks/queries/useActivity'
 import { useCourseMeta } from '@/hooks/queries/useCourses'
-import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
+import { isBrandingRequired, useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
+import { usePlan } from '@components/Hooks/usePlan'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { TranslationFallbackNotice, contentLangProps } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
 import { servedLocale, showsTranslationFallback } from '@/lib/contentLanguage'
@@ -108,7 +109,9 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
   const searchParams = useSearchParams()
   const options = parseEmbedOptions(searchParams, SUPPORTED_LANGUAGES)
   const showBranding = useShowLearnHouseBranding()
-  const showLearnHouseLogo = showBranding && options.showLogo
+  // ?showlearnhouselogo=false only counts where the badge is optional.
+  const brandingRequired = isBrandingRequired(usePlan())
+  const showLearnHouseLogo = showBranding && (options.showLogo || brandingRequired)
   const endRef = useRef<HTMLDivElement>(null)
   // The dashboard's side panel also shows drafts to who can edit them.
   const preview = searchParams.get('preview') === '1' && framedByUs()

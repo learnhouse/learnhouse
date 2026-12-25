@@ -11,7 +11,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { getAPIUrl, getTenancy } from '@services/config/config'
 import { usePlan } from '@components/Hooks/usePlan'
-import { isWhiteLabelPlan, showLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
+import { isBrandingRequired, isWhiteLabelPlan, showLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
 import { useTranslation } from 'react-i18next'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import {
@@ -52,12 +52,16 @@ const OrgEditOther: React.FC = () => {
 
   // Watermark state
   const isWhiteLabel = isWhiteLabelPlan(plan)
+  const brandingRequired = isBrandingRequired(plan)
+  const requiredNote = isFree
+    ? t('dashboard.organization.settings.watermark_free_plan')
+    : t('dashboard.organization.settings.watermark_community')
   const [watermarkEnabled, setWatermarkEnabled] = React.useState<boolean>(() => showLearnHouseBranding(org, plan))
   const [isWatermarkSaving, setIsWatermarkSaving] = React.useState(false)
 
   const updateWatermark = async (enabled: boolean) => {
-    if (isFree && !enabled) {
-      toast.error(t('dashboard.organization.settings.watermark_free_plan'))
+    if (brandingRequired && !enabled) {
+      toast.error(requiredNote)
       return
     }
     setIsWatermarkSaving(true)
@@ -151,8 +155,8 @@ const OrgEditOther: React.FC = () => {
           description={
             isWhiteLabel
               ? t('dashboard.organization.settings.watermark_opt_in')
-              : isFree
-                ? t('dashboard.organization.settings.watermark_free_plan')
+              : brandingRequired
+                ? requiredNote
                 : t('dashboard.organization.settings.watermark_desc')
           }
           control={
@@ -160,7 +164,7 @@ const OrgEditOther: React.FC = () => {
               id="watermark"
               checked={watermarkEnabled}
               onCheckedChange={updateWatermark}
-              disabled={isWatermarkSaving || isFree}
+              disabled={isWatermarkSaving || brandingRequired}
             />
           }
         />

@@ -51,5 +51,9 @@ next.config.original.js
 public/runtime-config.js
 runtime-config.json
 
+# Generated from scripts/attribution-guard.js by scripts/attribution.js (next.config.js)
+public/attribution.js
+public/attribution.json
+
 # Generated from locales/en.json by scripts/split-en-locale.js (next.config.js)
 /locales/generated/

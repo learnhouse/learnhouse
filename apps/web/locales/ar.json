@@ -453,6 +453,7 @@
     "about": "حول",
     "present": "حاضر",
     "made_with": "صنع بـ",
+    "modified_build": "معدّل",
     "something_went_wrong": "حدث خطأ ما",
     "something_wrong_happened": "حدث خطأ",
     "error_request": "حدث خطأ أثناء معالجة طلبك",
@@ -7764,6 +7765,7 @@
         "watermark_label": "علامة \"صنع بواسطة LearnHouse\" المائية",
         "watermark_desc": "إظهار علامة LearnHouse المائية على صفحات منظمتك",
         "watermark_free_plan": "يتم عرض العلامة المائية دائمًا في الخطة المجانية",
+        "watermark_community": "يتم عرض العلامة المائية دائمًا في إصدار المجتمع",
         "watermark_opt_in": "مخفية في خطتك. فعّلها لإظهار الشارة على صفحات مؤسستك."
       },
       "images": {
