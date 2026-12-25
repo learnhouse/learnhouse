@@ -63,7 +63,8 @@ export const RequestBodyWithAuthHeader = (
     redirect: 'follow',
     credentials: 'include',
     cache: 'no-store',
-    body: (method === 'POST' || method === 'PUT' || method === 'DELETE') && data !== null ? JSON.stringify(data) : null,
+    // Every method but these two may carry a body; fetch throws when they do.
+    body: method !== 'GET' && method !== 'HEAD' && data !== null ? JSON.stringify(data) : null,
   }
 }
 
