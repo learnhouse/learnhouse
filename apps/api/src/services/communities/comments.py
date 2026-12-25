@@ -82,6 +82,13 @@ async def create_comment(
     if not community:
         raise HTTPException(status_code=404, detail="Community not found")
 
+    await check_resource_access(
+        request, db_session, current_user, community.community_uuid, AccessAction.READ
+    )
+    await require_ee_resource_paid_access(request, db_session, current_user, community.community_uuid)
+
+    author_id = await require_community_participant(current_user, community, db_session)
+
     # Lazily lock stale threads when auto_lock_days is set
     await enforce_auto_lock(discussion, community, db_session)
 
@@ -91,13 +98,6 @@ async def create_comment(
             status_code=403,
             detail="This discussion is locked and cannot receive new comments"
         )
-
-    await check_resource_access(
-        request, db_session, current_user, community.community_uuid, AccessAction.READ
-    )
-    await require_ee_resource_paid_access(request, db_session, current_user, community.community_uuid)
-
-    author_id = await require_community_participant(current_user, community, db_session)
 
     # Check content moderation
     await validate_comment_content(content, community.id, db_session)
@@ -201,7 +201,7 @@ async def get_comments_by_discussion(
         query = query.where(not_blocked_by(DiscussionComment.author_id, viewer_id))
     query = (
         query
-        .order_by(DiscussionComment.creation_date.asc())  # type: ignore
+        .order_by(DiscussionComment.creation_date.asc(), DiscussionComment.id.asc())  # type: ignore
         .offset(offset)
         .limit(limit)
     )

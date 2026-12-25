@@ -7166,7 +7166,7 @@
             "subtitle": "选择分析数据的保留时长以及收集哪些内容"
           },
           "mcp": {
-            "subtitle": "将 Claude、ChatGPT、Cursor 等 AI 应用连接到您的组织",
+            "subtitle": "将 Claude、ChatGPT、Grok Build 等 AI 应用连接到您的组织",
             "title": "AI 应用（MCP）"
           },
           "plan": {
@@ -11520,7 +11520,7 @@
             "title": "添加自定义域名"
           },
           "mcp": {
-            "description": "在 Claude、ChatGPT、Cursor 等 MCP 客户端中使用 LearnHouse。",
+            "description": "在 Claude、ChatGPT、Grok Build 等 MCP 客户端中使用 LearnHouse。",
             "title": "通过 MCP 连接 AI 应用"
           },
           "request": {
@@ -11987,8 +11987,8 @@
       "connections_title": "已连接的应用",
       "copied": "已复制",
       "copy": "复制",
-      "description": "让成员在 Claude、ChatGPT、Cursor 以及其他支持 MCP 的 AI 应用中使用 LearnHouse。每位成员使用自己的账号登录，选择此组织，并选择只读或读取和编辑权限。应用的权限永远不会超出成员角色所允许的范围。",
-      "description_member": "在 Claude、ChatGPT、Cursor 以及其他支持 MCP 的 AI 应用中使用 LearnHouse。使用此账号登录，选择组织，并选择只读或读取和编辑权限。应用的权限永远不会超出您的角色所允许的范围。",
+      "description": "让成员在 Claude、ChatGPT、Grok Build 以及其他支持 MCP 的 AI 应用中使用 LearnHouse。每位成员使用自己的账号登录，选择此组织，并选择只读或读取和编辑权限。应用的权限永远不会超出成员角色所允许的范围。",
+      "description_member": "在 Claude、ChatGPT、Grok Build 以及其他支持 MCP 的 AI 应用中使用 LearnHouse。使用此账号登录，选择组织，并选择只读或读取和编辑权限。应用的权限永远不会超出您的角色所允许的范围。",
       "disconnect": "断开连接",
       "how_to": "连接方法",
       "last_used": "最近使用：{{date}}",
@@ -12022,9 +12022,9 @@
           "按提示登录 LearnHouse 并选择此组织。"
         ],
         "cursor": [
-          "打开 Cursor“设置”>“MCP”并添加新服务器。",
+          "打开 Grok Build > Customize > MCPs 并添加新服务器。",
           "将 URL {{url}} 用作可流式传输的 HTTP 服务器。",
-          "Cursor 会打开 LearnHouse 让您登录。"
+          "Grok Build 会打开 LearnHouse 让您登录。"
         ],
         "vscode": [
           "运行命令 MCP: Add Server 并选择 HTTP。",
@@ -21306,7 +21306,7 @@
       "step3_body": "每次调用都有速率限制，并记录在审计日志的 MCP 下。",
       "endpoint": "端点",
       "claude_code": "Claude Code",
-      "json_config": "JSON 配置（Claude Desktop、Cursor 等）",
+      "json_config": "JSON 配置（Claude Desktop、Grok Build 等）",
       "create_token": "创建 MCP 令牌",
       "safety_title": "能做什么，不能做什么",
       "safety_desc": "平台 MCP 以读取为主。你令牌的角色仍会限制每个工具。",

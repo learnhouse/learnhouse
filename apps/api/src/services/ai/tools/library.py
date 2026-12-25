@@ -13,7 +13,6 @@ from typing import Any, Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import func
 from sqlmodel import select
 
 from src.db.folders.folder_content import FolderContent
@@ -21,6 +20,7 @@ from src.db.folders.folders import Folder, FolderCreate, FolderUpdate
 from src.security.auth import resolve_acting_user_id
 from src.security.org_auth import require_org_role_permission
 from src.security.rbac import AccessAction, check_resource_access
+from src.security.rbac.resource_access import prime_resource_access
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.results import Paging
@@ -28,6 +28,7 @@ from src.services.folders.folders import (
     _apply_folder_sort,
     _can_read,
     _get_folders_sort_mode,
+    _item_counts,
     _may_see_private,
     add_folder_content,
     add_org_root_content,
@@ -93,25 +94,6 @@ async def _item_ref(ctx: ToolContext, item) -> dict:
     return refs.ref(kind, item.resource_uuid, name, await _item_url(ctx, kind, item.resource_uuid), **extra)
 
 
-async def _folder_counts(ctx: ToolContext, folder_ids: list[int]) -> dict[int, int]:
-    """Sub-folders plus placed items per folder, two grouped queries."""
-    if not folder_ids:
-        return {}
-    counts: dict[int, int] = {}
-    for column, model in (
-        (Folder.parent_folder_id, Folder),
-        (FolderContent.folder_id, FolderContent),
-    ):
-        rows = (
-            await ctx.db_session.execute(
-                select(column, func.count()).select_from(model).where(column.in_(folder_ids)).group_by(column)
-            )
-        ).all()
-        for folder_id, n in rows:
-            counts[folder_id] = counts.get(folder_id, 0) + n
-    return counts
-
-
 async def _root_folders(ctx: ToolContext) -> list[Folder]:
     """The org's top-level folders the caller can read, in library order.
 
@@ -123,10 +105,10 @@ async def _root_folders(ctx: ToolContext) -> list[Folder]:
         statement = statement.where(Folder.public == True)  # noqa: E712
     sort_mode = await _get_folders_sort_mode(ctx.db_session, ctx.org.id)
     rows = (await ctx.db_session.execute(_apply_folder_sort(statement, sort_mode))).scalars().all()
-    return [
-        f for f in rows
-        if not include_private or await _can_read(ctx.request, ctx.user, ctx.db_session, f.folder_uuid)
-    ]
+    if not include_private:
+        return list(rows)
+    await prime_resource_access(ctx.request, ctx.db_session, ctx.user, rows, "folder_uuid")
+    return [f for f in rows if await _can_read(ctx.request, ctx.user, ctx.db_session, f.folder_uuid)]
 
 
 async def _load_resource(ctx: ToolContext, resource_uuid: str) -> tuple[str, dict]:
@@ -305,9 +287,9 @@ async def _browse_library(ctx: ToolContext, p: BrowseLibraryParams):
         return results.page_of(entries, p, folder=here, path=path)
 
     folders = await _root_folders(ctx)
-    counts = await _folder_counts(ctx, [f.id for f in folders])
+    counts = await _item_counts(ctx.db_session, [f.id for f in folders])
     entries = [
-        await _folder_ref(ctx, f, public=bool(f.public), items=counts.get(f.id, 0)) for f in folders
+        await _folder_ref(ctx, f, public=bool(f.public), items=counts[f.id]) for f in folders
     ]
     items = await get_org_root_items(ctx.request, str(ctx.org.id), ctx.user, ctx.db_session)
     entries += [await _item_ref(ctx, item) for item in items]

@@ -106,7 +106,7 @@ class AIConfig(BaseModel):
 
 class MCPConfig(BaseModel):
     # The MCP server mounted at /mcp on the API, for external agents (Claude,
-    # ChatGPT, Cursor, ...). On by default: every call acts as a signed-in
+    # ChatGPT, Grok Build, ...). On by default: every call acts as a signed-in
     # member (OAuth) or an API token, so it can do no more than that member or
     # token already can. LEARNHOUSE_MCP_ENABLED=false turns the endpoint off.
     enabled: bool = True

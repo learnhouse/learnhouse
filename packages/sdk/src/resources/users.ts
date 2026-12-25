@@ -91,7 +91,7 @@ export function createUsersResource(http: HttpCore) {
       })
     },
     /**
-     * Upload a new avatar (JPEG, PNG, WebP or GIF).
+     * Upload a new avatar (JPEG, PNG, WebP or GIF). No timeout unless you pass `timeoutMs`.
      * `PUT /api/v1/users/update_avatar/{user_id}` (multipart, field `avatar_file`)
      */
     updateAvatar(userId: number, file: UploadFile, options: UpdateAvatarOptions = {}): Promise<User> {
@@ -99,6 +99,8 @@ export function createUsersResource(http: HttpCore) {
       const form = new FormData()
       appendFile(form, 'avatar_file', file, filename ?? 'avatar.png')
       return http.PUT('/api/v1/users/update_avatar/{user_id}', {
+        // A large file on a slow connection takes longer than the default.
+        timeoutMs: 0,
         ...rest,
         params: { path: { user_id: userId } },
         body: form,

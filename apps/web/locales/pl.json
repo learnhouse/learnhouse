@@ -7418,7 +7418,7 @@
             "subtitle": "Wybierz, jak długo przechowywać dane analityczne i co jest zbierane"
           },
           "mcp": {
-            "subtitle": "Połącz Claude, ChatGPT, Cursor i inne aplikacje AI ze swoją organizacją",
+            "subtitle": "Połącz Claude, ChatGPT, Grok Build i inne aplikacje AI ze swoją organizacją",
             "title": "Aplikacje AI (MCP)"
           },
           "plan": {
@@ -11970,7 +11970,7 @@
             "title": "Dodaj własną domenę"
           },
           "mcp": {
-            "description": "Korzystaj z LearnHouse w Claude, ChatGPT, Cursor i innych klientach MCP.",
+            "description": "Korzystaj z LearnHouse w Claude, ChatGPT, Grok Build i innych klientach MCP.",
             "title": "Połącz aplikację AI przez MCP"
           },
           "request": {
@@ -12437,8 +12437,8 @@
       "connections_title": "Połączone aplikacje",
       "copied": "Skopiowano",
       "copy": "Kopiuj",
-      "description": "Pozwól członkom korzystać z LearnHouse w Claude, ChatGPT, Cursor i innych aplikacjach AI obsługujących MCP. Każdy członek loguje się własnym kontem, wybiera tę organizację i ustala dostęp tylko do odczytu albo do odczytu i edycji. Aplikacje nigdy nie mogą więcej, niż pozwala rola członka.",
-      "description_member": "Korzystaj z LearnHouse w Claude, ChatGPT, Cursor i innych aplikacjach AI obsługujących MCP. Logujesz się tym kontem, wybierasz organizację i ustalasz dostęp tylko do odczytu albo do odczytu i edycji. Aplikacja nigdy nie może więcej, niż pozwala Twoja rola.",
+      "description": "Pozwól członkom korzystać z LearnHouse w Claude, ChatGPT, Grok Build i innych aplikacjach AI obsługujących MCP. Każdy członek loguje się własnym kontem, wybiera tę organizację i ustala dostęp tylko do odczytu albo do odczytu i edycji. Aplikacje nigdy nie mogą więcej, niż pozwala rola członka.",
+      "description_member": "Korzystaj z LearnHouse w Claude, ChatGPT, Grok Build i innych aplikacjach AI obsługujących MCP. Logujesz się tym kontem, wybierasz organizację i ustalasz dostęp tylko do odczytu albo do odczytu i edycji. Aplikacja nigdy nie może więcej, niż pozwala Twoja rola.",
       "disconnect": "Odłącz",
       "how_to": "Jak połączyć",
       "last_used": "ostatnio użyto {{date}}",
@@ -12472,9 +12472,9 @@
           "Po wyświetleniu monitu zaloguj się do LearnHouse i wybierz tę organizację."
         ],
         "cursor": [
-          "Otwórz Cursor Settings > MCP i dodaj nowy serwer.",
+          "Otwórz Grok Build > Customize > MCPs i dodaj nowy serwer.",
           "Użyj adresu {{url}} jako serwera streamable HTTP.",
-          "Cursor otworzy LearnHouse, aby Cię zalogować."
+          "Grok Build otworzy LearnHouse, aby Cię zalogować."
         ],
         "vscode": [
           "Uruchom polecenie MCP: Add Server i wybierz HTTP.",
@@ -22133,7 +22133,7 @@
       "step3_body": "Każde wywołanie podlega limitowi szybkości i jest zapisywane w dzienniku audytu jako MCP.",
       "endpoint": "Punkt końcowy",
       "claude_code": "Claude Code",
-      "json_config": "Konfiguracja JSON (Claude Desktop, Cursor i inne)",
+      "json_config": "Konfiguracja JSON (Claude Desktop, Grok Build i inne)",
       "create_token": "Utwórz token MCP",
       "safety_title": "Co może, a czego nie może",
       "safety_desc": "Platformowy MCP jest głównie odczytowy. Rola Twojego tokenu nadal ogranicza każde narzędzie.",

@@ -12,6 +12,7 @@ from typing import List, Optional
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
+from sqlalchemy import Select
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -145,60 +146,77 @@ def _course_card(course: Course) -> dict:
     }
 
 
+async def _activity_counts(
+    users: list[int] | Select, course_ids: List[int], db_session: AsyncSession
+) -> tuple[dict[int, int], dict[tuple[int, int], int]]:
+    """How many PUBLISHED activities each course has, and how many of them each
+    user has done, by (user id, course id). Two grouped queries for the whole
+    batch; ``users`` are ids, or a query for them. Same counting rule as
+    ``is_course_fully_completed``."""
+    if not course_ids:
+        return {}, {}
+    totals = (await db_session.execute(
+        select(ChapterActivity.course_id, func.count(ChapterActivity.id))
+        .join(Activity, Activity.id == ChapterActivity.activity_id)
+        .where(ChapterActivity.course_id.in_(course_ids), Activity.published == True)  # noqa: E712
+        .group_by(ChapterActivity.course_id)
+    )).all()
+    done = (await db_session.execute(
+        select(TrailStep.user_id, TrailStep.course_id, func.count(func.distinct(TrailStep.activity_id)))
+        .join(
+            ChapterActivity,
+            (ChapterActivity.activity_id == TrailStep.activity_id)
+            & (ChapterActivity.course_id == TrailStep.course_id),
+        )
+        .join(Activity, Activity.id == ChapterActivity.activity_id)
+        .where(
+            TrailStep.user_id.in_(users),
+            TrailStep.course_id.in_(course_ids),
+            TrailStep.complete == True,  # noqa: E712
+            Activity.published == True,  # noqa: E712
+        )
+        .group_by(TrailStep.user_id, TrailStep.course_id)
+    )).all()
+    return (
+        {course_id: int(count) for course_id, count in totals},
+        {(user_id, course_id): int(count) for user_id, course_id, count in done},
+    )
+
+
 async def _course_activity_progress(
     user_id: int, course_ids: List[int], db_session: AsyncSession
 ) -> dict[int, tuple[int, int]]:
-    """{course_id: (completed, total)} over PUBLISHED activities, two grouped
-    queries for the whole batch. Same counting rule as
-    ``is_course_fully_completed``."""
-    if not course_ids:
-        return {}
-    totals = dict(
-        (await db_session.execute(
-            select(ChapterActivity.course_id, func.count(ChapterActivity.id))
-            .join(Activity, Activity.id == ChapterActivity.activity_id)
-            .where(ChapterActivity.course_id.in_(course_ids), Activity.published == True)  # noqa: E712
-            .group_by(ChapterActivity.course_id)
-        )).all()
-    )
-    done: dict = {}
-    if user_id:
-        done = dict(
-            (await db_session.execute(
-                select(TrailStep.course_id, func.count(func.distinct(TrailStep.activity_id)))
-                .join(
-                    ChapterActivity,
-                    (ChapterActivity.activity_id == TrailStep.activity_id)
-                    & (ChapterActivity.course_id == TrailStep.course_id),
-                )
-                .join(Activity, Activity.id == ChapterActivity.activity_id)
-                .where(
-                    TrailStep.user_id == user_id,
-                    TrailStep.course_id.in_(course_ids),
-                    TrailStep.complete == True,  # noqa: E712
-                    Activity.published == True,  # noqa: E712
-                )
-                .group_by(TrailStep.course_id)
-            )).all()
-        )
-    return {cid: (int(done.get(cid, 0)), int(totals.get(cid, 0))) for cid in course_ids}
+    """{course_id: (completed, total)} for one user, see ``_activity_counts``."""
+    totals, done = await _activity_counts([user_id], course_ids, db_session)
+    return {cid: (done.get((user_id, cid), 0), totals.get(cid, 0)) for cid in course_ids}
+
+
+async def _completed_courses_by_user(
+    users: list[int] | Select, courses: List[Course], db_session: AsyncSession
+) -> dict[int, set[int]]:
+    """Courses each user has fully completed AND passed every graded
+    assignment in: the bar a course certificate uses, so a path certificate
+    never certifies more than its courses would. ``users`` are ids, or a query
+    for them; a user without any such course is left out."""
+    from src.services.courses.certifications import passed_course_assignments
+
+    totals, done = await _activity_counts(users, [c.id for c in courses], db_session)
+    finished = {
+        (user_id, course_id)
+        for (user_id, course_id), count in done.items()
+        if (total := totals.get(course_id)) and count >= total
+    }
+    completed: dict[int, set[int]] = {}
+    for user_id, course_id in await passed_course_assignments(users, finished, db_session):
+        completed.setdefault(user_id, set()).add(course_id)
+    return completed
 
 
 async def _completed_course_ids(
     user_id: int, courses: List[Course], db_session: AsyncSession
 ) -> set[int]:
-    """Courses this user has fully completed AND passed every graded
-    assignment in: the bar a course certificate uses, so a path certificate
-    never certifies more than its courses would."""
-    from src.services.courses.certifications import are_course_assignments_passed
-
-    progress = await _course_activity_progress(user_id, [c.id for c in courses], db_session)
-    completed = set()
-    for course in courses:
-        done, total = progress.get(course.id, (0, 0))
-        if total and done >= total and await are_course_assignments_passed(user_id, course.id, db_session):
-            completed.add(course.id)
-    return completed
+    """The courses of ``_completed_courses_by_user`` for one user."""
+    return (await _completed_courses_by_user([user_id], courses, db_session)).get(user_id, set())
 
 
 async def _load_path_courses(
@@ -865,12 +883,15 @@ async def get_path_learners(
         ).scalars().all()
     }
     path_courses = await _load_path_courses(db_session, path)
-    courses = [c for _, c in path_courses]
+    completed = await _completed_courses_by_user(
+        select(PathEnrollment.user_id).where(PathEnrollment.path_id == path.id),
+        [c for _, c in path_courses],
+        db_session,
+    )
 
     result = []
     for enrollment, user in rows:
-        completed_ids = await _completed_course_ids(user.id, courses, db_session)
-        summary = _summarize(path, path_courses, completed_ids)
+        summary = _summarize(path, path_courses, completed.get(user.id, set()))
         result.append(
             PathLearnerRead(
                 user={

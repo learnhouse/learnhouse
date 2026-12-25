@@ -7292,7 +7292,7 @@
             "subtitle": "Escolha por quanto tempo os dados de análise são mantidos e o que é coletado"
           },
           "mcp": {
-            "subtitle": "Conecte o Claude, o ChatGPT, o Cursor e outros apps de IA à sua organização",
+            "subtitle": "Conecte o Claude, o ChatGPT, o Grok Build e outros apps de IA à sua organização",
             "title": "Apps de IA (MCP)"
           },
           "plan": {
@@ -11744,7 +11744,7 @@
             "title": "Adicionar um domínio personalizado"
           },
           "mcp": {
-            "description": "Use o LearnHouse a partir do Claude, ChatGPT, Cursor e outros clientes MCP.",
+            "description": "Use o LearnHouse a partir do Claude, ChatGPT, Grok Build e outros clientes MCP.",
             "title": "Conectar um app de IA via MCP"
           },
           "request": {
@@ -12211,8 +12211,8 @@
       "connections_title": "Apps conectados",
       "copied": "Copiado",
       "copy": "Copiar",
-      "description": "Permita que os membros usem o LearnHouse a partir do Claude, ChatGPT, Cursor e outros apps de IA compatíveis com MCP. Cada membro entra com a própria conta, escolhe esta organização e define acesso somente leitura ou leitura e edição. Os apps nunca podem fazer mais do que a função do membro permite.",
-      "description_member": "Use o LearnHouse a partir do Claude, ChatGPT, Cursor e outros apps de IA compatíveis com MCP. Você entra com esta conta, escolhe a organização e define acesso somente leitura ou leitura e edição. O app nunca pode fazer mais do que a sua função permite.",
+      "description": "Permita que os membros usem o LearnHouse a partir do Claude, ChatGPT, Grok Build e outros apps de IA compatíveis com MCP. Cada membro entra com a própria conta, escolhe esta organização e define acesso somente leitura ou leitura e edição. Os apps nunca podem fazer mais do que a função do membro permite.",
+      "description_member": "Use o LearnHouse a partir do Claude, ChatGPT, Grok Build e outros apps de IA compatíveis com MCP. Você entra com esta conta, escolhe a organização e define acesso somente leitura ou leitura e edição. O app nunca pode fazer mais do que a sua função permite.",
       "disconnect": "Desconectar",
       "how_to": "Como conectar",
       "last_used": "último uso em {{date}}",
@@ -12246,9 +12246,9 @@
           "Entre no LearnHouse quando solicitado e escolha esta organização."
         ],
         "cursor": [
-          "Abra Cursor Settings > MCP e adicione um novo servidor.",
+          "Abra Grok Build > Customize > MCPs e adicione um novo servidor.",
           "Use a URL {{url}} como servidor HTTP com streaming.",
-          "O Cursor abre o LearnHouse para você entrar."
+          "O Grok Build abre o LearnHouse para você entrar."
         ],
         "vscode": [
           "Execute o comando MCP: Add Server e escolha HTTP.",
@@ -21719,7 +21719,7 @@
       "step3_body": "Cada chamada tem limite de taxa e é registrada no registro de auditoria em MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "Configuração JSON (Claude Desktop, Cursor, outros)",
+      "json_config": "Configuração JSON (Claude Desktop, Grok Build, outros)",
       "create_token": "Criar um token MCP",
       "safety_title": "O que ele pode e não pode fazer",
       "safety_desc": "O MCP da plataforma é principalmente de leitura. A função do seu token ainda limita cada ferramenta.",

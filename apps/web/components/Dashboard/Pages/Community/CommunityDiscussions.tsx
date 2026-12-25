@@ -615,6 +615,7 @@ export default function CommunityDiscussions({ orgslug }: { orgslug: string }) {
           onClose={() => setEditing(null)}
           discussion={editing}
           allowRichContent={allowRichContent}
+          canManage={canManageCommunity}
           onUpdated={(updated) => {
             patchRows([updated.discussion_uuid], updated)
             setEditing(null)

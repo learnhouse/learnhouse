@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from src.db.communities.communities import Community
+from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
 from src.db.users import User
 from src.services.communities.moderation import (
@@ -417,6 +418,92 @@ class TestEnforceAutoLock:
         await enforce_auto_lock(discussion=discussion, community=community, db_session=db)
 
         assert discussion.is_locked is True
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("last_comment_days, locked", [(1, False), (10, True)])
+    async def test_newest_comment_counts_as_activity(self, db, org, regular_user, last_comment_days, locked):
+        community = Community(
+            org_id=org.id,
+            name="AutoLock Active Community",
+            community_uuid="community_autolock_active",
+            moderation_settings={"auto_lock_days": 7},
+            creation_date="2024-01-01",
+            update_date="2024-01-01",
+        )
+        db.add(community)
+        await db.commit()
+
+        now = datetime.now(timezone.utc)
+        started = (now - timedelta(days=30)).isoformat()
+        discussion = Discussion(
+            community_id=community.id,
+            org_id=org.id,
+            author_id=regular_user.id,
+            discussion_uuid="disc_autolock_active",
+            title="Old thread",
+            creation_date=started,
+            update_date=started,
+        )
+        db.add(discussion)
+        await db.commit()
+        for i, days in enumerate((20, last_comment_days)):
+            written = (now - timedelta(days=days)).strftime("%Y-%m-%d %H:%M:%S")
+            db.add(
+                DiscussionComment(
+                    discussion_id=discussion.id,
+                    author_id=regular_user.id,
+                    content="Reply",
+                    comment_uuid=f"comment_autolock_{i}",
+                    creation_date=written,
+                    update_date=written,
+                )
+            )
+        await db.commit()
+
+        await enforce_auto_lock(discussion, community, db)
+
+        assert discussion.is_locked is locked
+
+    @pytest.mark.asyncio
+    async def test_unlocking_counts_as_activity(self, db, org, regular_user):
+        """A moderator who reopens a quiet thread gets the full period again."""
+        community = Community(
+            org_id=org.id,
+            name="AutoLock Reopened Community",
+            community_uuid="community_autolock_reopened",
+            moderation_settings={"auto_lock_days": 7},
+            creation_date="2024-01-01",
+            update_date="2024-01-01",
+        )
+        db.add(community)
+        await db.commit()
+
+        discussion = Discussion(
+            community_id=community.id,
+            org_id=org.id,
+            author_id=regular_user.id,
+            discussion_uuid="disc_autolock_reopened",
+            title="Reopened thread",
+            creation_date="2024-01-01 10:00:00",
+            update_date=str(datetime.now()),
+        )
+        db.add(discussion)
+        await db.commit()
+        db.add(
+            DiscussionComment(
+                discussion_id=discussion.id,
+                author_id=regular_user.id,
+                content="Reply",
+                comment_uuid="comment_autolock_reopened",
+                creation_date="2024-01-02 10:00:00",
+                update_date="2024-01-02 10:00:00",
+            )
+        )
+        await db.commit()
+
+        await enforce_auto_lock(discussion, community, db)
+
+        assert discussion.is_locked is False
 
     @pytest.mark.asyncio
     async def test_enforce_auto_lock_skips_when_no_parseable_date(self, db, org):

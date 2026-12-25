@@ -869,6 +869,8 @@
     "no_featured_courses": "No featured courses selected",
     "start_course": "Start Course",
     "leave_course": "Leave Course",
+    "leave_course_title": "Leave this course?",
+    "leave_course_confirm": "All your progress in this course will be removed. This action cannot be undone.",
     "leave_course_success": "Successfully left the course",
     "start_course_success": "Successfully started the course",
     "leave_course_error": "Failed to leave the course. Please try again later.",
@@ -891,6 +893,7 @@
     "quitting_courses": "Quitting Courses ({{progress}}%)",
     "quit_all_courses_confirm": "Are you sure you want to quit all courses? This action cannot be undone and you will lose all your progress.",
     "quit_all_courses_title": "Quit All Courses?",
+    "quit_all_courses_error": "Failed to quit some courses. The ones still in your list were not removed. Please try again.",
     "no_courses_available": "No courses available yet",
     "new_course": "New Course",
     "create_course": "Create Course",
@@ -1595,6 +1598,7 @@
       "info_title": "Blocked words"
     },
     "create_failed": "Failed to create community.",
+    "vote_failed": "Your vote was not saved. Please try again.",
     "upvote": "Upvote",
     "remove_upvote": "Remove upvote",
     "upvote_reply": "Upvote this reply",
@@ -7242,7 +7246,7 @@
           },
           "mcp": {
             "title": "AI apps (MCP)",
-            "subtitle": "Connect Claude, ChatGPT, Cursor and other AI apps to your organization"
+            "subtitle": "Connect Claude, ChatGPT, Grok Build and other AI apps to your organization"
           },
           "analytics": {
             "title": "Analytics",
@@ -11525,6 +11529,10 @@
         "live_sessions": {
           "keywords": "live sessions classes webinar meeting video attendance recordings polls learnhouse meet zoom meet teams",
           "description": "Schedule live sessions, track attendance and manage recordings"
+        },
+        "integrations": {
+          "description": "Connect Claude, Stripe, Zoom and other tools",
+          "keywords": "connect, apps, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11565,7 +11573,7 @@
           },
           "mcp": {
             "title": "Connect an AI app over MCP",
-            "description": "Use LearnHouse from Claude, ChatGPT, Cursor and other MCP clients."
+            "description": "Use LearnHouse from Claude, ChatGPT, Grok Build and other MCP clients."
           },
           "webhook": {
             "title": "Set up a webhook",
@@ -12059,7 +12067,7 @@
     },
     "mcp": {
       "title": "Connect AI apps",
-      "description": "Let members use LearnHouse from Claude, ChatGPT, Cursor and other AI apps that support MCP. Each member signs in with their own account, picks this organization and chooses read-only or read and edit access. Apps can never do more than the member's role allows.",
+      "description": "Let members use LearnHouse from Claude, ChatGPT, Grok Build and other AI apps that support MCP. Each member signs in with their own account, picks this organization and chooses read-only or read and edit access. Apps can never do more than the member's role allows.",
       "toggle": "Allow AI app connections",
       "on": "On",
       "off": "Off",
@@ -12069,32 +12077,6 @@
       "copied": "Copied",
       "how_to": "How to connect",
       "plans_note": "Available on every plan. Tools for features your plan doesn't include stay hidden. For scripts, an API token (Developers > API access) also works as a bearer token.",
-      "clients": {
-        "claude": [
-          "Open Claude and go to Settings > Connectors.",
-          "Choose Add custom connector and paste {{url}}.",
-          "Click Connect, sign in to LearnHouse and pick this organization."
-        ],
-        "chatgpt": [
-          "Open ChatGPT and go to Settings > Apps and connectors.",
-          "Add a custom connector (developer mode may need to be on) and paste {{url}}.",
-          "Sign in to LearnHouse when asked and pick this organization."
-        ],
-        "cursor": [
-          "Open Cursor Settings > MCP and add a new server.",
-          "Use the URL {{url}} as a streamable HTTP server.",
-          "Cursor opens LearnHouse to sign you in."
-        ],
-        "vscode": [
-          "Run the command MCP: Add Server and choose HTTP.",
-          "Paste {{url}} and give it a name.",
-          "Start the server and sign in to LearnHouse when prompted."
-        ],
-        "claude_code": [
-          "Run: claude mcp add --transport http learnhouse {{url}}",
-          "Inside Claude Code run /mcp and choose learnhouse to sign in."
-        ]
-      },
       "connections_title": "Connected apps",
       "connections_description": "Every AI app a member connected to this organization. Disconnecting cuts the app off from this organization right away.",
       "no_connections": "No apps connected yet.",
@@ -12113,7 +12095,7 @@
         "error": "Something went wrong",
         "copy_failed": "Could not copy the URL"
       },
-      "description_member": "Use LearnHouse from Claude, ChatGPT, Cursor and other AI apps that support MCP. You sign in with this account, choose one or more organizations and pick read-only or read and edit access. The app can never do more than your role allows.",
+      "description_member": "Use LearnHouse from Claude, ChatGPT, Grok Build and other AI apps that support MCP. You sign in with this account, choose one or more organizations and pick read-only or read and edit access. The app can never do more than your role allows.",
       "org_disabled": "An admin turned off AI app connections for this organization.",
       "connections_description_member": "Apps you connected to this organization. Disconnecting takes effect right away.",
       "plans_note_member": "Available on every plan. Tools for features your plan or role doesn't include stay hidden.",
@@ -12121,6 +12103,62 @@
       "access_admin": "Admin",
       "also_covers": "Also connected to {{orgs}}",
       "covers_future": "includes organizations you join later",
+      "open_app": "Open {{app}}",
+      "add_to_app": "Add to {{app}}",
+      "needs_public_url": "{{app}} runs online, so it can only reach LearnHouse at a public https address. This one is private.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Open Connectors in Claude, press the plus button and choose “Add custom connector”.",
+            "Paste {{url}} and press Continue, then Add.",
+            "Press Connect, sign in to LearnHouse and choose what Claude may do."
+          ],
+          "note": "On a Claude Team or Enterprise plan, an owner adds the connector in Organization settings first. Everyone else then presses Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "Open Plugins in ChatGPT on the web, press the plus button and choose “Add custom MCP server”.",
+            "Name it LearnHouse, paste {{url}} as the connection address and choose OAuth.",
+            "Create it as a plugin and install it, then sign in to LearnHouse.",
+            "Type @ in a chat and pick LearnHouse."
+          ],
+          "note": "Custom servers depend on your ChatGPT plan. In a workspace, an admin may need to allow them."
+        },
+        "claude_code": {
+          "steps": [
+            "Run this command in your terminal.",
+            "In Claude Code, type /mcp, pick learnhouse and sign in."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Run these two commands in your terminal.",
+            "Sign in to LearnHouse in the page that opens."
+          ]
+        },
+        "vscode": {
+          "steps": [
+            "Press the button below and confirm in VS Code.",
+            "Start the server and sign in to LearnHouse when asked."
+          ],
+          "note": "Or run “MCP: Add Server” from the Command Palette, choose HTTP and paste the address."
+        },
+        "cursor": {
+          "steps": [
+            "Press the button below and confirm in Grok Build, or add this to your MCP file.",
+            "Sign in to LearnHouse in the page that opens."
+          ]
+        },
+        "other": {
+          "name": "Another app",
+          "steps": [
+            "In your app, add a remote MCP server. It is often called a connector.",
+            "Use {{url}} as the address, over HTTP.",
+            "Sign in to LearnHouse in the page that opens."
+          ],
+          "note": "The app has to support remote MCP servers with OAuth sign-in."
+        }
+      },
       "publish_toggle": "Publish without asking me",
       "publishes_unasked": "Publishes without asking",
       "publish_title": "Let {{app}} publish without asking?",
@@ -13097,6 +13135,159 @@
         "video": "Video",
         "assignment": "Assignment",
         "practice": "Practice"
+      }
+    },
+    "integrations": {
+      "title": "Integrations",
+      "subtitle": "Connect LearnHouse to the tools you already use.",
+      "search": "Search integrations",
+      "filter": {
+        "label": "Show",
+        "all": "All",
+        "connected": "Connected"
+      },
+      "agents": {
+        "title": "AI agents",
+        "description": "Work on your courses from Claude, ChatGPT and other AI apps. Pick yours to see how to connect it.",
+        "address": "Your LearnHouse address for AI apps",
+        "address_error": "The address could not be loaded. Reload the page to try again.",
+        "can_title": "What an agent can do",
+        "can_read": "Find and read your courses, lessons and progress",
+        "can_write": "Write lessons, build courses and create quizzes",
+        "can_admin": "Manage members and settings, if you allow admin access",
+        "role_note": "You choose the access when you sign in. An agent never gets more than your own role allows.",
+        "none": "No AI app is connected yet.",
+        "connected_one": "{{count}} connected app",
+        "connected_other": "{{count}} connected apps",
+        "used": "used {{when}}",
+        "never_used": "not used yet",
+        "turn_on": "Turn on"
+      },
+      "states": {
+        "on": "Connected",
+        "active_one": "{{count}} active",
+        "active_other": "{{count}} active",
+        "ready": "Ready to use",
+        "off": "Not set up",
+        "attention": "Needs attention",
+        "disabled": "Turned off",
+        "admin_only": "Admins only",
+        "error": "Could not check"
+      },
+      "actions": {
+        "set_up": "Set up",
+        "manage": "Manage",
+        "open": "Open",
+        "see_plans": "See plans",
+        "import": "Import",
+        "open_courses": "Open courses",
+        "see_all": "See all"
+      },
+      "empty": {
+        "search_title": "Nothing matches “{{query}}”",
+        "search_description": "Try another name. With webhooks or the API you can connect most other tools.",
+        "connected_title": "Nothing connected yet",
+        "connected_description": "Integrations you set up will show here.",
+        "show_all": "Show all",
+        "agent_title": "AI agents are at the top of this page",
+        "agent_description": "Pick yours there to see how to connect it.",
+        "agent_action": "Go to AI agents"
+      },
+      "groups": {
+        "content": {
+          "title": "Courses and lessons",
+          "description": "Bring in what you already have, or show it inside a lesson."
+        },
+        "sales": {
+          "title": "Sales and marketing",
+          "description": "Get paid, and keep track of who buys and learns."
+        },
+        "live": {
+          "title": "Live classes",
+          "description": "Run sessions in the video tool you know."
+        },
+        "automation": {
+          "title": "Automation",
+          "description": "Let other tools react to what happens here."
+        },
+        "learning_systems": {
+          "title": "Learning systems",
+          "description": "Work alongside another learning platform."
+        },
+        "sign_in": {
+          "title": "Sign-in and people",
+          "description": "Use the accounts your organization already has."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "Embeds",
+          "description": "Show videos, designs, documents and H5P activities inside a lesson."
+        },
+        "lms_import": {
+          "name": "Import from another platform",
+          "description": "Bring courses over from Moodle, Canvas, Blackboard, Brightspace or Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Upload packages made with authoring tools such as Articulate or iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Sell courses and get paid into your own Stripe account."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Send learners and their progress to your HubSpot contacts."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Send learners and their progress to Salesforce."
+        },
+        "website_tags": {
+          "name": "Website tags",
+          "description": "Add analytics, ad pixels or a chat widget to your site."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Create Meet links and calendar invites for your sessions."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Create a Zoom meeting for each session you schedule."
+        },
+        "meeting_links": {
+          "name": "Other video tools",
+          "description": "Paste a link from Webex, BigBlueButton or any other tool."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Tell Zapier, Make, n8n or your own app when something happens, such as a new enrollment."
+        },
+        "api": {
+          "name": "API",
+          "description": "Read and change your LearnHouse data from your own code."
+        },
+        "atlas_tools": {
+          "name": "Tools for Atlas",
+          "description": "Let Atlas use other tools you work with, through their MCP servers."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Open your courses from Moodle, Canvas or another LMS, and send grades back."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Share learning records with a learning record store."
+        },
+        "sso": {
+          "name": "Single sign-on",
+          "description": "Let people sign in with Okta, Microsoft Entra, Google or another provider."
+        },
+        "scim": {
+          "name": "User provisioning (SCIM)",
+          "description": "Add and remove members automatically from your company directory."
+        }
       }
     }
   },
@@ -21475,7 +21666,7 @@
       "step3_body": "Every call is rate limited and recorded in the audit log under MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "JSON config (Claude Desktop, Cursor, others)",
+      "json_config": "JSON config (Claude Desktop, Grok Build, others)",
       "create_token": "Create an MCP token",
       "safety_title": "What it can and can't do",
       "safety_desc": "The platform MCP is read-mostly. Your token's role still limits every tool.",

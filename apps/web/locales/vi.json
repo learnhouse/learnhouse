@@ -7163,7 +7163,7 @@
             "subtitle": "Chọn thời gian lưu dữ liệu phân tích và những gì được thu thập"
           },
           "mcp": {
-            "subtitle": "Kết nối Claude, ChatGPT, Cursor và các ứng dụng AI khác với tổ chức của bạn",
+            "subtitle": "Kết nối Claude, ChatGPT, Grok Build và các ứng dụng AI khác với tổ chức của bạn",
             "title": "Ứng dụng AI (MCP)"
           },
           "plan": {
@@ -11517,7 +11517,7 @@
             "title": "Thêm tên miền tùy chỉnh"
           },
           "mcp": {
-            "description": "Dùng LearnHouse từ Claude, ChatGPT, Cursor và các ứng dụng MCP khác.",
+            "description": "Dùng LearnHouse từ Claude, ChatGPT, Grok Build và các ứng dụng MCP khác.",
             "title": "Kết nối ứng dụng AI qua MCP"
           },
           "request": {
@@ -11984,8 +11984,8 @@
       "connections_title": "Ứng dụng đã kết nối",
       "copied": "Đã sao chép",
       "copy": "Sao chép",
-      "description": "Cho phép thành viên dùng LearnHouse từ Claude, ChatGPT, Cursor và các ứng dụng AI khác hỗ trợ MCP. Mỗi thành viên đăng nhập bằng tài khoản của mình, chọn tổ chức này và chọn quyền chỉ đọc hoặc đọc và chỉnh sửa. Ứng dụng không bao giờ làm được nhiều hơn vai trò của thành viên cho phép.",
-      "description_member": "Dùng LearnHouse từ Claude, ChatGPT, Cursor và các ứng dụng AI khác hỗ trợ MCP. Bạn đăng nhập bằng tài khoản này, chọn tổ chức và chọn quyền chỉ đọc hoặc đọc và chỉnh sửa. Ứng dụng không bao giờ làm được nhiều hơn vai trò của bạn cho phép.",
+      "description": "Cho phép thành viên dùng LearnHouse từ Claude, ChatGPT, Grok Build và các ứng dụng AI khác hỗ trợ MCP. Mỗi thành viên đăng nhập bằng tài khoản của mình, chọn tổ chức này và chọn quyền chỉ đọc hoặc đọc và chỉnh sửa. Ứng dụng không bao giờ làm được nhiều hơn vai trò của thành viên cho phép.",
+      "description_member": "Dùng LearnHouse từ Claude, ChatGPT, Grok Build và các ứng dụng AI khác hỗ trợ MCP. Bạn đăng nhập bằng tài khoản này, chọn tổ chức và chọn quyền chỉ đọc hoặc đọc và chỉnh sửa. Ứng dụng không bao giờ làm được nhiều hơn vai trò của bạn cho phép.",
       "disconnect": "Ngắt kết nối",
       "how_to": "Cách kết nối",
       "last_used": "dùng lần cuối {{date}}",
@@ -12019,9 +12019,9 @@
           "Đăng nhập LearnHouse khi được hỏi và chọn tổ chức này."
         ],
         "cursor": [
-          "Mở Cursor Settings > MCP và thêm một máy chủ mới.",
+          "Mở Grok Build > Customize > MCPs và thêm một máy chủ mới.",
           "Dùng URL {{url}} làm máy chủ HTTP streamable.",
-          "Cursor sẽ mở LearnHouse để bạn đăng nhập."
+          "Grok Build sẽ mở LearnHouse để bạn đăng nhập."
         ],
         "vscode": [
           "Chạy lệnh MCP: Add Server và chọn HTTP.",
@@ -21303,7 +21303,7 @@
       "step3_body": "Mọi lệnh gọi đều bị giới hạn tần suất và được ghi vào nhật ký kiểm toán dưới nhãn MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "Cấu hình JSON (Claude Desktop, Cursor, khác)",
+      "json_config": "Cấu hình JSON (Claude Desktop, Grok Build, khác)",
       "create_token": "Tạo token MCP",
       "safety_title": "Những gì làm được và không làm được",
       "safety_desc": "MCP nền tảng chủ yếu để đọc. Vai trò của token vẫn giới hạn mọi công cụ.",

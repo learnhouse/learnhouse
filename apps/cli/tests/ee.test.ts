@@ -133,6 +133,43 @@ describe('generateEeDockerCompose (agency)', () => {
   })
 })
 
+describe('live collaboration and MCP wiring', () => {
+  const block = (yml: string, svc: string) =>
+    yml.split(`\n  ${svc}:\n`)[1].split(/\n {2}\w+:\n|\nvolumes:/)[0]
+
+  for (const [tenancy, domain] of [['single', 'DOMAIN'], ['agency', 'AGENCY_DOMAIN']] as const) {
+    it(`${tenancy}: every service gets the address of the others`, () => {
+      const yml = generateEeDockerCompose(baseEe({ eeTenancy: tenancy }))
+      expect(block(yml, 'web')).toContain(`NEXT_PUBLIC_COLLAB_URL: wss://\${${domain}}/collab\n`)
+      expect(block(yml, 'api')).toContain('LEARNHOUSE_COLLAB_INTERNAL_URL: http://collab:4000')
+      expect(block(yml, 'api')).toContain('LEARNHOUSE_SSL: "true"')
+      const collab = block(yml, 'collab')
+      expect(collab).toContain('LEARNHOUSE_API_URL: http://api:9000')
+      expect(collab).toContain('LEARNHOUSE_REDIS_URL: redis://redis:6379/0')
+      expect(collab).toContain('COLLAB_TRUST_PROXY: "true"')
+      expect(collab).toContain('redis: { condition: service_healthy }')
+    })
+
+    it(`${tenancy}: Caddy sends collaboration and MCP to the right service`, () => {
+      const caddy = generateEeCaddyfile(baseEe({ eeTenancy: tenancy }))
+      expect(caddy).toMatch(/@collab path \/collab \/collab\/\*\n\s*handle @collab \{\s*reverse_proxy collab:4000/)
+      const paths = caddy.match(/@mcp path (.*)\n\s*handle @mcp \{\s*reverse_proxy api:9000/)?.[1].split(' ')
+      expect(paths).toEqual(expect.arrayContaining([
+        '/mcp', '/oauth/authorize', '/oauth/token', '/oauth/register', '/oauth/revoke',
+        '/.well-known/oauth-protected-resource*', '/.well-known/oauth-authorization-server*',
+      ]))
+      // The consent and approval screens are web pages.
+      expect(paths!.some((p) => /consent|approve|^\/oauth\/\*/.test(p))).toBe(false)
+    })
+  }
+
+  it('external database: collab waits for redis, not for a db service that is not there', () => {
+    const collab = block(generateEeDockerCompose(baseEe({ externalDbUrl: 'postgresql://u:p@h/db' })), 'collab')
+    expect(collab).toContain('redis: { condition: service_healthy }')
+    expect(collab).not.toContain('db: {')
+  })
+})
+
 describe('generateEeCaddyfile', () => {
   it('single: routes + email, no on-demand', () => {
     const c = generateEeCaddyfile(baseEe())

@@ -26,7 +26,7 @@ LearnHouse can be used as an open-source headless LMS: courses, learners and pro
 - [Build a Learning Platform](https://docs.learnhouse.app/guides/build-learning-platform.md): Build a headless learning platform with Next.js and the LearnHouse API: a public course catalogue first, then sign-in, enrollment and progress.
 - [Agent Spec](https://docs.learnhouse.app/guides/build-learning-platform/agent-spec.md): Copy a self-contained spec that lets a coding agent build a headless LearnHouse platform with Next.js, with the real API contract and acceptance criteria.
 - [Build It Yourself](https://docs.learnhouse.app/guides/build-learning-platform/do-it-yourself.md): Build a headless learning platform step by step with Next.js and the LearnHouse API, from a public catalogue to sign-in, enrollment and progress.
-- [Let an Agent Build It](https://docs.learnhouse.app/guides/build-learning-platform/with-an-agent.md): Have a coding agent like Claude Code or Cursor build your headless LearnHouse learning platform for you from a ready-made, self-contained spec.
+- [Let an Agent Build It](https://docs.learnhouse.app/guides/build-learning-platform/with-an-agent.md): Have a coding agent like Claude Code or Grok Build build your headless LearnHouse learning platform for you from a ready-made, self-contained spec.
 - [Custom Features with the API](https://docs.learnhouse.app/guides/custom-features.md): Drive LearnHouse from your own scripts with an API token: create courses and chapters, search content and find every endpoint in the API Reference.
 
 ## Platform
@@ -44,7 +44,7 @@ LearnHouse can be used as an open-source headless LMS: courses, learners and pro
 - [WorkOS](https://docs.learnhouse.app/enterprise/sso/workos.md): Connect LearnHouse SSO through WorkOS for SAML or OIDC: set the instance credentials, then let your IT team finish setup in the WorkOS portal.
 - [Platform Overview](https://docs.learnhouse.app/platform.md): Find your way around LearnHouse features for learners, teachers and admins, from courses and assignments to communities and payments.
 - [AI](https://docs.learnhouse.app/platform/ai.md): Turn on LearnHouse AI for your organization, index courses for Copilot and see how many AI credits each plan includes and what each AI action costs.
-- [Connect AI Apps (MCP)](https://docs.learnhouse.app/platform/ai/connect-ai-apps.md): Connect Claude, ChatGPT, Cursor, VS Code and other MCP apps to LearnHouse so they can build courses, edit pages and report on learners for you.
+- [Connect AI Apps (MCP)](https://docs.learnhouse.app/platform/ai/connect-ai-apps.md): Connect Claude, ChatGPT, Grok Build, VS Code and other MCP apps to LearnHouse so they can build courses, edit pages and report on learners for you.
 - [AI for Students](https://docs.learnhouse.app/platform/ai/for-students.md): See how learners use Ask AI on an activity and Copilot or custom agents in Messages to get answers, summaries and flashcards from your LearnHouse courses.
 - [AI for Teachers](https://docs.learnhouse.app/platform/ai/for-teachers.md): Use LearnHouse AI tools to build courses: the AI Course Creator, AI Editor, Magic Blocks, quiz and task generation, images, narrated audio and captions.
 - [Analytics](https://docs.learnhouse.app/platform/analytics.md): Learn how LearnHouse analytics collects and stores learner activity, who can see it, and how to set retention and privacy for your organization.

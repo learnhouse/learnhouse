@@ -1,7 +1,7 @@
 'use client'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { ChatCircleDots, LockSimple, PaperPlaneRight, SignIn, UserPlus, Warning } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -19,6 +19,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { CommentCard } from './CommentCard'
 import { readDraft, writeDraft } from './communityUi'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
+import { COMMENTS_PAGE_SIZE, mergeCommentPages, nextCommentPage } from './threadState'
 
 interface CommentSectionProps {
   discussionUuid: string
@@ -30,7 +31,7 @@ interface CommentSectionProps {
   answerCommentId?: number | null
   /** Called with the updated thread after the answer changes. */
   onAnswerChange?: (_discussion: DiscussionWithAuthor) => void
-  /** Show this many replies first, then a "show more" button. All when unset. */
+  /** Show this many replies first, then a "show more" button. All loaded ones when unset. */
   pageSize?: number
 }
 
@@ -62,15 +63,20 @@ export function CommentSection({
   const canComment = isAuthenticated && isUserPartOfTheOrg
 
   const commentsKey = queryKeys.discussion.comments(discussionUuid, 1)
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: commentsKey,
-    queryFn: () => getComments(discussionUuid, 1, 100, null, accessToken),
+    queryFn: ({ pageParam }) => getComments(discussionUuid, pageParam, COMMENTS_PAGE_SIZE, null, accessToken),
+    initialPageParam: 1,
+    getNextPageParam: nextCommentPage,
     enabled: !!discussionUuid && session?.status !== 'loading',
     staleTime: 15_000,
   })
-  const comments: DiscussionCommentWithAuthor[] = useMemo(() => (Array.isArray(data) ? data : []), [data])
-  const setComments = (fn: (_c: DiscussionCommentWithAuthor[]) => DiscussionCommentWithAuthor[]) =>
-    queryClient.setQueryData<DiscussionCommentWithAuthor[]>(commentsKey, (old) => fn(Array.isArray(old) ? old : []))
+  const comments = useMemo(() => mergeCommentPages(data?.pages ?? []), [data])
+  const patchPages = (fn: (_pages: DiscussionCommentWithAuthor[][]) => DiscussionCommentWithAuthor[][]) =>
+    queryClient.setQueryData<InfiniteData<DiscussionCommentWithAuthor[], number>>(commentsKey, (old) => ({
+      pages: fn(old?.pages ?? [[]]),
+      pageParams: old?.pageParams ?? [1],
+    }))
 
   // Answer state follows the prop but updates at once when changed here.
   const [answerId, setAnswerId] = useState<number | null>(answerCommentId ?? null)
@@ -92,6 +98,10 @@ export function CommentSection({
   const [shown, setShown] = useState(pageSize ?? Infinity)
   const visibleComments = ordered.slice(0, shown)
   const hiddenCount = ordered.length - visibleComments.length
+  const showMore = () => {
+    setShown((n) => n + (pageSize ?? 10))
+    if (hiddenCount === 0) fetchNextPage()
+  }
 
   const toggleAnswer = async (comment: DiscussionCommentWithAuthor) => {
     const next = answerId === comment.id ? null : comment.id
@@ -134,7 +144,7 @@ export function CommentSection({
     try {
       const comment = await createComment(discussionUuid, { content: newComment.trim() }, accessToken)
       track(AnalyticsEvent.CommentPosted, { existing_comment_count: comments.length, is_locked: isLocked })
-      setComments((prev) => [...prev, comment])
+      patchPages((pages) => [...pages.slice(0, -1), [...pages[pages.length - 1], comment]])
       setNewComment('')
       writeDraft(replyDraftKey(discussionUuid), null)
       if (communityUuid) {
@@ -250,21 +260,27 @@ export function CommentSection({
               canChooseAnswer={canChooseAnswer}
               onToggleAnswer={() => toggleAnswer(comment)}
               onDeleted={(uuid) => {
-                setComments((prev) => prev.filter((c) => c.comment_uuid !== uuid))
+                patchPages((pages) => pages.map((page) => page.filter((c) => c.comment_uuid !== uuid)))
+                // Every later reply moved up one place, so the pages are read again.
+                queryClient.invalidateQueries({ queryKey: commentsKey })
                 if (comment.id === answerId) setAnswerId(null)
                 if (communityUuid) {
                   queryClient.invalidateQueries({ queryKey: ['community', communityUuid, 'discussions'] })
                 }
               }}
               onUpdated={(updated) =>
-                setComments((prev) => prev.map((c) => (c.comment_uuid === updated.comment_uuid ? updated : c)))
+                patchPages((pages) =>
+                  pages.map((page) => page.map((c) => (c.comment_uuid === updated.comment_uuid ? updated : c)))
+                )
               }
             />
           ))}
-          {hiddenCount > 0 && (
+          {(hiddenCount > 0 || hasNextPage) && (
             <div className="px-5 py-3 flex justify-center">
-              <Button size="sm" onClick={() => setShown((n) => n + (pageSize ?? 10))}>
-                {t('communities.learner.thread.more_replies', { count: hiddenCount })}
+              <Button size="sm" loading={isFetchingNextPage} onClick={showMore}>
+                {hiddenCount > 0
+                  ? t('communities.learner.thread.more_replies', { count: hiddenCount })
+                  : t('communities.learner.load_more')}
               </Button>
             </div>
           )}

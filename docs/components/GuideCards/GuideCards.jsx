@@ -44,7 +44,7 @@ const SETS = {
       icon: Robot,
       color: '#8b5cf6',
       title: 'Let an agent build it',
-      desc: 'Hand a coding agent (Claude Code, Cursor…) a ready-made spec and have it build the whole platform for you.',
+      desc: 'Hand a coding agent (Claude Code, Grok Build…) a ready-made spec and have it build the whole platform for you.',
     },
   ],
   // custom-features landing

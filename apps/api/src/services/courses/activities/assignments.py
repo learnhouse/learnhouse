@@ -15,13 +15,14 @@ try:
 except Exception:  # pragma: no cover - fallback if the optional dep is absent
     _regex = None
 from fastapi import HTTPException, Request, UploadFile
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy.exc import IntegrityError
 
 from src.db.courses.activities import Activity
 from src.db.courses.chapter_activities import ChapterActivity
+from src.db.courses.chapters import Chapter
 from src.db.courses.assignments import (
     Assignment,
     AssignmentCreate,
@@ -63,7 +64,7 @@ from src.security.rbac import (
     AccessAction,
 )
 from src.services.ai.rag.queue import index_activity
-from src.services.courses.activities.access import verify_activity_reader_access
+from src.services.courses.activities.access import load_lock_access, verify_activity_reader_access
 from src.services.courses.activities.uploads.sub_file import upload_submission_file
 from src.services.courses.activities.uploads.tasks_ref_files import (
     upload_reference_file,
@@ -205,9 +206,10 @@ def _is_assignment_past_due(assignment: Assignment) -> bool:
 
     due_date is stored as a free-form string. We parse it defensively: if it
     is empty or unparseable, we treat the deadline as NOT set (return False)
-    so a malformed value never locks students out. Comparison is done with a
-    naive ``datetime.now()`` to match the rest of this module (all timestamps
-    here are naive local-time strings produced by ``datetime.now()``).
+    so a malformed value never locks students out. A value with a UTC offset
+    is an exact instant; one without is compared with a naive
+    ``datetime.now()`` to match the rest of this module (all timestamps here
+    are naive local-time strings produced by ``datetime.now()``).
     """
     raw = getattr(assignment, "due_date", None)
     if not raw or not str(raw).strip():
@@ -217,15 +219,13 @@ def _is_assignment_past_due(assignment: Assignment) -> bool:
         parsed = datetime.fromisoformat(raw_str)
     except (ValueError, TypeError):
         return False
-    if parsed.tzinfo is not None:
-        parsed = parsed.replace(tzinfo=None)
     # A date-only deadline (e.g. "2026-06-12", produced by an HTML
     # <input type="date">) parses to midnight. The whole due day should still
     # count as on time, so treat a value with no time component as end-of-day
     # by shifting the cutoff to the following midnight.
     if "T" not in raw_str and ":" not in raw_str:
         parsed = parsed + timedelta(days=1)
-    return parsed < datetime.now()
+    return parsed < datetime.now(parsed.tzinfo)
 
 
 def _strip_answer_key(contents, keep_answer_keys: bool = False):
@@ -4556,6 +4556,69 @@ async def mark_activity_as_done_for_user(
     return {"message": "Activity marked as done for user"}
 
 
+async def visible_assignments(
+    request: Request,
+    courses: list[tuple[Course, bool]],
+    current_user: PublicUser | AnonymousUser | APITokenUser,
+    db_session: AsyncSession,
+) -> dict[int, list[Assignment]]:
+    """The assignments the caller may see in each course, by course id. The
+    caller has already authorized READ on every course, and says for each one
+    whether they are an instructor there.
+
+    Unpublished (draft) assignments are instructor-only: `Assignment.published`
+    was never consulted anywhere, so this enumerated every draft to anyone with
+    course READ, and the tasks endpoint then handed over next week's exam
+    questions. Answer keys are stripped separately, so this is
+    unreleased-content exposure rather than key exposure, but the parent
+    Activity's `published` flag is what hides drafts in navigation, and these
+    direct endpoints bypassed it.
+    """
+    visible: dict[int, list[Assignment]] = {course.id: [] for course, _ in courses}
+    course_by_id = {course.id: course for course, _ in courses}
+    taught = {course.id for course, is_instructor in courses if is_instructor}
+    assignments = (await db_session.execute(
+        select(Assignment).where(
+            Assignment.course_id.in_(list(course_by_id)),  # type: ignore[attr-defined]
+            or_(Assignment.published == True, Assignment.course_id.in_(taught)),  # type: ignore[attr-defined]  # noqa: E712
+        )
+    )).scalars().all()
+
+    # Learners only get assignments whose activity they may open (drafts,
+    # chapter/activity locks, paywall), the same gate as the single read. The
+    # parent chapters ride along for the lock check.
+    gated = {a.activity_id: course_by_id[a.course_id] for a in assignments if a.course_id not in taught}
+    activities: dict[int, tuple[Activity, Chapter | None]] = {}
+    if gated:
+        for activity, chapter in (await db_session.execute(
+            select(Activity, Chapter)
+            .outerjoin(ChapterActivity, ChapterActivity.activity_id == Activity.id)  # type: ignore[arg-type]
+            .outerjoin(Chapter, Chapter.id == ChapterActivity.chapter_id)  # type: ignore[arg-type]
+            .where(Activity.id.in_(list(gated)))  # type: ignore[union-attr]
+        )).all():
+            # In several chapters: the reader check picks one itself, as ever.
+            activities[activity.id] = (activity, None if activity.id in activities else chapter)
+        await load_lock_access(
+            [(activity, gated[activity.id], chapter) for activity, chapter in activities.values()],
+            current_user, db_session,
+        )
+
+    for assignment in assignments:
+        if assignment.course_id not in taught:
+            if assignment.activity_id not in activities:
+                continue
+            activity, chapter = activities[assignment.activity_id]
+            try:
+                await verify_activity_reader_access(
+                    request, activity, course_by_id[assignment.course_id], current_user, db_session,
+                    parent_chapter=chapter,
+                )
+            except HTTPException:
+                continue
+        visible[assignment.course_id].append(assignment)
+    return visible
+
+
 async def get_assignments_from_course(
     request: Request,
     course_uuid: str,
@@ -4575,40 +4638,12 @@ async def get_assignments_from_course(
     # RBAC check
     await authorize_assignment_access(request, db_session, current_user, course.course_uuid, AccessAction.READ)
 
-    # Get Assignments. Unpublished (draft) assignments are instructor-only:
-    # `Assignment.published` was never consulted anywhere, so this endpoint
-    # enumerated every draft to anyone with course READ, and the tasks endpoint
-    # then handed over next week's exam questions. Answer keys are stripped
-    # separately, so this is unreleased-content exposure rather than key
-    # exposure, but the parent Activity's `published` flag is what hides drafts
-    # in navigation, and these direct endpoints bypassed it.
-    statement = select(Assignment).where(Assignment.course_id == course.id)
     is_instructor = await _is_assignment_instructor(
         request, current_user, course.course_uuid, db_session
     )
-    if not is_instructor:
-        statement = statement.where(Assignment.published == True)  # noqa: E712
-    assignments = (await db_session.execute(statement)).scalars().all()
-
-    # Learners only get assignments whose activity they may open (drafts,
-    # chapter/activity locks, paywall), the same gate as the single read.
-    if not is_instructor:
-        activities = {
-            a.id: a for a in (await db_session.execute(
-                select(Activity).where(Activity.id.in_({x.activity_id for x in assignments}))  # type: ignore
-            )).scalars().all()
-        } if assignments else {}
-        readable = []
-        for assignment in assignments:
-            activity = activities.get(assignment.activity_id)
-            if activity is None:
-                continue
-            try:
-                await verify_activity_reader_access(request, activity, course, current_user, db_session)
-            except HTTPException:
-                continue
-            readable.append(assignment)
-        assignments = readable
+    assignments = (await visible_assignments(
+        request, [(course, is_instructor)], current_user, db_session
+    ))[course.id]
 
     # Instructors get a per-status submission tally on each row, from ONE
     # grouped query for the whole course, so the dashboard list can show what

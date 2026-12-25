@@ -1,13 +1,13 @@
 ---
-description: "Connect Claude, ChatGPT, Cursor, VS Code and other MCP apps to LearnHouse so they can build courses, edit pages and report on learners for you."
-seoTitle: "Connect Your LMS to ChatGPT, Claude and Cursor (MCP Server)"
+description: "Connect Claude, ChatGPT, Grok Build, VS Code and other MCP apps to LearnHouse so they can build courses, edit pages and report on learners for you."
+seoTitle: "Connect Your LMS to ChatGPT, Claude and Grok Build (MCP Server)"
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Connect AI Apps (MCP)
 
-LearnHouse works with AI apps that support the [Model Context Protocol](https://modelcontextprotocol.io), such as Claude, ChatGPT, Cursor, VS Code and Claude Code. Once connected, you can ask the app to list your courses, draft a course from an outline, rewrite a lesson, add a quiz, look up learners' progress, or find content by meaning.
+LearnHouse works with AI apps that support the [Model Context Protocol](https://modelcontextprotocol.io), such as Claude, ChatGPT, Grok Build, VS Code and Claude Code. Once connected, you can ask the app to list your courses, draft a course from an outline, rewrite a lesson, add a quiz, look up learners' progress, or find content by meaning.
 
 Connecting AI apps is available on every plan.
 
@@ -50,9 +50,9 @@ On a self-hosted instance it is your API address followed by `/mcp`.
 2. Paste the server URL.
 3. Sign in to LearnHouse when asked.
 
-### Cursor
+### Grok Build
 
-Add the server in **Settings > MCP**:
+Grok Build is the new name of Cursor. Open **Customize > MCPs**, click **New MCP Server** and add this to `~/.cursor/mcp.json`, which kept its old name:
 
 ```json
 {
@@ -94,7 +94,7 @@ The server also offers ready-made prompts that apps show as shortcuts: draft a c
 Apps can also attach LearnHouse items as context: the organization overview, a course outline, a page, an assignment, a learning path or a community (`learnhouse://course/{id}` and so on).
 
 <Callout type="info">
-Some apps limit how many tools they load (Cursor uses about 40). Add `?toolsets=essentials` to the server URL for course building and teaching only, `?toolsets=authoring` for writing and organizing content (courses, pages, course-wide tools, learning paths and the library), or `?toolsets=admin` for members and settings. You can also pick groups yourself with `?toolsets=courses,content` (any of `courses`, `content`, `build`, `teaching`, `advanced`, `paths`, `library`, `communities`, `playgrounds`, `boards`, `people`, `org`, `landing`, `integrations`). Search, context and reading tools are always included. Without the parameter the app gets `courses`, `content` and `build`; `?toolsets=all` lists every tool, and adding `&meta=off` drops `search_tools` for apps that list everything directly.
+Some apps limit how many tools they load. Add `?toolsets=essentials` to the server URL for course building and teaching only, `?toolsets=authoring` for writing and organizing content (courses, pages, course-wide tools, learning paths and the library), or `?toolsets=admin` for members and settings. You can also pick groups yourself with `?toolsets=courses,content` (any of `courses`, `content`, `build`, `teaching`, `advanced`, `paths`, `library`, `communities`, `playgrounds`, `boards`, `people`, `org`, `landing`, `integrations`). Search, context and reading tools are always included. Without the parameter the app gets `courses`, `content` and `build`; `?toolsets=all` lists every tool, and adding `&meta=off` drops `search_tools` for apps that list everything directly.
 </Callout>
 
 ## Scripts and automations

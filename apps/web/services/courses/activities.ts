@@ -3,6 +3,7 @@ import i18n from '@/lib/i18n'
 import {
   RequestBodyFormWithAuthHeader,
   RequestBodyWithAuthHeader,
+  errorHandling,
   getResponseMetadata,
 } from '@services/utils/ts/requests'
 
@@ -20,7 +21,7 @@ export async function createActivity(
     `${getAPIUrl()}activities/?coursechapter_id=${chapter_id}&org_id=${org_id}`,
     RequestBodyWithAuthHeader('POST', data, null, access_token)
   )
-  const res = await result.json()
+  const res = await errorHandling(result)
   return res
 }
 
@@ -167,7 +168,7 @@ export async function createExternalVideoActivity(
     `${getAPIUrl()}activities/external_video`,
     RequestBodyWithAuthHeader('POST', data, null, access_token)
   )
-  const res = await result.json()
+  const res = await errorHandling(result)
   return res
 }
 
@@ -265,7 +266,7 @@ export async function addUserGroupToActivity(
     `${getAPIUrl()}activities/${activity_uuid}/usergroups/${usergroup_uuid}`,
     RequestBodyWithAuthHeader('POST', null, null, access_token)
   )
-  return result.json()
+  return errorHandling(result)
 }
 
 export async function removeUserGroupFromActivity(
@@ -277,7 +278,7 @@ export async function removeUserGroupFromActivity(
     `${getAPIUrl()}activities/${activity_uuid}/usergroups/${usergroup_uuid}`,
     RequestBodyWithAuthHeader('DELETE', null, null, access_token)
   )
-  return result.json()
+  return errorHandling(result)
 }
 
 export async function updateHostedVideoActivity(

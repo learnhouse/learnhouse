@@ -148,7 +148,7 @@ export function createAssignmentsResource(http: HttpCore) {
     /**
      * Upload the file for a file task. Returns the stored file's id; save it
      * as the answer with `saveTaskSubmission(…, { taskSubmission: { fileUUID } })`.
-     * Rate limited per user. Sessions only.
+     * Rate limited per user. Sessions only. No timeout unless you pass `timeoutMs`.
      * `POST /api/v1/assignments/{assignment_uuid}/tasks/{assignment_task_uuid}/sub_file`
      */
     uploadTaskFile(
@@ -163,7 +163,13 @@ export function createAssignmentsResource(http: HttpCore) {
       return http.request<{ file_uuid: string }>(
         'POST',
         '/api/v1/assignments/{assignment_uuid}/tasks/{assignment_task_uuid}/sub_file',
-        { ...rest, params: { path: { assignment_uuid: assignmentUuid, assignment_task_uuid: taskUuid } }, body: form },
+        {
+          // A large file on a slow connection takes longer than the default.
+          timeoutMs: 0,
+          ...rest,
+          params: { path: { assignment_uuid: assignmentUuid, assignment_task_uuid: taskUuid } },
+          body: form,
+        },
       )
     },
     /**
