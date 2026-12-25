@@ -23,6 +23,7 @@ from src.services.podcasts.episodes import (
     create_episode,
     delete_episode,
     get_episode,
+    get_episode_titles,
     get_episodes_by_podcast,
     reorder_episodes,
     _user_can_view_unpublished_episode,
@@ -918,6 +919,27 @@ class TestEpisodesService:
                     db,
                 )
         assert audio_exc.value.status_code == 400
+
+    @pytest.mark.asyncio
+    async def test_episode_titles_of_a_list(self, db, org, admin_user, anonymous_user):
+        podcast = await _make_podcast(db, org, podcast_uuid="podcast_titles")
+        await _make_episode(db, podcast, org, id=20, episode_uuid="episode_out", title="Out", published=True)
+        await _make_episode(db, podcast, org, id=21, episode_uuid="episode_draft", title="Draft", published=False)
+
+        async def titles(user):
+            return {e.title for e in (await get_episode_titles([podcast], db, user))[podcast.id]}
+
+        assert await titles(admin_user) == {"Out", "Draft"}
+        assert await titles(anonymous_user) == {"Out"}
+        assert await get_episode_titles([], db, admin_user) == {}
+        with patch("src.services.podcasts.episodes._podcasts_enabled", new=AsyncMock(return_value=False)):
+            with pytest.raises(HTTPException) as off:
+                await titles(admin_user)
+        assert off.value.status_code == 404
+
+        with patch("src.services.podcasts.episodes.check_resource_access", new_callable=AsyncMock):
+            listed = await get_episodes_by_podcast(None, podcast.id, db, anonymous_user, include_unpublished=True)
+        assert [e.title for e in listed] == ["Out"]
 
     @pytest.mark.asyncio
     async def test_episode_helper_and_missing_branch_paths(

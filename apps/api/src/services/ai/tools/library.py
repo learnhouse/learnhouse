@@ -21,6 +21,7 @@ from src.db.folders.folders import Folder, FolderCreate, FolderUpdate
 from src.security.auth import resolve_acting_user_id
 from src.security.org_auth import require_org_role_permission
 from src.security.rbac import AccessAction, check_resource_access
+from src.security.rbac.resource_access import prime_resource_access
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.results import Paging
@@ -123,10 +124,10 @@ async def _root_folders(ctx: ToolContext) -> list[Folder]:
         statement = statement.where(Folder.public == True)  # noqa: E712
     sort_mode = await _get_folders_sort_mode(ctx.db_session, ctx.org.id)
     rows = (await ctx.db_session.execute(_apply_folder_sort(statement, sort_mode))).scalars().all()
-    return [
-        f for f in rows
-        if not include_private or await _can_read(ctx.request, ctx.user, ctx.db_session, f.folder_uuid)
-    ]
+    if not include_private:
+        return list(rows)
+    await prime_resource_access(ctx.request, ctx.db_session, ctx.user, rows, "folder_uuid")
+    return [f for f in rows if await _can_read(ctx.request, ctx.user, ctx.db_session, f.folder_uuid)]
 
 
 async def _load_resource(ctx: ToolContext, resource_uuid: str) -> tuple[str, dict]:
