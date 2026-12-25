@@ -87,6 +87,8 @@ const SOURCE = ['app', 'components', 'hooks', 'lib', 'locales', 'services', 'sty
 const SOURCE_FILE = /\.(tsx?|jsx?|mjs|css|json)$/
 
 function sourceFiles(webDir, rel) {
+  // Written by scripts/split-en-locale.js, and different with the Enterprise code.
+  if (rel === 'locales/generated') return []
   const full = path.join(webDir, rel)
   const stat = fs.statSync(full, { throwIfNoEntry: false })
   if (!stat) return []
@@ -103,11 +105,24 @@ function sourceChecksum(webDir = WEB_DIR) {
   return hash.digest('hex').slice(0, 8)
 }
 
-/** Writes public/attribution.json: how many problems, and the source checksum. */
+// `next start` loads next.config.js too, where public/ can be read-only: a file
+// that is already right is left alone, and a failed write never stops the site.
+function writePublic(webDir, name, text) {
+  if (read(webDir, path.join('public', name)) === text) return
+  try {
+    fs.mkdirSync(path.join(webDir, 'public'), { recursive: true })
+    fs.writeFileSync(path.join(webDir, 'public', name), text, 'utf8')
+  } catch (error) {
+    console.warn(`[attribution] public/${name} could not be written: ${error.message}`)
+  }
+}
+
+/** Writes public/attribution.json: how many files changed, and the source checksum. */
 function writeReport(webDir = WEB_DIR, problems = checkAttribution(webDir)) {
-  const report = { changed: problems.length, source: sourceChecksum(webDir) }
-  fs.mkdirSync(path.join(webDir, 'public'), { recursive: true })
-  fs.writeFileSync(path.join(webDir, 'public', 'attribution.json'), `${JSON.stringify(report)}\n`, 'utf8')
+  // Each problem starts with its file; one file can have two.
+  const changed = new Set(problems.map((problem) => problem.split(' ')[0])).size
+  const report = { changed, source: sourceChecksum(webDir) }
+  writePublic(webDir, 'attribution.json', `${JSON.stringify(report)}\n`)
   return report
 }
 
@@ -115,8 +130,7 @@ function writeReport(webDir = WEB_DIR, problems = checkAttribution(webDir)) {
 function writeGuard(webDir = WEB_DIR) {
   const source = read(webDir, GUARD)
   if (source === null) return false
-  fs.mkdirSync(path.join(webDir, 'public'), { recursive: true })
-  fs.writeFileSync(path.join(webDir, 'public', 'attribution.js'), source, 'utf8')
+  writePublic(webDir, 'attribution.js', source)
   return true
 }
 
