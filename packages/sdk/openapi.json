@@ -5305,6 +5305,83 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by department (people data)",
+              "title": "Department"
+            },
+            "description": "Filter by department (people data)"
+          },
+          {
+            "name": "manager_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this manager's direct and indirect reports",
+              "title": "Manager Id"
+            },
+            "description": "Only this manager's direct and indirect reports"
+          },
+          {
+            "name": "no_manager",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only members without a manager",
+              "default": false,
+              "title": "No Manager"
+            },
+            "description": "Only members without a manager"
+          },
+          {
+            "name": "my_reports",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only the caller's direct and indirect reports",
+              "default": false,
+              "title": "My Reports"
+            },
+            "description": "Only the caller's direct and indirect reports"
+          },
+          {
+            "name": "attribute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5,
+              "description": "Custom people attribute filters, as key=value",
+              "default": [],
+              "title": "Attribute"
+            },
+            "description": "Custom people attribute filters, as key=value"
           }
         ],
         "responses": {
