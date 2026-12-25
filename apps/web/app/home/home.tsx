@@ -41,6 +41,7 @@ import {
   DialogFooter,
 } from '@components/ui/dialog'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 
 const noSubscription = () => () => {}
 
@@ -358,15 +359,18 @@ function OrgRow({ org, access_token, info }: { org: any; access_token: string; i
     setLeaving(true)
     setError(null)
     try {
-      await leaveOrg(org.id, access_token)
+      const res = await leaveOrg(org.id, access_token)
+      if (!res.success) throw res
       await queryClient.invalidateQueries({ queryKey: ['orgs', 'user'] })
       setLeaveOpen(false)
     } catch (e: any) {
       setError(
-        e?.data?.detail ||
+        getErrorMessage(
+          e?.data?.detail,
           t('common.leave_organization_error', {
             defaultValue: 'Could not leave this organization. Please try again.',
           })
+        )
       )
     } finally {
       setLeaving(false)

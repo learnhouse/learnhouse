@@ -6,6 +6,7 @@ import rehypeHighlight from 'rehype-highlight'
 import { WarningCircle, ArrowClockwise, FloppyDisk, MarkdownLogo, SpinnerGap } from '@phosphor-icons/react'
 import { updateActivity } from '@services/courses/activities'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import i18n from '@/lib/i18n'
@@ -65,6 +66,9 @@ function MarkdownActivity({ activity, editable = false, style }: MarkdownActivit
   // Editable state
   const [editUrl, setEditUrl] = useState(markdownUrl)
   const [saving, setSaving] = useState(false)
+  // The activity prop keeps the URL the editor opened with.
+  const [savedUrl, setSavedUrl] = useState<string | null>(null)
+  const currentUrl = savedUrl ?? markdownUrl
 
   const fetchMarkdown = useCallback(async (url: string) => {
     if (!url) {
@@ -93,50 +97,48 @@ function MarkdownActivity({ activity, editable = false, style }: MarkdownActivit
   }, [])
 
   useEffect(() => {
-    fetchMarkdown(markdownUrl)
-  }, [markdownUrl, fetchMarkdown])
+    fetchMarkdown(currentUrl)
+  }, [currentUrl, fetchMarkdown])
 
   const handleSaveUrl = async () => {
     if (!editUrl.trim()) return
     setSaving(true)
     try {
-      await updateActivity(
+      const res = await updateActivity(
         { content: { markdown_url: editUrl.trim() } },
         activity.activity_uuid,
         access_token
       )
+      if (!res.success) throw res
       toast.success(t('activities.markdown_activity.updated'))
-      fetchMarkdown(editUrl.trim())
-    } catch {
-      toast.error(t('activities.markdown_activity.update_failed'))
+      setSavedUrl(editUrl.trim())
+    } catch (error: any) {
+      toast.error(getErrorMessage(error?.data?.detail, t('activities.markdown_activity.update_failed')))
     } finally {
       setSaving(false)
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <SpinnerGap size={32} className="animate-spin text-gray-400" />
-      </div>
-    )
-  }
+  const status = loading ? (
+    <div className="flex items-center justify-center py-20">
+      <SpinnerGap size={32} className="animate-spin text-gray-400" />
+    </div>
+  ) : error ? (
+    <div className="flex flex-col items-center justify-center py-20 gap-4">
+      <WarningCircle size={40} className="text-red-400" />
+      <p className="text-sm text-gray-600">{error}</p>
+      <button
+        onClick={() => fetchMarkdown(currentUrl)}
+        className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+      >
+        <ArrowClockwise size={16} />
+        {t('common.retry')}
+      </button>
+    </div>
+  ) : null
 
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <WarningCircle size={40} className="text-red-400" />
-        <p className="text-sm text-gray-600">{error}</p>
-        <button
-          onClick={() => fetchMarkdown(markdownUrl)}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <ArrowClockwise size={16} />
-          {t('common.retry')}
-        </button>
-      </div>
-    )
-  }
+  // In the editor the URL field stays, so a URL that fails can be corrected.
+  if (status && !editable) return status
 
   return (
     <div className="w-full px-1 py-2 sm:px-6 sm:py-6" style={style}>
@@ -152,7 +154,7 @@ function MarkdownActivity({ activity, editable = false, style }: MarkdownActivit
           />
           <button
             onClick={handleSaveUrl}
-            disabled={saving || editUrl.trim() === markdownUrl}
+            disabled={saving || editUrl.trim() === currentUrl}
             className="inline-flex items-center gap-2 h-9 px-4 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 flex-shrink-0"
           >
             {saving ? (
@@ -165,11 +167,13 @@ function MarkdownActivity({ activity, editable = false, style }: MarkdownActivit
         </div>
       )}
 
-      <div className="markdown-body" style={style ? { backgroundColor: 'transparent', color: 'inherit' } : undefined}>
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
-          {markdown || ''}
-        </ReactMarkdown>
-      </div>
+      {status ?? (
+        <div className="markdown-body" style={style ? { backgroundColor: 'transparent', color: 'inherit' } : undefined}>
+          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+            {markdown || ''}
+          </ReactMarkdown>
+        </div>
+      )}
     </div>
   )
 }

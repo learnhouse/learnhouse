@@ -15,6 +15,7 @@ import { useShortcut } from '@/lib/shortcuts/ShortcutsContext'
 import { Keys } from '@components/Objects/Shortcuts/Kbd'
 import { applyForContributor } from '@services/courses/courses'
 import toast from 'react-hot-toast'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useContributorStatus } from '../../../../hooks/useContributorStatus'
 import CourseProgress from '../CourseProgress/CourseProgress'
 import { useOrg, useOrgMembership } from '@components/Contexts/OrgContext'
@@ -249,14 +250,15 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
         message: "I would like to contribute to this course."
       }
 
-      await applyForContributor('course_' + courseuuid, data, session.data?.tokens?.access_token)
+      const res = await applyForContributor('course_' + courseuuid, data, session.data?.tokens?.access_token)
+      if (!res.success) throw res
       await revalidateTags(['courses'], orgslug)
       await refetch()
       track(AnalyticsEvent.ContributorApplicationSubmitted, { course_uuid: cleanCourseUuid })
       toast.success(t('courses.contributor_application_success'), { id: loadingToast })
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to apply as contributor:', error)
-      toast.error(t('courses.contributor_application_error'), { id: loadingToast })
+      toast.error(getErrorMessage(error?.data?.detail, t('courses.contributor_application_error')), { id: loadingToast })
     } finally {
       setIsContributeLoading(false)
     }

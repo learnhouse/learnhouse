@@ -5,6 +5,8 @@ import { useLHSession } from '@components/Contexts/LHSessionContext';
 import AssignmentBoxUI from '@components/Objects/Activities/Assignment/AssignmentBoxUI';
 import { answerInputClass } from '@components/Objects/Activities/Assignment/assignmentUI'
 import { getAssignmentTask, getAssignmentTaskSubmissionsUser, handleAssignmentTaskSubmission, updateAssignmentTask } from '@services/courses/assignments';
+import { getErrorMessage } from '@services/utils/ts/errorMessage';
+import { orFailed } from '@services/utils/ts/requests';
 import { Check, Info, Minus, Plus, PlusCircle, X, TextT } from '@phosphor-icons/react'
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -170,7 +172,7 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
                 questions,
             },
         };
-        const res = await updateAssignmentTask(values, assignmentTaskState.assignmentTask.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token);
+        const res = await orFailed(updateAssignmentTask(values, assignmentTaskState.assignmentTask.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token));
         if (res.success) {
             assignmentTaskStateHook({
                 type: 'reload',
@@ -178,7 +180,7 @@ function TaskFormObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskFor
             toast.success(t('dashboard.assignments.editor.toasts.task_saved'));
         } else {
             console.error('Save error:', res);
-            toast.error(t('dashboard.assignments.editor.toasts.task_save_error'));
+            toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_save_error')));
         }
     };
 
