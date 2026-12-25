@@ -27654,6 +27654,11 @@ export interface components {
              * @default 0
              */
             course_total_steps?: number;
+            /**
+             * Course Completed Steps
+             * @default 0
+             */
+            course_completed_steps?: number;
             /** Steps */
             steps?: components["schemas"]["TrailStep"][];
         };

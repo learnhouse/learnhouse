@@ -80726,6 +80726,11 @@
             "title": "Course Total Steps",
             "default": 0
           },
+          "course_completed_steps": {
+            "type": "integer",
+            "title": "Course Completed Steps",
+            "default": 0
+          },
           "steps": {
             "items": {
               "$ref": "#/components/schemas/TrailStep"
