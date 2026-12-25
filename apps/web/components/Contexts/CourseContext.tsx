@@ -67,9 +67,10 @@ export const useDebounceManager = () => debounceManager
 export interface CourseState {
   courseStructure: any
   // The outline before the moves that wait for Save, or null without any.
-  outlineBase: any[] | null
-  // Counts the edits, so a save only settles the ones it has sent.
-  edits: number
+  outlineBase?: any[] | null
+  // Counts the edits, so a save only settles the ones it has sent. Both are
+  // optional: a read-only provider has nothing to save.
+  edits?: number
   pendingChanges: Partial<any> // Track pending changes separately
   unsyncedChanges: Partial<any> // Immediate changes not yet debounce-merged into courseStructure
   isSaved: boolean
@@ -325,7 +326,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
         courseStructure: { ...state.courseStructure, chapters: action.payload },
         outlineBase: state.outlineBase ?? state.courseStructure.chapters,
         isSaved: false,
-        edits: state.edits + 1,
+        edits: (state.edits ?? 0) + 1,
       }
 
     case 'updateField':
@@ -336,7 +337,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
           [action.payload.field]: action.payload.value,
         },
         isSaved: false,
-        edits: state.edits + 1,
+        edits: (state.edits ?? 0) + 1,
       }
 
     case 'patchStructure':
@@ -433,7 +434,7 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       return { ...state, isSaved: true, pendingChanges: {}, unsyncedChanges: {}, outlineBase: null }
 
     case 'setIsNotSaved':
-      return { ...state, isSaved: false, edits: state.edits + 1 }
+      return { ...state, isSaved: false, edits: (state.edits ?? 0) + 1 }
 
     case 'setIsLoaded':
       return { ...state, isLoading: false }
