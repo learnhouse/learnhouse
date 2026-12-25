@@ -20,8 +20,7 @@ export const RENDERABLE_ACTIVITY_TYPES = ['TYPE_DYNAMIC', 'TYPE_VIDEO', 'TYPE_DO
 export function StandaloneCourseProvider({ children, course }: { children: ReactNode; course: any }) {
   const minimalState = {
     courseStructure: course,
-    outlineBase: null,
-    edits: 0,
+    courseOrder: null,
     pendingChanges: {},
     unsyncedChanges: {},
     isSaved: true,
