@@ -31490,7 +31490,7 @@
       "start_template": "Şablonla başla",
       "start_template_desc": "{{template}} web sitesini adınla yayınlıyor ve düzenleyebileceğin bir ilk kurs taslağı ekliyoruz.",
       "start_blank": "Boş başla",
-      "start_blank_desc": "Boş bir akademi. Kurulum listesi gerisinde sana yol gösterir.",
+      "start_blank_desc": "Boş bir akademi, ilk kursun için hazır.",
       "trial_note_after": "Kart gerekmez. Sonrasında bu planla devam edebilir, başka bir plan seçebilir veya Ücretsiz planda kalabilirsiniz.",
       "trial_note": "{{days}} gün boyunca {{plan}} planını ücretsiz kullanıyorsunuz.",
       "just_created": "{{name}} az önce oluşturuldu.",

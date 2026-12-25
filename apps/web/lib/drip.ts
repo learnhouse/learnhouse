@@ -110,6 +110,44 @@ export function planRules(
   return kind === 'steady' ? everyInterval(plain, options.every ?? 1, options.unit ?? 'weeks') : plain
 }
 
+/** The longest pace that still gives every chapter a day of its own. */
+export function maxPace(chapters: number, unit: 'days' | 'weeks'): number {
+  const days = Math.floor(MAX_DELAY_DAYS / Math.max(1, chapters - 1))
+  return Math.min(365, Math.max(1, unit === 'weeks' ? Math.floor(days / 7) : days))
+}
+
+/**
+ * The rules for the course's chapters as they are now, in their order: some may
+ * have moved, come or gone since the rules were set. A rule goes with its
+ * chapter, and a chapter without one here keeps the `rule` it came with. A plan
+ * that was picked (`plan`) is laid out again from the first chapter instead: it
+ * is about places, not about these chapters. A required chapter that was deleted
+ * is dropped: it holds nobody back, and the API refuses it.
+ */
+export function rulesFor(
+  now: { chapter_uuid: string; name: string; rule?: Partial<DripRule> | null }[],
+  rows: { chapter_uuid: string; name: string; rule: DripRule }[],
+  plan: PlanKind | null = null
+): { chapter_uuid: string; name: string; rule: DripRule }[] {
+  const byChapter = new Map(rows.map((row) => [row.chapter_uuid, row.rule]))
+  const exists = new Set(now.map((c) => c.chapter_uuid))
+  const own = now.map((c) => {
+    const rule = normalizeRule(byChapter.get(c.chapter_uuid) ?? c.rule)
+    return { ...rule, require_chapters: rule.require_chapters.filter((uuid) => exists.has(uuid)) }
+  })
+  const same = now.length === rows.length && now.every((c, i) => c.chapter_uuid === rows[i].chapter_uuid)
+  const set = rows.map((row) => row.rule)
+  const rules =
+    !plan || plan === 'each' || same
+      ? own
+      : planRules(plan, own, {
+          every: Math.min(paceStep(set) || 7, Math.floor(MAX_DELAY_DAYS / Math.max(1, now.length - 1))),
+          unit: 'days',
+          wait: !!set[1]?.require_previous,
+        })
+  return now.map((c, i) => ({ chapter_uuid: c.chapter_uuid, name: c.name, rule: rules[i] }))
+}
+
 /** A date rule still waiting for its date opens right away; the API refuses it even with the schedule off. */
 export function withoutEmptyDates(rules: DripRule[]): DripRule[] {
   return rules.map((rule) => (rule.mode === 'date' && !rule.release_at ? { ...rule, mode: 'immediate' } : rule))

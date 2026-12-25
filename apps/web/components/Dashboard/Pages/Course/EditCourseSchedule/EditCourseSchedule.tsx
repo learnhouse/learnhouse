@@ -1,7 +1,7 @@
 'use client'
 
 import type { TFunction } from 'i18next'
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BellRinging, CalendarBlank, CaretDown, Check, Flag, LockSimple, Star, Users } from '@phosphor-icons/react'
@@ -22,11 +22,13 @@ import {
   MAX_DELAY_DAYS,
   PlanKind,
   fromLocalInput,
+  maxPace,
   normalizeRule,
   paceStep,
   planKind,
   planRules,
   releaseDate,
+  rulesFor,
   toLocalInput,
   withoutEmptyDates,
 } from '@/lib/drip'
@@ -178,8 +180,19 @@ function ScheduleEditor(props: {
 
   // The schedule is a draft in the editor save store: the header Save sends it,
   // and it survives switching tabs.
-  type ScheduleDraft = { settings: DripSettings; chapters: ChapterRow[] }
-  const fromServer = useMemo<ScheduleDraft>(
+  type ScheduleDraft = {
+    settings: DripSettings
+    chapters: ChapterRow[]
+    // The plan picked in this draft, null while nobody picked one. Rules set by
+    // hand can look like a steady pace: only this says which it is.
+    plan: PlanKind | null
+    // Rules set chapter by chapter, by chapter: looking at another plan replaces
+    // them in the draft, and coming back brings them back.
+    kept: Record<string, DripRule> | null
+    // Whether those rules were changed by hand here.
+    edited: boolean
+  }
+  const fromServer = useMemo<Pick<ScheduleDraft, 'settings' | 'chapters'>>(
     () => ({
       settings: { ...DEFAULT_DRIP_SETTINGS, ...props.schedule.settings },
       chapters: (Array.isArray(props.schedule.chapters) ? props.schedule.chapters : []).map((c) => ({
@@ -193,34 +206,55 @@ function ScheduleEditor(props: {
   const draft = useSectionDraft<ScheduleDraft>('schedule', {
     label: t('dashboard.courses.settings.tabs.schedule', 'Schedule'),
     tab: 'schedule',
-    validate: (value: ScheduleDraft) => scheduleError(value, t),
+    validate: (value: ScheduleDraft) => {
+      // A chapter deleted since, on another tab, has nothing left to ask.
+      const [latest] = queryClient
+        .getQueryCache()
+        .findAll({ queryKey: queryKeys.courses.meta(cleanUuid) })
+        .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)
+      const now = (latest?.state.data as any)?.chapters
+      const chapters = now ? value.chapters.filter((row) => now.some((c: any) => c.chapter_uuid === row.chapter_uuid)) : value.chapters
+      return scheduleError({ ...value, chapters }, t)
+    },
     save: async (value: ScheduleDraft) => {
-      const res = await updateDripSchedule(
-        courseUuid,
-        {
-          settings: value.settings,
-          chapters: value.chapters.map((c) => ({ chapter_uuid: c.chapter_uuid, rule: c.rule })),
-        },
-        access_token
-      )
-      if (!res.success) {
-        throw new Error(
+      // The outline is saved just before this, maybe from another tab: the
+      // rules go to the chapters it has now, in the order it has now.
+      const failed = (res: any) =>
+        new Error(
           typeof res.data?.detail === 'string'
             ? res.data.detail
             : t('dashboard.courses.schedule.toasts.save_error', 'Could not save the schedule')
         )
-      }
+      const now = await getDripSchedule(courseUuid, access_token)
+      if (!now.success) throw failed(now)
+      const rows = rulesFor(now.data.chapters, value.chapters, value.plan)
+      const problem = scheduleError({ settings: value.settings, chapters: rows }, t)
+      if (problem) throw new Error(problem)
+      const res = await updateDripSchedule(
+        courseUuid,
+        {
+          settings: value.settings,
+          chapters: rows.map((c) => ({ chapter_uuid: c.chapter_uuid, rule: c.rule })),
+        },
+        access_token
+      )
+      if (!res.success) throw failed(res)
       queryClient.setQueryData(['course', cleanUuid, 'drip'], res.data)
     },
   })
-  const current = draft.value ?? fromServer
-  const { settings, chapters } = current
   const setDraft = draft.set
   const P = 'dashboard.courses.schedule.plan'
   const org = useOrg() as any
   const course = useCourse() as any
-  // The chapters themselves: their emoji and what is inside.
+  // The chapters themselves: their emoji and what is inside. In the order they
+  // have on the Content tab, even when that still waits for Save.
   const outline: any[] = course?.courseStructure?.chapters ?? []
+  const { settings, chapters: set } = draft.value ?? fromServer
+  const { plan = null, kept = null, edited = false } = draft.value ?? {}
+  // Rules already saved are shown as they are; a plan picked here is laid out.
+  const chapters: ChapterRow[] = outline.length
+    ? rulesFor(outline.map((c) => ({ ...c, rule: c.drip_rule })), set, plan)
+    : set
   const rules = chapters.map((c) => c.rule)
   // With the schedule off, a start date kept from before means nothing: the
   // course is open to whoever joins.
@@ -230,7 +264,7 @@ function ScheduleEditor(props: {
   // Chosen by hand, the plan stays "chapter by chapter" even while its rules
   // still look like one of the others.
   const [byHand, setByHand] = useState(false)
-  const kind: PlanKind = settings.enabled && byHand ? 'each' : planKind(settings.enabled, rules)
+  const kind: PlanKind = settings.enabled && (byHand || plan === 'each') ? 'each' : planKind(settings.enabled, rules)
 
   const step = paceStep(rules)
   const [pickedUnit, setPickedUnit] = useState<'days' | 'weeks'>(() => (step && step % 7 ? 'days' : 'weeks'))
@@ -247,52 +281,54 @@ function ScheduleEditor(props: {
     staleTime: 60_000,
   })
 
-  const update = (patch: Partial<DripSettings>, nextRules: DripRule[] = rules) =>
+  const update = (
+    patch: Partial<DripSettings>,
+    nextRules: DripRule[] = rules,
+    picked: Partial<Pick<ScheduleDraft, 'plan' | 'kept' | 'edited'>> = {}
+  ) =>
     setDraft({
+      plan,
+      kept,
+      edited,
+      ...picked,
       settings: { ...settings, ...patch },
       chapters: chapters.map((row, i) => ({ ...row, rule: nextRules[i] })),
     })
 
   const updateRule = (index: number, patch: Partial<DripRule>) => {
     setByHand(true)
-    edited.current = true
-    update({}, rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)))
+    update({}, rules.map((rule, i) => (i === index ? { ...rule, ...patch } : rule)), { plan: 'each', edited: true })
   }
 
-  // Rules set chapter by chapter, by chapter: looking at another plan replaces
-  // them in the draft, and coming back brings them back.
-  const kept = useRef<Record<string, DripRule> | null>(null)
-  // Rules set by hand can still look like a steady pace.
-  const edited = useRef(false)
+  // What to keep of the rules on screen before another plan replaces them.
   const keepRules = () => {
-    if (planKind(true, rules) === 'each' || (kind === 'each' && edited.current)) kept.current = Object.fromEntries(chapters.map((c) => [c.chapter_uuid, c.rule]))
-    else if (kind === 'each') kept.current = null
+    if (planKind(true, rules) === 'each' || (kind === 'each' && edited)) return Object.fromEntries(chapters.map((c) => [c.chapter_uuid, c.rule]))
+    return kind === 'each' ? null : kept
   }
 
   const choose = (next: PlanKind) => {
     if (next === kind) return
     setByHand(next === 'each')
     if (next === 'each') {
-      edited.current = !!kept.current
-      update({ enabled: true, anchor }, chapters.map((c) => kept.current?.[c.chapter_uuid] ?? c.rule))
+      update({ enabled: true, anchor }, chapters.map((c) => kept?.[c.chapter_uuid] ?? c.rule), { plan: next, edited: !!kept })
       return
     }
-    keepRules()
+    const picked = { plan: next, kept: keepRules() }
     // Everything at once, for each learner, is simply no schedule. A course
     // that opens on a date keeps its date.
-    if (next === 'all' && own) update({ enabled: false, anchor }, withoutEmptyDates(rules))
-    else update({ enabled: true, anchor }, planRules(next, rules, { every: 1, unit: 'weeks' }))
+    if (next === 'all' && own) update({ enabled: false, anchor }, withoutEmptyDates(rules), { ...picked, plan: null })
+    else update({ enabled: true, anchor }, planRules(next, rules, { every: 1, unit: 'weeks' }), picked)
   }
 
   const setPace = (amount: number, nextUnit: 'days' | 'weeks', wait: boolean = waiting) => {
     setPickedUnit(nextUnit)
-    update({}, planRules('steady', rules, { every: amount, unit: nextUnit, wait }))
+    update({}, planRules('steady', rules, { every: Math.min(amount, maxPace(rules.length, nextUnit)), unit: nextUnit, wait }), { plan: 'steady' })
   }
 
   const setAnchor = (next: DripAnchor) => {
     if (kind !== 'all') return update({ anchor: next })
-    keepRules()
-    update({ anchor: next, enabled: next === 'fixed_date' }, planRules('all', rules))
+    const on = next === 'fixed_date'
+    update({ anchor: next, enabled: on }, planRules('all', rules), { plan: on ? 'all' : null, kept: keepRules() })
   }
 
   const toggleEarlyAccess = (uuid: string) => {
@@ -338,7 +374,7 @@ function ScheduleEditor(props: {
               <span>{t(`${P}.every`, 'A new chapter opens every')}</span>
               <NumberInput
                 value={every}
-                max={365}
+                max={maxPace(chapters.length, unit)}
                 onChange={(value) => setPace(value, unit)}
                 className="w-14"
                 aria-label={t('dashboard.courses.schedule.interval.amount', 'Interval')}

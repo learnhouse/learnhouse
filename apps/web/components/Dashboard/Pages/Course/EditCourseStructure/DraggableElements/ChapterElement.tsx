@@ -5,13 +5,7 @@ import React from 'react'
 import { Draggable, Droppable } from '@hello-pangea/dnd'
 import ActivityElement from './ActivityElement'
 import NewActivityButton from '../Buttons/NewActivityButton'
-import {
-  addUserGroupToChapter,
-  deleteChapter,
-  getChapterUserGroups,
-  removeUserGroupFromChapter,
-  updateChapter,
-} from '@services/courses/chapters'
+import { addUserGroupToChapter, deleteChapter, getChapterUserGroups, removeUserGroupFromChapter, updateChapter, updateCourseOrderStructure } from '@services/courses/chapters'
 import LockPopover, { LockType } from './LockPopover'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
@@ -24,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { getUriWithOrg } from '@services/config/config'
 import { normalizeRule } from '@/lib/drip'
+import { outlineOrder } from '@/lib/courseOutline'
 import { ROW_TOOLS } from '../../courseEditorUi'
 import type { ActivitySelection } from '../useActivitySelection'
 import {
@@ -81,12 +76,19 @@ function ChapterElement(props: ChapterElementProps) {
 
   const deleteChapterUI = async () => {
     try {
-      await deleteChapter(props.chapter.id, access_token)
+      // The server deletes what it has in this chapter: tell it first about an
+      // activity that was moved out of here and still waits for Save.
+      if (course.outlineBase) {
+        await updateCourseOrderStructure(props.course_uuid, outlineOrder(course.courseStructure.chapters, course.outlineBase), access_token)
+      }
+      // And only what is on screen may go: with anything else in it, nothing does.
+      await deleteChapter(props.chapter.id, access_token, activities.map((a: any) => a.id))
       await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
       await revalidateTags(['courses'], props.orgslug)
       router.refresh()
-    } catch {
-      toast.error(t('common.error_request'))
+    } catch (error: any) {
+      toast.error(error?.status === 409 ? error.message : t('common.error_request'))
+      queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
     }
   }
 

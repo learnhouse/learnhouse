@@ -40,9 +40,9 @@ function useTaskFieldSave() {
         setSaving(field)
         setSavedField(null)
         // Only the field that changed: the others may be older than what was just
-        // saved. Every task is graded out of 100; the API still expects the value.
+        // saved, and sending the points again regrades what was handed in.
         const res = await orFailed(updateAssignmentTask(
-            { [field]: value, max_grade_value: 100 },
+            { [field]: value },
             task.assignment_task_uuid,
             assignment.assignment_object.assignment_uuid,
             access_token

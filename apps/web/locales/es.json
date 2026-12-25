@@ -32131,7 +32131,7 @@
       "start_template": "Empezar con una plantilla",
       "start_template_desc": "Publicamos el sitio web {{template}} con tu nombre y añadimos un borrador de primer curso que puedes editar.",
       "start_blank": "Empezar en blanco",
-      "start_blank_desc": "Una academia vacía. La lista de configuración te guía en el resto.",
+      "start_blank_desc": "Una academia vacía, lista para tu primer curso.",
       "trial_note_after": "No hace falta tarjeta. Después puedes conservarlo, elegir otro plan o quedarte en Gratis.",
       "trial_note": "Tienes {{days}} días de {{plan}}, gratis.",
       "just_created": "Acabas de crear {{name}}.",

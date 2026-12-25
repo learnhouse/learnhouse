@@ -31445,7 +31445,7 @@
       "start_template": "Bắt đầu từ mẫu",
       "start_template_desc": "Chúng tôi xuất bản trang web {{template}} mang tên bạn và thêm bản nháp khóa học đầu tiên để bạn chỉnh sửa.",
       "start_blank": "Bắt đầu trống",
-      "start_blank_desc": "Một học viện trống. Danh sách thiết lập sẽ hướng dẫn phần còn lại.",
+      "start_blank_desc": "Một học viện trống, sẵn sàng cho khóa học đầu tiên của bạn.",
       "trial_note_after": "Không cần thẻ. Sau đó, bạn có thể giữ gói này, chọn gói khác hoặc ở lại gói Miễn phí.",
       "trial_note": "Bạn được dùng {{plan}} miễn phí trong {{days}} ngày.",
       "just_created": "Bạn vừa tạo {{name}}.",

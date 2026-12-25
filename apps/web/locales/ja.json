@@ -31448,7 +31448,7 @@
       "start_template": "テンプレートから始める",
       "start_template_desc": "あなたの名前で {{template}} のウェブサイトを公開し、編集できる最初のコースの下書きを追加します。",
       "start_blank": "白紙から始める",
-      "start_blank_desc": "空のアカデミーです。セットアップのチェックリストが残りを案内します。",
+      "start_blank_desc": "空のアカデミーです。最初のコースをすぐに作れます。",
       "trial_note_after": "カードは不要です。終了後は、そのまま継続するか、別のプランを選ぶか、Freeのまま使い続けられます。",
       "trial_note": "{{plan}}を{{days}}日間、無料でお使いいただけます。",
       "just_created": "{{name}} を作成したばかりです。",

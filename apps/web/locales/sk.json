@@ -32898,7 +32898,7 @@
       "start_template": "Začať zo šablóny",
       "start_template_desc": "Zverejníme web {{template}} s vaším názvom a pridáme koncept prvého kurzu na úpravu.",
       "start_blank": "Začať načisto",
-      "start_blank_desc": "Prázdna akadémia. Zoznam nastavenia vás prevedie zvyškom.",
+      "start_blank_desc": "Prázdna akadémia, pripravená na váš prvý kurz.",
       "trial_note_after": "Karta nie je potrebná. Potom si plán ponecháte, vyberiete iný alebo zostanete na Free.",
       "trial_note": "Získavate {{plan}} na {{days}} dní zadarmo.",
       "just_created": "Práve ste vytvorili {{name}}.",

@@ -32898,7 +32898,7 @@
       "start_template": "Zacznij od szablonu",
       "start_template_desc": "Publikujemy stronę {{template}} z twoją nazwą i dodajemy szkic pierwszego kursu do edycji.",
       "start_blank": "Zacznij od zera",
-      "start_blank_desc": "Pusta akademia. Lista konfiguracji przeprowadzi cię przez resztę.",
+      "start_blank_desc": "Pusta akademia, gotowa na twój pierwszy kurs.",
       "trial_note_after": "Karta nie jest potrzebna. Potem zachowaj ten plan, wybierz inny albo zostań na planie Bezpłatny.",
       "trial_note": "Dostajesz {{days}} dni planu {{plan}} za darmo.",
       "just_created": "Właśnie utworzono {{name}}.",
