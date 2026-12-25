@@ -2,11 +2,11 @@
 // already loads (runs + completed steps with their timestamps). No extra API.
 
 import { runProgress } from '@/lib/courses/completion'
+import { parseApiDate } from '@/lib/format'
 
-// The API stores "2026-11-04 22:54:15.878736"; Safari needs the "T".
 export function parseTrailDate(value?: string | null): Date | null {
   if (!value) return null
-  const d = new Date(String(value).replace(' ', 'T'))
+  const d = parseApiDate(String(value))
   return isNaN(d.getTime()) ? null : d
 }
 

@@ -581,7 +581,7 @@
           "users"
         ],
         "summary": "Get my interface preferences",
-        "description": "Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.",
+        "description": "Return the signed-in user's interface preferences: the color theme (null until chosen) and the sidebar favorites.",
         "operationId": "api_get_my_preferences_api_v1_users_me_preferences_get",
         "responses": {
           "200": {
@@ -5305,6 +5305,83 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by department (people data)",
+              "title": "Department"
+            },
+            "description": "Filter by department (people data)"
+          },
+          {
+            "name": "manager_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this manager's direct and indirect reports",
+              "title": "Manager Id"
+            },
+            "description": "Only this manager's direct and indirect reports"
+          },
+          {
+            "name": "no_manager",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only members without a manager",
+              "default": false,
+              "title": "No Manager"
+            },
+            "description": "Only members without a manager"
+          },
+          {
+            "name": "my_reports",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only the caller's direct and indirect reports",
+              "default": false,
+              "title": "My Reports"
+            },
+            "description": "Only the caller's direct and indirect reports"
+          },
+          {
+            "name": "attribute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 5,
+              "description": "Custom people attribute filters, as key=value",
+              "default": [],
+              "title": "Attribute"
+            },
+            "description": "Custom people attribute filters, as key=value"
           }
         ],
         "responses": {
@@ -6822,7 +6899,7 @@
           "orgs"
         ],
         "summary": "Update custom signup fields",
-        "description": "Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible.",
+        "description": "Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.",
         "operationId": "api_update_org_signup_fields_config_api_v1_orgs__org_id__config_signup_fields_put",
         "parameters": [
           {
@@ -6887,7 +6964,7 @@
           "orgs"
         ],
         "summary": "List unanswered required signup fields",
-        "description": "Required custom signup fields the authenticated user has not answered yet. Google sign-in skips the signup form, so those users are asked to complete their profile afterwards. Returns an empty list when there is nothing outstanding, and for a caller who is not a member of the organization (nothing to complete there).",
+        "description": "Required custom signup fields the authenticated user has not answered yet. Google sign-in skips the signup form, so those users are asked to complete their profile afterwards. Returns an empty list when there is nothing outstanding, and for a caller who is not a member of the organization (nothing to complete there). `full_name` is true when the organization asks for a full name and the user's first or last name is missing; they add it to their profile.",
         "operationId": "api_get_pending_signup_fields_api_v1_orgs__org_id__signup_fields_pending_get",
         "parameters": [
           {
@@ -11475,6 +11552,64 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "Let an AI app publish without asking",
+        "description": "Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.",
+        "operationId": "update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put",
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Org Id"
+            }
+          },
+          {
+            "name": "grant_uuid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Grant Uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectionUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/mcp/orgs/{org_id}/settings": {
@@ -14585,6 +14720,18 @@
               "title": "Language"
             },
             "description": "Only courses available in this language (default or published translation)."
+          },
+          {
+            "name": "assigned_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens.",
+              "default": false,
+              "title": "Assigned Only"
+            },
+            "description": "For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens."
           }
         ],
         "responses": {
@@ -34575,6 +34722,18 @@
               "default": false,
               "title": "Include Unpublished"
             }
+          },
+          {
+            "name": "assigned_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens.",
+              "default": false,
+              "title": "Assigned Only"
+            },
+            "description": "For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens."
           }
         ],
         "responses": {
@@ -43270,7 +43429,7 @@
           "tools/paths"
         ],
         "summary": "Update path",
-        "description": "Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing and changing who sees a published path need approval.\n\nTier: edit. Toolset: paths.\nToken right needed: courses.action_update.\nPlan feature: paths.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
+        "description": "Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing, and changing who sees a published path, its electives or its certificate need approval.\n\nTier: edit. Toolset: paths.\nToken right needed: courses.action_update.\nPlan feature: paths.\nMay need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.",
         "operationId": "tool_update_path",
         "parameters": [
           {
@@ -58947,6 +59106,19 @@
         },
         "type": "object",
         "title": "CommunityUpdate"
+      },
+      "ConnectionUpdate": {
+        "properties": {
+          "may_publish": {
+            "type": "boolean",
+            "title": "May Publish"
+          }
+        },
+        "type": "object",
+        "required": [
+          "may_publish"
+        ],
+        "title": "ConnectionUpdate"
       },
       "ContributionSummary": {
         "properties": {
@@ -78686,6 +78858,54 @@
         ],
         "title": "ShortAnswerTask"
       },
+      "SidebarFavorite": {
+        "properties": {
+          "org_id": {
+            "type": "integer",
+            "title": "Org Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "course",
+              "page"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Ref"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Label",
+            "default": ""
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "kind",
+          "ref"
+        ],
+        "title": "SidebarFavorite",
+        "description": "Something a member starred in the dashboard sidebar.\n\n``ref`` is a course uuid or the key of a dashboard page, never an address:\nthe web app decides where a key leads. ``label`` and ``image`` are what it\nlooked like when starred, so the sidebar can draw it without a lookup."
+      },
       "SignupSettings": {
         "properties": {
           "section": {
@@ -83014,11 +83234,19 @@
               }
             ],
             "title": "Theme"
+          },
+          "favorites": {
+            "items": {
+              "$ref": "#/components/schemas/SidebarFavorite"
+            },
+            "type": "array",
+            "title": "Favorites",
+            "default": []
           }
         },
         "type": "object",
         "title": "UserPreferences",
-        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default)."
+        "description": "Interface preferences that follow the user across browsers and devices.\n\nOnly what the client may set is modelled; unknown keys in the stored blob\nare ignored on read. ``theme`` is None until the user picks one (the web\napp then keeps the per-browser choice, light by default). ``favorites``\nspans every organization the user is in."
       },
       "UserPreferencesUpdate": {
         "properties": {
@@ -83036,6 +83264,21 @@
               }
             ],
             "title": "Theme"
+          },
+          "favorites": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SidebarFavorite"
+                },
+                "type": "array",
+                "maxItems": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Favorites"
           }
         },
         "type": "object",

@@ -422,6 +422,7 @@ export function DiscussionList({
           onClose={() => setEditing(null)}
           discussion={editing}
           allowRichContent={allowRichContent}
+          canManage={canManageCommunity}
           onUpdated={(updated) => {
             handleUpdate(updated)
             setEditing(null)

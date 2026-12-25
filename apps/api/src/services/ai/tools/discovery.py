@@ -25,6 +25,7 @@ from src.security.auth import resolve_acting_user_id
 from src.security.features_utils.resolve import resolve_all_features, resolve_feature
 from src.security.org_auth import get_user_org_role, is_org_admin
 from src.security.rbac import AccessAction, AccessContext, check_resource_access
+from src.security.rbac.resource_access import prime_resource_access
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, jsonable
 from src.services.ai.tools.registry import _token_bucket_allows
@@ -380,27 +381,33 @@ async def _course_items(ctx: ToolContext, p: SearchParams, wanted: set[str]) -> 
         ("activity", Activity, Activity.name, Activity.course_id),
         ("assignment", Assignment, Assignment.title, Assignment.course_id),
     )
+    hits: list[tuple[str, Any, Course]] = []
     for kind, model, column, course_col in specs:
         if kind not in wanted:
             continue
         stmt = (
-            select(model, Course.course_uuid, Course.name)
+            select(model, Course)
             .join(Course, Course.id == course_col)
             .where(model.org_id == ctx.org.id, column.ilike(pattern))
             .limit(p.limit)
         )
         if course_filter is not None:
             stmt = stmt.where(course_col == course_filter)
-        for row, course_uuid, course_name in (await ctx.db_session.execute(stmt)).all():
-            extra: dict = {}
-            if kind == "activity":
-                extra["published"] = row.published
-                extra["url"] = await refs.web_url(ctx, "activity", course=course_uuid, activity=row.activity_uuid)
-            elif kind == "assignment":
-                extra["published"] = row.published
-                extra["url"] = await refs.web_url(ctx, "assignment", assignment=row.assignment_uuid)
-            name = row.title if kind == "assignment" else row.name
-            await emit(kind, row, name, course_uuid, course_name, extra)
+        hits += [(kind, row, course) for row, course in (await ctx.db_session.execute(stmt)).all()]
+
+    # emit checks each course: load what those checks need in one go.
+    courses = list({course.id: course for _, _, course in hits}.values())
+    await prime_resource_access(ctx.request, ctx.db_session, ctx.user, courses, "course_uuid")
+    for kind, row, course in hits:
+        extra: dict = {}
+        if kind == "activity":
+            extra["published"] = row.published
+            extra["url"] = await refs.web_url(ctx, "activity", course=course.course_uuid, activity=row.activity_uuid)
+        elif kind == "assignment":
+            extra["published"] = row.published
+            extra["url"] = await refs.web_url(ctx, "assignment", assignment=row.assignment_uuid)
+        name = row.title if kind == "assignment" else row.name
+        await emit(kind, row, name, course.course_uuid, course.name, extra)
     return out
 
 

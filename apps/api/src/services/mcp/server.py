@@ -122,7 +122,8 @@ publishing or unpublishing inside a live course, changing who can see or do what
 inviting people, finalizing grades, organization settings, fetching outside files. Before \
 calling one, tell the user what will happen. The user then approves it in their app or through \
 a LearnHouse link that the result gives you; after they approve, call the same tool \
-again with the same arguments and the approval_id.
+again with the same arguments and the approval_id. A user can let an app publish without \
+asking, and then those calls just run: still publish only what the user asked you to.
 7. To see how learners are doing: list_course_learners (who is behind or overdue; filter \
 by status, overdue_only, inactive_days), get_learner_progress with course_uuid (one \
 learner's full record; include adds timeline, engagement and code), get_course_stats \
@@ -320,7 +321,7 @@ class MCPASGIApp:
 
 
 # Named bundles of toolsets. "essentials" is building and teaching courses in
-# under 40 tools, for clients that cap how many tools they load (Cursor);
+# under 40 tools, for clients that cap how many tools they load;
 # "authoring" is writing and organizing content, "admin" running the org.
 TOOLSET_PRESETS = {
     "essentials": ("courses", "content", "teaching"),

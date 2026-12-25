@@ -501,6 +501,8 @@ export function createCollabServer(opts: CollabServerOptions) {
   async function destroy() {
     clearInterval(rateLimitCleanupInterval)
     if (accessRecheckInterval) clearInterval(accessRecheckInterval)
+    // Saves that failed earlier get a last attempt alongside the pending stores
+    activities.retryPending()
     await server.destroy()
     // Keep-alive HTTP connections (probes, the API's notifications) would
     // otherwise hold the process open

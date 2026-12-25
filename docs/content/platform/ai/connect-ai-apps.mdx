@@ -1,13 +1,13 @@
 ---
-description: "Connect Claude, ChatGPT, Cursor, VS Code and other MCP apps to LearnHouse so they can build courses, edit pages and report on learners for you."
-seoTitle: "Connect Your LMS to ChatGPT, Claude and Cursor (MCP Server)"
+description: "Connect Claude, ChatGPT, Grok Build, VS Code and other MCP apps to LearnHouse so they can build courses, edit pages and report on learners for you."
+seoTitle: "Connect Your LMS to ChatGPT, Claude and Grok Build (MCP Server)"
 ---
 
 import { Callout } from '@/components/mdx'
 
 # Connect AI Apps (MCP)
 
-LearnHouse works with AI apps that support the [Model Context Protocol](https://modelcontextprotocol.io), such as Claude, ChatGPT, Cursor, VS Code and Claude Code. Once connected, you can ask the app to list your courses, draft a course from an outline, rewrite a lesson, add a quiz, look up learners' progress, or find content by meaning.
+LearnHouse works with AI apps that support the [Model Context Protocol](https://modelcontextprotocol.io), such as Claude, ChatGPT, Grok Build, VS Code and Claude Code. Once connected, you can ask the app to list your courses, draft a course from an outline, rewrite a lesson, add a quiz, look up learners' progress, or find content by meaning.
 
 Connecting AI apps is available on every plan.
 
@@ -18,9 +18,10 @@ Connecting AI apps is available on every plan.
   - **Read and edit**: it can also create and change courses, pages, assignments and posts.
   - **Read, edit and administer** (admins and maintainers only): it can also manage members, groups, roles and organization settings.
 - Talk to it the way you would to a colleague, in your own words: "add a short quiz to the end of my solar course", "rename the myths page", "which pages are still drafts?". The app finds what you mean by name, only among what you can see, and asks you when a name could mean more than one thing.
-- What the app builds starts as a draft that only staff can see, and building drafts needs no approvals. It gives you the editor link, so you review, edit and publish when you're ready. Ask it to publish and it will, after your approval.
+- What the app builds starts as a draft that only staff can see, and building drafts needs no approvals. It gives you the editor link, so you review, edit and publish when you're ready. Ask it to publish and it will, once you approve.
 - The app acts as you, inside the organizations you picked. It can never do more than your role allows in each of them, and tools for features your plan doesn't include stay hidden.
-- Changes that matter always wait for your approval: deleting, making a course or learning path live or public, changing the courses of a live learning path, publishing or unpublishing inside a live course, find and replace across a live course, changing who can see or do what (co-authors included), revoking certificates, inviting people, organization settings, finalizing grades, adding embedded code or HTML to a page, and fetching files from outside links. Deletions and admin changes are always approved through a LearnHouse link, where you approve or decline while signed in. For the rest, apps that support it may ask you directly instead. An app can't approve its own requests.
+- Changes that matter wait for your approval: deleting, making a course or learning path live or public, changing the courses, required electives or certificate of a live learning path, publishing or unpublishing inside a live course, find and replace across a live course, changing who can see or do what (co-authors included), revoking certificates, inviting people, organization settings, finalizing grades, adding embedded code or HTML to a page, and fetching files from outside links. Deletions and admin changes are always approved through a LearnHouse link, where you approve or decline while signed in. For the rest, apps that support it may ask you directly instead. Only you can approve one of those links.
+- If you publish often, turn on **Publish without asking me** for that app in **Account > AI apps**. It can then publish, unpublish and make public courses, learning paths and podcasts, publish a course's translations, and change live courses, without asking each time. It's off by default, only you can change it, and it counts in that organization only. The app still asks before deleting anything, changing people, roles or organization settings, changing what earns a path's certificate, finalizing grades, or adding embedded code and outside files. Turn it on only for an app you keep an eye on, because the pages and comments it reads can influence what it does.
 - Page edits are versioned, so you can always restore an earlier version.
 - When you pick several organizations, the app names the one it is working in on every change, and searches look across all of them. Say which one you mean ("in the Academy organization, ..."); if it isn't clear, the app asks. Administering only applies in organizations where you are an admin or maintainer. If you connected on an organization's own domain, the app only gets that organization.
 - You can disconnect an app at any time from **Account > AI apps**, from one organization or from all of them at once. Admins see every connected app in **Developers > AI apps** and can disconnect any of them from their organization, or turn AI app connections off for the whole organization. They can't see which other organizations a member connected. Changing your password or two-factor settings disconnects your apps, and leaving an organization cuts them off from it.
@@ -49,9 +50,9 @@ On a self-hosted instance it is your API address followed by `/mcp`.
 2. Paste the server URL.
 3. Sign in to LearnHouse when asked.
 
-### Cursor
+### Grok Build
 
-Add the server in **Settings > MCP**:
+Grok Build is the new name of Cursor. Open **Customize > MCPs**, click **New MCP Server** and add this to `~/.cursor/mcp.json`, which kept its old name:
 
 ```json
 {
@@ -93,7 +94,7 @@ The server also offers ready-made prompts that apps show as shortcuts: draft a c
 Apps can also attach LearnHouse items as context: the organization overview, a course outline, a page, an assignment, a learning path or a community (`learnhouse://course/{id}` and so on).
 
 <Callout type="info">
-Some apps limit how many tools they load (Cursor uses about 40). Add `?toolsets=essentials` to the server URL for course building and teaching only, `?toolsets=authoring` for writing and organizing content (courses, pages, course-wide tools, learning paths and the library), or `?toolsets=admin` for members and settings. You can also pick groups yourself with `?toolsets=courses,content` (any of `courses`, `content`, `build`, `teaching`, `advanced`, `paths`, `library`, `communities`, `playgrounds`, `boards`, `people`, `org`, `landing`, `integrations`). Search, context and reading tools are always included. Without the parameter the app gets `courses`, `content` and `build`; `?toolsets=all` lists every tool, and adding `&meta=off` drops `search_tools` for apps that list everything directly.
+Some apps limit how many tools they load. Add `?toolsets=essentials` to the server URL for course building and teaching only, `?toolsets=authoring` for writing and organizing content (courses, pages, course-wide tools, learning paths and the library), or `?toolsets=admin` for members and settings. You can also pick groups yourself with `?toolsets=courses,content` (any of `courses`, `content`, `build`, `teaching`, `advanced`, `paths`, `library`, `communities`, `playgrounds`, `boards`, `people`, `org`, `landing`, `integrations`). Search, context and reading tools are always included. Without the parameter the app gets `courses`, `content` and `build`; `?toolsets=all` lists every tool, and adding `&meta=off` drops `search_tools` for apps that list everything directly.
 </Callout>
 
 ## Scripts and automations

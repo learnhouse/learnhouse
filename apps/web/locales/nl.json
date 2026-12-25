@@ -689,6 +689,7 @@
       "link_invalid": "Deze link is niet meer geldig.",
       "google_not_configured": "Google OAuth is niet geconfigureerd",
       "profile_field_invalid": "Links en e-mailadressen zijn niet toegestaan in: {{fields}}",
+      "full_name_required": "Vul je voor- en achternaam in.",
       "field_no_links": "Geen links of e-mailadressen",
       "rate_limited": "Te veel pogingen. Wacht even en probeer het opnieuw.",
       "invite_required": "Je hebt een uitnodiging nodig om lid te worden van deze organisatie.",
@@ -7185,7 +7186,7 @@
             "subtitle": "Kies hoe lang analysegegevens worden bewaard en wat er wordt verzameld"
           },
           "mcp": {
-            "subtitle": "Verbind Claude, ChatGPT, Cursor en andere AI-apps met je organisatie",
+            "subtitle": "Verbind Claude, ChatGPT, Grok Build en andere AI-apps met je organisatie",
             "title": "AI-apps (MCP)"
           },
           "plan": {
@@ -9714,6 +9715,8 @@
         "saving": "Aanmeldvelden opslaan…",
         "saved": "Aanmeldvelden bijgewerkt.",
         "save_error": "Kan de aanmeldvelden niet opslaan. Probeer het opnieuw.",
+        "full_name_title": "Volledige naam verplichten",
+        "full_name_description": "Nieuwe leden vullen hun voor- en achternaam in, zodat beide op certificaten staan. Huidige leden zonder volledige naam wordt er bij hun volgende bezoek om gevraagd.",
         "title": "Aangepaste aanmeldvelden",
         "subtitle": "Extra vragen die worden gesteld wanneer iemand lid wordt. Antwoorden worden bij elk lid opgeslagen.",
         "public_notice": "Labels, helptekst en opties verschijnen op je openbare aanmeldpagina, waar iedereen ze kan lezen. Zet hier niets vertrouwelijks neer.",
@@ -11545,7 +11548,7 @@
             "title": "Een eigen domein toevoegen"
           },
           "mcp": {
-            "description": "Gebruik LearnHouse vanuit Claude, ChatGPT, Cursor en andere MCP-clients.",
+            "description": "Gebruik LearnHouse vanuit Claude, ChatGPT, Grok Build en andere MCP-clients.",
             "title": "Een AI-app koppelen via MCP"
           },
           "request": {
@@ -12012,8 +12015,8 @@
       "connections_title": "Verbonden apps",
       "copied": "Gekopieerd",
       "copy": "Kopiëren",
-      "description": "Laat leden LearnHouse gebruiken vanuit Claude, ChatGPT, Cursor en andere AI-apps die MCP ondersteunen. Elk lid logt in met een eigen account, kiest deze organisatie en kiest alleen-lezen of lezen en bewerken. Apps kunnen nooit meer dan de rol van het lid toestaat.",
-      "description_member": "Gebruik LearnHouse vanuit Claude, ChatGPT, Cursor en andere AI-apps die MCP ondersteunen. Je logt in met dit account, kiest de organisatie en kiest alleen-lezen of lezen en bewerken. De app kan nooit meer dan je rol toestaat.",
+      "description": "Laat leden LearnHouse gebruiken vanuit Claude, ChatGPT, Grok Build en andere AI-apps die MCP ondersteunen. Elk lid logt in met een eigen account, kiest deze organisatie en kiest alleen-lezen of lezen en bewerken. Apps kunnen nooit meer dan de rol van het lid toestaat.",
+      "description_member": "Gebruik LearnHouse vanuit Claude, ChatGPT, Grok Build en andere AI-apps die MCP ondersteunen. Je logt in met dit account, kiest de organisatie en kiest alleen-lezen of lezen en bewerken. De app kan nooit meer dan je rol toestaat.",
       "disconnect": "Loskoppelen",
       "how_to": "Hoe te verbinden",
       "last_used": "laatst gebruikt {{date}}",
@@ -12047,9 +12050,9 @@
           "Meld je aan bij LearnHouse wanneer erom wordt gevraagd en kies deze organisatie."
         ],
         "cursor": [
-          "Open Cursor Settings > MCP en voeg een nieuwe server toe.",
+          "Open Grok Build > Customize > MCPs en voeg een nieuwe server toe.",
           "Gebruik de URL {{url}} als streamable HTTP-server.",
-          "Cursor opent LearnHouse om je aan te melden."
+          "Grok Build opent LearnHouse om je aan te melden."
         ],
         "vscode": [
           "Voer het commando MCP: Add Server uit en kies HTTP.",
@@ -21342,7 +21345,7 @@
       "step3_body": "Elke aanroep is snelheidsbegrensd en wordt vastgelegd in het auditlogboek onder MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "JSON-configuratie (Claude Desktop, Cursor, andere)",
+      "json_config": "JSON-configuratie (Claude Desktop, Grok Build, andere)",
       "create_token": "Een MCP-token aanmaken",
       "safety_title": "Wat het wel en niet kan",
       "safety_desc": "De platform-MCP is overwegend lezend. De rol van je token beperkt nog steeds elke tool.",

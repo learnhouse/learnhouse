@@ -33,24 +33,33 @@ MAX_TOTAL_SERIALIZED_BYTES = 16_000
 MAX_FIELDS = 40
 
 
+def signup_section(config: Optional[dict]) -> dict:
+    """The signup fields section of an org config, in both config shapes: v2
+    keeps customization under ``customization``, v1 under ``general`` (same dual
+    lookup the signup-mode read already does)."""
+    if not config:
+        return {}
+    v2 = str(config.get("config_version", "1.0")).startswith("2")
+    section = (config.get("customization" if v2 else "general") or {}).get("signup_fields")
+    return section if isinstance(section, dict) else {}
+
+
+def requires_full_name(config: Optional[dict]) -> bool:
+    """Whether the org asks every member for a first and a last name."""
+    return signup_section(config).get("require_full_name") is True
+
+
+def has_full_name(first_name: Optional[str], last_name: Optional[str]) -> bool:
+    return bool((first_name or "").strip() and (last_name or "").strip())
+
+
 def get_signup_fields(config: Optional[dict]) -> list[SignupFieldItem]:
     """Read an org's declared signup fields from its config.
 
-    Handles both config shapes: v2 keeps customization under ``customization``,
-    v1 under ``general`` (same dual lookup the signup-mode read already does).
     Returns only enabled fields, in display order. Malformed entries are skipped
     rather than raising; a bad config must not take signup down.
     """
-    if not config:
-        return []
-
-    section: Any = None
-    if str(config.get("config_version", "1.0")).startswith("2"):
-        section = (config.get("customization") or {}).get("signup_fields")
-    else:
-        section = (config.get("general") or {}).get("signup_fields")
-
-    raw_fields = (section or {}).get("fields") or []
+    raw_fields = signup_section(config).get("fields") or []
     if not isinstance(raw_fields, list):
         return []
 

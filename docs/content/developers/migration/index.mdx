@@ -37,7 +37,7 @@ Every migration call must be authenticated. There are two token types:
 Both are sent the same way:
 
 ```bash
-curl http://localhost:1338/api/v1/courses/?org_id=1 \
+curl http://localhost:1338/api/v1/courses/org_slug/{org_slug}/page/1/limit/20 \
   -H "Authorization: Bearer lh_your_api_token_here"
 ```
 
@@ -110,6 +110,7 @@ Both are returned in every create response, so capture them as you go.
 | `TYPE_CUSTOM` | `SUBTYPE_CUSTOM` | Free-form structured content | JSON `content` of any shape |
 | `TYPE_SCORM` | `SUBTYPE_SCORM_12` / `SUBTYPE_SCORM_2004` | SCORM packages (Enterprise) | Reserved, handled by the SCORM uploader |
 | `TYPE_LIVE_SESSION` | `SUBTYPE_LIVE_SESSION` | A [live session](/enterprise/live-sessions) linked to the course (Enterprise) | Created by scheduling a session, not for migration |
+| `TYPE_PLAY` | `SUBTYPE_PLAY` | A Play linked to the course (Enterprise) | Created from the dashboard, not for migration |
 
 The full per-type `content` JSON schemas, including the dynamic page block list, are documented in [Activity Types Reference](/developers/migration/activity-types).
 
@@ -131,11 +132,11 @@ A copy-pasteable bash script for the full flow lives in [Programmatic Migration]
 </Callout>
 
 <Callout type="warning">
-**Activity type is immutable.** You cannot change `activity_type` or `activity_sub_type` after creation. Delete and recreate the activity if you picked the wrong type.
+**Don't change an activity's type.** The API accepts a new `activity_type` or `activity_sub_type`, but the stored `content` won't match it. Delete and recreate the activity if you picked the wrong type.
 </Callout>
 
 <Callout type="warning">
-**Modifying `content` creates a new version.** Each `PUT /api/v1/activities/{activity_uuid}` that touches `content` increments the activity's `current_version`. This is normal (learners always see the published version), but expect your migration to leave a version history.
+**Changing `content` creates a new version.** Each `PUT /api/v1/activities/{activity_uuid}` that sends `content` for an activity that already has some saves the old content as a version and increments `current_version`. Filling an empty activity doesn't. There is no draft: learners of a published activity see the new content right away.
 </Callout>
 
 <Callout type="info">

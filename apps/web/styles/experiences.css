@@ -268,8 +268,8 @@
 /* Estimate: a slider with a recessed track and a raised knob. */
 .lh-exp-range { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 2.5rem; }
 .lh-exp-range:focus-visible { outline: none; }
-.lh-exp-range::-webkit-slider-runnable-track { height: 0.625rem; border-radius: 999px; background: transparent; }
-.lh-exp-range::-moz-range-track { height: 0.625rem; border-radius: 999px; background: transparent; }
+.lh-exp-range::-webkit-slider-runnable-track { height: 0.625rem; border-radius: 999px; corner-shape: round; background: transparent; }
+.lh-exp-range::-moz-range-track { height: 0.625rem; border-radius: 999px; corner-shape: round; background: transparent; }
 .lh-exp-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -277,6 +277,7 @@
   height: 1.75rem;
   margin-top: -0.5625rem;
   border-radius: 999px;
+  corner-shape: round;
   background: linear-gradient(180deg, #ffffff, #f1f3f6);
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-bottom-color: rgba(15, 23, 42, 0.18);
@@ -287,6 +288,7 @@
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 999px;
+  corner-shape: round;
   background: linear-gradient(180deg, #ffffff, #f1f3f6);
   border: 1px solid rgba(15, 23, 42, 0.14);
   border-bottom-color: rgba(15, 23, 42, 0.18);
@@ -641,6 +643,7 @@
 }
 .lh-exp-burst-dot:nth-child(odd) {
   border-radius: 999px;
+  corner-shape: round;
 }
 @keyframes lh-exp-pop {
   0% { opacity: 1; transform: rotate(var(--lh-exp-a)) translateY(0) scale(0.6); }

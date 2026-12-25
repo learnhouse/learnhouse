@@ -8,7 +8,7 @@ import { Callout } from '@/components/mdx'
 
 This page covers the **Users** and **Signups and Invite** tabs under **Users** in the dashboard.
 
-**Signups and Invite** is one page, top to bottom: the **Invite people** button with your pending, accepted and expired counts (and admin seats, when your plan limits them), the list of invitations, **How people can join**, your **Invite codes**, and **Custom signup fields**. Older links to the former **Invite Members** and **Signups & Invite Codes** tabs open this page.
+**Signups and Invite** is one page, top to bottom: the **Invite people** button with your pending, accepted and expired counts (and admin seats, when your plan limits them), the list of invitations, **How people can join**, your **Invite codes**, **Require a full name**, and **Custom signup fields**. Older links to the former **Invite Members** and **Signups & Invite Codes** tabs open this page.
 
 <YouTube video="guide-5" />
 
@@ -61,6 +61,13 @@ Everyone who joins with the code, by email signup or Google, gets its role, grou
 Delete a code from the table to revoke it. Codes created before this version keep working (with their user group) until they expire.
 
 <img src="/img/pages/users/users-invite-codes.webp" alt="Invite codes on Signups and Invite, each with its role, groups, uses and expiry" width={1600} height={900} style={{ borderRadius: 10 }} />
+
+## Requiring a full name
+
+Certificates are made out to a member's first and last name. The signup form asks for a name but doesn't insist on it. Turn on **Require a full name** to change that:
+
+- the signup form shows **First Name** and **Last Name**, both required;
+- members without a full name, including those who joined with Google, are asked for it the next time they visit. They can close the window and will be asked again later.
 
 ## Custom signup fields
 

@@ -64,11 +64,11 @@ The Collab server performs JWT verification using the same secret as the API bac
 Document state follows a two-tier persistence strategy:
 
 1. **Redis**: Yjs state is first stored in Redis with a 1-hour TTL (`REDIS_YDOC_TTL = 3600`) for fast access.
-2. **PostgreSQL**: State is persisted to the database via the API with a 5-second debounce (`DB_FLUSH_DELAY = 5000`) to avoid excessive writes.
+2. **PostgreSQL**: State is persisted to the database via the API with a 5-second debounce to avoid excessive writes.
 
 ### Rate Limiting and Capacity
 
-- **Seats per board**: 10 editors and 10 read-only viewers at once (`MAX_BOARD_EDITORS`, `MAX_BOARD_VIEWERS`), and at most 2 sessions per board on one connection
+- **Seats per board**: 40 editors and 40 read-only viewers at once, and at most 2 sessions per board on one connection
 - **HTTP rate limiting** of 30 plain HTTP requests per IP per minute (`RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`)
 - **WebSocket limits**: 300 new sockets per IP per minute, 200 open sockets per IP, and 2,000 unauthenticated sockets in total. A socket must authenticate within 10 seconds.
 - **Size limits**: 2 MB per message and 5 MB per document (`MAX_MESSAGE_BYTES`, `MAX_YDOC_BYTES`)

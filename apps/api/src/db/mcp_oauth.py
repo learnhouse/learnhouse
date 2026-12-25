@@ -1,7 +1,7 @@
 """OAuth 2.1 storage for the MCP server.
 
 LearnHouse is its own authorization server for `/mcp`: an MCP client (Claude,
-ChatGPT, Cursor, ...) registers itself, sends the member through a consent
+ChatGPT, Grok Build, ...) registers itself, sends the member through a consent
 screen, and gets tokens that act as that member inside the organizations they
 picked: one, several, or all of theirs.
 
@@ -87,6 +87,11 @@ class MCPOAuthGrant(SQLModel, table=True):
     session_org_id: Optional[int] = Field(default=None)
     # Space separated, e.g. "mcp:read mcp:write".
     scope: str = Field(default="", max_length=200)
+    # Organizations where the member lets this app publish without asking each
+    # time. Only the member sets it, in LearnHouse; never the app.
+    publish_org_ids: list = Field(
+        default_factory=list, sa_column=Column(JSON, nullable=False, server_default="[]")
+    )
     # How the member was signed in when they consented (the session `amr`), so
     # the org's sign-in method policy keeps applying to the client.
     auth_method: Optional[str] = Field(default=None, max_length=40)

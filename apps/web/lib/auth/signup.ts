@@ -8,6 +8,16 @@ export function splitFullName(full: string): { first_name: string; last_name: st
   return { first_name: parts[0], last_name: parts.slice(1).join(' ') }
 }
 
+/** The name as the signup endpoints take it: from the two fields when the org
+ *  requires a full name, from the single optional one otherwise. */
+export function signupName(
+  values: { name: string; first_name: string; last_name: string },
+  requireFullName: boolean,
+): { first_name: string; last_name: string } {
+  if (!requireFullName) return splitFullName(values.name)
+  return { first_name: values.first_name.trim(), last_name: values.last_name.trim() }
+}
+
 /** Usernames are never asked: one is made from the email (the server keeps
  *  them unique; the profile can change it later). */
 export function usernameFromEmail(email: string, rand: () => number = Math.random): string {

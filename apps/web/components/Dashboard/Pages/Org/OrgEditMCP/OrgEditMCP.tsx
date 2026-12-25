@@ -14,7 +14,7 @@ import {
   EmptyState,
   SectionCard,
 } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { CodeBlock, CopyButton, MonoField, type CodeLang } from '@components/Dashboard/Pages/Org/Developers/devKit'
+import { CopyButton, MonoField } from '@components/Dashboard/Pages/Org/Developers/devKit'
 import {
   MCPConnection,
   MCP_SCOPE_ADMIN,
@@ -22,44 +22,11 @@ import {
   disconnectMCPConnection,
   getMCPSettings,
   listMCPConnections,
+  setMCPMayPublish,
   updateMCPSettings,
 } from '@services/mcp/mcp'
-
-const CLIENTS: { id: string; name: string }[] = [
-  { id: 'claude', name: 'Claude' },
-  { id: 'chatgpt', name: 'ChatGPT' },
-  { id: 'cursor', name: 'Cursor' },
-  { id: 'vscode', name: 'VS Code' },
-  { id: 'claude_code', name: 'Claude Code' },
-]
-
-// Copyable config for clients that read a file or take a command. Claude and
-// ChatGPT are set up in their own settings UI, so they only get the steps.
-function clientConfig(client: string, url: string): { file: string; code: string; lang: CodeLang } | null {
-  const u = url || 'https://…/mcp'
-  switch (client) {
-    case 'cursor':
-      return {
-        file: '~/.cursor/mcp.json',
-        lang: 'json',
-        code: JSON.stringify({ mcpServers: { learnhouse: { url: u } } }, null, 2),
-      }
-    case 'vscode':
-      return {
-        file: '.vscode/mcp.json',
-        lang: 'json',
-        code: JSON.stringify({ servers: { learnhouse: { type: 'http', url: u } } }, null, 2),
-      }
-    case 'claude_code':
-      return { file: 'terminal', lang: 'bash', code: `claude mcp add --transport http learnhouse ${u}` }
-    default:
-      return null
-  }
-}
-
-// Placeholder handed to i18next for {{url}} so each step can show the URL as
-// mono text instead of plain prose.
-const URL_MARK = '⁣URL⁣'
+import { LogoTile } from '@components/Dashboard/Pages/Integrations/brandLogos'
+import { AgentMark, AgentPicker, AgentSteps, agentFromClientName, type Agent } from './agentClients'
 
 function formatDate(seconds: number | null, locale: string): string {
   if (!seconds) return ''
@@ -82,10 +49,12 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
   const accessToken: string | undefined = session?.data?.tokens?.access_token
   const org = useOrg() as any
   const queryClient = useQueryClient()
-  const [client, setClient] = useState(CLIENTS[0].id)
+  const [client, setClient] = useState<Agent>('claude')
   const [toggling, setToggling] = useState(false)
   const [disconnectTarget, setDisconnectTarget] = useState<MCPConnection | null>(null)
   const [everywhere, setEverywhere] = useState(false)
+  const [publishTarget, setPublishTarget] = useState<MCPConnection | null>(null)
+  const [savingPublish, setSavingPublish] = useState(false)
 
   const settingsKey = ['org', org?.id, 'mcp', 'settings']
   const connectionsKey = ['org', org?.id, 'mcp', 'connections', scope]
@@ -125,6 +94,24 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
     }
   }
 
+  const setMayPublish = async (connection: MCPConnection, allowed: boolean) => {
+    setSavingPublish(true)
+    try {
+      await setMCPMayPublish(org.id, connection.grant_uuid, allowed, accessToken as string)
+      queryClient.setQueryData<MCPConnection[]>(connectionsKey, (list) =>
+        list?.map((c) => (c.grant_uuid === connection.grant_uuid ? { ...c, may_publish: allowed } : c))
+      )
+      queryClient.invalidateQueries({ queryKey: ['org', org?.id, 'mcp', 'connections'] })
+      toast.success(
+        t(allowed ? 'dashboard.mcp.toasts.publish_on' : 'dashboard.mcp.toasts.publish_off', { app: connection.client_name })
+      )
+    } catch (e: any) {
+      toast.error(e?.message || t('dashboard.mcp.toasts.error'))
+    } finally {
+      setSavingPublish(false)
+    }
+  }
+
   // The other organizations one of the member's own apps reaches. The API never
   // tells admins about them, so this is empty in the `org` view.
   const otherOrgs = (c: MCPConnection | null) => (c?.organizations ?? []).filter((o) => o.id !== org?.id)
@@ -143,23 +130,6 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
   const reachesOthers = otherOrgs(disconnectTarget).length > 0
 
   const url = settings?.mcp_url ?? ''
-  const steps = t(`dashboard.mcp.clients.${client}`, { returnObjects: true, url: URL_MARK }) as unknown
-  const stepList = Array.isArray(steps) ? (steps as string[]) : []
-  const config = clientConfig(client, url)
-
-  const renderStep = (step: string) => {
-    const parts = step.split(URL_MARK)
-    return parts.map((part, i) => (
-      <React.Fragment key={i}>
-        {part}
-        {i < parts.length - 1 && (
-          <code dir="ltr" className="font-mono text-[12px] text-neutral-800 bg-neutral-100 rounded px-1 py-0.5 break-all">
-            {url || '…'}
-          </code>
-        )}
-      </React.Fragment>
-    ))
-  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -216,41 +186,8 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
           description={t('dashboard.developers.mcp.how_to_description')}
         >
           <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-1 rounded-lg bg-neutral-200/60 p-1 w-fit max-w-full" role="tablist">
-              {CLIENTS.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="tab"
-                  onClick={() => setClient(c.id)}
-                  aria-selected={client === c.id}
-                  className={`h-7 px-2.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
-                    client === c.id
-                      ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_1px_rgba(0,0,0,0.06)]'
-                      : 'text-neutral-500 hover:text-neutral-800'
-                  }`}
-                >
-                  {c.name}
-                </button>
-              ))}
-            </div>
-            <ol className="flex flex-col gap-3">
-              {stepList.map((step, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <span className="mt-px w-5 h-5 rounded-full bg-neutral-900 text-white text-[10.5px] font-bold flex items-center justify-center shrink-0 tabular-nums">
-                    {i + 1}
-                  </span>
-                  <span className="text-sm text-neutral-700 leading-relaxed min-w-0">{renderStep(step)}</span>
-                </li>
-              ))}
-            </ol>
-            {config && (
-              <CodeBlock
-                key={client}
-                title={config.file}
-                tabs={[{ key: client, label: config.file, code: config.code, lang: config.lang }]}
-              />
-            )}
+            <AgentPicker value={client} onChange={setClient} />
+            <AgentSteps agent={client} url={url} />
           </div>
         </SectionCard>
       </div>
@@ -296,9 +233,9 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
               const canAdmin = scopes.includes(MCP_SCOPE_ADMIN)
               return (
                 <li key={c.grant_uuid} className="flex items-center gap-3 px-5 py-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-b from-neutral-800 to-neutral-900 text-white flex items-center justify-center text-sm font-semibold shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
-                    {(c.client_name || '?').slice(0, 1).toUpperCase()}
-                  </div>
+                  <LogoTile>
+                    <AgentMark agent={agentFromClientName(c.client_name || '')} size={20} />
+                  </LogoTile>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-neutral-900 truncate">{c.client_name}</div>
                     <div className="text-xs text-neutral-500 truncate">
@@ -309,6 +246,19 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
                         : ''}
                     </div>
                     {coverage(c) && <div className="text-xs text-neutral-500">{coverage(c)}</div>}
+                    {scope === 'mine' && canWrite && (
+                      <label className="mt-1.5 flex w-fit items-center gap-2 text-xs text-neutral-700 cursor-pointer">
+                        <Switch
+                          checked={!!c.may_publish}
+                          disabled={savingPublish}
+                          onCheckedChange={(on) => (on ? setPublishTarget(c) : setMayPublish(c, false))}
+                        />
+                        {t('dashboard.mcp.publish_toggle')}
+                      </label>
+                    )}
+                    {scope === 'org' && c.may_publish && (
+                      <div className="text-xs text-neutral-500">{t('dashboard.mcp.publishes_unasked')}</div>
+                    )}
                   </div>
                   <Chip
                     tone={canAdmin ? 'violet' : canWrite ? 'amber' : 'sky'}
@@ -331,6 +281,21 @@ const OrgEditMCP = ({ scope = 'org' }: { scope?: 'org' | 'mine' }) => {
           </ul>
         )}
       </SectionCard>
+
+      <ConfirmDialog
+        open={!!publishTarget}
+        onOpenChange={(open) => !open && setPublishTarget(null)}
+        title={t('dashboard.mcp.publish_title', { app: publishTarget?.client_name ?? '' })}
+        message={
+          <>
+            <p>{t('dashboard.mcp.publish_message')}</p>
+            <p className="mt-2">{t('dashboard.mcp.publish_still_asks')}</p>
+          </>
+        }
+        confirmLabel={t('dashboard.mcp.publish_confirm')}
+        tone="info"
+        onConfirm={() => (publishTarget ? setMayPublish(publishTarget, true) : undefined)}
+      />
 
       <ConfirmDialog
         open={!!disconnectTarget}

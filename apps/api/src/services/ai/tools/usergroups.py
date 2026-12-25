@@ -94,26 +94,41 @@ def _kind_for(uuid: str) -> str | None:
     return None
 
 
-async def _resource_ref(ctx: ToolContext, uuid: str) -> dict | None:
-    """A pointer to a linkable resource of this organization, or None."""
-    kind = _kind_for(uuid)
-    if kind is None:
-        return None
-    if kind == "podcast":
-        from src.db.podcasts.podcasts import Podcast
-
-        row = (
+async def _resource_names(ctx: ToolContext, uuids: list[str]) -> dict[str, str | None]:
+    """The names of the linkable resources among ``uuids``, one query per
+    kind. One that is gone or another organization's is left out."""
+    by_kind: dict[str, list[str]] = {}
+    for uuid in uuids:
+        if kind := _kind_for(uuid):
+            by_kind.setdefault(kind, []).append(uuid)
+    names: dict[str, str | None] = {}
+    for kind, wanted in by_kind.items():
+        if kind == "podcast":
+            from src.db.podcasts.podcasts import Podcast as model
+        else:
+            try:
+                model = refs._model(refs.KINDS[kind].model)
+            except HTTPException:
+                continue  # a kind this installation does not have
+        rows = (
             await ctx.db_session.execute(
-                select(Podcast).where(Podcast.podcast_uuid == uuid, Podcast.org_id == ctx.org.id)
+                select(model).where(getattr(model, f"{kind}_uuid").in_(wanted), model.org_id == ctx.org.id)
             )
-        ).scalars().first()
-        return refs.ref("podcast", uuid, row.name) if row else None
-    try:
-        row = await refs.load(ctx, kind, uuid)
-    except HTTPException:
-        return None
-    url = await refs.web_url(ctx, _PAGES[kind], **{kind: uuid}) if kind in _PAGES else None
-    return refs.ref(kind, uuid, refs.label(kind, row), url)
+        ).scalars().all()
+        for row in rows:
+            names[getattr(row, f"{kind}_uuid")] = row.name if kind == "podcast" else refs.label(kind, row)
+    return names
+
+
+async def _resource_refs(ctx: ToolContext, uuids: list[str]) -> list[dict]:
+    """A pointer to each resource; one without a name here keeps its id alone."""
+    names = await _resource_names(ctx, uuids)
+    out = []
+    for uuid in uuids:
+        kind = _kind_for(uuid) or "resource"
+        url = await refs.web_url(ctx, _PAGES[kind], **{kind: uuid}) if uuid in names and kind in _PAGES else None
+        out.append(refs.ref(kind, uuid, names.get(uuid), url))
+    return out
 
 
 async def _member_ids(ctx: ToolContext, group_id: int) -> set[int]:
@@ -206,13 +221,14 @@ async def _apply_resources(
 ) -> list[dict]:
     results: list[dict] = []
     linked = await _linked_uuids(ctx, group.id)
+    known = await _resource_names(ctx, link)
 
     to_link: list[str] = []
     for uuid in dict.fromkeys(link):
         if _kind_for(uuid) is None:
             results.append({"resource_uuid": uuid, "result": "not_linkable"})
             continue
-        if await _resource_ref(ctx, uuid) is None:
+        if uuid not in known:
             results.append({"resource_uuid": uuid, "result": "not_found"})
             continue
         if uuid in linked:
@@ -329,13 +345,10 @@ async def _get_usergroup(ctx: ToolContext, p: GetUserGroupParams):
         )
         for u in sorted(users, key=lambda u: (u.username or "").lower())
     ]
-    resource_items = []
-    for uuid in uuids[:MAX_RESOURCES_SHOWN]:
-        resource_items.append(await _resource_ref(ctx, uuid) or refs.ref(_kind_for(uuid) or "resource", uuid))
     out = await _group_ref(ctx, group, description=clip(group.description, DETAIL_TEXT) or None)
     out["members"] = page_of(member_items, p)
     out["resources"] = {
-        "items": resource_items,
+        "items": await _resource_refs(ctx, uuids[:MAX_RESOURCES_SHOWN]),
         "total": len(uuids),
         "truncated": len(uuids) > MAX_RESOURCES_SHOWN,
     }

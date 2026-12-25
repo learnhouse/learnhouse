@@ -6,8 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrgMembership } from '@components/Contexts/OrgContext'
 import { upvoteComment, removeCommentUpvote } from '@services/communities/discussions'
+import { detailMessage } from '@services/utils/ts/requests'
 import { cn } from '@/lib/utils'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
+import { castVote, type VoteState } from './threadState'
 
 interface CommentUpvoteButtonProps {
   commentUuid: string
@@ -39,38 +41,25 @@ export function CommentUpvoteButton({
 
     setIsLoading(true)
 
-    // Optimistic update
-    const newHasVoted = !hasVoted
-    const newVoteCount = newHasVoted ? voteCount + 1 : Math.max(0, voteCount - 1)
-    setHasVoted(newHasVoted)
-    setVoteCount(newVoteCount)
-    onVoteChange?.(newVoteCount, newHasVoted)
-
+    const show = (vote: VoteState) => {
+      setHasVoted(vote.hasVoted)
+      setVoteCount(vote.count)
+      onVoteChange?.(vote.count, vote.hasVoted)
+    }
     try {
-      if (newHasVoted) {
-        await upvoteComment(commentUuid, accessToken)
-      } else {
-        await removeCommentUpvote(commentUuid, accessToken)
-      }
+      const vote = await castVote({ count: voteCount, hasVoted }, show, (voted) =>
+        voted ? upvoteComment(commentUuid, accessToken) : removeCommentUpvote(commentUuid, accessToken)
+      )
       track(AnalyticsEvent.CommentUpvoted, {
-        action: newHasVoted ? 'upvote' : 'remove',
-        new_vote_count: newVoteCount,
+        action: vote.hasVoted ? 'upvote' : 'remove',
+        new_vote_count: vote.count,
       })
     } catch (err: any) {
-      // Revert on error
-      setHasVoted(!newHasVoted)
-      setVoteCount(newHasVoted ? voteCount : voteCount + 1)
-      onVoteChange?.(voteCount, hasVoted)
-      const message =
-        (err?.detail && typeof err.detail === 'object' && err.detail.message) ||
-        (typeof err?.detail === 'string' && err.detail) ||
-        err?.message ||
-        'Failed to vote.'
-      toast.error(message)
+      toast.error(detailMessage(err?.detail, t('communities.vote_failed')))
     } finally {
       setIsLoading(false)
     }
-  }, [hasVoted, voteCount, canVote, isLoading, commentUuid, accessToken, onVoteChange, track])
+  }, [hasVoted, voteCount, canVote, isLoading, commentUuid, accessToken, onVoteChange, track, t])
 
   return (
     <button

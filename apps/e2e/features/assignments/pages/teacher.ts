@@ -328,9 +328,10 @@ export class GradingModal {
 
   async reject(): Promise<void> {
     await this.dialog.getByRole('button', { name: 'Reject Assignment' }).click()
-    // A confirmation dialog (titled "Dialog") appears with its own confirm button.
+    // A confirmation dialog opens on top, with its own confirm button.
     const confirm = this.page
-      .getByRole('dialog', { name: 'Dialog' })
+      .getByRole('dialog')
+      .last()
       .getByRole('button', { name: 'Reject Assignment' })
     await this.clickAndAwait(confirm, 'DELETE', /\/submissions\/[^/]+$/, 'reject')
   }

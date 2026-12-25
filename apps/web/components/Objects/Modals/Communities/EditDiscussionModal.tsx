@@ -8,16 +8,17 @@ import { updateDiscussion, DiscussionWithAuthor } from '@services/communities/di
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { BodyField, LabelChoice, TitleField, validateDiscussionTitle } from '@components/Objects/Communities/DiscussionForm'
+import { MAX_EDITS, editsLeft } from '@components/Objects/Communities/threadState'
 
 interface EditDiscussionModalProps {
   isOpen: boolean
   onClose: () => void
   discussion: DiscussionWithAuthor
-  onUpdated: (updated: DiscussionWithAuthor) => void
+  onUpdated: (_updated: DiscussionWithAuthor) => void
   allowRichContent?: boolean
+  /** Viewer moderates this community, so the edit limit does not apply. */
+  canManage?: boolean
 }
-
-const MAX_EDITS = 2
 
 function parseContent(content: string | null): any {
   if (!content) return null
@@ -37,6 +38,7 @@ export function EditDiscussionModal({
   discussion,
   onUpdated,
   allowRichContent = false,
+  canManage = false,
 }: EditDiscussionModalProps) {
   const { t } = useTranslation()
   const session = useLHSession() as any
@@ -49,11 +51,8 @@ export function EditDiscussionModal({
   const [emoji, setEmoji] = useState<string | null>(null)
   const [editorKey, setEditorKey] = useState(0)
 
-  // Only authors are held to the edit limit; moderators editing someone
-  // else's post are not (the API enforces the same rule).
-  const isAuthor = session?.data?.user?.id === discussion.author_id
-  const remainingEdits = MAX_EDITS - (discussion.edit_count || 0)
-  const canEdit = !isAuthor || remainingEdits > 0
+  const remainingEdits = editsLeft(discussion, session?.data?.user?.id, canManage)
+  const canEdit = remainingEdits > 0
 
   // Fill the form from the post each time the dialog opens.
   const [wasOpen, setWasOpen] = useState(false)
@@ -117,7 +116,7 @@ export function EditDiscussionModal({
       dialogDescription={t('communities.edit_discussion.description')}
       dialogContent={
         <form id="edit-discussion-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
-          {isAuthor &&
+          {remainingEdits !== Infinity &&
             (canEdit ? (
               <div className="flex items-center gap-2 rounded-xl bg-sky-50 ring-1 ring-inset ring-sky-200/70 px-3.5 py-2.5 text-xs text-sky-800">
                 <Info size={15} className="shrink-0" />

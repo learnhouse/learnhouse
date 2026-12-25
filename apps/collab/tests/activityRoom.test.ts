@@ -109,6 +109,16 @@ function fakeCache(): ActivityCache & { entries: Map<string, { state: Uint8Array
 
 const quietLog = { log() {}, warn() {}, error() {} }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function waitFor(check: () => boolean, label: string, timeoutMs = 3000) {
+  const start = Date.now()
+  while (!check()) {
+    if (Date.now() - start > timeoutMs) throw new Error(`Timed out waiting for ${label}`)
+    await sleep(2)
+  }
+}
+
 /** A live document as Hocuspocus would hold it, recording stateless broadcasts. */
 function liveDoc(state: Uint8Array) {
   const d = new Y.Doc() as Y.Doc & { broadcastStateless(payload: string): void; messages: any[] }
@@ -503,6 +513,268 @@ describe('room lifecycle', () => {
     assert.equal(rooms.inspect(UUID), null)
     await rooms.unload(UUID) // no-op
     await rooms.store(UUID) // no room: nothing to do
+  })
+
+  it('keeps retrying the last edits after everyone left, then forgets the room', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live, cache } = await setup(api, fakeCache(), 10)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'last words'), 3, rooms)
+    api.failNextPuts(3, 0)
+    await rooms.store(UUID)
+    live.destroy() // what Hocuspocus does right before the unload hook
+    await rooms.unload(UUID)
+    assert.equal(rooms.inspect(UUID)?.dirty, true, 'kept while its edits are unsaved')
+    // Every attempt renews the recovery copy, so a restart can still pick it up
+    cache.entries.clear()
+    await waitFor(() => cache.entries.has(UUID), 'recovery copy renewed')
+    await waitFor(() => rooms.inspect(UUID) === null, 'room released')
+    assert.ok(sameDocument(api.state.content as PMNode, doc('a', 'last words')))
+    assert.deepEqual(api.puts.at(-1)!.contributor_user_ids, [3])
+    // Nothing is left running for it
+    const puts = api.puts.length
+    await sleep(40)
+    assert.equal(api.puts.length, puts)
+  })
+
+  it('stops retrying for a closed room once the activity is gone', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 10)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'b'), 1, rooms)
+    api.failNextPuts(1, 500)
+    await rooms.store(UUID)
+    api.failNextPuts(Infinity, 404)
+    await rooms.unload(UUID)
+    await waitFor(() => rooms.inspect(UUID) === null, 'room released')
+  })
+
+  it('gives up on a closed room after the time limit, leaving the recovery copy', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const cache = fakeCache()
+    const rooms = createActivityRooms({ api: api.api, cache, maxYdocBytes: 1e6, retryDelayMs: 5, closedRetryMs: 40, log: quietLog })
+    const live = liveDoc(await rooms.load(UUID))
+    rooms.afterLoad(UUID, live)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'b'), 1, rooms)
+    api.failNextPuts(Infinity, 500)
+    await rooms.store(UUID)
+    await rooms.unload(UUID)
+    assert.notEqual(rooms.inspect(UUID), null)
+    await waitFor(() => rooms.inspect(UUID) === null, 'room given up')
+    const cached = new Y.Doc()
+    Y.applyUpdate(cached, cache.entries.get(UUID)!.state)
+    assert.ok(sameDocument(yDocToProsemirrorJSON(cached), doc('a', 'b')))
+  })
+
+  it('keeps a limited number of closed rooms', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    api.failNextPuts(Infinity, 500)
+    const rooms = createActivityRooms({
+      api: api.api,
+      cache: fakeCache(),
+      maxYdocBytes: 1e6,
+      retryDelayMs: 10_000,
+      maxClosedRooms: 2,
+      log: quietLog,
+    })
+    const uuids = ['1', '2', '3', '4'].map((n) => `activity_0000000${n}-1234-1234-1234-123456789abc`)
+    for (const uuid of uuids) {
+      rooms.afterLoad(uuid, liveDoc(await rooms.load(uuid)))
+      await rooms.unload(uuid)
+    }
+    assert.equal(uuids.filter((uuid) => rooms.inspect(uuid)).length, 2)
+  })
+
+  it('does not keep a closed room whose document is over the size cap', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const rooms = createActivityRooms({ api: api.api, cache: fakeCache(), maxYdocBytes: 10, log: quietLog })
+    const live = liveDoc(await rooms.load(UUID))
+    rooms.afterLoad(UUID, live)
+    edit(live, (f) => appendParagraph(f, 'b'), 1, rooms)
+    await rooms.store(UUID)
+    await rooms.unload(UUID)
+    assert.equal(rooms.inspect(UUID), null)
+  })
+
+  it('reopens with the edits still waiting to be saved, without the cache', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const cache = fakeCache()
+    const { rooms, live } = await setup(api, cache, 30)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'unsaved'), 3, rooms)
+    api.failNextPuts(1, 503)
+    await rooms.store(UUID)
+    await rooms.unload(UUID)
+    cache.entries.clear()
+
+    const reopened = liveDoc(await rooms.load(UUID))
+    rooms.afterLoad(UUID, reopened)
+    assert.ok(sameDocument(yDocToProsemirrorJSON(reopened), doc('a', 'unsaved')))
+    // A tab that kept the old document merges with it: same lineage
+    Y.applyUpdate(reopened, Y.encodeStateAsUpdate(live))
+    assert.ok(sameDocument(yDocToProsemirrorJSON(reopened), doc('a', 'unsaved')))
+    edit(reopened, (f) => appendParagraph(f, 'new'), 4, rooms)
+    await rooms.store(UUID)
+    assert.ok(sameDocument(api.state.content as PMNode, doc('a', 'unsaved', 'new')))
+    const contributors = new Set(api.puts.flatMap((p) => p.contributor_user_ids ?? []))
+    assert.deepEqual([...contributors].sort(), [3, 4])
+    // The old session's retry is over: the open room stays as it is
+    const puts = api.puts.length
+    await sleep(60)
+    assert.equal(api.puts.length, puts)
+    assert.equal(rooms.inspect(UUID)!.loaded, true)
+  })
+
+  it('reopens with the outside write when there was one since the failed save', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 20)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'mine'), 3, rooms)
+    api.failNextPuts(1, 503)
+    await rooms.store(UUID)
+    await rooms.unload(UUID)
+    api.externalWrite(doc('theirs'))
+
+    const reopened = liveDoc(await rooms.load(UUID))
+    rooms.afterLoad(UUID, reopened)
+    await sleep(50)
+    await rooms.drain()
+    assert.ok(sameDocument(yDocToProsemirrorJSON(reopened), doc('theirs')))
+    assert.ok(sameDocument(api.state.content as PMNode, doc('theirs')))
+    assert.deepEqual(rooms.inspect(UUID)!.contributors, [])
+  })
+
+  it('an outside write wins over a closed room that is still retrying', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 10_000)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'mine'), 3, rooms)
+    api.failNextPuts(1, 503)
+    await rooms.store(UUID)
+    live.destroy()
+    await rooms.unload(UUID)
+    api.externalWrite(doc('theirs'))
+    assert.equal(await rooms.reset(UUID, { content: doc('theirs'), current_version: 2 }), 'applied')
+    await rooms.drain()
+    assert.ok(sameDocument(api.state.content as PMNode, doc('theirs')))
+    assert.equal(rooms.inspect(UUID), null)
+  })
+
+  it('a retry that comes after an outside write leaves what is stored alone', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 10)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'mine'), 3, rooms)
+    api.failNextPuts(1, 503)
+    await rooms.store(UUID)
+    live.destroy()
+    await rooms.unload(UUID)
+    // Written elsewhere, document included, and the notification never arrived
+    const theirs = Y.encodeStateAsUpdate(prosemirrorJSONToYDoc(doc('theirs')))
+    api.externalWrite(doc('theirs'))
+    api.state.ydoc = theirs
+    api.state.ydocVersion = 2
+    await waitFor(() => rooms.inspect(UUID) === null, 'room released')
+    assert.ok(sameDocument(api.state.content as PMNode, doc('theirs')))
+    assert.equal(api.state.ydoc, theirs)
+  })
+
+  it('an outside write during the reopening wins too', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 10_000)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'mine'), 3, rooms)
+    api.failNextPuts(1, 503)
+    await rooms.store(UUID)
+    live.destroy()
+    await rooms.unload(UUID)
+    // The load read version 1; version 2 is written before it is done
+    const loading = rooms.load(UUID)
+    await Promise.resolve()
+    const notified = rooms.reset(UUID, { content: doc('theirs'), current_version: 2 })
+    api.externalWrite(doc('theirs'))
+    const reopened = liveDoc(await loading)
+    assert.equal(await notified, 'not-loaded')
+    rooms.afterLoad(UUID, reopened)
+    await rooms.drain()
+    assert.ok(sameDocument(yDocToProsemirrorJSON(reopened), doc('theirs')))
+    assert.ok(sameDocument(api.state.content as PMNode, doc('theirs')))
+  })
+
+  it('keeps retrying when the page is reopened while the API is still down', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 20)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'b'), 3, rooms)
+    api.failNextPuts(1, 0)
+    await rooms.store(UUID)
+    await rooms.unload(UUID)
+    api.setUnreachable(true)
+    await assert.rejects(rooms.load(UUID), /ECONNREFUSED/)
+    api.setUnreachable(false)
+    await waitFor(() => rooms.inspect(UUID) === null, 'room saved and released')
+    assert.ok(sameDocument(api.state.content as PMNode, doc('a', 'b')))
+  })
+
+  it('forgets a room that failed to load', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    api.setUnreachable(true)
+    const rooms = createActivityRooms({ api: api.api, cache: fakeCache(), maxYdocBytes: 1e6, log: quietLog })
+    await assert.rejects(rooms.load(UUID), /ECONNREFUSED/)
+    await rooms.drain()
+    assert.equal(rooms.inspect(UUID), null)
+  })
+
+  it('saves a session opened while the previous one was still saving', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const slowApi: ActivityApi = {
+      getState: api.api.getState,
+      async putState(uuid, body) {
+        await held
+        return api.api.putState(uuid, body)
+      },
+    }
+    const rooms = createActivityRooms({ api: slowApi, cache: fakeCache(), maxYdocBytes: 1e6, log: quietLog })
+    const first = liveDoc(await rooms.load(UUID))
+    rooms.afterLoad(UUID, first)
+    edit(first, (f) => appendParagraph(f, 'before the refresh'), 1, rooms)
+    const stored = rooms.store(UUID)
+    first.destroy()
+    const unloaded = rooms.unload(UUID)
+    // The refreshed page loads while that save is in flight
+    let second: ReturnType<typeof liveDoc> | null = null
+    const opened = rooms.load(UUID).then((state) => {
+      second = liveDoc(state)
+      rooms.afterLoad(UUID, second)
+    })
+    await sleep(10)
+    release()
+    await Promise.all([stored, unloaded, opened])
+    assert.ok(sameDocument(yDocToProsemirrorJSON(second!), doc('a', 'before the refresh')))
+
+    edit(second!, (f) => appendParagraph(f, 'after the refresh'), 2, rooms)
+    assert.equal(rooms.inspect(UUID)?.dirty, true, 'the new session is recorded')
+    await rooms.store(UUID)
+    assert.ok(sameDocument(api.state.content as PMNode, doc('a', 'before the refresh', 'after the refresh')))
+    await rooms.unload(UUID)
+    assert.equal(rooms.inspect(UUID), null)
+  })
+
+  it('tries failed saves once more on shutdown instead of waiting for their turn', async () => {
+    const api = fakeApi({ content: doc('a'), version: 1 })
+    const { rooms, live } = await setup(api, fakeCache(), 60_000)
+    await rooms.store(UUID)
+    edit(live, (f) => appendParagraph(f, 'b'), 3, rooms)
+    api.failNextPuts(1, 0)
+    await rooms.store(UUID)
+    await rooms.unload(UUID)
+    rooms.retryPending()
+    await rooms.drain()
+    assert.ok(sameDocument(api.state.content as PMNode, doc('a', 'b')))
+    assert.equal(rooms.inspect(UUID), null)
   })
 
   it('survives a failing cache', async () => {

@@ -16,6 +16,10 @@ come from the person, through one of two channels:
   to the exact call, so an answer cannot be replayed or moved to another
   call. Nothing proves a person answered a form rather than the app, which is
   why forms never stand in for the link where a mistake cannot be undone.
+
+A member can also let one of their connections publish without asking
+(``MCPOAuthGrant.publish_org_ids``), signed in to LearnHouse. That covers only
+the tools marked ``publishes``, and never what needs a person each time.
 """
 
 from __future__ import annotations

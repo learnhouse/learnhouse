@@ -824,7 +824,12 @@ async def test_browse_library_media_and_visibility(
     outsider = PublicUser(id=4, username="outsider", first_name="", last_name="", email="out@other.com", user_uuid="user_outsider")
     folders = await library_tools._root_folders(_ctx(db, org, outsider))
     assert [f.folder_uuid for f in folders] == ["folder_test", "folder_two"]
-    assert await library_tools._folder_counts(_ctx(db, org, admin_user), []) == {}
+    # A row whose course no longer exists is not an item of the folder.
+    before = {e["uuid"]: e.get("items") for e in member["items"]}
+    await add(db, FolderContent(folder_id=folder.id, resource_uuid="course_gone", org_id=org.id, creation_date=NOW, update_date=NOW))
+    member = ok(await call(registry, "browse_library", {}, _ctx(db, org, regular_user)))
+    assert before["folder_test"] == 2
+    assert {e["uuid"]: e.get("items") for e in member["items"]} == before
 
 
 async def test_update_folder_moves_and_needs_a_change(registry, db, org, admin_user, shelf, folder):

@@ -216,7 +216,7 @@ export interface paths {
         };
         /**
          * Get my interface preferences
-         * @description Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.
+         * @description Return the signed-in user's interface preferences: the color theme (null until chosen) and the sidebar favorites.
          */
         get: operations["api_get_my_preferences_api_v1_users_me_preferences_get"];
         /**
@@ -2228,7 +2228,7 @@ export interface paths {
         get?: never;
         /**
          * Update custom signup fields
-         * @description Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible.
+         * @description Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.
          */
         put: operations["api_update_org_signup_fields_config_api_v1_orgs__org_id__config_signup_fields_put"];
         post?: never;
@@ -2247,7 +2247,7 @@ export interface paths {
         };
         /**
          * List unanswered required signup fields
-         * @description Required custom signup fields the authenticated user has not answered yet. Google sign-in skips the signup form, so those users are asked to complete their profile afterwards. Returns an empty list when there is nothing outstanding, and for a caller who is not a member of the organization (nothing to complete there).
+         * @description Required custom signup fields the authenticated user has not answered yet. Google sign-in skips the signup form, so those users are asked to complete their profile afterwards. Returns an empty list when there is nothing outstanding, and for a caller who is not a member of the organization (nothing to complete there). `full_name` is true when the organization asks for a full name and the user's first or last name is missing; they add it to their profile.
          */
         get: operations["api_get_pending_signup_fields_api_v1_orgs__org_id__signup_fields_pending_get"];
         put?: never;
@@ -3547,7 +3547,11 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put?: never;
+        /**
+         * Let an AI app publish without asking
+         * @description Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.
+         */
+        put: operations["update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put"];
         post?: never;
         /**
          * Disconnect an AI app
@@ -13094,7 +13098,7 @@ export interface paths {
         put?: never;
         /**
          * Update path
-         * @description Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing and changing who sees a published path need approval.
+         * @description Change a learning path's text, level, ordering rule, electives or certificate, or publish it. Send only what changes. Publishing, unpublishing, and changing who sees a published path, its electives or its certificate need approval.
          *
          *     Tier: edit. Toolset: paths.
          *     Token right needed: courses.action_update.
@@ -18733,6 +18737,11 @@ export interface components {
             moderation_settings?: {
                 [key: string]: unknown;
             } | null;
+        };
+        /** ConnectionUpdate */
+        ConnectionUpdate: {
+            /** May Publish */
+            may_publish: boolean;
         };
         /** ContributionSummary */
         ContributionSummary: {
@@ -26914,6 +26923,32 @@ export interface components {
              */
             points?: number;
         };
+        /**
+         * SidebarFavorite
+         * @description Something a member starred in the dashboard sidebar.
+         *
+         *     ``ref`` is a course uuid or the key of a dashboard page, never an address:
+         *     the web app decides where a key leads. ``label`` and ``image`` are what it
+         *     looked like when starred, so the sidebar can draw it without a lookup.
+         */
+        SidebarFavorite: {
+            /** Org Id */
+            org_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "page";
+            /** Ref */
+            ref: string;
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** Image */
+            image?: string | null;
+        };
         /** SignupSettings */
         SignupSettings: {
             /**
@@ -28543,11 +28578,17 @@ export interface components {
          *
          *     Only what the client may set is modelled; unknown keys in the stored blob
          *     are ignored on read. ``theme`` is None until the user picks one (the web
-         *     app then keeps the per-browser choice, light by default).
+         *     app then keeps the per-browser choice, light by default). ``favorites``
+         *     spans every organization the user is in.
          */
         UserPreferences: {
             /** Theme */
             theme?: ("light" | "dark") | null;
+            /**
+             * Favorites
+             * @default []
+             */
+            favorites?: components["schemas"]["SidebarFavorite"][];
         };
         /**
          * UserPreferencesUpdate
@@ -28556,6 +28597,8 @@ export interface components {
         UserPreferencesUpdate: {
             /** Theme */
             theme?: ("light" | "dark") | null;
+            /** Favorites */
+            favorites?: components["schemas"]["SidebarFavorite"][] | null;
         };
         /** UserRead */
         UserRead: {
@@ -33399,6 +33442,16 @@ export interface operations {
                 sort_order?: ("asc" | "desc") | null;
                 role_id?: number | null;
                 status?: ("verified" | "unverified") | null;
+                /** @description Filter by department (people data) */
+                department?: string | null;
+                /** @description Only this manager's direct and indirect reports */
+                manager_id?: number | null;
+                /** @description Only members without a manager */
+                no_manager?: boolean;
+                /** @description Only the caller's direct and indirect reports */
+                my_reports?: boolean;
+                /** @description Custom people attribute filters, as key=value */
+                attribute?: string[];
             };
             header?: never;
             path: {
@@ -38579,6 +38632,42 @@ export interface operations {
             };
         };
     };
+    update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                grant_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__delete: {
         parameters: {
             query?: {
@@ -41249,6 +41338,8 @@ export interface operations {
                 lang?: string | null;
                 /** @description Only courses available in this language (default or published translation). */
                 language?: string | null;
+                /** @description For dashboards: only what the caller works on, meaning the courses they author and published ones shared with a user group they are in. Roles that can edit every course still get all of them. No effect for API tokens. */
+                assigned_only?: boolean;
             };
             header?: never;
             path: {
@@ -56873,6 +56964,8 @@ export interface operations {
         parameters: {
             query?: {
                 include_unpublished?: boolean;
+                /** @description For dashboards: only what the caller works on, meaning the podcasts they author and published ones shared with a user group they are in. Roles that can edit every podcast still get all of them. No effect for API tokens. */
+                assigned_only?: boolean;
             };
             header?: never;
             path: {

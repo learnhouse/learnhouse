@@ -1,5 +1,5 @@
-from typing import List, Optional
-from fastapi import APIRouter, Depends, File, Form, Path, Request, UploadFile
+from typing import Annotated, List, Optional
+from fastapi import APIRouter, Depends, File, Form, Path, Query, Request, UploadFile
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.podcasts.podcasts import (
     PodcastRead,
@@ -138,12 +138,20 @@ async def api_get_podcasts_orgslug(
     page: int = Path(ge=1),
     limit: int = Path(ge=1, le=100),
     include_unpublished: bool = False,
+    assigned_only: Annotated[bool, Query(
+        description=(
+            "For dashboards: only what the caller works on, meaning the podcasts they author and "
+            "published ones shared with a user group they are in. Roles that can edit every "
+            "podcast still get all of them. No effect for API tokens."
+        ),
+    )] = False,
     current_user=Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
     """Get paginated podcasts for an organization"""
     podcasts = await get_podcasts_orgslug(
-        request, current_user, org_slug, db_session, page, limit, include_unpublished
+        request, current_user, org_slug, db_session, page, limit, include_unpublished,
+        assigned_only=assigned_only,
     )
     return podcasts
 
