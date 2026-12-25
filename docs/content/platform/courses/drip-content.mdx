@@ -23,58 +23,65 @@ Open a course from **Courses** in the dashboard and go to the **Schedule** tab.
 
 <Steps>
 
-### Switch drip content on
+### Choose how chapters open
 
-Turn on **Drip content** at the top of the tab. Until you do, every chapter is available at once.
-
-### Choose when the schedule starts
-
-Under **When does the schedule start?**, pick one:
+Under **When do chapters open?**, pick one:
 
 | Option | What it does |
 | --- | --- |
-| **When each learner enrolls** | Every learner gets their own clock, starting the first time they start the course. Best for self-paced courses. |
-| **On a fixed start date** | One date for the whole cohort, set in **Cohort starts on**. Best for live launches and bootcamps. |
+| **All at once** | Every chapter is available from the start. This is the default. |
+| **One every week** | Chapters open at a steady pace. Set how many **days** or **weeks** go by next to **A new chapter opens every**. The first chapter opens right away and each next chapter opens one interval later. |
+| **As they finish** | A chapter opens once the learner has finished every published activity of the chapter before it. |
+| **Chapter by chapter** | You give each chapter its own rule. |
 
-### Set early access and emails
+### Choose when the schedule starts
 
-- **Early access**: pick the user groups whose members get every chapter right away, for example staff, beta testers or a premium tier.
-- **Email learners when a chapter opens**: enrolled learners get a short email with a link back to the course as soon as a scheduled chapter opens for them. Emails are sent by a job that runs every hour.
+Next to **The first one opens**, pick one:
 
-<img src="/img/pages/drip-content/schedule-settings.webp" alt="The Schedule tab with drip content on, the schedule starting when each learner enrolls, a Beta testers group with early access and unlock emails turned on" width={1600} height={900} style={{ borderRadius: 10 }} />
+| Option | What it does |
+| --- | --- |
+| **when each learner joins** | Every learner gets their own clock, starting the first time they start the course. Best for self-paced courses. |
+| **on the same day for everyone** | One date for the whole cohort, set in the date field next to it. Best for live launches and bootcamps. |
 
-### Build the release plan
+<img src="/img/pages/drip-content/schedule-settings.webp" alt="The Schedule tab with the four choices under When do chapters open, One every week selected and the first chapter opening when each learner joins" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-The **Release plan** lists every chapter of the course, with the date it opens for someone who enrolls today (or for the cohort, with a fixed start date). Give each chapter a rule:
+### Check the release plan
+
+The list below the choices shows every chapter of the course, with the date it opens for someone who joins today (or for the cohort, with a fixed start date).
+
+With **One every week**, turn on **Also wait until they finish the chapter before** to also wait until the learner has finished every published activity of the chapter before it.
+
+<img src="/img/pages/drip-content/release-plan.webp" alt="The list of chapters for someone who joins today, one opening every week, each with its date and activities" width={1600} height={900} style={{ borderRadius: 10 }} />
+
+### Give each chapter its own rule
+
+With **Chapter by chapter**, choose a rule on each chapter in the list:
 
 | Rule | When the chapter opens |
 | --- | --- |
 | **Right away** | As soon as the schedule starts. |
 | **After a delay** | A number of days after the learner enrolls, or after the cohort start date. |
 | **On a date** | On a fixed date and time, for everyone at once. |
+| **After the one before** | Once the learner has finished the previous chapter. |
 
-To space chapters evenly, use **One chapter every**: enter a number, pick **days** or **weeks** and click **Apply**. The first chapter opens right away and each next chapter opens one interval later.
+Click **More options** on a chapter for finer control:
 
-Tick **Only after the previous chapter is completed** to also wait until the learner has finished every published activity of the chapter before it.
-
-<img src="/img/pages/drip-content/release-plan.webp" alt="A release plan with one chapter every week: week 1 right away, then weeks 2 to 5 at 7, 14, 21 and 28 days after enrolling, and a launch day chapter on a date" width={1600} height={900} style={{ borderRadius: 10 }} />
-
-### Add more conditions
-
-Click **More conditions** on a chapter for finer control:
-
+- **Also wait until they finish the chapter before**: the chapter opens at its time, but only once the previous chapter is finished.
 - **Requires these chapters to be completed**: pick earlier chapters the learner must finish first.
 - **Close it again**: the chapter closes a number of days after it opens (**Days open**). Use it for limited-time content like a replay or a live-week bonus.
 
-<img src="/img/pages/drip-content/more-conditions.webp" alt="More conditions open on a chapter, requiring weeks 3 and 4 to be completed, with the Close it again option" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/drip-content/more-conditions.webp" alt="More options open on a chapter, requiring weeks 3 and 4 to be completed, with the Close it again option" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-### Preview and save
+### Set early access and emails
 
-Drag the **Preview a learner's view on any day** slider to see which chapters are **Open**, which open later (**Opens on day N**) and which are **Closed** on that day of a learner's schedule. Click **Clear** to reset it.
+Under **Early access and emails**:
 
-Click **Save schedule**.
+- **Email learners when a chapter opens**: enrolled learners get a short email with a link back to the course as soon as a scheduled chapter opens for them. Emails are sent by a job that runs every hour.
+- **Early access**: pick the user groups whose members get every chapter right away, for example staff, beta testers or a premium tier.
 
-<img src="/img/pages/drip-content/preview-slider.webp" alt="The preview slider set to day 16 after enrolling: weeks 1 to 3 are open, week 4 opens on day 21 and week 5 on day 28" width={1600} height={900} style={{ borderRadius: 10 }} />
+### Save
+
+Click **Save** in the course header.
 
 </Steps>
 
@@ -115,4 +122,4 @@ Drip content works on whole chapters. To hide or reveal part of a page instead, 
 
 ## Turning it off
 
-Switch **Drip content** off and click **Save schedule**. Every chapter becomes available again. The chapter rules are kept, so turning it back on restores the same schedule.
+Choose **All at once**, set **The course opens** to **when each learner joins** and click **Save**. Every chapter becomes available again.

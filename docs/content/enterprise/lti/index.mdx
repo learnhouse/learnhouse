@@ -8,7 +8,7 @@ import { Callout } from '@/components/mdx'
 
 # LTI 1.3
 
-LearnHouse is an LTI 1.3 tool. Any LMS that supports LTI 1.3 (Moodle, Canvas, Open edX, Sakai, ILIAS, Chamilo, OpenOLAT and others) can add LearnHouse content to its own courses: courses, single activities, assignments, communities, podcasts, boards, playgrounds and library folders. Learners open them from the LMS and are signed in to LearnHouse automatically. Course progress and assignment grades show up in the LMS gradebook.
+LearnHouse is an LTI 1.3 tool. Any LMS that supports LTI 1.3 (Moodle, Canvas, Open edX, Sakai, ILIAS, Chamilo, OpenOLAT and others) can add LearnHouse content to its own courses: courses, single activities, assignments, communities, podcasts, boards, plays and library folders. Learners open them from the LMS and are signed in to LearnHouse automatically. Course progress and assignment grades show up in the LMS gradebook.
 
 <Callout>
 LTI needs the Business or Enterprise plan on LearnHouse Cloud, or the [Enterprise Edition](/enterprise) when self-hosted.
@@ -39,18 +39,18 @@ LTI needs the Business or Enterprise plan on LearnHouse Cloud, or the [Enterpris
 | Community | The community | None |
 | Podcast | The podcast | None |
 | Board | The board, with editing rights | None |
-| Playground | The playground | None |
+| Play | The play | None |
 | Library folder | The folder | None |
 
 Assignments are listed under their course in the picker, marked with their due date. When the LMS creates the gradebook column from the picked item, it also gets the due date where the LMS supports it (Canvas does).
 
-Learners need to be able to see what is placed. Drafts (unpublished courses, podcasts and playgrounds) are marked in the picker. Private content is opened to the platform's learners as described in [Accounts and access](#accounts-and-access).
+Learners need to be able to see what is placed. Drafts (unpublished courses, podcasts and plays) are marked in the picker. Private content is opened to the platform's learners as described in [Accounts and access](#accounts-and-access).
 
 If placed content is later unpublished, learners who open it are told it isn't published yet. If it is deleted, learners are told to ask their instructor, and the next instructor who opens the link picks new content. In both cases the LMS also receives the message.
 
 ## Connecting an LMS
 
-Go to **Developers → LTI** in your dashboard.
+Go to **Settings → Developers → LTI** in your dashboard.
 
 - **Connect with a registration URL** (Moodle, Canvas, Sakai, ILIAS 11): generate a one-time URL and paste it into the LMS. It expires after 24 hours and can only be used once.
 - **Add manually** (any LMS): LearnHouse shows the URLs to enter in the LMS (initiate login URL, launch / redirect URL, deep linking URL, public keyset URL, and the public key itself for LMSs that can't fetch a keyset). Then copy back the values the LMS gives you: issuer, client ID, deployment ID, authentication request URL, access token URL and platform keyset URL.
@@ -66,7 +66,7 @@ See the [LMS setup guides](/enterprise/lti/lms-setup) for step-by-step instructi
 - People with two-factor authentication enrolled are asked for their code after the launch.
 - An email sent by the LMS counts as verified only when it is on a domain your organization has verified as a custom domain, the same rule as SSO.
 - If the LMS doesn't share an email address, LearnHouse creates an account with a placeholder address.
-- Learners get access to private content through one user group per platform and content (`LTI · <platform name> · <content>`), which you can see and edit under **Users → User groups**. A learner placed in one course doesn't get into other private content placed from the same LMS. Content that isn't limited to user groups is already open to every member of your organization, so LearnHouse leaves it as it is. Boards add the learner as an editor instead.
+- Learners get access to private content through one user group per platform and content (`LTI · <platform name> · <content>`), which you can see and edit under **Members → User groups**. A learner placed in one course doesn't get into other private content placed from the same LMS. Content that isn't limited to user groups is already open to every member of your organization, so LearnHouse leaves it as it is. Boards add the learner as an editor instead.
 - LMS administrators can't be given the LearnHouse admin or maintainer role through LTI.
 
 ## Grades
@@ -77,7 +77,7 @@ See the [LMS setup guides](/enterprise/lti/lms-setup) for step-by-step instructi
   - submitted: no score, marked as waiting for grading (LMSs that support it show "needs grading");
   - graded: the percentage, with a comment such as *Grade: B — passed. Feedback: …*;
   - for ungraded assignments, 100 once submitted.
-- Communities, podcasts, boards, playgrounds and folders don't send grades. Their placements show *Not graded* and still list the learners who opened them.
+- Communities, podcasts, boards, plays and folders don't send grades. Their placements show *Not graded* and still list the learners who opened them.
 - Scores follow every change, wherever it happens: completing or un-completing an activity, a teacher grading or rejecting a submission or marking it done, a learner retrying, and progress changes made through the admin API.
 - If the LMS created a gradebook column when content was added, LearnHouse uses it. Otherwise LearnHouse creates one (when the LMS allows it).
 - **Sync grades** on a placement re-sends every learner's current score, for example after reconnecting an LMS. Each placement shows how many learners are synced and whether any sync failed.

@@ -1,23 +1,23 @@
 ---
-description: Create AI-generated playgrounds, interactive pages built from your description or a course, then set their access, publish them and embed them in lessons.
+description: Create AI-generated plays, interactive pages built from your description or a course, then set their access, publish them and embed them in lessons.
 ---
 
 import { Callout } from '@/components/mdx'
 
-# Playgrounds
+# Plays
 
-A playground is an interactive web page (a simulation, a visualization, a small game or exercise) that AI writes from your description. You publish it on its own page, outside any course. It is not a code runner: for runnable code exercises use the [Code Playground block](/platform/code-execution).
+Plays are interactive activities for your learners. This page covers **Interactive HTML** plays, which used to be called playgrounds: a web page (a simulation, a visualization, a small game or exercise) that AI writes from your description. You publish it on its own page, outside any course. It is not a code runner: for runnable code exercises use the [Code Playground block](/platform/code-execution).
 
 <YouTube video="guide-6" />
 
 <Callout>
-Playgrounds must be enabled in your [Organization Settings](/platform/organizations/settings), and AI must be set up on the instance (see [AI Setup](/self-hosting/configuration/ai-setup)). On LearnHouse Cloud, playgrounds are available from the Pro plan.
+Plays must be enabled in your [Organization Settings](/platform/organizations/settings), and AI must be set up on the instance (see [AI Setup](/self-hosting/configuration/ai-setup)). On LearnHouse Cloud, plays are available from the Pro plan.
 <PlanCta plan="Pro" />
 </Callout>
 
-## Creating a playground
+## Creating a play
 
-1. Go to **Playgrounds** in the dashboard and click **New Playground**. Give it a name and click **Create**. The playground editor opens.
+1. Go to **Plays** in the dashboard, click **New play** and choose **Interactive HTML**. Give it a name and click **Create**. The play editor opens.
 2. In the **AI Generator** panel, choose a **Source**:
    - **AI Knowledge**: the AI works from general knowledge.
    - **Course**: pick one of your courses, and its content is given to the AI as context.
@@ -25,13 +25,13 @@ Playgrounds must be enabled in your [Organization Settings](/platform/organizati
 4. Ask for changes in the same chat. You can generate up to 10 times per editing session. The counter shows how many generations are left.
 5. Click **Save**, then **Publish** when it is ready for learners.
 
-<img src="/img/pages/playgrounds/playground-editor.webp" alt="The playground editor with a generated payout date calculator in the preview and the AI Generator chat on the right" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/playgrounds/playground-editor.webp" alt="The play editor with a generated payout date calculator in the preview and the AI Generator chat on the right" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 Each generation uses 3 [AI credits](/platform/ai#ai-credits).
 
 ## Options
 
-Open the playground's options to change:
+Click **Options** in the play editor to change:
 
 | Tab | Settings |
 | --- | --- |
@@ -39,31 +39,31 @@ Open the playground's options to change:
 | **Access** | **Public** (anyone on the internet), **Members only** (signed-in members of your organization, the default) or **Restricted** (only the user groups you pick). |
 | **Thumbnail** | Upload a PNG or JPG image (up to 8 MB), or generate one with AI. |
 
-<img src="/img/pages/playgrounds/playground-access.webp" alt="The Access tab of a playground's options, with Public, Members only and Restricted" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/playgrounds/playground-access.webp" alt="The Access tab of a play's options, with Public, Members only and Restricted" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-Unpublished playgrounds stay as **Draft** and only editors can see them.
+Unpublished plays stay as **Draft** and only editors can see them.
 
-## The playground page
+## The play page
 
-Learners open a published playground from the **Playgrounds** page. They can use it inline or in **Fullscreen**, and react with emoji under **Reactions**. The page also shows the author, access level and creation date. **Download** saves the playground as a single `.html` file.
+Learners open a published play from the **Plays** page. They can use it inline or in **Fullscreen**, and react with emoji under it. The page also shows the author, access level and creation date. **Download** saves the play as a single `.html` file.
 
-<img src="/img/pages/playgrounds/playground-page.webp" alt="A published playground page, with its details and reactions on the left and the playground on the right" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/playgrounds/playground-page.webp" alt="A published play page, with its details and reactions around the play" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-From the dashboard list you can also duplicate, delete or download several playgrounds at once.
+From the dashboard list you can also duplicate, delete or download several plays at once.
 
-## Using a playground in a course
+## Using a play in a course
 
-To put a playground inside a lesson, add a **Library** block to a Dynamic Page, open its **Playgrounds** tab and choose your playground. It runs right inside the page. See [Blocks](/platform/editor/blocks).
+To put a play inside a lesson, add a **Library** block to a Dynamic Page, open its **Plays** tab and choose your play. It runs right inside the page. See [Blocks](/platform/editor/blocks).
 
-<img src="/img/pages/playgrounds/playground-in-lesson.webp" alt="A lesson with a playground embedded through a Library block" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/playgrounds/playground-in-lesson.webp" alt="A lesson with a play embedded through a Library block" width={1600} height={900} style={{ borderRadius: 10 }} />
 
-Playgrounds can also be sold as a [product](/platform/payments/offers). Until someone buys it, they see its page but cannot use it.
+Plays can also be sold as a [product](/platform/payments/offers). Until someone buys it, they see its page but cannot use it.
 
-## Playgrounds, Magic Blocks and Code Playground
+## Plays, Magic Blocks and Code Playground
 
 | Feature | Where it lives | What it is |
 | --- | --- | --- |
-| **Playgrounds** (this page) | Its own page, listed under Playgrounds, or in a lesson through a Library block | AI-generated interactive page |
+| **Interactive HTML play** (this page) | Its own page, listed under Plays, or in a lesson through a Library block | AI-generated interactive page |
 | **Magic Block** | Inside a course page, from the `/` menu | AI-generated interactive element embedded in a lesson. See [Blocks](/platform/editor/blocks). |
-| **AI Playground** on a board | On a [board](/platform/boards) | AI-generated interactive element on a canvas |
+| **AI playground** on a board | On a [board](/platform/boards) | AI-generated interactive element on a canvas |
 | **Code Playground** | Inside a course page, from the `/` menu | A coding challenge that runs real code. See [Code Execution](/platform/code-execution). |

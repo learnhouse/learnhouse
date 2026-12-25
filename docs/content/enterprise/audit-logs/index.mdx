@@ -17,9 +17,9 @@ Audit logs need the Business or Enterprise plan on LearnHouse Cloud, or the [Ent
 
 ## Where to find them
 
-Go to **Users** → **Audit Logs** in the dashboard. Only the **Admin** role can open them (Maintainers cannot), and the organization's [two-factor policy](/platform/users/two-factor) applies.
+Go to **Members** → **Audit Logs** in the dashboard. Only the **Admin** role can open them (Maintainers cannot), and the organization's [two-factor policy](/platform/users/two-factor) applies.
 
-<img src="/img/pages/enterprise/audit-logs.webp" alt="The Audit Logs tab listing changes with their time, user, resource, path and method, IP address and status" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/enterprise/audit-logs.webp" alt="The Audit Logs tab with its search and filters, and a list of events with their time, actor, outcome and channel" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 ## What gets recorded
 
@@ -51,16 +51,19 @@ Some payloads are not stored in full:
 
 | Control | Options |
 | --- | --- |
-| **Search by** | **Path & Method**, **Resource**, **User** (username, name or ID) or **IP Address** |
-| Resource | **All Resources**, **User**, **Course** or **Organization** |
-| Status | **All**, **200 OK**, **403**, **404** or **500** |
-| Date | **All Time**, **Today**, **Last 7 Days**, **Last 30 Days** or **Custom Range** |
+| Search box | Actions, people, targets and IP addresses |
+| **Date range** | **All time**, **Today**, **Last 7 days**, **Last 30 days**, **Last 90 days** or **Custom range** |
+| **Actor** | **Everyone**, or one person |
+| **Category** | **All categories**, or one kind of event |
+| **Target type** | **All targets**, or one kind of item |
+| **Outcome** | **Any outcome**, **Success**, **Denied** or **Failed** |
+| **Channel** | **Any channel**, or where the change came from, such as the dashboard, an API token or Atlas |
 
-Click a row's payload to open it in **Event Payload**. Use **Refresh logs** to load new entries.
+Click a row to open its **Event details**: what changed, who did it, on what, and related events. Use **Refresh** to load new entries.
 
-## CSV export
+## Export
 
-**Export** downloads the logs matching your filters as CSV, newest first, up to 50,000 rows. Columns: ID, Timestamp, User ID, Username, Action, Resource, Resource ID, Method, Path, Status Code and IP Address. Payloads are not included in the export.
+**Export** downloads the logs matching your filters, newest first, up to 50,000 rows. Choose **Export CSV** or **Export JSON**. Each row has the event, its outcome, the actor, the target, what changed, and the IP address, device, method, path and status code of the request.
 
 ## How logging works
 
