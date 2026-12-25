@@ -46,9 +46,10 @@ the API also sets the `LH_access` / `LH_refresh` cookies.
 
 | Status | `err.code` | When |
 | --- | --- | --- |
-| `401` | `HTTP_ERROR` | Wrong email or password |
-| `403` | `HTTP_ERROR` | Email not verified yet (Cloud), or password sign-in is turned off for this org |
-| `429` | `HTTP_ERROR` | Too many attempts from this IP, or the account is paused after failures. `err.retryAfterMs` says how long |
+| `401` | `INVALID_CREDENTIALS` | Wrong email or password. An account paused after too many failures answers the same |
+| `403` | `EMAIL_NOT_VERIFIED` | Email not verified yet (Cloud) |
+| `403` | `AUTH_METHOD_NOT_ALLOWED` | Password sign-in is turned off for this org. `err.detail.allowed_methods` lists the ones it accepts |
+| `429` | `RATE_LIMITED` | Too many attempts from this IP. `err.retryAfterMs` says how long to wait |
 
 ### `auth.loginMfa(input, options?)`
 
@@ -80,7 +81,8 @@ verifyMagicLink(token: string, options?: BaseRequestOptions): Promise<MagicLinkR
 `POST /api/v1/auth/magic-link/verify`. **Auth:** none. Exchanges the `token` of a magic link for a session, the same
 `LoginResult` shape plus `next` / `redirect_to` (where the link wanted to land). Works for emailed links
 (`requestMagicLink()`) and for links your server minted with [`admin.auth.magicLink()`](/developers/sdk/admin#sign-in-links-and-tokens).
-Each link works once: a second call answers `410` with code `MAGIC_LINK_INVALID`.
+Each link works once: a second call answers `410` with code `MAGIC_LINK_USED`. An expired or unknown link answers
+`MAGIC_LINK_INVALID`.
 
 ### `auth.requestMagicLink(input, options?)`
 

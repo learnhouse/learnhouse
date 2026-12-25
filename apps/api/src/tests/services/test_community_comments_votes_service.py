@@ -51,6 +51,7 @@ async def _make_community(db, org, **overrides):
         course_id=overrides.pop("course_id", None),
         community_uuid=overrides.pop("community_uuid", "community_comments"),
         moderation_words=overrides.pop("moderation_words", []),
+        moderation_settings=overrides.pop("moderation_settings", None),
         creation_date=overrides.pop("creation_date", "2024-01-01"),
         update_date=overrides.pop("update_date", "2024-01-01"),
     )
@@ -255,6 +256,44 @@ class TestCommunityCommentsAndVotes:
         assert forbidden_update_exc.value.status_code == 403
         assert forbidden_delete_exc.value.status_code == 403
         assert deleted == {"detail": "Comment deleted"}
+
+    @pytest.mark.asyncio
+    async def test_a_quiet_thread_only_locks_for_people_who_may_post(
+        self, db, org, admin_user, regular_user, mock_request
+    ):
+        community = await _make_community(
+            db, org, community_uuid="community_quiet", moderation_settings={"auto_lock_days": 7}
+        )
+        # Last touched in 2024, so any comment attempt finds it past the limit.
+        discussion = await _make_discussion(
+            db, community, org, author_id=admin_user.id, discussion_uuid="discussion_quiet"
+        )
+        denied = HTTPException(status_code=403, detail="forbidden")
+
+        with patch(
+            "src.services.communities.comments.authorization_verify_if_user_is_anon",
+            new_callable=AsyncMock,
+        ), patch(
+            "src.services.communities.comments.check_resource_access",
+            new_callable=AsyncMock,
+        ) as check_access, patch(
+            "src.services.communities.comments.require_ee_resource_paid_access",
+            new_callable=AsyncMock,
+        ):
+            check_access.side_effect = denied
+            with pytest.raises(HTTPException) as denied_exc:
+                await create_comment(mock_request, "discussion_quiet", "Hello", regular_user, db)
+            await db.refresh(discussion)
+            assert discussion.is_locked is False
+
+            check_access.side_effect = None
+            with pytest.raises(HTTPException) as locked_exc:
+                await create_comment(mock_request, "discussion_quiet", "Hello", regular_user, db)
+
+        assert denied_exc.value.detail == "forbidden"
+        assert "locked" in locked_exc.value.detail
+        await db.refresh(discussion)
+        assert discussion.is_locked is True
 
     @pytest.mark.asyncio
     async def test_discussion_votes(self, db, org, admin_user, regular_user, mock_request):

@@ -204,6 +204,8 @@ async def add_access(request: Request, db: AsyncSession, user: Any, group_id: in
 
 
 async def remove_access(request: Request, db: AsyncSession, user: Any, group_id: int, resource_uuids: list[str]) -> dict:
+    from src.services.webhooks.dispatch import dispatch_webhooks
+
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
     enforce_batch_size_limit(len(resource_uuids), "resources")
@@ -216,6 +218,9 @@ async def remove_access(request: Request, db: AsyncSession, user: Any, group_id:
     if removed:
         record(db, request, group, "access_removed", user, details={"resource_uuids": removed[:50], "count": len(removed)})
     await db.commit()
+    if removed:
+        await dispatch_webhooks(event_name="usergroup_resources_removed", org_id=group.org_id, data={
+            "usergroup_id": group.id, "usergroup_uuid": group.usergroup_uuid, "resource_uuids": removed})
     return {"removed": removed}
 
 

@@ -624,27 +624,16 @@ def accessible_courses_filter(
     )
 
 
-async def search_courses(
-    request: Request,
+async def _course_search_query(
     current_user: PublicUser | AnonymousUser | APITokenUser,
     org_slug: str,
     search_query: str,
     db_session: AsyncSession,
-    page: int = 1,
-    limit: int = 10,
-) -> List[CourseRead]:
+):
     """
-    Search courses within an organization.
-
-    Every word of the query has to match one of the searched fields (name,
-    description, about, learnings, tags), in any order. Pattern matching goes
-    through parameterized ``ilike``; there is no string interpolation of user
-    input.
+    Every course the search matches and the caller may see, neither ordered nor
+    paged. None when the organization does not exist.
     """
-    # SECURITY: Enforce maximum limit to prevent data dumping
-    limit = min(limit, 100)
-    offset = (page - 1) * limit
-
     patterns = build_like_patterns(search_query)
     searched_columns = [
         Course.name,
@@ -700,7 +689,7 @@ async def search_courses(
             select(Organization.id).where(Organization.slug == org_slug)
         )).scalars().first()
         if org_id is None:
-            return []
+            return None
         _require_token_course_listing(current_user, org_id)
 
     is_backoffice_staff = (
@@ -708,7 +697,7 @@ async def search_courses(
         and not is_api_token
         and await is_user_backoffice_staff(search_acting_user_id, db_session)
     )
-    query = query.where(
+    return query.where(
         accessible_courses_filter(
             search_acting_user_id,
             is_anonymous=is_anonymous,
@@ -717,7 +706,49 @@ async def search_courses(
         )
     )
 
-    query = query.order_by(Course.creation_date.desc()).offset(offset).limit(limit)
+
+async def count_search_courses(
+    current_user: PublicUser | AnonymousUser | APITokenUser,
+    org_slug: str,
+    search_query: str,
+    db_session: AsyncSession,
+) -> int:
+    """How many courses ``search_courses`` finds across all of its pages."""
+    query = await _course_search_query(current_user, org_slug, search_query, db_session)
+    if query is None:
+        return 0
+    return int((await db_session.execute(
+        select(func.count()).select_from(query.subquery())
+    )).scalar_one())
+
+
+async def search_courses(
+    request: Request,
+    current_user: PublicUser | AnonymousUser | APITokenUser,
+    org_slug: str,
+    search_query: str,
+    db_session: AsyncSession,
+    page: int = 1,
+    limit: int = 10,
+) -> List[CourseRead]:
+    """
+    Search courses within an organization.
+
+    Every word of the query has to match one of the searched fields (name,
+    description, about, learnings, tags), in any order. Pattern matching goes
+    through parameterized ``ilike``; there is no string interpolation of user
+    input.
+    """
+    # SECURITY: Enforce maximum limit to prevent data dumping
+    limit = min(limit, 100)
+    offset = (page - 1) * limit
+
+    query = await _course_search_query(current_user, org_slug, search_query, db_session)
+    if query is None:
+        return []
+    query = query.order_by(
+        Course.creation_date.desc(), Course.id.desc()  # type: ignore[union-attr]
+    ).offset(offset).limit(limit)
 
     courses = (await db_session.execute(query)).scalars().all()
 
@@ -1316,8 +1347,10 @@ async def delete_course(
     org_slug_val = org.slug if org else None
 
     from src.services.courses.activities.removed import forget_course
+    from src.services.folders.folders import remove_from_folders
 
     await forget_course(course, db_session)
+    await remove_from_folders(db_session, [course.course_uuid])
     await db_session.delete(course)
     await db_session.commit()
     audit_event(

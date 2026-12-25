@@ -36,7 +36,9 @@ without rewriting Stage 1.
   store tokens in the Next.js app's own httpOnly cookie (a "BFF" pattern).
 - Read the API base and org slug from environment variables; never hardcode.
 - All API responses must be treated as uncacheable (cache: 'no-store').
-- Surface API errors: error bodies are JSON shaped { "detail": "..." }.
+- Surface API errors: error bodies are JSON with a `detail` field. It is a
+  string, an object { code, message } (login errors, rate limits), or a list of
+  { msg, ... } (validation). Turn it into text before showing it.
 
 ## API contract (use these exactly; all paths are relative to API_BASE)
 Anonymous reads (no Authorization header needed for public, published content):
@@ -57,7 +59,7 @@ Anonymous reads (no Authorization header needed for public, published content):
     -> a single activity { id, activity_uuid, name, activity_type,
        activity_sub_type, content, published }.
        activity_type is one of: TYPE_VIDEO, TYPE_DOCUMENT, TYPE_DYNAMIC,
-       TYPE_ASSIGNMENT, TYPE_CUSTOM, TYPE_SCORM.
+       TYPE_ASSIGNMENT, TYPE_CUSTOM, TYPE_SCORM, TYPE_LIVE_SESSION, TYPE_PLAY.
 
 Media: served from the backend ROOT (NOT under /api/v1). Derive a media base
 by stripping "/api/v1" from API_BASE. Stored media values are BARE filenames,
@@ -74,6 +76,9 @@ Auth (Stage 2):
     body: username={email}&password={password}
     -> { user: { user_uuid, username, email, ... },
          tokens: { access_token, refresh_token, expiry } }
+    `expiry` is when the access token expires, in Unix milliseconds.
+    Accounts with two-factor sign-in get { mfa_required: true, mfa_token }
+    instead; show an error for them.
     (It also sets httpOnly cookies, but rely on the body for a headless client.)
 - POST /users/{org_id}   Content-Type: application/json
     body: { email, password, username, first_name, last_name }  -> creates a user.
@@ -84,29 +89,38 @@ Auth (Stage 2):
     -> { access_token, refresh_token, expiry }. The refresh token ROTATES: you
     MUST persist the returned refresh_token (and access_token) back into your
     session, or the next refresh is rejected as a replay (401).
+    Next.js can only write cookies in Route Handlers, Server Actions and
+    src/proxy.ts (src/middleware.ts before Next.js 16), NEVER while rendering a
+    page. So refresh in src/proxy.ts, before the page renders.
 - DELETE /auth/logout   Authorization: Bearer {access_token}  -> revokes session.
 - Authenticated calls: send header Authorization: Bearer {access_token}.
 
 Enrollment & progress (Stage 2, authenticated):
-- A Trail (one per user per org) must EXIST before a course can be added, or
-  add_course returns 404. Reading the trail creates it lazily, so call
-  GET /trail/org/{org_id}/trail once before POST /trail/add_course.
-- GET    /trail/org/{org_id}/trail            lazily creates the trail; returns
+- A Trail (one per user per org) holds the enrollments and progress. The API
+  creates it when needed.
+- GET    /trail/org/{org_id}/trail            returns
          { runs: [ { course, steps:[{activity_id, complete, ...}],
          course_total_steps, ... } ] } (one run per enrolled course).
-- POST   /trail/add_course/{course_uuid}      enroll the current user (trail must exist).
-- POST   /trail/add_activity/{activity_uuid}  mark an activity done (creates trail/run if needed).
+- POST   /trail/add_course/{course_uuid}      enroll the current user. Returns 400
+         "TrailRun already exists" if they are enrolled, so only offer it when
+         the course is not in `runs`.
+- POST   /trail/add_activity/{activity_uuid}  mark an activity done (enrolls if needed).
+         Returns 400 for TYPE_ASSIGNMENT and TYPE_PLAY: they are completed by
+         submitting or passing them.
 
 ## Required pages / files
 - src/lib/learnhouse.ts   : API_BASE/ORG_SLUG consts, `lhFetch` (public reads,
                             optional token), media-URL helpers that build the
                             backend-root org/course-scoped paths (see Media
                             above), shared types.
-- src/lib/session.ts      : httpOnly-cookie session (get/set/clear) + `authedFetch`
-                            that retries once on 401 by refreshing (refresh token
-                            sent as a Cookie: LH_refresh header), persisting the
-                            rotated access+refresh tokens back to the session
-                            before retrying (see contract).
+- src/lib/session.ts      : httpOnly-cookie session (get/set/clear, with the
+                            tokens and `expiry`) + `authedFetch`, which returns
+                            null when there is no session or the API answers 401.
+- src/proxy.ts            : when the access token is about to expire, refresh it
+                            (refresh token sent as a Cookie: LH_refresh header)
+                            and write the rotated tokens to the session cookie on
+                            both the request and the response (see contract).
+                            On 401, delete the session cookie.
 - src/app/page.tsx        : course catalogue (anonymous).
 - src/app/courses/[uuid]/page.tsx           : course detail from /meta (anonymous).
 - src/app/courses/[uuid]/[activityUuid]/page.tsx : activity viewer, switch on
@@ -117,8 +131,8 @@ Enrollment & progress (Stage 2, authenticated):
 - src/app/login/page.tsx            : client login form posting to /api/auth/login.
 - src/app/courses/[uuid]/actions.ts : Server Actions `enroll` and
                             `markActivityDone` using authedFetch.
-- Enroll button on the course page (link to /login if no session); progress
-  ticks derived from GET /trail/org/{org_id}/trail.
+- Enroll button on the course page (link to /login if no session, hidden once
+  enrolled); progress ticks derived from GET /trail/org/{org_id}/trail.
 
 ## Environment
 Create .env.local:
@@ -129,8 +143,8 @@ Create .env.local:
 1. Scaffold: npx create-next-app@latest . --typescript --app --tailwind --eslint --src-dir --use-npm
 2. Stage 1: lib/learnhouse.ts -> catalogue -> course page -> activity viewer.
    STOP and verify the public site renders before continuing.
-3. Stage 2: session.ts -> auth route handlers + login form -> authedFetch ->
-   enroll action -> progress display.
+3. Stage 2: session.ts -> auth route handlers + login form -> proxy.ts ->
+   authedFetch -> enroll action -> progress display.
 
 ## Acceptance criteria (verify against the live instance)
 1. Catalogue lists the org's public courses with thumbnails.

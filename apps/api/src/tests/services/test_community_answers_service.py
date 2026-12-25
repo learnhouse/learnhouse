@@ -11,7 +11,7 @@ from src.db.communities.communities import Community
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
 from src.services.communities.activity import get_org_communities_summary
-from src.services.communities.comments import delete_comment
+from src.services.communities.comments import delete_comment, get_comments_by_discussion
 from src.services.communities.discussions import (
     DiscussionSortBy,
     get_discussions_by_community,
@@ -38,7 +38,7 @@ async def _community(db, org, uuid, public=True):
 
 
 async def _discussion(
-    db, community, author_id, uuid, created="2024-01-01T00:00:00+00:00", pinned=False, label="general"
+    db, community, author_id, uuid, created="2024-01-01T00:00:00+00:00", pinned=False, label="general", upvotes=0
 ):
     discussion = Discussion(
         title=uuid,
@@ -48,7 +48,7 @@ async def _discussion(
         org_id=community.org_id,
         author_id=author_id,
         discussion_uuid=uuid,
-        upvote_count=0,
+        upvote_count=upvotes,
         is_pinned=pinned,
         creation_date=created,
         update_date=created,
@@ -256,6 +256,95 @@ class TestDiscussionPaging:
         assert seen[0] == "discussion_pinned_q"
         assert sorted(seen) == sorted(["discussion_pinned_q"] + [f"discussion_q{i}" for i in range(4)])
         assert len(seen) == len(set(seen))
+
+
+class TestSortingAcrossPages:
+    """Sorting covers the whole community, not only the page being read."""
+
+    async def _pages(self, db, user, request, uuid, sort, count, limit=2):
+        with patch(
+            "src.services.communities.discussions.check_resource_access", new_callable=AsyncMock
+        ), patch(
+            "src.services.communities.discussions.require_ee_resource_paid_access", new_callable=AsyncMock
+        ):
+            pages = [
+                await get_discussions_by_community(request, uuid, user, db, sort, page, limit)
+                for page in range(1, count + 1)
+            ]
+        return [[d.discussion_uuid for d in page] for page in pages]
+
+    @pytest.mark.asyncio
+    async def test_hot_ranks_threads_across_pages(self, db, org, regular_user, mock_request):
+        community = await _community(db, org, "community_hot")
+        now = datetime.now(timezone.utc)
+        # Written in an order unlike their rank, so one page alone can't look right.
+        for hours, upvotes in ((1, 2), (2, 1), (30, 4), (3, 40), (5, 90)):
+            await _discussion(
+                db, community, regular_user.id, f"votes_{upvotes}",
+                created=(now - timedelta(hours=hours)).isoformat(), upvotes=upvotes,
+            )
+        await _discussion(db, community, regular_user.id, "pinned", pinned=True)
+
+        pages = await self._pages(db, regular_user, mock_request, "community_hot", DiscussionSortBy.HOT, 4)
+
+        assert pages == [["pinned", "votes_90"], ["votes_40", "votes_2"], ["votes_4", "votes_1"], []]
+
+    @pytest.mark.asyncio
+    async def test_hot_lists_older_threads_after_the_ranked_ones(self, db, org, regular_user, mock_request):
+        community = await _community(db, org, "community_hot_window")
+        now = datetime.now(timezone.utc)
+        for days, upvotes in ((1, 2), (2, 50), (3, 3), (4, 900), (5, 1)):
+            await _discussion(
+                db, community, regular_user.id, f"day_{days}",
+                created=(now - timedelta(days=days)).isoformat(), upvotes=upvotes,
+            )
+
+        with patch("src.services.communities.discussions.HOT_WINDOW", 3):
+            pages = await self._pages(
+                db, regular_user, mock_request, "community_hot_window", DiscussionSortBy.HOT, 3
+            )
+
+        # The newest three by score, then the rest by date: nothing is lost.
+        assert pages == [["day_2", "day_1"], ["day_3", "day_4"], ["day_5"]]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("sort", list(DiscussionSortBy))
+    async def test_equal_threads_keep_one_order_across_pages(self, sort, db, org, regular_user, mock_request):
+        community = await _community(db, org, f"community_ties_{sort.value}")
+        for i in range(5):
+            await _discussion(db, community, regular_user.id, f"tie_{i}", upvotes=1)
+
+        pages = await self._pages(db, regular_user, mock_request, community.community_uuid, sort, 3)
+
+        assert pages == [["tie_4", "tie_3"], ["tie_2", "tie_1"], ["tie_0"]]
+
+    @pytest.mark.asyncio
+    async def test_comments_written_at_the_same_time_keep_one_order(self, db, org, regular_user, mock_request):
+        community = await _community(db, org, "community_comment_ties")
+        thread = await _discussion(db, community, regular_user.id, "thread_ties")
+        for i in range(3):
+            await _comment(db, thread, regular_user.id, f"comment_{i}")
+
+        statements = []
+        execute = db.execute
+
+        async def spy(statement, *args, **kwargs):
+            statements.append(str(statement))
+            return await execute(statement, *args, **kwargs)
+
+        with patch(
+            "src.services.communities.comments.check_resource_access", new_callable=AsyncMock
+        ), patch(
+            "src.services.communities.comments.require_ee_resource_paid_access", new_callable=AsyncMock
+        ), patch.object(db, "execute", spy):
+            pages = [
+                await get_comments_by_discussion(mock_request, "thread_ties", regular_user, db, page, 2)
+                for page in (1, 2)
+            ]
+
+        assert [[c.comment_uuid for c in page] for page in pages] == [["comment_0", "comment_1"], ["comment_2"]]
+        # Rows with equal dates come back in any order unless the query says otherwise.
+        assert sum("creation_date ASC, discussioncomment.id ASC" in s for s in statements) == 2
 
 
 class TestPublicCommunitySummary:

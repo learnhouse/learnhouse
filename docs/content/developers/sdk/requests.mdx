@@ -39,6 +39,7 @@ form.append('thumbnail', file)
 await lh.PUT('/api/v1/courses/{course_uuid}/thumbnail', {
   params: { path: { course_uuid: 'course_…' } },
   body: form,
+  timeoutMs: 0, // a large file can take longer than the default 30 s
 })
 ```
 
@@ -123,6 +124,9 @@ const lh = createClient({
 const controller = new AbortController()
 await lh.courses.getMeta('course_…', { signal: controller.signal, timeoutMs: 5_000, retry: false })
 ```
+
+`timeoutMs` is 30 seconds by default. `users.updateAvatar`, `assignments.uploadTaskFile` and `agent.sendMessage` have no
+timeout unless you pass one in the call, since a large file or a long answer can take longer.
 
 The SDK retries:
 

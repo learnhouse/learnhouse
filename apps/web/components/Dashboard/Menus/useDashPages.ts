@@ -2,7 +2,7 @@
 import { useTranslation } from 'react-i18next'
 import {
   Buildings, ChalkboardSimple, ChartBar, Circuitry, CurrencyCircleDollar, Files, FolderSimple, Garage, Headphones, Lightning, Newspaper,
-  SealCheck, TreeStructure, Users, VideoCamera,
+  Plug, SealCheck, TreeStructure, Users, VideoCamera,
 } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { useOrg } from '@components/Contexts/OrgContext'
@@ -55,6 +55,7 @@ export function useDashPages(): DashPage[] {
     newsletter: page('/dash/newsletter', t('newsletter.common.title'), Newspaper, isOrgStaff && isOn('newsletter'), '/dash/newsletter/overview'),
     analytics: page('/dash/analytics', t('common.analytics'), ChartBar, isOrgStaff && isOrgAnalyticsAvailable()),
     payments: page('/dash/payments', t('common.payments'), CurrencyCircleDollar, isOrgStaff && isOn('payments'), '/dash/payments/overview'),
+    integrations: page('/dash/integrations', t('dashboard.integrations.title'), Plug, isOrgStaff),
   }
 
   return (Object.keys(SIDEBAR_SECTIONS) as SidebarSectionKey[]).flatMap((section) =>

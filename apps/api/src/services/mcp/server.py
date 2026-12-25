@@ -321,7 +321,7 @@ class MCPASGIApp:
 
 
 # Named bundles of toolsets. "essentials" is building and teaching courses in
-# under 40 tools, for clients that cap how many tools they load (Cursor);
+# under 40 tools, for clients that cap how many tools they load;
 # "authoring" is writing and organizing content, "admin" running the org.
 TOOLSET_PRESETS = {
     "essentials": ("courses", "content", "teaching"),

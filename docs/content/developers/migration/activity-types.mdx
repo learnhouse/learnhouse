@@ -9,7 +9,7 @@ import { Callout } from '@/components/mdx'
 
 Every activity in LearnHouse is described by two enums and one JSON `content` blob:
 
-- `activity_type`: one of `TYPE_DYNAMIC`, `TYPE_VIDEO`, `TYPE_DOCUMENT`, `TYPE_ASSIGNMENT`, `TYPE_CUSTOM`, `TYPE_SCORM`, `TYPE_LIVE_SESSION`.
+- `activity_type`: one of `TYPE_DYNAMIC`, `TYPE_VIDEO`, `TYPE_DOCUMENT`, `TYPE_ASSIGNMENT`, `TYPE_CUSTOM`, `TYPE_SCORM`, `TYPE_LIVE_SESSION`, `TYPE_PLAY`.
 - `activity_sub_type`: a more specific variant within the type (e.g. `SUBTYPE_VIDEO_YOUTUBE` vs `SUBTYPE_VIDEO_HOSTED`).
 - `content`: a JSON object whose shape depends on the sub-type.
 
@@ -81,7 +81,7 @@ The root must be `{ "type": "doc", "content": [...] }`. Each child is a block no
 
 #### Valid TipTap block types
 
-These are the node types the page editor renders. The activity API stores `content` as given and does not reject unknown types, but a node the editor does not know is not shown to learners.
+These are the node types you are most likely to need. The page editor has more (see [Blocks](/platform/editor/blocks)). The activity API stores `content` as given and does not reject unknown types, but a node the editor does not know is not shown to learners.
 
 ```
 paragraph, heading, bulletList, orderedList, listItem,
@@ -190,11 +190,13 @@ Common languages: `python`, `javascript`, `typescript`, `java`, `cpp`, `c`, `rus
     "quizId": "quiz_1",
     "questions": [
       {
-        "id": "q1",
+        "question_id": "q1",
         "question": "What does Python's print() do?",
-        "options": [
-          { "id": "a", "text": "Outputs to stdout", "correct": true },
-          { "id": "b", "text": "Reads input", "correct": false }
+        "type": "multiple_choice",
+        "explanation": "print() writes text to standard output.",
+        "answers": [
+          { "answer_id": "a", "answer": "Outputs to stdout", "correct": true },
+          { "answer_id": "b", "answer": "Reads input", "correct": false }
         ]
       }
     ]
@@ -202,7 +204,16 @@ Common languages: `python`, `javascript`, `typescript`, `java`, `cpp`, `c`, `rus
 }
 ```
 
-The exact `questions` schema is the same one rendered by the editor's `QuizBlockComponent`. Inspect a real quiz in the editor and export the JSON if you need an authoritative shape. It has evolved over time and is best treated as opaque to migration scripts.
+`type` sets how a question is answered. `explanation` is optional and shown after the learner submits.
+
+| `type` | Fields |
+| --- | --- |
+| `multiple_choice` | `answers`: up to 8 options, one or more with `correct: true` |
+| `true_false` | `answers`: two options, True first, then False |
+| `short_answer` | `accepted_answers`: list of texts that count as correct. `answers` is `[]` |
+| `numeric` | `correct_value` and an optional `tolerance`. `answers` is `[]` |
+
+For the quiz options (attempts, shuffling, pass mark), set them on a quiz in the editor and read the activity's `content` back.
 
 ### Dynamic Markdown (`SUBTYPE_DYNAMIC_MARKDOWN`)
 
@@ -284,7 +295,7 @@ curl -X POST "http://localhost:1338/api/v1/activities/video" \
 }
 ```
 
-`filename` is the safe-on-disk name LearnHouse generated; the player resolves it through `/api/v1/content/...`. The `details` form field is a JSON-encoded string with player options:
+`filename` is the safe-on-disk name LearnHouse generated; the player streams it from `/api/v1/stream/video/{org_uuid}/{course_uuid}/{activity_uuid}/{filename}`. The `details` form field is a JSON-encoded string with player options:
 
 | `details` key | Type | Notes |
 | --- | --- | --- |
@@ -476,6 +487,12 @@ SCORM is part of the [Enterprise Edition](/enterprise/scorm). Packages are uploa
 
 Created when you schedule a [live session](/enterprise/live-sessions) for a course (Enterprise). Don't create these directly during a migration.
 
+## Plays
+
+`activity_type: "TYPE_PLAY"`, `activity_sub_type: "SUBTYPE_PLAY"`.
+
+A step-by-step Play (Enterprise), linked by `content.playground_uuid`. Add it to the course from the dashboard rather than during a migration.
+
 ## The full enum (verbatim)
 
 Reproduced from `apps/api/src/db/courses/activities.py`:
@@ -489,6 +506,8 @@ class ActivityTypeEnum(str, Enum):
     TYPE_CUSTOM = "TYPE_CUSTOM"
     TYPE_SCORM = "TYPE_SCORM"
     TYPE_LIVE_SESSION = "TYPE_LIVE_SESSION"
+    # A step-by-step Play (Enterprise) linked by content.playground_uuid.
+    TYPE_PLAY = "TYPE_PLAY"
 
 
 class ActivitySubTypeEnum(str, Enum):
@@ -512,6 +531,8 @@ class ActivitySubTypeEnum(str, Enum):
     SUBTYPE_SCORM_2004 = "SUBTYPE_SCORM_2004"
     # Live session
     SUBTYPE_LIVE_SESSION = "SUBTYPE_LIVE_SESSION"
+    # Play
+    SUBTYPE_PLAY = "SUBTYPE_PLAY"
 
 
 class ActivityLockType(str, Enum):

@@ -183,7 +183,7 @@ function redeployDefaults(installDir: string, options: EeSetupOptions): Pick<EeS
   }
 }
 
-function composeHasIpv6(installDir: string): boolean | undefined {
+export function composeHasIpv6(installDir: string): boolean | undefined {
   const composePath = path.join(installDir, 'docker-compose.yml')
   if (!fs.existsSync(composePath)) return undefined
   return /enable_ipv6:\s*true/.test(fs.readFileSync(composePath, 'utf-8')) || undefined
@@ -278,7 +278,8 @@ function buildConfig(opts: {
   }
 }
 
-async function startEe(config: SetupConfig, interactive: boolean, firstDeploy: boolean): Promise<void> {
+/** Start the stack. False when the API did not come up with its license active. */
+async function startEe(config: SetupConfig, interactive: boolean, firstDeploy: boolean): Promise<boolean> {
   const dir = config.installDir
   // On a fresh deploy, fail early if 80/443 are taken (not on redeploy, where our own Caddy holds them).
   if (firstDeploy) await ensurePortsFree(interactive)
@@ -324,6 +325,7 @@ async function startEe(config: SetupConfig, interactive: boolean, firstDeploy: b
   const ip = (await getPublicIp()) || '<this-server-public-IP>'
   const block = dnsBlock(config, ip)
   interactive ? p.log.message(block) : console.log(block)
+  return ready === 'ee'
 }
 
 // ─── CI / non-interactive ──────────────────────────────────────────────────
@@ -405,7 +407,9 @@ async function setupEnterpriseCi(options: EeSetupOptions): Promise<void> {
     console.log(`Files generated. Start with: cd ${installDir} && docker compose up -d`)
     return
   }
-  await startEe(config, false, firstDeploy)
+  if (!(await startEe(config, false, firstDeploy))) {
+    fail('LearnHouse Enterprise did not become ready. Run `npx learnhouse logs` to inspect.')
+  }
 }
 
 // ─── Interactive ────────────────────────────────────────────────────────────
@@ -526,8 +530,9 @@ async function setupEnterpriseInteractive(options: EeSetupOptions): Promise<void
   const s2 = p.spinner()
   s2.start('Authenticating, pulling EE images and starting (a few minutes)')
   try {
-    await startEe(config, true, firstDeploy)
-    s2.stop('Enterprise stack started')
+    const ready = await startEe(config, true, firstDeploy)
+    s2.stop(ready ? 'Enterprise stack started' : 'Enterprise stack started, but not ready yet')
+    if (!ready) process.exitCode = 1
   } catch (err) {
     s2.stop('Failed to start')
     throw err

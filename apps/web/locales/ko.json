@@ -7163,7 +7163,7 @@
             "subtitle": "분석 데이터 보관 기간과 수집 항목을 선택하세요"
           },
           "mcp": {
-            "subtitle": "Claude, ChatGPT, Cursor 등의 AI 앱을 조직에 연결합니다",
+            "subtitle": "Claude, ChatGPT, Grok Build 등의 AI 앱을 조직에 연결합니다",
             "title": "AI 앱(MCP)"
           },
           "plan": {
@@ -11517,7 +11517,7 @@
             "title": "사용자 지정 도메인 추가"
           },
           "mcp": {
-            "description": "Claude, ChatGPT, Cursor 등 MCP 클라이언트에서 LearnHouse를 사용하세요.",
+            "description": "Claude, ChatGPT, Grok Build 등 MCP 클라이언트에서 LearnHouse를 사용하세요.",
             "title": "MCP로 AI 앱 연결"
           },
           "request": {
@@ -11984,8 +11984,8 @@
       "connections_title": "연결된 앱",
       "copied": "복사됨",
       "copy": "복사",
-      "description": "멤버가 Claude, ChatGPT, Cursor 등 MCP를 지원하는 AI 앱에서 LearnHouse를 사용할 수 있게 합니다. 각 멤버는 자신의 계정으로 로그인하고, 이 조직을 선택한 뒤 읽기 전용 또는 읽기 및 편집 권한을 고릅니다. 앱은 멤버의 역할이 허용하는 범위를 넘어서는 작업을 할 수 없습니다.",
-      "description_member": "Claude, ChatGPT, Cursor 등 MCP를 지원하는 AI 앱에서 LearnHouse를 사용하세요. 이 계정으로 로그인하고, 조직을 선택한 뒤 읽기 전용 또는 읽기 및 편집 권한을 고르면 됩니다. 앱은 내 역할이 허용하는 범위를 넘어서는 작업을 할 수 없습니다.",
+      "description": "멤버가 Claude, ChatGPT, Grok Build 등 MCP를 지원하는 AI 앱에서 LearnHouse를 사용할 수 있게 합니다. 각 멤버는 자신의 계정으로 로그인하고, 이 조직을 선택한 뒤 읽기 전용 또는 읽기 및 편집 권한을 고릅니다. 앱은 멤버의 역할이 허용하는 범위를 넘어서는 작업을 할 수 없습니다.",
+      "description_member": "Claude, ChatGPT, Grok Build 등 MCP를 지원하는 AI 앱에서 LearnHouse를 사용하세요. 이 계정으로 로그인하고, 조직을 선택한 뒤 읽기 전용 또는 읽기 및 편집 권한을 고르면 됩니다. 앱은 내 역할이 허용하는 범위를 넘어서는 작업을 할 수 없습니다.",
       "disconnect": "연결 해제",
       "how_to": "연결 방법",
       "last_used": "마지막 사용: {{date}}",
@@ -12019,9 +12019,9 @@
           "요청이 표시되면 LearnHouse에 로그인하고 이 조직을 선택합니다."
         ],
         "cursor": [
-          "Cursor 설정 > MCP를 열고 새 서버를 추가합니다.",
+          "Grok Build > Customize > MCPs를 열고 새 서버를 추가합니다.",
           "URL {{url}}을(를) 스트리밍 가능한 HTTP 서버로 사용합니다.",
-          "Cursor가 LearnHouse를 열어 로그인합니다."
+          "Grok Build가 LearnHouse를 열어 로그인합니다."
         ],
         "vscode": [
           "MCP: Add Server 명령을 실행하고 HTTP를 선택합니다.",
@@ -21303,7 +21303,7 @@
       "step3_body": "모든 호출은 속도 제한이 적용되며 감사 로그에 MCP로 기록됩니다.",
       "endpoint": "엔드포인트",
       "claude_code": "Claude Code",
-      "json_config": "JSON 설정(Claude Desktop, Cursor 등)",
+      "json_config": "JSON 설정(Claude Desktop, Grok Build 등)",
       "create_token": "MCP 토큰 만들기",
       "safety_title": "할 수 있는 일과 할 수 없는 일",
       "safety_desc": "플랫폼 MCP는 읽기 중심입니다. 토큰의 역할이 여전히 모든 도구를 제한합니다.",

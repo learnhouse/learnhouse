@@ -231,4 +231,108 @@ describe('CLI: setup --ci HTTPS, IP domains and reconfigure', () => {
     // S3 install: no local content volume
     expect(read('rerun', 'docker-compose.yml')).not.toContain('/app/api/content')
   })
+
+  const LIVE = [
+    '--domain', 'learn.school.org', '--https', 'auto', '--ssl-email', 'ops@school.org',
+    '--org-name', "Riverside's School", '--org-slug', 'riverside', '--admin-email', 'head@school.org', '--channel', 'dev',
+  ]
+
+  it('re-running --ci with one option keeps the domain, organization, admin email and channel', () => {
+    expect(setup('one-option', [...LIVE, '--port', '9176']).status).toBe(0)
+    const before = envMap(read('one-option', '.env'))
+
+    const r = setup('one-option', ['--port', '9177'])
+    expect(r.status, r.stdout + r.stderr).toBe(0)
+
+    // Everything written from the domain, not just the one LEARNHOUSE_DOMAIN line
+    expect(envMap(read('one-option', '.env'))).toEqual({
+      ...before,
+      LEARNHOUSE_DOMAIN: 'learn.school.org:9177',
+      HTTP_PORT: '9177',
+      NEXT_PUBLIC_LEARNHOUSE_API_URL: 'https://learn.school.org:9177/api/v1/',
+      NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL: 'https://learn.school.org:9177/',
+      NEXT_PUBLIC_LEARNHOUSE_DOMAIN: 'learn.school.org:9177',
+      NEXTAUTH_URL: 'https://learn.school.org:9177',
+      LEARNHOUSE_FRONTEND_DOMAIN: 'learn.school.org:9177',
+      LEARNHOUSE_MEDIA_URL: 'https://learn.school.org:9177',
+      NEXT_PUBLIC_COLLAB_URL: 'wss://learn.school.org:9177/collab',
+    })
+    expect(before).toMatchObject({
+      NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG: 'riverside',
+      LEARNHOUSE_INITIAL_ORG_SLUG: 'riverside',
+      LEARNHOUSE_INITIAL_ORG_NAME: '"Riverside\'s School"',
+      LEARNHOUSE_INITIAL_ADMIN_EMAIL: 'head@school.org',
+    })
+    expect(JSON.parse(read('one-option', 'learnhouse.config.json'))).toMatchObject({
+      domain: 'learn.school.org', httpPort: 9177, orgSlug: 'riverside', channel: 'dev',
+    })
+    expect(read('one-option', 'extra/Caddyfile')).toMatch(/^learn\.school\.org \{$/m)
+    expect(r.stdout).toContain('URL: https://learn.school.org:9177')
+    expect(r.stdout).toContain('Admin: head@school.org')
+  })
+
+  it('a flag still wins over what the install has', () => {
+    expect(setup('flags-win', [...LIVE, '--port', '9178']).status).toBe(0)
+    const r = setup('flags-win', [
+      '--domain', 'new.school.org', '--org-name', 'Hillside', '--org-slug', 'hillside',
+      '--admin-email', 'new@school.org', '--channel', 'stable',
+    ])
+    expect(r.status, r.stdout + r.stderr).toBe(0)
+    expect(envMap(read('flags-win', '.env'))).toMatchObject({
+      NEXTAUTH_URL: 'https://new.school.org:9178',
+      NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG: 'hillside',
+      LEARNHOUSE_INITIAL_ORG_NAME: 'Hillside',
+      LEARNHOUSE_INITIAL_ORG_SLUG: 'hillside',
+      LEARNHOUSE_INITIAL_ADMIN_EMAIL: 'new@school.org',
+    })
+    expect(JSON.parse(read('flags-win', 'learnhouse.config.json'))).toMatchObject({
+      domain: 'new.school.org', orgSlug: 'hillside', channel: 'stable',
+    })
+  })
+
+  it('--https auto on an existing install uses its domain and certificate contact', () => {
+    expect(setup('kept-https', [...LIVE, '--port', '9179']).status).toBe(0)
+    const r = setup('kept-https', ['--https', 'auto'])
+    expect(r.status, r.stdout + r.stderr).toBe(0)
+    expect(read('kept-https', 'extra/Caddyfile')).toMatch(/email ops@school\.org[\s\S]*^learn\.school\.org \{$/m)
+  })
+
+  it('kept values go through the same validation as flags', () => {
+    expect(setup('kept-local', ['--port', '9180', '--channel', 'dev']).status).toBe(0)
+    const https = setup('kept-local', ['--https', 'manual'])
+    expect(https.status).toBe(1)
+    expect(https.stdout + https.stderr).toMatch(/real --domain/)
+
+    const configPath = path.join(dir('kept-local'), 'learnhouse.config.json')
+    const edited = JSON.stringify({ ...JSON.parse(fs.readFileSync(configPath, 'utf-8')), domain: 'not a domain' })
+    fs.writeFileSync(configPath, edited)
+    const bad = setup('kept-local', [])
+    expect(bad.status).toBe(1)
+    expect(bad.stdout + bad.stderr).toContain('--domain "not a domain"')
+    expect(fs.readFileSync(configPath, 'utf-8')).toBe(edited)
+  })
+
+  it('keeps an organization slug changed in .env and the IPv6 network', () => {
+    expect(setup('kept-env', ['--port', '9181', '--channel', 'dev', '--org-slug', 'riverside', '--docker-ipv6']).status).toBe(0)
+    const envPath = path.join(dir('kept-env'), '.env')
+    fs.writeFileSync(envPath, fs.readFileSync(envPath, 'utf-8')
+      .replace('NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG=riverside', 'NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG=lakeside'))
+
+    const r = setup('kept-env', ['--org-name', 'Lakeside'])
+    expect(r.status, r.stdout + r.stderr).toBe(0)
+    expect(envMap(read('kept-env', '.env')).NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG).toBe('lakeside')
+    expect(JSON.parse(read('kept-env', 'learnhouse.config.json')).orgSlug).toBe('lakeside')
+    expect(read('kept-env', 'docker-compose.yml')).toContain('enable_ipv6: true')
+  })
+
+  it('an install from before channels were recorded keeps following :dev', () => {
+    expect(setup('old-dev', ['--port', '9182', '--channel', 'dev']).status).toBe(0)
+    const configPath = path.join(dir('old-dev'), 'learnhouse.config.json')
+    const { channel, ...withoutChannel } = JSON.parse(fs.readFileSync(configPath, 'utf-8'))
+    expect(channel).toBe('dev')
+    fs.writeFileSync(configPath, JSON.stringify(withoutChannel))
+
+    expect(setup('old-dev', []).status).toBe(0)
+    expect(JSON.parse(read('old-dev', 'learnhouse.config.json')).channel).toBe('dev')
+  })
 })

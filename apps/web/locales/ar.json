@@ -873,6 +873,8 @@
     "no_featured_courses": "لا توجد دورات مميزة مختارة",
     "start_course": "بدء الدورة",
     "leave_course": "مغادرة الدورة",
+    "leave_course_title": "مغادرة هذه الدورة؟",
+    "leave_course_confirm": "سيُحذف كل تقدمك في هذه الدورة. لا يمكن التراجع عن هذا الإجراء.",
     "leave_course_success": "لقد غادرت الدورة بنجاح",
     "start_course_success": "تم بدء الدورة بنجاح",
     "leave_course_error": "فشل مغادرة الدورة، يرجى المحاولة لاحقاً.",
@@ -895,6 +897,7 @@
     "quitting_courses": "جاري الخروج من الدورات ({{progress}}%)",
     "quit_all_courses_confirm": "هل أنت متأكد أنك تريد الخروج من كل الدورات؟ هذا الإجراء لا يمكن التراجع عنه وسوف تفقد كل تقدمك.",
     "quit_all_courses_title": "الخروج من كل الدورات؟",
+    "quit_all_courses_error": "فشل الخروج من بعض الدورات. الدورات التي لا تزال في قائمتك لم تتم إزالتها، يرجى المحاولة مرة أخرى.",
     "no_courses_available": "لا توجد دورات متاحة بعد",
     "new_course": "دورة جديدة",
     "create_course": "إنشاء دورة",
@@ -1689,6 +1692,7 @@
       "info_title": "الكلمات المحظورة"
     },
     "create_failed": "تعذّر إنشاء المجتمع.",
+    "vote_failed": "لم يُحفظ تصويتك. يُرجى المحاولة مرة أخرى.",
     "upvote": "تصويت إيجابي",
     "remove_upvote": "إزالة التصويت الإيجابي",
     "upvote_reply": "التصويت لصالح هذا الرد",
@@ -7721,7 +7725,7 @@
           },
           "mcp": {
             "title": "تطبيقات الذكاء الاصطناعي (MCP)",
-            "subtitle": "اربط Claude وChatGPT وCursor وغيرها من تطبيقات الذكاء الاصطناعي بمؤسستك"
+            "subtitle": "اربط Claude وChatGPT وGrok Build وغيرها من تطبيقات الذكاء الاصطناعي بمؤسستك"
           },
           "analytics": {
             "title": "التحليلات",
@@ -12380,6 +12384,10 @@
         "live_sessions": {
           "keywords": "جلسات مباشرة دروس ندوة اجتماع فيديو حضور تسجيلات استطلاعات live sessions webinar learnhouse meet zoom meet teams",
           "description": "جدولة الجلسات المباشرة ومتابعة الحضور وإدارة التسجيلات"
+        },
+        "integrations": {
+          "description": "اربط Claude وStripe وZoom وأدوات أخرى",
+          "keywords": "ربط, تطبيقات, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -12471,7 +12479,7 @@
             "title": "إضافة نطاق مخصص"
           },
           "mcp": {
-            "description": "استخدم LearnHouse من Claude وChatGPT وCursor وعملاء MCP الآخرين.",
+            "description": "استخدم LearnHouse من Claude وChatGPT وGrok Build وعملاء MCP الآخرين.",
             "title": "ربط تطبيق ذكاء اصطناعي عبر MCP"
           },
           "request": {
@@ -12918,7 +12926,7 @@
     },
     "mcp": {
       "title": "ربط تطبيقات الذكاء الاصطناعي",
-      "description": "اسمح لأعضائك باستخدام LearnHouse من Claude وChatGPT وCursor وغيرها من تطبيقات الذكاء الاصطناعي التي تدعم MCP. يسجّل كل عضو الدخول بحسابه ويختار هذه المؤسسة ويحدد وصولًا للقراءة فقط أو للقراءة والتعديل. لا يمكن للتطبيقات فعل أكثر مما يسمح به دور العضو.",
+      "description": "اسمح لأعضائك باستخدام LearnHouse من Claude وChatGPT وGrok Build وغيرها من تطبيقات الذكاء الاصطناعي التي تدعم MCP. يسجّل كل عضو الدخول بحسابه ويختار هذه المؤسسة ويحدد وصولًا للقراءة فقط أو للقراءة والتعديل. لا يمكن للتطبيقات فعل أكثر مما يسمح به دور العضو.",
       "toggle": "السماح باتصالات تطبيقات الذكاء الاصطناعي",
       "on": "قيد التشغيل",
       "off": "متوقف",
@@ -12928,32 +12936,6 @@
       "copied": "تم النسخ",
       "how_to": "طريقة الربط",
       "plans_note": "متاح في كل الخطط. تبقى الأدوات الخاصة بميزات لا تشملها خطتك مخفية. للسكربتات، يعمل رمز API أيضًا (المطوّرون > وصول API) كرمز Bearer.",
-      "clients": {
-        "claude": [
-          "افتح Claude وانتقل إلى الإعدادات > الموصلات.",
-          "اختر إضافة موصل مخصص والصق {{url}}.",
-          "انقر على اتصال، وسجّل الدخول إلى LearnHouse واختر هذه المؤسسة."
-        ],
-        "chatgpt": [
-          "افتح ChatGPT وانتقل إلى الإعدادات > التطبيقات والموصلات.",
-          "أضف موصلًا مخصصًا (قد يلزم تفعيل وضع المطور) والصق {{url}}.",
-          "سجّل الدخول إلى LearnHouse عند الطلب واختر هذه المؤسسة."
-        ],
-        "cursor": [
-          "افتح إعدادات Cursor > MCP وأضف خادمًا جديدًا.",
-          "استخدم العنوان {{url}} كخادم HTTP قابل للبث.",
-          "يفتح Cursor صفحة LearnHouse لتسجيل دخولك."
-        ],
-        "vscode": [
-          "شغّل الأمر MCP: Add Server واختر HTTP.",
-          "الصق {{url}} وامنحه اسمًا.",
-          "شغّل الخادم وسجّل الدخول إلى LearnHouse عند الطلب."
-        ],
-        "claude_code": [
-          "شغّل: claude mcp add --transport http learnhouse {{url}}",
-          "داخل Claude Code شغّل /mcp واختر learnhouse لتسجيل الدخول."
-        ]
-      },
       "connections_title": "التطبيقات المتصلة",
       "connections_description": "كل تطبيق ذكاء اصطناعي ربطه عضو بهذه المؤسسة. فصل الاتصال يمنع التطبيق من الوصول إلى هذه المؤسسة فورًا.",
       "no_connections": "لا توجد تطبيقات متصلة بعد.",
@@ -12972,7 +12954,7 @@
         "error": "حدث خطأ ما",
         "copy_failed": "تعذّر نسخ العنوان"
       },
-      "description_member": "استخدم LearnHouse من Claude وChatGPT وCursor وغيرها من تطبيقات الذكاء الاصطناعي التي تدعم MCP. تسجّل الدخول بهذا الحساب وتختار مؤسسة واحدة أو أكثر وتحدد وصولًا للقراءة فقط أو للقراءة والتعديل. لا يمكن للتطبيق فعل أكثر مما يسمح به دورك.",
+      "description_member": "استخدم LearnHouse من Claude وChatGPT وGrok Build وغيرها من تطبيقات الذكاء الاصطناعي التي تدعم MCP. تسجّل الدخول بهذا الحساب وتختار مؤسسة واحدة أو أكثر وتحدد وصولًا للقراءة فقط أو للقراءة والتعديل. لا يمكن للتطبيق فعل أكثر مما يسمح به دورك.",
       "org_disabled": "أوقف مسؤول اتصالات تطبيقات الذكاء الاصطناعي لهذه المؤسسة.",
       "connections_description_member": "التطبيقات التي ربطتها بهذه المؤسسة. يسري فصل الاتصال فورًا.",
       "plans_note_member": "متاح في كل الخطط. تبقى الأدوات الخاصة بميزات لا تشملها خطتك أو دورك مخفية.",
@@ -12980,6 +12962,62 @@
       "access_admin": "مسؤول",
       "also_covers": "متصل أيضًا بـ {{orgs}}",
       "covers_future": "يشمل المؤسسات التي تنضم إليها لاحقًا",
+      "open_app": "فتح {{app}}",
+      "add_to_app": "إضافة إلى {{app}}",
+      "needs_public_url": "يعمل {{app}} عبر الإنترنت، لذلك لا يصل إلى LearnHouse إلا عبر عنوان https عام. هذا العنوان خاص.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "افتح الموصلات في Claude، واضغط زر الإضافة، ثم اختر “Add custom connector”.",
+            "الصق {{url}} واضغط Continue ثم Add.",
+            "اضغط Connect، وسجّل الدخول إلى LearnHouse، وحدد ما يمكن لـ Claude فعله."
+          ],
+          "note": "في خطة Claude Team أو Enterprise، يضيف المالك الموصل أولًا من إعدادات المؤسسة، ثم يضغط الآخرون Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "افتح Plugins في ChatGPT على الويب، واضغط زر الإضافة، ثم اختر “Add custom MCP server”.",
+            "سمّه LearnHouse، والصق {{url}} كعنوان للاتصال، واختر OAuth.",
+            "أنشئه كإضافة وثبّته، ثم سجّل الدخول إلى LearnHouse.",
+            "اكتب @ في المحادثة واختر LearnHouse."
+          ],
+          "note": "تعتمد الخوادم المخصصة على خطتك في ChatGPT. وقد يلزم أن يسمح بها المسؤول في مساحة العمل."
+        },
+        "claude_code": {
+          "steps": [
+            "شغّل هذا الأمر في الطرفية.",
+            "في Claude Code اكتب ‎/mcp واختر learnhouse وسجّل الدخول."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "شغّل هذين الأمرين في الطرفية.",
+            "سجّل الدخول إلى LearnHouse في الصفحة التي تُفتح."
+          ]
+        },
+        "vscode": {
+          "steps": [
+            "اضغط الزر أدناه وأكّد في VS Code.",
+            "شغّل الخادم وسجّل الدخول إلى LearnHouse عند الطلب."
+          ],
+          "note": "أو شغّل “MCP: Add Server” من لوحة الأوامر، واختر HTTP والصق العنوان."
+        },
+        "cursor": {
+          "steps": [
+            "اضغط الزر أدناه وأكّد في Grok Build، أو أضف هذا إلى ملف MCP لديك.",
+            "سجّل الدخول إلى LearnHouse في الصفحة التي تُفتح."
+          ]
+        },
+        "other": {
+          "name": "تطبيق آخر",
+          "steps": [
+            "أضف خادم MCP بعيدًا في تطبيقك. يُسمّى غالبًا موصلًا.",
+            "استخدم {{url}} كعنوان عبر HTTP.",
+            "سجّل الدخول إلى LearnHouse في الصفحة التي تُفتح."
+          ],
+          "note": "يجب أن يدعم التطبيق خوادم MCP البعيدة مع تسجيل الدخول عبر OAuth."
+        }
+      },
       "publish_toggle": "النشر دون سؤالي",
       "publishes_unasked": "ينشر دون سؤال",
       "publish_title": "السماح لتطبيق {{app}} بالنشر دون سؤالك؟",
@@ -13983,6 +14021,159 @@
         "video": "فيديو",
         "assignment": "واجب",
         "practice": "تدريب"
+      }
+    },
+    "integrations": {
+      "title": "التكاملات",
+      "subtitle": "اربط LearnHouse بالأدوات التي تستخدمها.",
+      "search": "ابحث في التكاملات",
+      "filter": {
+        "label": "عرض",
+        "all": "الكل",
+        "connected": "المتصلة"
+      },
+      "agents": {
+        "title": "وكلاء الذكاء الاصطناعي",
+        "description": "اعمل على دوراتك من Claude وChatGPT وغيرهما من تطبيقات الذكاء الاصطناعي. اختر تطبيقك لمعرفة طريقة ربطه.",
+        "address": "عنوان LearnHouse الخاص بك لتطبيقات الذكاء الاصطناعي",
+        "address_error": "تعذّر تحميل العنوان. أعد تحميل الصفحة للمحاولة مرة أخرى.",
+        "can_title": "ما يمكن للوكيل فعله",
+        "can_read": "البحث في دوراتك ودروسك وتقدم المتعلمين وقراءتها",
+        "can_write": "كتابة الدروس وبناء الدورات وإنشاء الاختبارات",
+        "can_admin": "إدارة الأعضاء والإعدادات، إذا سمحت بوصول المسؤول",
+        "role_note": "تختار مستوى الوصول عند تسجيل الدخول. لا يحصل الوكيل أبدًا على أكثر مما يسمح به دورك.",
+        "none": "لا يوجد تطبيق ذكاء اصطناعي متصل بعد.",
+        "connected_one": "تطبيق متصل واحد",
+        "connected_other": "{{count}} تطبيقات متصلة",
+        "used": "استُخدم {{when}}",
+        "never_used": "لم يُستخدم بعد",
+        "turn_on": "تشغيل"
+      },
+      "states": {
+        "on": "متصل",
+        "active_one": "{{count}} نشط",
+        "active_other": "{{count}} نشطة",
+        "ready": "جاهز للاستخدام",
+        "off": "غير مُعدّ",
+        "attention": "يحتاج إلى انتباه",
+        "disabled": "متوقف",
+        "admin_only": "للمسؤولين فقط",
+        "error": "تعذّر التحقق"
+      },
+      "actions": {
+        "set_up": "إعداد",
+        "manage": "إدارة",
+        "open": "فتح",
+        "see_plans": "عرض الخطط",
+        "import": "استيراد",
+        "open_courses": "فتح الدورات",
+        "see_all": "عرض الكل"
+      },
+      "empty": {
+        "search_title": "لا نتائج لـ “{{query}}”",
+        "search_description": "جرّب اسمًا آخر. يمكنك ربط معظم الأدوات الأخرى عبر Webhooks أو API.",
+        "connected_title": "لا شيء متصل بعد",
+        "connected_description": "ستظهر هنا التكاملات التي تُعدّها.",
+        "show_all": "عرض الكل",
+        "agent_title": "وكلاء الذكاء الاصطناعي في أعلى هذه الصفحة",
+        "agent_description": "اختر تطبيقك هناك لمعرفة طريقة ربطه.",
+        "agent_action": "الانتقال إلى وكلاء الذكاء الاصطناعي"
+      },
+      "groups": {
+        "content": {
+          "title": "الدورات والدروس",
+          "description": "أحضر ما لديك من محتوى، أو اعرضه داخل الدرس."
+        },
+        "sales": {
+          "title": "المبيعات والتسويق",
+          "description": "استلم المدفوعات وتابع من يشتري ومن يتعلم."
+        },
+        "live": {
+          "title": "الحصص المباشرة",
+          "description": "قدّم جلساتك بأداة الفيديو التي تعرفها."
+        },
+        "automation": {
+          "title": "الأتمتة",
+          "description": "دع الأدوات الأخرى تتفاعل مع ما يحدث هنا."
+        },
+        "learning_systems": {
+          "title": "أنظمة التعلّم",
+          "description": "اعمل جنبًا إلى جنب مع منصة تعلّم أخرى."
+        },
+        "sign_in": {
+          "title": "تسجيل الدخول والأشخاص",
+          "description": "استخدم الحسابات الموجودة لدى مؤسستك."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "المحتوى المضمّن",
+          "description": "اعرض مقاطع الفيديو والتصاميم والمستندات وأنشطة H5P داخل الدرس."
+        },
+        "lms_import": {
+          "name": "الاستيراد من منصة أخرى",
+          "description": "انقل دوراتك من Moodle أو Canvas أو Blackboard أو Brightspace أو Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "ارفع حزمًا أُنشئت بأدوات التأليف مثل Articulate أو iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "بِع الدورات واستلم المدفوعات في حسابك على Stripe."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "أرسل المتعلمين وتقدمهم إلى جهات الاتصال في HubSpot."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "أرسل المتعلمين وتقدمهم إلى Salesforce."
+        },
+        "website_tags": {
+          "name": "وسوم الموقع",
+          "description": "أضف أدوات التحليلات أو بكسل الإعلانات أو أداة محادثة إلى موقعك."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "أنشئ روابط Meet ودعوات التقويم لجلساتك."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "أنشئ اجتماع Zoom لكل جلسة تجدولها."
+        },
+        "meeting_links": {
+          "name": "أدوات فيديو أخرى",
+          "description": "الصق رابطًا من Webex أو BigBlueButton أو أي أداة أخرى."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "أبلغ Zapier أو Make أو n8n أو تطبيقك عند حدوث شيء، مثل تسجيل جديد."
+        },
+        "api": {
+          "name": "API",
+          "description": "اقرأ بياناتك في LearnHouse وعدّلها من برنامجك."
+        },
+        "atlas_tools": {
+          "name": "أدوات لـ Atlas",
+          "description": "دع Atlas يستخدم أدواتك الأخرى عبر خوادم MCP الخاصة بها."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "افتح دوراتك من Moodle أو Canvas أو نظام آخر، وأعد الدرجات إليه."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "شارك سجلات التعلّم مع مخزن سجلات التعلّم."
+        },
+        "sso": {
+          "name": "تسجيل الدخول الموحّد",
+          "description": "دع الأشخاص يسجّلون الدخول عبر Okta أو Microsoft Entra أو Google أو مزوّد آخر."
+        },
+        "scim": {
+          "name": "توفير المستخدمين (SCIM)",
+          "description": "أضف الأعضاء وأزلهم تلقائيًا من دليل شركتك."
+        }
       }
     }
   },
@@ -22898,7 +23089,7 @@
       "step3_body": "كل استدعاء مقيَّد المعدل ومسجَّل في سجل التدقيق تحت MCP.",
       "endpoint": "نقطة النهاية",
       "claude_code": "Claude Code",
-      "json_config": "إعدادات JSON (Claude Desktop وCursor وغيرها)",
+      "json_config": "إعدادات JSON (Claude Desktop وGrok Build وغيرها)",
       "create_token": "إنشاء رمز MCP",
       "safety_title": "ما يستطيعه وما لا يستطيعه",
       "safety_desc": "platform MCP للقراءة غالبًا. وما زال دور رمزك يقيّد كل أداة.",

@@ -8,6 +8,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUserGroups } from '@services/usergroups/usergroups'
 import { asArray } from '@services/utils/ts/requests'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
 
@@ -141,8 +142,8 @@ export default function LockPopover({
     try {
       await addUserGroup(uuid)
       await refreshAssigned()
-    } catch {
-      toast.error(t('course.lock.toast_add_error', 'Could not add user group'))
+    } catch (error: any) {
+      toast.error(getErrorMessage(error?.detail, t('course.lock.toast_add_error', 'Could not add user group')))
     }
   }
 
@@ -150,8 +151,8 @@ export default function LockPopover({
     try {
       await removeUserGroup(uuid)
       await refreshAssigned()
-    } catch {
-      toast.error(t('course.lock.toast_remove_error', 'Could not remove user group'))
+    } catch (error: any) {
+      toast.error(getErrorMessage(error?.detail, t('course.lock.toast_remove_error', 'Could not remove user group')))
     }
   }
 

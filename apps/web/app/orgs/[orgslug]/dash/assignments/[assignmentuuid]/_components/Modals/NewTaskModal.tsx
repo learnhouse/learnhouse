@@ -1,6 +1,8 @@
 import { useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { createAssignmentTask } from '@services/courses/assignments'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed } from '@services/utils/ts/requests'
 import {
   Code,
   FileArrowUp,
@@ -84,6 +86,7 @@ function NewTaskModal({ closeModal, assignment_uuid }: any) {
   const assignmentTaskStateHook = useAssignmentsTaskDispatch() as any
   const queryClient = useQueryClient()
   const { track } = useLHAnalytics('dashboard')
+  const [creating, setCreating] = React.useState(false)
 
   function showReminderToast() {
     // Check if the reminder has already been shown using sessionStorage
@@ -108,7 +111,13 @@ function NewTaskModal({ closeModal, assignment_uuid }: any) {
       max_grade_value: 100,
     }
     const existingTasks = queryClient.getQueryData<any[]>(queryKeys.assignments.tasks(assignment_uuid))
-    const res = await createAssignmentTask(task_object, assignment_uuid, access_token)
+    setCreating(true)
+    const res = await orFailed(createAssignmentTask(task_object, assignment_uuid, access_token))
+    setCreating(false)
+    if (!res.success) {
+      toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_save_error')))
+      return
+    }
     toast.success(t('dashboard.assignments.editor.toasts.task_created'))
     track(AnalyticsEvent.AssignmentTaskCreated, {
       task_type: type,
@@ -130,6 +139,7 @@ function NewTaskModal({ closeModal, assignment_uuid }: any) {
           pattern={type.pattern}
           title={t(type.labelKey)}
           description={t(type.descKey)}
+          disabled={creating}
           onClick={() => createTask(type.value)}
         />
       ))}

@@ -304,6 +304,15 @@ export const getResponseMetadata = async (
 }
 
 /**
+ * A dropped connection rejects instead of answering. Give it the same shape as
+ * a refused request, so a caller that checks `success` handles both.
+ */
+export const orFailed = (
+  request: Promise<CustomResponseTyping>
+): Promise<CustomResponseTyping> =>
+  request.catch(() => ({ success: false, data: null, status: 0, HTTPmessage: '' }))
+
+/**
  * Coerce an API result into an array before rendering it as a list.
  *
  * `getResponseMetadata` returns the parsed body under `data` whether the call

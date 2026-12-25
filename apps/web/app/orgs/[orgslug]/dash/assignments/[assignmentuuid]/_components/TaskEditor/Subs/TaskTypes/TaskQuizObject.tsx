@@ -5,6 +5,8 @@ import { useLHSession } from '@components/Contexts/LHSessionContext';
 import AssignmentBoxUI from '@components/Objects/Activities/Assignment/AssignmentBoxUI';
 import { TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit';
 import { getAssignmentTask, getAssignmentTaskSubmissionsUser, handleAssignmentTaskSubmission, updateAssignmentTask } from '@services/courses/assignments';
+import { getErrorMessage } from '@services/utils/ts/errorMessage';
+import { orFailed } from '@services/utils/ts/requests';
 import { Warning, Check, RadioButton, Info, ListChecks, Minus, Plus, PlusCircle, X } from '@phosphor-icons/react'
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -206,14 +208,14 @@ function TaskQuizObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskQui
                 grading_mode: gradingMode,
             },
         };
-        const res = await updateAssignmentTask(values, assignmentTaskState.assignmentTask.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token);
+        const res = await orFailed(updateAssignmentTask(values, assignmentTaskState.assignmentTask.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token));
         if (res.success) {
             assignmentTaskStateHook({
                 type: 'reload',
             });
             toast.success(t('dashboard.assignments.editor.toasts.task_saved'));
         } else {
-            toast.error(t('dashboard.assignments.editor.toasts.task_save_error'));
+            toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_save_error')));
         }
     };
     /* TEACHER VIEW CODE */

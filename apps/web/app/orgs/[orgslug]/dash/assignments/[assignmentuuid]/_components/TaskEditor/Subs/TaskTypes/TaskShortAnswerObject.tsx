@@ -15,6 +15,8 @@ import {
   handleAssignmentTaskSubmission,
   updateAssignmentTask,
 } from '@services/courses/assignments'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed } from '@services/utils/ts/requests'
 import { CheckCircle, Plus, X, XCircle } from '@phosphor-icons/react'
 import React, { useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -222,17 +224,17 @@ function TaskShortAnswerObject({
       ...contents,
       correct_answers: written ? [] : cleanedAnswers,
     }
-    const res = await updateAssignmentTask(
+    const res = await orFailed(updateAssignmentTask(
       { contents: updatedContents },
       assignmentTaskState.assignmentTask.assignment_task_uuid,
       assignment.assignment_object.assignment_uuid,
       access_token
-    )
+    ))
     if (res.success) {
       assignmentTaskStateHook({ type: 'reload' })
       toast.success(t('dashboard.assignments.editor.toasts.task_updated'))
     } else {
-      toast.error(t('dashboard.assignments.editor.toasts.task_update_error'))
+      toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_update_error')))
     }
   }
 

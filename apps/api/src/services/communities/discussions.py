@@ -49,6 +49,10 @@ class DiscussionSortBy(str, Enum):
     HOT = "hot"            # ORDER BY hot_score DESC
 
 
+# "hot" ranks in Python; bound how many recent threads it considers.
+HOT_WINDOW = 500
+
+
 def calculate_hot_score(upvotes: int, creation_date: str) -> float:
     """
     Calculate hot score using Hacker News algorithm.
@@ -316,6 +320,32 @@ async def get_discussion(
     )
 
 
+async def _hot_page(
+    db_session: AsyncSession, newest_first, offset: int, limit: int
+) -> List[Discussion]:
+    """One page of ``newest_first``, reordered by hot score.
+
+    The newest HOT_WINDOW threads are ranked against each other, whatever page
+    is asked for; older ones follow by date, so paging still reaches them.
+    """
+    rows = (await db_session.execute(
+        newest_first
+        .with_only_columns(Discussion.id, Discussion.upvote_count, Discussion.creation_date)
+        .limit(max(HOT_WINDOW, offset + limit))
+    )).all()
+    # The sort is stable: threads with the same score stay newest first.
+    ranked = sorted(
+        rows[:HOT_WINDOW],
+        key=lambda row: calculate_hot_score(row.upvote_count, row.creation_date),
+        reverse=True,
+    ) + list(rows[HOT_WINDOW:])
+    page_ids = [row.id for row in ranked[offset:offset + limit]]
+    threads = (await db_session.execute(
+        newest_first.where(Discussion.id.in_(page_ids))  # type: ignore
+    )).scalars().all()
+    return sorted(threads, key=lambda d: page_ids.index(d.id))
+
+
 async def get_discussions_by_community(
     request: Request,
     community_uuid: str,
@@ -372,12 +402,13 @@ async def get_discussions_by_community(
     if label:
         non_pinned_query = non_pinned_query.where(Discussion.label == label)
 
-    # Apply sorting
-    if sort_by == DiscussionSortBy.RECENT:
-        non_pinned_query = non_pinned_query.order_by(Discussion.creation_date.desc())  # type: ignore
-    elif sort_by == DiscussionSortBy.UPVOTES:
+    # Apply sorting. Ending on the id gives equal threads one fixed order, so
+    # pages neither repeat nor skip any. HOT starts from newest first too.
+    if sort_by == DiscussionSortBy.UPVOTES:
         non_pinned_query = non_pinned_query.order_by(Discussion.upvote_count.desc())  # type: ignore
-    # For HOT sorting, we'll fetch all and sort in Python
+    non_pinned_query = non_pinned_query.order_by(
+        Discussion.creation_date.desc(), Discussion.id.desc()  # type: ignore
+    )
 
     # Calculate adjusted offset and limit for non-pinned discussions. Page one
     # spends some of its slots on pinned threads, so later pages start that
@@ -398,20 +429,13 @@ async def get_discussions_by_community(
         adjusted_offset = max(0, offset - min(pinned_total, limit))
         adjusted_limit = limit
 
-    if adjusted_limit > 0:
+    if adjusted_limit > 0 and sort_by == DiscussionSortBy.HOT:
+        non_pinned_discussions = await _hot_page(db_session, non_pinned_query, adjusted_offset, adjusted_limit)
+    elif adjusted_limit > 0:
         non_pinned_query = non_pinned_query.offset(adjusted_offset).limit(adjusted_limit)
         non_pinned_discussions = list((await db_session.execute(non_pinned_query)).scalars().all())
     else:
         non_pinned_discussions = []
-
-    # If hot sorting, calculate scores and sort
-    if sort_by == DiscussionSortBy.HOT and non_pinned_discussions:
-        discussions_with_scores = [
-            (d, calculate_hot_score(d.upvote_count, d.creation_date))
-            for d in non_pinned_discussions
-        ]
-        discussions_with_scores.sort(key=lambda x: x[1], reverse=True)
-        non_pinned_discussions = [d[0] for d in discussions_with_scores]
 
     # Combine: pinned first (only on page 1), then non-pinned
     discussions = (pinned_discussions if page == 1 else []) + non_pinned_discussions
@@ -470,7 +494,7 @@ async def update_discussion(
     Update a discussion.
 
     Requires discussion author or admin role.
-    Authors can edit their discussions up to 2 times.
+    Authors can edit their discussions up to 2 times; admins without a limit.
     """
     # Resolve API tokens to their creator so admin/author checks run against
     # a real user id rather than the token id (which is 0).
@@ -511,7 +535,7 @@ async def update_discussion(
     # Check edit limit for authors (admins can edit unlimited)
     max_edits = 2
 
-    if is_author and discussion.edit_count >= max_edits:
+    if is_author and not is_admin and discussion.edit_count >= max_edits:
         raise HTTPException(
             status_code=403,
             detail={

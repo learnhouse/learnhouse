@@ -194,6 +194,11 @@ async def api_export_org_users(
     sort_order: Optional[Literal["asc", "desc"]] = Query(default="desc"),
     role_id: Optional[int] = Query(default=None),
     status: Optional[Literal["verified", "unverified"]] = Query(default=None),
+    department: Optional[str] = Query(default=None, max_length=200, description="Filter by department (people data)"),
+    manager_id: Optional[int] = Query(default=None, description="Only this manager's direct and indirect reports"),
+    no_manager: bool = Query(default=False, description="Only members without a manager"),
+    my_reports: bool = Query(default=False, description="Only the caller's direct and indirect reports"),
+    attribute: list[str] = Query(default=[], max_length=5, description="Custom people attribute filters, as key=value"),
     current_user: PublicUser = Depends(get_authenticated_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
@@ -203,6 +208,8 @@ async def api_export_org_users(
     return await export_organization_users_csv(
         request, org_id, db_session, current_user, search,
         usergroup_id, usergroup_filter, sort_order or "desc", role_id, status,
+        department=department, manager_id=manager_id, no_manager=no_manager, my_reports=my_reports,
+        attributes=parse_attribute_filters(attribute),
     )
 
 
