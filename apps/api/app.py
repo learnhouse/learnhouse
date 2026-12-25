@@ -7,7 +7,8 @@
 #  LearnHouse · open-source learning platform · FastAPI entrypoint
 #
 #  ↳ learnhouse.app · github.com/learnhouse/learnhouse
-#  ↳ Created and maintained by @swve © 2022–present
+#  ↳ Created and maintained by @swve
+#  ↳ © 2022–present LearnHouse, Inc. · AGPL-3.0
 
 import logging
 from contextlib import asynccontextmanager
@@ -176,6 +177,8 @@ app = FastAPI(
     # The schema lists every internal route; publish it only where the docs are.
     openapi_url="/openapi.json" if learnhouse_config.general_config.development_mode else None,
     version=get_learnhouse_version(),
+    contact={"name": "LearnHouse, Inc.", "url": "https://www.learnhouse.app"},
+    license_info={"name": "AGPL-3.0", "url": "https://www.gnu.org/licenses/agpl-3.0.html"},
     lifespan=lifespan,
 )
 
@@ -251,7 +254,10 @@ app.include_router(v1_router)
 
 @app.get("/")
 async def root():
-    return {"Message": "Welcome to LearnHouse ✨"}
+    return {
+        "Message": "Welcome to LearnHouse ✨",
+        "Copyright": "© 2022–present LearnHouse, Inc.",
+    }
 
 
 if __name__ == "__main__":

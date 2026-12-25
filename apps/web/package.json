@@ -2,6 +2,7 @@
   "name": "learnhouse",
   "version": "2.0.1",
   "private": true,
+  "license": "AGPL-3.0",
   "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "next dev --turbopack",

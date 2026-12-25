@@ -10,11 +10,13 @@ import { cn } from '@/lib/utils'
 import { changeLanguage } from '@/lib/i18n'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
 import { getLearnHouseVersion } from '@/lib/version'
+import { COPYRIGHT, LICENSE_URL, softwareNotice } from '@/lib/copyright'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 import { getUriWithOrg } from '@services/config/config'
+import { usePlan } from '@components/Hooks/usePlan'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { DiscordIcon } from '@components/Objects/Icons/DiscordIcon'
 import { FeedbackModal } from '@components/Objects/Modals/FeedbackModal'
@@ -43,6 +45,7 @@ export default function SidebarFooter({ navRef, collapsed, tooltipSide, onExpand
   const { colorScheme, toggleColorScheme } = useColorScheme()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const version = getLearnHouseVersion()
+  const community = usePlan() === 'oss'
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ').trim() || user?.username
   const language = i18n.language.split('-')[0]
 
@@ -190,7 +193,23 @@ export default function SidebarFooter({ navRef, collapsed, tooltipSide, onExpand
         >
           <span className="font-medium">LearnHouse</span>
           <span className="truncate">{version.label}</span>
+          {version.modified && <span className="truncate">· {t('common.modified_build')}</span>}
         </a>
+      )}
+      {!collapsed && (
+        community ? (
+          <a
+            href={LICENSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={softwareNotice('oss')}
+            className={cn('block truncate rounded-md px-1.5 pb-0.5 text-[10px] leading-4 text-white/25 transition-colors hover:text-white/60', FOCUS_RING)}
+          >
+            {COPYRIGHT}
+          </a>
+        ) : (
+          <p title={COPYRIGHT} className="truncate px-1.5 pb-0.5 text-[10px] leading-4 text-white/25">{COPYRIGHT}</p>
+        )
       )}
 
       <FeedbackModal open={feedbackOpen} onOpenChange={setFeedbackOpen} theme="dark" userName={user?.username} userEmail={user?.email} />

@@ -1,9 +1,10 @@
-// The "Made with LearnHouse" badge: always on for free SaaS orgs, the admin's
-// toggle below Pro, and off on Pro+ / EE unless the admin turns it on.
+// The "Made with LearnHouse" badge: always on for free SaaS orgs and the
+// community edition, the admin's toggle on Standard, and off on Pro+ / EE
+// unless the admin turns it on.
 
 import { describe, expect, test } from 'bun:test'
 
-const { showLearnHouseBranding } = await import('../lib/branding.ts')
+const { isBrandingRequired, showLearnHouseBranding } = await import('../lib/branding.ts')
 
 const v2 = (general) => ({ config: { config: { config_version: '2.0', customization: { general } } } })
 const v1 = (general) => ({ config: { config: { general } } })
@@ -40,8 +41,14 @@ describe('showLearnHouseBranding', () => {
     expect(showLearnHouseBranding(v2({ watermark: true, watermark_opt_in: true }), 'enterprise', 'ee')).toBe(true)
   })
 
-  test('OSS keeps the toggle', () => {
+  test('the community edition always shows it', () => {
     expect(showLearnHouseBranding(v2({}), 'oss', 'oss')).toBe(true)
-    expect(showLearnHouseBranding(v2({ watermark: false }), 'oss', 'oss')).toBe(false)
+    expect(showLearnHouseBranding(v2({ watermark: false }), 'oss', 'oss')).toBe(true)
+    expect(showLearnHouseBranding(v1({ watermark: false }), 'oss', 'oss')).toBe(true)
+  })
+
+  test('only the free plan and the community edition require it', () => {
+    expect(['free', 'oss'].every(isBrandingRequired)).toBe(true)
+    expect(['standard', 'pro', 'business', 'enterprise'].some(isBrandingRequired)).toBe(false)
   })
 })

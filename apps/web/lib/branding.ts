@@ -9,18 +9,27 @@ function readGeneral(org: any, key: keyof NonNullable<GeneralConfig>): boolean |
 }
 
 /**
+ * Whether the badge is part of the deal: the Cloud Free plan and the community
+ * edition. The API refuses to turn it off for these two as well
+ * (update_org_watermark_config).
+ */
+export function isBrandingRequired(plan: PlanLevel): boolean {
+  return plan === 'free' || plan === 'oss'
+}
+
+/**
  * Whether LearnHouse branding (logo marks, "made with" badges) should render
  * for the current org.
  *
- *   1. EE / Pro+  → hidden unless the admin turned the badge on.
- *   2. SaaS free  → always shown.
- *   3. Otherwise  → the admin's watermark toggle (default on).
+ *   1. EE / Pro+          → hidden unless the admin turned the badge on.
+ *   2. SaaS free and OSS  → always shown (see isBrandingRequired).
+ *   3. Otherwise          → the admin's watermark toggle (default on).
  */
 export function showLearnHouseBranding(org: any, plan: PlanLevel, mode?: string): boolean {
   if (isWhiteLabelPlan(plan, mode)) {
     return readGeneral(org, 'watermark_opt_in') === true && readGeneral(org, 'watermark') !== false
   }
-  if (plan === 'free') return true
+  if (isBrandingRequired(plan)) return true
   return readGeneral(org, 'watermark') !== false
 }
 

@@ -449,6 +449,7 @@
     "about": "About",
     "present": "Present",
     "made_with": "Made with",
+    "modified_build": "modified",
     "something_went_wrong": "Something went wrong",
     "something_wrong_happened": "Something wrong happened",
     "error_request": "An error occurred while processing your request",
@@ -7284,6 +7285,7 @@
         "watermark_label": "\"Made with LearnHouse\" watermark",
         "watermark_desc": "Show the LearnHouse branding watermark on your organization pages",
         "watermark_free_plan": "Watermark is always shown on the free plan",
+        "watermark_community": "Watermark is always shown on the community edition",
         "watermark_opt_in": "Hidden on your plan. Turn it on to show the badge on your organization pages."
       },
       "images": {

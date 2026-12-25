@@ -3,6 +3,14 @@
   "info": {
     "title": "LearnHouse",
     "description": "LearnHouse is an open-source platform tailored for learning experiences.",
+    "contact": {
+      "name": "LearnHouse, Inc.",
+      "url": "https://www.learnhouse.app/"
+    },
+    "license": {
+      "name": "AGPL-3.0",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+    },
     "version": "2.0.1"
   },
   "paths": {
@@ -56748,7 +56756,7 @@
               }
             ],
             "title": "Watermark",
-            "description": "Show the LearnHouse watermark (required on the free plan)."
+            "description": "Show the LearnHouse watermark (required on the free plan and the community edition)."
           },
           "email_sender_name": {
             "anyOf": [
