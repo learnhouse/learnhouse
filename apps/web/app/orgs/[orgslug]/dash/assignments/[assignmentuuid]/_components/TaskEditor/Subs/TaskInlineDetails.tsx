@@ -10,6 +10,8 @@ import { useAssignmentsTask, useAssignmentsTaskDispatch } from '@components/Cont
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import { useOrg } from '@components/Contexts/OrgContext';
 import { updateAssignmentTask, updateReferenceFile } from '@services/courses/assignments';
+import { getErrorMessage } from '@services/utils/ts/errorMessage';
+import { orFailed } from '@services/utils/ts/requests';
 import { getTaskRefFileDir } from '@services/media/media';
 import { constructAcceptValue } from '@/lib/constants';
 import { queryKeys } from '@/lib/query/keys';
@@ -36,16 +38,17 @@ function useTaskFieldSave() {
         const task = taskState.assignmentTask
         if ((task[field] ?? '') === value) return
         setSaving(field)
+        setSavedField(null)
         // Only the field that changed: the others may be older than what was just
         // saved. Every task is graded out of 100; the API still expects the value.
-        const res = await updateAssignmentTask(
+        const res = await orFailed(updateAssignmentTask(
             { [field]: value, max_grade_value: 100 },
             task.assignment_task_uuid,
             assignment.assignment_object.assignment_uuid,
             access_token
-        )
+        ))
         setSaving(null)
-        if (res) {
+        if (res.success) {
             taskDispatch({ type: 'reload' })
             // The task list in the sidebar shows titles too.
             queryClient.invalidateQueries({ queryKey: queryKeys.assignments.tasks(assignment.assignment_object.assignment_uuid) })
@@ -53,7 +56,7 @@ function useTaskFieldSave() {
             setSavedField(field)
             window.setTimeout(() => setSavedField((f) => (f === field ? null : f)), 1500)
         } else {
-            toast.error(t('dashboard.assignments.editor.toasts.task_update_error'))
+            toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_update_error')))
         }
     }
 
@@ -87,7 +90,8 @@ function InlineText({
 }) {
     const [draft, setDraft] = React.useState(value)
     const [seeded, setSeeded] = React.useState(value)
-    // Pick up the saved value when another task is opened or a reload lands.
+    // Pick up the saved value when a reload lands. Callers key this by task, so
+    // text that failed to save never shows up on another one.
     if (seeded !== value) {
         setSeeded(value)
         setDraft(value)
@@ -127,6 +131,7 @@ export function TaskTitleAndDescription() {
         <div className='min-w-0 flex-1'>
             <div className='flex items-center gap-2'>
                 <InlineText
+                    key={task.assignment_task_uuid}
                     value={task.title ?? ''}
                     onCommit={(v) => save('title', v)}
                     placeholder={t('dashboard.assignments.editor.untitled_task')}
@@ -137,6 +142,7 @@ export function TaskTitleAndDescription() {
             </div>
             <div className='flex items-start gap-2'>
                 <InlineText
+                    key={task.assignment_task_uuid}
                     value={task.description ?? ''}
                     onCommit={(v) => save('description', v)}
                     placeholder={t('dashboard.assignments.editor.inline.description_placeholder')}
@@ -183,6 +189,7 @@ export function TaskDetailsRow() {
                 <div className='flex items-start gap-2 rounded-xl bg-amber-50/60 ring-1 ring-inset ring-amber-100 px-3 py-2'>
                     <Lightbulb size={14} className='mt-1.5 text-amber-600 shrink-0' />
                     <InlineText
+                        key={task.assignment_task_uuid}
                         value={task.hint ?? ''}
                         onCommit={(v) => save('hint', v)}
                         placeholder={t('dashboard.assignments.editor.inline.hint_placeholder')}
@@ -212,11 +219,11 @@ function ReferenceFilePill() {
 
     const upload = async (file: File) => {
         setBusy(true)
-        const res = await updateReferenceFile(file, task.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token)
+        const res = await orFailed(updateReferenceFile(file, task.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token))
         taskDispatch({ type: 'reload' })
         setBusy(false)
-        if (res?.success === false) {
-            toast.error(res.data?.detail || t('dashboard.assignments.editor.toasts.task_update_error'))
+        if (!res.success) {
+            toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_update_error')))
         } else {
             toast.success(t('dashboard.assignments.editor.task_editor.general.reference_file_updated'))
         }

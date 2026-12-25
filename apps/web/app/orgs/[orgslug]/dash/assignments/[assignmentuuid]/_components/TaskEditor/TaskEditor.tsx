@@ -5,6 +5,8 @@ import { useAssignmentsTask, useAssignmentsTaskDispatch } from '@components/Cont
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal';
 import { deleteAssignmentTask } from '@services/courses/assignments';
+import { getErrorMessage } from '@services/utils/ts/errorMessage';
+import { orFailed } from '@services/utils/ts/requests';
 import { ClipboardText, TextT, Trash } from '@phosphor-icons/react'
 import React from 'react'
 import { useTranslation } from 'react-i18next';
@@ -30,8 +32,9 @@ function AssignmentTaskEditor(_props: { page?: string }) {
     const queryClient = useQueryClient();
 
     async function deleteTaskUI() {
-        const res = await deleteAssignmentTask(assignmentTaskState.assignmentTask.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token)
-        if (res) {
+        const res = await orFailed(deleteAssignmentTask(assignmentTaskState.assignmentTask.assignment_task_uuid, assignment.assignment_object.assignment_uuid, access_token))
+        // 404: another editor already deleted it, so clear it here as well.
+        if (res.success || res.status === 404) {
             assignmentTaskStateHook({
                 type: 'SET_MULTIPLE_STATES',
                 payload: {
@@ -43,7 +46,7 @@ function AssignmentTaskEditor(_props: { page?: string }) {
             queryClient.invalidateQueries({ queryKey: queryKeys.assignments.detail(assignment.assignment_object.assignment_uuid) })
             toast.success(t('dashboard.assignments.editor.toasts.task_deleted'))
         } else {
-            toast.error(t('dashboard.assignments.editor.toasts.task_delete_error'))
+            toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.task_delete_error')))
         }
     }
 
