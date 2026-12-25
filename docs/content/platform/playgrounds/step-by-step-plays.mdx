@@ -1,0 +1,187 @@
+---
+title: Step-by-step Play
+description: "Build an interactive lesson with questions, branching, scores and badges. Publish it on its own or make passing it part of a course."
+seoTitle: "Step-by-step Play: Create an Interactive Quiz with Branching – LearnHouse"
+---
+
+import { Callout, Steps } from '@/components/mdx'
+
+# Step-by-step Play
+
+A step-by-step play is an interactive lesson that can change with the learner's answers. For example, ask how they would handle a complaint. Show a worked example only to those who chose the wrong reply, then give everyone another case.
+
+For a quick self-check on a lesson page, use a [quiz block](/platform/editor/blocks#quiz-block). For work you want to collect and grade by hand, use an [assignment](/platform/assignments). For a custom simulation on a single page, choose [Interactive HTML](/platform/playgrounds).
+
+<Callout>
+On LearnHouse Cloud, Plays is available from the Pro plan. Self-hosted, it needs an [Enterprise license](/enterprise) with Plays. Enable Plays in [Organization Settings](/platform/organizations/settings). You need permission to create plays, but you don't need AI to build one by hand.
+<PlanCta plan="Pro" />
+</Callout>
+
+## Create a play
+
+<Steps>
+
+### Choose a starting point
+
+In the dashboard, go to **Plays**, click **New play** and choose **Step-by-step Play**.
+
+| Start with | What to do | AI credits |
+| --- | --- | --- |
+| **Blank** | Enter a title in the editor and add your own steps. | None |
+| **From a course** | Pick a course and the chapters to cover. | From 3 per generation |
+| **From a topic** | Describe what to teach and choose the step types to request. | From 3 per generation |
+
+For either AI option, set the level, number of steps and content language, then click **Generate play**. Review the draft and check the answers before you publish.
+
+### Add a step
+
+Click **Add** in the step list and choose a [step type](#step-types). The new step goes after the selected one. For a multiple-choice question, mark the correct answers. Add a **Hint** learners can request and an **Explanation** to show after they answer. Drag steps to change their order. You can add up to 60 steps, not counting extra questions from loop mode.
+
+### Try it and save
+
+Use the preview to try the selected step. Use **Simulate** to draw a new set of questions from a pool or see what learners see when the play is locked. Click **Save** to keep your changes. A new play stays a draft until you publish it.
+
+</Steps>
+
+## Import questions or reuse a play
+
+To start with a file, choose **Blank**, then open **More actions** → **Import / export**. Importing files uses no AI credits.
+
+- **Import CSV**: download the **Template** for multiple-choice questions. Fill in two to six options in order, starting with option 1. In `correct`, enter `2` for the second option or `1;3` for the first and third.
+- **Import JSON**: reuse a play you saved with **Download JSON**.
+
+Choose **Add to the play** to append just the steps. With a full JSON export, **Replace the play** also replaces the game settings, badge and conditions. With no unsaved edits, an import can save immediately. If you have unsaved edits, the import goes into your draft until you click **Save**.
+
+## Step types
+
+| Group | Step | What the learner does |
+| --- | --- | --- |
+| **Explain** | **Info** | Read a short card introducing an idea. |
+|  | **Conversation** | Read a dialogue, then answer a question about it. |
+| **Check understanding** | **Multiple choice** | Choose from two to six options. Marking several correct makes this a select-all question. |
+|  | **Select all that apply** | Select every correct answer from up to eight options. |
+|  | **True or false** | Decide whether a statement is true. |
+|  | **Fill in the blank** | Fill gaps in a sentence by typing or choosing from a word bank. |
+|  | **Type the answer** | Type a short answer that matches one of the answers you accept. |
+|  | **Pick the picture** | Choose the correct picture from two to four cards. |
+|  | **Review card** | Flip a card and rate how well they remember it, without a score. |
+| **Practice** | **Match terms** | Match terms to definitions, with or without a timer. |
+|  | **Sort into groups** | Sort items into the groups you define. |
+|  | **Sequence** | Put events or stages of a process in order. |
+|  | **Build the answer** | Build a sentence, formula or command from pieces. |
+|  | **Estimate** | Move a slider to get within your margin of error. |
+| **Apply** | **Scenario** | Choose how to respond and see the feedback for that choice. |
+|  | **Number answer** | Enter a number. You can accept an exact value or allow a fixed or percentage difference. |
+|  | **Complete the code** | Fill gaps in a code sample. Answers are case-sensitive. |
+|  | **Spot the bug** | Pick the line of code that contains the error. |
+|  | **Hotspot** | Tap the correct area of an image you supply. |
+| **LearnHouse AI** | **AI open answer** | Write an answer for AI to grade against your rubric. |
+|  | **AI roleplay** | Work toward a goal in a chat with an AI character. |
+|  | **Explain it back** | Explain a concept in their own words for AI to check against your key points. |
+| **Reflect** | **Reflection** | Write an unscored response and compare it with a model answer if you provided one. |
+| **More** | **Match pairs (classic)** | Match items in two columns. |
+|  | **Put in order (classic)** | Arrange a short list in order. |
+|  | **Speed match** | Race the clock to match pairs. |
+|  | **Unscramble** | Put scrambled words back into a sentence. |
+|  | **Listen & answer** | Listen to a phrase, then type it or choose an answer. |
+
+Expand **More** at the bottom of the picker to see the last five types.
+
+## Branches and question pools
+
+To make an interactive quiz with branching, put the follow-up step after the question it depends on. On the follow-up, find **Logic**, turn on **Show only if…** and select the earlier question. Choose **Correctly**, **Incorrectly** or **At all**. Use **At all** for either a right or a wrong answer.
+
+The first answer decides whether the follow-up appears, even if the learner gets a retry. The rule checks the result, not which option the learner picked. For the complaint exercise, choose **Incorrectly** for the worked example and leave **Show only if…** off for the next case.
+
+To vary the questions, hover over a step to see its checkbox. Select two or more steps and choose **Add to pool** → **New pool**. In **Conditions** → **Question pools**, set **Pick** to the number to draw at random on each attempt. A step can belong to only one pool. Keep a question outside the pool if another step branches on it.
+
+## Set the pass rules
+
+The score measures how many questions the learner gets right on the first try, as a percentage. Hidden steps, steps marked **Optional**, information cards, review cards and reflections do not count. For example, getting three of four questions right earns 75%, even after correcting the fourth.
+
+Open **Conditions** in the step list to set the rules.
+
+| Setting | What to set |
+| --- | --- |
+| **Availability** | Set opening and closing dates. Require completion of a course, chapters or activities, or a pass on another play. |
+| **Max attempts** and **Cooldown** | Limit attempts for signed-in learners or set a wait between them. Zero means no limit or wait. |
+| **Pass rules** | Set a **Minimum score** and, if needed, **Max mistakes**. Leave **Answer every step** on to require answers to all scored steps on a normal finish. |
+| **Hearts** | A blank play starts with five lives. Choose up to 10 or turn them off. A mistake on a scored question costs a heart, even on a retry. Set **Hearts refill** to make learners wait after running out. |
+| **Timing & order** | Set a timer for the whole play or per step. On a timed, non-AI question, running out of step time counts as a wrong answer. |
+| **Order** | Shuffle steps or answer options. Shuffling keeps a branch after its question. |
+| **Retry wrong answers** | Bring missed questions back for practice. AI-graded steps and loop questions do not repeat this way. |
+
+The attempt limit counts finished attempts and unfinished runs that received AI loop questions. Without loop mode, the learner fails if the timer for the whole play expires or they lose their last heart. If you want learners to reach a particular score, set it explicitly: the default minimum is 0%.
+
+## XP and badges
+
+To make the lesson a gamified learning activity, open **Game**. Choose whether to play sounds, show progress messages or review mistakes at the end. Correct answers earn XP. **Combo multiplier** rewards consecutive correct answers and **Perfect bonus** adds XP for a perfect run. You can charge XP for hints without changing the learner's score.
+
+Open **Badge**, make sure **Award a badge** is on and fill in **Badge name**. The learner must pass and meet the badge's own minimum score. Under **When it's earned**, choose any pass, a perfect score, a pass on the first finished attempt, a time target or a daily play streak. The streak counts consecutive days with a finished play in the organization, using UTC.
+
+With **Bronze, silver and gold**, set three increasing score thresholds. The learner must reach at least bronze and can upgrade the badge on a later qualifying attempt. Members can find earned badges on their profile and under **Achievements** on their progress page.
+
+## AI during a play
+
+Only signed-in members of your organization can use AI grading, AI help and extra loop questions. For an AI-graded step, set the **Pass threshold**. On a scored step, meeting that threshold counts as one correct answer.
+
+<Callout>
+If AI is off or your organization runs out of credits, learners can continue, and that step doesn't count toward the score. For a required check, include at least one non-AI question that everyone gets, and set a passing score.
+</Callout>
+
+In **Game**, **Explain my mistake** lets learners ask why they got a regular question wrong. **Adaptive practice** can add an unscored practice question after two first-try mistakes in a row.
+
+Turn on **Loop mode** to keep asking new, scored questions after your own steps. Set **Focus**, **Starting level** and **Max AI questions per run**. Difficulty ranges from 1 to 5, rising after three correct loop answers in a row and falling after two misses in a row. Learners can choose **End run** or keep going until they run out of hearts, time or questions. Once they have answered the required questions, the clock or last heart can end a loop run without automatically failing it.
+
+### AI credits
+
+These are minimum charges against your organization's [AI credits](/platform/ai#ai-credits). The actual cost can be higher.
+
+| Action | Minimum credits |
+| --- | --- |
+| Generate a play from a course or topic | 3 |
+| Regenerate one step | 1 |
+| Send a **Copilot** message in the editor | 1, plus any AI actions it runs |
+| Grade a written answer, explain a mistake or generate a practice question | 1 each |
+| Run a roleplay | 1 per learner message, plus 1 for the final assessment |
+| Generate loop questions | 1 per batch of up to 3 |
+
+The editor preview uses sample AI responses for grading and hints. **Try loop questions** generates real questions and uses credits. Testing a draft with **Open as learner** can also use credits for loop questions. The player can request a batch with two questions left, so it may spend credits on questions the learner never sees.
+
+## Publish and share
+
+Open **Options** → **Access** to choose who can open the play on its own.
+
+| Access | Who can play |
+| --- | --- |
+| **Public** | No account needed for a free play without prerequisites. |
+| **Members only** | Anyone who is signed in. This is the default when you create a play in the dashboard. |
+| **Restricted** | The user groups you select, the creator, admins and maintainers. |
+
+Only the creator, admins and maintainers can open a draft on its own page. Opening and closing dates apply to guests too. Guests do not get saved scores, badges or a personal attempt limit.
+
+The editor preview shows steps even when a branch would hide them. On a saved draft, use **Open as learner** to test branches without recording results or awarding badges. Add at least one step, then click **Publish** to save pending edits and make the play available. To take it back to draft, click **Published**. Unpublish before making private edits. Saving a published play updates the version learners use.
+
+## Use a play in a course
+
+To make passing part of course progress, add a **Play** activity to a chapter. Select an existing step-by-step play and click **Add play**, or choose **Create a new play**, enter a title and click **Create and open editor**. Publish the play itself before learners start. Inside the activity, course access replaces the play's standalone access settings. Signed-in learners complete the activity by passing the play there, not by opening it.
+
+If the play is deleted or your organization turns off Plays, members can use **Mark as complete** to keep going. A draft is different: learners have to wait for you to publish it.
+
+Generating a play from a course links it to that course. For a linked play, go to **Conditions** → **Course integration** and choose a lesson under **Activity completed on pass**. Choose one learners can mark complete themselves, not an assignment. Passing on the play's own page can then complete that lesson if the learner has access to it.
+
+To embed the play inside a Dynamic Page instead, add a **Library** block, click **Choose from Library** and select the play under **Plays**. If it appears as a card, click **Show inline**. This embed uses the play's own access settings.
+
+To show a **Public** play on another website, use an iframe with your LearnHouse site's address followed by `/embed/ORG-SLUG/play/PLAY-ID`. Replace `ORG-SLUG` with your organization's slug and `PLAY-ID` with the full ID after `/playground/` in the play's address.
+
+## See results
+
+Learners see their accuracy, XP and best streak at the end. On the play page, signed-in learners can see their best score and number of finished attempts. In loop mode, the personal best counts correct answers across the whole run, including your own questions.
+
+On a computer, open the published play in the editor. Click the chart icon with the completion count to open **Learner results**.
+
+| Tab | What to look for |
+| --- | --- |
+| **Overview** | **Completions** counts learners who finished at least once, not passes or attempts. **Average score** uses each learner's best score. You can also see badges awarded and recent learners. |
+| **Step analytics** | Look for low first-try accuracy and steps where learners left. Each row lists the view and answer counts. |
+| **Loop** | With loop mode on, see finished runs and compare accuracy on AI questions by difficulty and question type. |
