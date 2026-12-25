@@ -1867,6 +1867,33 @@ class TestAreCourseAssignmentsPassed:
         await self._make_assignment(db, org, course, activity, threshold=80, max_grade=0)
         assert await are_course_assignments_passed(regular_user.id, course.id, db) is True
 
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("assignment_published", [True, False])
+    async def test_draft_activity_does_not_gate(
+        self, db, org, course, activity, regular_user, assignment_published
+    ):
+        # Learners can't open a draft activity, whatever its assignment's own flag says.
+        from src.services.courses.certifications import are_course_assignments_passed
+        a = await self._make_assignment(db, org, course, activity, threshold=80)
+        a.published = assignment_published
+        activity.published = False
+        db.add_all([a, activity])
+        await db.commit()
+        assert await are_course_assignments_passed(regular_user.id, course.id, db) is True
+
+    @pytest.mark.asyncio
+    async def test_published_activity_gates_even_if_the_assignment_flag_is_off(
+        self, db, org, course, activity, regular_user
+    ):
+        # The activity's flag is the one learners are let in by, so this
+        # assignment is open to them and still has to be passed.
+        from src.services.courses.certifications import are_course_assignments_passed
+        a = await self._make_assignment(db, org, course, activity, threshold=80)
+        a.published = False
+        db.add(a)
+        await db.commit()
+        assert await are_course_assignments_passed(regular_user.id, course.id, db) is False
+
 
 class TestRevokeUserCertificate:
     """revoke_user_certificate deletes the certificate row and emits a

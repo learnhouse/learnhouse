@@ -700,8 +700,8 @@ async def are_course_assignments_passed(
     db_session: AsyncSession,
 ) -> bool:
     """
-    Certificate eligibility gate: returns True iff EVERY assignment activity in
-    the course has been graded AND passed by the user.
+    Certificate eligibility gate: returns True iff EVERY published assignment
+    activity in the course has been graded AND passed by the user.
 
     - A course with no assignments returns True (completion alone certifies).
     - A missing submission, a not-yet-GRADED submission (SUBMITTED/PENDING), or a
@@ -745,13 +745,18 @@ async def passed_course_assignments(
 
     # Assignments that belong to activities actually in their course. Use an
     # EXISTS subquery (not a join) so an activity reused across chapters isn't
-    # double-counted.
+    # double-counted. Same rule as is_course_fully_completed: only PUBLISHED
+    # activities count. The activity's flag decides, not the assignment's own
+    # copy of it, because that is the one that lets learners in.
     assignments = (await db_session.execute(
         select(Assignment).where(
             Assignment.course_id.in_({course_id for _, course_id in asked}),
-            select(ChapterActivity.id).where(
+            select(ChapterActivity.id)
+            .join(Activity, Activity.id == ChapterActivity.activity_id)
+            .where(
                 ChapterActivity.course_id == Assignment.course_id,
                 ChapterActivity.activity_id == Assignment.activity_id,
+                Activity.published == True,
             ).exists(),
         )
     )).scalars().all()
