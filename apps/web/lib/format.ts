@@ -10,6 +10,9 @@
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import { baseCode } from './direction'
+import { intlLocale, parseApiDate } from './intl'
+
+export { canonicalTag, intlLocale, parseApiDate } from './intl'
 
 dayjs.extend(relativeTime)
 
@@ -36,58 +39,6 @@ const DAYJS_LOCALES: Record<string, () => Promise<unknown>> = {
   uk: () => import('dayjs/locale/uk'),
   vi: () => import('dayjs/locale/vi'),
   zh: () => import('dayjs/locale/zh'),
-}
-
-const INTL_LOCALE_CACHE_MAX = 64
-const intlLocaleCache = new Map<string, string>()
-
-/**
- * NUMERALS: a deliberate product decision, kept behind one function.
- *
- * `Intl.NumberFormat('ar')` resolves to Eastern Arabic-Indic digits (٠١٢٣٤) on
- * most ICU builds, and `ar-SA` additionally defaults to the Hijri calendar.
- * Neither is right here: prices, seat counts and analytics sit next to
- * Latin-digit data coming straight from the API, and mixed numeral systems on
- * one screen read as broken rather than localised. Arabic-speaking regions are
- * also split (ar-EG and ar-SA use Arabic-Indic, ar-MA and ar-TN use Western),
- * so a bare `ar` has no single correct answer.
- *
- * So: Latin digits and the Gregorian calendar, everywhere. Month names and
- * relative times still localise. Flip this one function if an org asks for
- * native numerals.
- */
-export function intlLocale(lng?: string): string {
-  const key = lng ?? ''
-  const cached = intlLocaleCache.get(key)
-  if (cached) return cached
-  const tag = canonicalTag(lng)
-  const base = baseCode(tag)
-  const locale = base === 'ar' || base === 'fa' ? `${base}-u-nu-latn` : tag
-  // The input can come from a request cookie, so on the server it isn't a
-  // small fixed set; keep the cache bounded.
-  if (intlLocaleCache.size >= INTL_LOCALE_CACHE_MAX) intlLocaleCache.clear()
-  intlLocaleCache.set(key, locale)
-  return locale
-}
-
-/**
- * `Intl.*` throws a RangeError ("Incorrect locale information provided") on a
- * malformed tag, which took down whole pages. The language can come from a
- * cookie, localStorage or the browser, so expect `en_US`, empty strings and
- * outright junk; fall back to the base language, then English.
- */
-export function canonicalTag(lng?: string, fallback = 'en'): string {
-  const raw = String(lng || '').trim().replace(/_/g, '-')
-  for (const candidate of [raw, raw.split('-')[0]]) {
-    if (!candidate) continue
-    try {
-      const [tag] = Intl.getCanonicalLocales(candidate)
-      if (tag) return tag
-    } catch {
-      // Malformed; try the next, shorter candidate.
-    }
-  }
-  return fallback
 }
 
 /**
@@ -124,7 +75,7 @@ export function formatDate(
     dateStyle: 'medium',
     calendar: 'gregory',
     ...options,
-  }).format(new Date(value))
+  }).format(parseApiDate(value))
 }
 
 export function formatDateTime(
@@ -137,7 +88,7 @@ export function formatDateTime(
 
 /** "2 hours ago". Words, not digits, which is why dayjs is fine here. */
 export function formatRelative(value: string | number | Date, lng?: string): string {
-  return dayjs(value).locale(baseCode(lng)).fromNow()
+  return dayjs(parseApiDate(value)).locale(baseCode(lng)).fromNow()
 }
 
 export function formatNumber(

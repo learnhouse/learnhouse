@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast'
 import { getAPIUrl } from '@services/config/config'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
+import { parseApiDate } from '@/lib/format'
 import { apiFetch } from '@services/utils/ts/requests'
 import { Switch } from '@components/ui/switch'
 import { Checkbox } from '@components/ui/checkbox'
@@ -331,7 +332,7 @@ const OrgEditAutomations: React.FC = () => {
   }
 
   const formatDate = (dateStr: string) => {
-    const d = new Date(dateStr)
+    const d = parseApiDate(dateStr)
     if (isNaN(d.getTime())) return dateStr
     return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(d)
   }

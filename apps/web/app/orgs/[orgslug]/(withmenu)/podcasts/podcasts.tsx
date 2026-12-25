@@ -24,7 +24,7 @@ import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { usePodcastPlayer } from '@components/Contexts/PodcastPlayerContext'
 import { type ListeningEntry, listenedFraction, useListening } from '@components/Objects/Podcasts/listeningProgress'
-import { Equalizer, ListenBar, episodeCover, formatLength, parseApiDate } from '@components/Objects/Podcasts/podcastUi'
+import { Equalizer, ListenBar, episodeCover, formatLength, parsePodcastDate } from '@components/Objects/Podcasts/podcastUi'
 
 interface PodcastsClientProps {
   orgslug: string
@@ -36,7 +36,7 @@ type SortKey = 'updated' | 'newest' | 'name' | 'episodes'
 // Square tiles are small, so a page holds more of them than the course grid.
 const PAGE_SIZE = 18
 
-const time = (value: string | null | undefined) => parseApiDate(value)?.getTime() ?? 0
+const time = (value: string | null | undefined) => parsePodcastDate(value)?.getTime() ?? 0
 
 function SectionTitle({ icon, title, count }: { icon: React.ReactNode; title: string; count?: number }) {
   return (
