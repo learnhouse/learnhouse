@@ -55,8 +55,16 @@ After verification, the **SSL Certificate** column shows the HTTPS status: **SSL
 
 To stop using a domain, click **Remove**. This cannot be undone.
 
+## Using www
+
+`mycompany.com` and `www.mycompany.com` are two different domains. LearnHouse only answers on the exact domain you added, and does not redirect one to the other.
+
+- Add the address you want to share, with or without `www`.
+- To make the other one work too, redirect it to the first at your DNS provider or registrar. You can also add and verify both, but learners then sign in on each address separately.
+- Many DNS providers don't allow a CNAME record on a root domain such as `mycompany.com`. If yours has no ALIAS, ANAME or CNAME flattening option, use `www` or another subdomain.
+
 ## Good to know
 
 - Sessions started on your custom domain are always tied to your organization. See [Authentication](/platform/users/authentication#sharing-sessions-with-learnhouseio).
 - If another organization added the same domain but never verified it, you can still claim it by completing verification.
-- On a self-hosted instance, the CNAME target uses your `LEARNHOUSE_DOMAIN`. See [Environment Variables](/self-hosting/configuration/environment-variables).
+- On a self-hosted instance, custom domains need the [Enterprise Edition](/enterprise) with [multiple organizations](/platform/organizations/multi-tenancy) turned on. The CNAME target uses your `LEARNHOUSE_DOMAIN`. See [Environment Variables](/self-hosting/configuration/environment-variables).

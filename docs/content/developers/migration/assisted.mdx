@@ -10,7 +10,7 @@ import { Callout } from '@/components/mdx'
 
 LearnHouse exposes a three-call API that uploads a folder of media files, asks the instance's configured AI model (see [AI Setup](/self-hosting/configuration/ai-setup)) to organise them into chapters and activities, and then creates the entire course in a single transaction. This is the right path when you have a directory full of legacy lecture recordings, PDFs, and images but no existing structure.
 
-The same flow is available without code in the dashboard: **Create Course** > **From Existing Content** opens the **Migrate Content** wizard. See [Import & Export](/platform/courses/import-export#from-existing-content). The suggest step uses 1 [AI credit](/platform/ai#ai-credits).
+The same flow is available without code in the dashboard: **Create Course** > **From Existing Content** opens the **Migrate Content** wizard. See [Import & Export](/platform/courses/import-export#from-existing-content). The suggest step uses at least 1 [AI credit](/platform/ai#ai-credits).
 
 All three endpoints live under `/api/v1/courses/migrate/`. They require an **authenticated user session (JWT)** with permission to create courses in the target organization.
 

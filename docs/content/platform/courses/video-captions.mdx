@@ -11,7 +11,9 @@ LearnHouse can automatically generate closed captions (subtitles) for **hosted v
 
 <Callout type="info">
   Captions are available for **hosted videos** (files you upload), not for embedded
-  YouTube videos, which use YouTube's own captions.
+  YouTube videos, which use YouTube's own captions. On LearnHouse Cloud, they need the
+  **Pro** plan or higher.
+  <PlanCta plan="Pro" />
 </Callout>
 
 ## Enabling captions
@@ -48,7 +50,7 @@ The transcript is also added to the course's AI search index, so the [AI assista
 
 Once captions exist, the **AI Chapters** panel in the video activity's edit dialog can split the video into chapters. Click **Generate chapters** to have them written from the captions, adjust the times and titles, or use **Add chapter** to add your own, then **Save chapters**. Chapters are also generated automatically after captions finish. Learners see them on the video timeline and as a list under the player.
 
-Generating chapters uses 1 AI credit.
+Generating chapters uses at least 1 AI credit.
 
 ## Playback
 
@@ -58,9 +60,9 @@ Once at least one language is ready, learners get a **CC / subtitles button** in
 
 Caption generation uses your organization's **AI credits**, the same pool used by the AI chat and course tools. Self-hosted instances have no credit limit.
 
-- One credit per started 10 minutes of audio, plus one per translated language, with a minimum of 1.
+- From 1 credit per started minute of video, so a 45-minute video uses at least 45. Translations are added on top and depend on how much is said.
 - If the source language is among your chosen languages, it is reused directly and not re-translated, so it costs nothing extra.
-- If the video was already transcribed for AI search, only the translations are charged.
+- If the video was already transcribed for AI search, only the translations are charged, with a minimum of 1 credit per language.
 - If your organization has AI disabled or no credits left, generation is refused. If a job starts but can't complete, it is marked failed and the credits it reserved are returned.
 
 <Callout type="warning">
