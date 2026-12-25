@@ -48,7 +48,7 @@ describe('the badge checksums', () => {
   test('ignore Windows line endings', () => {
     const dir = copyOfApp()
     const file = path.join(dir, 'lib/branding.ts')
-    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\n/g, '\r\n'))
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/\r?\n/g, '\r\n'))
     expect(checkAttribution(dir)).toEqual([])
   })
 
@@ -62,14 +62,39 @@ describe('the badge checksums', () => {
     const extra = writeReport(dir)
     expect(extra.changed).toBe(0)
     expect(extra.source).not.toBe(shipped.source)
-    // Enterprise code and tests don't.
-    for (const folder of ['ee', 'tests']) {
+    // Enterprise code, tests and generated text don't.
+    for (const folder of ['ee', 'tests', 'locales/generated']) {
       fs.mkdirSync(path.join(dir, folder), { recursive: true })
       fs.writeFileSync(path.join(dir, folder, 'a.ts'), 'export {}\n')
     }
     expect(sourceChecksum(dir)).toBe(extra.source)
     fs.rmSync(path.join(dir, 'lib/copyright.ts'))
     expect(writeReport(dir).changed).toBe(1)
+  })
+
+  test('one file with two problems counts once', () => {
+    const dir = copyOfApp()
+    fs.writeFileSync(path.join(dir, 'app/layout.tsx'), 'export default null\n')
+    expect(checkAttribution(dir)).toHaveLength(2)
+    expect(writeReport(dir).changed).toBe(1)
+  })
+
+  test('files that are already right are not written again, and a failed write is not fatal', () => {
+    const dir = copyOfApp()
+    writeGuard(dir)
+    writeReport(dir)
+    const files = ['attribution.js', 'attribution.json'].map((name) => path.join(dir, 'public', name))
+    const long = new Date('2020-01-01')
+    files.forEach((file) => fs.utimesSync(file, long, long))
+    writeGuard(dir)
+    writeReport(dir)
+    files.forEach((file) => expect(fs.statSync(file).mtimeMs).toBe(long.getTime()))
+    // Nothing can be written over a folder, on any system.
+    files.forEach((file) => {
+      fs.rmSync(file)
+      fs.mkdirSync(file)
+    })
+    expect(() => [writeGuard(dir), writeReport(dir)]).not.toThrow()
   })
 
   test('a missing lock file is a problem, not a crash', () => {
@@ -165,6 +190,22 @@ describe('the badge guard', () => {
     p.copies()[0].style.setProperty('display', 'none', 'important')
     await p.wait(1)
     expect(p.copies()[0].style.display).toBe('block')
+  })
+
+  test('the copy leaves the chat corner free, like the badge does', async () => {
+    const p = page({ badge: false })
+    await p.wait()
+    expect(p.copies()[0].style.cssText).toContain('inset-inline-end: 32px')
+    const dock = p.document.createElement('div')
+    dock.setAttribute('data-chat-dock', '')
+    dock.getClientRects = () => [{}]
+    p.document.body.appendChild(dock)
+    await p.wait(1)
+    expect(p.copies()[0].style.cssText).toContain('inset-inline-start: 32px')
+    // Closed on phones: no box, so the corner is free again.
+    dock.getClientRects = () => []
+    await p.wait(1)
+    expect(p.copies()[0].style.cssText).toContain('inset-inline-end: 32px')
   })
 
   test('steps aside once the original is back', async () => {

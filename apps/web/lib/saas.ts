@@ -19,11 +19,16 @@ const MODE_TTL_MS = 60 * 1000
 
 export type DeploymentMode = InstanceMode
 
-/** Resolve the deployment mode server-side. Defaults to 'oss' when unknown. */
+/**
+ * Resolve the deployment mode server-side. A failed lookup keeps the last
+ * answer: an instance doesn't change edition because one request timed out, and
+ * 'oss' would put the community badge on a paying customer's pages. 'oss' only
+ * when nothing has answered since the server started.
+ */
 export async function getInstanceMode(): Promise<DeploymentMode> {
   if (_modeCache && Date.now() - _modeCache.at < MODE_TTL_MS) return _modeCache.mode
   const mode = await fetchInstanceMode()
-  if (!mode) return 'oss'
+  if (!mode) return _modeCache?.mode ?? 'oss'
   _modeCache = { mode, at: Date.now() }
   return mode
 }

@@ -71,10 +71,13 @@
         'box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.08)}</style>' +
         '<a href="https://www.learnhouse.app/?source=in-app" target="_blank" rel="noopener" title="© 2022–present LearnHouse, Inc.">Made with LearnHouse</a>'
     }
+    // Like Watermark.tsx: the chat dock owns the end corner when it's there.
+    var dock = document.querySelector('[data-chat-dock]')
+    var side = dock && dock.getClientRects().length ? 'inset-inline-start' : 'inset-inline-end'
     // Inline and important: a stylesheet can't override it.
     host.style.cssText =
       'all:initial!important;display:block!important;position:fixed!important;z-index:2147483000!important;' +
-      'inset-inline-end:32px!important;bottom:calc(32px + var(--lh-mobile-nav-h, 0px))!important;' +
+      side + ':32px!important;bottom:calc(32px + var(--lh-mobile-nav-h, 0px))!important;' +
       'visibility:visible!important;opacity:1!important;pointer-events:auto!important'
     if (host.parentNode !== document.body) document.body.appendChild(host)
   }
@@ -117,6 +120,7 @@
   }
 
   function start() {
+    if (/^(saas|ee)$/.test(root.getAttribute('data-lh-mode') || '')) return
     if (root.getAttribute('data-lh-mode') === 'oss') {
       console.info('LearnHouse © 2022–present LearnHouse, Inc. AGPL-3.0, without warranty. https://www.learnhouse.app')
     }
