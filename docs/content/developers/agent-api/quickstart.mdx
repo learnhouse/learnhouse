@@ -147,7 +147,8 @@ for await (const event of lh.agent.approve(approval.id)) {
 ```
 
 If the connection drops mid-reply, the stream reconnects on its own (3 times by default, `reconnect` option) and
-resumes from the last event. Breaking out of the loop only closes your connection; call
+resumes from the last event. A reconnect that gets no response or a `5xx` uses up one attempt, and a `4xx` ends the
+stream with that error. Breaking out of the loop only closes your connection; call
 `lh.agent.cancel(conversation.id)` to stop the run itself. See [Cancellation](/developers/agent-api/events#cancellation).
 
 For a destructive action, pass what the person typed: `lh.agent.approve(id, { confirmationPhrase })`. Refuse with
