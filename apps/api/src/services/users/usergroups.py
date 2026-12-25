@@ -24,6 +24,14 @@ from src.db.user_organizations import UserOrganization
 from src.db.organizations import Organization
 from src.db.usergroups import UserGroup, UserGroupCreate, UserGroupRead, UserGroupUpdate
 from src.db.users import AnonymousUser, APITokenUser, InternalUser, PublicUser, User, UserReadPublic
+from src.services.usergroups.common import actor_id
+from src.services.usergroups.membership import (
+    DIRECT_SOURCES,
+    add_source,
+    recompute_inherited,
+    refresh_ancestors,
+    remove_sources,
+)
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.security.rate_limiting import enforce_batch_size_limit
 
@@ -519,8 +527,6 @@ async def delete_usergroup_by_id(
     await db_session.commit()
     if parent_id:
         # The parent inherited this group's members: recompute it (and up).
-        from src.services.usergroups.membership import recompute_inherited, refresh_ancestors
-
         parent = await db_session.get(UserGroup, parent_id)
         if parent is not None:
             await recompute_inherited(db_session, parent)
@@ -568,6 +574,12 @@ async def add_users_to_usergroup(
         db_session=db_session,
         org_id=usergroup.org_id,
     )
+    # Purchases and invitations (internal callers) still add to these groups.
+    if usergroup.kind == "smart" and not isinstance(current_user, InternalUser):
+        raise HTTPException(
+            status_code=409,
+            detail="Members of this group come from its rules. Switch it to 'Rules and manual' to add people by hand.",
+        )
 
     try:
         user_ids_array = [int(uid) for uid in user_ids.split(",") if uid.strip() != ""]
@@ -579,21 +591,11 @@ async def add_users_to_usergroup(
 
     enforce_batch_size_limit(len(user_ids_array), "users")
 
+    added_ids: list[int] = []
+    changed_ids: list[int] = []
     for user_id in user_ids_array:
         statement = select(User).where(User.id == user_id)
         user = (await db_session.execute(statement)).scalars().first()
-
-        # Check if User is already Linked to UserGroup
-        statement = select(UserGroupUser).where(
-            UserGroupUser.usergroup_id == usergroup_id,
-            UserGroupUser.user_id == user_id,
-        )
-        usergroup_user = (await db_session.execute(statement)).scalars().first()
-
-        if usergroup_user:
-            # Already linked: adding is idempotent.
-            logging.info(f"User with id {user_id} already exists in UserGroup")
-            continue
 
         membership_statement = select(UserOrganization).where(
             UserOrganization.user_id == user_id,
@@ -609,37 +611,40 @@ async def add_users_to_usergroup(
             )
             continue
 
-        if user:
-            # Add user to UserGroup
-            if user.id is not None:
-                usergroup_obj = UserGroupUser(
-                    usergroup_id=usergroup_id,
-                    user_id=user.id,
-                    org_id=usergroup.org_id,
-                    creation_date=str(datetime.now()),
-                    update_date=str(datetime.now()),
-                )
-
-                db_session.add(usergroup_obj)
-        else:
+        if not user:
             logging.error(f"User with id {user_id} not found")
+            continue
+
+        result = await add_source(
+            db_session, usergroup, user_id, "manual", actor_id=actor_id(current_user)
+        )
+        if result == "unchanged":
+            # Already linked: adding is idempotent.
+            logging.info(f"User with id {user_id} already exists in UserGroup")
+            continue
+        changed_ids.append(user_id)
+        if result == "added":
+            added_ids.append(user_id)
 
     await db_session.commit()
-    audit_event(
-        request, action="groups.members_added", org_id=usergroup.org_id, actor=current_user,
-        target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
-        details={"user_ids": user_ids_array[:100], "count": len(user_ids_array)},
-    )
+    if changed_ids:
+        audit_event(
+            request, action="groups.members_added", org_id=usergroup.org_id, actor=current_user,
+            target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
+            details={"user_ids": changed_ids[:100], "count": len(changed_ids)},
+        )
 
-    await dispatch_webhooks(
-        event_name="usergroup_users_added",
-        org_id=usergroup.org_id,
-        data={
-            "usergroup_id": usergroup_id,
-            "usergroup_uuid": usergroup.usergroup_uuid,
-            "user_ids": user_ids_array,
-        },
-    )
+    if added_ids:
+        await refresh_ancestors(db_session, usergroup)
+        await dispatch_webhooks(
+            event_name="usergroup_users_added",
+            org_id=usergroup.org_id,
+            data={
+                "usergroup_id": usergroup_id,
+                "usergroup_uuid": usergroup.usergroup_uuid,
+                "user_ids": added_ids,
+            },
+        )
 
     return "Users added to UserGroup successfully"
 
@@ -681,24 +686,33 @@ async def remove_users_from_usergroup(
 
     enforce_batch_size_limit(len(user_ids_array), "users")
 
+    removed_ids: list[int] = []
     for user_id in user_ids_array:
-        statement = select(UserGroupUser).where(
-            UserGroupUser.user_id == user_id, UserGroupUser.usergroup_id == usergroup_id
-        )
-        usergroup_user = (await db_session.execute(statement)).scalars().first()
-
-        if usergroup_user:
-            await db_session.delete(usergroup_user)
-        else:
+        # Rules and sub-groups keep who they put there, or the next sync would
+        # bring them straight back.
+        result = await remove_sources(db_session, usergroup, user_id, DIRECT_SOURCES)
+        if result == "removed":
+            removed_ids.append(user_id)
+        elif result == "absent":
             logging.error(f"User with id {user_id} not found in UserGroup")
 
     await db_session.commit()
-    removed_ids = [u for u in user_ids.split(",") if u.strip()]
-    audit_event(
-        request, action="groups.members_removed", org_id=usergroup.org_id, actor=current_user,
-        target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
-        details={"user_ids": removed_ids[:100], "count": len(removed_ids)},
-    )
+    if removed_ids:
+        audit_event(
+            request, action="groups.members_removed", org_id=usergroup.org_id, actor=current_user,
+            target_type="usergroup", target_id=usergroup.usergroup_uuid, target_name=usergroup.name,
+            details={"user_ids": removed_ids[:100], "count": len(removed_ids)},
+        )
+        await refresh_ancestors(db_session, usergroup)
+        await dispatch_webhooks(
+            event_name="usergroup_users_removed",
+            org_id=usergroup.org_id,
+            data={
+                "usergroup_id": usergroup_id,
+                "usergroup_uuid": usergroup.usergroup_uuid,
+                "user_ids": removed_ids,
+            },
+        )
 
     return "Users removed from UserGroup successfully"
 
@@ -734,6 +748,7 @@ async def add_resources_to_usergroup(
 
     enforce_batch_size_limit(len(resources_uuids_array), "resources")
 
+    added_uuids: list[str] = []
     for resource_uuid in resources_uuids_array:
         # Check if a link between UserGroup and Resource already exists
         statement = select(UserGroupResource).where(
@@ -761,18 +776,20 @@ async def add_resources_to_usergroup(
         )
 
         db_session.add(usergroup_obj)
+        added_uuids.append(resource_uuid)
 
     await db_session.commit()
 
-    await dispatch_webhooks(
-        event_name="usergroup_resources_added",
-        org_id=usergroup.org_id,
-        data={
-            "usergroup_id": usergroup_id,
-            "usergroup_uuid": usergroup.usergroup_uuid,
-            "resource_uuids": resources_uuids_array,
-        },
-    )
+    if added_uuids:
+        await dispatch_webhooks(
+            event_name="usergroup_resources_added",
+            org_id=usergroup.org_id,
+            data={
+                "usergroup_id": usergroup_id,
+                "usergroup_uuid": usergroup.usergroup_uuid,
+                "resource_uuids": added_uuids,
+            },
+        )
 
     return "Resources added to UserGroup successfully"
 
@@ -808,6 +825,7 @@ async def remove_resources_from_usergroup(
 
     enforce_batch_size_limit(len(resources_uuids_array), "resources")
 
+    removed_uuids: list[str] = []
     for resource_uuid in resources_uuids_array:
         statement = select(UserGroupResource).where(
             UserGroupResource.resource_uuid == resource_uuid,
@@ -817,10 +835,22 @@ async def remove_resources_from_usergroup(
 
         if usergroup_resource:
             await db_session.delete(usergroup_resource)
+            removed_uuids.append(resource_uuid)
         else:
             logging.error(f"resource with uuid {resource_uuid} not found in UserGroup")
 
     await db_session.commit()
+
+    if removed_uuids:
+        await dispatch_webhooks(
+            event_name="usergroup_resources_removed",
+            org_id=usergroup.org_id,
+            data={
+                "usergroup_id": usergroup_id,
+                "usergroup_uuid": usergroup.usergroup_uuid,
+                "resource_uuids": removed_uuids,
+            },
+        )
 
     return "Resources removed from UserGroup successfully"
 
