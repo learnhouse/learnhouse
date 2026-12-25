@@ -166,9 +166,14 @@ async def import_apply(request: Request, db: AsyncSession, user: Any, org_id: in
         ids = [p["user_id"] for p in plan if p["status"] == "ok" and p["_group"].id == gid]
         record(db, request, group, "members_imported", user, via="import", details={"user_ids": ids[:100], "count": len(ids)})
     await db.commit()
+    from src.services.webhooks.dispatch import dispatch_webhooks
+
     for gid, group in touched.items():
         await refresh_ancestors(db, group)
         await notify_members(db, group, added.get(gid, []), "joined")
+        if gid in added:
+            await dispatch_webhooks(event_name="usergroup_users_added", org_id=org_id, data={
+                "usergroup_id": gid, "usergroup_uuid": group.usergroup_uuid, "user_ids": added[gid]})
     out = _public(plan)
     out["applied"] = True
     return out
@@ -242,9 +247,16 @@ async def bulk(request: Request, db: AsyncSession, user: Any, org_id: int, body:
                 "user_ids": done[:100], "count": len(done),
                 **({"to": targets[0].usergroup_uuid} if action == "members_moved_out" else {})})
     await db.commit()
+    from src.services.webhooks.dispatch import dispatch_webhooks
+
     for g, action, done in changes:
         if done:
             await refresh_ancestors(db, g)
             if action == "members_added":
                 await notify_members(db, g, done, "joined")
+            await dispatch_webhooks(
+                event_name="usergroup_users_added" if action == "members_added" else "usergroup_users_removed",
+                org_id=org_id,
+                data={"usergroup_id": g.id, "usergroup_uuid": g.usergroup_uuid, "user_ids": done},
+            )
     return summary

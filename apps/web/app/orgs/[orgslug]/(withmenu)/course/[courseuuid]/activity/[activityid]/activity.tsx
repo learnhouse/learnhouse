@@ -68,6 +68,7 @@ import NotesHost from '@components/Objects/Activities/Notes/NotesHost'
 // the lesson preloads the one it is about to show while its data loads, so
 // nothing suspends after the page has painted.
 import { coursePath } from '@/lib/seo/paths'
+import { withNextParam } from '@/lib/auth/nextParam'
 import { lazyPreload } from '@/lib/lazyPreload'
 // A tiny context provider around the whole page: loaded with it, never lazily
 // (as a lazy boundary it swapped the loaded page for a spinner).
@@ -860,7 +861,7 @@ function ActivityClient(props: ActivityClientProps) {
           <div className="flex flex-col sm:flex-row gap-2 justify-center">
             {!isAuthenticated && (
               <Link
-                href={getUriWithOrg(orgslug, '/login')}
+                href={getUriWithOrg(orgslug, withNextParam('/login', `/course/${courseuuid}/activity/${activityid}`))}
                 className="lh-t-btn inline-flex items-center justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"
               >
                 {t('auth.sign_in', 'Sign in')}

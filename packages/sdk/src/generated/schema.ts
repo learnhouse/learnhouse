@@ -216,7 +216,7 @@ export interface paths {
         };
         /**
          * Get my interface preferences
-         * @description Return the signed-in user's interface preferences (for now, the color theme). Unset fields are null.
+         * @description Return the signed-in user's interface preferences: the color theme (null until chosen) and the sidebar favorites.
          */
         get: operations["api_get_my_preferences_api_v1_users_me_preferences_get"];
         /**
@@ -26923,6 +26923,32 @@ export interface components {
              */
             points?: number;
         };
+        /**
+         * SidebarFavorite
+         * @description Something a member starred in the dashboard sidebar.
+         *
+         *     ``ref`` is a course uuid or the key of a dashboard page, never an address:
+         *     the web app decides where a key leads. ``label`` and ``image`` are what it
+         *     looked like when starred, so the sidebar can draw it without a lookup.
+         */
+        SidebarFavorite: {
+            /** Org Id */
+            org_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "course" | "page";
+            /** Ref */
+            ref: string;
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** Image */
+            image?: string | null;
+        };
         /** SignupSettings */
         SignupSettings: {
             /**
@@ -28547,11 +28573,17 @@ export interface components {
          *
          *     Only what the client may set is modelled; unknown keys in the stored blob
          *     are ignored on read. ``theme`` is None until the user picks one (the web
-         *     app then keeps the per-browser choice, light by default).
+         *     app then keeps the per-browser choice, light by default). ``favorites``
+         *     spans every organization the user is in.
          */
         UserPreferences: {
             /** Theme */
             theme?: ("light" | "dark") | null;
+            /**
+             * Favorites
+             * @default []
+             */
+            favorites?: components["schemas"]["SidebarFavorite"][];
         };
         /**
          * UserPreferencesUpdate
@@ -28560,6 +28592,8 @@ export interface components {
         UserPreferencesUpdate: {
             /** Theme */
             theme?: ("light" | "dark") | null;
+            /** Favorites */
+            favorites?: components["schemas"]["SidebarFavorite"][] | null;
         };
         /** UserRead */
         UserRead: {
@@ -33403,6 +33437,16 @@ export interface operations {
                 sort_order?: ("asc" | "desc") | null;
                 role_id?: number | null;
                 status?: ("verified" | "unverified") | null;
+                /** @description Filter by department (people data) */
+                department?: string | null;
+                /** @description Only this manager's direct and indirect reports */
+                manager_id?: number | null;
+                /** @description Only members without a manager */
+                no_manager?: boolean;
+                /** @description Only the caller's direct and indirect reports */
+                my_reports?: boolean;
+                /** @description Custom people attribute filters, as key=value */
+                attribute?: string[];
             };
             header?: never;
             path: {

@@ -6,7 +6,7 @@ Not part of CI. Run it against a local instance:
         --email admin@school.dev --password <password>
 
 It signs in like the web app, connects an MCP client the way Claude or
-Cursor would (register, PKCE, consent, token), then drives the server over
+Grok Build would (register, PKCE, consent, token), then drives the server over
 both protocol eras: the pre-2026 initialize handshake and the 2026-07-28
 per-request envelope. Every object it creates is deleted again.
 """

@@ -15,6 +15,7 @@ import { communityHref } from '@components/Objects/Communities/communityUi'
 import { DiscussionWithAuthor } from '@services/communities/discussions'
 import { getUriWithOrg } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { useCommunityRights } from '@components/Hooks/useCommunityRights'
 import { useTrackView, AnalyticsEvent } from '@services/analytics'
 
 // The editor (tiptap) behind it only matters once the author hits edit.
@@ -39,6 +40,7 @@ const DiscussionPageClient = ({ discussion: initialDiscussion, community, orgslu
   const [editModalMounted, setEditModalMounted] = useState(false)
   if (isEditModalOpen && !editModalMounted) setEditModalMounted(true)
   const allowRichContent = isRichContentAllowed(community)
+  const { canManageCommunity } = useCommunityRights(community.community_uuid)
 
   useTrackView(AnalyticsEvent.DiscussionViewed, {
     label: discussion.label,
@@ -84,6 +86,7 @@ const DiscussionPageClient = ({ discussion: initialDiscussion, community, orgslu
           discussion={discussion}
           onUpdated={handleDiscussionUpdated}
           allowRichContent={allowRichContent}
+          canManage={canManageCommunity}
         />
       )}
     </GeneralWrapperStyled>

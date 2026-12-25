@@ -60,7 +60,7 @@ npx learnhouse@latest setup
 | `--docker-ipv6` | Enable IPv6 on the compose network (needed for IPv6-only external databases) |
 | `--install-dir <dir>` | Override the install directory (default: `~/.learnhouse/<name>`) |
 
-Re-running `setup --ci` on an existing installation reconfigures it in place. It keeps the deployment, secrets, HTTPS mode, the AI, email, S3 and OAuth settings, and any variables you added to `.env` yourself.
+Re-running `setup --ci` on an existing installation reconfigures it in place. Settings you don't pass a flag for keep their current value: the domain, port, HTTPS mode, organization name and slug, admin email and release channel. The defaults in the table only apply to a new installation. It also keeps the deployment, secrets, the AI, email, S3 and OAuth settings, and any variables you added to `.env` yourself. `--admin-password` is still required.
 
 Enterprise Edition flags:
 
@@ -186,7 +186,7 @@ npx learnhouse update -v 1.4.2
 If the pull or the migrations fail, the CLI puts the previous image back in `docker-compose.yml` and starts the previous version again. To roll the database back, restore the pre-upgrade dump with `npx learnhouse restore backups/db-pre-upgrade-<timestamp>.sql.gz`.
 </Callout>
 
-On an Enterprise installation, `update` logs in to the Enterprise registry with your license, backs up the database, runs migrations with the new images before they start, and waits for the API to report Enterprise mode.
+On an Enterprise installation, `update` logs in to the Enterprise registry with your license, backs up the database, runs migrations with the new images before they start, and waits for the API to report Enterprise mode. If the API doesn't become ready, or starts without its license active, `update` still finishes the migrations, prints how to roll back, and exits with code `1`. `setup --ci --edition enterprise` exits with code `1` in the same cases.
 
 ## `backup`
 
@@ -213,6 +213,8 @@ The `backups/` directory and the archive are readable only by your user, because
 
 In a terminal, `backup` asks whether to create or restore a backup. Without a terminal (cron, CI) it creates one without asking. `backup` only works with the in-container database; for an external database use your provider's backup tools.
 
+If the uploaded content can't be archived, `backup` keeps the archive with the database and `.env`, reports the backup as incomplete, and exits with code `1`. If the app container is not running, it warns you, skips the uploaded content and exits with code `0`.
+
 ## `restore`
 
 Restore a backup. This overwrites the current database.
@@ -233,7 +235,7 @@ What `restore` does:
 1. Stops the services that hold database connections (the app container)
 2. Replaces the `public` schema in one transaction. If any statement fails, the transaction rolls back and the database is left unchanged.
 3. In a terminal, offers to restore the `.env` file from the archive (it warns when the backup came from another deployment)
-4. Starts the stopped services again and restores uploaded content from `content.tar`
+4. Starts the stopped services again and restores uploaded content from `content.tar`. If that fails, or the app container is not running, the database stays restored, and `restore` reports itself as incomplete and exits with code `1`.
 
 <Callout type="warning">
 Restore only works with the in-container database, not external PostgreSQL connections.

@@ -125,7 +125,7 @@ and platform staff (`403`): an API token can't take over a privileged account.
 | --- | --- | --- | --- |
 | `auth.magicLink(org, { userId, redirectTo, ttlSeconds, host })` | `{ url, token, expires_at }`: a one-time sign-in URL on the org's site | 60–900 s (default 300) | Sending the user into the LearnHouse site, signed in |
 | [`embed.createSession({ orgSlug, userId, ttlSeconds })`](/developers/sdk/embed-sessions) | A learner session limited to the embed routes | 60–3600 s (default 900) | Your page with `@learnhouse/react` / `@learnhouse/vue` |
-| `auth.issueToken(org, userId)` | `{ access_token, user_id, user_uuid }`: a full access token | 8 hours | Calling the API as the user **from your server** |
+| `auth.issueToken(org, userId)` | `{ access_token, user_id, user_uuid }`: a full access token | 1 hour | Calling the API as the user **from your server** |
 
 ```ts
 // "Continue to your course" button in your app: redirect the browser to link.url.

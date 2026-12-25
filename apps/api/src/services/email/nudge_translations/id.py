@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "Kalau materi Anda sudah ada dalam bentuk dokumen, slide, atau ekspor dari platform lain, Anda bisa memasukkannya ke {org_name} alih-alih mengetik ulang.",
     "nudge.activation.import_existing_d5.cta": "Impor materi Anda",
 
-    "nudge.activation.setup_checklist_d7.subject": "Lima belas menit menuju akademi yang jalan",
-    "nudge.activation.setup_checklist_d7.heading": "Daftar singkat",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} masih menunggu kursus pertamanya. Daftar penyiapan memandu Anda dalam beberapa langkah singkat; kebanyakan orang selesai dalam seperempat jam.",
-    "nudge.activation.setup_checklist_d7.cta": "Buka daftarnya",
-
     "nudge.activation.whats_blocking_d14.subject": "Apa yang menghalangi?",
     "nudge.activation.whats_blocking_d14.heading": "Boleh kami tanya apa yang membuat Anda berhenti?",
     "nudge.activation.whats_blocking_d14.body": "Anda membuat {org_name} dua minggu lalu dan belum menambahkan kursus. Kalau ada yang membingungkan atau kurang, kami ingin tahu: balas saja email ini, langsung sampai ke kami.",

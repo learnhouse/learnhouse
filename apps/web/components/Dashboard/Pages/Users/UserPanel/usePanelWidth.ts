@@ -11,6 +11,8 @@ const MIN = 720
 const MAX = 1100
 // Room left for the table behind it (sidebar + the name column).
 const KEEP_VISIBLE = 360
+/** The gap the panel keeps from the window's edge (styles/corners.css). */
+const pageGap = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--lh-page-gap')) || 0
 const STORAGE_KEY = 'lh:user-panel-width'
 
 const clamp = (w: number, vw: number) => Math.round(Math.max(MIN, Math.min(w, MAX, vw - KEEP_VISIBLE)))
@@ -53,7 +55,7 @@ export function usePanelWidth() {
   // it, so no window listeners (and no race with a re-render) are needed.
   const onPointerMove = (e: React.PointerEvent) => {
     if (!dragRef.current) return
-    const next = dragRef.current.rtl ? e.clientX : window.innerWidth - e.clientX
+    const next = (dragRef.current.rtl ? e.clientX : window.innerWidth - e.clientX) - pageGap()
     setChosen(clamp(next, window.innerWidth))
   }
 

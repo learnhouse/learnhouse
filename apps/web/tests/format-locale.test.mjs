@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 
 import { formatDate, formatNumber, intlLocale } from "../lib/format.ts";
 
@@ -44,4 +45,26 @@ describe("intlLocale cache", () => {
     expect(intlLocale("ar")).toBe("ar-u-nu-latn");
     expect(intlLocale("fr")).toBe("fr");
   });
+});
+
+describe("dates follow the interface language", () => {
+  test("each language gets its own format", () => {
+    const at = Date.UTC(2026, 11, 24, 12);
+    expect(formatDate(at, "en", { dateStyle: "long" })).toBe("December 24, 2026");
+    expect(formatDate(at, "de", { dateStyle: "long" })).toBe("24. Dezember 2026");
+    expect(formatDate(at, "es", { dateStyle: "long" })).toBe("24 de diciembre de 2026");
+  });
+
+  // These screens used to fall back to the US format in most languages.
+  for (const file of [
+    "app/(hub)/billing/_components/PlanUsage.tsx",
+    "components/Dashboard/Pages/Course/EditCourseContributors/EditCourseContributors.tsx",
+    "components/Objects/Activities/Assignment/AssignmentStudentActivity.tsx",
+    "components/Pages/Activity/CourseEndView.tsx",
+  ]) {
+    test(`${file} names no fixed locale`, () => {
+      const source = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+      expect(source).not.toMatch(/['"](en-US|fr-FR)['"]/);
+    });
+  }
 });

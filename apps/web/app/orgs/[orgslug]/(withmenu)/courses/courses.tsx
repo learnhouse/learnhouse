@@ -29,6 +29,7 @@ import LoadError from '@components/Objects/StyledElements/Error/LoadError'
 import { Panel } from '@/design'
 import { asArray } from '@services/utils/ts/requests'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
+import { withNextParam } from '@/lib/auth/nextParam'
 import { courseLocales } from '@/lib/contentLanguage'
 import { localeNativeName } from '@services/courses/translations'
 import RequiredTrainingSection from '@ee/components/HR/Training/RequiredTrainingSection'
@@ -419,7 +420,7 @@ function Courses(props: CourseProps) {
                     empty. */}
                 {!isAuthenticated && (
                   <Link
-                    href={getUriWithOrg(orgslug, '/login')}
+                    href={getUriWithOrg(orgslug, withNextParam('/login', '/courses'))}
                     className="lh-t-btn inline-flex items-center gap-2 justify-center px-4 py-2 bg-gray-900 text-white rounded-lg text-sm font-semibold hover:bg-gray-800 transition-colors"
                   >
                     <LogIn size={16} />

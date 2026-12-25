@@ -49,6 +49,7 @@ import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { parseApiDate } from '@/lib/format'
 
 // Desktop table: header and rows are subgrids of the card grid.
 const TABLE_GRID =
@@ -313,7 +314,7 @@ const OrgEditDomains: React.FC = () => {
 
   const formatDate = (dateStr: string | null) => {
     if (!dateStr) return t('dashboard.organization.domains.never')
-    const d = new Date(dateStr)
+    const d = parseApiDate(dateStr)
     if (isNaN(d.getTime())) return dateStr
     return new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(d)
   }

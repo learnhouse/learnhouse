@@ -152,21 +152,21 @@ export const shadow = {
   },
   'btn-primary': {
     cssVar: '--shadow-lh-btn-primary',
-    value: 'inset 0 1px 0 rgba(255,255,255,0.08),0 1px 1px rgba(0,0,0,0.08),0 0 0 1px rgba(0,0,0,0.9)',
+    value: '0 1px 2px rgb(17 17 26 / 0.1),0 2px 6px -2px rgb(17 17 26 / 0.16)',
     tailwind: "buttonClass('primary')",
-    use: 'Relief of the dark primary button',
+    use: 'Soft shadow of the dark primary button',
   },
   'btn-secondary': {
     cssVar: '--shadow-lh-btn-secondary',
-    value: '0 1px 1px rgba(0,0,0,0.03),0 0 0 1px rgba(0,0,0,0.07)',
+    value: '0 0 0 1px rgb(17 17 26 / 0.07),0 1px 2px rgb(17 17 26 / 0.04),0 2px 6px -2px rgb(17 17 26 / 0.08)',
     tailwind: "buttonClass('secondary')",
-    use: 'Hairline relief of white buttons (and the outline AI button)',
+    use: 'Hairline and soft shadow of white buttons (and the outline AI button)',
   },
   'btn-danger': {
     cssVar: '--shadow-lh-btn-danger',
-    value: 'inset 0 1px 0 rgba(255,255,255,0.1),0 1px 1px rgba(159,18,57,0.12),0 0 0 1px rgba(159,18,57,0.6)',
+    value: '0 1px 2px rgb(136 19 55 / 0.1),0 2px 6px -2px rgb(225 29 72 / 0.22)',
     tailwind: "buttonClass('danger')",
-    use: 'Relief of the rose danger button',
+    use: 'Soft shadow of the rose danger button',
   },
   segment: {
     cssVar: '--shadow-lh-segment',

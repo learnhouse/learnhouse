@@ -161,7 +161,8 @@ export class AssignmentPage {
   async retry(): Promise<void> {
     await this.page.getByRole('button', { name: 'Try again' }).first().click()
     const confirm = this.page
-      .getByRole('dialog', { name: 'Dialog' })
+      .getByRole('dialog')
+      .last()
       .getByRole('button', { name: 'Try again' })
     await confirm.click()
     await this.page.waitForTimeout(1500)

@@ -283,6 +283,31 @@ describe('uploads', () => {
   })
 })
 
+describe('upload timeouts', () => {
+  /** Answers after `ms`, or rejects when the request is aborted first. */
+  const slowFetch = (ms: number) => (_url: string, init: RequestInit = {}) =>
+    new Promise<Response>((resolve, reject) => {
+      setTimeout(() => resolve(json({ ok: true })), ms)
+      init.signal?.addEventListener('abort', () => reject(new Error('aborted')))
+    })
+  const file = new Blob(['x'])
+
+  describe.each([
+    ['users.updateAvatar', (lh: ReturnType<typeof createClient>, o?: { timeoutMs: number }) => lh.users.updateAvatar(1, file, o)],
+    ['assignments.uploadTaskFile', (lh: ReturnType<typeof createClient>, o?: { timeoutMs: number }) => lh.assignments.uploadTaskFile('a', 't', file, o)],
+  ])('%s', (_name, upload) => {
+    it("is not cut off by the client's timeout", async () => {
+      const lh = createClient({ baseUrl: BASE, fetch: slowFetch(60), timeoutMs: 10 })
+      await expect(upload(lh)).resolves.toEqual({ ok: true })
+    })
+
+    it('still takes a timeout of its own', async () => {
+      const lh = createClient({ baseUrl: BASE, fetch: slowFetch(60) })
+      await expect(upload(lh, { timeoutMs: 10 })).rejects.toMatchObject({ code: 'TIMEOUT' })
+    })
+  })
+})
+
 describe('retries on the new resources', () => {
   it('a GET (notifications.list) is retried after a 503', async () => {
     const m = mockFetch(json({ detail: 'down' }, 503), json({ items: [], next_cursor: null }))

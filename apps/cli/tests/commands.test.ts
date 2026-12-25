@@ -3008,6 +3008,7 @@ describe('setup / update in-process', () => {
     H.q.confirm.push(false, true) // localTls=no, startNow=YES → startEe (login/pull/up, mocked)
     await setupEnterprise({ name: 'ee-int-start' })
     expect(fs.existsSync(path.join(home, '.learnhouse', 'ee-int-start', 'docker-compose.yml'))).toBe(true)
+    expect(process.exitCode).toBeFalsy()
   })
 
   it('the interactive EE wizard generates an enterprise install', async () => {
@@ -3071,24 +3072,34 @@ describe('setup / update in-process', () => {
     })).rejects.toBeInstanceOf(ProcessExit)
   })
 
-  it('EE setup with start reports OSS mode when the license is not active', async () => {
-    healthMock.waitForEeReady.mockResolvedValue('oss' as never)
-    await setupEnterprise({
-      ci: true, name: 'ee-oss', license: 'lh_live_TESTKEY',
+  it.each([
+    ['the license is not active', 'oss', 'license not active'],
+    ['EE readiness times out', 'timeout', 'Could not confirm EE mode'],
+  ])('EE setup with start exits 1 when %s', async (_label, state, reason) => {
+    healthMock.waitForEeReady.mockResolvedValue(state as never)
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(setupEnterprise({
+      ci: true, name: 'ee-notready', license: 'lh_live_TESTKEY',
       domain: 'learn.school.dev', adminEmail: 'admin@school.dev',
       adminPassword: 'password123', tenancy: 'single', start: true,
-    })
-    expect(fs.existsSync(path.join(home, '.learnhouse', 'ee-oss', 'docker-compose.yml'))).toBe(true)
+    })).rejects.toMatchObject({ code: 1 })
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(reason))
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('DNS records')) // still needed to finish the install
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('did not become ready'))
+    // The files were generated before the start, so the install can be retried.
+    expect(fs.existsSync(path.join(home, '.learnhouse', 'ee-notready', 'docker-compose.yml'))).toBe(true)
   })
 
-  it('EE setup with start warns when EE readiness times out', async () => {
-    healthMock.waitForEeReady.mockResolvedValue('timeout' as never)
-    await setupEnterprise({
-      ci: true, name: 'ee-to', license: 'lh_live_TESTKEY',
-      domain: 'learn.school.dev', adminEmail: 'admin@school.dev',
-      adminPassword: 'password123', tenancy: 'single', start: true,
-    })
-    expect(fs.existsSync(path.join(home, '.learnhouse', 'ee-to', 'docker-compose.yml'))).toBe(true)
+  it('the interactive EE wizard completes but reports an API that is not ready through the exit code', async () => {
+    healthMock.waitForEeReady.mockResolvedValue('timeout')
+    H.q.select.push('single')
+    H.q.password.push('lh_live_TESTKEY', 'password123')
+    H.q.text.push('learn.school.dev', 'ops@school.dev', 'admin@school.dev')
+    H.q.confirm.push(false, true) // localTls=no, startNow=yes
+    await setupEnterprise({ name: 'ee-int-slow' })
+    expect(process.exitCode).toBe(1)
   })
 
   it('EE setup with start exits when the registry login fails', async () => {

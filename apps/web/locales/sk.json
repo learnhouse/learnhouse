@@ -7418,7 +7418,7 @@
             "subtitle": "Vyberte, ako dlho sa uchovávajú analytické údaje a čo sa zbiera"
           },
           "mcp": {
-            "subtitle": "Pripojte Claude, ChatGPT, Cursor a ďalšie AI aplikácie k svojej organizácii",
+            "subtitle": "Pripojte Claude, ChatGPT, Grok Build a ďalšie AI aplikácie k svojej organizácii",
             "title": "AI aplikácie (MCP)"
           },
           "plan": {
@@ -11970,7 +11970,7 @@
             "title": "Pridať vlastnú doménu"
           },
           "mcp": {
-            "description": "Používajte LearnHouse z Claude, ChatGPT, Cursor a ďalších klientov MCP.",
+            "description": "Používajte LearnHouse z Claude, ChatGPT, Grok Build a ďalších klientov MCP.",
             "title": "Pripojiť AI aplikáciu cez MCP"
           },
           "request": {
@@ -12437,8 +12437,8 @@
       "connections_title": "Pripojené aplikácie",
       "copied": "Skopírované",
       "copy": "Kopírovať",
-      "description": "Umožnite členom používať LearnHouse z Claude, ChatGPT, Cursor a ďalších AI aplikácií podporujúcich MCP. Každý člen sa prihlási vlastným účtom, vyberie túto organizáciu a zvolí prístup iba na čítanie alebo čítanie a úpravy. Aplikácie nikdy nemôžu robiť viac, než dovoľuje rola člena.",
-      "description_member": "Používajte LearnHouse z Claude, ChatGPT, Cursor a ďalších AI aplikácií podporujúcich MCP. Prihlásite sa týmto účtom, vyberiete organizáciu a zvolíte prístup iba na čítanie alebo čítanie a úpravy. Aplikácia nikdy nemôže robiť viac, než dovoľuje vaša rola.",
+      "description": "Umožnite členom používať LearnHouse z Claude, ChatGPT, Grok Build a ďalších AI aplikácií podporujúcich MCP. Každý člen sa prihlási vlastným účtom, vyberie túto organizáciu a zvolí prístup iba na čítanie alebo čítanie a úpravy. Aplikácie nikdy nemôžu robiť viac, než dovoľuje rola člena.",
+      "description_member": "Používajte LearnHouse z Claude, ChatGPT, Grok Build a ďalších AI aplikácií podporujúcich MCP. Prihlásite sa týmto účtom, vyberiete organizáciu a zvolíte prístup iba na čítanie alebo čítanie a úpravy. Aplikácia nikdy nemôže robiť viac, než dovoľuje vaša rola.",
       "disconnect": "Odpojiť",
       "how_to": "Ako sa pripojiť",
       "last_used": "naposledy použité {{date}}",
@@ -12472,9 +12472,9 @@
           "Keď sa zobrazí výzva, prihláste sa do LearnHouse a vyberte túto organizáciu."
         ],
         "cursor": [
-          "Otvorte Cursor Settings > MCP a pridajte nový server.",
+          "Otvorte Grok Build > Customize > MCPs a pridajte nový server.",
           "Použite URL {{url}} ako streamovateľný HTTP server.",
-          "Cursor otvorí LearnHouse, aby ste sa prihlásili."
+          "Grok Build otvorí LearnHouse, aby ste sa prihlásili."
         ],
         "vscode": [
           "Spustite príkaz MCP: Add Server a vyberte HTTP.",
@@ -22133,7 +22133,7 @@
       "step3_body": "Každé volanie je obmedzené frekvenciou a zaznamenané v protokole auditu pod MCP.",
       "endpoint": "Koncový bod",
       "claude_code": "Claude Code",
-      "json_config": "Konfigurácia JSON (Claude Desktop, Cursor, ďalšie)",
+      "json_config": "Konfigurácia JSON (Claude Desktop, Grok Build, ďalšie)",
       "create_token": "Vytvoriť token MCP",
       "safety_title": "Čo môže a čo nemôže",
       "safety_desc": "Platform MCP je prevažne na čítanie. Rola vášho tokenu stále obmedzuje každý nástroj.",

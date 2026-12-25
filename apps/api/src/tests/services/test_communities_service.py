@@ -876,6 +876,29 @@ class TestDiscussionsService:
         assert update_missing_discussion_exc.value.status_code == 404
 
     @pytest.mark.asyncio
+    async def test_admin_author_has_no_edit_limit(self, db, org, admin_user, mock_request):
+        community = await _make_community(db, org)
+        discussion = await _make_discussion(
+            db, community, org, admin_user.id, edit_count=2, discussion_uuid="discussion_admin_author"
+        )
+
+        with patch(
+            "src.services.communities.discussions.authorization_verify_based_on_org_admin_status",
+            new_callable=AsyncMock,
+            return_value=True,
+        ):
+            updated = await update_discussion(
+                mock_request,
+                discussion.discussion_uuid,
+                DiscussionUpdate(content="Third edit"),
+                admin_user,
+                db,
+            )
+
+        assert updated.content == "Third edit"
+        assert updated.edit_count == 3
+
+    @pytest.mark.asyncio
     async def test_discussion_missing_and_permission_paths(
         self, db, org, admin_user, regular_user, mock_request
     ):

@@ -577,6 +577,11 @@ async def export_organization_users_csv(
     sort_order: str = "desc",
     role_id: int | None = None,
     status: str | None = None,
+    department: str | None = None,
+    manager_id: int | None = None,
+    no_manager: bool = False,
+    my_reports: bool = False,
+    attributes: dict[str, str] | None = None,
 ):
     """
     Export all organization users as CSV.
@@ -632,6 +637,15 @@ async def export_organization_users_csv(
         base_statement = base_statement.where(User.email_verified == True)  # noqa: E712
     elif status == "unverified":
         base_statement = base_statement.where(User.email_verified == False)  # noqa: E712
+
+    # People data filters (department, manager's team, no manager, attributes).
+    from src.services.orgs.member_profiles import apply_profile_filters
+
+    base_statement = await apply_profile_filters(
+        base_statement, db_session, org_id, department=department,
+        manager_id=export_acting_user_id if my_reports else manager_id, no_manager=no_manager,
+        attributes=attributes,
+    )
 
     if usergroup_id is not None and usergroup_filter:
         if usergroup_filter == "in_group":
@@ -753,7 +767,9 @@ async def export_organization_users_csv(
             "export": "members", "format": "csv",
             "filters": {k: v for k, v in {
                 "search": search, "usergroup_id": usergroup_id, "usergroup_filter": usergroup_filter,
-                "role_id": role_id, "status": status,
+                "role_id": role_id, "status": status, "department": department,
+                "manager_id": manager_id, "no_manager": no_manager or None,
+                "my_reports": my_reports or None, "attributes": attributes or None,
             }.items() if v not in (None, "")} or None,
         },
     )
@@ -998,6 +1014,11 @@ async def remove_batch_users_from_org(
             org_id=org_id,
             user_id=uid,
         )
+        await dispatch_webhooks(
+            event_name="user_removed_from_org",
+            org_id=org_id,
+            data={"user_id": uid, "org_id": org_id},
+        )
 
     return {"detail": f"{removed_count} user(s) removed from org"}
 
@@ -1053,8 +1074,15 @@ async def remove_all_users_from_org(
     for uid in removed_user_ids:
         _invalidate_session_cache(uid)
 
-    for _ in removed_user_ids:
+    # In the same loop on purpose: there is no cap on how many members this
+    # removes, and the usage write in between spreads the deliveries out.
+    for uid in removed_user_ids:
         await decrease_feature_usage("members", org_id, db_session)
+        await dispatch_webhooks(
+            event_name="user_removed_from_org",
+            org_id=org_id,
+            data={"user_id": uid, "org_id": org_id},
+        )
 
     return {"detail": f"{len(removed_user_ids)} user(s) removed from org"}
 

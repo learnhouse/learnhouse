@@ -3,6 +3,7 @@ from typing import Any, List, Optional
 from uuid import uuid4
 
 from fastapi import HTTPException, Request
+from sqlalchemy import delete
 from sqlmodel import and_, or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -436,6 +437,18 @@ async def _build_breadcrumbs(
     return crumbs
 
 
+def _content_resource_exists():
+    """Condition on FolderContent: the resource the row names still exists.
+    resource_uuid is no foreign key, so a row can outlive its resource."""
+    return or_(*(
+        and_(
+            FolderContent.resource_uuid.startswith(prefix, autoescape=True),
+            select(model.id).where(getattr(model, uuid_field) == FolderContent.resource_uuid).exists(),
+        )
+        for prefix, (_, model, uuid_field) in _resource_registry().items()
+    ))
+
+
 async def _item_counts(db_session: AsyncSession, folder_ids: List[int]) -> dict[int, int]:
     """Sub-folders + leaf content per folder, in one grouped query per kind
     (not two COUNTs per folder). Folders with nothing map to 0."""
@@ -444,10 +457,13 @@ async def _item_counts(db_session: AsyncSession, folder_ids: List[int]) -> dict[
     counts = {folder_id: 0 for folder_id in folder_ids}
     if not folder_ids:
         return counts
-    for column in (Folder.parent_folder_id, FolderContent.folder_id):
+    for column, *conditions in (
+        (Folder.parent_folder_id,),
+        (FolderContent.folder_id, _content_resource_exists()),
+    ):
         rows = (
             await db_session.execute(
-                select(column, func.count()).where(column.in_(folder_ids)).group_by(column)
+                select(column, func.count()).where(column.in_(folder_ids), *conditions).group_by(column)
             )
         ).all()
         for folder_id, count in rows:
@@ -1134,6 +1150,14 @@ async def remove_folder_content(
     return await _folder_to_read(db_session, folder, include_private=True)
 
 
+async def remove_from_folders(db_session: AsyncSession, resource_uuids: list[str]) -> None:
+    """Take deleted resources out of every folder and the library root.
+    The caller commits, together with the delete itself."""
+    await db_session.execute(
+        delete(FolderContent).where(FolderContent.resource_uuid.in_(resource_uuids))
+    )
+
+
 async def move_folder_content(
     request: Request,
     source_folder_uuid: str,
@@ -1259,13 +1283,7 @@ async def search_library(
         # parent path = breadcrumb chain excluding the folder itself
         d["path"] = [c.model_dump() for c in crumbs[:-1]]
         # lightweight count
-        sub_c = (await db_session.execute(
-            select(func.count()).select_from(Folder).where(Folder.parent_folder_id == f.id)
-        )).scalar() or 0
-        cont_c = (await db_session.execute(
-            select(func.count()).select_from(FolderContent).where(FolderContent.folder_id == f.id)
-        )).scalar() or 0
-        d["total_items"] = int(sub_c) + int(cont_c)
+        d["total_items"] = (await _item_counts(db_session, [f.id]))[f.id]
         folder_results.append(d)
 
     # --- Content items matching by resource name (any folder, any depth + root) ---
