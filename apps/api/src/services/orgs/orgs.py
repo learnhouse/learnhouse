@@ -963,6 +963,7 @@ async def wipe_org_content(
     """
     from src.db.courses.courses import Course
     from src.services.courses.transfer.storage_utils import delete_storage_directory
+    from src.services.folders.folders import remove_from_folders
     from src.security.features_utils.usage import decrease_feature_usage
 
     statement = select(Organization).where(Organization.id == org_id)
@@ -996,6 +997,7 @@ async def wipe_org_content(
         await db_session.delete(course)
         deleted_count += 1
 
+    await remove_from_folders(db_session, [course.course_uuid for course in courses])
     await db_session.commit()
 
     # Decrement usage AFTER the rows are gone, mirroring delete_course().

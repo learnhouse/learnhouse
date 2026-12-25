@@ -5,6 +5,7 @@ from uuid import uuid4
 from datetime import datetime
 from sqlmodel import select, func
 from sqlmodel.ext.asyncio.session import AsyncSession
+from sqlalchemy import Select
 from sqlalchemy.exc import IntegrityError
 from fastapi import HTTPException, Request
 from src.db.courses.certifications import (
@@ -715,6 +716,20 @@ async def are_course_assignments_passed(
     completion means "all activities done", certification means "all assessments
     passed".
     """
+    asked = {(user_id, course_id)}
+    return await passed_course_assignments([user_id], asked, db_session) == asked
+
+
+async def passed_course_assignments(
+    users: list[int] | Select,
+    asked: set[tuple[int, int]],
+    db_session: AsyncSession,
+) -> set[tuple[int, int]]:
+    """``are_course_assignments_passed`` for many learners: the (user id,
+    course id) pairs of ``asked`` that pass, with three queries however many
+    there are. ``users`` are the learners: their ids, or a query for them."""
+    if not asked:
+        return set()
     # Lazy imports: the assignments service imports this module at load time, so
     # importing it at module top would create a cycle.
     from src.db.courses.assignments import (
@@ -728,27 +743,26 @@ async def are_course_assignments_passed(
         compute_assignment_grade,
     )
 
-    # Assignments that belong to activities actually in this course. Use an
-    # IN-subquery (not a join) so an activity reused across chapters isn't
+    # Assignments that belong to activities actually in their course. Use an
+    # EXISTS subquery (not a join) so an activity reused across chapters isn't
     # double-counted. Same rule as is_course_fully_completed: only PUBLISHED
     # activities count. The activity's flag decides, not the assignment's own
     # copy of it, because that is the one that lets learners in.
     assignments = (await db_session.execute(
         select(Assignment).where(
-            Assignment.course_id == course_id,
-            Assignment.activity_id.in_(
-                select(ChapterActivity.activity_id)
-                .join(Activity, Activity.id == ChapterActivity.activity_id)
-                .where(
-                    ChapterActivity.course_id == course_id,
-                    Activity.published == True,
-                )
-            ),
+            Assignment.course_id.in_({course_id for _, course_id in asked}),
+            select(ChapterActivity.id)
+            .join(Activity, Activity.id == ChapterActivity.activity_id)
+            .where(
+                ChapterActivity.course_id == Assignment.course_id,
+                ChapterActivity.activity_id == Assignment.activity_id,
+                Activity.published == True,
+            ).exists(),
         )
     )).scalars().all()
 
     if not assignments:
-        return True
+        return set(asked)
 
     assignment_ids = [a.id for a in assignments if a.id is not None]
 
@@ -763,45 +777,53 @@ async def are_course_assignments_passed(
     )).all()
     max_by_assignment = {aid: int(m or 0) for aid, m in max_rows}
 
-    # This user's submission per assignment (at most one row each).
-    subs = (await db_session.execute(
-        select(AssignmentUserSubmission).where(
-            AssignmentUserSubmission.user_id == user_id,
-            AssignmentUserSubmission.assignment_id.in_(assignment_ids),
-        )
-    )).scalars().all()
-    sub_by_assignment = {s.assignment_id: s for s in subs}
+    # Each user's submission per assignment (at most one row each).
+    submissions = {
+        (user_id, assignment_id): (submission_status, grade)
+        for user_id, assignment_id, submission_status, grade in (await db_session.execute(
+            select(
+                AssignmentUserSubmission.user_id,
+                AssignmentUserSubmission.assignment_id,
+                AssignmentUserSubmission.submission_status,
+                AssignmentUserSubmission.grade,
+            ).where(
+                AssignmentUserSubmission.user_id.in_(users),
+                AssignmentUserSubmission.assignment_id.in_(assignment_ids),
+            )
+        )).all()
+    }
 
-    for assignment in assignments:
+    def passes(user_id: int, assignment: Assignment) -> bool:
+        submission_status, grade = submissions.get((user_id, assignment.id), (None, None))
         # A formative (ungraded) assignment has no grade to pass or fail; it is
         # satisfied by handing the work in. Requiring GRADED here would make an
         # ungraded assignment permanently block every certificate in its course,
         # since nothing ever moves that submission out of SUBMITTED.
         if getattr(assignment, "ungraded", False):
-            sub = sub_by_assignment.get(assignment.id)
-            if sub is None or sub.submission_status not in _HANDED_IN_STATUSES:
-                return False
-            continue
+            return submission_status in _HANDED_IN_STATUSES
         # An assignment with no gradable points (no tasks / all-zero max) can't
         # be passed or failed. Treat it as vacuously passed so it doesn't
         # permanently block the certificate.
-        if max_by_assignment.get(assignment.id, 0) <= 0:
-            continue
-        sub = sub_by_assignment.get(assignment.id)
-        if sub is None:
+        max_grade = max_by_assignment.get(assignment.id, 0)
+        if max_grade <= 0:
+            return True
+        if submission_status != AssignmentUserSubmissionStatus.GRADED:
             return False
-        if sub.submission_status != AssignmentUserSubmissionStatus.GRADED:
-            return False
-        computed = compute_assignment_grade(
-            int(sub.grade or 0),
-            max_by_assignment.get(assignment.id, 0),
+        return compute_assignment_grade(
+            int(grade or 0),
+            max_grade,
             assignment.grading_type,
             pass_threshold_percentage=assignment.pass_threshold_percentage,
-        )
-        if not computed["passed"]:
-            return False
+        )["passed"]
 
-    return True
+    by_course: dict[int, list[Assignment]] = {}
+    for assignment in assignments:
+        by_course.setdefault(assignment.course_id, []).append(assignment)
+    return {
+        (user_id, course_id)
+        for user_id, course_id in asked
+        if all(passes(user_id, assignment) for assignment in by_course.get(course_id, []))
+    }
 
 
 async def check_course_completion_and_create_certificate(

@@ -1316,8 +1316,10 @@ async def delete_course(
     org_slug_val = org.slug if org else None
 
     from src.services.courses.activities.removed import forget_course
+    from src.services.folders.folders import remove_from_folders
 
     await forget_course(course, db_session)
+    await remove_from_folders(db_session, [course.course_uuid])
     await db_session.delete(course)
     await db_session.commit()
     audit_event(

@@ -84,7 +84,7 @@ export default function SidebarResizeHandle({
           liveCollapsed = next.collapsed
           setSidebarPrefs(next)
         }
-        nav.style.width = `${next.collapsed ? SIDEBAR_COLLAPSED_WIDTH : next.width}px`
+        nav.style.setProperty('--lh-nav-w', `${next.collapsed ? SIDEBAR_COLLAPSED_WIDTH : next.width}px`)
       })
     }
 
@@ -146,7 +146,8 @@ export default function SidebarResizeHandle({
       <span
         aria-hidden="true"
         className={cn(
-          'absolute inset-y-0 start-[5px] w-[2px] rounded-full transition-colors duration-150',
+          // Starts under the page's rounded corner.
+          'absolute bottom-0 top-5 start-[5px] w-[2px] rounded-full transition-colors duration-150',
           'group-hover/resize:bg-white/25 group-hover/resize:delay-150',
           'group-focus-visible/resize:bg-white/60',
           dragging && 'bg-white/50'

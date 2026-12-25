@@ -291,7 +291,7 @@ function HomeClient() {
   )
 }
 
-/** Role, plan, status and setup progress. Kept off the card (it read as
+/** Role, plan and status. Kept off the card (it read as
  *  noise) and shown at the top of the org's menu instead. */
 function OrgDetails({ info }: { info?: HubOrg }) {
   const { t } = useTranslation()
@@ -304,7 +304,6 @@ function OrgDetails({ info }: { info?: HubOrg }) {
   } else if (info.status === 'trial') {
     parts.push(t('dashboard.organization.plan_usage.status.trial'))
   }
-  if (info.setup) parts.push(t('onb2.hub.setup', { done: info.setup.done, total: info.setup.total }))
   return (
     <>
       <DropdownMenuLabel className="text-xs font-normal text-neutral-500" data-testid="org-details">

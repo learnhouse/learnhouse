@@ -62,12 +62,18 @@ Click a row's payload to open it in **Event Payload**. Use **Refresh logs** to l
 
 **Export** downloads the logs matching your filters as CSV, newest first, up to 50,000 rows. Columns: ID, Timestamp, User ID, Username, Action, Resource, Resource ID, Method, Path, Status Code and IP Address. Payloads are not included in the export.
 
+## Retention
+
+Events are kept for **1 year** by default, then deleted automatically. To change this, an Admin clicks **Retention** and sets **Keep events for** to 30, 90 or 180 days, 1 year or 2 years. Self-hosted instances can also choose 3 years.
+
+A shorter period deletes older events at the next cleanup, which runs every 6 hours. This can't be undone, so export what you need first.
+
 ## How logging works
 
 Entries are first queued in Redis, then written to the database in batches every 60 seconds, so logging does not slow requests down. New entries can take up to a minute to appear.
 
 <Callout type="warning">
-Audit logging needs Redis. If Redis is not configured, nothing is recorded. LearnHouse does not prune audit logs, so they are kept indefinitely.
+Audit logging needs Redis. If Redis is not configured, nothing is recorded.
 </Callout>
 
 ## API

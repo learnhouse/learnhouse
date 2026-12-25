@@ -175,14 +175,14 @@ const PodcastsDashClient = ({ org_id, orgslug }: PodcastsDashClientProps) => {
         </div>
 
         {/* Toolbar */}
-        <div className="flex flex-col xl:flex-row gap-3 xl:items-center">
+        <div className="@container flex flex-wrap items-center gap-3">
           <SearchInput
             value={search}
             onChange={setSearch}
             placeholder={t('podcasts.search_placeholder')}
-            className="xl:max-w-md"
+            className="basis-full @4xl:basis-52 @4xl:max-w-md"
           />
-          <div className="flex flex-wrap items-center gap-2 xl:ms-auto">
+          <div className="flex flex-wrap items-center gap-2 @4xl:ms-auto">
             <SegmentedControl<StatusFilter>
               value={status}
               onChange={setStatus}
@@ -224,7 +224,7 @@ const PodcastsDashClient = ({ org_id, orgslug }: PodcastsDashClientProps) => {
 
         {loading ? (
           view === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid lh-card-grid gap-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <PodcastCardSkeleton key={i} />
               ))}
@@ -263,7 +263,7 @@ const PodcastsDashClient = ({ org_id, orgslug }: PodcastsDashClientProps) => {
             )}
           </div>
         ) : view === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid lh-card-grid gap-4">
             {filtered.map((podcast) => (
               <PodcastCard
                 key={podcast.podcast_uuid}
@@ -275,27 +275,29 @@ const PodcastsDashClient = ({ org_id, orgslug }: PodcastsDashClientProps) => {
             ))}
           </div>
         ) : (
-          <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${PODCAST_TABLE_GRID}`}>
-            <div className={`hidden ${PODCAST_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-              <span>{t('podcasts.dashboard.list.columns.podcast')}</span>
-              <span>{t('common.status')}</span>
-              <span>{t('podcasts.dashboard.list.columns.visibility')}</span>
-              <span>{t('podcasts.episodes')}</span>
-              <span>{t('podcasts.dashboard.list.columns.authors')}</span>
-              <span>{t('podcasts.dashboard.list.columns.updated')}</span>
-              <span className="sr-only">{t('podcasts.actions')}</span>
+          <div className="@container">
+            <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${PODCAST_TABLE_GRID}`}>
+              <div className={`hidden ${PODCAST_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+                <span>{t('podcasts.dashboard.list.columns.podcast')}</span>
+                <span>{t('common.status')}</span>
+                <span>{t('podcasts.dashboard.list.columns.visibility')}</span>
+                <span>{t('podcasts.episodes')}</span>
+                <span>{t('podcasts.dashboard.list.columns.authors')}</span>
+                <span>{t('podcasts.dashboard.list.columns.updated')}</span>
+                <span className="sr-only">{t('podcasts.actions')}</span>
+              </div>
+              <ul className={`divide-y divide-neutral-100 ${PODCAST_ROW_GRID}`}>
+                {filtered.map((podcast) => (
+                  <PodcastRow
+                    key={podcast.podcast_uuid}
+                    podcast={podcast}
+                    orgslug={orgslug}
+                    orgUuid={org?.org_uuid}
+                    onChanged={refresh}
+                  />
+                ))}
+              </ul>
             </div>
-            <ul className={`divide-y divide-neutral-100 ${PODCAST_ROW_GRID}`}>
-              {filtered.map((podcast) => (
-                <PodcastRow
-                  key={podcast.podcast_uuid}
-                  podcast={podcast}
-                  orgslug={orgslug}
-                  orgUuid={org?.org_uuid}
-                  onChanged={refresh}
-                />
-              ))}
-            </ul>
           </div>
         )}
       </div>

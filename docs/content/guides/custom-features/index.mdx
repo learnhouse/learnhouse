@@ -27,7 +27,7 @@ A few things that are true across the whole API:
 
 - **Base path**: every endpoint is under `/api/v1/`.
 - **Reads are JSON**: `GET` returns JSON; lists are plain arrays unless documented otherwise.
-- **Writes are often multipart**: create/update endpoints that can take a file (courses, activities, avatars) accept `multipart/form-data`, not JSON. Endpoints without files (chapters, folders, trails) take JSON.
+- **Writes are JSON, except file uploads**: endpoints that can take a file (creating a course, video and PDF activities, thumbnails, avatars) accept `multipart/form-data`. The others take JSON, including updating a course and creating or updating other activities.
 - **Errors**: non-2xx responses carry a `detail` field. See [Errors](/reference/guides/errors).
 - **UUIDs vs ids**: resources expose a stable `{resource}_uuid` (e.g. `course_…`, `activity_…`); numeric `id`s are used by a few routes (notably `org_id`).
 

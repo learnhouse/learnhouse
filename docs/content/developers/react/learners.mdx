@@ -112,8 +112,9 @@ import { useCourseProgress } from '@learnhouse/react'
 
 export function CourseHeader({ orgId, courseUuid }: { orgId: number; courseUuid: string }) {
   const { progress, loading, error } = useCourseProgress(orgId, courseUuid)
-  if (loading || !progress) return <p>Loading…</p>
   if (error) return <p>Progress unavailable</p>
+  if (loading) return <p>Loading…</p>
+  if (!progress) return null // signed out
   return (
     <p>
       {progress.completed} of {progress.total} lessons ({progress.percent}%)

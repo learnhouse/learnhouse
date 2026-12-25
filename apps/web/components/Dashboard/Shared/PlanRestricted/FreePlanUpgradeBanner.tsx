@@ -22,7 +22,7 @@ export default function FreePlanUpgradeBanner() {
   return (
     <>
       <div
-        className="sticky top-0 z-10 w-full overflow-hidden bg-sky-100 border-b border-sky-200 px-4 py-1.5 flex items-center justify-center gap-3"
+        className="sticky top-0 z-10 w-full lg:top-(--lh-page-gap) overflow-hidden bg-sky-100 border-b border-sky-200 px-4 py-1.5 flex items-center justify-center gap-3"
       >
         <div
           className="absolute inset-0 pointer-events-none"

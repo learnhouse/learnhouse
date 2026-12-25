@@ -15,10 +15,10 @@ Every task has a **Title**, a **Description**, an optional **Hint** and an optio
 | Type | What learners do | Graded automatically |
 | --- | --- | --- |
 | **Quiz** | Answer multiple choice questions. | Yes |
-| **File submission** | Upload a file. | No, a teacher grades it |
+| **File submission** | Upload a file. | No, a teacher or [AI](/platform/assignments/grading#ai-grading) grades it |
 | **Form** | Fill in the blanks in a text. | Yes |
 | **Code** | Write code that runs against test cases. | Yes |
-| **Short answer** | Type a short text answer. | Yes |
+| **Short answer** | Type a short text answer. | Yes, except written answers |
 | **Number answer** | Enter a number. | Yes |
 
 ## Quiz
@@ -32,7 +32,7 @@ The **Grading** setting controls select-all-that-apply questions:
 
 ## File submission
 
-Learners upload one file: pdf, docx, jpg, jpeg, png, pptx or zip, up to 50 MB. Once the assignment is submitted, the file can no longer be changed. A teacher downloads the file and grades it by hand from the **Submissions** tab.
+Learners upload one file: pdf, docx, pptx, xlsx, jpg, png or zip up to 50 MB, or mp4, webm, mp3, wav or m4a up to 200 MB. Once the assignment is submitted, the file can no longer be changed. A teacher grades it from the **Submissions** tab, by hand or with [AI grading](/platform/assignments/grading#ai-grading).
 
 ## Form
 
@@ -66,6 +66,7 @@ Write a **Question prompt** and one or more **Accepted answers**. Choose **How t
 - **Case insensitive (recommended)**
 - **Contains the answer anywhere**
 - **Regular expression**
+- **Written answer, graded by AI or a teacher**: nothing is matched. Add a **Model answer** for AI grading to compare with.
 
 You can add an **Explanation (shown on correct answer)**.
 
@@ -79,7 +80,7 @@ Set the **Correct value** and a **Tolerance (±)**. Any answer within the tolera
 
 Click **Generate tasks with AI** in the Editor tab and describe what you want. LearnHouse drafts up to 10 tasks grounded in the course content. You can preview and edit them (title, description, hint, questions and answers) before adding them to the assignment. AI can generate Quiz, Form, Short answer, Number answer and File submission tasks, not Code tasks.
 
-Each generation uses 3 [AI credits](/platform/ai#ai-credits).
+Each generation uses at least 3 [AI credits](/platform/ai#ai-credits).
 
 <Callout>
 The API also accepts a `CUSTOM` task type whose content and submission you define yourself. It has no built-in interface and is always graded by hand. See [Headless Assignments](/developers/api/headless-assignments).

@@ -27,6 +27,7 @@ from src.services.ai.tools.results import Paging
 from src.services.podcasts.episodes import (
     create_episode,
     delete_episode,
+    get_episode_titles,
     get_episodes_by_podcast,
     update_episode,
 )
@@ -55,8 +56,10 @@ async def _list_podcasts(ctx: ToolContext, p: ListPodcastsParams) -> dict[str, A
         ctx.request, ctx.user, ctx.org.slug, ctx.db_session, page=1, limit=p.limit + 1, include_unpublished=True
     )
     base = await refs.web_base(ctx)
+    shown = podcasts[: p.limit]
+    titles = await get_episode_titles(shown, ctx.db_session, ctx.user) if p.episodes_per_podcast else {}
     items = []
-    for podcast in podcasts[: p.limit]:
+    for podcast in shown:
         item: dict[str, Any] = {
             "kind": "podcast",
             "uuid": podcast.podcast_uuid,
@@ -69,9 +72,7 @@ async def _list_podcasts(ctx: ToolContext, p: ListPodcastsParams) -> dict[str, A
             "editor_url": f"{base}/dash/podcasts/podcast/{_bare(podcast.podcast_uuid)}/general" if base else None,
         }
         if p.episodes_per_podcast:
-            episodes = await get_episodes_by_podcast(
-                ctx.request, podcast.id, ctx.db_session, ctx.user, include_unpublished=True
-            )
+            episodes = titles[podcast.id]
             item["episodes"] = [
                 {
                     "title": e.title,

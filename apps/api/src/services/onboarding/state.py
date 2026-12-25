@@ -11,9 +11,10 @@ platform reads (services/onboarding/funnel.py) is built on those stamps plus
 live counts.
 """
 
+import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Iterable, Optional
+from typing import Iterable, Optional, Sequence
 
 from fastapi import HTTPException
 from sqlalchemy import func
@@ -105,52 +106,73 @@ async def _config(db_session: AsyncSession, org_id: int) -> dict:
     return (row.config if row else None) or {}
 
 
-async def _count(db_session: AsyncSession, model, *where) -> int:
-    return int((await db_session.execute(select(func.count()).select_from(model).where(*where))).scalar() or 0)
-
-
-def _has_pending_invite(org: Organization) -> bool:
+def _orgs_with_redis_invites(org_uuids: set[str]) -> set[str]:
+    """Which of these orgs have an email invitation in Redis, in one pass over
+    its keys. Blocking: run it in a thread."""
     from src.core.redis import get_redis_client
 
     r = get_redis_client()
-    if r is None:
-        return False
+    if r is None or not org_uuids:
+        return set()
+    one = next(iter(org_uuids)) if len(org_uuids) == 1 else "*"
+    found: set[str] = set()
     try:
-        for _ in r.scan_iter(match=f"invited_user:*:org:{org.org_uuid}", count=200):
-            return True
+        for key in r.scan_iter(match=f"invited_user:*:org:{one}", count=200):
+            name = key.decode() if isinstance(key, bytes) else str(key)
+            org_uuid = name.rpartition(":org:")[2]
+            if org_uuid in org_uuids:
+                found.add(org_uuid)
+                if found == org_uuids:
+                    break
     except Exception:
-        logger.warning("Could not read pending invites for org %s", org.id, exc_info=True)
-    return False
+        logger.warning("Could not read pending invites", exc_info=True)
+    return found
+
+
+async def data_signals_by_org(db_session: AsyncSession, orgs: Sequence[Organization]) -> dict[int, set[str]]:
+    """The data-backed steps each org has done, by org id."""
+    if not orgs:
+        return {}
+
+    def has(model, *where):
+        return select(model.id).where(model.org_id == Organization.id, *where).exists()
+
+    members = select(func.count(UserOrganization.id)).where(UserOrganization.org_id == Organization.id)
+    steps = {
+        "create_course": has(Course),
+        "add_content": has(Activity),
+        "publish_course": has(Course, Course.published.is_(True)),
+        "invite_learners": members.scalar_subquery() > 1,
+        "build_community": has(Community),
+        "create_group": has(UserGroup),
+        # The homepage is published (the template starter does this, or the
+        # website builder). Clicking the step still completes it for older orgs.
+        "share_grow": has(LandingPage, LandingPage.slug == "", LandingPage.published_version > 0),
+    }
+    rows = (await db_session.execute(
+        select(Organization.id, *steps.values()).where(Organization.id.in_([org.id for org in orgs]))
+    )).all()
+    done: dict[int, set[str]] = {org.id: {"brand_school"} if org.logo_image else set() for org in orgs}
+    for org_id, *flags in rows:
+        done[org_id].update(step for step, is_done in zip(steps, flags) if is_done)
+
+    # Inviting someone counts before they join.
+    from src.services.orgs.invitations.apply import orgs_with_pending_invitations
+
+    alone = {org.id: org.org_uuid for org in orgs if "invite_learners" not in done[org.id]}
+    invited = await orgs_with_pending_invitations(db_session, list(alone)) if alone else set()
+    waiting = {org_uuid: org_id for org_id, org_uuid in alone.items() if org_id not in invited}
+    if waiting:
+        found = await asyncio.to_thread(_orgs_with_redis_invites, set(waiting))
+        invited |= {waiting[org_uuid] for org_uuid in found}
+    for org_id in invited:
+        done[org_id].add("invite_learners")
+    return done
 
 
 async def data_signals(db_session: AsyncSession, org: Organization) -> set[str]:
     """The data-backed steps this org has done."""
-    done: set[str] = set()
-    if await _count(db_session, Course, Course.org_id == org.id):
-        done.add("create_course")
-    if await _count(db_session, Activity, Activity.org_id == org.id):
-        done.add("add_content")
-    if await _count(db_session, Course, Course.org_id == org.id, Course.published.is_(True)):
-        done.add("publish_course")
-    if org.logo_image:
-        done.add("brand_school")
-    from src.services.orgs.invitations.apply import has_pending_invitations
-
-    if (
-        await _count(db_session, UserOrganization, UserOrganization.org_id == org.id) > 1
-        or await has_pending_invitations(db_session, org.id)
-        or _has_pending_invite(org)
-    ):
-        done.add("invite_learners")
-    if await _count(db_session, Community, Community.org_id == org.id):
-        done.add("build_community")
-    if await _count(db_session, UserGroup, UserGroup.org_id == org.id):
-        done.add("create_group")
-    # The homepage is published (the template starter does this, or the
-    # website builder). Clicking the step still completes it for older orgs.
-    if await _count(db_session, LandingPage, LandingPage.org_id == org.id, LandingPage.slug == "", LandingPage.published_version > 0):
-        done.add("share_grow")
-    return done
+    return (await data_signals_by_org(db_session, [org]))[org.id]
 
 
 async def invite_gate(db_session: AsyncSession, org: Organization, user_id: Optional[int]) -> dict:
