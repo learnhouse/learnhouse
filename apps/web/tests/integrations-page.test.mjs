@@ -88,6 +88,7 @@ test("a connected app is recognised by the name it registers with", () => {
   expect(agentFromClientName("ChatGPT")).toBe("chatgpt");
   expect(agentFromClientName("Codex")).toBe("codex");
   expect(agentFromClientName("Visual Studio Code")).toBe("vscode");
+  expect(agentFromClientName("Grok Build")).toBe("cursor");
   expect(agentFromClientName("Cursor")).toBe("cursor");
   expect(agentFromClientName("Some other app")).toBe("other");
 });

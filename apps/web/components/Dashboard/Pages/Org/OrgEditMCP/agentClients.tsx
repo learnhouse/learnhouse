@@ -39,6 +39,7 @@ function snippet(agent: Agent, url: string): { title: string; code: string; lang
       return { title: 'terminal', lang: 'bash', code: `claude mcp add --transport http ${SERVER_NAME} ${url}` }
     case 'codex':
       return { title: 'terminal', lang: 'bash', code: `codex mcp add ${SERVER_NAME} --url ${url}\ncodex mcp login ${SERVER_NAME}` }
+    // Grok Build was called Cursor and still reads the same file.
     case 'cursor':
       return { title: '~/.cursor/mcp.json', lang: 'json', code: JSON.stringify({ mcpServers: { [SERVER_NAME]: { url } } }, null, 2) }
     default:
@@ -72,7 +73,7 @@ export function agentFromClientName(name: string): Agent {
   if (n.includes('codex')) return 'codex'
   if (n.includes('chatgpt') || n.includes('openai')) return 'chatgpt'
   if (n.includes('visual studio code') || n.includes('vs code') || n.includes('vscode')) return 'vscode'
-  if (n.includes('cursor')) return 'cursor'
+  if (n.includes('grok build') || n.includes('cursor')) return 'cursor'
   return 'other'
 }
 

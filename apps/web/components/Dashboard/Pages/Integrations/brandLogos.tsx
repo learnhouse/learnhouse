@@ -88,7 +88,8 @@ const BRANDS = {
   claude_code: { name: 'Claude Code', Mark: simple(SiClaudecode, SiClaudecodeHex) },
   chatgpt: { name: 'ChatGPT', Mark: svg(OPENAI) },
   codex: { name: 'Codex', Mark: svg(OPENAI) },
-  cursor: { name: 'Cursor', Mark: simple(SiCursor) },
+  // Grok Build was called Cursor. It kept its logo.
+  cursor: { name: 'Grok Build', Mark: simple(SiCursor) },
   vscode: { name: 'VS Code', Mark: VSCodeMark },
   stripe: { name: 'Stripe', Mark: simple(SiStripe, SiStripeHex) },
   hubspot: { name: 'HubSpot', Mark: simple(SiHubspot, SiHubspotHex) },
