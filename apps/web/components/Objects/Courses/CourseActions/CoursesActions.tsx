@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { removeCourse, startCourse } from '@services/courses/activity'
 import { revalidateTags, asArray } from '@services/utils/ts/requests'
 import { useRouter } from 'next/navigation'
@@ -7,7 +8,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { getOffersByResource } from '@ee/services/payments/offers'
 import { getResourcePaywall } from '@ee/services/payments/access'
 import { ArrowRight, BookOpen, CheckCircle, Hourglass, Medal, PencilSimpleLine, Play, SignOut, UserPlus } from '@phosphor-icons/react'
-import { Button, buttonClass, Chip } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { Button, buttonClass, Chip, ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useCourseCertification } from '@components/Hooks/useCourseCertification'
 import { OfferCard } from '@ee/components/Payments/OfferCard'
 import CourseTeamOffer, { useTeamSeatOffers } from '@ee/components/Companies/CourseTeamOffer'
@@ -27,6 +28,7 @@ import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { useTranslation } from 'react-i18next'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { withNextParam } from '@/lib/auth/nextParam'
+import { getNextLesson } from '@/lib/courses/nextLesson'
 
 interface CourseRun {
   status: string
@@ -63,9 +65,11 @@ interface CourseActionsProps {
     org_id: number
   }
   trailData?: any
+  /** Where the page wants the same start / continue button again: below the outline. */
+  outlineSlot?: HTMLElement | null
 }
 
-function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseActionsProps) {
+function CoursesActions({ courseuuid, orgslug, course, trailData, outlineSlot }: CourseActionsProps) {
   const { t } = useTranslation()
   const router = useRouter()
   const session = useLHSession() as any
@@ -73,6 +77,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   const [isContributeLoading, setIsContributeLoading] = useState(false)
   const { contributorStatus, refetch } = useContributorStatus(courseuuid)
   const [isProgressOpen, setIsProgressOpen] = useState(false)
+  const [leaveOpen, setLeaveOpen] = useState(false)
   const org = useOrg() as any
   const { isUserPartOfTheOrg } = useOrgMembership()
   const queryClient = useQueryClient()
@@ -101,31 +106,15 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
     }
   ) ?? false;
 
-  // `s` starts the course, or resumes it at the first lesson not yet done.
-  const resumeCourse = () => {
-    const run = isStarted || null
-    const doneIds = new Set<number>(
-      (run?.steps ?? []).filter((step: any) => step.complete).map((step: any) => step.activity_id),
-    )
-    const flat: any[] = (course.chapters ?? []).flatMap((chapter: any) => chapter.activities ?? [])
-    const target = flat.find((activity: any) => !doneIds.has(activity.id)) ?? flat[0]
-    if (!target) return
-    router.push(
-      getUriWithOrg(orgslug, '') +
-        `/course/${cleanCourseUuid}/activity/${target.activity_uuid.replace('activity_', '')}`,
-    )
+  // The lesson the start / continue button (and `s`) leads to.
+  const nextLesson = getNextLesson(course, isStarted)
+  const openNextLesson = () => {
+    if (!nextLesson) return
+    router.push(getUriWithOrg(orgslug, '') + `/course/${cleanCourseUuid}/activity/${nextLesson.activityId}`)
   }
-  // The start / continue button leads to one lesson: warm that page and its
-  // data while the learner reads the course page, so the click is instant.
-  const warmTarget: string | undefined = (() => {
-    if (!session.data?.user || !isUserPartOfTheOrg) return undefined
-    const doneIds = new Set<number>(
-      ((isStarted || null)?.steps ?? []).filter((step: any) => step.complete).map((step: any) => step.activity_id),
-    )
-    const flat: any[] = (course.chapters ?? []).flatMap((chapter: any) => chapter.activities ?? [])
-    const target = flat.find((activity: any) => !doneIds.has(activity.id)) ?? flat[0]
-    return target?.activity_uuid?.replace('activity_', '')
-  })()
+  // Warm that page and its data while the learner reads the course page, so
+  // the click is instant.
+  const warmTarget = session.data?.user && isUserPartOfTheOrg ? nextLesson?.activityId : undefined
   const warmToken = session.data?.tokens?.access_token
   const { lang: contentLang, ready: contentLangReady } = useContentLanguage()
   useEffect(() => {
@@ -141,7 +130,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
       label: isStarted ? t('shortcuts.continue_course') : t('shortcuts.start_course'),
       group: 'page',
       run: () => {
-        if (isStarted) resumeCourse()
+        if (isStarted) openNextLesson()
         else if (!isActionLoading) handleCourseAction()
       },
     },
@@ -210,18 +199,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
           has_offers: linkedOffers.length > 0,
         })
         toast.success(t('courses.start_course_success'), { id: loadingToast })
-
-        // Get the first activity from the first chapter
-        const firstChapter = course.chapters?.[0]
-        const firstActivity = firstChapter?.activities?.[0]
-
-        if (firstActivity) {
-          // Redirect to the first activity
-          router.push(
-            getUriWithOrg(orgslug, '') +
-            `/course/${courseuuid}/activity/${firstActivity.activity_uuid.replace('activity_', '')}`
-          )
-        }
+        openNextLesson()
       }
     } catch (error) {
       console.error('Failed to perform course action:', error)
@@ -270,6 +248,14 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   const completedActivities = (run?.steps ?? []).filter((step: any) => step.complete).length
   const progressPercentage = totalActivities > 0 ? Math.round((completedActivities / totalActivities) * 100) : 0
   const isCourseCompleted = totalActivities > 0 && completedActivities >= totalActivities
+
+  // Some chapters open once others are finished, and the cached course may
+  // still show one as locked: check again, or Continue would skip it.
+  const opensWithProgress = (course.chapters ?? []).some((chapter: any) => ['previous', 'prerequisites'].includes(chapter.drip_reason))
+  useEffect(() => {
+    if (!opensWithProgress || completedActivities === 0) return
+    queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(courseuuid) })
+  }, [opensWithProgress, completedActivities, courseuuid, queryClient])
 
   const openProgress = () => {
     track(AnalyticsEvent.CourseProgressViewed, {
@@ -365,16 +351,75 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
   ) : null
 
   const leaveButton = (
-    <Button
-      size="sm"
-      variant="danger-ghost"
-      icon={<SignOut size={13} className="rtl:rotate-180" />}
-      onClick={handleCourseAction}
-      loading={isActionLoading}
-      aria-label={t('courses.leave_course')}
+    <>
+      <Button
+        size="sm"
+        variant="danger-ghost"
+        icon={<SignOut size={13} className="rtl:rotate-180" />}
+        onClick={() => setLeaveOpen(true)}
+        loading={isActionLoading}
+        aria-label={t('courses.leave_course')}
+      >
+        {t('courses.leave_course')}
+      </Button>
+      <ConfirmDialog
+        open={leaveOpen}
+        onOpenChange={setLeaveOpen}
+        title={t('courses.leave_course_title')}
+        message={t('courses.leave_course_confirm')}
+        confirmLabel={t('courses.leave_course')}
+        onConfirm={handleCourseAction}
+      />
+    </>
+  )
+
+  // Start, or continue where the learner left off.
+  const renderPrimaryAction = (className: string) =>
+    isStarted ? (
+      <Button variant="primary" size="lg" className={className} onClick={openNextLesson} icon={<Play size={14} weight="fill" />}>
+        {t('shortcuts.continue_course')}
+        <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
+      </Button>
+    ) : (
+      <Button
+        variant="primary"
+        size="lg"
+        className={className}
+        onClick={handleCourseAction}
+        loading={isActionLoading}
+        aria-label={t('courses.start_course')}
+        icon={!isActionLoading ? <Play size={14} weight="fill" /> : undefined}
+      >
+        {t('courses.start_course')}
+        <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
+      </Button>
+    )
+
+  // The same button below the outline. Not on phones: the docked one is there.
+  const outlineAction =
+    outlineSlot && nextLesson
+      ? createPortal(<div className="mt-5 hidden md:flex justify-center">{renderPrimaryAction('w-full max-w-xs')}</div>, outlineSlot)
+      : null
+
+  const dockedAction = totalActivities > 0 && (
+    <div
+      aria-hidden={boxVisible}
+      className={`md:hidden fixed inset-x-0 px-4 pt-6 pb-3 bg-gradient-to-t from-white via-white/90 to-transparent transition-all duration-300 ease-out ${
+        boxVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'translate-y-0 opacity-100'
+      }`}
+      style={{ bottom: 'var(--lh-mobile-nav-h)', zIndex: 'var(--z-sticky)' }}
     >
-      {t('courses.leave_course')}
-    </Button>
+      <button
+        type="button"
+        tabIndex={boxVisible ? -1 : 0}
+        onClick={() => (isStarted ? openNextLesson() : handleCourseAction())}
+        disabled={isActionLoading}
+        className="lh-t-btn lh-press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 text-[15px] font-semibold text-white shadow-lg shadow-black/15"
+      >
+        {isStarted ? t('shortcuts.continue_course') : t('courses.start_course')}
+        <ArrowRight size={18} className="rtl:rotate-180" />
+      </button>
+    </div>
   )
 
   if (isLoading) {
@@ -407,14 +452,13 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
     // (not for someone who started it before it was sold and has no access).
     if (isStarted && (hasPaidAccess || !accessToken || !paywallResult?.success)) {
       return (
-        <div className={CARD}>
+        <div ref={boxRef} className={CARD}>
+          {dockedAction}
+          {outlineAction}
           <Chip tone="emerald" icon={<CheckCircle size={12} weight="fill" />}>{t('courses.you_own_this_course')}</Chip>
           <p className="mt-2 text-xs text-neutral-500">{t('courses.you_own_this_course_description')}</p>
           <div className="mt-4">{renderProgress()}</div>
-          <Button variant="primary" size="lg" className="w-full mt-4" onClick={resumeCourse} icon={<Play size={14} weight="fill" />}>
-            {t('shortcuts.continue_course')}
-            <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
-          </Button>
+          {renderPrimaryAction('w-full mt-4')}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {renderContributor()}
             {leaveButton}
@@ -443,49 +487,12 @@ function CoursesActions({ courseuuid, orgslug, course, trailData }: CourseAction
 
   return (
     <div ref={boxRef} className={CARD}>
-      {totalActivities > 0 && (
-        <div
-          aria-hidden={boxVisible}
-          className={`md:hidden fixed inset-x-0 px-4 pt-6 pb-3 bg-gradient-to-t from-white via-white/90 to-transparent transition-all duration-300 ease-out ${
-            boxVisible ? 'pointer-events-none translate-y-4 opacity-0' : 'translate-y-0 opacity-100'
-          }`}
-          style={{ bottom: 'var(--lh-mobile-nav-h)', zIndex: 'var(--z-sticky)' }}
-        >
-          <button
-            type="button"
-            tabIndex={boxVisible ? -1 : 0}
-            onClick={() => (isStarted ? resumeCourse() : handleCourseAction())}
-            disabled={isActionLoading}
-            className="lh-t-btn lh-press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 text-[15px] font-semibold text-white shadow-lg shadow-black/15"
-          >
-            {isStarted ? t('shortcuts.continue_course') : t('courses.start_course')}
-            <ArrowRight size={18} className="rtl:rotate-180" />
-          </button>
-        </div>
-      )}
+      {dockedAction}
+      {outlineAction}
 
       {renderProgress()}
 
-      {/* Start, or continue where the learner left off. Leaving is secondary. */}
-      {isStarted ? (
-        <Button variant="primary" size="lg" className="w-full mt-4" onClick={resumeCourse} icon={<Play size={14} weight="fill" />}>
-          {t('shortcuts.continue_course')}
-          <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
-        </Button>
-      ) : (
-        <Button
-          variant="primary"
-          size="lg"
-          className="w-full mt-4"
-          onClick={handleCourseAction}
-          loading={isActionLoading}
-          aria-label={t('courses.start_course')}
-          icon={!isActionLoading ? <Play size={14} weight="fill" /> : undefined}
-        >
-          {t('courses.start_course')}
-          <Keys keys="s" tone="onDark" className="max-sm:hidden ms-1" />
-        </Button>
-      )}
+      {renderPrimaryAction('w-full mt-4')}
 
       {(certificateHint || isStarted || course.open_to_contributors) && (
         <div className="mt-4 pt-4 border-t border-neutral-100 space-y-3">

@@ -48,6 +48,7 @@ const CourseClient = (props: any) => {
   const [learnings, setLearnings] = useState<any>([])
   const [expandedChapters, setExpandedChapters] = useState<{[key: string]: boolean}>({})
   const [activeThumbnailType, setActiveThumbnailType] = useState<'image' | 'video'>('image')
+  const [outlineSlot, setOutlineSlot] = useState<HTMLDivElement | null>(null)
   const courseuuid = props.courseuuid
   const orgslug = props.orgslug
   const initialCourse = props.course
@@ -463,7 +464,7 @@ const CourseClient = (props: any) => {
 
               {/* Side column: start / continue, paths, authors and updates. */}
               <aside className="w-full md:w-1/4 min-w-0 space-y-4">
-                <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} />
+                <CoursesActions courseuuid={courseuuid} orgslug={orgslug} course={course} trailData={trailData} outlineSlot={outlineSlot} />
                 <CoursePaths courseUuid={course.course_uuid} orgslug={orgslug} />
                 <div className="bg-white rounded-2xl nice-shadow p-4">
                   <p className="text-xs font-semibold text-neutral-400 mb-3">{t('courses.authors_and_updates')}</p>
@@ -671,6 +672,8 @@ const CourseClient = (props: any) => {
                       )
                     })}
                   </div>
+                  {/* CoursesActions puts its start / continue button here too. */}
+                  <div ref={setOutlineSlot} />
                 </section>
 
                 <Suspense fallback={<div className="animate-pulse h-48 bg-neutral-100 rounded-2xl" />}>
