@@ -43,7 +43,7 @@ const noopSubscribe = () => () => {}
 
 const statusOf = (err: unknown): number | undefined => (err as { status?: number } | null)?.status
 
-function accessFromError(err: unknown): SessionAccess {
+export function accessFromError(err: unknown): Exclude<SessionAccess, 'ok' | 'loading'> {
   switch (statusOf(err)) {
     case 401:
       return 'signin'
@@ -175,8 +175,7 @@ export function useSessionActivity(activityUuid: string, token?: string, enabled
     staleTime: 60_000,
     retry: retryTransient,
   })
-  // The lesson page's fetcher caches an error body under the same key; only a
-  // real activity counts.
+  // Only a real activity counts.
   const activity = q.data && typeof q.data === 'object' && (q.data as any).activity_uuid ? (q.data as any) : null
   let access: SessionAccess = 'loading'
   if (q.error) access = accessFromError(q.error)

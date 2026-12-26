@@ -9,7 +9,7 @@ Already selling on Gumroad, Paddle, Lemon Squeezy, Shopify, or by invoice? Keep 
 ## Set up
 
 1. Create a product with **Your own checkout** (and paste your checkout link) or **Invite only**.
-2. Under **Developers → API Access**, create an API token with the **Payments** create, read and delete rights.
+2. Under **Settings → Developers → API Access**, create an API token with the **Payments** create, read and delete rights.
 3. When a payment clears, call the grant endpoint with the buyer's email.
 
 Find a product's `offer_uuid` in its link (**Products** → **Link** on the product card). All endpoints live under `/api/v1/payments/{org_id}`.
@@ -53,7 +53,7 @@ You can name the person by `email` or `user_id`. If the email has no account yet
 
 ## Webhooks
 
-Subscribe a [webhook](/platform/automations/webhooks) (**Developers → Automations**) to keep your other tools in sync:
+Subscribe a [webhook](/platform/automations/webhooks) (**Settings → Developers → Automations**) to keep your other tools in sync:
 
 - `payment_access_granted`: someone got access (a Stripe purchase, a free claim, or a grant).
 - `payment_access_revoked`: someone lost access (cancelled, refunded, disputed or revoked).
