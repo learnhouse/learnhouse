@@ -260,9 +260,10 @@ async def create_discussion(
         },
     )
 
-    from src.services.feature_notifications import notify_discussion_posted
+    from src.services.feature_notifications import notify_discussion_posted, notify_posting_burst
 
     await notify_discussion_posted(db_session, community=community, discussion=discussion, author_id=author_id)
+    await notify_posting_burst(db_session, community=community, author_id=author_id, current_user=current_user)
 
     return DiscussionReadWithVoteStatus(
         **discussion.model_dump(),

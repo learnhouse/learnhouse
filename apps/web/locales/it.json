@@ -31989,6 +31989,7 @@
       "suggestion_rejected": "Modifica rifiutata",
       "suggestion_changes_requested": "Modifiche richieste",
       "feedback_reply": "Risposta al tuo feedback",
+      "community_burst": "Un account pubblica molto",
       "content_reported": "Contenuto segnalato",
       "course_reminder": "Promemoria del corso"
     },
@@ -32065,6 +32066,7 @@
       "suggestion_changes_requested": "{{actor}} ha chiesto modifiche alla tua modifica a {{activity}}",
       "feedback_reply": "{{actor}} ha risposto al tuo feedback su {{activity}}",
       "feedback_reply_many": "{{count}} nuove risposte al tuo feedback su {{activity}}",
+      "community_burst": "{{actor}} sta pubblicando molto in {{community}}",
       "content_reported": "{{actor}} ha segnalato qualcosa da esaminare",
       "content_reported_many": "{{count}} nuove segnalazioni da esaminare",
       "course_reminder": "Un promemoria per continuare {{course}}"

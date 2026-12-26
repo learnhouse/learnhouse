@@ -31348,6 +31348,7 @@
       "suggestion_rejected": "সম্পাদনা প্রত্যাখ্যাত",
       "suggestion_changes_requested": "পরিবর্তন চাওয়া হয়েছে",
       "feedback_reply": "আপনার ফিডব্যাকের উত্তর",
+      "community_burst": "একটি অ্যাকাউন্ট অনেক পোস্ট করছে",
       "content_reported": "বিষয়বস্তু রিপোর্ট করা হয়েছে",
       "course_reminder": "কোর্সের অনুস্মারক"
     },
@@ -31424,6 +31425,7 @@
       "suggestion_changes_requested": "{{actor}} {{activity}}-এ আপনার সম্পাদনায় পরিবর্তন চেয়েছেন",
       "feedback_reply": "{{actor}} {{activity}}-এ আপনার ফিডব্যাকের উত্তর দিয়েছেন",
       "feedback_reply_many": "{{activity}}-এ আপনার ফিডব্যাকের {{count}}টি নতুন উত্তর",
+      "community_burst": "{{actor}} {{community}}-এ অনেক পোস্ট করছেন",
       "content_reported": "{{actor}} পর্যালোচনার জন্য কিছু রিপোর্ট করেছেন",
       "content_reported_many": "পর্যালোচনার জন্য নতুন রিপোর্ট: {{count}}",
       "course_reminder": "{{course}}-এ এগিয়ে যাওয়ার একটি অনুস্মারক"

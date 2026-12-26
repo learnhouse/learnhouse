@@ -31348,6 +31348,7 @@
       "suggestion_rejected": "बदलाव अस्वीकार हुआ",
       "suggestion_changes_requested": "बदलाव माँगे गए",
       "feedback_reply": "आपके फ़ीडबैक का जवाब",
+      "community_burst": "एक खाता बहुत पोस्ट कर रहा है",
       "content_reported": "सामग्री रिपोर्ट की गई",
       "course_reminder": "कोर्स रिमाइंडर"
     },
@@ -31424,6 +31425,7 @@
       "suggestion_changes_requested": "{{actor}} ने {{activity}} में आपके बदलाव में सुधार माँगे",
       "feedback_reply": "{{actor}} ने {{activity}} पर आपके फ़ीडबैक का जवाब दिया",
       "feedback_reply_many": "{{activity}} पर आपके फ़ीडबैक के {{count}} नए जवाब",
+      "community_burst": "{{actor}} {{community}} में बहुत पोस्ट कर रहे हैं",
       "content_reported": "{{actor}} ने समीक्षा के लिए कुछ रिपोर्ट किया",
       "content_reported_many": "समीक्षा के लिए नई रिपोर्ट: {{count}}",
       "course_reminder": "{{course}} में आगे बढ़ते रहने का रिमाइंडर"

@@ -31989,6 +31989,7 @@
       "suggestion_rejected": "Edición rechazada",
       "suggestion_changes_requested": "Cambios solicitados",
       "feedback_reply": "Respuesta a tus comentarios",
+      "community_burst": "Una cuenta publica mucho",
       "content_reported": "Contenido reportado",
       "course_reminder": "Recordatorio del curso"
     },
@@ -32065,6 +32066,7 @@
       "suggestion_changes_requested": "{{actor}} pidió cambios en tu edición en {{activity}}",
       "feedback_reply": "{{actor}} respondió a tus comentarios en {{activity}}",
       "feedback_reply_many": "{{count}} nuevas respuestas a tus comentarios en {{activity}}",
+      "community_burst": "{{actor}} está publicando mucho en {{community}}",
       "content_reported": "{{actor}} reportó algo para revisar",
       "content_reported_many": "{{count}} reportes nuevos para revisar",
       "course_reminder": "Un recordatorio para seguir con {{course}}"

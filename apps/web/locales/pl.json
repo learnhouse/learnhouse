@@ -32754,6 +32754,7 @@
       "suggestion_rejected": "Zmiana odrzucona",
       "suggestion_changes_requested": "Poproszono o zmiany",
       "feedback_reply": "Odpowiedź na Twoją opinię",
+      "community_burst": "Jedno konto dużo publikuje",
       "content_reported": "Zgłoszono treść",
       "course_reminder": "Przypomnienie o kursie"
     },
@@ -32830,6 +32831,7 @@
       "suggestion_changes_requested": "{{actor}} poprosił(a) o poprawki do Twojej zmiany w: {{activity}}",
       "feedback_reply": "{{actor}} odpowiedział(a) na Twoją opinię w: {{activity}}",
       "feedback_reply_many": "{{count}} nowych odpowiedzi na Twoją opinię w: {{activity}}",
+      "community_burst": "{{actor}} dużo publikuje w {{community}}",
       "content_reported": "{{actor}} zgłosił(a) coś do przejrzenia",
       "content_reported_many": "Nowe zgłoszenia do przejrzenia: {{count}}",
       "course_reminder": "Przypomnienie, by kontynuować {{course}}"

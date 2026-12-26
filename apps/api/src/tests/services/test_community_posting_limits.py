@@ -5,11 +5,13 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
+from sqlmodel import select
 from sqlalchemy.dialects import postgresql
 
 from src.db.communities.communities import Community, CommunityCreate, CommunityUpdate
-from src.db.communities.discussion_comments import DiscussionCommentUpdate
+from src.db.communities.discussion_comments import DiscussionComment, DiscussionCommentUpdate
 from src.db.communities.discussions import Discussion, DiscussionUpdate
+from src.db.notifications import Notification
 from src.db.org_invitations import OrgInvitation
 from src.db.resource_authors import ResourceAuthor
 from src.db.trail_runs import TrailRun
@@ -244,6 +246,65 @@ async def test_enrollment_needs_current_group_access(db, community, course, regu
         await enforce_posting_limits(regular_user.id, community, db)
     grant.starts_at = None
     await enforce_posting_limits(regular_user.id, community, db)
+
+
+async def _alerts(db):
+    return (await db.execute(select(Notification).where(Notification.type == "community_burst"))).scalars().all()
+
+
+async def test_admins_hear_once_a_day_about_an_account_that_posts_a_lot(
+    db, community, admin_user, regular_user, mock_request
+):
+    # No limits at all here, like every community created before they had defaults.
+    args = (mock_request, community.community_uuid, "Call us", "Call this number", "general")
+    now = datetime.now(timezone.utc)
+    db.add(Discussion(  # too old to count
+        title="Hello", discussion_uuid="discussion_old", creation_date=str(now - timedelta(hours=73)),
+        community_id=community.id, org_id=community.org_id, author_id=regular_user.id,
+    ))
+    # Two a day, like the limit for new communities, and somebody else saying hello.
+    db.add_all(Discussion(
+        title="Call us", discussion_uuid=f"discussion_{n}", creation_date=str(now - timedelta(hours=hours)),
+        community_id=community.id, org_id=community.org_id, author_id=author,
+    ) for n, (hours, author) in enumerate([(60, regular_user.id), (50, regular_user.id), (30, regular_user.id), (3, 999)]))
+    await db.commit()
+    await create_discussion(*args, regular_user, db)
+    assert await _alerts(db) == []
+
+    thread = await create_discussion(*args, regular_user, db)
+    (alert,) = await _alerts(db)
+    assert (alert.user_id, alert.audience, alert.priority) == (admin_user.id, "admin", "important")
+    assert alert.data["path"] == "/dash/communities/test/discussions"
+    assert alert.data["posts"] == 5
+    assert "5 new discussions in 3 days" in alert.body and "Forum" in alert.title
+
+    # Neither the next post nor its replies ring again today.
+    await create_discussion(*args, regular_user, db)
+    db.add_all(DiscussionComment(
+        content="Call", comment_uuid=f"comment_{n}", creation_date=str(now),
+        discussion_id=thread.id, author_id=regular_user.id,
+    ) for n in range(40))
+    await db.commit()
+    await create_comment(mock_request, thread.discussion_uuid, "Call", regular_user, db)
+    assert len(await _alerts(db)) == 1
+
+
+async def test_many_replies_ring_too_and_moderators_never_do(db, community, admin_user, regular_user, mock_request):
+    args = (mock_request, community.community_uuid, "Welcome", "Hi", "general")
+    for _ in range(6):
+        thread = await create_discussion(*args, admin_user, db)
+    now = str(datetime.now(timezone.utc))
+    db.add_all(DiscussionComment(
+        content="Call", comment_uuid=f"comment_{n}", creation_date=now,
+        discussion_id=thread.id, author_id=regular_user.id,
+    ) for n in range(38))
+    await db.commit()
+    await create_comment(mock_request, thread.discussion_uuid, "Call", regular_user, db)
+    assert await _alerts(db) == []
+    await create_comment(mock_request, thread.discussion_uuid, "Call", regular_user, db)
+    (alert,) = await _alerts(db)
+    assert "40 replies in 24 hours" in alert.body
+    assert alert.data["path"] == f"/community/test/discussion/{thread.discussion_uuid.removeprefix('discussion_')}"
 
 
 async def test_rolling_window_is_per_community_and_locks_before_count(db, community, regular_user):

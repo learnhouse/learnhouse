@@ -412,6 +412,33 @@ async def enforce_posting_limits(
         )
 
 
+# This much from one account is worth a look, whatever the community's own limits. Three days for discussions, so
+# someone who posts just under a daily limit is noticed too.
+BURST_DISCUSSIONS, BURST_DISCUSSIONS_WINDOW = 5, timedelta(days=3)
+BURST_REPLIES, BURST_REPLIES_WINDOW = 40, timedelta(days=1)
+
+
+async def posting_burst(
+    user_id: int,
+    community: Community,
+    db_session: AsyncSession,
+    *,
+    current_user: PublicUser | AnonymousUser | APITokenUser | None = None,
+    reply: bool = False,
+) -> int:
+    """How many posts this author made here lately, if it's a burst. 0 otherwise, and for moderators."""
+    enough, window = (
+        (BURST_REPLIES, BURST_REPLIES_WINDOW) if reply else (BURST_DISCUSSIONS, BURST_DISCUSSIONS_WINDOW)
+    )
+    cutoff = datetime.now(timezone.utc) - window
+    earliest = (cutoff.date() - timedelta(days=1)).isoformat()
+    recent = await _posting_times(db_session, community.id, user_id, reply, earliest)
+    count = sum(dt > cutoff for dt in recent)
+    if count < enough:
+        return 0
+    return 0 if await _posting_staff(user_id, community, db_session, current_user) else count
+
+
 async def enforce_auto_lock(
     discussion: Discussion,
     community: Optional[Community],

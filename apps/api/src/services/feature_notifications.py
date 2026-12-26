@@ -286,6 +286,32 @@ async def notify_discussion_comment(db: AsyncSession, *, community, discussion, 
     return rows
 
 
+@_never_raise
+async def notify_posting_burst(db: AsyncSession, *, community, author_id: int, current_user=None, replied_to=None):
+    """One account posts a lot in a community: admins and maintainers hear about it, once a day per community.
+    ``replied_to`` is the discussion when the post is a reply: the dashboard's list can't find someone's replies."""
+    from src.services.communities.moderation import posting_burst
+    from src.services.notifications.emit import emit_admin
+
+    posts = await posting_burst(author_id, community, db, current_user=current_user, reply=bool(replied_to))
+    if not posts:
+        return []
+    author = await _user(db, author_id)
+    actor = _name(author)
+    return await emit_admin(
+        db, "community_burst",
+        org_id=community.org_id,
+        title=f"{actor} is posting a lot in {community.name}",
+        body=f"{posts} {'replies in 24 hours' if replied_to else 'new discussions in 3 days'}. Worth a look, in case it's spam",
+        params={"actor": actor, "community": community.name},
+        path=discussion_path(community, replied_to) if replied_to
+        else f"/dash/communities/{community.community_uuid.removeprefix('community_')}/discussions",
+        data={"community_uuid": community.community_uuid, "user_uuid": author.user_uuid if author else None, "posts": posts},
+        actor_id=author_id,
+        dedupe_key=f"community_burst:{community.id}:{_today()}",
+    )
+
+
 # ---------------------------------------------------------------------------
 # Editor comments on activities
 # ---------------------------------------------------------------------------

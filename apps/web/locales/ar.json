@@ -34501,6 +34501,7 @@
       "suggestion_rejected": "تم رفض التعديل",
       "suggestion_changes_requested": "مطلوب تغييرات",
       "feedback_reply": "رد على ملاحظاتك",
+      "community_burst": "حساب ينشر كثيرًا",
       "content_reported": "بلاغ عن محتوى",
       "course_reminder": "تذكير بدورة"
     },
@@ -34577,6 +34578,7 @@
       "suggestion_changes_requested": "طلب {{actor}} تغييرات على تعديلك في {{activity}}",
       "feedback_reply": "رد {{actor}} على ملاحظاتك في {{activity}}",
       "feedback_reply_many": "{{count}} ردود جديدة على ملاحظاتك في {{activity}}",
+      "community_burst": "{{actor}} ينشر كثيرًا في {{community}}",
       "content_reported": "أبلغ {{actor}} عن شيء للمراجعة",
       "content_reported_many": "بلاغات جديدة للمراجعة: {{count}}",
       "course_reminder": "تذكير بخصوص {{course}}"

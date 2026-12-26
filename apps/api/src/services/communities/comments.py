@@ -152,10 +152,13 @@ async def create_comment(
         },
     )
 
-    from src.services.feature_notifications import notify_discussion_comment
+    from src.services.feature_notifications import notify_discussion_comment, notify_posting_burst
 
     await notify_discussion_comment(
         db_session, community=community, discussion=discussion, comment=comment, author_id=author_id
+    )
+    await notify_posting_burst(
+        db_session, community=community, author_id=author_id, current_user=current_user, replied_to=discussion
     )
 
     return DiscussionCommentReadWithVoteStatus(

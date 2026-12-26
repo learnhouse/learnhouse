@@ -31883,6 +31883,7 @@
       "suggestion_rejected": "Edit declined",
       "suggestion_changes_requested": "Changes requested",
       "feedback_reply": "Reply to your feedback",
+      "community_burst": "One account posting a lot",
       "content_reported": "Content reported",
       "course_reminder": "Course reminder"
     },
@@ -31959,6 +31960,7 @@
       "suggestion_changes_requested": "{{actor}} asked for changes to your edit to {{activity}}",
       "feedback_reply": "{{actor}} replied to your feedback on {{activity}}",
       "feedback_reply_many": "{{count}} new replies to your feedback on {{activity}}",
+      "community_burst": "{{actor}} is posting a lot in {{community}}",
       "content_reported": "{{actor}} reported something for review",
       "content_reported_many": "{{count}} new reports to review",
       "course_reminder": "Reminder about {{course}}"

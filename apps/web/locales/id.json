@@ -31304,6 +31304,7 @@
       "suggestion_rejected": "Suntingan ditolak",
       "suggestion_changes_requested": "Perlu perubahan",
       "feedback_reply": "Balasan atas umpan balik Anda",
+      "community_burst": "Satu akun sering memposting",
       "content_reported": "Konten dilaporkan",
       "course_reminder": "Pengingat kursus"
     },
@@ -31380,6 +31381,7 @@
       "suggestion_changes_requested": "{{actor}} meminta perubahan pada suntingan Anda di {{activity}}",
       "feedback_reply": "{{actor}} membalas umpan balik Anda pada {{activity}}",
       "feedback_reply_many": "{{count}} balasan baru atas umpan balik Anda pada {{activity}}",
+      "community_burst": "{{actor}} sangat sering memposting di {{community}}",
       "content_reported": "{{actor}} melaporkan sesuatu untuk ditinjau",
       "content_reported_many": "Laporan baru untuk ditinjau: {{count}}",
       "course_reminder": "Pengingat untuk melanjutkan {{course}}"
