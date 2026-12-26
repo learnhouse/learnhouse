@@ -11,5 +11,11 @@
     "build": "bun run --cwd sdk build && bun run --cwd react build && bun run --cwd vue build",
     "test": "bun run --cwd sdk test:unit && bun run --cwd react test && bun run --cwd vue test",
     "check": "bun run --cwd sdk sync-version:check && bun run --cwd sdk generate:check && bun run --cwd react sync:check && bun run --cwd vue sync:check"
+  },
+  "overrides": {
+    "highlight.js@11.11.2": "11.13.0",
+    "js-yaml@4": "^4.3.3",
+    "glob@13": "^14.0.6",
+    "minimatch@10": "^11.0.10"
   }
 }

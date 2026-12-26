@@ -36,6 +36,8 @@ jobs:
         node: ['22', '24']
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7.2.0
         with:
@@ -75,6 +77,8 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: shellcheck install.sh
         if: runner.os == 'Linux'
@@ -97,6 +101,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2.2.0
         with:
