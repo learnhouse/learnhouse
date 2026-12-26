@@ -18,7 +18,7 @@ Only **backoffice staff** can open it. The first account created when you instal
 
 Sign in at `/backoffice/login` with your email and password. On multi-organization instances, Backoffice is also available at the `admin.` subdomain of your domain. Old `/admin` links redirect to `/backoffice`. Anyone else who signs in sees "Access Denied".
 
-The top menu has **Organizations**, **Users**, **Analytics** and **Developers**.
+The top menu has **Overview**, **Organizations**, **Users**, **Operations**, **Insights** and **Settings**. **Analytics** is under **Insights**, and **Developers** under **Settings**.
 
 ## Organizations
 
@@ -55,5 +55,5 @@ A read-only list of every account on the instance, with email, organizations, ro
 Backoffice staff can create cross-organization API tokens here, for automation that spans several organizations. Each token has a name, an optional description and an expiration date (or **Never expires**). These tokens start with `lh_sa_` and stop working if their creator loses backoffice rights. The **Documentation & Playground** tab documents the endpoints and lets you try them.
 
 <Callout type="warning">
-Backoffice cannot delete organizations or users. Delete an organization from its own dashboard under **Organization** → **Danger Zone**.
+Backoffice cannot delete organizations or users. Delete an organization from its own dashboard under **Settings** → **Danger Zone**.
 </Callout>

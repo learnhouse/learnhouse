@@ -6,14 +6,14 @@ import { Callout } from '@/components/mdx'
 
 # Organization Settings
 
-Organization settings live under **Organization** in the dashboard (`/dash/org/settings`). It opens on **Overview**. The tabs are **Overview**, **General**, **Branding**, **Menu**, **AI**, **Other** and **Danger Zone**, plus **Analytics** when [analytics](/platform/analytics) is available (Enterprise Edition or LearnHouse Cloud) and **Integrations** on the Enterprise Edition.
+Organization settings live under **Settings** in the dashboard sidebar (`/dash/org/settings`). It opens on **Overview**. The tabs are **Overview**, **General**, **Branding**, **Menu**, **AI**, **Other** and **Danger Zone**, plus **Analytics** when [analytics](/platform/analytics) is available (Enterprise Edition or LearnHouse Cloud) and **Integrations** on the Enterprise Edition.
 
 <YouTube video="guide-10" />
 
 Changing settings needs a role that can update the organization (the Admin role by default).
 
 <Callout type="info">
-Some settings moved. Sign-in methods and two-factor are under **Users** (see [Authentication](/platform/users/authentication)). API access, automations, domains, SEO and SSO are under **Developers** (see [Custom Domains](/platform/organizations/custom-domains) and [SEO](/platform/organizations/seo)). Old links redirect to the new pages.
+Some settings moved. Sign-in methods and two-factor are under **Members** (see [Authentication](/platform/users/authentication)). API access, automations, domains, SEO and SSO are under **Settings** → **Developers** (see [Custom Domains](/platform/organizations/custom-domains) and [SEO](/platform/organizations/seo)). The landing page is under **Website**, and the course completion screen is in each course. Old links redirect to the new pages.
 </Callout>
 
 ## Overview
@@ -47,7 +47,7 @@ Your logo is shown with a link to **Branding**, where you change it.
 ### Contact & links
 
 - **Contact email**: shown to learners who need to reach you. Leave it empty to hide it.
-- **Social profiles** (X, Facebook, Instagram, YouTube) and up to 3 **custom links**, shown in your footer.
+- **Social Links** (X, Facebook, Instagram, YouTube) and up to 3 **Custom Links**, each with a label and a URL, shown in your footer.
 
 ### Language & email
 
@@ -70,7 +70,7 @@ Switch optional features on or off, grouped by area: **Content** (Paths, Library
 
 ## Branding
 
-Branding has five sub-tabs. Each shows a live preview of where the asset appears.
+Branding has four sub-tabs: **Theme**, **Logos**, **Sign-in page** and **Previews**. Each shows a live preview of where the asset appears.
 
 ### Logos
 
@@ -89,26 +89,26 @@ Logos accept PNG or JPG.
 The theme studio puts every option beside a live preview of a learner page. Switch the preview between desktop and phone, and between the light look and what a visitor in dark mode sees.
 
 - **Presets**: sixteen complete looks (colors, fonts, shapes and layout) in one click. **Reset to default** brings back the original look.
-- **Colors**: brand color (header and page tint, email buttons), a secondary color, the accent for buttons and links (neutral, brand or your own), and a warm, cool or neutral tone for the greys. **Import from logo** takes the colors from your logo. Contrast checks (WCAG AA) warn when text would be hard to read.
-- **Typography**: font pairings, or any heading and body font from Google Fonts, plus heading size and weight.
-- **Shape & depth**: corners, button shape and style, card style, elevation and density.
-- **Layout**: header color and layout (standard, centered, minimal), page background (tint, plain, dots, grid, glow), footer style, how pictures sit in cards, and link style.
+- **Brand color**: the header and page tint, and the buttons in emails. **Import from logo** takes the colors from your logo. Contrast checks (WCAG AA) warn when text would be hard to read.
+- **Font** and **Corners**: the font of your pages, and how round their shapes are.
 - **Dark mode**: **Follow the visitor** (the default) shows your public pages in dark mode to visitors who chose it, with your accent adjusted or the dark accent you pick; pages you designed in the page builder keep their own colors unless they have a dark palette. **Always light** shows your light look to everyone.
+
+Open **More options** for the rest:
+
+- **Colors**: a secondary color, the accent for buttons and links (neutral, brand or your own), and a warm, cool or neutral tone for the greys.
+- **Typography**: font pairings, or any heading and body font from Google Fonts, plus heading size and weight.
+- **Shape & depth**: button shape and style, card style, elevation and density.
+- **Layout**: header color and layout (standard, centered, minimal), page background (tint, plain, dots, grid, glow), footer style, how pictures sit in cards, and link style.
 
 Changes apply to your public pages after you save.
 
-<img src="/img/pages/organizations/org-branding-theme.webp" alt="The Theme sub-tab of Branding with primary color presets and the font picker with a sample line" width={1600} height={900} style={{ borderRadius: 10 }} />
+<img src="/img/pages/organizations/org-branding-theme.webp" alt="The Theme sub-tab of Branding with color presets and the font picker" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 ### Sign-in page
 
 - **Welcome message**: up to 200 characters. The default is "Sign in to access your learning content".
 - **Background**: **Gradient** or **Custom** (upload a PNG, JPG or WebP image, or generate one with AI).
 - **Text color**: **Light** or **Dark**, to stay readable on your background.
-
-### Social & links
-
-- **Social profiles**: links to your X (Twitter), Facebook, Instagram and YouTube pages, shown in the footer.
-- **Custom links**: up to 3 extra footer links, each with a label and a URL.
 
 ### Previews
 
@@ -117,7 +117,7 @@ Changes apply to your public pages after you save.
 
 ## Menu
 
-**Menu** controls the links in your public navigation. You can switch each built-in link on or off, rename it and drag it into a new order: **Courses**, **Paths**, **Library**, **Podcasts**, **Live**, **Communities**, **Playgrounds** and **Store**.
+**Menu** controls the links in your public navigation. You can switch each built-in link on or off, rename it and drag it into a new order: **Courses**, **Paths**, **Library**, **Podcasts**, **Live**, **Communities**, **Plays**, **Boards** and **Store**.
 
 Use **Add a custom link** to add your own, with a label, a URL and an icon.
 
@@ -127,19 +127,23 @@ A link only appears when its feature is on your plan and enabled. The editor mar
 
 ## Landing Page
 
-Your home page and extra pages, designed in the page builder. See [Landing Page](/platform/organizations/landing-page).
+Your home page and extra pages have their own area: **Website** in the sidebar. See [Landing Page](/platform/organizations/landing-page).
 
 ## Course completion
 
-This sets the screen learners see after they finish a course. A live **Preview** updates as you type.
+The screen learners see after they finish a course is set in each course: open the course, go to **Certification** and find **Completion screen**. Turn off **Use the default screen** to change it for that course. A **Live preview** updates as you type.
 
 | Field | Limit | Notes |
 | --- | --- | --- |
-| **Message** | 500 characters | Replaces the default line under the congratulations heading. |
-| **Button text** | 60 characters | Defaults to "Browse all courses". |
-| **Button link** | | A path on your site starting with `/`, or a full `http://` or `https://` URL. Leave it empty to send learners to the course catalog. |
+| **Heading** | 120 characters | Defaults to "Course completed". |
+| **Message** | 500 characters | Shown as a short note under the heading. |
+| **Back to course** | | Lets learners return to the course outline. |
+| **Main button**, **Second button** | 60 characters for the label | A label and a link: a path on your site starting with `/`, or a full `http://` or `https://` URL. The main button defaults to "Browse all courses" and the course catalog. The second one is optional. |
+| **Confetti** | | A burst of confetti when the screen opens. |
 
-<img src="/img/pages/organizations/org-course-completion.webp" alt="The Course completion tab with a custom message, button text and button link, and a live preview of the congratulations screen" width={1600} height={900} style={{ borderRadius: 10 }} />
+A message and button set earlier for the whole organization stay the default for its courses.
+
+<img src="/img/pages/organizations/org-course-completion.webp" alt="The Completion screen settings of a course, with a live preview of what learners see when they finish" width={1600} height={900} style={{ borderRadius: 10 }} />
 
 ## AI
 

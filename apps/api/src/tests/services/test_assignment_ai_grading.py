@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.assignment_ai_grades import (
     AssignmentAIGrade,
     AssignmentAIGradeAccept,
@@ -20,12 +21,14 @@ from src.db.courses.assignment_ai_grades import (
 )
 from src.db.courses.assignments import (
     AIGradingModeEnum,
+    Assignment,
     AssignmentTask,
     AssignmentTaskSubmission,
     AssignmentTaskTypeEnum,
     AssignmentUserSubmission,
     AssignmentUserSubmissionStatus,
 )
+from src.db.courses.chapter_activities import ChapterActivity
 from src.db.users import AnonymousUser, APITokenUser
 from src.services.ai.grading.grader import AIGradeOutput, AITaskGrade
 from src.services.ai.llm import AINotConfiguredError
@@ -410,6 +413,42 @@ async def test_accept_below_threshold_revokes_certificate(
          patch("src.services.courses.certifications.revoke_user_certificate", new=revoke):
         await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, None, admin_user, db)
     revoke.assert_awaited_once()
+
+
+@pytest.mark.parametrize("activity_published, revoked", [(False, False), (True, True)])
+async def test_accept_only_counts_published_assignments_for_the_certificate(
+    db, mock_request, org, course, chapter, activity, admin_user, regular_user, assignment, assignment_task,
+    user_submission, task_submission, ai, activity_published, revoked,
+):
+    """Another assignment the learner has not handed in, draft or published."""
+    now = "2026-01-01T00:00:00"
+    where = {"org_id": org.id, "course_id": course.id, "creation_date": now, "update_date": now}
+    db.add(Activity(
+        id=activity.id + 50, name="Other", activity_type=ActivityTypeEnum.TYPE_ASSIGNMENT,
+        activity_sub_type=ActivitySubTypeEnum.SUBTYPE_ASSIGNMENT_ANY, content={},
+        published=activity_published, activity_uuid="activity_other", **where,
+    ))
+    await db.commit()
+    where.update(chapter_id=chapter.id, activity_id=activity.id + 50)
+    other = Assignment(
+        title="Other", description="", published=activity_published,
+        grading_type=assignment.grading_type, assignment_uuid="assignment_other", **where,
+    )
+    db.add_all([ChapterActivity(order=2, **where), other])
+    await db.commit()
+    db.add(AssignmentTask(
+        title="Q", description="", hint="", contents={}, max_grade_value=100,
+        assignment_type=assignment_task.assignment_type, assignment_id=other.id,
+        assignment_task_uuid="assignmenttask_other", **where,
+    ))
+    await db.commit()
+
+    await _run(db, mock_request, admin_user, regular_user.id)
+    revoke = AsyncMock()
+    with patch("src.services.courses.certifications.revoke_user_certificate", new=revoke):
+        result = await svc.accept_ai_grade(mock_request, "assignment_test", regular_user.id, None, admin_user, db)
+    assert result["passed"] is True
+    assert revoke.await_count == int(revoked)
 
 
 async def test_discard(db, mock_request, admin_user, regular_user, assignment, assignment_task, user_submission, task_submission, ai):
