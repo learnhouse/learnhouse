@@ -33,6 +33,7 @@ from src.security.rbac import (
 from src.services.communities.moderation import (
     validate_discussion_content,
     enforce_posting_limits,
+    utc_now_str,
 )
 from src.services.communities.access import (
     require_author_may_still_post,
@@ -183,7 +184,7 @@ async def create_discussion(
     author_id = await require_community_participant(current_user, community, db_session)
 
     # Apply per-user posting limits (slow mode, daily caps, account age, email)
-    await enforce_posting_limits(author_id, community, db_session)
+    await enforce_posting_limits(author_id, community, db_session, current_user=current_user)
 
     # Check content moderation
     await validate_discussion_content(title, content, community.id, db_session)
@@ -192,6 +193,7 @@ async def create_discussion(
     validated_label = validate_label(label)
 
     # Create discussion
+    now = utc_now_str()
     discussion = Discussion(
         title=title,
         content=content,
@@ -204,8 +206,8 @@ async def create_discussion(
         upvote_count=1,  # Author's auto-upvote
         is_pinned=False,
         is_locked=False,
-        creation_date=str(datetime.now()),
-        update_date=str(datetime.now()),
+        creation_date=now,
+        update_date=now,
     )
 
     db_session.add(discussion)
@@ -531,6 +533,9 @@ async def update_discussion(
         await require_author_may_still_post(
             request, current_user, community, discussion, db_session
         )
+        await enforce_posting_limits(
+            acting_user_id, community, db_session, current_user=current_user, kind="edit"
+        )
 
     # Check edit limit for authors (admins can edit unlimited)
     max_edits = 2
@@ -566,7 +571,7 @@ async def update_discussion(
     if is_author:
         discussion.edit_count += 1
 
-    discussion.update_date = str(datetime.now())
+    discussion.update_date = utc_now_str()
 
     db_session.add(discussion)
     await db_session.commit()
@@ -626,7 +631,7 @@ async def pin_discussion(
         raise HTTPException(status_code=403, detail="Only community moderators can pin discussions")
 
     discussion.is_pinned = is_pinned
-    discussion.update_date = str(datetime.now())
+    discussion.update_date = utc_now_str()
     db_session.add(discussion)
     await db_session.commit()
     await db_session.refresh(discussion)
@@ -702,7 +707,7 @@ async def lock_discussion(
         raise HTTPException(status_code=403, detail="Only community moderators can lock discussions")
 
     discussion.is_locked = is_locked
-    discussion.update_date = str(datetime.now())
+    discussion.update_date = utc_now_str()
     db_session.add(discussion)
     await db_session.commit()
     await db_session.refresh(discussion)

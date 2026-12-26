@@ -13,6 +13,7 @@ export interface CommunityModerationSettings {
   max_comment_length?: number
   slow_mode_seconds?: number
   max_posts_per_day?: number
+  max_replies_per_day?: number
   min_account_age_days?: number
   require_email_verified?: boolean
   disable_reactions?: boolean

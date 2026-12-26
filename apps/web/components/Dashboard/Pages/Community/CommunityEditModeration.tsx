@@ -27,7 +27,7 @@ import {
   SectionCard,
   SettingRow,
   TEXTAREA,
-} from '@components/Dashboard/Shared/DashKit/DashKit'
+} from '@/design'
 
 type Settings = Required<CommunityModerationSettings>
 
@@ -38,6 +38,7 @@ const DEFAULT_SETTINGS: Settings = {
   max_comment_length: 0,
   slow_mode_seconds: 0,
   max_posts_per_day: 0,
+  max_replies_per_day: 0,
   min_account_age_days: 0,
   require_email_verified: false,
   disable_reactions: false,
@@ -53,6 +54,7 @@ function normalizeSettings(stored: CommunityModerationSettings | null | undefine
     max_comment_length: stored?.max_comment_length ?? DEFAULT_SETTINGS.max_comment_length,
     slow_mode_seconds: stored?.slow_mode_seconds ?? DEFAULT_SETTINGS.slow_mode_seconds,
     max_posts_per_day: stored?.max_posts_per_day ?? DEFAULT_SETTINGS.max_posts_per_day,
+    max_replies_per_day: stored?.max_replies_per_day ?? DEFAULT_SETTINGS.max_replies_per_day,
     min_account_age_days: stored?.min_account_age_days ?? DEFAULT_SETTINGS.min_account_age_days,
     require_email_verified:
       stored?.require_email_verified ?? DEFAULT_SETTINGS.require_email_verified,
@@ -70,6 +72,7 @@ function settingsEqual(a: Settings, b: Settings) {
     a.max_comment_length === b.max_comment_length &&
     a.slow_mode_seconds === b.slow_mode_seconds &&
     a.max_posts_per_day === b.max_posts_per_day &&
+    a.max_replies_per_day === b.max_replies_per_day &&
     a.min_account_age_days === b.min_account_age_days &&
     a.require_email_verified === b.require_email_verified &&
     a.disable_reactions === b.disable_reactions &&
@@ -84,6 +87,7 @@ type NumericKey =
   | 'max_comment_length'
   | 'slow_mode_seconds'
   | 'max_posts_per_day'
+  | 'max_replies_per_day'
   | 'min_account_age_days'
   | 'auto_lock_days'
 
@@ -108,10 +112,12 @@ export function moderationDraftEqual(a: ModerationDraft, b: ModerationDraft) {
 export function ModerationSections({
   value,
   onChange,
+  isPublic = false,
   part = 'all',
 }: {
   value: ModerationDraft
   onChange: (_next: ModerationDraft) => void
+  isPublic?: boolean
   // 'rules': restrictions, limits and requirements; 'words': the blocked
   // words list. Lets the settings page put them under separate sub-tabs.
   part?: 'all' | 'rules' | 'words'
@@ -124,6 +130,8 @@ export function ModerationSections({
   const [error, setError] = useState<string | null>(null)
 
   const { words, settings } = value
+  const suggestLimits = isPublic && !settings.slow_mode_seconds && !settings.max_posts_per_day &&
+    !settings.max_replies_per_day && !settings.min_account_age_days && !settings.require_email_verified
   const setWords = (next: string[]) => onChange({ ...value, words: next })
 
   const handleAddWord = () => {
@@ -249,9 +257,11 @@ export function ModerationSections({
           <SectionCard
             icon={<Gauge size={18} />}
             title={t('dashboard.courses.communities.moderation.rate_limits_title')}
-            description={t('communities.dash.moderation.rate_limits_description')}
+            description={suggestLimits
+              ? t('communities.dash.moderation.public_limits_hint')
+              : t('communities.dash.moderation.rate_limits_description')}
           >
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <NumberField
                 icon={<Timer size={14} />}
                 label={t('dashboard.courses.communities.moderation.slow_mode_label')}
@@ -264,6 +274,13 @@ export function ModerationSections({
                 label={t('dashboard.courses.communities.moderation.max_posts_per_day_label')}
                 value={settings.max_posts_per_day}
                 onChange={setNumber('max_posts_per_day')}
+                hint={t('dashboard.courses.communities.moderation.zero_disables')}
+              />
+              <NumberField
+                icon={<ChatCenteredText size={14} />}
+                label={t('dashboard.courses.communities.moderation.max_replies_per_day_label')}
+                value={settings.max_replies_per_day}
+                onChange={setNumber('max_replies_per_day')}
                 hint={t('dashboard.courses.communities.moderation.zero_disables')}
               />
               <NumberField

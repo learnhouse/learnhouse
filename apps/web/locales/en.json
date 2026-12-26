@@ -1638,7 +1638,7 @@
       "form": {
         "visibility": "Visibility",
         "description_hint": "Shown on the community page so people know what to post here.",
-        "public_hint": "Anyone who can see your organization can read and join.",
+        "public_hint": "Anyone who can see your organization can read and join. You can adjust the default posting limits in settings.",
         "private_hint": "Only members of linked user groups get in."
       },
       "thumbnail": {
@@ -1664,7 +1664,8 @@
         "restrictions_description": "Choose what members are allowed to post.",
         "length_description": "Keep posts and replies within a sensible size.",
         "rate_limits_description": "Slow down floods and close old threads automatically.",
-        "account_description": "Decide who is trusted enough to post.",
+        "public_limits_hint": "For a public community, consider setting a minimum account age and daily posting limits.",
+        "account_description": "Posting limits and account requirements do not apply to admins, maintainers, moderators or the linked course’s instructors.",
         "blocked_words_description": "Posts containing these words are rejected.",
         "remove_word": "Remove {{word}}"
       },
@@ -6176,14 +6177,15 @@
           "max_comment_length_label": "Maximum reply length",
           "zero_disables": "Leave at 0 to disable.",
           "slow_mode_label": "Slow mode (seconds)",
-          "slow_mode_hint": "Minimum wait between posts from the same user. 0 to disable.",
-          "max_posts_per_day_label": "Max posts per user per day",
+          "slow_mode_hint": "Minimum wait between new discussions from the same person. 0 to disable.",
+          "max_posts_per_day_label": "Max new discussions per person in 24 hours",
+          "max_replies_per_day_label": "Max replies per person in 24 hours",
           "auto_lock_days_label": "Auto-lock stale threads (days)",
           "auto_lock_days_hint": "Lock discussions after this many days of inactivity. 0 to disable.",
           "min_account_age_label": "Minimum account age (days)",
-          "min_account_age_hint": "Users whose accounts are newer cannot post. 0 to disable.",
+          "min_account_age_hint": "Newer accounts can't post yet. People you invited personally, or who take a restricted course through a group, can post right away. If a course is linked, only that course counts. 0 to disable.",
           "require_email_verified_label": "Require verified email",
-          "require_email_verified_description": "Only users with a verified email address can post in this community.",
+          "require_email_verified_description": "Ask members to verify their email before starting a discussion or replying.",
           "add_word_label": "Add blocked word",
           "add_word_placeholder": "Enter a word or phrase...",
           "add_button": "Add",
