@@ -4,13 +4,13 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import {
-  Book, CaretUpDown, ChatCircleDots, Check, Gear, Globe, Moon, ShoppingBag, SidebarSimple, SignOut, Sun,
+  Book, CaretUpDown, ChatCircleDots, Check, Gear, GitPullRequest, Globe, Moon, ShoppingBag, SidebarSimple, SignOut, Sun,
 } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
 import { changeLanguage } from '@/lib/i18n'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
 import { getLearnHouseVersion } from '@/lib/version'
-import { COPYRIGHT, LICENSE_URL, softwareNotice } from '@/lib/copyright'
+import { CONTRIBUTING_URL, COPYRIGHT, LICENSE_URL, softwareNotice } from '@/lib/copyright'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -30,6 +30,8 @@ const ICON_BUTTON = cn(
   'flex size-9 shrink-0 items-center justify-center rounded-[10px] text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white',
   FOCUS_RING,
 )
+const VERSION_BADGE = 'flex min-w-0 items-center gap-1 rounded-md px-1.5 text-[10.5px] font-medium leading-[18px] tabular-nums transition-colors'
+const MODIFIED_BADGE = cn(VERSION_BADGE, 'bg-amber-300/10 text-amber-200/70')
 const MENU_BUTTON = cn(MENU_ITEM_CLASS, 'w-[calc(100%-0.5rem)]')
 
 /** The member, with everything about them and about LearnHouse in one menu. */
@@ -182,19 +184,34 @@ export default function SidebarFooter({ navRef, collapsed, tooltipSide, onExpand
           </SidebarTooltip>
         )}
       </div>
-      {/* Which LearnHouse this is: quiet, one line, links to the release notes. */}
+      {/* Which version this is: a quiet badge that links to the release notes.
+          A community build with its own changes gets a second one that links to
+          the contributing guide. */}
       {!collapsed && (
-        <a
-          href={version.releaseUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={version.buildFull ? `LearnHouse ${version.version} (${version.buildFull})` : `LearnHouse ${version.version}`}
-          className={cn('mt-1.5 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[11px] leading-4 tabular-nums text-white/30 transition-colors hover:text-white/60', FOCUS_RING)}
-        >
-          <span className="font-medium">LearnHouse</span>
-          <span className="truncate">{version.label}</span>
-          {version.modified && <span className="truncate">· {t('common.modified_build')}</span>}
-        </a>
+        <div className="mx-1.5 mb-1 mt-2 flex items-center gap-1">
+          <a
+            href={version.releaseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={version.buildFull ? `LearnHouse ${version.version} (${version.buildFull})` : `LearnHouse ${version.version}`}
+            className={cn(VERSION_BADGE, 'bg-white/[0.06] text-white/40 hover:bg-white/10 hover:text-white/70', FOCUS_RING)}
+          >
+            <span className="truncate">{version.label}</span>
+          </a>
+          {version.modified && (community ? (
+            <a
+              href={CONTRIBUTING_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(MODIFIED_BADGE, 'shrink-0 hover:bg-amber-300/20 hover:text-amber-200', FOCUS_RING)}
+            >
+              <GitPullRequest aria-hidden="true" size={11} weight="bold" />
+              {t('common.modified_build')}
+            </a>
+          ) : (
+            <span className={cn(MODIFIED_BADGE, 'shrink-0')}>{t('common.modified_build')}</span>
+          ))}
+        </div>
       )}
       {!collapsed && (
         community ? (

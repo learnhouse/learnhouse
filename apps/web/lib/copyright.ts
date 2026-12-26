@@ -3,6 +3,7 @@
 
 export const COPYRIGHT = '© 2022–present LearnHouse, Inc.'
 export const LICENSE_URL = 'https://github.com/learnhouse/learnhouse/blob/main/LICENSE'
+export const CONTRIBUTING_URL = 'https://github.com/learnhouse/learnhouse/blob/main/CONTRIBUTING.md'
 
 /**
  * The notice for the page source. It covers the software only: what an
