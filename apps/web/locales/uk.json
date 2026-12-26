@@ -32754,6 +32754,7 @@
       "suggestion_rejected": "Правку відхилено",
       "suggestion_changes_requested": "Запитано зміни",
       "feedback_reply": "Відповідь на ваш відгук",
+      "community_burst": "Один обліковий запис багато публікує",
       "content_reported": "Скарга на вміст",
       "course_reminder": "Нагадування про курс"
     },
@@ -32830,6 +32831,7 @@
       "suggestion_changes_requested": "{{actor}} попросив(-ла) доопрацювати вашу правку в «{{activity}}»",
       "feedback_reply": "{{actor}} відповів(-ла) на ваш відгук у «{{activity}}»",
       "feedback_reply_many": "Нових відповідей на ваш відгук у «{{activity}}»: {{count}}",
+      "community_burst": "{{actor}} дуже багато публікує в {{community}}",
       "content_reported": "{{actor}} надіслав(-ла) скаргу на перевірку",
       "content_reported_many": "Нових скарг на перевірку: {{count}}",
       "course_reminder": "Нагадування продовжити {{course}}"

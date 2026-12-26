@@ -31307,6 +31307,7 @@
       "suggestion_rejected": "修改已拒绝",
       "suggestion_changes_requested": "需要修改",
       "feedback_reply": "对你反馈的回复",
+      "community_burst": "有账号大量发帖",
       "content_reported": "内容被举报",
       "course_reminder": "课程提醒"
     },
@@ -31383,6 +31384,7 @@
       "suggestion_changes_requested": "{{actor}} 要求修改你对 {{activity}} 的修改",
       "feedback_reply": "{{actor}} 回复了你在 {{activity}} 的反馈",
       "feedback_reply_many": "你在 {{activity}} 的反馈有 {{count}} 条新回复",
+      "community_burst": "{{actor}} 在 {{community}} 中大量发帖",
       "content_reported": "{{actor}} 举报了需要审核的内容",
       "content_reported_many": "{{count}} 条新举报待审核",
       "course_reminder": "继续学习 {{course}} 的提醒"

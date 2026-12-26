@@ -1,7 +1,8 @@
 import re
 import json
 from datetime import datetime, timedelta, timezone
-from typing import List, Optional, Tuple, Any, Dict
+from math import ceil
+from typing import List, Literal, Optional, Tuple, Any, Dict
 from urllib.parse import parse_qs, urlparse
 from fastapi import HTTPException, status
 from sqlalchemy import func
@@ -11,7 +12,19 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.communities.communities import Community, DEFAULT_MODERATION_SETTINGS
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
-from src.db.users import User
+from src.db.courses.courses import Course
+from src.db.org_invitations import InvitationStatus, OrgInvitation
+from src.db.trail_runs import StatusEnum, TrailRun
+from src.db.usergroup_resources import UserGroupResource
+from src.db.usergroup_user import UserGroupUser
+from src.db.users import AnonymousUser, APITokenUser, PublicUser, User
+from src.security.api_token_utils import token_has_right
+from src.security.rbac.rbac import (
+    _load_applicable_roles,
+    authorization_verify_org_admin_by_id,
+    user_is_active_author,
+)
+from src.services.usergroups.windows import ugr_granting, ugu_current
 
 
 URL_PATTERN = re.compile(
@@ -204,39 +217,141 @@ def content_has_link(text: str) -> bool:
     return bool(URL_PATTERN.search(text))
 
 
-def _parse_iso_datetime(value: Optional[str]) -> Optional[datetime]:
+def _parse_iso_datetime(value: Optional[str], *, local: bool = False) -> Optional[datetime]:
     if not value:
         return None
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if parsed.tzinfo is None:
-            parsed = parsed.replace(tzinfo=timezone.utc)
+            return parsed.astimezone(timezone.utc) if local else parsed.replace(tzinfo=timezone.utc)
         return parsed
-    except (ValueError, AttributeError):
+    except (ValueError, AttributeError, OverflowError, OSError):
         return None
+
+
+def utc_now_str() -> str:
+    """UTC without an offset: the format stored so far, which the web and mobile apps read as UTC."""
+    return str(datetime.now(timezone.utc).replace(tzinfo=None))
+
+
+async def _posting_staff(
+    user_id: int, community: Community, db_session: AsyncSession,
+    current_user: PublicUser | AnonymousUser | APITokenUser | None,
+) -> bool:
+    # Moderators can change the community or remove other people's replies.
+    # A token shares its author's quota, not their staff privileges.
+    if isinstance(current_user, APITokenUser):
+        return token_has_right(current_user, "communities", "action_update") or token_has_right(
+            current_user, "communities", "action_delete"
+        )
+    if await authorization_verify_org_admin_by_id(user_id, community.org_id, db_session):
+        return True
+    for role in await _load_applicable_roles(db_session, user_id, community.org_id):
+        rights = role.rights if isinstance(role.rights, dict) else (
+            role.rights.model_dump() if role.rights else {}
+        )
+        permissions = rights.get("communities") or {}
+        if permissions.get("action_update") or permissions.get("action_delete"):
+            return True
+    if community.course_id is None:
+        return False
+    course_uuid = (await db_session.execute(select(Course.course_uuid).where(
+        Course.id == community.course_id, Course.org_id == community.org_id
+    ))).scalar_one_or_none()
+    return bool(course_uuid) and await user_is_active_author(user_id, course_uuid, db_session)
+
+
+async def _waive_account_age(user_id: int, community: Community, db_session: AsyncSession) -> bool:
+    invited = select(OrgInvitation.id).where(
+        OrgInvitation.org_id == community.org_id,
+        OrgInvitation.accepted_user_id == user_id,
+        OrgInvitation.status == InvitationStatus.ACCEPTED.value,
+    )
+    if (await db_session.execute(invited.limit(1))).first():
+        return True
+
+    # Even a members-only course can be self-service. Require a current
+    # group grant as well as an enrollment.
+    enrolled = (
+        select(TrailRun.id)
+        .join(Course, Course.id == TrailRun.course_id)
+        .join(UserGroupResource, UserGroupResource.resource_uuid == Course.course_uuid)
+        .join(UserGroupUser, UserGroupUser.usergroup_id == UserGroupResource.usergroup_id)
+        .where(
+            TrailRun.user_id == user_id,
+            TrailRun.org_id == community.org_id,
+            TrailRun.status.in_([StatusEnum.STATUS_IN_PROGRESS, StatusEnum.STATUS_COMPLETED]),
+            Course.org_id == community.org_id,
+            Course.public == False,  # noqa: E712
+            Course.published == True,  # noqa: E712
+            UserGroupResource.org_id == community.org_id,
+            UserGroupUser.org_id == community.org_id,
+            UserGroupUser.user_id == user_id,
+            ugr_granting(),
+            ugu_current(),
+        )
+    )
+    if community.course_id is not None:
+        enrolled = enrolled.where(Course.id == community.course_id)
+    return (await db_session.execute(enrolled.limit(1))).first() is not None
+
+
+async def _posting_times(
+    db_session: AsyncSession, community_id: int, user_id: int, reply: bool, earliest: str
+) -> list[datetime]:
+    if reply:
+        query = select(DiscussionComment.creation_date).join(
+            Discussion, Discussion.id == DiscussionComment.discussion_id
+        ).where(
+            Discussion.community_id == community_id,
+            DiscussionComment.author_id == user_id,
+            DiscussionComment.creation_date >= earliest,
+        )
+    else:
+        query = select(Discussion.creation_date).where(
+            Discussion.community_id == community_id,
+            Discussion.author_id == user_id,
+            Discussion.creation_date >= earliest,
+        )
+    dates = (await db_session.execute(query)).scalars()
+    return [dt for value in dates if (dt := _parse_iso_datetime(value)) is not None]
 
 
 async def enforce_posting_limits(
     user_id: int,
     community: Optional[Community],
     db_session: AsyncSession,
+    *,
+    current_user: PublicUser | AnonymousUser | APITokenUser | None = None,
+    kind: Literal["discussion", "reply", "edit"] = "discussion",
 ) -> None:
-    """
-    Apply posting-level moderation (slow mode, per-day caps, account age, email
-    verification) before a discussion is created. Raises HTTPException on block.
-    """
+    """Run after the participation check, in the transaction that writes the post."""
     if not community:
         return
 
     settings = get_community_settings(community)
-    slow_mode_seconds = int(settings.get("slow_mode_seconds", 0) or 0)
-    max_posts_per_day = int(settings.get("max_posts_per_day", 0) or 0)
+    reply = kind == "reply"
+    cap_key = "max_replies_per_day" if reply else "max_posts_per_day"
+    # Slow mode spaces out new discussions only: replies have their own cap.
+    slow_mode_seconds = int(settings["slow_mode_seconds"] or 0) if kind == "discussion" else 0
+    # Editing doesn't create a new post or change its creation time.
+    daily_limit = 0 if kind == "edit" else int(settings[cap_key] or 0)
     min_account_age_days = int(settings.get("min_account_age_days", 0) or 0)
     require_email_verified = bool(settings.get("require_email_verified", False))
 
-    user = None
-    if min_account_age_days > 0 or require_email_verified:
-        user = (await db_session.execute(select(User).where(User.id == user_id))).scalars().first()
+    if not (slow_mode_seconds > 0 or daily_limit > 0 or min_account_age_days > 0 or require_email_verified):
+        return
+
+    if await _posting_staff(user_id, community, db_session, current_user):
+        return
+
+    account = select(User.creation_date, User.email_verified).where(User.id == user_id)
+    if slow_mode_seconds > 0 or daily_limit > 0:
+        # Serialize this author's check and insert, including concurrent replies
+        # on different threads. FOR NO KEY UPDATE allows foreign key checks.
+        account = account.with_for_update(key_share=True)
+    user = (await db_session.execute(account)).first()
+    now = datetime.now(timezone.utc)
 
     if require_email_verified and user is not None and not user.email_verified:
         raise HTTPException(
@@ -248,59 +363,80 @@ async def enforce_posting_limits(
         )
 
     if min_account_age_days > 0 and user is not None:
-        created = _parse_iso_datetime(user.creation_date)
-        if created is not None:
-            age = datetime.now(timezone.utc) - created
-            if age < timedelta(days=min_account_age_days):
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail={
-                        "message": f"Your account must be at least {min_account_age_days} day(s) old to post here.",
-                        "code": "MODERATION_ACCOUNT_TOO_NEW",
-                    },
-                )
+        # Signup stores the server's local datetime without an offset.
+        created = _parse_iso_datetime(user.creation_date, local=True)
+        if created and (now - created).days < min_account_age_days and not await _waive_account_age(
+            user_id, community, db_session
+        ):
+            age = "24 hours" if min_account_age_days == 1 else f"{min_account_age_days} days"
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "message": f"Your account must be at least {age} old to post here.",
+                    "code": "MODERATION_ACCOUNT_TOO_NEW",
+                },
+            )
 
-    if slow_mode_seconds <= 0 and max_posts_per_day <= 0:
+    if slow_mode_seconds <= 0 and daily_limit <= 0:
         return
 
-    recent_query = select(Discussion).where(
-        Discussion.community_id == community.id,
-        Discussion.author_id == user_id,
-    ).order_by(Discussion.creation_date.desc())  # type: ignore
-    recent_discussions = list((await db_session.execute(recent_query.limit(max(50, max_posts_per_day + 5)))).scalars().all())
-
-    if slow_mode_seconds > 0 and recent_discussions:
-        last_created = _parse_iso_datetime(recent_discussions[0].creation_date)
-        if last_created is not None:
-            elapsed = (datetime.now(timezone.utc) - last_created).total_seconds()
-            if elapsed < slow_mode_seconds:
-                wait = int(slow_mode_seconds - elapsed)
-                raise HTTPException(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    detail={
-                        "message": f"Slow mode is on. Try again in {wait} second(s).",
-                        "code": "MODERATION_SLOW_MODE",
-                        "wait_seconds": wait,
-                    },
-                )
-
-    if max_posts_per_day > 0:
-        cutoff = datetime.now(timezone.utc) - timedelta(days=1)
-        count = 0
-        for d in recent_discussions:
-            created = _parse_iso_datetime(d.creation_date)
-            if created is None:
-                continue
-            if created >= cutoff:
-                count += 1
-        if count >= max_posts_per_day:
+    cutoff = now - timedelta(days=1)
+    # Timestamps are strings. Allow a day for UTC offsets, then compare instants.
+    try:
+        since = min(cutoff, now - timedelta(seconds=slow_mode_seconds))
+        earliest = (since.date() - timedelta(days=1)).isoformat()
+    except OverflowError:
+        earliest = ""
+    recent = await _posting_times(db_session, community.id, user_id, reply, earliest)
+    if slow_mode_seconds > 0:
+        latest = max(recent, default=None)
+        if latest and (now - latest).total_seconds() < slow_mode_seconds:
+            wait = ceil(slow_mode_seconds - (now - latest).total_seconds())
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 detail={
-                    "message": f"You've reached the daily limit of {max_posts_per_day} post(s) in this community.",
-                    "code": "MODERATION_DAILY_LIMIT",
+                    "message": f"Slow mode is on. Try again in {wait} second(s).",
+                    "code": "MODERATION_SLOW_MODE",
+                    "wait_seconds": wait,
                 },
             )
+
+    if daily_limit > 0 and sum(dt > cutoff for dt in recent) >= daily_limit:
+        item = "replies" if reply else "new discussions"
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail={
+                "message": f"You've reached this community's 24-hour limit for {item} ({daily_limit}).",
+                "code": "MODERATION_DAILY_LIMIT",
+            },
+        )
+
+
+# This much from one account is worth a look, whatever the community's own limits. Three days for discussions, so
+# someone who posts just under a daily limit is noticed too.
+BURST_DISCUSSIONS, BURST_DISCUSSIONS_WINDOW = 5, timedelta(days=3)
+BURST_REPLIES, BURST_REPLIES_WINDOW = 40, timedelta(days=1)
+
+
+async def posting_burst(
+    user_id: int,
+    community: Community,
+    db_session: AsyncSession,
+    *,
+    current_user: PublicUser | AnonymousUser | APITokenUser | None = None,
+    reply: bool = False,
+) -> int:
+    """How many posts this author made here lately, if it's a burst. 0 otherwise, and for moderators."""
+    enough, window = (
+        (BURST_REPLIES, BURST_REPLIES_WINDOW) if reply else (BURST_DISCUSSIONS, BURST_DISCUSSIONS_WINDOW)
+    )
+    cutoff = datetime.now(timezone.utc) - window
+    earliest = (cutoff.date() - timedelta(days=1)).isoformat()
+    recent = await _posting_times(db_session, community.id, user_id, reply, earliest)
+    count = sum(dt > cutoff for dt in recent)
+    if count < enough:
+        return 0
+    return 0 if await _posting_staff(user_id, community, db_session, current_user) else count
 
 
 async def enforce_auto_lock(

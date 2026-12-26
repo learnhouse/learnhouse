@@ -11,11 +11,20 @@ DEFAULT_MODERATION_SETTINGS: Dict[str, Any] = {
     "max_comment_length": 0,
     "slow_mode_seconds": 0,
     "max_posts_per_day": 0,
+    "max_replies_per_day": 0,
     "min_account_age_days": 0,
     "require_email_verified": False,
     "disable_reactions": False,
     "auto_lock_days": 0,
     "allow_rich_content": False,
+}
+
+
+# Seed these only at creation. Missing keys on older communities still mean off.
+PUBLIC_POSTING_DEFAULTS = {
+    "min_account_age_days": 1,
+    "max_posts_per_day": 2,
+    "max_replies_per_day": 40,
 }
 
 

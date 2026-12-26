@@ -1,6 +1,5 @@
 from typing import List, Union
 from uuid import uuid4
-from datetime import datetime
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from fastapi import HTTPException, Request
@@ -16,7 +15,12 @@ from src.db.communities.discussion_comments import (
 )
 from src.services.communities.comment_votes import get_user_votes_for_comments
 from src.security.rbac import check_resource_access, AccessAction, authorization_verify_if_user_is_anon
-from src.services.communities.moderation import validate_comment_content, enforce_auto_lock
+from src.services.communities.moderation import (
+    enforce_auto_lock,
+    enforce_posting_limits,
+    utc_now_str,
+    validate_comment_content,
+)
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track
@@ -99,17 +103,20 @@ async def create_comment(
             detail="This discussion is locked and cannot receive new comments"
         )
 
-    # Check content moderation
+    await enforce_posting_limits(
+        author_id, community, db_session, current_user=current_user, kind="reply"
+    )
     await validate_comment_content(content, community.id, db_session)
 
     # Create comment
+    now = utc_now_str()
     comment = DiscussionComment(
         content=content,
         discussion_id=discussion.id,
         author_id=author_id,
         comment_uuid=f"comment_{uuid4()}",
-        creation_date=str(datetime.now()),
-        update_date=str(datetime.now()),
+        creation_date=now,
+        update_date=now,
     )
 
     db_session.add(comment)
@@ -145,10 +152,13 @@ async def create_comment(
         },
     )
 
-    from src.services.feature_notifications import notify_discussion_comment
+    from src.services.feature_notifications import notify_discussion_comment, notify_posting_burst
 
     await notify_discussion_comment(
         db_session, community=community, discussion=discussion, comment=comment, author_id=author_id
+    )
+    await notify_posting_burst(
+        db_session, community=community, author_id=author_id, current_user=current_user, replied_to=discussion
     )
 
     return DiscussionCommentReadWithVoteStatus(
@@ -285,6 +295,9 @@ async def update_comment(
         await require_author_may_still_post(
             request, current_user, community, discussion, db_session
         )
+        await enforce_posting_limits(
+            comment.author_id, community, db_session, current_user=current_user, kind="edit"
+        )
 
     # Check content moderation for updated content
     if comment_update.content is not None:
@@ -296,7 +309,7 @@ async def update_comment(
     if comment_update.content is not None:
         comment.content = comment_update.content
 
-    comment.update_date = str(datetime.now())
+    comment.update_date = utc_now_str()
 
     db_session.add(comment)
     await db_session.commit()

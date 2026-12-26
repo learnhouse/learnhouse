@@ -31304,6 +31304,7 @@
       "suggestion_rejected": "수정 거절됨",
       "suggestion_changes_requested": "변경 요청됨",
       "feedback_reply": "내 피드백에 대한 답장",
+      "community_burst": "한 계정이 글을 많이 올림",
       "content_reported": "콘텐츠 신고됨",
       "course_reminder": "코스 알림"
     },
@@ -31380,6 +31381,7 @@
       "suggestion_changes_requested": "{{actor}}님이 {{activity}}에 대한 내 수정에 변경을 요청했어요",
       "feedback_reply": "{{actor}}님이 {{activity}}의 내 피드백에 답장했어요",
       "feedback_reply_many": "{{activity}}의 내 피드백에 새 답장이 {{count}}개 있어요",
+      "community_burst": "{{actor}}님이 {{community}}에 글을 많이 올리고 있어요",
       "content_reported": "{{actor}}님이 검토할 항목을 신고했습니다",
       "content_reported_many": "검토할 새 신고 {{count}}건",
       "course_reminder": "{{course}} 학습을 계속하라는 알림"
