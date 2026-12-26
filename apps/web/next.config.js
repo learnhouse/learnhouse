@@ -124,6 +124,9 @@ const nextConfig = {
           { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-Download-Options', value: 'noopen' },
+          // A course can open after client navigation from any page. Both the
+          // original document and same-origin course frames need this policy.
+          { key: 'Permissions-Policy', value: 'unload=self' },
         ],
       },
       // App chrome is never search content: dashboards, editors, auth, the
