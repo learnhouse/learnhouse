@@ -38,7 +38,7 @@ C = create, R = read, U = update, D = delete. "own" means only items the member 
 | Roles | C R U D | R | none | none |
 | Communities | C R U D | C R U D | R | R |
 | Discussions | C R U D | C R U D | C R, U own, D own | C R, U own, D own |
-| Podcasts, boards, playgrounds | C R U D | C R U D | C R, U own, D own | R |
+| Podcasts, boards, plays | C R U D | C R U D | C R, U own, D own | R |
 | Dashboard access | Yes | Yes | Yes | No |
 
 In practice:
@@ -56,10 +56,10 @@ Some settings are restricted to the Admin role specifically, such as the [sign-i
 Custom roles need the **Pro** plan or higher on LearnHouse Cloud. They are included on every self-hosted instance.
 </Callout>
 
-Go to **Users** → **Roles** and click **Create a Role**.
+Go to **Members** → **Roles** and click **Create a Role**.
 
 1. Enter a **Role Name** (at least 2 characters) and a **Description** (at least 10 characters).
-2. Optionally start from one of the **Predefined Rights**: Admin, Maintainer, Instructor, Viewer, Content Creator, User Manager, Moderator, Analyst or Guest. A preset only fills in the checkboxes; you can change them afterwards.
+2. Optionally choose one under **Start from a preset**: Admin, Maintainer, Instructor, Viewer, Content Creator, User Manager, Moderator, Analyst or Guest. A preset only fills in the checkboxes; you can change them afterwards.
 3. Under **Permissions**, tick the actions the role should have for each resource: Courses, Users, User Groups, Folders, Media, Organizations, Course Chapters, Activities, Roles and Dashboard. Actions are **create**, **read**, **read own**, **update**, **update own**, **delete** and **delete own**. Dashboard only has **access**.
 4. Save. The role now appears in the role dropdown on the **Users** tab.
 
