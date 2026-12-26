@@ -124,6 +124,17 @@ async def test_staff_token_only_works_on_the_console(path, allowed):
     validate.assert_not_awaited()
 
 
+def test_org_bypass_is_blocked_only_inside_the_block_and_for_that_account():
+    from src.security.backoffice import backoffice_org_bypass_blocked, org_bypass_blocked
+
+    with org_bypass_blocked(7):
+        assert backoffice_org_bypass_blocked(7) and not backoffice_org_bypass_blocked(8)
+    assert not backoffice_org_bypass_blocked(7)
+    with pytest.raises(RuntimeError), org_bypass_blocked(7):
+        raise RuntimeError
+    assert not backoffice_org_bypass_blocked(7)
+
+
 # ── proving the inbox ───────────────────────────────────────────────────
 
 
@@ -226,6 +237,12 @@ async def test_imported_play_link_needs_access_to_the_play(db, org, course, chap
             request=mock_request, current_user=admin_user,
         )
     assert activity.content == (linked if may_open else {})
+
+
+async def test_imported_play_link_without_an_importer_is_dropped(db, org):
+    from src.services.courses.transfer.import_service import _imported_play_link
+
+    assert await _imported_play_link({"playground_uuid": "playground_1"}, org, None, None, db) == {}
 
 
 # ── folders in search ───────────────────────────────────────────────────
@@ -388,3 +405,8 @@ async def test_recording_files_follow_the_session(router, anonymous_user, mock_r
     with patch("src.core.ee_hooks.get_ee_module", return_value=None), pytest.raises(HTTPException) as exc:
         await module._check_content_access(path, anonymous_user, MagicMock(), mock_request)
     assert exc.value.status_code == 404
+    # Only the file itself is a path here: nothing above or below it.
+    for other in ("orgs/org_x/live_sessions/livesession_1/recordings", path + "/more"):
+        with pytest.raises(HTTPException) as exc:
+            await module._check_content_access(other, anonymous_user, MagicMock(), mock_request)
+        assert exc.value.status_code == 404
