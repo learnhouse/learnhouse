@@ -52,7 +52,7 @@ If you have several installations, add `--dir` to point the CLI at the right one
    ```
    Look for log lines from the `db` container.
 
-3. Verify the connection string in your `.env` file matches the database container's configuration.
+3. Verify the connection string in your `.env` file matches the database container's configuration. If Docker reports `POSTGRES_PASSWORD is missing from .env`, add it with the password from `LEARNHOUSE_SQL_CONNECTION_STRING`.
 
 4. If you changed `POSTGRES_PASSWORD` in `.env`, change it back or update the password inside PostgreSQL too. PostgreSQL only reads that variable when its data volume is first created.
 
@@ -82,7 +82,8 @@ Stop the conflicting service, or reconfigure LearnHouse to use a different port 
 
 **For filesystem storage:**
 
-- Docker volumes should handle permissions automatically. If issues persist, check that the Docker daemon has appropriate permissions on the host filesystem.
+- LearnHouse runs as uid `1001` and takes ownership of its volumes when it starts. Look for `LearnHouse cannot write to` in `npx learnhouse logs`: it names the folder it could not take over, which happens on some NFS shares and bind mounts.
+- Give that folder to uid `1001` on the host, or set `LEARNHOUSE_RUN_AS_ROOT=true`. See [File ownership](/self-hosting/configuration/storage#file-ownership).
 
 **For S3 storage:**
 

@@ -1,0 +1,37 @@
+# For builds with apps/web as the context; the root image uses the .dockerignore
+# at the root of the repo. Patterns name exact paths: builds can add folders
+# here, and nothing inside those may be dropped.
+
+# Dependencies: would replace the ones installed in the image
+node_modules
+
+# Build output and caches
+.next
+out
+build
+coverage
+.vercel
+*.tsbuildinfo
+
+# Written on every start by server-wrapper.js
+runtime-config.json
+public/runtime-config.js
+
+# Secrets and local config
+.env*
+.sentryclirc
+*.pem
+*.key
+
+# Tests
+tests
+
+# VCS, editor and logs
+.git
+.gitignore
+.DS_Store
+*.log
+
+# Docker
+Dockerfile
+.dockerignore

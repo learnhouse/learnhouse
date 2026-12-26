@@ -103,6 +103,25 @@ describe('generateDockerCompose', () => {
     expect(yml).toContain('ghcr.io/learnhouse/app:')
   })
 
+  it('gives the database only its own variables, and no default password', () => {
+    const yml = generateDockerCompose(baseConfig)
+    const db = yml.slice(yml.indexOf('\n  db:'), yml.indexOf('\n  redis:'))
+    expect(db).not.toContain('env_file')
+    expect(db).toContain('- POSTGRES_USER=${POSTGRES_USER:-learnhouse}')
+    expect(db).toContain('- POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?')
+    expect(db).toContain('- POSTGRES_DB=${POSTGRES_DB:-learnhouse}')
+  })
+
+  it.each([
+    ['nginx', baseConfig],
+    ['nginx and the SSR sidecar', { ...baseConfig, httpPort: 8088 }],
+    ['Caddy', { ...baseConfig, httpPort: 443, autoSsl: true }],
+  ])('sets no-new-privileges on every service (%s)', (_name, config) => {
+    const yml = generateDockerCompose(config)
+    const services = yml.match(/^    image:/gm)!.length
+    expect(yml.match(/^    security_opt:\n      - no-new-privileges:true$/gm)).toHaveLength(services)
+  })
+
   it('mounts a content volume on filesystem delivery', () => {
     const yml = generateDockerCompose(baseConfig)
     expect(yml).toContain('learnhouse_content_test1234:/app/api/content')

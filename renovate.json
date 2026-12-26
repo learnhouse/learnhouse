@@ -43,7 +43,7 @@
     "groupName": null,
     "rangeStrategy": "bump"
   },
-  "ignoreDeps": ["@icons-pack/react-simple-icons", "prosemirror-transform", "python"],
+  "ignoreDeps": ["@icons-pack/react-simple-icons", "prosemirror-transform"],
   "packageRules": [
     {
       "matchPackageNames": ["next", "@next/*", "eslint-config-next"],
@@ -162,6 +162,14 @@
       "matchFileNames": ["apps/api/pyproject.toml"],
       "matchPackageNames": ["sentry-sdk"],
       "allowedVersions": "<3"
+    },
+    {
+      "description": "The Python base images and requires-python in apps/api must name the same version, or the image build fails, so one PR moves them all. Patch releases only: the Dockerfiles also name the python3.14 folder, and a new minor needs wheels for every dependency.",
+      "matchPackageNames": ["python"],
+      "matchFileNames": ["Dockerfile", "apps/api/**"],
+      "allowedVersions": "/^3\\.14\\./",
+      "groupName": "Python",
+      "groupSlug": "python"
     }
   ]
 }

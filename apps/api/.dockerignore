@@ -26,6 +26,12 @@ htmlcov
 .env.*
 **/.env
 **/.env.*
+**/*.pem
+**/*.key
+
+# Uploads of a local API
+content/*
+!content/__init__.py
 
 # Node - not used by the Python image
 node_modules
