@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from 'bun:test'
 
-const { isBrandingRequired, showLearnHouseBranding } = await import('../lib/branding.ts')
+const { brandsEmbeddedPages, isBrandingRequired, showLearnHouseBranding } = await import('../lib/branding.ts')
 
 const v2 = (general) => ({ config: { config: { config_version: '2.0', customization: { general } } } })
 const v1 = (general) => ({ config: { config: { general } } })
@@ -50,5 +50,10 @@ describe('showLearnHouseBranding', () => {
   test('only the free plan and the community edition require it', () => {
     expect(['free', 'oss'].every(isBrandingRequired)).toBe(true)
     expect(['standard', 'pro', 'business', 'enterprise'].some(isBrandingRequired)).toBe(false)
+  })
+
+  test('only the community edition keeps it on pages without the site around them', () => {
+    expect(brandsEmbeddedPages('oss')).toBe(true)
+    expect(['free', 'standard', 'pro', 'business', 'enterprise'].some(brandsEmbeddedPages)).toBe(false)
   })
 })

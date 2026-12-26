@@ -18,6 +18,14 @@ export function isBrandingRequired(plan: PlanLevel): boolean {
 }
 
 /**
+ * Whether pages shown without the site around them (chrome=none, podcast
+ * embeds) carry the badge too: the community edition only.
+ */
+export function brandsEmbeddedPages(plan: PlanLevel): boolean {
+  return plan === 'oss'
+}
+
+/**
  * Whether LearnHouse branding (logo marks, "made with" badges) should render
  * for the current org.
  *

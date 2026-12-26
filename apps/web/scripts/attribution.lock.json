@@ -1,8 +1,8 @@
 {
   "components/Hooks/useLearnHouseBranding.ts": "d61ff50793c9bb95d340aa5a62fa2605f44b003affa95b46518b23a7c2f1da17",
-  "components/Objects/Watermark.tsx": "67ef4f06f16dcd5f3d6182c04f1aac140f3edfe5328e955990fe7dcd657d7852",
-  "lib/branding.ts": "b6f920e852236ed5af038eacb70448aa14faa84d0a12bd473e46d41e04c0f09f",
+  "components/Objects/Watermark.tsx": "d067c75f87d2af034e57bc61de33f9b73e50a0d52462f6ac075308919e217f76",
+  "lib/branding.ts": "b5da004074f6ef32df8df3a083e478aadc18cc9c86500e38c5eaac145ae1e356",
   "lib/copyright.ts": "876660c2da0ead68ef6a8c1d81742734387ae3033def8116f277a0c6bc908ae5",
   "public/lrn-text.svg": "d7a49823103c1408c1fc8c4ecc88dcea57034c822f5ca8372bdaf0dd25829e2d",
-  "scripts/attribution-guard.js": "5daf13d462efeb743acc32012587b2efc613d08d18420215d50ecdf16477ce8d"
+  "scripts/attribution-guard.js": "cc22ddaea6d763d28f456d3fae20224e60cba3d1adc8c290f43f393cb5934074"
 }

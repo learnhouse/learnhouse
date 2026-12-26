@@ -4,17 +4,21 @@ import lrnTextLogo from '@public/lrn-text.svg'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
+import { usePlan } from '@components/Hooks/usePlan'
+import { brandsEmbeddedPages } from '@/lib/branding'
 import { COPYRIGHT } from '@/lib/copyright'
 import { useMessaging } from '@components/Messaging/MessagingProvider'
 
-function Watermark() {
+/** `chromeless`: the page was opened with chrome=none, without menu and footer. */
+function Watermark({ chromeless = false }: { chromeless?: boolean }) {
     const { t } = useTranslation()
 
     const showWatermark = useShowLearnHouseBranding()
+    const plan = usePlan()
     // The chat dock owns the bottom-right corner when it's on screen.
     const { enabled: messaging, token } = useMessaging()
-    const besideDock = messaging && Boolean(token)
-    if (!showWatermark) return null
+    const besideDock = !chromeless && messaging && Boolean(token)
+    if (!showWatermark || (chromeless && !brandsEmbeddedPages(plan))) return null
 
     return (
         <div className={`fixed bottom-8 end-8 z-50 ${besideDock ? 'md:end-auto md:start-8' : ''}`}>
