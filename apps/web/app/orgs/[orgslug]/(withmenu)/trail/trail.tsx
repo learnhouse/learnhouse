@@ -2,6 +2,7 @@
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
 import UserCertificates from '@components/Pages/Trail/UserCertificates'
 import UserPaths from '@components/Pages/Trail/UserPaths'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
@@ -10,6 +11,7 @@ import ActivityHeatmap from '@components/Pages/Trail/ActivityHeatmap'
 import MyCourses from '@components/Pages/Trail/MyCourses'
 import MyAssignments from '@components/Pages/Trail/MyAssignments'
 import { getMyAssignments } from '@services/courses/assignments'
+import { TrailSection } from '@components/Pages/Trail/trailUi'
 import { activityByDay, learningStreak, summarizeRuns } from '@components/Pages/Trail/trailStats'
 import { useNextActivities } from '@components/Pages/Trail/useNextActivity'
 import { useTrail } from '@/hooks/queries/useTrail'
@@ -22,6 +24,9 @@ import { asArray } from '@services/utils/ts/requests'
 import { usePlayTrail } from '@ee/components/Plays/Trail/PlayTrail'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { useTrackView, AnalyticsEvent } from '@services/analytics'
+import { BookOpen } from '@phosphor-icons/react'
+import { useTranslation } from 'react-i18next'
+import { Panel } from '@/design'
 
 // The learner's home for progress: where to pick up, headline numbers,
 // activity over time, their courses, paths and achievements. Everything is
@@ -29,6 +34,7 @@ import { useTrackView, AnalyticsEvent } from '@services/analytics'
 // paths), plus Play badges and streak when the org has Plays.
 function Trail(params: any) {
   const orgslug = params.orgslug
+  const { t } = useTranslation()
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
   const user = session?.data?.user
@@ -41,7 +47,7 @@ function Trail(params: any) {
   const playsEnabled = features?.playgrounds?.enabled === true
 
   // Only fetch trail data if courses feature is enabled; shares cache with course/activity pages
-  const { data: trail } = useTrail(isCoursesEnabled ? orgID : undefined)
+  const { data: trail, isLoadingError: trailFailed, error: trailError, refetch: refetchTrail } = useTrail(isCoursesEnabled ? orgID : undefined)
   useTrackView(AnalyticsEvent.TrailViewed, { runs_count: trail?.runs?.length ?? 0 }, !!trail)
 
   const summaries = useMemo(() => summarizeRuns(trail), [trail])
@@ -120,16 +126,24 @@ function Trail(params: any) {
         {/* Compact first screen: greeting + numbers, then the courses,
             then assignments beside the activity graph. */}
         <div className="space-y-10 sm:space-y-14 pt-2 pb-16">
-          <TrailOverview firstName={user?.first_name || user?.username} stats={stats} />
+          <TrailOverview firstName={user?.first_name || user?.username} stats={stats} failed={trailFailed} />
 
-          <MyCourses
-            orgslug={orgslug}
-            orgId={orgID}
-            accessToken={access_token}
-            summaries={summaries}
-            nextByCourse={nextByCourse}
-            loading={!trail}
-          />
+          {trailFailed ? (
+            <TrailSection id="trail-courses" icon={<BookOpen size={18} />} title={t('trail.courses.title', 'My courses')}>
+              <Panel>
+                <LoadError error={trailError} onRetry={() => refetchTrail()} />
+              </Panel>
+            </TrailSection>
+          ) : (
+            <MyCourses
+              orgslug={orgslug}
+              orgId={orgID}
+              accessToken={access_token}
+              summaries={summaries}
+              nextByCourse={nextByCourse}
+              loading={!trail}
+            />
+          )}
 
           {(showAssignments || (trail && summaries.length > 0)) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-start">
