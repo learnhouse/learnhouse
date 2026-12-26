@@ -159,6 +159,14 @@ class TestAccountEdits:
         assert member.email_verified is False
         assert member.email_verified_at is None
 
+    async def test_email_change_ends_older_sessions(self, db, org, token):
+        member = await _member(db, 66, [org.id])
+        with patch("src.security.auth.revoke_user_sessions_before") as revoke:
+            await update_user_profile(token, member.id, {"first_name": "Y"}, db)
+            revoke.assert_not_called()
+            await update_user_profile(token, member.id, {"email": "moved@example.com"}, db)
+        revoke.assert_called_once_with(member.id)
+
     async def test_same_email_keeps_verification(self, db, org, token):
         member = await _member(db, 64, [org.id])
         await update_user_profile(token, member.id, {"email": member.email, "first_name": "Y"}, db)

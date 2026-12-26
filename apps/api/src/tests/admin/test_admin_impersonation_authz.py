@@ -11,7 +11,7 @@ from datetime import datetime
 import pytest
 from fastapi import HTTPException
 
-from src.db.roles import Permission
+from src.db.roles import Permission, Role
 from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, User
 from src.security.auth import decode_jwt
@@ -19,6 +19,7 @@ from src.security.rbac.constants import ADMIN_ROLE_ID, MAINTAINER_ROLE_ID
 from src.security.session_context import AMR_CLAIM, AUTH_METHOD_API_TOKEN, SORG_CLAIM
 from src.services.admin.admin import (
     _resolve_org_slug,
+    anonymize_user,
     issue_user_token,
 )
 
@@ -220,3 +221,30 @@ class TestIssueUserTokenCrossOrg:
 
         assert exc.value.status_code == 403
         assert "does not have access to this organization" in str(exc.value.detail)
+
+
+class TestAnonymizeIsRightsScoped:
+    async def test_accounts_with_more_rights_than_the_token_are_kept(self, db, org):
+        """A token that may only delete users cannot erase somebody who, say,
+        edits courses: that cannot be undone."""
+        now = str(datetime.now())
+        db.add(Role(
+            id=77, name="Course editor", description="", org_id=org.id, role_uuid="role_course_editor",
+            rights={"courses": {**_permission(action_update=True), "action_read_own": False,
+                                "action_update_own": False, "action_delete_own": False}},
+            creation_date=now, update_date=now,
+        ))
+        await db.commit()
+        target = await _member(db, org.id, user_id=40, role_id=77)
+        delete_users = _permission(action_read=True, action_delete=True)
+
+        with pytest.raises(HTTPException) as exc:
+            await anonymize_user(_token(org.id, {"users": delete_users}), target.id, db)
+        assert exc.value.status_code == 403
+        await db.refresh(target)
+        assert target.email == "member40@test.com"
+
+        wider = {"users": delete_users, "courses": _permission(action_update=True)}
+        await anonymize_user(_token(org.id, wider), target.id, db)
+        await db.refresh(target)
+        assert target.email.startswith("deleted-user-40@")

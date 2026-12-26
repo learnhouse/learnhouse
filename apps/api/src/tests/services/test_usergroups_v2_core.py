@@ -14,6 +14,7 @@ from sqlmodel import select
 
 from src.db.courses.courses import Course
 from src.db.org_member_profile import OrgMemberProfile
+from src.db.organization_config import OrganizationConfig
 from src.db.paths import Path, PathCertificate, PathCourse, PathEnrollment
 from src.db.trail_runs import StatusEnum, TrailRun
 from src.db.user_activity import UserActivityDay
@@ -109,7 +110,16 @@ def test_validate_rules_normalizes():
 # ── rules: every condition ──────────────────────────────────────────────
 
 
+async def declare_signup_fields(db, *keys, org_id=1):
+    db.add(OrganizationConfig(org_id=org_id, config={
+        "config_version": "2.0",
+        "customization": {"signup_fields": {"fields": [{"key": k, "label": k} for k in keys]}},
+    }))
+    await db.commit()
+
+
 async def test_conditions_on_people_fields(db, people):
+    await declare_signup_fields(db, "campus")
     ev = lambda c: rules.evaluate(db, 1, {"conditions": [c]})  # noqa: E731
     assert await ev({"type": "email_domain", "values": ["school.edu"]}) == {3, 4}
     assert await ev({"type": "role", "role_ids": [1]}) == {1}
@@ -130,10 +140,21 @@ async def test_conditions_on_people_fields(db, people):
 
 
 async def test_signup_fields_nested_and_list_answers(db, org, admin_user):
+    await declare_signup_fields(db, "langs")
     await mkuser(db, 8, "x@x.com", meta={"signup_fields": {"langs": ["fr", "de"]}})
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "de"}]}) == {8}
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "fr, de"}]}) == {8}
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "x", "value": "y"}]}) == set()
+
+
+async def test_signup_field_the_org_never_asked_matches_nobody(db, people):
+    """Answers sit on the global account: one given to another org is that
+    org's, and a rule here must not reveal it."""
+    await declare_signup_fields(db, "langs")
+    for value in ("North", ""):
+        assert await rules.evaluate(
+            db, 1, {"conditions": [{"type": "signup_field", "key": "campus", "value": value}]}
+        ) == set()
 
 
 async def test_conditions_on_learning(db, people, course, activity):
@@ -564,7 +585,7 @@ async def test_csv_import_dry_run_and_apply(db, people):
     preview = await bulk.import_preview(None, db, admin, 1, bulk.ImportBody(csv=CSV))
     errors = {r["line"]: r.get("error") for r in preview["rows"] if r["status"] == "error"}
     assert preview["ok"] == 2
-    assert errors == {3: "duplicate", 5: "unknown_email", 6: "not_in_org", 7: "invalid_email", 8: "unknown_group",
+    assert errors == {3: "duplicate", 5: "not_in_org", 6: "not_in_org", 7: "invalid_email", 8: "unknown_group",
                       9: "ambiguous_group", 10: "smart_group", 11: "bad_date", 12: "bad_date", 13: "no_group"}
     # Nothing was written by the dry run.
     assert await members(db, 10) == {}

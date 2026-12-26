@@ -33,6 +33,7 @@ from src.db.usergroups import UserGroup
 from src.db.users import User
 from src.services.email.dates import human_date
 from src.services.orgs.invitations import policy
+from src.services.security.profile_validation import sanitize_display_name
 from src.services.orgs.invitations.policy import (
     Caller,
     DEFAULT_EXPIRY_DAYS,
@@ -202,11 +203,12 @@ def role_label(role: Optional[Role], lang: str) -> Optional[str]:
     ("Learner" for the stored "User"), a custom role by its own name."""
     if role is None:
         return None
-    key = _BUILT_IN_ROLE_KEYS.get(role.id)
-    if key is None:
-        return role.name
     from src.services.email.translations import t
 
+    key = _BUILT_IN_ROLE_KEYS.get(role.id)
+    if key is None:
+        # Written by the org: a link in it must not travel in our emails.
+        return sanitize_display_name(role.name, fallback=t(lang, "role.user"))
     return t(lang, key)
 
 
