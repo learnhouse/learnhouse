@@ -913,7 +913,7 @@ async def write_activity_translation(
         await _invalidate(course)
         if content_changed and notify and not created:
             notify_translation_changed(activity, t, actor_id)
-        from src.services.ai.rag.queue import index_activity
+        from src.services.content_index import index_activity
 
         index_activity(activity.id)
     return t

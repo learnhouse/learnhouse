@@ -583,9 +583,10 @@ class TestOrgCreationAndListingWave3:
                 with pytest.raises(HTTPException) as exc_info:
                     await func(mock_request, *args, org.id, admin_user, db)
                 assert exc_info.value.status_code == 404
-            # A classic landing PUT needs no config: it publishes the default home page.
-            out = await update_org_landing(mock_request, {"headline": "Hello"}, org.id, admin_user, db)
-            assert out["page"]["published_version"] == 1
+            # The website builder is EE-only: saving a home page says so.
+            with pytest.raises(HTTPException) as exc_info:
+                await update_org_landing(mock_request, {"headline": "Hello"}, org.id, admin_user, db)
+            assert exc_info.value.status_code == 404
 
     @pytest.mark.asyncio
     async def test_api_token_dict_rights_update_allowed_and_denied(
@@ -833,13 +834,6 @@ class TestOrgConfigBranchesWave3:
                 admin_user,
                 db,
             )
-            await update_org_landing(
-                mock_request,
-                {"hero": "Hello"},
-                org.id,
-                admin_user,
-                db,
-            )
             await update_org_seo_config(
                 mock_request,
                 SeoOrgConfig(
@@ -1018,13 +1012,6 @@ class TestOrgConfigBranchesWave3:
                     background_image="",
                     text_color="light",
                 ),
-                other_org.id,
-                admin_user,
-                db,
-            )
-            await update_org_landing(
-                mock_request,
-                {"headline": "Hello v2"},
                 other_org.id,
                 admin_user,
                 db,

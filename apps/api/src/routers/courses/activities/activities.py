@@ -1,6 +1,6 @@
 from typing import List, Optional
 import json
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, Form, Request, Query
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, Form, Request, Query
 from pydantic import BaseModel
 from src.db.courses.activities import ActivityCreate, ActivityRead, ActivityUpdate
 from src.db.courses.activity_versions import ActivityVersionRead, ActivityStateRead
@@ -39,12 +39,9 @@ from src.services.courses.activities.pdf import (
     update_documentpdf_activity,
 )
 from src.services.courses.activities.video import (
-    CaptionsConfigIn,
     ChaptersIn,
     ExternalVideo,
     ExternalVideoType,
-    configure_captions,
-    request_chapters_generation,
     save_chapters,
     create_external_video_activity,
     create_video_activity,
@@ -674,49 +671,6 @@ async def api_remove_video_thumbnail(
     db_session=Depends(get_db_session),
 ) -> ActivityRead:
     return await remove_video_thumbnail(request, activity_uuid, current_user, db_session)
-
-
-@router.post(
-    "/video/{activity_uuid}/captions",
-    summary="Configure AI closed captions for a hosted video activity",
-    description=(
-        "Enable/disable AI-generated captions and choose the target languages "
-        "(any of the platform's languages, or custom BCP-47 codes). When enabled, "
-        "queues generation on the AI captions pipeline (metered against the org's "
-        "AI credits). Returns the stored captions metadata."
-    ),
-)
-async def api_configure_video_captions(
-    request: Request,
-    activity_uuid: str,
-    config: CaptionsConfigIn,
-    current_user: PublicUser = Depends(get_current_user),
-    db_session=Depends(get_db_session),
-) -> dict:
-    return await configure_captions(request, activity_uuid, current_user, db_session, config)
-
-
-@router.post(
-    "/video/{activity_uuid}/chapters",
-    summary="Generate AI chapters for a hosted video activity",
-    description=(
-        "Generate chapters from the video's ready captions with the fast AI model "
-        "tier (one AI credit). Runs in the background; poll the activity's "
-        "`extra_metadata.chapters.status`. Returns the stored chapters metadata."
-    ),
-)
-async def api_generate_video_chapters(
-    request: Request,
-    activity_uuid: str,
-    background_tasks: BackgroundTasks,
-    current_user: PublicUser = Depends(get_current_user),
-    db_session=Depends(get_db_session),
-) -> dict:
-    from src.services.utils.chapter_jobs import generate_activity_chapters
-
-    chapters = await request_chapters_generation(request, activity_uuid, current_user, db_session)
-    background_tasks.add_task(generate_activity_chapters, activity_uuid, force=True)
-    return chapters
 
 
 @router.put(

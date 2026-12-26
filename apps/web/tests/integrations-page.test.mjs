@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { INTEGRATIONS } from "../components/Dashboard/Pages/Integrations/catalog.ts";
 import { blockedState, countState, isLiveToken, isMaybeConnected } from "../components/Dashboard/Pages/Integrations/types.ts";
-import { AGENTS, agentFromClientName } from "../components/Dashboard/Pages/Org/OrgEditMCP/agentClients.tsx";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const locale = (lang) => JSON.parse(readFileSync(path.join(webDir, `locales/${lang}.json`), "utf8")).dashboard;
@@ -15,8 +14,8 @@ const entries = INTEGRATIONS.flatMap((g) => g.entries);
 
 describe("integrations catalog", () => {
   for (const lang of ["en", "ar"]) {
-    test(`every group, entry and agent has its words in ${lang}`, () => {
-      const { integrations, mcp } = locale(lang);
+    test(`every group and entry has its words in ${lang}`, () => {
+      const { integrations } = locale(lang);
       for (const { group } of INTEGRATIONS) {
         expect(integrations.groups[group]?.title, group).toBeTruthy();
         expect(integrations.groups[group]?.description, group).toBeTruthy();
@@ -26,7 +25,6 @@ describe("integrations catalog", () => {
         expect(integrations.items[key]?.description, key).toBeTruthy();
         if (action) expect(integrations.actions[action], key).toBeTruthy();
       }
-      for (const agent of AGENTS) expect(mcp.agents[agent], agent).toBeTruthy();
     });
   }
 
@@ -80,15 +78,4 @@ describe("integration state", () => {
     for (const status of kept) expect(isMaybeConnected({ status }), status).toBe(true);
     for (const status of left) expect(isMaybeConnected({ status }), status).toBe(false);
   });
-});
-
-test("a connected app is recognised by the name it registers with", () => {
-  expect(agentFromClientName("Claude Code (learnhouse)")).toBe("claude_code");
-  expect(agentFromClientName("Claude")).toBe("claude");
-  expect(agentFromClientName("ChatGPT")).toBe("chatgpt");
-  expect(agentFromClientName("Codex")).toBe("codex");
-  expect(agentFromClientName("Visual Studio Code")).toBe("vscode");
-  expect(agentFromClientName("Grok Build")).toBe("cursor");
-  expect(agentFromClientName("Cursor")).toBe("cursor");
-  expect(agentFromClientName("Some other app")).toBe("other");
 });

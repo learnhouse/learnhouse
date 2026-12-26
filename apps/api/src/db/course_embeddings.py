@@ -33,7 +33,7 @@ class CourseEmbedding(SQLModel, table=True):
     )
     activity_uuid: str = ""
     block_uuid: Optional[str] = None
-    # See src.services.ai.rag.types.SourceType for the values.
+    # See the AI search index's ``SourceType`` for the values.
     source_type: str = ""
     chunk_text: str = Field(default="", sa_column=Column(Text))
     chunk_index: int = 0

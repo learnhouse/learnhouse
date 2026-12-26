@@ -1,5 +1,6 @@
 """API endpoints for content migration from other LMS platforms."""
 
+from contextlib import nullcontext
 from typing import Optional
 from fastapi import APIRouter, Request, UploadFile, File, Depends, Query, HTTPException
 
@@ -11,7 +12,7 @@ from src.db.users import PublicUser
 from src.security.auth import get_authenticated_user, resolve_acting_user_id
 from src.security.org_auth import is_org_member, enforce_org_mfa, require_org_create_permission
 from src.security.rbac import check_resource_access, AccessAction
-from src.services.ai import metering
+from src.core.ee_hooks import get_ee_module
 from src.services.security.rate_limiting import enforce_ai_rate_limit
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
@@ -178,8 +179,15 @@ async def api_suggest_structure(
     # prompt, so it is rate limited and metered like the /ai routers.
     enforce_ai_rate_limit(user_id, org_id)
 
-    # Metered; refunded in full if the suggestion fails.
-    async with metering.charge("course_import", org_id=org_id, db=db_session, user_id=user_id):
+    # Metered; refunded in full if the suggestion fails. Without the AI helper
+    # the files are laid out in a plain structure and nothing is charged.
+    metering = get_ee_module("ee.services.ai.metering")
+    charge = (
+        metering.charge("course_import", org_id=org_id, db=db_session, user_id=user_id)
+        if metering is not None
+        else nullcontext()
+    )
+    async with charge:
         try:
             return await suggest_structure(
                 temp_id=body.temp_id,

@@ -293,16 +293,6 @@ class TestCollabStateWrite:
             )
         assert exc.value.status_code == 422
 
-    async def test_ydoc_only_save_keeps_the_version(self, db, activity, rag_dispatch):
-        result = await put_collab_state(activity.activity_uuid, CollabStateWrite(base_version=1, ydoc_b64=YDOC), db)
-        assert result.current_version == 1 and result.version_number is None
-        state = await db.get(ActivityCollabState, activity.id)
-        assert state.ydoc_state == b"\x01\x02\x03" and state.ydoc_version == 1
-        assert await _versions(db, activity.id) == []
-        # Saved again: the row is updated, not duplicated
-        await put_collab_state(activity.activity_uuid, CollabStateWrite(base_version=1, ydoc_b64=YDOC), db)
-        rows = (await db.execute(select(ActivityCollabState))).scalars().all()
-        assert len(rows) == 1
 
     async def test_content_save_bumps_the_version_and_snapshots_once(self, db, activity, admin_user, no_webhooks):
         activity.content = DOC_A
@@ -611,20 +601,6 @@ class TestContentWritersNotify:
             await restore_activity_version(mock_request, activity.activity_uuid, 1, admin_user, db)
         notify.assert_called_once()
         assert notify.call_args.args[0].content == DOC_B
-
-    async def test_course_planning_save_bumps_the_version_and_notifies(
-        self, mock_request, db, org, admin_role, admin_user, course, activity
-    ):
-        from src.routers.ai import courseplanning as cp
-        from src.services.ai.schemas.courseplanning import SaveActivityContentRequest
-
-        with patch("src.routers.ai.courseplanning.notify_collab_content_changed") as notify:
-            await cp.save_activity_content(
-                mock_request, SaveActivityContentRequest(activity_uuid=activity.activity_uuid, content=DOC_A), admin_user, db
-            )
-        notify.assert_called_once()
-        assert notify.call_args.args[0].current_version == 2
-        assert (await _fresh(db, activity.id)).current_version == 2
 
 
 # ---------------------------------------------------------------------------

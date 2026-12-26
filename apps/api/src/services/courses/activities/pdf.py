@@ -19,7 +19,7 @@ from uuid import uuid4
 from datetime import datetime
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.courses.activities.activities import keep_server_owned_metadata
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.services.courses.activities.utils import track_activity_created
 
 

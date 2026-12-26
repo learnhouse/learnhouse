@@ -35,7 +35,7 @@ from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipStatusEnum
 from src.db.users import AnonymousUser, User
 from src.services.seo.indexnow import thread_segment
 from src.services.seo.seo import _get_org_by_slug, _noindexed, org_seo_config, public_key
-from src.services.seo.slugs import find_resource
+from src.services.seo.slugs import find_resource, resource_available
 
 FEED_LIMIT = 50
 LLMS_LIMIT = 500
@@ -525,7 +525,7 @@ async def feed_data(
         items = [_course_entry(c, authors.get(c.course_uuid, [])) for c in courses]
         if kind == "org":
             # New learning paths and podcasts belong in "what's new" too.
-            if feature_indexable(seo, "paths"):
+            if resource_available("path") and feature_indexable(seo, "paths"):
                 paths = (
                     await db_session.execute(
                         select(Path)
@@ -645,7 +645,7 @@ async def llms_data(request: Request, db_session: AsyncSession, org_slug: str, f
         course_items.append(entry)
 
     paths = []
-    if feature_indexable(seo, "paths"):
+    if resource_available("path") and feature_indexable(seo, "paths"):
         rows = (
             await db_session.execute(
                 select(Path).where(Path.org_id == org.id, Path.public == True, Path.published == True).order_by(Path.id).limit(LLMS_LIMIT)  # noqa: E712
@@ -693,7 +693,7 @@ async def llms_data(request: Request, db_session: AsyncSession, org_slug: str, f
         communities.append(entry)
 
     folders = []
-    if feature_indexable(seo, "library"):
+    if resource_available("folder") and feature_indexable(seo, "library"):
         rows = (
             await db_session.execute(select(Folder).where(Folder.org_id == org.id, Folder.public == True).order_by(Folder.id).limit(LLMS_LIMIT))  # noqa: E712
         ).scalars().all()

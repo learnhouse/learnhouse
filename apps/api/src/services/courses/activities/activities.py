@@ -35,7 +35,7 @@ from src.services.courses.activities.play_link import (
     play_is_available,
 )
 from src.security.rbac import check_resource_access, AccessAction
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.services.courses.activities.versioning import create_activity_version
 from src.services.courses.activities.comment_marks import strip_comment_marks
 from src.services.courses.activities.utils import track_activity_created

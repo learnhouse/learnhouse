@@ -15,7 +15,6 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
-import LibraryBlock from './Extensions/Library/LibraryBlock'
 import QuizBlock from './Extensions/Quiz/QuizBlock'
 import { plusExtensions } from '@components/Objects/Editor/Extensions/Plus'
 import { getLinkExtension } from './EditorConf'
@@ -26,10 +25,9 @@ import Buttons from './Extensions/Buttons/Buttons'
 import Flipcard from './Extensions/Flipcard/Flipcard'
 import FlipcardGrid from './Extensions/Flipcard/FlipcardGrid'
 import Scenarios from './Extensions/Scenarios/Scenarios'
-import { experienceExtensions } from './Extensions/Experiences/extensions'
 import CodePlayground from './Extensions/CodePlayground/CodePlayground'
 import UserBlock from './Extensions/Users/UserBlock'
-import MagicBlock from './Extensions/MagicBlocks/MagicBlock'
+import MagicBlock from '@components/Objects/Editor/Extensions/MagicBlocks/MagicBlock'
 import Callout from './Extensions/Callout/Callout'
 import ConditionalBlock from './Extensions/Dynamic/ConditionalBlock'
 import DynamicVariable from './Extensions/Dynamic/DynamicVariable'
@@ -98,10 +96,6 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
         editable: false,
         activity: activity,
       }),
-      LibraryBlock.configure({
-        editable: false,
-        activity: activity,
-      }),
       QuizBlock.configure({
         editable: false,
         activity: activity,
@@ -150,7 +144,6 @@ function EditorPreview({ content, activity }: EditorPreviewProps) {
         editable: false,
         activity: activity,
       }),
-      ...experienceExtensions({ editable: false, activity }),
       CodePlayground.configure({
         editable: false,
         activity: activity,

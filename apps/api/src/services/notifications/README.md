@@ -21,7 +21,6 @@ One inbox per person, two bells:
 | EE feature emitters | `ee/services/notification_hooks.py` |
 | Realtime (SSE over Redis pub/sub) | `realtime.py`, `GET /notifications/stream` |
 | Email digest (daily / weekly, important unread only) | `digest.py` |
-| Agent tools (own inbox, routing) | `src/services/ai/tools/notifications.py` |
 | Web | `apps/web/components/Notifications/*`, `lib/notifications/*` |
 
 ## What every notification carries

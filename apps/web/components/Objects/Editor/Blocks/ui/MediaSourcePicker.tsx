@@ -14,8 +14,8 @@ import { MediaKind, acceptFor, formatBytes, formatHint } from '../media/mediaKin
 import type { UploadTask } from '../media/uploadStore'
 import { uploadErrorText } from '../media/uploadMessages'
 import { BLOCK_TONE, FIELD_CLASS, type BlockTone } from './BlockChrome'
-import { LibraryPickerButton } from './LibraryPicker'
-import type { SelectedResource } from '@components/Dashboard/Library/ResourcePicker'
+import { LibraryPickerButton } from '@ee/components/Objects/Editor/Blocks/ui/LibraryPicker'
+import type { SelectedResource } from '@ee/components/Dashboard/Library/ResourcePicker'
 
 interface MediaSourcePickerProps {
   kind: MediaKind

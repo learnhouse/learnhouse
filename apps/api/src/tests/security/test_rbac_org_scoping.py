@@ -11,12 +11,10 @@ from datetime import datetime
 import pytest
 from fastapi import HTTPException
 
-from src.db.folders.folders import FolderCreate
 from src.db.roles import Role, RoleTypeEnum
 from src.db.user_organizations import UserOrganization
 from src.db.users import PublicUser, User, UserUpdate
 from src.security.rbac.rbac import authorization_verify_based_on_roles
-from src.services.folders.folders import create_folder
 from src.services.users.users import update_user
 from src.tests.conftest import ADMIN_RIGHTS
 
@@ -103,31 +101,6 @@ class TestUserTarget:
         assert await authorization_verify_based_on_roles(
             mock_request, admin_user.id, "update", member.user_uuid, db
         ) is True
-
-
-class TestPlaceholderCreate:
-    async def test_admin_elsewhere_cannot_create_in_org_they_only_learn_in(
-        self, db, org, outsider_admin, mock_request
-    ):
-        with pytest.raises(HTTPException) as exc:
-            await create_folder(
-                mock_request, FolderCreate(name="f", org_id=org.id), outsider_admin, db
-            )
-        assert exc.value.status_code == 403
-
-    async def test_admin_elsewhere_can_create_in_their_own_org(
-        self, db, other_org, outsider_admin, mock_request
-    ):
-        folder = await create_folder(
-            mock_request, FolderCreate(name="f", org_id=other_org.id), outsider_admin, db
-        )
-        assert folder.org_id == other_org.id
-
-    async def test_org_admin_can_create(self, db, org, admin_user, mock_request):
-        folder = await create_folder(
-            mock_request, FolderCreate(name="f", org_id=org.id), admin_user, db
-        )
-        assert folder.org_id == org.id
 
 
 class TestOrgResource:

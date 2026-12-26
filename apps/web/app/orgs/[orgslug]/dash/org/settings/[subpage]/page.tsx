@@ -13,7 +13,7 @@ const loading = () => <EditorSkeleton sections={2} rows={3} />
 const OrgEditGeneral = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditGeneral/OrgEditGeneral'), { loading })
 const OrgEditBranding = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditBranding/OrgEditBranding'), { loading })
 const OrgEditOther = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditOther/OrgEditOther'), { loading })
-const OrgEditAI = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditAI/OrgEditAI'), { loading })
+const OrgEditAI = dynamic(() => import('@ee/components/Dashboard/Pages/Org/OrgEditAI/OrgEditAI'), { loading })
 const OrgEditAnalytics = dynamic(() => import('@ee/components/Analytics/Settings/OrgEditAnalytics'), { loading })
 const OrgEditIntegrations = dynamic(() => import('@ee/components/Integrations/OrgEditIntegrations'), { loading })
 const OrgOverview = dynamic(() => import('@components/Dashboard/Pages/Org/OrgOverview/OrgOverview'), { loading })
@@ -25,7 +25,7 @@ const TAB_CHUNKS = [
   () => import('@components/Dashboard/Pages/Org/OrgEditGeneral/OrgEditGeneral'),
   () => import('@components/Dashboard/Pages/Org/OrgEditBranding/OrgEditBranding'),
   () => import('@components/Dashboard/Pages/Org/OrgEditOther/OrgEditOther'),
-  () => import('@components/Dashboard/Pages/Org/OrgEditAI/OrgEditAI'),
+  () => import('@ee/components/Dashboard/Pages/Org/OrgEditAI/OrgEditAI'),
   () => import('@components/Dashboard/Pages/Org/OrgOverview/OrgOverview'),
   () => import('@components/Dashboard/Pages/Org/OrgEditMenu/OrgEditMenu'),
   () => import('@components/Dashboard/Pages/Org/OrgEditDangerZone/OrgEditDangerZone'),

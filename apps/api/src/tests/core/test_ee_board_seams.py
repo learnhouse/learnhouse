@@ -10,8 +10,7 @@ and tools are exercised in ee/tests/test_board*.py.
 """
 
 from datetime import date
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException
@@ -114,62 +113,6 @@ async def test_offboarding_drops_board_membership_with_ee(db, org, other_org, re
 
 
 # ─── folders ─────────────────────────────────────────────────────────────────
-
-
-def test_folder_registry_with_and_without_ee():
-    from src.services.folders.folders import _resource_registry
-
-    assert "board_" not in _resource_registry()
-    with _with_ee():
-        assert _resource_registry()["board_"] == ("boards", StandInBoard, "board_uuid")
-
-
-async def test_board_dump_leaves_the_document_out(db, org):
-    from src.services.folders.folders import _public_resource_dump
-
-    board = await _board(db, org, uuid="board_dump", ydoc_state=b"secret")
-    with _with_ee():
-        dumped = _public_resource_dump(board)
-    assert dumped["board_uuid"] == "board_dump" and "ydoc_state" not in dumped
-
-
-async def test_folder_listing_asks_the_ee_boards_service(db, org, regular_user, mock_request):
-    from src.services.folders.folders import _can_read_item
-
-    board = await _board(db, org, uuid="board_read")
-    service = SimpleNamespace(_check_board_read=AsyncMock(return_value=True))
-    with _with_ee(**{"ee.services.boards.boards": service}):
-        assert await _can_read_item(mock_request, regular_user, db, "boards", board, "board_read") is True
-        service._check_board_read.side_effect = HTTPException(status_code=403, detail="2FA required")
-        assert await _can_read_item(mock_request, regular_user, db, "boards", board, "board_read") is False
-    assert service._check_board_read.await_args.kwargs == {"raise_on_deny": False}
-
-
-async def test_library_root_and_search_gate_boards_through_ee(db, org, regular_user, mock_request):
-    from src.db.folders.folder_content import FolderContent
-    from src.services.folders.folders import get_org_root_items, search_library
-
-    await _board(db, org, uuid="board_lib", ydoc_state=b"secret")
-    db.add(FolderContent(folder_id=None, resource_uuid="board_lib", org_id=org.id, position=0))
-    await db.commit()
-    org_id = str(org.id)
-
-    # Without EE a board_ uuid resolves to nothing.
-    assert await get_org_root_items(mock_request, org_id, regular_user, db) == []
-
-    hidden = SimpleNamespace(_check_board_read=AsyncMock(return_value=False))
-    with _with_ee(**{"ee.services.boards.boards": hidden}):
-        assert await get_org_root_items(mock_request, org_id, regular_user, db) == []
-        assert (await search_library(mock_request, org_id, "board_", regular_user, db))["items"] == []
-
-    shown = SimpleNamespace(_check_board_read=AsyncMock(return_value=True))
-    with _with_ee(**{"ee.services.boards.boards": shown}):
-        items = await get_org_root_items(mock_request, org_id, regular_user, db)
-        found = await search_library(mock_request, org_id, "board_", regular_user, db)
-    assert [i.resource_uuid for i in items] == ["board_lib"] and "ydoc_state" not in items[0].resource
-    assert [i["resource_uuid"] for i in found["items"]] == ["board_lib"]
-
-
 
 
 @pytest.fixture(autouse=True)

@@ -412,21 +412,6 @@ async def test_remove_comment(client, caller, db, world, admin_user):
     assert (await db.execute(select(DiscussionComment).where(DiscussionComment.id == 1))).scalars().first() is None
 
 
-async def test_remove_message_without_joining_the_conversation(client, caller, db, world, admin_user):
-    report = await _report(db, 2, "message", "message_mean")
-    caller.user = admin_user
-    with patch("src.services.messaging.messaging.realtime.publish_to_users") as publish:
-        r = await client.put(f"{B}/reports/{report.report_uuid}", json={"status": "resolved", "remove_content": True})
-    assert r.status_code == 200, r.text
-    msg = await db.get(Message, 1)
-    await db.refresh(msg)
-    assert msg.deleted_at is not None
-    assert publish.call_args.args[2]["type"] == "message.deleted"
-    # Admins were never made members of the conversation.
-    members = (await db.execute(select(ConversationMember.user_id))).scalars().all()
-    assert admin_user.id not in members
-
-
 async def test_remove_content_already_gone(client, caller, db, world, admin_user):
     gone_discussion = await _report(db, 2, "discussion", "discussion_gone")
     gone_comment = await _report(db, 2, "comment", "comment_gone")

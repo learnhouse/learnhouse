@@ -63,6 +63,8 @@ async def _validate_resource_exists_and_belongs_to_org(
         )
 
     # Import the appropriate model based on resource type
+    from src.core.ee_hooks import is_ee_available
+
     resource = None
 
     if config.resource_type == "courses":
@@ -77,11 +79,11 @@ async def _validate_resource_exists_and_belongs_to_org(
         from src.db.communities.communities import Community
         statement = select(Community).where(Community.community_uuid == resource_uuid)
         resource = (await db_session.execute(statement)).scalars().first()
-    elif config.resource_type == "folders":
+    elif config.resource_type == "folders" and is_ee_available():
         from src.db.folders.folders import Folder
         statement = select(Folder).where(Folder.folder_uuid == resource_uuid)
         resource = (await db_session.execute(statement)).scalars().first()
-    elif config.resource_type == "media":
+    elif config.resource_type == "media" and is_ee_available():
         from src.db.media.media import Media
         statement = select(Media).where(Media.media_uuid == resource_uuid)
         resource = (await db_session.execute(statement)).scalars().first()

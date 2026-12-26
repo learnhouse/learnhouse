@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastapi import HTTPException
 
-from src.db.folders.folders import Folder
+from src.db.communities.communities import Community
 from src.db.users import APITokenUser
 from src.db.courses.courses import Course
 from src.services.courses.courses import count_search_courses, search_courses
@@ -45,16 +45,16 @@ async def _make_course(db, org, *, id, name="Extra Course", course_uuid=None,
     return c
 
 
-async def _make_folder(db, org, *, id, name="Extra Folder",
-                     folder_uuid=None, public=True):
+async def _make_community(db, org, *, id, name="Extra Community",
+                     community_uuid=None, public=True):
     """Helper to insert an additional folder."""
-    f = Folder(
+    f = Community(
         id=id,
         name=name,
         description=f"Description for {name}",
         public=public,
         org_id=org.id,
-        folder_uuid=folder_uuid or f"folder_{id}",
+        community_uuid=community_uuid or f"community_{id}",
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
     )
@@ -93,16 +93,16 @@ class TestSearchAcrossOrg:
 
         assert isinstance(result, SearchResult)
         assert result.courses == []
-        assert result.folders == []
+        assert result.communities == []
         assert result.users == []
 
     @pytest.mark.asyncio
-    async def test_search_finds_folders_by_name(
+    async def test_search_finds_communities_by_name(
         self, db, org, anonymous_user, mock_request
     ):
-        await _make_folder(
+        await _make_community(
             db, org, id=70, name="Searchable Bundle",
-            folder_uuid="folder_searchable", public=True,
+            community_uuid="community_searchable", public=True,
         )
 
         with patch(
@@ -113,8 +113,8 @@ class TestSearchAcrossOrg:
                 mock_request, anonymous_user, "test-org", "Searchable", db
             )
 
-        folder_names = [f.name for f in result.folders]
-        assert "Searchable Bundle" in folder_names
+        community_names = [f.name for f in result.communities]
+        assert "Searchable Bundle" in community_names
 
     @pytest.mark.asyncio
     async def test_search_anonymous_no_users(
@@ -352,13 +352,13 @@ class TestSearchUnicodeMatching:
     """
 
     @pytest.mark.asyncio
-    async def test_search_finds_folder_with_emoji_in_name(
+    async def test_search_finds_community_with_emoji_in_name(
         self, db, org, anonymous_user, mock_request
     ):
-        await _make_folder(
+        await _make_community(
             db, org, id=71,
             name="Rocket Bundle \U0001f680",
-            folder_uuid="folder_emoji",
+            community_uuid="community_emoji",
             public=True,
         )
 
@@ -370,7 +370,7 @@ class TestSearchUnicodeMatching:
                 mock_request, anonymous_user, "test-org", "\U0001f680", db
             )
 
-        names = [f.name for f in result.folders]
+        names = [f.name for f in result.communities]
         assert "Rocket Bundle \U0001f680" in names
 
     @pytest.mark.asyncio
@@ -378,10 +378,10 @@ class TestSearchUnicodeMatching:
         self, db, org, anonymous_user, mock_request
     ):
         # Stored as NFC ("café"); user query is NFD ("cafe" + U+0301).
-        await _make_folder(
+        await _make_community(
             db, org, id=72,
             name="café club",
-            folder_uuid="folder_cafe",
+            community_uuid="community_cafe",
             public=True,
         )
 
@@ -393,7 +393,7 @@ class TestSearchUnicodeMatching:
                 mock_request, anonymous_user, "test-org", "café", db
             )
 
-        names = [f.name for f in result.folders]
+        names = [f.name for f in result.communities]
         assert "café club" in names
 
 
@@ -442,3 +442,38 @@ class TestSearchPaging:
             assert len(order_by) == 2, statement
             # The id settles ties between rows with the same name or date.
             assert ".ID" in order_by[1].split("LIMIT")[0], statement
+
+
+class TestFoldersWhereThereIsALibrary:
+    """Folder results follow the folder listing: everyone sees public ones,
+    members those opened to them, admins and allowed tokens all of them."""
+
+    async def test_folder_visibility(self, db, org, admin_user, regular_user, anonymous_user, mock_request):
+        from sqlmodel import select
+
+        from src.db.folders.folders import Folder
+
+        now = str(datetime.now())
+        for uuid, public in (("folder_open", True), ("folder_mine", False), ("folder_closed", False)):
+            db.add(Folder(name=f"Notes {uuid}", folder_uuid=uuid, org_id=org.id, public=public, creation_date=now, update_date=now))
+        await db.commit()
+        library = SimpleNamespace(
+            accessible_folder_ids_select=lambda org_id, user_id: select(Folder.id).where(Folder.folder_uuid != "folder_closed")
+        )
+
+        def token(**rights):
+            return APITokenUser(id=9, org_id=org.id, token_name="t", created_by_user_id=1, rights=rights)
+
+        read = {"action_read": True, "action_create": False, "action_update": False, "action_delete": False}
+
+        async def found(user):
+            results = await search_across_org(mock_request, user, org.slug, "Notes", db)
+            return {f.folder_uuid.removeprefix("folder_") for f in results.folders}
+
+        with patch("src.core.ee_hooks.get_ee_module", new={"ee.services.folders.folders": library}.get):
+            assert await found(anonymous_user) == {"open"}
+            assert await found(regular_user) == {"open", "mine"}
+            assert await found(admin_user) == {"open", "mine", "closed"}
+            assert await found(token(search=read)) == {"open"}
+            assert await found(token(search=read, folders=read, communities=read)) == {"open", "mine", "closed"}
+        assert await found(admin_user) == set()

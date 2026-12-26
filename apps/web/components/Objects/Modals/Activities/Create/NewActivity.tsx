@@ -7,7 +7,7 @@ import EmbedModal from './NewActivityModal/EmbedActivityModal'
 import VideoModal from './NewActivityModal/VideoActivityModal'
 import DocumentPdfModal from './NewActivityModal/DocumentActivityModal'
 import Assignment from './NewActivityModal/AssignmentActivityModal'
-import ResourceModal from './NewActivityModal/ResourceActivityModal'
+import ResourceModal from '@ee/components/Objects/Modals/Activities/Create/NewActivityModal/ResourceActivityModal'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useTranslation } from 'react-i18next'
 import { ModalChoice, ModalChoices, type ChoicePattern, type ChoiceTone } from '@components/Objects/StyledElements/Modal/ModalChoices'
@@ -16,6 +16,7 @@ import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/Upg
 import { getOptionalFeatureState } from '@services/features/optionalFeatures'
 import { getDeploymentMode } from '@services/config/config'
 import type { PlanLevel } from '@services/plans/plans'
+import { isFeatureAvailable } from '@services/plans/plans'
 
 // Live sessions and SCORM authoring live in the Enterprise (ee) package (`@ee` resolves to a
 // no-op stub in open-source builds); load it lazily (the card is also
@@ -166,7 +167,8 @@ function NewActivityModal({
   const playsHidden = plays.status === 'off' || (playsLocked && getDeploymentMode() === 'oss')
 
   const visibleActivityTypes = [
-    ...activityTypes,
+    // A shared resource comes from the library.
+    ...activityTypes.filter((a) => a.key !== 'resource' || isFeatureAvailable('folders')),
     ...(liveSessionsEnabled ? [liveSessionActivityType] : []),
     ...(scormEnabled ? [scormActivityType] : []),
     ...(!playsHidden ? [playActivityType] : []),

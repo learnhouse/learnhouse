@@ -9,8 +9,6 @@ import { OrgContext } from '@components/Contexts/OrgContext'
 import { SessionContext } from '@components/Contexts/LHSessionContext'
 import { LearnHouseInternalContext, useLearnHouseInternal } from './context'
 import { LearnHouseProvider, useLearnHouseDefaults } from './provider'
-import { normalizeSiteUrl, runtime } from './runtime'
-import { hasLibraryResource, useOrgSlug } from './orgSlug'
 import { Completion } from './completion'
 import { useActivitySource } from './data'
 import { PortalContainerContext } from './portal'
@@ -107,13 +105,7 @@ function ActivityView(props: LearnHouseActivityProps) {
   const source = useActivitySource(props)
   const { activity, course } = source
 
-  // Library resources link to and frame the LearnHouse site: the provider's
-  // siteUrl, else this activity's. Their addresses carry the org's slug.
-  if (!runtime.siteUrl && props.siteUrl) runtime.siteUrl = normalizeSiteUrl(props.siteUrl)
-  const showsResource = useMemo(() => hasLibraryResource(activity?.content), [activity?.content])
-  const needsOrgSlug = !!runtime.siteUrl && showsResource
-  const orgSlug = useOrgSlug(internal.client, source.org?.org_uuid, needsOrgSlug)
-  const org = useMemo(() => (orgSlug ? { ...source.org, slug: orgSlug } : source.org), [source.org, orgSlug])
+  const org = source.org
 
   const isAssignment = activity?.activity_type === 'TYPE_ASSIGNMENT'
   // Completion is saved for a signed-in learner on activities that came from

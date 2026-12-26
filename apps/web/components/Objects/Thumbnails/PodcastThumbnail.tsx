@@ -12,7 +12,7 @@ import { usePodcastPlayer } from '@components/Contexts/PodcastPlayerContext'
 import AuthenticatedClientElement from '@components/Security/AuthenticatedClientElement'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
-import { useSeen } from '@components/Objects/Paths/PathTrack'
+import { useSeen } from '@components/Hooks/useSeen'
 import { Equalizer, formatEpisodeDate, isWithinWeek, latestEpisode, podcastCover } from '@components/Objects/Podcasts/podcastUi'
 import {
   DropdownMenu,

@@ -14,7 +14,7 @@ const DocumentPdfActivity = lazy(() => import('@components/Objects/Activities/Do
 const AssignmentStudentActivity = lazy(() => import('@components/Objects/Activities/Assignment/AssignmentStudentActivity'))
 const MarkdownActivity = lazy(() => import('@components/Objects/Activities/Markdown/MarkdownActivity'))
 const EmbedActivity = lazy(() => import('@components/Objects/Activities/Embed/EmbedActivity'))
-const ResourceActivity = lazy(() => import('@components/Objects/Activities/Resource/ResourceActivity'))
+const ResourceActivity = lazy(() => import('@ee/components/Objects/Activities/Resource/ResourceActivity'))
 const ScormActivity = lazy(() => import('@ee/components/Activities/ScormActivity'))
 const LiveSessionActivity = lazy(() => import('@ee/components/LiveSessions/LiveSessionActivity'))
 const PlayActivity = lazy(() => import('@ee/components/Plays/course/PlayActivity'))

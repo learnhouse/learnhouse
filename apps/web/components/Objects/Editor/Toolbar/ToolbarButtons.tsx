@@ -56,7 +56,9 @@ import { useDynamicLookups } from '../Extensions/Dynamic/useDynamicLookups'
 import { useTaggableCommunities } from '@components/Objects/Communities/Tags/communityTags'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
 
-const ExperiencesGallery = dynamic(() => import('../Extensions/Experiences/ExperiencesGallery'), { ssr: false })
+import { hasSlashCommand } from '../Extensions/SlashCommands/slashCommandsConfig'
+
+const ExperiencesGallery = dynamic(() => import('@components/Objects/Editor/Extensions/Experiences/ExperiencesGallery'), { ssr: false })
 
 // The Experiences button: a gallery of the interactive blocks (Scenarios,
 // Flashcards, Sort it, Sequence…). Picking one inserts it, filled in.
@@ -386,13 +388,15 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
       variant: 'editor-tool-btn-document',
       onSelect: insertBlock({ type: 'blockPDF' })
     },
-    {
-      key: 'library',
-      label: t('editor.blocks.library'),
-      icon: <Books size={15} weight="fill" />,
-      variant: 'editor-tool-btn-document',
-      onSelect: insertBlock({ type: 'blockLibrary' })
-    }
+    ...(hasSlashCommand('library')
+      ? [{
+          key: 'library',
+          label: t('editor.blocks.library'),
+          icon: <Books size={15} weight="fill" />,
+          variant: 'editor-tool-btn-document',
+          onSelect: insertBlock({ type: 'blockLibrary' })
+        }]
+      : []),
   ]
 
   const embedItems: ToolbarMenuItem[] = [
@@ -745,25 +749,27 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
       {showCustomVariables && (
         <CustomVariablesModal onClose={() => setShowCustomVariables(false)} onInsert={insertVariable} />
       )}
-      <ToolTip content={canUseAI ? t('editor.blocks.magic_block') : t('editor.blocks.magic_block_disabled')}>
-        {canUseAI ? (
-          <div
-            className="editor-tool-btn editor-tool-btn-magic"
-            onClick={() =>
-              editor.chain().focus().insertContent({
-                type: 'blockMagic',
-              }).run()
-            }
-            aria-label={t('editor.blocks.magic_block')}
-          >
-            <Image src={lrnaiIcon} alt={t('editor.blocks.magic_block_content.title')} width={15} height={15} />
-          </div>
-        ) : (
-          <div className="editor-tool-btn editor-tool-btn-magic editor-tool-btn-magic-disabled" aria-label={t('editor.blocks.magic_block_disabled')}>
-            <Image src={lrnaiIcon} alt={t('editor.blocks.magic_block_content.title')} width={15} height={15} />
-          </div>
-        )}
-      </ToolTip>
+      {hasSlashCommand('magicBlock') && (
+        <ToolTip content={canUseAI ? t('editor.blocks.magic_block') : t('editor.blocks.magic_block_disabled')}>
+          {canUseAI ? (
+            <div
+              className="editor-tool-btn editor-tool-btn-magic"
+              onClick={() =>
+                editor.chain().focus().insertContent({
+                  type: 'blockMagic',
+                }).run()
+              }
+              aria-label={t('editor.blocks.magic_block')}
+            >
+              <Image src={lrnaiIcon} alt={t('editor.blocks.magic_block_content.title')} width={15} height={15} />
+            </div>
+          ) : (
+            <div className="editor-tool-btn editor-tool-btn-magic editor-tool-btn-magic-disabled" aria-label={t('editor.blocks.magic_block_disabled')}>
+              <Image src={lrnaiIcon} alt={t('editor.blocks.magic_block_content.title')} width={15} height={15} />
+            </div>
+          )}
+        </ToolTip>
+      )}
     </div>
   )
 })

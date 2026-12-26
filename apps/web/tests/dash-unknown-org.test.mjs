@@ -23,9 +23,9 @@ mock.module("@services/organizations/orgs", () => ({
 }));
 
 const DASH = resolve(import.meta.dir, "../app/orgs/[orgslug]/dash");
-mock.module(join(DASH, "library/client.tsx"), () => ({ default: () => null }));
+mock.module(join(DASH, "podcasts/client.tsx"), () => ({ default: () => null }));
 
-const page = await import(join(DASH, "library/page.tsx"));
+const page = await import(join(DASH, "podcasts/page.tsx"));
 
 const apiError = (status, message) => Object.assign(new Error(message), { status });
 const props = () => ({ params: Promise.resolve({ orgslug: "nope" }), searchParams: Promise.resolve({}) });
@@ -34,7 +34,7 @@ beforeEach(() => {
   lookup = async () => ({ id: 7, name: "Academy" });
 });
 
-describe("dash/library with an unknown org", () => {
+describe("dash/podcasts with an unknown org", () => {
   test("metadata and page both render the 404 page", async () => {
     lookup = async () => {
       throw apiError(404, "Organization not found");
@@ -54,7 +54,7 @@ describe("dash/library with an unknown org", () => {
 
   test("an existing org renders as before", async () => {
     const meta = await page.generateMetadata(props());
-    expect(meta.title).toBe("Library | Academy");
+    expect(meta.title).toBe("Podcasts | Academy");
     const el = await page.default(props());
     expect(el.props).toEqual({ orgslug: "nope", org_id: 7 });
   });

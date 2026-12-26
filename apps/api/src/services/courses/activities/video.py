@@ -1,7 +1,6 @@
 from typing import Literal, Optional
 import json
 import logging
-import re
 from src.db.courses.courses import Course
 from src.db.organizations import Organization
 
@@ -24,7 +23,7 @@ from uuid import uuid4
 from datetime import datetime
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.courses.activities.activities import keep_server_owned_metadata
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.services.courses.activities.utils import track_activity_created
 
 logger = logging.getLogger(__name__)
@@ -355,129 +354,6 @@ async def update_video_activity(
     return ActivityRead.model_validate(activity)
 
 
-# --------------------------------------------------------------------------
-# AI closed captions
-# --------------------------------------------------------------------------
-
-_CAPTION_LANG_RE = re.compile(r"^[A-Za-z0-9-]{2,20}$")
-MAX_CAPTION_LANGUAGES = 15
-
-
-class CaptionLanguageIn(BaseModel):
-    code: str
-    label: Optional[str] = None
-
-
-class CaptionsConfigIn(BaseModel):
-    enabled: bool = True
-    # "auto" = let the model detect the spoken language, or a specific code.
-    source_language: str = "auto"
-    languages: list[CaptionLanguageIn] = []
-
-
-async def configure_captions(
-    request: Request,
-    activity_uuid: str,
-    current_user: PublicUser | AnonymousUser,
-    db_session: AsyncSession,
-    config: CaptionsConfigIn,
-) -> dict:
-    """Persist AI-caption settings on a hosted-video activity and (when enabled)
-    enqueue generation. Instructor must have UPDATE rights on the course.
-
-    Languages may be any of the platform's available languages OR custom
-    additions; any well-formed BCP-47-ish code is accepted (the model can
-    translate to it). Returns the stored `captions` metadata block.
-    """
-    activity = (
-        await db_session.execute(select(Activity).where(Activity.activity_uuid == activity_uuid))
-    ).scalars().first()
-    if not activity:
-        raise HTTPException(status_code=404, detail="Activity not found")
-    if activity.activity_sub_type != ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED:
-        raise HTTPException(status_code=400, detail="Captions are only available for hosted videos")
-
-    course = (
-        await db_session.execute(select(Course).where(Course.id == activity.course_id))
-    ).scalars().first()
-    if not course:
-        raise HTTPException(status_code=404, detail="Course not found")
-    await check_resource_access(
-        request, db_session, current_user, course.course_uuid, AccessAction.UPDATE
-    )
-
-    # Validate + dedupe target languages.
-    seen: set[str] = set()
-    langs: list[dict] = []
-    for lang in config.languages:
-        code = (lang.code or "").strip()
-        if not _CAPTION_LANG_RE.match(code):
-            raise HTTPException(status_code=400, detail=f"Invalid language code: {lang.code!r}")
-        if code in seen:
-            continue
-        seen.add(code)
-        langs.append({"code": code, "label": (lang.label or code).strip(), "status": "queued"})
-    if len(langs) > MAX_CAPTION_LANGUAGES:
-        raise HTTPException(status_code=400, detail=f"At most {MAX_CAPTION_LANGUAGES} languages")
-    src = (config.source_language or "auto").strip()
-    if src != "auto" and not _CAPTION_LANG_RE.match(src):
-        raise HTTPException(status_code=400, detail="Invalid source language code")
-    if config.enabled and not langs:
-        raise HTTPException(status_code=400, detail="Choose at least one caption language")
-
-    # Feature + credit pre-check for immediate feedback (the job re-checks + meters).
-    if config.enabled:
-        from src.security.features_utils.usage import (
-            check_feature_enabled,
-            get_ai_credits_summary,
-        )
-        from src.security.auth import resolve_acting_user_id
-        from src.services.security.rate_limiting import enforce_ai_rate_limit
-
-        await check_feature_enabled("ai", activity.org_id, db_session)
-        from src.security.features_utils.plan_check import check_org_feature_plan
-
-        await check_org_feature_plan(activity.org_id, "ai_captions", "AI captions", db_session)
-        from src.security.features_utils.ai_features import require_ai_feature
-        await require_ai_feature("video_ai", activity.org_id, db_session, include_master=False)
-        # Each enabled save can enqueue a paid transcription job
-        enforce_ai_rate_limit(resolve_acting_user_id(current_user), activity.org_id)
-        summary = await get_ai_credits_summary(activity.org_id, db_session)
-        remaining = summary.get("remaining_credits")
-        if isinstance(remaining, (int, float)) and remaining != -1 and remaining <= 0:
-            raise HTTPException(status_code=402, detail="No AI credits remaining")
-
-    from sqlalchemy.orm.attributes import flag_modified
-
-    meta = dict(activity.extra_metadata or {})
-    captions = dict(meta.get("captions") or {})
-    captions.update({
-        "enabled": config.enabled,
-        "auto_generate": True,
-        "source_language": src,
-        "languages": langs,
-        "status": "queued" if (config.enabled and langs) else "idle",
-        "error": None,
-        "updated_at": str(datetime.now()),
-    })
-    meta["captions"] = captions
-    activity.extra_metadata = meta
-    flag_modified(activity, "extra_metadata")
-    db_session.add(activity)
-    await db_session.commit()
-
-    if config.enabled and langs:
-        try:
-            from src.services.utils.caption_jobs import enqueue as enqueue_captions
-            enqueue_captions(activity_uuid)
-        except Exception:
-            logging.getLogger(__name__).exception(
-                "Failed to enqueue captions for %s", activity_uuid
-            )
-
-    return captions
-
-
 class ChapterIn(BaseModel):
     start: float
     title: str
@@ -527,41 +403,6 @@ async def _store_chapters(activity: Activity, db_session: AsyncSession, chapters
     return current
 
 
-async def request_chapters_generation(
-    request: Request,
-    activity_uuid: str,
-    current_user: PublicUser | AnonymousUser,
-    db_session: AsyncSession,
-) -> dict:
-    """Validate and mark a hosted video for AI chapter generation from its
-    captions. The caller runs ``chapter_jobs.generate_activity_chapters``
-    afterwards. Returns the stored `chapters` metadata block."""
-    activity = await _load_video_for_update(request, activity_uuid, current_user, db_session)
-
-    from src.services.utils.chapter_jobs import pick_caption_language
-
-    if not pick_caption_language((activity.extra_metadata or {}).get("captions") or {}):
-        raise HTTPException(status_code=400, detail="Generate captions for this video first")
-
-    from src.security.features_utils.usage import (
-        check_feature_enabled,
-        get_ai_credits_summary,
-    )
-    from src.security.auth import resolve_acting_user_id
-    from src.services.security.rate_limiting import enforce_ai_rate_limit
-
-    await check_feature_enabled("ai", activity.org_id, db_session)
-    from src.security.features_utils.ai_features import require_ai_feature
-    await require_ai_feature("video_ai", activity.org_id, db_session, include_master=False)
-    enforce_ai_rate_limit(resolve_acting_user_id(current_user), activity.org_id)
-    summary = await get_ai_credits_summary(activity.org_id, db_session)
-    remaining = summary.get("remaining_credits")
-    if isinstance(remaining, (int, float)) and remaining != -1 and remaining <= 0:
-        raise HTTPException(status_code=402, detail="No AI credits remaining")
-
-    return await _store_chapters(activity, db_session, {"status": "queued", "error": None})
-
-
 async def save_chapters(
     request: Request,
     activity_uuid: str,
@@ -573,7 +414,7 @@ async def save_chapters(
     empty list clears them."""
     activity = await _load_video_for_update(request, activity_uuid, current_user, db_session)
 
-    from src.services.ai.chapters import MIN_CHAPTERS, normalize_chapters
+    from src.services.utils.video_chapters import MIN_CHAPTERS, normalize_chapters
 
     items = normalize_chapters([c.model_dump() for c in payload.items], None)
     if payload.items and not items:

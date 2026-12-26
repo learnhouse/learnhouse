@@ -114,19 +114,16 @@ def test_notify_course_content_changed_never_raises():
         ee_hooks.notify_ee_course_content_changed(7)
 
 
-def test_register_ee_platform_mcp_mounts_through_ee():
-    hooks = SimpleNamespace(register_platform_mcp=MagicMock())
+def test_register_ee_mcp_mounts_through_ee():
+    hooks = SimpleNamespace(register_mcp=MagicMock())
     app = object()
     with patch.object(ee_hooks, "get_ee_hooks", return_value=hooks):
-        ee_hooks.register_ee_platform_mcp(app)
-    hooks.register_platform_mcp.assert_called_once_with(app)
+        ee_hooks.register_ee_mcp(app)
+    hooks.register_mcp.assert_called_once_with(app)
 
 
-def test_register_ee_platform_mcp_without_ee_or_on_failure():
+def test_register_ee_mcp_without_ee():
     with patch.object(ee_hooks, "get_ee_hooks", return_value=None):
-        ee_hooks.register_ee_platform_mcp(object())
+        ee_hooks.register_ee_mcp(object())
     with patch.object(ee_hooks, "get_ee_hooks", return_value=SimpleNamespace()):
-        ee_hooks.register_ee_platform_mcp(object())
-    broken = SimpleNamespace(register_platform_mcp=MagicMock(side_effect=RuntimeError("boom")))
-    with patch.object(ee_hooks, "get_ee_hooks", return_value=broken):
-        ee_hooks.register_ee_platform_mcp(object())  # logged, never raises
+        ee_hooks.register_ee_mcp(object())

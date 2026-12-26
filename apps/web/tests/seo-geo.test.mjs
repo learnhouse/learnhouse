@@ -9,7 +9,6 @@ import { AI_ANSWER_BOTS, AI_TRAINING_BOTS, blockedAiBots, buildRobotsTxt, conten
 import { buildManifest, imageMime, shortName } from "../lib/seo/manifest.ts";
 import { canonicalQuery, communityFeedView, communityViewMetadata } from "../lib/seo/communityView.ts";
 import { THREAD_SEGMENT_RE, threadPath, threadSegment } from "../lib/seo/paths.ts";
-import { landingFaq } from "../lib/seo/landing.ts";
 import { featureIndexable, feedsEnabled, llmsEnabled } from "../lib/seo/meta.ts";
 import { threadRedirect } from "../lib/seo/legacyRedirect.ts";
 import * as ld from "../lib/seo/jsonld.ts";
@@ -23,7 +22,6 @@ function assertWellFormedXml(xml) {
   expect(res.status).toBe(0);
 }
 
-const SECRET = "Secret-Title-Never-Public";
 const media = {
   course: (o, u, f) => `https://cdn/${o}/c/${u}/${f}`,
   path: (o, u, f) => `https://cdn/${o}/p/${u}/${f}`,
@@ -484,22 +482,6 @@ describe("thread URLs", () => {
     expect(await threadRedirect("http://api/", "acme", "/community/club/4-old", fetcher, 1, { isBot: true })).toBe("/community/club/4-hello");
     expect(await threadRedirect("http://api/", "acme", "/community/club/4-hello", fetcher, 1, { isBot: true })).toBeNull();
     expect(await threadRedirect("http://api/", "acme", "/course/x", fetcher, 1, { isBot: true })).toBeNull();
-  });
-});
-
-describe("landing FAQ", () => {
-  test("visible FAQ blocks only", () => {
-    const doc = {
-      root: [
-        { type: "section", children: [{ type: "faq", props: { items: [{ question: " Q1 ", answer: "A1" }, { question: "", answer: "x" }] } }] },
-        { type: "faq", visibility: "logged_in", props: { items: [{ question: SECRET, answer: "x" }] } },
-        { type: "faq", hidden: { desktop: true, tablet: true, mobile: true }, props: { items: [{ question: SECRET, answer: "x" }] } },
-        { type: "faq", hidden: { mobile: true }, props: { items: [{ question: "Q2", answer: "A2" }] } },
-        null,
-      ],
-    };
-    expect(landingFaq(doc)).toEqual([{ question: "Q1", answer: "A1" }, { question: "Q2", answer: "A2" }]);
-    expect(landingFaq(null)).toEqual([]);
   });
 });
 

@@ -8,7 +8,7 @@ import { getUriWithOrg } from '@services/config/config'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useTranslation } from 'react-i18next'
 import { Skeleton, buttonClass } from '@/design'
-import { MessageUserButton } from '@components/Messaging/EntryButtons'
+import { MessageUserButton } from '@ee/components/Messaging/EntryButtons'
 import { DetailIcon } from '@components/Objects/Profile/profileIcons'
 import { normalizeDetails, normalizeProfile, visibleDetails } from '@/lib/profile/profile'
 

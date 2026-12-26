@@ -8,7 +8,7 @@ import { getActivityExtensions, normalizeActivityContent } from './activityExten
 import BlockThemeScope, { type BlockThemeRequest } from '@components/Objects/Activities/BlockTheme/BlockThemeScope'
 
 // Suggest an edit / give feedback / credits, on courses that take contributions.
-const ContributionLayer = dynamic(() => import('@components/Objects/Contributions/ContributionLayer'), {
+const ContributionLayer = dynamic(() => import('@ee/components/Objects/Contributions/ContributionLayer'), {
   ssr: false,
   loading: () => null,
 })

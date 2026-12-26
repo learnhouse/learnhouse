@@ -160,10 +160,10 @@ def _rotate_sessions(request: Request, response: Response, user: User) -> dict:
 async def _disconnect_ai_apps(db_session: AsyncSession, user_id: int) -> None:
     """A change to how the account signs in also signs out its AI apps; the
     member reconnects them under the new rules."""
-    from src.services.mcp.oauth import revoke_member_grants
+    from src.core.ee_hooks import revoke_ee_app_grants
 
     try:
-        await revoke_member_grants(db_session, user_id)
+        await revoke_ee_app_grants(db_session, user_id)
         await db_session.commit()
     except Exception:  # pragma: no cover - never fail the 2FA change on this
         await db_session.rollback()

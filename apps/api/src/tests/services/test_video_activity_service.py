@@ -75,7 +75,7 @@ class TestCreateVideoActivity:
 
     @pytest.mark.asyncio
     async def test_creates_video_activity_successfully(
-        self, mock_request, db, org, course, chapter, admin_user, rag_dispatch
+        self, mock_request, db, org, course, chapter, admin_user, content_queue
     ):
         with patch(
             "src.services.courses.activities.video.check_resource_access",
@@ -97,7 +97,7 @@ class TestCreateVideoActivity:
             )
 
         assert result.name == "Test Video"
-        assert rag_dispatch.call_args.args[2] is True  # transcribe only uploads
+        assert content_queue.index_activity.call_args.kwargs["transcribe"] is True  # transcribe only uploads
         assert mock_track.await_args.kwargs["event_name"] == "activity_created"
         assert mock_track.await_args.kwargs["properties"]["activity_type"] == "TYPE_VIDEO"
         assert mock_track.await_args.kwargs["properties"]["activity_uuid"] == result.activity_uuid
@@ -117,7 +117,7 @@ class TestCreateExternalVideoActivity:
 
     @pytest.mark.asyncio
     async def test_creates_external_video_activity(
-        self, mock_request, db, org, course, chapter, admin_user, rag_dispatch
+        self, mock_request, db, org, course, chapter, admin_user, content_queue
     ):
         data = ExternalVideo(
             name="YT Video",
@@ -138,4 +138,4 @@ class TestCreateExternalVideoActivity:
         assert mock_track.await_args.kwargs["event_name"] == "activity_created"
         assert mock_track.await_args.kwargs["org_id"] == course.org_id
         assert mock_track.await_args.kwargs["properties"]["activity_type"] == "TYPE_VIDEO"
-        assert rag_dispatch.call_args.args[2] is False  # transcribe only uploads
+        assert content_queue.index_activity.call_args.kwargs["transcribe"] is False  # transcribe only uploads

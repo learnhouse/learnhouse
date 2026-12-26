@@ -394,7 +394,7 @@ describe.skipIf(!authFlows)('authenticated flows', () => {
       expect(await learner.notes.listForActivity(pageActivityUuid)).toEqual([])
     })
 
-    it('reads notifications, certificates, paths, groups and the calendar', async () => {
+    it('reads notifications, certificates, groups and the calendar', async () => {
       const page = await learner.notifications.list({ limit: 5 })
       expect(Array.isArray(page.items)).toBe(true)
       const unread = await learner.notifications.unreadCount()
@@ -403,8 +403,6 @@ describe.skipIf(!authFlows)('authenticated flows', () => {
       expect((await learner.notifications.unreadCount()).unread_count).toBe(0)
       expect(Array.isArray(await learner.certificates.listMine({ orgId }))).toBe(true)
       expect(await learner.certificates.listMineForCourse(courseUuid)).toEqual([])
-      expect(Array.isArray(await learner.paths.list(orgId))).toBe(true)
-      expect(Array.isArray(await learner.paths.listMine(orgId))).toBe(true)
       const groups = await learner.usergroups.listMine(orgId)
       expect(Array.isArray(groups.member_of)).toBe(true)
       const now = new Date()

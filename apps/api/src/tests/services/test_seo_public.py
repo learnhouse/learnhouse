@@ -275,8 +275,7 @@ async def test_feed_org_lists_only_public_content(db, org, mock_request):
     await _catalog(db, org)
     data = await public.feed_data(mock_request, db, org.slug, "org")
     names = [i["name"] for i in data["items"]]
-    assert set(names) == {"Intro to Python", "Data path", "Pod"}
-    assert names[-1] == "Data path"  # oldest last
+    assert set(names) == {"Intro to Python", "Pod"}
     course = next(i for i in data["items"] if i["type"] == "course")
     assert course["authors"] == ["Ada Lovelace"] and course["image"] == "t.png"
     assert SECRET not in _dump(data)
@@ -349,15 +348,14 @@ async def test_llms_data_summary_and_full(db, org, mock_request):
     await _forum(db, org)
     short = await public.llms_data(mock_request, db, org.slug)
     assert [c["name"] for c in short["courses"]] == ["Intro to Python"] and "outline" not in short["courses"][0]
-    assert [p["name"] for p in short["paths"]] == ["Data path"]
+    assert short["paths"] == []  # paths and the library are EE-only
     assert [p["name"] for p in short["podcasts"]] == ["Pod"]
     assert [c["name"] for c in short["communities"]] == ["Club"]
-    assert [f["name"] for f in short["folders"]] == ["Shelf"]
+    assert short["folders"] == []
     full = await public.llms_data(mock_request, db, org.slug, full=True)
     outline = full["courses"][0]["outline"]
     # Only lessons anyone can open; drafts and members-only lessons aren't even named.
     assert [a["name"] for a in outline] == ["Open lesson", "Video lesson"]
-    assert full["paths"][0]["courses"][0]["name"] == "Intro to Python"
     assert full["podcasts"][0]["episodes"][0]["title"] == "Ep 1"
     assert full["communities"][0]["threads"][0]["answered"] is True
     assert SECRET not in _dump(full)
@@ -388,7 +386,7 @@ async def test_sold_course_has_no_public_lessons(db, org, mock_request):
 # ─── Markdown alternates ────────────────────────────────────────────────────
 
 
-async def test_markdown_course_activity_path_podcast(db, org, mock_request):
+async def test_markdown_course_activity_podcast(db, org, mock_request):
     await _catalog(db, org)
     course = await public.markdown_data(mock_request, db, org.slug, "course", "intro-to-python")
     assert course["course"]["name"] == "Intro to Python" and len(course["course"]["outline"]) == 2
@@ -399,11 +397,9 @@ async def test_markdown_course_activity_path_podcast(db, org, mock_request):
     for sub in ("draft", "members", "nope"):
         with pytest.raises(HTTPException):
             await public.markdown_data(mock_request, db, org.slug, "activity", "intro-to-python", sub)
-    path = await public.markdown_data(mock_request, db, org.slug, "path", "data-path")
-    assert path["path"]["courses"][0]["name"] == "Intro to Python"
     pod = await public.markdown_data(mock_request, db, org.slug, "podcast", "pod")
     assert pod["podcast"]["episodes"][0]["title"] == "Ep 1"
-    for rtype, key in (("course", "course_private"), ("path", "path_2"), ("podcast", "podcast_2"), ("nope", "x")):
+    for rtype, key in (("course", "course_private"), ("path", "data-path"), ("podcast", "podcast_2"), ("nope", "x")):
         with pytest.raises(HTTPException):
             await public.markdown_data(mock_request, db, org.slug, rtype, key)
     await _seo(db, org, indexable_features={"activities": False})
@@ -516,7 +512,7 @@ async def test_sitemap_threads_pages_switches_and_paywalls(db, org, mock_request
     data = await seo_service.sitemap_data(db, org.slug)
     assert [d["key"] for d in data["discussions"]] == [f"{f.question.id}-how-do-payouts-work"]
     assert data["discussions"][0]["replies"] == 2
-    assert [p["key"] for p in data["pages"]] == ["about"]
+    assert data["pages"] == []  # the website builder is EE-only
     assert [a["key"] for a in data["activities"]] == ["open", "video"]
     assert data["org"]["features"] == {"live": True, "newsletters": True, "pages": True, "store": True}
     assert SECRET not in _dump(data)
@@ -783,3 +779,61 @@ async def test_handle_event_default_session_and_missing_org(db, org):
          patch("src.services.seo.indexnow._paths_for_event", AsyncMock(return_value=["/x"])):
         # Default session factory; the org row is gone: nothing sent.
         assert await indexnow.handle_event("course_published", 999, {}, None, _Client()) is False
+
+
+# ── paths, library folders and pages, where the install has them ─────────
+
+
+@pytest.fixture
+async def catalog(db, org):
+    """One public and one hidden path, folder and page around two courses."""
+    shown, draft = await _add(db, _course(org), _course(org, SECRET, "course_draft", published=False))
+    path, _ = await _add(
+        db,
+        Path(name="Become a dev", path_uuid="path_a", org_id=org.id, public=True, published=True, creation_date=NOW, update_date=NOW),
+        Path(name=SECRET, path_uuid="path_b", org_id=org.id, public=True, published=True, seo={"robots_noindex": True}, creation_date=NOW, update_date=NOW),
+    )
+    await _add(
+        db,
+        PathCourse(path_id=path.id, course_id=shown.id, org_id=org.id, position=1, required=True, creation_date=NOW, update_date=NOW),
+        PathCourse(path_id=path.id, course_id=draft.id, org_id=org.id, position=2, required=False, creation_date=NOW, update_date=NOW),
+        Folder(name="Handouts", folder_uuid="folder_a", org_id=org.id, public=True, creation_date=NOW, update_date=NOW),
+        Folder(name=SECRET, folder_uuid="folder_b", org_id=org.id, public=False, creation_date=NOW, update_date=NOW),
+        LandingPage(page_uuid="page_a", org_id=org.id, slug="about", title="About", published={"page": {}}, creation_date=NOW, update_date=NOW),
+        LandingPage(page_uuid="page_b", org_id=org.id, slug="hidden", title=SECRET, published={"page": {"noindex": True}}, creation_date=NOW, update_date=NOW),
+    )
+    await _seo(db, org, llms_enabled=True, llms_full_enabled=True)
+    return path
+
+
+@pytest.mark.parametrize("has_them", [True, False])
+async def test_optional_content_is_listed_only_where_it_exists(db, org, mock_request, catalog, has_them):
+    with patch("src.services.seo.slugs.is_ee_available", return_value=has_them), \
+         patch("src.services.seo.seo.is_ee_available", return_value=has_them):
+        feed = await public.feed_data(mock_request, db, org.slug, "org")
+        llms = await public.llms_data(mock_request, db, org.slug, full=True)
+        sitemap = await seo_service.sitemap_data(db, org.slug)
+        assert SECRET not in json.dumps([feed, llms, sitemap], default=str)
+        assert [i["name"] for i in feed["items"] if i["type"] == "path"] == (["Become a dev"] if has_them else [])
+        assert [f["name"] for f in llms["folders"]] == (["Handouts"] if has_them else [])
+        assert [p["name"] for p in sitemap.get("pages", [])] == (["About"] if has_them else [])
+        assert [p["name"] for p in llms["paths"]] == (["Become a dev"] if has_them else [])
+        if has_them:
+            assert [c["name"] for c in llms["paths"][0]["courses"]] == ["Intro to Python"]
+            page = await public.markdown_data(mock_request, db, org.slug, "path", llms["paths"][0]["key"])
+            assert [c["name"] for c in page["path"]["courses"]] == ["Intro to Python"]
+        for key in ("path_b",) if has_them else ("path_a", "path_b"):
+            with pytest.raises(HTTPException) as missing:
+                await public.markdown_data(mock_request, db, org.slug, "path", key)
+            assert missing.value.status_code in (400, 404)
+
+
+async def test_a_path_follows_its_own_rules(db, org, mock_request, catalog, admin_user):
+    service = SimpleNamespace(
+        _require_view=AsyncMock(side_effect=[None, HTTPException(status_code=403)]), _require_manage=AsyncMock(),
+    )
+    with patch("importlib.import_module", return_value=service):
+        assert await seo_service._can_read(mock_request, db, admin_user, "path", catalog) is True
+        assert await seo_service._can_read(mock_request, db, admin_user, "path", catalog) is False
+        await seo_service.require_edit(mock_request, db, admin_user, "path", catalog)
+    service._require_manage.assert_awaited_once_with(admin_user, org.id, db, "action_update")

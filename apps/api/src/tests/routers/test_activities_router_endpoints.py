@@ -344,18 +344,6 @@ class TestVideoUpdates:
             resp = await client.put(f"{BASE}/external_video/activity_test", json={"type": "dailymotion"})
         assert resp.status_code == 422
 
-    async def test_configure_captions(self, client):
-        stored = {"enabled": True, "languages": [{"code": "fr"}]}
-        with _mock("configure_captions", return_value=stored) as svc:
-            resp = await client.post(
-                f"{BASE}/video/activity_test/captions",
-                json={"enabled": True, "languages": [{"code": "fr"}]},
-            )
-
-        assert resp.status_code == 200
-        assert resp.json() == stored
-        config = svc.await_args.args[4]
-        assert [lang.code for lang in config.languages] == ["fr"]
 
     async def test_set_video_thumbnail(self, client, activity_read):
         with _mock("set_video_thumbnail", return_value=activity_read) as svc:

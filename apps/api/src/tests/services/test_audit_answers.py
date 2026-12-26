@@ -5,6 +5,7 @@ verdict rules: a missing answer key must produce "no verdict", never "wrong", an
 questions the graders refuse to auto-score must be excluded from the score rather than
 counted as failures.
 """
+from src.db.courses.assignments import AssignmentTaskTypeEnum
 from src.services.audit.answers import (
     MAX_ITEMS,
     MAX_TEXT,
@@ -315,3 +316,7 @@ class TestHelpers:
         assert judge0_language_name(9999) == "Language 9999"
         assert judge0_language_name(None) is None
         assert judge0_language_name("nope") is None
+
+
+def test_a_task_type_reads_the_same_as_an_enum_or_a_string():
+    assert task_type_label(AssignmentTaskTypeEnum.QUIZ) == task_type_label("QUIZ")

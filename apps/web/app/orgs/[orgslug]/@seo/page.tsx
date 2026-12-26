@@ -1,8 +1,8 @@
 import { SeoScripts } from '@components/SEO/SeoScripts'
 import { getSeoContext } from '@/lib/seo/context.server'
 import { faqJsonLd, organizationJsonLd, websiteJsonLd } from '@/lib/seo/jsonld'
-import { landingFaq } from '@/lib/seo/landing'
-import { fetchPublishedLanding } from '@/lib/seo/landingData.server'
+import { landingFaq } from '@ee/lib/seo/landing'
+import { fetchPublishedLanding } from '@ee/lib/seo/landingData.server'
 
 /** Home: the organization entity every other page links to, and the site. */
 export default async function HomeSeo({ params }: { params: Promise<{ orgslug: string }> }) {

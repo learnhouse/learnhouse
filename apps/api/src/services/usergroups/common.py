@@ -14,8 +14,8 @@ Plans
 Basic groups (manual members, access with dates, membership expiry, join
 codes, CSV import, bulk tools, progress, history) follow the existing
 ``usergroups`` gate (Standard). Smart rules, nesting, managers, the group
-space and messaging are ``usergroups_advanced`` (Pro). OSS and EE installs
-are not plan-gated (``check_org_plan`` bypasses them).
+space and messaging are ``usergroups_advanced`` (Pro) and come from
+:func:`advanced_groups`: without it a group has none of them.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ from fastapi import HTTPException, Request
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.ee_hooks import audit_event
-from src.db.usergroup_extras import UserGroupEvent, UserGroupManager
+from src.core.ee_hooks import audit_event, get_ee_module
+from src.db.usergroup_extras import UserGroupEvent
 from src.db.usergroups import UserGroup
 from src.security.features_utils.plans import FEATURE_PLAN_REQUIREMENTS
 from src.db.users import AnonymousUser, APITokenUser, InternalUser, BackofficeAPITokenUser
@@ -48,8 +48,6 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 }
 
 Capability = Literal["view", "members", "progress", "post", "admin"]
-_MANAGER_FLAG = {"members": "can_manage_members", "progress": "can_view_progress", "post": "can_post"}
-MAX_DEPTH = 5
 
 
 def utcnow() -> datetime:
@@ -147,9 +145,16 @@ async def org_groups(db: AsyncSession, org_id: int) -> list[UserGroup]:
 # ── plans ───────────────────────────────────────────────────────────────
 
 
+def advanced_groups():
+    """Smart rules, nesting and managers, or None on an install without them."""
+    return get_ee_module("ee.services.usergroups.advanced")
+
+
 async def advanced_enabled(db: AsyncSession, org_id: int) -> bool:
     from src.security.features_utils.plan_check import check_org_plan
 
+    if advanced_groups() is None:
+        return False
     try:
         return bool(await check_org_plan(org_id, ADVANCED_PLAN, "Advanced user groups", db, feature="usergroups_advanced"))
     except HTTPException:
@@ -159,6 +164,8 @@ async def advanced_enabled(db: AsyncSession, org_id: int) -> bool:
 async def require_advanced(db: AsyncSession, org_id: int, feature: str) -> None:
     from src.security.features_utils.plan_check import check_org_plan
 
+    if advanced_groups() is None:
+        raise HTTPException(status_code=403, detail=f"{feature}: not available on this install")
     await check_org_plan(org_id, ADVANCED_PLAN, feature, db, feature="usergroups_advanced")
 
 
@@ -201,63 +208,15 @@ async def require_org_admin(request: Optional[Request], db: AsyncSession, user: 
                      db_session=db, org_id=org_id)
 
 
-async def ancestor_ids(db: AsyncSession, group: UserGroup) -> list[int]:
-    """Parents of a group, nearest first (bounded, loop-safe)."""
-    out: list[int] = []
-    seen = {group.id}
-    parent_id = group.parent_id
-    while parent_id and parent_id not in seen and len(out) < MAX_DEPTH * 2:
-        out.append(parent_id)
-        seen.add(parent_id)
-        parent = await db.get(UserGroup, parent_id)
-        if parent is None or parent.org_id != group.org_id:
-            break
-        parent_id = parent.parent_id
-    return out
-
-
-async def manager_rows(db: AsyncSession, user_id: int, org_id: int) -> list[UserGroupManager]:
-    return list((await db.execute(
-        select(UserGroupManager).where(UserGroupManager.user_id == user_id, UserGroupManager.org_id == org_id)
-    )).scalars().all())
-
-
 async def managed_group_ids(db: AsyncSession, user_id: int, org_id: int, capability: Capability = "view") -> set[int]:
     """Groups a person manages (directly or as manager of an ancestor)."""
-    rows = await manager_rows(db, user_id, org_id)
-    flag = _MANAGER_FLAG.get(capability)
-    roots = {r.usergroup_id for r in rows if flag is None or getattr(r, flag)}
-    if not roots:
-        return set()
-    groups = await org_groups(db, org_id)
-    children: dict[int, list[int]] = {}
-    for g in groups:
-        if g.parent_id:
-            children.setdefault(g.parent_id, []).append(g.id)  # type: ignore[arg-type]
-    out, stack = set(), list(roots)
-    while stack:
-        gid = stack.pop()
-        if gid in out:
-            continue
-        out.add(gid)
-        stack.extend(children.get(gid, []))
-    return out
+    advanced = advanced_groups()
+    return await advanced.managed_group_ids(db, user_id, org_id, capability) if advanced is not None else set()
 
 
 async def manager_can(db: AsyncSession, user: Any, group: UserGroup, capability: Capability) -> bool:
-    uid = person_id(user)
-    if capability == "admin" or uid is None:
-        return False
-    if not await advanced_enabled(db, group.org_id):
-        return False
-    from src.db.user_organizations import UserOrganization
-
-    member = (await db.execute(select(UserOrganization.id).where(
-        UserOrganization.user_id == uid, UserOrganization.org_id == group.org_id
-    ))).first()
-    if member is None:
-        return False
-    return group.id in await managed_group_ids(db, uid, group.org_id, capability)
+    advanced = advanced_groups()
+    return advanced is not None and await advanced.manager_can(db, user, group, capability)
 
 
 async def require_group_access(request: Optional[Request], db: AsyncSession, user: Any, group: UserGroup,

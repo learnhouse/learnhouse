@@ -69,20 +69,20 @@ import { withNextParam } from '@/lib/auth/nextParam'
 import { lazyPreload } from '@/lib/lazyPreload'
 // A tiny context provider around the whole page: loaded with it, never lazily
 // (as a lazy boundary it swapped the loaded page for a spinner).
-import AIChatBotProvider from '@components/Contexts/AI/AIChatBotContext'
+import AIChatBotProvider from '@ee/components/Contexts/AI/AIChatBotContext'
 const Canva = lazyPreload(() => import('@components/Objects/Activities/DynamicCanva/DynamicCanva'))
 const loadVideoActivity = () => import('@components/Objects/Activities/Video/Video')
 const VideoActivity = lazyPreload(loadVideoActivity)
 const DocumentPdfActivity = lazyPreload(() => import('@components/Objects/Activities/DocumentPdf/DocumentPdf'))
 const AssignmentStudentActivity = lazyPreload(() => import('@components/Objects/Activities/Assignment/AssignmentStudentActivity'))
-const loadAIActivityAsk = () => import('@components/Objects/Activities/AI/AIActivityAsk')
+const loadAIActivityAsk = () => import('@ee/components/Objects/Activities/AI/AIActivityAsk')
 const AIActivityAsk = lazyPreload(loadAIActivityAsk)
 const AISidePanelContentWrapper = lazyPreload(() => loadAIActivityAsk().then(mod => ({ default: mod.AISidePanelContentWrapper })))
 const AISidePanelInline = lazyPreload(() => loadAIActivityAsk().then(mod => ({ default: mod.AISidePanelInline })))
 const ScormActivity = lazyPreload(() => import('@ee/components/Activities/ScormActivity'))
 const MarkdownActivity = lazyPreload(() => import('@components/Objects/Activities/Markdown/MarkdownActivity'))
 const EmbedActivity = lazyPreload(() => import('@components/Objects/Activities/Embed/EmbedActivity'))
-const ResourceActivity = lazyPreload(() => import('@components/Objects/Activities/Resource/ResourceActivity'))
+const ResourceActivity = lazyPreload(() => import('@ee/components/Objects/Activities/Resource/ResourceActivity'))
 const LiveSessionActivity = lazyPreload(() => import('@ee/components/LiveSessions/LiveSessionActivity'))
 const PlayActivity = lazyPreload(() => import('@ee/components/Plays/course/PlayActivity'))
 

@@ -79,8 +79,6 @@ filterwarnings = [
 source = ["src"]
 omit = [
     "src/tests/*",
-    "src/services/ai/*",
-    "src/routers/ai/*",
     "src/routers/code_execution.py",
     "src/routers/stream.py",
 ]

@@ -26,7 +26,7 @@ from src.core.ee_hooks import (
     notify_ee_course_content_changed,
 )
 from src.security.rbac import check_resource_access, AccessAction
-from src.services.ai.rag.queue import enqueue_course, index_course
+from src.services.content_index import enqueue_course, index_course
 from src.services.courses.drip import apply_drip_to_chapters
 from src.services.courses.emojis import emoji_of
 from src.services.courses.locks import (

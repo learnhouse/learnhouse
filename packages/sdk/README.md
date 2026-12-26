@@ -18,7 +18,7 @@ npm install @learnhouse/sdk
 | --- | --- |
 | Content | `orgs`, `courses`, `chapters`, `activities`, `search`, `podcasts`, `instance`, `media` |
 | Accounts | `auth` (login, two-factor, Google, signup, email verification, magic links, password reset, refresh, logout), `auth.mfa`, `users` (profile, avatar, password, preferences) |
-| Learning | `trail` (enroll, complete, `getCourseProgress`), `assignments` (answers, file uploads, submit, grade, retry), `certificates` (mine, verify), `paths`, `notes`, `calendar` |
+| Learning | `trail` (enroll, complete, `getCourseProgress`), `assignments` (answers, file uploads, submit, grade, retry), `certificates` (mine, verify), `paths` (Enterprise), `notes`, `calendar` |
 | Community | `communities`, `discussions` (post, reply, vote, react), `notifications` (inbox, push devices), `usergroups` |
 | Server | `admin` (provision users, enrollments, progress, certificates, groups, magic links, user tokens), `embed` (embed sessions) |
 | AI | `agent` (Agent API, Enterprise) |

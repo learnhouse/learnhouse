@@ -7,6 +7,7 @@ failure, even when the refund itself fails. The handlers are called directly
 with an authorized admin, and Redis (the owner claim) is disabled.
 """
 
+from contextlib import nullcontext
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
@@ -25,15 +26,6 @@ from src.services.courses.migration.models import (
 def no_redis():
     with patch.object(mig, "get_redis_client", return_value=None):
         yield
-
-
-@pytest.fixture
-def ai_gates():
-    """Rate limit and credit reservation pass; refunds are observed."""
-    refund = MagicMock()
-    with patch.object(mig, "enforce_ai_rate_limit"), patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()
-    ), patch("src.security.features_utils.usage.refund_ai_credit", new=refund):
-        yield refund
 
 
 class TestValueErrorMapping:
@@ -69,43 +61,6 @@ class TestUpload:
         assert exc.value.status_code == 400
         assert exc.value.detail == "Invalid file type: .exe"
         assert isinstance(exc.value.__cause__, ValueError)
-
-
-class TestSuggestRefunds:
-    def _body(self) -> SuggestStructureRequest:
-        return SuggestStructureRequest(
-            temp_id=str(uuid4()), course_name="Course", description="d"
-        )
-
-    async def test_unexpected_error_refunds_and_propagates(
-        self, db, org, admin_role, admin_user, no_redis, mock_request, ai_gates
-    ):
-        with patch.object(
-            mig, "suggest_structure", new=AsyncMock(side_effect=RuntimeError("llm down"))
-        ):
-            with pytest.raises(RuntimeError, match="llm down"):
-                await mig.api_suggest_structure(
-                    mock_request, org.id, self._body(), admin_user, db
-                )
-
-        ai_gates.assert_called_once_with(org.id, 1)
-
-    async def test_failing_refund_does_not_mask_the_original_error(
-        self, db, org, admin_role, admin_user, no_redis, mock_request, ai_gates
-    ):
-        ai_gates.side_effect = RuntimeError("redis gone")
-        with patch.object(
-            mig,
-            "suggest_structure",
-            new=AsyncMock(side_effect=ValueError("Migration package not found: x")),
-        ):
-            with pytest.raises(HTTPException) as exc:
-                await mig.api_suggest_structure(
-                    mock_request, org.id, self._body(), admin_user, db
-                )
-
-        assert exc.value.status_code == 404
-        ai_gates.assert_called_once_with(org.id, 1)
 
 
 class TestCreate:
@@ -153,7 +108,35 @@ class TestCreate:
         assert exc.value.detail == "Invalid structure: no chapters"
 
 
-@pytest.fixture(autouse=True)
-def _ai_credit_store(ai_credit_spy):
-    """Fake credit store + usage ledger for metered AI charges (conftest)."""
-    yield ai_credit_spy
+class TestSuggestStructure:
+    async def _suggest(self, db, user, mock_request, org_id, **service):
+        body = SuggestStructureRequest(temp_id=str(uuid4()), course_name="Course", description="d")
+        with patch.object(mig, "enforce_ai_rate_limit") as limited, patch.object(
+            mig, "suggest_structure", new=AsyncMock(**service)
+        ):
+            result = await mig.api_suggest_structure(mock_request, org_id, body, user, db)
+        limited.assert_called_once_with(user.id, org_id)
+        return result
+
+    async def test_a_plain_structure_costs_nothing(self, db, org, admin_role, admin_user, no_redis, mock_request):
+        plain = MigrationTreeStructure(course_name="Course", chapters=[])
+        with patch.object(mig, "get_ee_module", return_value=None):
+            assert await self._suggest(db, admin_user, mock_request, org.id, return_value=plain) is plain
+
+    async def test_a_suggested_one_is_charged(self, db, org, admin_role, admin_user, no_redis, mock_request):
+        metering = MagicMock()
+        metering.charge.return_value = nullcontext()
+        plain = MigrationTreeStructure(course_name="Course", chapters=[])
+        with patch.object(mig, "get_ee_module", return_value=metering):
+            await self._suggest(db, admin_user, mock_request, org.id, return_value=plain)
+        metering.charge.assert_called_once_with("course_import", org_id=org.id, db=db, user_id=admin_user.id)
+
+    async def test_errors_reach_the_caller(self, db, org, admin_role, admin_user, no_redis, mock_request):
+        with pytest.raises(HTTPException) as gone:
+            await self._suggest(
+                db, admin_user, mock_request, org.id, side_effect=ValueError("Migration package not found: x")
+            )
+        assert gone.value.status_code == 404
+        with pytest.raises(HTTPException) as unknown:
+            await self._suggest(db, admin_user, mock_request, 999)
+        assert unknown.value.status_code == 404

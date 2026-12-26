@@ -49,7 +49,7 @@ const getDevTabs = (t: any): TabConfig[] => [
     label: t('dashboard.developers.tabs.overview'),
     icon: <House size={16} />,
     title: t('dashboard.developers.home.page_title'),
-    subtitle: t('dashboard.developers.home.page_subtitle'),
+    subtitle: t(isFeatureAvailable('mcp') ? 'dashboard.developers.home.page_subtitle' : 'dashboard.developers.home.page_subtitle_basic'),
   },
   {
     id: 'api',

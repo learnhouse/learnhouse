@@ -1,3 +1,4 @@
+import { isFeatureAvailable } from '@services/plans/plans'
 import { useAssignments } from '@components/Contexts/Assignments/AssignmentContext'
 import Modal from '@components/Objects/StyledElements/Modal/Modal';
 import { Code, FileArrowUp, DotsSixVertical, Hash, ListChecks, PencilSimple, Plus, TextT } from '@phosphor-icons/react'
@@ -7,7 +8,7 @@ import { DragDropContext, Draggable, Droppable, type DropResult } from '@hello-p
 import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import NewTaskModal from './Modals/NewTaskModal';
-import GenerateTasksAIModal from './Modals/GenerateTasksAIModal';
+import GenerateTasksAIModal from '@ee/app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/Modals/GenerateTasksAIModal';
 import { useAssignmentsTask, useAssignmentsTaskDispatch } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import { useTranslation } from 'react-i18next';
 import { useLHSession } from '@components/Contexts/LHSessionContext'
@@ -36,10 +37,11 @@ export const TASK_TYPE_META: Record<string, { label: string; labelKey?: string; 
 export function TaskCreateActions({ assignment_uuid, layout = 'stack' }: { assignment_uuid: string; layout?: 'stack' | 'row' }) {
     const { t } = useTranslation()
     const [isNewTaskModalOpen, setIsNewTaskModalOpen] = React.useState(false)
+    const canGenerate = isFeatureAvailable('ai')
     const [isGenerateAIModalOpen, setIsGenerateAIModalOpen] = React.useState(false)
 
     return (
-        <div className={layout === 'row' ? 'flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2'}>
+        <div className={layout === 'row' ? 'flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2' : `grid grid-cols-1 ${canGenerate ? 'sm:grid-cols-2 lg:grid-cols-1' : ''} gap-2`}>
             <Modal
                 isDialogOpen={isNewTaskModalOpen}
                 onOpenChange={setIsNewTaskModalOpen}
@@ -57,25 +59,27 @@ export function TaskCreateActions({ assignment_uuid, layout = 'stack' }: { assig
                     </button>
                 }
             />
-            <Modal
-                isDialogOpen={isGenerateAIModalOpen}
-                onOpenChange={setIsGenerateAIModalOpen}
-                size='xl'
-                icon={<AIMark size={32} alt='' />}
-                dialogContent={
-                    <GenerateTasksAIModal
-                        assignment_uuid={assignment_uuid}
-                        closeModal={setIsGenerateAIModalOpen}
-                    />
-                }
-                dialogTitle={t('dashboard.assignments.editor.generate_ai_modal.title', 'Generate tasks with AI')}
-                dialogDescription={t('dashboard.assignments.editor.generate_ai_modal.description', 'Describe what you want and preview tasks grounded on the course content before adding them.')}
-                dialogTrigger={
-                    <AIButton variant='soft' className={`w-full ${layout === 'row' ? 'sm:w-auto' : ''}`}>
-                        <span className='truncate'>{t('dashboard.assignments.editor.generate_ai', 'Generate tasks with AI')}</span>
-                    </AIButton>
-                }
-            />
+            {canGenerate && (
+                <Modal
+                    isDialogOpen={isGenerateAIModalOpen}
+                    onOpenChange={setIsGenerateAIModalOpen}
+                    size='xl'
+                    icon={<AIMark size={32} alt='' />}
+                    dialogContent={
+                        <GenerateTasksAIModal
+                            assignment_uuid={assignment_uuid}
+                            closeModal={setIsGenerateAIModalOpen}
+                        />
+                    }
+                    dialogTitle={t('dashboard.assignments.editor.generate_ai_modal.title', 'Generate tasks with AI')}
+                    dialogDescription={t('dashboard.assignments.editor.generate_ai_modal.description', 'Describe what you want and preview tasks grounded on the course content before adding them.')}
+                    dialogTrigger={
+                        <AIButton variant='soft' className={`w-full ${layout === 'row' ? 'sm:w-auto' : ''}`}>
+                            <span className='truncate'>{t('dashboard.assignments.editor.generate_ai', 'Generate tasks with AI')}</span>
+                        </AIButton>
+                    }
+                />
+            )}
         </div>
     )
 }

@@ -2953,15 +2953,15 @@ async def export_user_data(
 def _purge_user_ai_chats(user_id: int) -> int:
     """Delete every AI chat the user has in Redis. Returns how many were purged.
 
-    Mirrors the key layout of services/ai/base.py: ``user_chats:{user_id}`` is a
+    The key layout: ``user_chats:{user_id}`` is a
     sorted set of chat uuids, each with ``chat_history:{uuid}`` and
     ``chat_meta:{uuid}``. Best effort: Redis being down must not fail the
     erasure of the database record.
     """
     try:
-        from src.services.ai.base import _get_redis
+        from src.core.redis import get_redis_client
 
-        r = _get_redis()
+        r = get_redis_client()
         if not r:
             return 0
         index_key = f"user_chats:{user_id}"

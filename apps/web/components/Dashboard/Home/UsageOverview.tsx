@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getAPIUrl } from '@services/config/config'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { OrgUsageResponse, getOrgUsage } from '@services/orgs/usage'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { Chip, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
@@ -108,7 +109,7 @@ export default function UsageOverview() {
   const { data: aiCredits } = useQuery<AICreditsSummary>({
     queryKey: ['org', orgId, 'ai-credits'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/ai-credits`, token),
-    enabled: !!token && !!orgId,
+    enabled: !!token && !!orgId && isFeatureAvailable('ai'),
     staleTime: 60_000,
   })
 

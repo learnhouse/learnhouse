@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { getCourseMetadata } from '@services/courses/courses'
-import { getPath } from '@services/paths/paths'
+import { getPath } from '@ee/services/paths/paths'
 import { getPodcastMeta } from '@services/podcasts/podcasts'
 import { getCommunity } from '@services/communities/communities'
 import { getFolderById } from '@services/folders/folders'

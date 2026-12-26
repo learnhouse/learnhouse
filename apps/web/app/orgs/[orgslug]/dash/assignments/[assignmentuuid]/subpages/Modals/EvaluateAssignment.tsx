@@ -22,7 +22,7 @@ import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
 import { BTN_PRIMARY, BTN_SECONDARY, Chip } from '../../../_components/assignmentUi'
 import { TEXTAREA, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { TASK_TYPE_META } from '../../_components/Tasks'
-import { AIGradePanel, aiGradingEnabled } from '../../_components/AIGrading'
+import { AIGradePanel, aiGradingEnabled } from '@ee/app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/AIGrading'
 import { AIChip } from '@components/Objects/AI/AIBrand'
 
 function pctToLetterGrade(pct: number): string {

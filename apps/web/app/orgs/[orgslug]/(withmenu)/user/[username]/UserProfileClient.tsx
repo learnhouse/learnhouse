@@ -5,7 +5,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import ProfileView, { type ProfileUser } from '@components/Objects/Profile/ProfileView'
 import { normalizeDetails, normalizeProfile } from '@/lib/profile/profile'
-import ProfileContributions from '@components/Objects/Contributions/ProfileContributions'
+import ProfileContributions from '@ee/components/Objects/Contributions/ProfileContributions'
 
 interface UserProfileClientProps {
   userData: ProfileUser & { profile?: unknown; details?: unknown }

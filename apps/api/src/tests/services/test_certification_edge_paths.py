@@ -18,6 +18,7 @@ from src.db.courses.certifications import CertificateUser, Certifications
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
     create_certificate_user,
+    passed_course_assignments,
     revoke_user_certificate,
 )
 
@@ -88,26 +89,18 @@ class TestRevokeTrackingFailure:
         assert remaining == []
 
 
-class TestCompletionWithFailedAssignment:
-    async def test_certificate_withheld_until_assignments_pass(
-        self, db, course, regular_user, mock_request
-    ):
+class TestNotPassedYet:
+    async def test_a_finished_course_waits_for_its_assignments(self, db, course, regular_user, mock_request):
         await _certification(db, course)
-
         with patch(f"{CERT_MODULE}.sync_trailrun_status", new_callable=AsyncMock), patch(
-            "src.services.paths.paths.check_paths_for_completed_course",
-            new_callable=AsyncMock,
-        ), patch(
-            f"{CERT_MODULE}.are_course_assignments_passed",
-            new_callable=AsyncMock,
-            return_value=False,
-        ) as passed, patch(
-            f"{CERT_MODULE}.create_certificate_user", new_callable=AsyncMock
-        ) as create:
+            f"{CERT_MODULE}.are_course_assignments_passed", new_callable=AsyncMock, return_value=False
+        ) as passed, patch(f"{CERT_MODULE}.create_certificate_user", new_callable=AsyncMock) as create:
             result = await check_course_completion_and_create_certificate(
                 mock_request, regular_user.id, course.id, db, is_complete=True
             )
-
         assert result is False
         passed.assert_awaited_once_with(regular_user.id, course.id, db)
         create.assert_not_awaited()
+
+    async def test_nothing_asked_nothing_passed(self, db, regular_user):
+        assert await passed_course_assignments([regular_user.id], set(), db) == set()

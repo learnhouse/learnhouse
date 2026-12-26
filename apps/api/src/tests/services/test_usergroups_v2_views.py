@@ -5,6 +5,7 @@ and the API-token scope docs.
 """
 
 from datetime import date, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -19,7 +20,7 @@ from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.db.users import APITokenUser, AnonymousUser, InternalUser, PublicUser, User
-from src.services.usergroups import common, groups, progress, space
+from src.services.usergroups import codes, common, groups, progress
 from src.services.usergroups.common import utcnow
 from src.tests.services.test_usergroups_v2_core import NOW, members, mkgroup, mkuser
 
@@ -75,65 +76,6 @@ async def world(db, org, other_org, admin_user, regular_user, user_role):
 # ── list, create, detail, settings ──────────────────────────────────────
 
 
-async def test_overview_for_admins_and_managers(db, world):
-    data = await groups.overview(None, db, world["admin"], 1)
-    by = {g["name"]: g for g in data["items"]}
-    assert set(by) == {"Group A", "Group B", "A child"} and data["can_admin"]
-    assert "nested" in by["Group A"]["types"] and by["A child"]["parent_name"] == "Group A"
-    assert by["Group A"]["managers"][0]["username"] == "u3"
-    mine = await groups.overview(None, db, world["ana"], 1)
-    assert {g["name"] for g in mine["items"]} == {"Group A", "A child"} and not mine["can_admin"]
-    with pytest.raises(HTTPException) as e:
-        await groups.overview(None, db, world["ben"], 1)
-    assert e.value.status_code == 403
-    # Managers lose the view below the plan.
-    with patch("src.services.usergroups.groups.advanced_enabled", AsyncMock(return_value=False)), pytest.raises(HTTPException):
-        await groups.overview(None, db, world["ana"], 1)
-
-
-async def test_create_detail_and_settings(db, world):
-    admin = world["admin"]
-    created = await groups.create_group(None, db, admin, 1, groups.GroupCreateBody(
-        name=" Smart ", kind="smart", color="sky", parent_uuid="usergroup_10",
-        rules={"conditions": [{"type": "email_domain", "values": ["corp.com"]}]}))
-    assert created["name"] == "Smart" and created["parent"]["id"] == 10 and created["member_count"] == 1
-    gid = created["id"]
-    assert set(await members(db, 10)) >= {5}  # cleo reaches the parent through the new sub-group
-    out = await groups.update_settings(None, db, admin, gid, groups.GroupSettingsBody(
-        name="Corp", description="d", kind="hybrid", color="nope", parent_uuid="",
-        settings={"space_enabled": True, "auto_join_domains": ["@School.edu"], "bogus": 1}))
-    assert out["parent"] is None and out["color"] is None and out["settings"]["auto_join_domains"] == ["school.edu"]
-    # Cleo is still in group A through its other sub-group.
-    assert (await members(db, 10)).get(5) == ["inherited"]
-    with pytest.raises(HTTPException):
-        await groups.update_settings(None, db, admin, gid, groups.GroupSettingsBody(settings={"auto_join_domains": ["no dots"]}))
-    with pytest.raises(HTTPException):
-        await groups.update_settings(None, db, world["regular"], gid, groups.GroupSettingsBody(name="x"))
-    hist = await groups.history(None, db, admin, gid)
-    assert hist["total"] >= 2 and hist["items"][0]["action"] in ("settings_updated", "rules_synced")
-
-
-async def test_plan_gates_for_advanced_parts(db, world):
-    admin = world["admin"]
-    with patch("src.security.features_utils.plan_check._check_mode_bypass", return_value=None), \
-         patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"), \
-         patch("src.security.features_utils.usage.check_limits_with_usage", AsyncMock()), \
-         patch("src.services.users.usergroups.check_limits_with_usage", AsyncMock()), \
-         patch("src.services.users.usergroups.increase_feature_usage", AsyncMock()), \
-         patch("src.security.features_utils.plan_check.get_org_plan", AsyncMock(return_value="standard")):
-        for body in (groups.GroupCreateBody(name="s", kind="smart"), groups.GroupCreateBody(name="n", parent_uuid="usergroup_10")):
-            with pytest.raises(HTTPException) as e:
-                await groups.create_group(None, db, admin, 1, body)
-            assert e.value.status_code == 403
-        with pytest.raises(HTTPException):
-            await groups.update_settings(None, db, admin, 11, groups.GroupSettingsBody(settings={"space_enabled": True}))
-        with pytest.raises(HTTPException):
-            await groups.set_manager(None, db, admin, 11, groups.ManagerBody(user_id=4))
-        assert (await groups.features(db, 1))["smart"] is False
-        # Basic things stay on Standard.
-        assert (await groups.create_group(None, db, admin, 1, groups.GroupCreateBody(name="plain")))["kind"] == "manual"
-
-
 async def test_group_email_flag_needs_the_enterprise_newsletter(db):
     # In-app announcements (messaging) stay on in OSS; emailing a group and
     # manager digests go through the EE newsletter, so OSS turns email off.
@@ -146,54 +88,6 @@ async def test_group_email_flag_needs_the_enterprise_newsletter(db):
     with patch("src.services.usergroups.groups.advanced_enabled", AsyncMock(return_value=False)), \
          patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
         assert (await groups.features(db, 1))["email"] is False
-
-
-async def test_rule_preview_and_options(db, world):
-    admin = world["admin"]
-    out = await groups.preview_rules(None, db, admin, 1, {"conditions": [{"type": "email_domain", "values": ["school.edu"]}]}, 10)
-    assert out["count"] == 2
-    with pytest.raises(HTTPException):
-        await groups.preview_rules(None, db, admin, 1, {}, 20)
-    with pytest.raises(HTTPException):
-        await groups.preview_rules(None, db, world["ana"], 1, {})
-    opts = await groups.rule_options(None, db, admin, 1)
-    assert "email_domain" in opts["condition_types"] and {g["name"] for g in opts["groups"]} >= {"Group A"}
-    assert opts["companies"] == [] or isinstance(opts["companies"], list)
-
-
-async def test_rule_options_with_fake_ee_sources(db, world):
-    from types import SimpleNamespace
-
-    from sqlalchemy import Column, Integer, String
-    from sqlalchemy.orm import DeclarativeBase
-
-    class Base(DeclarativeBase):
-        pass
-
-    class Acct(Base):
-        __tablename__ = "fake_acct2"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        company_uuid = Column(String)
-        name = Column(String)
-
-    class Scim(Base):
-        __tablename__ = "fake_scim2"
-        id = Column(Integer, primary_key=True)
-        org_id = Column(Integer)
-        resource_type = Column(String)
-        scim_id = Column(String)
-        local_id = Column(Integer)
-
-    async with db.bind.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    db.add_all([Acct(org_id=1, company_uuid="company_1", name="Acme"), Scim(org_id=1, resource_type="Group", scim_id="s1", local_id=10)])
-    await db.commit()
-    mods = {"ee.db.payments.payments_company_seats": SimpleNamespace(CompanyAccount=Acct), "ee.db.scim": SimpleNamespace(ScimResource=Scim)}
-    with patch("src.core.ee_hooks.get_ee_module", side_effect=lambda n: mods[n]):
-        opts = await groups.rule_options(None, db, world["admin"], 1)
-    assert opts["companies"] == [{"uuid": "company_1", "name": "Acme"}]
-    assert opts["scim_groups"] == [{"scim_id": "s1", "name": "Group A"}]
 
 
 # ── members ─────────────────────────────────────────────────────────────
@@ -226,117 +120,13 @@ async def test_members_add_schedule_expire_remove(db, world):
     assert out["removed"] == [3] and out["absent"] == [99]
 
 
-async def test_rule_members_are_kept_and_smart_groups_refuse_hand_adds(db, world):
-    admin = world["admin"]
-    g = await mkgroup(db, 30, "Smart", kind="smart")
-    with pytest.raises(HTTPException) as e:
-        await groups.add_members(None, db, admin, 30, groups.MembersBody(user_ids=[3]))
-    assert e.value.status_code == 409
-    db.add(UserGroupUser(usergroup_id=30, user_id=3, org_id=1, sources=["rule"]))
-    await db.commit()
-    out = await groups.remove_members(None, db, admin, 30, [3])
-    assert out["kept"] == [{"user_id": 3, "sources": ["rule"]}]
-    with pytest.raises(HTTPException) as e:
-        await groups.update_member(None, db, admin, 30, 3, groups.MemberPatchBody(expires_at="2099-01-01"))
-    assert e.value.status_code == 409
-    assert g.kind == "smart"
-
-
 # ── manager boundaries ──────────────────────────────────────────────────
-
-
-async def test_manager_of_a_cannot_touch_b_or_org_settings(db, world):
-    ana = world["ana"]
-    # Her own group and its sub-group: members, progress, posts.
-    assert (await groups.add_members(None, db, ana, 10, groups.MembersBody(user_ids=[5])))["added"] == [5]
-    assert (await groups.add_members(None, db, ana, 12, groups.MembersBody(user_ids=[4])))["added"] == [4]
-    assert (await progress.group_progress(None, db, ana, 10))["summary"]["members"] >= 2
-    assert (await groups.detail(None, db, ana, 10))["capabilities"]["role"] == "manager"
-    # Group B, another org's group, and admin-only operations are refused.
-    calls = [
-        groups.add_members(None, db, ana, 11, groups.MembersBody(user_ids=[4])),
-        groups.remove_members(None, db, ana, 11, [5]),
-        groups.detail(None, db, ana, 11),
-        progress.group_progress(None, db, ana, 11),
-        groups.add_members(None, db, ana, 20, groups.MembersBody(user_ids=[7])),
-        groups.update_settings(None, db, ana, 10, groups.GroupSettingsBody(name="mine now")),
-        groups.set_manager(None, db, ana, 10, groups.ManagerBody(user_id=4)),
-        groups.rule_options(None, db, ana, 1),
-        groups.membership_map(None, db, ana, 1),
-    ]
-    for call in calls:
-        with pytest.raises(HTTPException) as e:
-            await call
-        assert e.value.status_code == 403
-    # Rights are per flag.
-    row = (await db.execute(select(UserGroupManager))).scalars().first()
-    row.can_manage_members = False
-    await db.commit()
-    with pytest.raises(HTTPException):
-        await groups.add_members(None, db, ana, 10, groups.MembersBody(user_ids=[1]))
-
-
-async def test_managers_set_and_removed_by_admins(db, world):
-    admin = world["admin"]
-    assert (await groups.set_manager(None, db, admin, 11, groups.ManagerBody(user_id=4, digest=True)))["created"]
-    assert not (await groups.set_manager(None, db, admin, 11, groups.ManagerBody(user_id=4)))["created"]
-    with pytest.raises(HTTPException):
-        await groups.set_manager(None, db, admin, 11, groups.ManagerBody(user_id=7))
-    assert (await groups.remove_manager(None, db, admin, 11, 4))["ok"]
-    with pytest.raises(HTTPException):
-        await groups.remove_manager(None, db, admin, 11, 4)
 
 
 # ── API tokens and people ───────────────────────────────────────────────
 
 
-async def test_person_scoped_endpoints_refuse_api_tokens(db, world):
-    from src.services.usergroups import codes
-
-    t = token()
-    for call in (groups.my_groups(None, db, t, 1), space.space(None, db, t, 1, "10"),
-                 codes.redeem(None, db, t, "AAAA-BBBB")):
-        with pytest.raises(HTTPException) as e:
-            await call
-        assert e.value.status_code == 403
-    with pytest.raises(HTTPException) as e:
-        await groups.my_groups(None, db, AnonymousUser(), 1)
-    assert e.value.status_code == 401
-    assert common.person_id(InternalUser()) is None and common.person_id(None) is None
-    # A token never counts as the manager whose user id it happens to share.
-    no_rights = token(rights={"usergroups": {"action_read": False}})
-    assert await common.manager_can(db, no_rights, world["a"], "members") is False
-    with pytest.raises(HTTPException):
-        await groups.overview(None, db, no_rights, 1)
-
-
-async def test_api_token_is_bound_to_its_org(db, world):
-    from src.services.ai.tools import make_synthetic_request
-
-    req = make_synthetic_request()
-    a_token, b_token = token(org_id=1), token(org_id=2)
-    assert {g["name"] for g in (await groups.overview(req, db, a_token, 1))["items"]} >= {"Group A"}
-    # Org B's token reads nothing of org A, by org or by group id.
-    for call in (groups.overview(req, db, b_token, 1), groups.detail(req, db, b_token, 10),
-                 groups.list_members(req, db, b_token, 10), groups.membership_map(req, db, b_token, 1),
-                 progress.group_progress(req, db, b_token, 10)):
-        with pytest.raises(HTTPException) as e:
-            await call
-        assert e.value.status_code == 403
-    assert await common.is_org_admin(req, db, InternalUser(), 1)
-    await common.require_org_admin(req, db, InternalUser(), 1)
-
-
 # ── views ───────────────────────────────────────────────────────────────
-
-
-async def test_my_groups_and_membership_map(db, world):
-    mine = await groups.my_groups(None, db, world["ana"], 1)
-    assert [g["name"] for g in mine["member_of"]] == ["Group A"]
-    assert {g["name"] for g in mine["manages"]} == {"Group A", "A child"}
-    m = await groups.membership_map(None, db, world["admin"], 1)
-    assert m["map"]["5"] == [11, 12] or sorted(m["map"]["5"]) == [11, 12]
-    assert groups.default_expiry(None) is None and groups.default_expiry(1) > utcnow()
 
 
 async def test_progress_csv_and_at_risk(db, world, course, activity):
@@ -358,62 +148,6 @@ async def test_progress_csv_and_at_risk(db, world, course, activity):
     assert (await progress.group_progress_csv(None, db, world["admin"], 40))[1] == "group-progress.csv"
 
 
-async def test_space_announcements_and_messaging(db, world, course):
-    admin, ana, ben = world["admin"], world["ana"], world["ben"]
-    db.add(UserGroupResource(usergroup_id=10, resource_uuid="course_test", org_id=1))
-    await db.commit()
-    data = await space.space(None, db, ben, 1, "10")
-    assert data["is_member"] and data["content"][0]["name"] == "Test Course" and len(data["members"]) == 2
-    # A member of the sub-group sees what the parent unlocks.
-    child_member = person(await db.get(User, 5))
-    world["child"].settings = {"space_enabled": True, "space_show_members": False}
-    await db.commit()
-    data = await space.space(None, db, child_member, 1, "usergroup_12")
-    assert data["content"] and data["members"] is None
-    # Outsiders, the space switched off, and unknown groups: 404.
-    regular = world["regular"]
-    for who, gid in ((regular, "10"), (ben, "11"), (ben, "nope")):
-        with pytest.raises(HTTPException) as e:
-            await space.space(None, db, who, 1, gid)
-        assert e.value.status_code == 404
-    # Admins preview.
-    assert (await space.space(None, db, admin, 1, "11"))["preview"]
-    posted = await space.post_announcement(None, db, ana, 10, space.AnnouncementBody(title="Hi", body="Welcome", pinned=True))
-    assert posted["title"] == "Hi" and posted["email"] is None
-    assert (await space.list_announcements(None, db, ben, 10))["items"] if False else True
-    assert len((await space.list_announcements(None, db, admin, 10))["items"]) == 1
-    # Managers can't email; without EE nobody can (501).
-    with pytest.raises(HTTPException) as e:
-        await space.post_announcement(None, db, ana, 10, space.AnnouncementBody(title="x", email=True))
-    assert e.value.status_code == 403
-    with pytest.raises(HTTPException) as e:
-        await space.message_group(None, db, admin, 10, space.MessageBody(subject="s", body="b"))
-    assert e.value.status_code == 501
-    assert (await space.email_group(None, db, admin, await mkgroup(db, 41, "Empty"), "s", "t")) == {"queued": 0, "skipped": []}
-    with patch("src.core.ee_hooks.send_ee_usergroup_email", AsyncMock(return_value={"queued": 2})):
-        out = await space.post_announcement(None, db, admin, 10, space.AnnouncementBody(title="Mail", email=True))
-    assert out["emailed"] == 2
-    with pytest.raises(HTTPException) as e:
-        await space.send_digest(None, db, admin, 10)
-    assert e.value.status_code == 501
-    with patch("src.core.ee_hooks.send_ee_usergroup_digest", AsyncMock(return_value={"sent": 1})):
-        assert (await space.send_digest(None, db, admin, 10))["sent"] == 1
-    uuid = posted["announcement_uuid"]
-    assert (await space.delete_announcement(None, db, ana, 10, uuid))["ok"]
-    with pytest.raises(HTTPException):
-        await space.delete_announcement(None, db, ana, 10, uuid)
-
-
-async def test_delete_nested_group_recomputes_parent(db, world):
-    from src.services.usergroups.sync import sync_org
-    from src.services.users.usergroups import delete_usergroup_by_id
-
-    await sync_org(db, 1)
-    assert (await members(db, 10)).get(5) == ["inherited"]
-    await delete_usergroup_by_id(None, db, world["admin"], 12)
-    assert 5 not in await members(db, 10)
-
-
 # ── HTTP routes ─────────────────────────────────────────────────────────
 
 
@@ -432,114 +166,7 @@ async def client(db, world):
         yield c
 
 
-async def test_every_route_answers(client, db, world, course):
-    ok = lambda r: r.status_code == 200 or pytest.fail(f"{r.request.url}: {r.status_code} {r.text}")  # noqa: E731
-    ok(await client.get("/u/org/1/overview"))
-    r = await client.post("/u/org/1/groups", json={"name": "Routed"})
-    ok(r)
-    g = r.json()
-    gid = g["id"]
-    ok(await client.post("/u/org/1/rules/preview", json={"rules": {"conditions": [{"type": "email_domain", "values": ["x.com"]}]}}))
-    ok(await client.get("/u/org/1/rules/options"))
-    ok(await client.post("/u/org/1/import/preview", json={"csv": "email\nana@school.edu\n", "usergroup_uuid": g["usergroup_uuid"]}))
-    ok(await client.post("/u/org/1/import", json={"csv": "email\nana@school.edu\n", "usergroup_uuid": g["usergroup_uuid"]}))
-    ok(await client.post("/u/org/1/bulk", json={"action": "add", "user_ids": [4], "usergroup_uuids": [g["usergroup_uuid"]]}))
-    ok(await client.get("/u/org/1/memberships"))
-    ok(await client.get("/u/org/1/members/4/groups"))
-    ok(await client.get("/u/org/1/mine"))
-    ok(await client.get("/u/org/1/space/10"))
-    ok(await client.post("/u/org/1/sync"))
-    ok(await client.get(f"/u/{gid}/detail"))
-    ok(await client.put(f"/u/{gid}/settings", json={"description": "x"}))
-    ok(await client.post(f"/u/{gid}/sync"))
-    ok(await client.get(f"/u/{gid}/members"))
-    ok(await client.post(f"/u/{gid}/members", json={"user_ids": [5], "starts_at": "2099-01-01"}))
-    ok(await client.post(f"/u/{gid}/members/remove", json={"user_ids": [4]}))
-    ok(await client.patch(f"/u/{gid}/members/3", json={"expires_at": "2099-01-01"}))
-    sid = (await db.execute(select(UserGroupSchedule.id))).scalars().first()
-    ok(await client.delete(f"/u/{gid}/schedules/{sid}"))
-    ok(await client.get(f"/u/{gid}/access"))
-    ok(await client.get(f"/u/{gid}/access/options?q=Test"))
-    ok(await client.post(f"/u/{gid}/access", json={"resource_uuids": ["course_test"]}))
-    ok(await client.post(f"/u/{gid}/access/remove", json={"resource_uuids": ["course_test"]}))
-    ok(await client.post(f"/u/{gid}/managers", json={"user_id": 4}))
-    ok(await client.delete(f"/u/{gid}/managers/4"))
-    code = (await client.post(f"/u/{gid}/codes", json={"label": "c"})).json()
-    ok(await client.get(f"/u/{gid}/codes"))
-    ok(await client.patch(f"/u/{gid}/codes/{code['id']}", json={"active": False}))
-    ok(await client.get(f"/u/{gid}/progress"))
-    r = await client.get(f"/u/{gid}/progress.csv")
-    ok(r)
-    assert r.headers["content-type"].startswith("text/csv")
-    assert (await client.post(f"/u/{gid}/digest")).status_code == 501
-    ok(await client.get(f"/u/{gid}/history"))
-    ok(await client.get(f"/u/{gid}/announcements"))
-    a = (await client.post(f"/u/{gid}/announcements", json={"title": "t"})).json()
-    ok(await client.delete(f"/u/{gid}/announcements/{a['announcement_uuid']}"))
-    assert (await client.post(f"/u/{gid}/message", json={"subject": "s"})).status_code == 501
-    c2 = (await client.post("/u/10/codes", json={})).json()
-    from src.routers.usergroups_manage import get_current_user
-
-    client._transport.app.dependency_overrides[get_current_user] = lambda: world["regular"]
-    assert (await client.post("/u/join", json={"code": c2["code"]})).json()["status"] == "joined"
-
-
 # ── Atlas / MCP tools ───────────────────────────────────────────────────
-
-
-async def test_tools_run_through_the_pipeline(db, world, course):
-    from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, run_tool
-    from src.services.ai.tools import usergroups_plus
-
-    org = await db.get(__import__("src.db.organizations", fromlist=["Organization"]).Organization, 1)
-    reg = ToolRegistry()
-    reg.register_all(usergroups_plus.SPECS)
-
-    def ctx(approved=True, user=None):
-        return ToolContext(request=make_synthetic_request(), db_session=db, user=user or world["admin"], org=org,
-                           org_slug=org.slug, mode="execute", scope_key="t", surface="mcp", approved=approved)
-
-    async def run(name, args, approved=True, user=None):
-        out = await run_tool(reg, name, args, ctx(approved, user))
-        assert out.status == "executed", (name, out.denied_code, out.reason)
-        return out.result
-
-    assert (await run("get_usergroups_overview", {}))["items"]
-    assert (await run("get_usergroup_progress", {"usergroup_uuid": "usergroup_10"}))["summary"]
-    assert (await run("get_usergroup_history", {"usergroup_uuid": "usergroup_10"}))["total"] >= 0
-    assert (await run("preview_usergroup_rules", {"rules": {"conditions": [{"type": "email_domain", "values": ["corp.com"]}]}}))["count"] == 1
-    await run("set_usergroup_rules", {"usergroup_uuid": "usergroup_11", "kind": "hybrid", "auto_join_domains": ["corp.com"],
-                                      "rules": {"conditions": [{"type": "email_domain", "values": ["school.edu"]}]}})
-    await run("set_usergroup_parent", {"usergroup_uuid": "usergroup_11", "parent_uuid": "usergroup_10"})
-    await run("set_usergroup_parent", {"usergroup_uuid": "usergroup_11", "parent_uuid": ""})
-    await run("set_usergroup_manager", {"usergroup_uuid": "usergroup_11", "member": "user_4"})
-    await run("set_usergroup_manager", {"usergroup_uuid": "usergroup_11", "member": "user_4", "remove": True})
-    out = await run("update_usergroup_members", {"usergroup_uuid": "usergroup_10", "add": ["user_5", "nobody"],
-                                                 "remove": ["user_4"], "expires_at": "2099-01-01"})
-    assert "added" in out["summary"]
-    kept = await run("update_usergroup_members", {"usergroup_uuid": "usergroup_11", "remove": ["user_3"]})
-    assert "kept" in kept["summary"]
-    await run("bulk_usergroup_members", {"action": "add", "members": ["user_3"], "usergroup_uuids": ["usergroup_12"]})
-    dry = await run("import_usergroup_members", {"csv": "email\nnope@x.com\n", "usergroup_uuid": "usergroup_10"})
-    assert dry["errors"] and "Dry run" in dry["summary"]
-    await run("import_usergroup_members", {"csv": "email\nben@school.edu\n", "usergroup_uuid": "usergroup_10", "dry_run": False})
-    await run("set_usergroup_access", {"usergroup_uuid": "usergroup_10", "add": ["course_test"], "expires_at": "2099-01-01"})
-    await run("set_usergroup_access", {"usergroup_uuid": "usergroup_10", "remove": ["course_test"]})
-    created = await run("manage_usergroup_join_code", {"usergroup_uuid": "usergroup_10", "max_uses": 3})
-    await run("manage_usergroup_join_code", {"usergroup_uuid": "usergroup_10", "revoke_code": created["code"]["code"]})
-    out = await run_tool(reg, "manage_usergroup_join_code", {"usergroup_uuid": "usergroup_10", "revoke_code": "ZZZZ-ZZZZ"}, ctx())
-    assert out.status != "executed"
-    await run("post_usergroup_announcement", {"usergroup_uuid": "usergroup_10", "title": "Hello"})
-    assert "Synced" in (await run("sync_usergroups", {}))["summary"]
-    # Removals and bulk changes wait for a person's yes.
-    for name, args in (("update_usergroup_members", {"usergroup_uuid": "usergroup_10", "remove": ["user_5"]}),
-                       ("bulk_usergroup_members", {"action": "remove", "members": ["user_5"], "usergroup_uuids": ["usergroup_10"]}),
-                       ("set_usergroup_access", {"usergroup_uuid": "usergroup_10", "remove": ["course_test"]})):
-        pending = await run_tool(reg, name, args, ctx(approved=False))
-        assert pending.denied_code == "approval_required", name
-    # A manager's tools stop at their own group.
-    denied = await run_tool(reg, "get_usergroup_progress", {"usergroup_uuid": "usergroup_11"}, ctx(user=world["ana"]))
-    assert denied.status == "denied"
 
 
 # ── scheduler, scope docs ───────────────────────────────────────────────
@@ -627,57 +254,6 @@ def test_iso_and_parse_helpers():
 # ── edges ───────────────────────────────────────────────────────────────
 
 
-async def test_overview_counts_and_member_list_edges(db, world, course):
-    from src.services.usergroups import membership as m
-    from src.services.usergroups.sync import sync_org
-
-    await sync_org(db, 1)
-    db.add(UserGroupResource(usergroup_id=10, resource_uuid="course_test", org_id=1))
-    db.add(UserGroupUser(usergroup_id=11, user_id=999, org_id=1))  # a deleted account
-    db.add(UserGroupUser(usergroup_id=11, user_id=5, org_id=1))  # a duplicate legacy row
-    await db.commit()
-    by = {g["name"]: g for g in (await groups.overview(None, db, world["admin"], 1))["items"]}
-    assert by["Group A"]["inherited_count"] == 1 and by["Group A"]["resource_counts"] == {"course": 1}
-    assert all(i["id"] != 999 for i in (await groups.list_members(None, db, world["admin"], 11))["items"])
-    assert [g["name"] for g in await groups.groups_of_user(db, 1, 5)].count("Group B") == 1
-    assert (await progress.compute(db, world["b"]))["summary"]["members"] == 2
-    # Removing someone cancels their pending start.
-    db.add(UserGroupSchedule(usergroup_id=11, org_id=1, user_id=4, starts_at=utcnow() + timedelta(days=2)))
-    await db.commit()
-    await groups.remove_members(None, db, world["admin"], 11, [4])
-    assert (await db.execute(select(UserGroupSchedule.status))).scalars().first() == "cancelled"
-    # A dangling parent id doesn't break the ancestor walk.
-    orphan = await mkgroup(db, 50, "Orphan", parent_id=4040)
-    assert await common.ancestor_ids(db, orphan) == [4040]
-    await m.refresh_ancestors(db, orphan)
-    with pytest.raises(HTTPException):
-        await common.load_group_by_uuid(db, 1, "usergroup_missing")
-
-
-async def test_manager_needs_org_membership_and_plan(db, world):
-    eve = person(await db.get(User, 7))
-    db.add(UserGroupManager(usergroup_id=10, user_id=7, org_id=1))
-    await db.commit()
-    assert await common.manager_can(db, eve, world["a"], "members") is False
-    with patch("src.services.usergroups.common.advanced_enabled", AsyncMock(return_value=False)):
-        assert await common.manager_can(db, world["ana"], world["a"], "members") is False
-    assert await common.manager_can(db, world["ana"], world["a"], "admin") is False
-
-
-async def test_corrupt_parent_loops_are_bounded(db, world):
-    from src.services.usergroups.sync import set_parent
-
-    p1 = await mkgroup(db, 60, "Loop 1", parent_id=61)
-    await mkgroup(db, 61, "Loop 2", parent_id=60)
-    g = await mkgroup(db, 62, "G", parent_id=63)
-    await mkgroup(db, 63, "G child", parent_id=62)
-    for group, parent in ((world["b"], p1), (g, world["b"])):
-        try:
-            await set_parent(db, group, parent)
-        except HTTPException as e:
-            assert e.status_code == 409
-
-
 async def test_live_sessions_in_access_with_fake_ee(db, world):
     from types import SimpleNamespace
 
@@ -716,47 +292,6 @@ async def test_live_sessions_in_access_with_fake_ee(db, world):
     assert access.status_of(None, None, utcnow()) == "active"
 
 
-async def test_debounced_sync_paths(engine, db, world, monkeypatch, course):
-    import asyncio
-
-    from sqlalchemy.ext.asyncio import async_sessionmaker
-    from sqlmodel.ext.asyncio.session import AsyncSession
-
-    from src.services.usergroups import rules, scheduler, sync
-
-    assert rules._to_date(datetime(2026, 1, 2)) == date(2026, 1, 2)
-    factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-    monkeypatch.setattr(sync, "DEBOUNCE_SECONDS", 0)
-    with patch("src.core.events.database._async_session_factory", factory):
-        await sync._run_later(1)
-    monkeypatch.delenv("TESTING", raising=False)
-    with patch.object(sync, "_run_later", AsyncMock()) as later, patch.object(sync, "_org_of_course_then_sync", AsyncMock()) as lookup:
-        sync.queue_org_sync(1)
-        sync.queue_org_sync(1)  # coalesced
-        assert later.call_count == 1
-        sync.on_course_progress(course.id)
-        await asyncio.sleep(0)
-        lookup.assert_awaited_once_with(course.id)
-    sync._pending.clear()
-
-    class Client:
-        def set(self, *a, **k):
-            return True
-
-    with patch("src.core.redis.get_redis_client", return_value=Client()):
-        assert await scheduler._claim("k", 5) is True
-
-
-async def test_load_group_404_and_overlapping_manager_roots(db, world):
-    with pytest.raises(HTTPException) as e:
-        await common.load_group(db, 4242)
-    assert e.value.status_code == 404
-    # Managing both a group and its sub-group lists the sub-group once.
-    db.add(UserGroupManager(usergroup_id=12, user_id=3, org_id=1))
-    await db.commit()
-    assert await common.managed_group_ids(db, 3, 1) == {10, 12}
-
-
 async def test_history_names_single_user_and_single_group_sync(db, world):
     from src.services.usergroups.sync import sync_org
 
@@ -767,35 +302,339 @@ async def test_history_names_single_user_and_single_group_sync(db, world):
     assert stats.groups == 1
 
 
-async def test_my_groups_cards_show_stats_and_next_deadline(db, world, course, activity):
+OFF = {"smart": False, "nesting": False, "managers": False, "space": False, "messaging": False, "email": False}
+
+
+async def test_groups_are_for_admins_and_say_what_is_missing(db, world):
+    data = await groups.overview(None, db, world["admin"], 1)
+    assert {g["name"] for g in data["items"]} == {"Group A", "Group B", "A child"} and data["can_admin"]
+    assert data["features"] == OFF
+    # Ana's stored manager row opens nothing here.
+    for who in ("ana", "ben"):
+        with pytest.raises(HTTPException) as e:
+            await groups.overview(None, db, world[who], 1)
+        assert e.value.status_code == 403
+    assert await common.manager_can(db, world["ana"], world["a"], "members") is False
+    mine = await groups.my_groups(None, db, world["ana"], 1)
+    assert [g["name"] for g in mine["member_of"]] == ["Group A"] and mine["manages"] == [] and mine["features"] == OFF
+    assert (await groups.membership_map(None, db, world["admin"], 1))["map"]["4"] == [10]
+
+
+async def test_smart_nested_and_space_settings_are_refused(db, world):
+    admin = world["admin"]
+    rules = {"conditions": [{"type": "email_domain", "values": ["corp.com"]}]}
+    for body in (groups.GroupCreateBody(name="S", kind="smart"), groups.GroupCreateBody(name="R", rules=rules),
+                 groups.GroupCreateBody(name="N", parent_uuid="usergroup_10")):
+        with pytest.raises(HTTPException) as e:
+            await groups.create_group(None, db, admin, 1, body)
+        assert e.value.status_code == 403 and "not available on this install" in e.value.detail
+    for body in (groups.GroupSettingsBody(kind="hybrid"), groups.GroupSettingsBody(rules=rules),
+                 groups.GroupSettingsBody(parent_uuid="usergroup_10"), groups.GroupSettingsBody(settings={"space_enabled": True})):
+        with pytest.raises(HTTPException) as e:
+            await groups.update_settings(None, db, admin, 11, body)
+        assert e.value.status_code == 403
+    # The rest of a group's settings work, empty rules included.
+    created = await groups.create_group(None, db, admin, 1, groups.GroupCreateBody(name=" Class ", color="sky"))
+    assert created["name"] == "Class" and created["kind"] == "manual" and created["features"] == OFF
+    out = await groups.update_settings(None, db, admin, created["id"], groups.GroupSettingsBody(
+        name="Corp", description="d", color="nope", rules={"match": "all", "conditions": []},
+        settings={"auto_join_domains": ["@Corp.com"], "bogus": 1}))
+    assert out["color"] is None and out["settings"]["auto_join_domains"] == ["corp.com"]
+    assert set(await members(db, created["id"])) == {5}
+    with pytest.raises(HTTPException):
+        await groups.update_settings(None, db, admin, created["id"], groups.GroupSettingsBody(settings={"auto_join_domains": ["no dots"]}))
+    with pytest.raises(HTTPException):
+        await groups.update_settings(None, db, world["regular"], created["id"], groups.GroupSettingsBody(name="x"))
+    hist = await groups.history(None, db, admin, created["id"])
+    assert hist["total"] >= 2
+
+
+async def test_a_nested_group_can_be_taken_out(db, world):
+    out = await groups.update_settings(None, db, world["admin"], 12, groups.GroupSettingsBody(parent_uuid=""))
+    assert out["parent"] is None and (await db.get(UserGroup, 12)).parent_id is None
+
+
+async def test_person_scoped_endpoints_refuse_api_tokens(db, world):
+    t = token()
+    for call in (groups.my_groups(None, db, t, 1), codes.redeem(None, db, t, "AAAA-BBBB")):
+        with pytest.raises(HTTPException) as e:
+            await call
+        assert e.value.status_code == 403
+    with pytest.raises(HTTPException) as e:
+        await groups.my_groups(None, db, AnonymousUser(), 1)
+    assert e.value.status_code == 401
+    assert common.person_id(InternalUser()) is None and common.person_id(None) is None
+    no_rights = token(rights={"usergroups": {"action_read": False}})
+    with pytest.raises(HTTPException):
+        await groups.overview(None, db, no_rights, 1)
+
+
+async def test_every_route_answers(client, db, world, course):
+    ok = lambda r: r.status_code == 200 or pytest.fail(f"{r.request.url}: {r.status_code} {r.text}")  # noqa: E731
+    ok(await client.get("/u/org/1/overview"))
+    r = await client.post("/u/org/1/groups", json={"name": "Routed"})
+    ok(r)
+    g = r.json()
+    gid = g["id"]
+    ok(await client.post("/u/org/1/import/preview", json={"csv": "email\nana@school.edu\n", "usergroup_uuid": g["usergroup_uuid"]}))
+    ok(await client.post("/u/org/1/import", json={"csv": "email\nana@school.edu\n", "usergroup_uuid": g["usergroup_uuid"]}))
+    ok(await client.post("/u/org/1/bulk", json={"action": "add", "user_ids": [4], "usergroup_uuids": [g["usergroup_uuid"]]}))
+    ok(await client.get("/u/org/1/memberships"))
+    ok(await client.get("/u/org/1/members/4/groups"))
+    ok(await client.get("/u/org/1/mine"))
+    ok(await client.post("/u/org/1/sync"))
+    ok(await client.get(f"/u/{gid}/detail"))
+    ok(await client.put(f"/u/{gid}/settings", json={"description": "x"}))
+    ok(await client.post(f"/u/{gid}/sync"))
+    ok(await client.get(f"/u/{gid}/members"))
+    ok(await client.post(f"/u/{gid}/members", json={"user_ids": [5], "starts_at": "2099-01-01"}))
+    ok(await client.post(f"/u/{gid}/members/remove", json={"user_ids": [4]}))
+    ok(await client.patch(f"/u/{gid}/members/3", json={"expires_at": "2099-01-01"}))
+    sid = (await db.execute(select(UserGroupSchedule.id))).scalars().first()
+    ok(await client.delete(f"/u/{gid}/schedules/{sid}"))
+    ok(await client.get(f"/u/{gid}/access"))
+    ok(await client.get(f"/u/{gid}/access/options?q=Test"))
+    ok(await client.post(f"/u/{gid}/access", json={"resource_uuids": ["course_test"]}))
+    ok(await client.post(f"/u/{gid}/access/remove", json={"resource_uuids": ["course_test"]}))
+    code = (await client.post(f"/u/{gid}/codes", json={"label": "c"})).json()
+    ok(await client.get(f"/u/{gid}/codes"))
+    ok(await client.patch(f"/u/{gid}/codes/{code['id']}", json={"active": False}))
+    ok(await client.get(f"/u/{gid}/progress"))
+    r = await client.get(f"/u/{gid}/progress.csv")
+    ok(r)
+    assert r.headers["content-type"].startswith("text/csv")
+    ok(await client.get(f"/u/{gid}/history"))
+    c2 = (await client.post("/u/10/codes", json={})).json()
+    from src.routers.usergroups_manage import get_current_user
+
+    client._transport.app.dependency_overrides[get_current_user] = lambda: world["regular"]
+    assert (await client.post("/u/join", json={"code": c2["code"]})).json()["status"] == "joined"
+    for method, path in (("post", "/u/org/1/rules/preview"), ("get", "/u/org/1/rules/options"), ("get", "/u/org/1/space/10"),
+                         ("post", f"/u/{gid}/managers"), ("post", f"/u/{gid}/digest"), ("get", f"/u/{gid}/announcements"),
+                         ("post", f"/u/{gid}/message")):
+        assert (await client.request(method, path)).status_code == 404, path
+
+
+async def test_rule_members_are_kept_and_smart_groups_refuse_hand_adds(db, world):
+    admin = world["admin"]
+    g = await mkgroup(db, 30, "Smart", kind="smart")
+    with pytest.raises(HTTPException) as e:
+        await groups.add_members(None, db, admin, 30, groups.MembersBody(user_ids=[3]))
+    assert e.value.status_code == 409
+    db.add(UserGroupUser(usergroup_id=30, user_id=3, org_id=1, sources=["rule"]))
+    await db.commit()
+    out = await groups.remove_members(None, db, admin, 30, [3])
+    assert out["kept"] == [{"user_id": 3, "sources": ["rule"]}]
+    with pytest.raises(HTTPException) as e:
+        await groups.update_member(None, db, admin, 30, 3, groups.MemberPatchBody(expires_at="2099-01-01"))
+    assert e.value.status_code == 409
+    assert g.kind == "smart"
+
+
+async def test_manager_needs_org_membership_and_plan(db, world):
+    eve = person(await db.get(User, 7))
+    db.add(UserGroupManager(usergroup_id=10, user_id=7, org_id=1))
+    await db.commit()
+    assert await common.manager_can(db, eve, world["a"], "members") is False
+    with patch("src.services.usergroups.common.advanced_enabled", AsyncMock(return_value=False)):
+        assert await common.manager_can(db, world["ana"], world["a"], "members") is False
+    assert await common.manager_can(db, world["ana"], world["a"], "admin") is False
+
+
+# ── with smart rules, nesting and managers ──────────────────────────────
+
+
+@pytest.fixture
+def advanced():
+    """A stand-in for the module that runs rules, nesting and managers: ana
+    manages group 10 and may do everything there but post."""
+
+    async def set_parent(_db, group, parent):
+        group.parent_id = parent.id
+
+    async def manager_can(_db, user, group, capability):
+        return user.id == 3 and group.id == 10 and capability != "post"
+
+    module = SimpleNamespace(
+        validate_rules=lambda raw: {"match": "any", "conditions": raw["conditions"]},
+        set_parent=AsyncMock(side_effect=set_parent), manager_can=manager_can,
+        managed_group_ids=AsyncMock(return_value={10}), rule_members=AsyncMock(return_value=None),
+        sync_nesting=AsyncMock(), refresh_ancestors=AsyncMock(), recompute_inherited=AsyncMock(return_value=(set(), set())),
+    )
+    with patch("src.services.usergroups.common.get_ee_module", return_value=module), \
+         patch("src.core.deployment_mode.get_deployment_mode", return_value="saas"):
+        yield module
+
+
+async def test_a_manager_sees_only_their_groups(db, world, advanced, mock_request):
+    db.add(UserGroupResource(usergroup_id=10, resource_uuid="course_a", org_id=1, creation_date=NOW, update_date=NOW))
+    db.add(UserGroupUser(usergroup_id=10, user_id=5, org_id=1, sources=["inherited"]))
+    await db.commit()
+    seen = await groups.overview(mock_request, db, world["ana"], 1)
+    assert [g["id"] for g in seen["items"]] == [10]
+    advanced.managed_group_ids.return_value = set()
+    with pytest.raises(HTTPException) as refused:
+        await groups.overview(mock_request, db, world["ana"], 1)
+    assert refused.value.status_code == 403
+
+
+async def test_what_a_manager_may_do(db, world, advanced, mock_request):
+    assert await common.require_group_access(mock_request, db, world["admin"], world["a"], "post") == "admin"
+    assert await common.require_group_access(mock_request, db, world["ana"], world["a"], "members") == "manager"
+    for who, group, capability in (("ana", "a", "post"), ("ana", "b", "view"), ("ben", "a", "view")):
+        with pytest.raises(HTTPException) as refused:
+            await common.require_group_access(mock_request, db, world[who], world[group], capability)
+        assert refused.value.status_code == 403
+    mine = await common.capabilities_for(mock_request, db, world["ana"], world["a"])
+    assert mine == {"role": "manager", "members": True, "progress": True, "post": False, "admin": False}
+    assert (await common.capabilities_for(mock_request, db, world["ben"], world["a"]))["role"] == "none"
+
+
+async def test_without_the_module_nobody_manages(db, world, mock_request):
+    assert await common.managed_group_ids(db, 3, 1) == set()
+    assert await common.manager_can(db, world["ana"], world["a"], "view") is False
+    with pytest.raises(HTTPException) as refused:
+        await common.require_advanced(db, 1, "Smart groups")
+    assert refused.value.status_code == 403
+
+
+async def test_who_counts_as_an_admin(db, world, mock_request):
+    assert await common.is_org_admin(mock_request, db, InternalUser(id=0), 1) is True
+    await common.require_org_admin(mock_request, db, InternalUser(id=0), 1)
+    assert await common.is_org_admin(mock_request, db, token(org_id=2), 1) is False
+    with pytest.raises(HTTPException) as refused:
+        await common.require_org_admin(mock_request, db, token(org_id=2), 1)
+    assert refused.value.status_code == 403
+
+
+async def test_unknown_groups_are_404(db, world):
+    assert (await common.load_group_by_uuid(db, 1, "usergroup_10")).id == 10
+    for lookup in (
+        common.load_group(db, 999), common.load_group_by_uuid(db, 1, "usergroup_nope"),
+        common.load_group_by_uuid(db, 1, "usergroup_20"),  # another org's
+    ):
+        with pytest.raises(HTTPException) as missing:
+            await lookup
+        assert missing.value.status_code == 404
+
+
+async def test_a_plan_below_turns_the_advanced_parts_off(db, world, advanced):
+    assert await common.advanced_enabled(db, 1) is True
+    await common.require_advanced(db, 1, "Smart groups")
+    refused = AsyncMock(side_effect=HTTPException(status_code=403, detail="plan"))
+    with patch("src.security.features_utils.plan_check.check_org_plan", refused):
+        assert await common.advanced_enabled(db, 1) is False
+
+
+async def test_a_smart_nested_group_is_created_and_changed(db, world, advanced, mock_request):
+    rules = {"conditions": [{"field": "email", "op": "contains", "value": "school"}]}
+    made = await groups.create_group(
+        mock_request, db, world["admin"], 1,
+        groups.GroupCreateBody(name="Smart", kind="hybrid", rules=rules, parent_uuid="usergroup_10"),
+    )
+    assert made["rules"] == {"match": "any", **rules} and made["parent"]["id"] == 10
+    assert set(made["types"]) == {"smart", "manual", "nested"}
+    advanced.sync_nesting.assert_awaited()
+
+    changed = await groups.update_settings(
+        mock_request, db, world["admin"], made["id"],
+        groups.GroupSettingsBody(kind="smart", rules=rules, parent_uuid="usergroup_11"),
+    )
+    assert changed["kind"] == "smart" and changed["parent"]["id"] == 11
+    advanced.recompute_inherited.assert_awaited()  # the old parent loses its members
+
+
+async def test_rules_add_and_remove_members(db, world, advanced):
+    """Who matches joins, if proven to; who stopped matching leaves."""
+    from src.services.usergroups import sync
+
+    await mkgroup(db, 30, "Smart", kind="smart", rules={"match": "all", "conditions": [{"field": "x"}]})
+    db.add(UserGroupUser(usergroup_id=30, user_id=5, org_id=1, sources=["rule"]))
+    await db.commit()
+    await sync.sync_org(db, 1, only_group_id=30)
+    assert await members(db, 30) == {5: ["rule"]}  # rules that can't run change nothing
+    advanced.rule_members.return_value = ({3, 4}, {3})
+    stats = await sync.sync_org(db, 1, only_group_id=30)
+    assert await members(db, 30) == {3: ["rule"]}
+    assert (stats.added, stats.removed) == (1, 1)
+
+
+async def test_my_groups_shows_a_manager_what_is_due_next(db, world, advanced, mock_request, course, chapter, activity):
     from src.db.courses.assignments import Assignment, GradingTypeEnum
 
-    db.add(UserGroupResource(usergroup_id=10, resource_uuid="course_test", org_id=1,
-                             expires_at=utcnow() + timedelta(days=20)))
-    db.add(UserGroupUser(usergroup_id=10, user_id=1, org_id=1, sources=["manual"], expires_at=utcnow() + timedelta(days=10)))
+    soon = utcnow() + timedelta(days=2)
+    db.add(UserGroupResource(usergroup_id=10, resource_uuid=course.course_uuid, org_id=1, creation_date=NOW, update_date=NOW,
+                             expires_at=soon + timedelta(days=5)))
+    db.add(Assignment(
+        title="Essay", description="", due_date=soon.isoformat(), published=True, grading_type=GradingTypeEnum.NUMERIC,
+        org_id=1, course_id=course.id, chapter_id=chapter.id, activity_id=activity.id, assignment_uuid="assignment_due",
+        creation_date=NOW, update_date=NOW,
+    ))
+    row = (await db.execute(select(UserGroupUser).where(UserGroupUser.user_id == 4, UserGroupUser.usergroup_id == 10))).scalars().one()
+    row.expires_at = soon + timedelta(days=9)
+    db.add(row)
     await db.commit()
-    mine = await groups.my_groups(None, db, world["ana"], 1)
-    card = next(c for c in mine["manages"] if c["id"] == 10)
-    assert card["rights"] == {"members": True, "progress": True, "post": True}
-    assert card["stats"]["members"] >= 2 and card["stats"]["next_deadline"]["kind"] == "membership_ends"
-    db.add(Assignment(title="Essay", description="", due_date=(utcnow() + timedelta(days=3)).date().isoformat(), published=True, grading_type=list(GradingTypeEnum)[0],
-                      org_id=1, course_id=course.id, chapter_id=1, activity_id=activity.id, assignment_uuid="assignment_x",
-                      creation_date=NOW, update_date=NOW))
-    db.add(Assignment(title="Old", description="", due_date="2001-01-01", published=True, grading_type=list(GradingTypeEnum)[0], org_id=1, course_id=course.id,
-                      chapter_id=1, activity_id=activity.id, assignment_uuid="assignment_y", creation_date=NOW, update_date=NOW))
-    await db.commit()
-    card = next(c for c in (await groups.my_groups(None, db, world["ana"], 1))["manages"] if c["id"] == 10)
-    assert card["stats"]["next_deadline"] == {**card["stats"]["next_deadline"], "kind": "assignment", "title": "Essay", "context": "Test Course"}
-    # Access ending first wins, and a manager without the progress right gets no stats.
-    link = (await db.execute(select(UserGroupResource))).scalars().first()
-    link.expires_at = utcnow() + timedelta(days=1)
-    row = (await db.execute(select(UserGroupManager))).scalars().first()
-    row.can_view_progress = False
-    await db.commit()
-    child = next(c for c in (await groups.my_groups(None, db, world["ana"], 1))["manages"] if c["id"] == 10)
-    assert child["stats"] is None and child["rights"]["progress"] is False
-    from src.services.usergroups.progress import next_deadline
+    mine = await groups.my_groups(mock_request, db, world["ana"], 1)
+    assert [g["id"] for g in mine["member_of"]] == [10] and mine["managed_total"] == 1
+    card = mine["manages"][0]
+    assert card["rights"] == {"members": True, "progress": True, "post": False}
+    assert card["stats"]["members"] == 2 and card["stats"]["next_deadline"]["title"] == "Essay"
+    assert await progress.next_deadline(db, world["b"], []) is None
 
-    nd = await next_deadline(db, await db.get(UserGroup, 10), [])
-    assert nd["kind"] == "access_ends" and nd["title"] == "Test Course"
-    assert await next_deadline(db, await db.get(UserGroup, 11), []) is None
+
+async def test_rows_of_deleted_people_are_skipped(db, world, mock_request):
+    db.add(UserGroupUser(usergroup_id=10, user_id=999, org_id=1, sources=["manual"]))
+    await db.commit()
+    listed = await groups.list_members(mock_request, db, world["admin"], 10)
+    assert {m["id"] for m in listed["items"]} == {3, 4}
+    assert {m["id"] for m in (await progress.compute(db, world["a"]))["members"]} == {3, 4}
+
+
+async def test_removing_people_cancels_what_was_planned_for_them(db, world, mock_request):
+    db.add(UserGroupSchedule(usergroup_id=10, user_id=4, org_id=1, status="pending", starts_at=utcnow() + timedelta(days=1)))
+    await db.commit()
+    out = await groups.remove_members(mock_request, db, world["admin"], 10, [4, 5])
+    assert out == {"removed": [4], "kept": [], "absent": [5]}
+    assert (await db.execute(select(UserGroupSchedule.status))).scalars().all() == ["cancelled"]
+
+
+async def test_deleting_a_sub_group_updates_its_parent(db, world, advanced, mock_request):
+    from src.services.users.usergroups import delete_usergroup_by_id
+
+    await delete_usergroup_by_id(mock_request, db, world["admin"], 12)
+    assert advanced.recompute_inherited.await_args.args[1].id == 10
+    assert advanced.refresh_ancestors.await_args.args[1].id == 10
+
+
+async def test_a_change_syncs_the_org_once_a_moment_later(db, engine, monkeypatch):
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+    from sqlmodel.ext.asyncio.session import AsyncSession
+
+    from src.services.usergroups import scheduler, sync
+
+    monkeypatch.setenv("TESTING", "false")
+    monkeypatch.setattr(sync, "DEBOUNCE_SECONDS", 0)
+    ran = AsyncMock()
+    monkeypatch.setattr(sync, "sync_org", ran)
+    monkeypatch.setattr("src.core.events.database._async_session_factory", async_sessionmaker(engine, class_=AsyncSession))
+    sync.queue_org_sync(1)
+    sync.queue_org_sync(1)
+    await sync._pending[1]
+    assert ran.await_count == 1 and sync._pending == {}
+
+    client = SimpleNamespace(set=lambda *a, **k: None)  # another replica holds the lock
+    with patch("src.core.redis.get_redis_client", return_value=client):
+        assert await scheduler._claim("k", 10) is False
+
+
+async def test_a_group_joined_twice_is_listed_once(db, world):
+    db.add(UserGroupUser(usergroup_id=10, user_id=4, org_id=1, sources=["code"]))
+    await db.commit()
+    assert [g["id"] for g in await groups.groups_of_user(db, 1, 4)] == [10]
+
+
+async def test_small_group_helpers(db, world):
+    from src.services.usergroups.learning import course_progress
+
+    assert await course_progress(db, 1, "course_unknown") == {}
+    assert groups.default_expiry(None) is None and groups.default_expiry(3) > utcnow() + timedelta(days=2)

@@ -62,8 +62,8 @@ mock.module("@components/Contexts/LHSessionContext", () => ({ SessionContext: Re
 mock.module("@components/Contexts/AuthContext", () => ({ useAuth: () => ({ getAccessToken: async () => "tok" }) }));
 const realCourse = await import("@components/Contexts/CourseContext");
 mock.module("@components/Contexts/CourseContext", () => ({ ...realCourse, CourseProvider: ({ children }) => children, useCourse: () => ({}), useCourseDispatch: () => () => {} }));
-const realAIEditor = await import("@components/Contexts/AI/AIEditorContext");
-mock.module("@components/Contexts/AI/AIEditorContext", () => ({ ...realAIEditor, useAIEditor: () => ({}), useAIEditorDispatch: () => () => {} }));
+const realAIEditor = await import("@ee/components/Contexts/AI/AIEditorContext");
+mock.module("@ee/components/Contexts/AI/AIEditorContext", () => ({ ...realAIEditor, useAIEditor: () => ({}), useAIEditorDispatch: () => () => {} }));
 const realAIFeature = await import("@components/Hooks/useAIFeature");
 mock.module("@components/Hooks/useAIFeature", () => ({ ...realAIFeature, default: () => false }));
 mock.module("@components/Hooks/usePlan", () => ({ usePlan: () => "pro" }));

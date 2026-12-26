@@ -643,7 +643,6 @@ class TestResourceAccessRuntime:
             ("courses", "course_uuid", "course_1"),
             ("podcasts", "podcast_uuid", "podcast_1"),
             ("communities", "community_uuid", "community_1"),
-            ("folders", "folder_uuid", "folder_1"),
             ("coursechapters", "chapter_uuid", "chapter_1"),
             ("activities", "activity_uuid", "activity_1"),
             ("episodes", "episode_uuid", "episode_1"),

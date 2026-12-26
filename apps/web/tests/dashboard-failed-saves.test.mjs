@@ -28,7 +28,6 @@ const podcast = { podcast_uuid: 'podcast_1', name: 'Harbour stories', descriptio
 const episodes = [{ episode_uuid: 'episode_1', title: 'The night ferry', description: '', order: 0, published: true, duration_seconds: 60 }]
 const course = { courseStructure: { course_uuid: 'course_1', chapters: [{ activities: [{ activity_uuid: 'activity_1', published: false }] }] } }
 const folder = { folder_uuid: 'folder_1', name: 'Charts', subfolders: [], content: [] }
-let library
 
 const pass = ({ children }) => createElement('div', null, children)
 const names = (list, value) => Object.fromEntries(list.map((name) => [name, value]))
@@ -45,10 +44,7 @@ mock.module('@components/Hooks/useAdminStatus', () => ({
 }))
 mock.module('@components/Hooks/useCourseCertification', () => ({ useCourseCertification: () => ({ isEnabled: false }) }))
 mock.module('@components/Security/AuthenticatedClientElement', () => ({ default: pass }))
-mock.module('@components/Dashboard/Library/LibraryHeader', () => ({ default: () => null }))
-mock.module('@components/Dashboard/Library/ManageAccessModal', () => ({ default: () => null }))
 mock.module('@components/Dashboard/Shared/SEO/ResourceSeoEditor', () => ({ ResourceSeoEditor: () => null }))
-mock.module('@components/Dashboard/Library/LibraryBrowser', () => ({ default: (props) => { library = props; return null } }))
 mock.module('@components/Objects/StyledElements/Modal/Modal', () => ({
   default: ({ isDialogOpen, dialogContent, footer }) => (isDialogOpen ? createElement('div', { id: 'modal' }, dialogContent, footer) : null),
 }))
@@ -97,8 +93,6 @@ mock.module('react-hot-toast', () => ({ default: Object.assign(() => {}, toasts)
 const load = async (path) => (await import(`../${path}.tsx`)).default
 const EditPodcastGeneral = await load('components/Dashboard/Pages/Podcast/EditPodcastGeneral/EditPodcastGeneral')
 const EditPodcastEpisodes = await load('components/Dashboard/Pages/Podcast/EditPodcastEpisodes/EditPodcastEpisodes')
-const LibraryHome = await load('app/orgs/[orgslug]/dash/library/client')
-const FolderView = await load('app/orgs/[orgslug]/dash/library/folder/[folderid]/client')
 const Home = await load('app/home/home')
 const CoursesActions = await load('components/Objects/Courses/CourseActions/CoursesActions')
 const ActivityElement = await load('components/Dashboard/Pages/Course/EditCourseStructure/DraggableElements/ActivityElement')
@@ -190,31 +184,6 @@ test('podcast episode: a cover that was accepted closes the window', async () =>
   expect(toasts.success).toHaveBeenCalledTimes(1)
   expect(document.querySelector('#modal')).toBeNull()
 })
-
-// ── Library ──
-const libraries = [
-  ['library', () => createElement(LibraryHome, { orgslug: 'tidewater', org_id: 1 })],
-  ['library folder', () => createElement(FolderView, { orgslug: 'tidewater', org_id: 1, folderid: 'folder_1', initialFolder: folder })],
-]
-for (const [name, page] of libraries) {
-  test.each(failures)(`${name}: a sort choice that is %s goes back to the saved one`, async (_name, response, message) => {
-    answer(response, 'folders-sort')
-    await render(page())
-    reload.mockClear()
-    await act(async () => { await library.onSortChange('manual') })
-    expect(requests).toEqual(['PUT orgs/1/config/folders-sort?sort_mode=manual'])
-    expect(library.sortMode).toBe('name_asc')
-    expect(lastError()).toEqual([message ?? expect.any(String)])
-    expect(reload).not.toHaveBeenCalled()
-  })
-  test(`${name}: a sort choice that was accepted stays`, async () => {
-    answer(ok)
-    await render(page())
-    await act(async () => { await library.onSortChange('manual') })
-    expect(library.sortMode).toBe('manual')
-    expect(toasts.error).not.toHaveBeenCalled()
-  })
-}
 
 // ── Leaving an organization ──
 const leave = async () => {

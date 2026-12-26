@@ -42,9 +42,14 @@ from dataclasses import dataclass, field
 from typing import Any, Iterator
 
 from src.services.courses.activities import content_nodes
-from src.services.courses.activities.experiences import gap_answers
+from src.core.ee_hooks import get_ee_module
 
 MAX_DEPTH = 60
+
+# The interactive exercises, when this install has them: which of their texts
+# are translated, and how their gaps are read. Without them the blocks are
+# left as they are.
+_exercises = get_ee_module("ee.services.courses.activities.experiences")
 
 # Blocks whose text is never translated.
 CODE_NODES = frozenset({"codeBlock", "blockMathEquation"})
@@ -82,47 +87,6 @@ TEXT_ATTRS: dict[str, tuple[str, ...]] = {
     ),
     "flipcard": ("question", "answer"),
     "flipcardGrid": ("title",),
-    # Experiences blocks: every text an author typed. Answers a learner must
-    # match are translated with the rest (a learner reading French answers in
-    # French), except where translating would break them:
-    # * expGaps: the whole text is one segment, answers included, and must
-    #   keep every [[answer|alt]] gap; a translation that loses or adds a gap
-    #   is refused (see GAPS_HINT and apply_segments).
-    # * expCodeLock: text answers are translated; numeric ones ("42", "3.5")
-    #   hold no words, so _translatable skips them and they stay as they are.
-    # * expSpeedRound answers and expMythFact flags are indexes and booleans,
-    #   never text; expEstimate numbers are not text either (only its unit is).
-    # * expSpotMistake in code mode: the code and its corrections stay as
-    #   written, like code blocks (CODE_KIND_ATTRS).
-    # * expWordGuess: the clue and explanation are translated, the answer is
-    #   not. Its letter tiles, length (2 to 12 letters) and letters-only rule
-    #   come from the answer, and a translated clue for a kept answer still
-    #   plays, while a translated answer may break the game (too long, digits,
-    #   another word than the clue's). Authors translate answers themselves.
-    # * expLabel: pin labels and distractors are translated together, so the
-    #   chips still match their pins (they are compared by text).
-    # * expConfidence answers and expMatrix ticks are indexes and booleans,
-    #   never text; expVenn zones and colors are fixed keys.
-    # * expReflect: the model answer and the key points are taught content
-    #   learners compare their writing with, so they are translated.
-    "expSort": ("title", "instructions", "categories.*.label", "items.*.text", "items.*.explanation"),
-    "expSequence": ("title", "instructions", "items.*.text", "items.*.detail"),
-    "expMatch": ("title", "instructions", "pairs.*.left", "pairs.*.right"),
-    "expHotspot": ("title", "instructions", "spots.*.label", "spots.*.explanation"),
-    "expGaps": ("title", "text"),
-    "expMythFact": ("title", "statements.*.text", "statements.*.explanation", "labels.true", "labels.false"),
-    "expSpeedRound": ("title", "questions.*.prompt", "questions.*.options.*"),
-    "expEstimate": ("question", "unit", "explanation"),
-    "expSpotMistake": (
-        "title", "instructions", "segments.*.text", "segments.*.correction", "segments.*.explanation",
-    ),
-    "expCodeLock": ("title", "story", "clues.*.question", "clues.*.answer", "clues.*.hint", "reward"),
-    "expVenn": ("title", "instructions", "sets.a.label", "sets.b.label", "items.*.text", "items.*.explanation"),
-    "expLabel": ("title", "instructions", "pins.*.label", "distractors.*"),
-    "expWordGuess": ("title", "words.*.clue", "words.*.explanation"),
-    "expConfidence": ("title", "questions.*.prompt", "questions.*.options.*", "questions.*.explanation"),
-    "expMatrix": ("title", "instructions", "rows.*.label", "columns.*.label"),
-    "expReflect": ("title", "prompt", "guidingQuestions.*", "modelAnswer", "checklist.*"),
     "toggleBlock": ("summary",),
     "blockCode": ("description", "hints.*"),
     "conditionalBlock": ("hiddenMessage", "label"),
@@ -138,15 +102,14 @@ TEXT_ATTRS: dict[str, tuple[str, ...]] = {
     # translated, symbols ("$", "%") are skipped as having no words.
     "statHighlights": ("items.*.label", "items.*.description", "items.*.prefix", "items.*.suffix"),
     **{n.name: n.text_attrs for n in content_nodes.nodes() if n.text_attrs},
+    **(_exercises.TRANSLATED_ATTRS if _exercises is not None else {}),
     "gallery": ("images.*.caption", "images.*.alt"),
     "imageCompare": ("before.label", "before.alt", "after.label", "after.alt"),
     "fileCard": ("name", "description"),
     "quoteBlock": ("author", "role"),
 }
 # Attributes left untranslated when a block shows code (attrs.kind == "code").
-CODE_KIND_ATTRS: dict[str, frozenset[str]] = {
-    "expSpotMistake": frozenset({"segments.*.text", "segments.*.correction"}),
-}
+CODE_KIND_ATTRS: dict[str, frozenset[str]] = _exercises.CODE_KIND_ATTRS if _exercises is not None else {}
 GAPS_HINT = (
     "Keep every [[...]] gap: translate the answers inside it, keep the [[ ]] brackets and the | between "
     "accepted answers, and keep the same number of gaps."
@@ -486,7 +449,7 @@ def apply_segments(source: Any, translations: dict[str, str]) -> tuple[dict, dic
                         if mark.get("type") == mark_type and (mark.get("attrs") or {}).get(attr) == seg.text:
                             mark.setdefault("attrs", {})[attr] = value
             else:
-                if _is_gaps_text(seg) and len(gap_answers(value)) != len(gap_answers(seg.text)):
+                if _is_gaps_text(seg) and len(_exercises.gap_answers(value)) != len(_exercises.gap_answers(seg.text)):
                     # A gap lost or broken in translation would change the exercise.
                     missing.append(seg.id)
                     warnings[seg.id] = ["gaps_changed"]

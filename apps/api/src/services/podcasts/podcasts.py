@@ -802,9 +802,9 @@ async def delete_podcast(
         content_path = f"content/orgs/{org.org_uuid}/podcasts/{podcast_uuid}"
         delete_storage_directory(content_path)
 
-    from src.services.folders.folders import remove_from_folders
+    from src.core.ee_hooks import remove_from_ee_folders
 
-    await remove_from_folders(db_session, [podcast.podcast_uuid])
+    await remove_from_ee_folders(db_session, [podcast.podcast_uuid])
     await db_session.delete(podcast)
     await db_session.commit()
 

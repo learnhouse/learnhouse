@@ -19,7 +19,7 @@ import {
 import UserAvatar from '@components/Objects/UserAvatar'
 import CourseThumbnailLanding from '@components/Objects/Thumbnails/CourseThumbnailLanding'
 import CertificateCard from '@components/Objects/Certificates/CertificateCard'
-import { MessageUserButton } from '@components/Messaging/EntryButtons'
+import { MessageUserButton } from '@ee/components/Messaging/EntryButtons'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUserAvatarMediaDirectory } from '@services/media/media'

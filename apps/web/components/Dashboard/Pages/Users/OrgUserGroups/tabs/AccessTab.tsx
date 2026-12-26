@@ -21,6 +21,7 @@ import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, Chip, EmptyState, FieldLabel, INPUT, SearchInput, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { CheckBox, RowSkeleton, useDebounced } from '../../usersUi'
 import { dateInput, formatDate, ugKeys, useInvalidateGroups, useUG, type GroupDetail } from '../groupsApi'
+import { isFeatureAvailable } from '@services/plans/plans'
 
 export const KIND_META: Record<string, { icon: React.ReactNode; tile: string }> = {
   course: { icon: <Books size={16} weight="duotone" />, tile: 'bg-sky-50 text-sky-600' },
@@ -76,7 +77,7 @@ export default function AccessTab({ group }: { group: GroupDetail }) {
         {isLoading ? (
           <RowSkeleton rows={3} />
         ) : items.length === 0 ? (
-          <EmptyState icon={<Key size={22} />} title={t('groups.access.empty')} description={t('groups.access.empty_hint')} />
+          <EmptyState icon={<Key size={22} />} title={t('groups.access.empty')} description={t(isFeatureAvailable('paths') ? 'groups.access.empty_hint' : 'groups.access.empty_hint_basic')} />
         ) : (
           <ul className="divide-y divide-neutral-100">
             {items.map((it) => (

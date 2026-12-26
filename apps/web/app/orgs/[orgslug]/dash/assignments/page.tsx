@@ -53,6 +53,7 @@ import { assignmentLearnerPath, copyAssignmentLink } from './_components/assignm
 import { fetchAllAssignmentSubmissions } from './[assignmentuuid]/subpages/AssignmentSubmissionsSubPage';
 import SubmissionsPanel, { type SubmissionCounts, countsFromSubmissions } from './_components/SubmissionsPanel';
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics';
+import { isFeatureAvailable } from '@services/plans/plans';
 
 type StatusFilter = 'all' | 'published' | 'drafts';
 type SortKey = 'course' | 'needs_grading' | 'due' | 'title';
@@ -478,7 +479,7 @@ function AssignmentsIntro({ onCreate }: { onCreate: () => void }) {
   const { t } = useTranslation()
   const steps = [
     { Icon: StackSimple, title: t('dashboard.assignments.list.intro.step1_title'), text: t('dashboard.assignments.list.intro.step1_text') },
-    { Icon: ListChecks, title: t('dashboard.assignments.list.intro.step2_title'), text: t('dashboard.assignments.list.intro.step2_text') },
+    { Icon: ListChecks, title: t('dashboard.assignments.list.intro.step2_title'), text: t(isFeatureAvailable('ai') ? 'dashboard.assignments.list.intro.step2_text' : 'dashboard.assignments.list.intro.step2_text_basic') },
     { Icon: UserCheck, title: t('dashboard.assignments.list.intro.step3_title'), text: t('dashboard.assignments.list.intro.step3_text') },
   ]
   return (

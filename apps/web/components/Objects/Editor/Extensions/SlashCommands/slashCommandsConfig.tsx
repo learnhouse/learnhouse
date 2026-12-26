@@ -1,7 +1,6 @@
 import {
   ArrowsClockwise,
   ArrowsSplit,
-  Books,
   BracketsCurly,
   CalendarDots,
   CaretCircleDown,
@@ -40,7 +39,6 @@ import {
   Warning,
   XCircle,
 } from '@phosphor-icons/react'
-import { AIMark } from '@components/Objects/AI/AIBrand'
 import { SiYoutube } from '@icons-pack/react-simple-icons'
 import { SlashCommandItem, SlashCommandCategory } from './types'
 import React from 'react'
@@ -48,7 +46,6 @@ import i18n from '@/lib/i18n'
 import { searchMatchesAny, normalizeForSearch } from '@/lib/search/normalize'
 import { EDITOR_EVENTS, emitEditorEvent } from '../../Templates/templateContent'
 import { presetById } from '../Dynamic/dynamicRules'
-import { requestAIEditor } from '../../AI/aiEditorBridge'
 import { experienceRegistry, insertExperience } from '../Experiences/registry'
 import { plusSlashItems } from '../Plus/slashItems'
 
@@ -97,33 +94,6 @@ export const categoryOrder: SlashCommandCategory[] = [
 ]
 
 const baseSlashCommands: SlashCommandItem[] = [
-  // AI Editor: opens the AI panel (same engine as the selection menu's AI)
-  {
-    id: 'aiAsk',
-    title: 'Ask AI',
-    description: 'Open the AI Editor for this page',
-    titleKey: 'editor.ai_editor_v2.slash.ask_title',
-    descriptionKey: 'editor.ai_editor_v2.slash.ask_description',
-    icon: <AIMark size={18} alt="" />,
-    category: 'text',
-    keywords: ['ai', 'assistant', 'atlas', 'write', 'help', 'ask'],
-    command: () => requestAIEditor({ action: 'open', compose: true }),
-    requiredPlan: 'standard',
-    aiFeature: 'ai_editor',
-  },
-  {
-    id: 'aiContinue',
-    title: 'Continue writing',
-    description: 'Let AI write the next paragraphs',
-    titleKey: 'editor.ai_editor_v2.slash.continue_title',
-    descriptionKey: 'editor.ai_editor_v2.slash.continue_description',
-    icon: <AIMark size={18} alt="" />,
-    category: 'text',
-    keywords: ['ai', 'continue', 'write', 'generate', 'draft'],
-    command: () => requestAIEditor({ action: 'continue' }),
-    requiredPlan: 'standard',
-    aiFeature: 'ai_editor',
-  },
   // Text category
   {
     id: 'paragraph',
@@ -336,36 +306,8 @@ const baseSlashCommands: SlashCommandItem[] = [
       editor.chain().focus().insertContent({ type: 'blockAudio' }).run()
     },
   },
-  {
-    id: 'library',
-    title: 'Library',
-    description: 'Insert a file or resource from your Library',
-    titleKey: 'editor.slash_menu.items.library.title',
-    descriptionKey: 'editor.slash_menu.items.library.description',
-    icon: <Books size={17} />,
-    category: 'media',
-    keywords: ['library', 'file', 'media', 'resource', 'reuse', 'existing', 'folder'],
-    command: (editor) => {
-      editor.chain().focus().insertContent({ type: 'blockLibrary' }).run()
-    },
-  },
 
   // Interactive category
-  {
-    id: 'magicBlock',
-    title: 'Magic Block',
-    description: 'Generate interactive content with AI',
-    titleKey: 'editor.slash_menu.items.magic_block.title',
-    descriptionKey: 'editor.slash_menu.items.magic_block.description',
-    icon: <AIMark size={18} alt="" />,
-    category: 'interactive',
-    keywords: ['magic', 'ai', 'interactive', 'simulation', 'chart', 'generate', 'create'],
-    command: (editor) => {
-      editor.chain().focus().insertContent({ type: 'blockMagic' }).run()
-    },
-    requiredPlan: 'standard',
-    aiFeature: 'magic_blocks',
-  },
   {
     id: 'quiz',
     title: 'Quiz',
@@ -732,8 +674,23 @@ const baseSlashCommands: SlashCommandItem[] = [
   },
 ]
 
+/** Items with an `after` go right after that item ('' = first), the rest at the end. */
+function placeItems(items: SlashCommandItem[], added: SlashCommandItem[]): SlashCommandItem[] {
+  const out = [...items]
+  for (const item of added) {
+    const at = item.after === undefined ? out.length : out.findIndex((x) => x.id === item.after) + 1
+    out.splice(at, 0, item)
+  }
+  return out
+}
+
 // Editor Plus blocks (tables templates, layout, media/data, upgrades).
-export const slashCommands: SlashCommandItem[] = [...baseSlashCommands, ...plusSlashItems]
+export const slashCommands: SlashCommandItem[] = placeItems(baseSlashCommands, plusSlashItems)
+
+/** Whether this edition offers a block, by its slash command id. */
+export function hasSlashCommand(id: string): boolean {
+  return slashCommands.some((item) => item.id === id)
+}
 
 export function filterCommands(query: string): SlashCommandItem[] {
   const matches = query

@@ -726,15 +726,15 @@ async def test_accepting_when_a_concurrent_join_got_there_first(world, mock_requ
 
 
 async def test_email_domain_groups_skip_unproven_addresses(world, mock_request, db):
-    from src.services.usergroups import rules
+    from src.services.usergroups.learning import on_email_domains
 
     await _user(db, 89, "a@school.edu", world.org, 4)
     await _user(db, 90, "b@school.edu", world.org, 4)
     await _unproven(db, 90)
     await _user(db, 91, "c@school.edu", world.org, 4, verified=False)
-    condition = {"type": "email_domain", "values": ["school.edu"]}
-    assert await rules.condition_set(db, world.org.id, condition, {89, 90, 91}, proven_only=True) == {89}
-    assert await rules.condition_set(db, world.org.id, condition, {89, 90, 91}) == {89, 90, 91}
+    assert await on_email_domains(db, {89, 90, 91}, ["school.edu"], proven_only=True) == {89}
+    assert await on_email_domains(db, {89, 90, 91}, ["school.edu"]) == {89, 90, 91}
+    assert await on_email_domains(db, set(), ["school.edu"]) == set()
 
 
 async def test_domain_sync_never_adds_unproven_people_nor_removes_them_for_it(world, mock_request, db):
@@ -748,14 +748,11 @@ async def test_domain_sync_never_adds_unproven_people_nor_removes_them_for_it(wo
     await _unproven(db, 96)
     group = await db.get(UserGroup, 1)
     group.settings = {**(group.settings or {}), "auto_join_domains": ["school.edu"]}
-    group.kind = "smart"
-    group.rules = {"match": "all", "conditions": [{"type": "email_domain", "values": ["school.edu"]}]}
     db.add(group)
     # 96 joined by the domain before (a self-hosted member, not verified yet).
-    db.add(UserGroupUser(usergroup_id=1, user_id=96, org_id=world.org.id, sources=["domain", "rule"], creation_date="", update_date=""))
+    db.add(UserGroupUser(usergroup_id=1, user_id=96, org_id=world.org.id, sources=["domain"], creation_date="", update_date=""))
     await db.commit()
-    with patch("src.services.usergroups.sync.advanced_enabled", AsyncMock(return_value=True)):
-        await sync.sync_org(db, world.org.id)
+    await sync.sync_org(db, world.org.id)
     rows = {r.user_id: r for r in (await db.execute(select(UserGroupUser).where(UserGroupUser.usergroup_id == 1))).scalars().all()}
     assert 94 in rows and 95 not in rows and 96 in rows
 
@@ -1068,21 +1065,11 @@ async def test_changing_the_email_to_an_invited_address_drops_the_password_on_pr
     assert (await _membership(db, 98, world.org.id)).role_id == 1
 
 
-async def test_a_negated_domain_never_makes_an_unproven_address_addable(world, mock_request, db):
-    from src.services.usergroups import rules
-
-    await _user(db, 99, "x@school.edu", world.org, 4)
-    await _unproven(db, 99)
-    not_school = {"match": "all", "conditions": [{"type": "email_domain", "values": ["school.edu"], "negate": True}]}
-    assert 99 not in await rules.evaluate(db, world.org.id, not_school, members={99}, proven_only=True)
-
-
 def test_redis_lookups_take_the_address_literally(redis):
     redis.set("invited_user:ab@x.com:org:org_1", json.dumps({"pending": True}))
     redis.set("invited_user:a*@x.com:org:org_2", json.dumps({"pending": True}))
     assert set(hub._pending_records("a*@x.com")) == {"org_2"}
     assert hub._glob_escape("a?[b]\\c") == "a\\?\\[b\\]\\\\c"
-
 
 
 # ---------------------------------------------------------------------------

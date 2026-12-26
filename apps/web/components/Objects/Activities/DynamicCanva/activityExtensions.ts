@@ -13,7 +13,6 @@ import AudioBlock from '@components/Objects/Editor/Extensions/Audio/AudioBlock'
 import MathEquationBlock from '@components/Objects/Editor/Extensions/MathEquation/MathEquationBlock'
 import PDFBlock from '@components/Objects/Editor/Extensions/PDF/PDFBlock'
 import H5PBlock from '@components/Objects/Editor/Extensions/H5P/H5PBlock'
-import LibraryBlock from '@components/Objects/Editor/Extensions/Library/LibraryBlock'
 import QuizBlock from '@components/Objects/Editor/Extensions/Quiz/QuizBlock'
 import MagicBlock from '@components/Objects/Editor/Extensions/MagicBlocks/MagicBlock'
 // Lowlight with a slim grammar set; see editorLowlight.ts
@@ -31,7 +30,6 @@ import Buttons from '@components/Objects/Editor/Extensions/Buttons/Buttons'
 import Flipcard from '@components/Objects/Editor/Extensions/Flipcard/Flipcard'
 import FlipcardGrid from '@components/Objects/Editor/Extensions/Flipcard/FlipcardGrid'
 import Scenarios from '@components/Objects/Editor/Extensions/Scenarios/Scenarios'
-import { experienceExtensions } from '@components/Objects/Editor/Extensions/Experiences/extensions'
 import CodePlayground from '@components/Objects/Editor/Extensions/CodePlayground/CodePlayground'
 import { plusExtensions } from '@components/Objects/Editor/Extensions/Plus'
 import UserBlock from '@components/Objects/Editor/Extensions/Users/UserBlock'
@@ -111,10 +109,6 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       editable: isEditable,
       activity: props.activity,
     }),
-    LibraryBlock.configure({
-      editable: isEditable,
-      activity: props.activity,
-    }),
     QuizBlock.configure({
       editable: isEditable,
       activity: props.activity,
@@ -163,7 +157,6 @@ export function getActivityExtensions(props: ActivityExtensionOptions): Extensio
       editable: false,
       activity: props.activity,
     }),
-    ...experienceExtensions({ editable: false, activity: props.activity }),
     CodePlayground.configure({
       editable: false,
       activity: props.activity,

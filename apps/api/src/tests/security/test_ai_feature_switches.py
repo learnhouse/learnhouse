@@ -14,12 +14,11 @@ from sqlmodel import select
 import src.db.ai_usage  # noqa: F401  (registers the ledger table)
 from src.core.events.database import get_db_session
 from src.db.ai_usage import AIUsageEvent
-from src.db.organization_config import AIAdminToggle, OrganizationConfig, OrganizationConfigV2Base
+from src.db.organization_config import OrganizationConfig, OrganizationConfigV2Base
 from src.routers.orgs.orgs import router as orgs_router
 from src.security.auth import get_authenticated_user, get_current_user
 from src.security.features_utils import ai_features as af
 from src.security.features_utils.dependencies import require_org_admin
-from src.services.ai import metering, pricing
 
 pytestmark = pytest.mark.asyncio
 
@@ -41,15 +40,14 @@ async def _config(db, org, config: dict) -> OrganizationConfig:
     return row
 
 
+@pytest.fixture(autouse=True)
+def with_ai():
+    """AI only exists outside the open edition."""
+    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="saas"):
+        yield
+
+
 # ── catalog and resolution ────────────────────────────────────────────────
-
-
-async def test_every_charged_feature_has_a_switch():
-    # rag_indexing is absorbed background work governed by the Ask AI index gate.
-    unmapped = {k for k in pricing.FEATURES if af.ai_feature_for_pricing(k) is None}
-    assert unmapped == {"rag_indexing"}
-    assert set(af.AI_FEATURE_KEYS) == set(AIAdminToggle().features.model_dump())
-    assert {f.group for f in af.AI_FEATURES} == set(af.AI_GROUPS)
 
 
 async def test_defaults_keep_everything_on():
@@ -58,6 +56,23 @@ async def test_defaults_keep_everything_on():
     settings = af.resolve_ai_settings(_v2(), 1)
     assert settings["enabled"] and all(settings["features"].values())
     assert settings["ask_ai_staff_only"] is False and settings["monthly_credit_cap"] == 0
+
+
+async def test_the_open_edition_has_no_ai():
+    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="oss"):
+        settings = af.resolve_ai_settings(_v2(), 1)
+        assert settings["enabled"] is False and not any(settings["features"].values())
+        assert af.ai_feature_block(_v2(), 1, "atlas").detail["code"] == af.AI_DISABLED
+
+
+async def test_a_switch_can_come_with_the_price_list():
+    prices = SimpleNamespace(FEATURES={"new_thing": SimpleNamespace(switch="atlas"), "loose": SimpleNamespace(switch="")})
+    assert af.ai_feature_for_pricing("atlas_chat") == "atlas"
+    with patch.object(af, "get_ee_module", return_value=prices):
+        assert af.ai_feature_for_pricing("new_thing") == "atlas"
+        assert af.ai_feature_for_pricing("loose") is None and af.ai_feature_for_pricing("unknown") is None
+    with patch.object(af, "get_ee_module", return_value=None):
+        assert af.ai_feature_for_pricing("new_thing") is None
 
 
 async def test_switches_v2_v1_and_copilot():
@@ -161,18 +176,6 @@ async def test_master_switch_is_left_to_the_reservation(db, org):
     # The gate checks the feature switch only; reserve_ai_credit answers for AI off.
     await _config(db, org, _v2({"org_disabled": True}))
     await af.gate_metered_call("atlas_chat", org.id, db)
-
-
-async def test_metering_start_refuses_a_disabled_feature(db, org, ai_credit_spy):
-    await _config(db, org, _v2({"features": {"magic_blocks": False}}))
-    with pytest.raises(HTTPException) as e:
-        async with metering.charge("magic_block", org_id=org.id, db=db):
-            pass  # pragma: no cover - refused before the body runs
-    assert e.value.status_code == 403 and e.value.detail["feature"] == "magic_blocks"
-    assert ai_credit_spy.reserved == []
-    async with metering.charge("quiz_generation", org_id=org.id, db=db) as meter:
-        assert meter.feature == "quiz_generation"
-    assert ai_credit_spy.reserved
 
 
 # ── settings service ──────────────────────────────────────────────────────
@@ -358,53 +361,6 @@ async def test_settings_routes_auth(db, org, other_org, admin_user, regular_user
 # ── entry points ──────────────────────────────────────────────────────────
 
 
-async def test_rag_gate_follows_the_ask_ai_switch():
-    from src.services.ai.rag.gating import ai_block_reason
-
-    assert ai_block_reason(_v2({"features": {"ask_ai": False}}), 1) == "Copilot is disabled for this organization"
-    assert ai_block_reason(_v2(), 1) is None
-
-
-async def test_video_ai_switch_blocks_caption_and_chapter_jobs(monkeypatch, db, org, course):
-    from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
-    from src.services.courses.activities import video as video_mod
-    import src.security.features_utils.usage as usage
-
-    db.add(Activity(
-        name="V", activity_type=ActivityTypeEnum.TYPE_VIDEO, activity_sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_HOSTED,
-        content={"filename": "v.mp4"}, published=True, org_id=org.id, course_id=course.id, activity_uuid="vidai",
-        creation_date=str(datetime.now()), update_date=str(datetime.now()),
-    ))
-    await db.commit()
-    await _config(db, org, _v2({"features": {"video_ai": False}}))
-    monkeypatch.setattr(video_mod, "check_resource_access", AsyncMock(return_value=True))
-    monkeypatch.setattr(usage, "check_feature_enabled", AsyncMock(return_value=True))
-    import src.services.utils.chapter_jobs as chapter_jobs
-    monkeypatch.setattr(chapter_jobs, "pick_caption_language", lambda captions: "en")
-    cfg = video_mod.CaptionsConfigIn(enabled=True, languages=[video_mod.CaptionLanguageIn(code="fr")])
-    with pytest.raises(af.AIFeatureOff):
-        await video_mod.configure_captions(None, "vidai", None, db, cfg)
-    with pytest.raises(af.AIFeatureOff):
-        await video_mod.request_chapters_generation(None, "vidai", None, db)
-
-
-async def test_org_tool_reads_and_writes_ai_settings(db, org, admin_user, mock_request, quiet):
-    from src.services.ai.tools import org as org_tools
-
-    await _config(db, org, _v2({"features": {"voice": False}, "monthly_credit_cap": 7}))
-    state = org_tools._ai_state(await _stored(db, org), org.id)
-    assert state["features"]["content"]["voice"] is False and state["monthly_credit_cap"] == 7
-    assert state["copilot_enabled"] is True
-
-    ctx = SimpleNamespace(org=SimpleNamespace(id=org.id), user=admin_user, db_session=db, request=mock_request)
-    params = org_tools.AiSettings(section="ai", copilot_enabled=False, features={"atlas": False}, monthly_credit_cap=0)
-    assert await org_tools._apply_settings(ctx, params) == ["copilot_enabled", "features", "monthly_credit_cap"]
-    ai = (await _stored(db, org))["admin_toggles"]["ai"]
-    assert ai["features"]["atlas"] is False and ai["copilot_enabled"] is False and ai["monthly_credit_cap"] == 0
-    with pytest.raises(Exception):
-        org_tools.AiSettings(section="ai", features={"nope": True})
-
-
 # ── settings only admins may read ──────────────────────────────────────────
 
 
@@ -433,12 +389,3 @@ async def test_edition_settings_need_the_enterprise_edition(client, db, org, qui
     assert "ee" not in (await _stored(db, org)).get("admin_toggles", {}).get("ai", {})
 
 
-def test_an_edition_can_add_priced_features():
-    from src.services.ai import pricing
-
-    row = pricing.FeaturePrice("extra_thing", "Extra thing", 2, switch="editor_ai")
-    with patch.dict(pricing.FEATURES):
-        pricing.register_features([row])
-        assert pricing.feature("extra_thing") is row
-        assert af.ai_feature_for_pricing("extra_thing") == "editor_ai"
-    assert af.ai_feature_for_pricing("extra_thing") is None

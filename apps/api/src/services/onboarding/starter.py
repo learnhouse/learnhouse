@@ -15,6 +15,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.ee_hooks import get_ee_module
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter
@@ -172,10 +173,12 @@ async def create_starter_course(db_session: AsyncSession, org: Organization, use
     return course
 
 
-async def apply_website_template(db_session: AsyncSession, org: Organization, user: Any, template_id: str) -> str:
-    """Publish the template as the org's home page. Returns the page uuid."""
-    from src.services.landing import service as landing
-
+async def apply_website_template(db_session: AsyncSession, org: Organization, user: Any, template_id: str) -> str | None:
+    """Publish the template as the org's home page. Returns the page uuid, or
+    None on an install without the website builder."""
+    landing = get_ee_module("ee.services.landing.service")
+    if landing is None:
+        return None
     home = await landing.ensure_home(db_session, org, user)
     doc = await landing.template_for_org(db_session, org, template_id)
     clean = await landing._validated(db_session, org.id, doc)
@@ -199,8 +202,8 @@ async def apply_starter(
     template_id = goal_defs.template_for(row.goal)
     result: dict[str, Any] = {"template": None, "page_uuid": None, "course_uuid": None}
     if website:
-        result["template"] = template_id
         result["page_uuid"] = await apply_website_template(db_session, org, user, template_id)
+        result["template"] = template_id if result["page_uuid"] else None
     if course:
         try:
             result["course_uuid"] = (await create_starter_course(db_session, org, user_id, row.goal)).course_uuid

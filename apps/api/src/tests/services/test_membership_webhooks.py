@@ -72,8 +72,6 @@ async def test_removing_users_keeps_who_belongs_another_way(db, world, mock_requ
     with patch("src.services.users.usergroups.audit_event") as audit:
         await remove_users_from_usergroup(mock_request, db, world, 12, "3,4,5,99")
     assert await members(db, 12) == {4: ["rule"], 5: ["rule"]}
-    # 3 leaves the parent group too: only the sub-group put them there.
-    assert await members(db, 10) == {4: ["inherited"], 5: ["inherited"]}
     assert sent == [users_event("usergroup_users_removed", 12, [3])]
     assert audit.call_args.kwargs["details"] == {"user_ids": [3], "count": 1}
 
@@ -87,7 +85,6 @@ async def test_adding_users_by_hand_is_kept_next_to_the_other_reasons(db, world,
     with patch("src.services.users.usergroups.audit_event") as audit:
         await add_users_to_usergroup(mock_request, db, world, 12, "3,5,6,6,99")
     assert await members(db, 12) == {3: ["manual"], 4: ["manual", "rule"], 5: ["rule", "manual"], 6: ["manual"]}
-    assert (await members(db, 10))[6] == ["inherited"]
     assert sent == [users_event("usergroup_users_added", 12, [6])]
     assert audit.call_args.kwargs["details"] == {"user_ids": [5, 6], "count": 2}
     row = (await db.execute(select(UserGroupUser).where(

@@ -73,15 +73,18 @@ def register_ee_routers(v1_router):
     if hooks and hasattr(hooks, "register_routers"):
         hooks.register_routers(v1_router)
 
-def register_ee_platform_mcp(app):
-    """Let EE mount the platform (backoffice) MCP server at /mcp/platform.
-    Called only when MCP is enabled; nothing is mounted without EE."""
+def register_ee_mcp(app):
+    """Let EE mount its MCP servers and the sign-in they use. Called only when
+    MCP is enabled; nothing is mounted without EE."""
     hooks = get_ee_hooks()
-    if hooks and hasattr(hooks, "register_platform_mcp"):
-        try:
-            hooks.register_platform_mcp(app)
-        except Exception as e:
-            logger.error(f"Failed to mount the platform MCP server: {e}")
+    if hooks and hasattr(hooks, "register_mcp"):
+        hooks.register_mcp(app)
+
+def register_ee_cli(cli):
+    """Let EE add its commands to the CLI."""
+    hooks = get_ee_hooks()
+    if hooks and hasattr(hooks, "register_cli"):
+        hooks.register_cli(cli)
 
 def run_ee_startup(app):
     """Call EE to run its startup tasks."""
@@ -226,9 +229,9 @@ def notify_ee_learner_progress(user_id: int, course_id: int) -> None:
     background work and failures never reach the caller."""
     # Progress can move someone in or out of a smart user group (enrolled,
     # completed, progress rules): queue a debounced sync of its org.
-    from src.services.usergroups.sync import on_course_progress
-
-    on_course_progress(course_id)
+    groups = get_ee_module("ee.services.usergroups.advanced")
+    if groups is not None:
+        groups.on_course_progress(course_id)
     hooks = get_ee_hooks()
     if hooks and hasattr(hooks, "on_learner_progress"):
         try:
@@ -408,3 +411,30 @@ def notify_ee_email_verified(user_id: int) -> None:
         hook(user_id)
     except Exception:
         logger.exception("EE email-verified hook failed")
+
+
+async def remove_from_ee_folders(db_session, resource_uuids: list) -> None:
+    """Take deleted resources out of the library folders holding them. The
+    caller commits. A no-op without EE."""
+    folders = get_ee_module("ee.services.folders.folders")
+    if folders is not None:
+        await folders.remove_from_folders(db_session, resource_uuids)
+
+
+async def notify_ee_course_completed(request, user_id: int, course_id: int, db_session) -> None:
+    """A learner finished a course, which may finish a learning path they
+    follow. A no-op without EE."""
+    paths = get_ee_module("ee.services.paths.paths")
+    if paths is not None:
+        await paths.check_paths_for_completed_course(request, user_id, course_id, db_session)
+
+
+async def revoke_ee_app_grants(db_session, user_id: int, org_id: int | None = None) -> int:
+    """Disconnect the outside apps a member connected, from one org or
+    everywhere. The caller commits. 0 without EE, where none can connect."""
+    if not is_ee_available():
+        return 0
+    # Imported directly: a failure here must reach the caller, never read as
+    # "nothing was connected".
+    oauth = importlib.import_module("ee.services.mcp.oauth")
+    return await oauth.revoke_member_grants(db_session, user_id, org_id)

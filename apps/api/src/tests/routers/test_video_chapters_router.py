@@ -20,27 +20,6 @@ async def client(db, admin_user):
     await c.aclose()
 
 
-async def test_generate_chapters_queues_background_job(client, monkeypatch):
-    calls = []
-
-    async def _request(request, activity_uuid, current_user, db_session):
-        calls.append(("request", activity_uuid))
-        return {"status": "queued"}
-
-    async def _job(activity_uuid, force=False):
-        calls.append(("job", activity_uuid, force))
-        return True
-
-    import src.services.utils.chapter_jobs as chapter_jobs
-
-    monkeypatch.setattr(activities_mod, "request_chapters_generation", _request)
-    monkeypatch.setattr(chapter_jobs, "generate_activity_chapters", _job)
-    r = await client.post("/video/act_1/chapters")
-    assert r.status_code == 200
-    assert r.json() == {"status": "queued"}
-    assert calls == [("request", "act_1"), ("job", "act_1", True)]
-
-
 async def test_save_chapters_passes_payload(client, monkeypatch):
     seen = {}
 

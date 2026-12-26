@@ -15,19 +15,15 @@
 These run against the real RBAC checker unless a test says otherwise.
 """
 
-import io
 from datetime import datetime
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from fastapi import HTTPException, Request, UploadFile
+from fastapi import HTTPException, Request
 from sqlmodel import select
 
 from src.db.courses.certifications import CertificateUser, Certifications
 from src.db.custom_domains import CustomDomain, CustomDomainCreate
-from src.db.folders.folder_content import FolderContent
-from src.db.folders.folders import Folder
-from src.db.media.media import Media, MediaCreate, MediaTypeEnum
 from src.db.resource_authors import (
     ResourceAuthor,
     ResourceAuthorshipEnum,
@@ -35,16 +31,7 @@ from src.db.resource_authors import (
 )
 from src.db.roles import Role, RoleTypeEnum
 from src.db.user_organizations import UserOrganization
-from src.db.usergroup_resources import UserGroupResource
-from src.db.usergroup_user import UserGroupUser
-from src.db.usergroups import UserGroup
-from src.db.users import APITokenUser, InternalUser, PublicUser, User
-from src.security.rbac import AccessAction, ResourceAccessChecker
-from src.services.media.media_access import (
-    FolderTree,
-    media_in_any_private_folder,
-    viewer_folder_grants,
-)
+from src.db.users import InternalUser, PublicUser, User
 
 
 def _now():
@@ -115,322 +102,13 @@ ALL_MEDIA = {
 }
 
 
-@pytest.fixture
-async def library(db, org, regular_user):
-    db.add(UserGroup(id=1, name="G", description="", org_id=org.id, usergroup_uuid="usergroup_g"))
-    folders = [
-        (100, "folder_r", False, None),
-        (101, "folder_a", True, 100),
-        (102, "folder_p", False, None),
-        (103, "folder_q", True, 102),
-        (104, "folder_o", True, None),
-    ]
-    for fid, uuid, public, parent in folders:
-        db.add(Folder(
-            id=fid, name=uuid, public=public, org_id=org.id, folder_uuid=uuid,
-            parent_folder_id=parent, creation_date=_now(), update_date=_now(),
-        ))
-    media = [
-        ("media_blocked", True, 101),
-        ("media_nested_private", True, 103),
-        ("media_pub_linked", True, 102),
-        ("media_open", True, 104),
-        ("media_root", True, None),
-        ("media_linked", False, None),
-        ("media_own", False, None),
-        ("media_plain", False, None),
-    ]
-    for uuid, public, folder_id in media:
-        db.add(Media(
-            name=uuid, media_type=MediaTypeEnum.UPLOAD, public=public, org_id=org.id,
-            media_uuid=uuid, file_id="x.pdf", storage_key="k/x.pdf", file_format="pdf",
-            creation_date=_now(), update_date=_now(),
-        ))
-        db.add(FolderContent(
-            folder_id=folder_id, resource_uuid=uuid, org_id=org.id, position=0,
-            creation_date=_now(), update_date=_now(),
-        ))
-    for uuid in ("folder_r", "media_linked", "media_own", "media_pub_linked"):
-        db.add(UserGroupResource(usergroup_id=1, resource_uuid=uuid, org_id=org.id))
-    _author(db, "media_own", regular_user.id)
-    await db.commit()
-
-
-async def _join_group(db, org, user_id):
-    db.add(UserGroupUser(usergroup_id=1, user_id=user_id, org_id=org.id))
-    await db.commit()
-
-
-async def _list(db, org, user):
-    from src.services.media.media import get_media_list
-
-    return {m.media_uuid for m in await get_media_list(_req(), str(org.id), user, db)}
-
-
-async def _readable(db, user, media_uuid) -> bool:
-    from src.services.media.media import authorize_media_file
-
-    try:
-        await authorize_media_file(_req(), media_uuid, user, db)
-    except HTTPException:
-        return False
-    return True
-
-
 MEMBER_OUTSIDE_GROUP = {"media_nested_private", "media_open", "media_root", "media_own", "media_plain"}
-
-
-class TestMediaListAndReads:
-    @pytest.mark.asyncio
-    async def test_anonymous_sees_only_effectively_public(self, db, org, library, anonymous_user):
-        # media_nested_private sits below a private folder two levels up.
-        assert await _list(db, org, anonymous_user) == {"media_open", "media_root"}
-        assert not await _readable(db, anonymous_user, "media_nested_private")
-        assert await _readable(db, anonymous_user, "media_open")
-
-    @pytest.mark.asyncio
-    async def test_member_outside_group_list_matches_reads(self, db, org, library, regular_user):
-        assert await _list(db, org, regular_user) == MEMBER_OUTSIDE_GROUP
-        for uuid in ALL_MEDIA:
-            assert await _readable(db, regular_user, uuid) == (uuid in MEMBER_OUTSIDE_GROUP), uuid
-
-    @pytest.mark.asyncio
-    async def test_group_member_sees_everything(self, db, org, library, regular_user):
-        await _join_group(db, org, regular_user.id)
-        assert await _list(db, org, regular_user) == ALL_MEDIA
-        for uuid in ALL_MEDIA:
-            assert await _readable(db, regular_user, uuid), uuid
-
-    @pytest.mark.asyncio
-    async def test_folder_author_reaches_its_content(self, db, org, library, regular_user):
-        _author(db, "folder_r", regular_user.id)
-        await db.commit()
-        assert "media_blocked" in await _list(db, org, regular_user)
-        assert await _readable(db, regular_user, "media_blocked")
-
-    @pytest.mark.asyncio
-    async def test_admin_sees_everything(self, db, org, library, admin_user):
-        assert await _list(db, org, admin_user) == ALL_MEDIA
-
-    @pytest.mark.asyncio
-    async def test_member_without_any_folders(self, db, org, regular_user):
-        db.add(Media(
-            name="solo", media_type=MediaTypeEnum.UPLOAD, public=False, org_id=org.id,
-            media_uuid="media_solo", creation_date=_now(), update_date=_now(),
-        ))
-        await db.commit()
-        assert await _list(db, org, regular_user) == {"media_solo"}
-
-    @pytest.mark.asyncio
-    async def test_api_token_uses_its_media_rights(self, db, org, other_org, library, admin_user):
-        reader = APITokenUser(
-            id=7, org_id=org.id, created_by_user_id=admin_user.id,
-            rights={"media": {"action_read": True}},
-        )
-        assert await _list(db, org, reader) == ALL_MEDIA
-
-        no_media = APITokenUser(
-            id=8, org_id=org.id, created_by_user_id=admin_user.id,
-            rights={"courses": {"action_read": True}},
-        )
-        with pytest.raises(HTTPException) as exc:
-            await _list(db, org, no_media)
-        assert exc.value.status_code == 403
-
-        elsewhere = APITokenUser(
-            id=9, org_id=other_org.id, created_by_user_id=admin_user.id,
-            rights={"media": {"action_read": True}},
-        )
-        with pytest.raises(HTTPException) as exc:
-            await _list(db, org, elsewhere)
-        assert exc.value.status_code == 403
-
-
-class TestFolderTreeHelpers:
-    async def test_empty_media_placement_batch_does_not_query(self, db):
-        from src.services.media.media_access import media_folder_ids_many
-
-        with patch.object(db, "execute", AsyncMock(side_effect=AssertionError("queried"))):
-            assert await media_folder_ids_many(db, []) == {}
-
-    def test_chain_survives_a_cycle(self):
-        tree = FolderTree(parents={1: 2, 2: 1}, public={1: True, 2: False}, uuids={1: "a", 2: "b"})
-        assert tree.chain([1]) == {1, 2}
-        assert tree.any_private([1])
-
-    @pytest.mark.asyncio
-    async def test_viewer_grants_for_anonymous(self, db):
-        assert await viewer_folder_grants(db, 0) == (set(), set())
-
-    @pytest.mark.asyncio
-    async def test_media_in_any_private_folder_is_ancestor_aware(self, db, org, library):
-        assert await media_in_any_private_folder(db, "media_nested_private")
-        assert not await media_in_any_private_folder(db, "media_open")
-        assert not await media_in_any_private_folder(db, "media_root")
-
-    @pytest.mark.asyncio
-    async def test_checker_edges(self, db, org, library, regular_user):
-        from src.security.rbac.config import get_resource_config
-
-        checker = ResourceAccessChecker(_req(), db, regular_user)
-        # A missing media has no enclosing folders to restrict it.
-        assert not await checker._blocked_by_enclosing_folder(
-            "media_missing", get_resource_config("media_x")
-        )
-        # Non-library types are never folder-restricted.
-        assert not await checker._blocked_by_enclosing_folder("course_x", get_resource_config("course_x"))
-        # The org tree is loaded once per checker.
-        assert (await checker.check_access("media_nested_private", AccessAction.READ)).allowed
-        assert not (await checker.check_access("media_blocked", AccessAction.READ)).allowed
-        assert len(checker._folder_trees) == 1
-
-
-class TestFolderListings:
-    @pytest.mark.asyncio
-    async def test_folder_batches_media_placements_without_exposing_private_media(
-        self, db, org, library, anonymous_user
-    ):
-        from src.services.folders.folders import get_folder
-        from src.services.media import media_access
-
-        # A public placement cannot override the existing private ancestor.
-        db.add(FolderContent(folder_id=104, resource_uuid="media_nested_private", org_id=org.id, position=1))
-        await db.commit()
-        with patch.object(media_access, "media_folder_ids_many", wraps=media_access.media_folder_ids_many) as batch:
-            result = await get_folder(_req(), "folder_o", anonymous_user, db)
-
-        assert {item.resource_uuid for item in result.items} == {"media_open"}
-        batch.assert_awaited_once()
-        assert set(batch.await_args.args[1]) == {"media_open", "media_nested_private"}
-
-    @pytest.mark.asyncio
-    async def test_sub_folder_listing_takes_read_on_the_parent(
-        self, db, org, library, regular_user, anonymous_user, admin_user
-    ):
-        from src.services.folders.folders import get_folder, get_folders
-
-        for user in (regular_user, anonymous_user):
-            for parent in ("folder_r", "folder_a"):
-                with pytest.raises(HTTPException) as exc:
-                    await get_folders(_req(), str(org.id), user, db, parent_folder_uuid=parent)
-                assert exc.value.status_code == 403
-        # A public folder below a private one is private.
-        with pytest.raises(HTTPException):
-            await get_folder(_req(), "folder_q", anonymous_user, db)
-
-        admin_view = await get_folders(_req(), str(org.id), admin_user, db, parent_folder_uuid="folder_r")
-        assert [f.folder_uuid for f in admin_view] == ["folder_a"]
-
-        await _join_group(db, org, regular_user.id)
-        member_view = await get_folders(_req(), str(org.id), regular_user, db, parent_folder_uuid="folder_r")
-        assert [f.folder_uuid for f in member_view] == ["folder_a"]
-
-    @pytest.mark.asyncio
-    async def test_search_hides_public_folders_below_private_ones(self, db, org, library, anonymous_user):
-        from src.services.folders.folders import search_library
-
-        result = await search_library(_req(), str(org.id), "folder_", anonymous_user, db)
-        assert {f["folder_uuid"] for f in result["folders"]} == {"folder_o"}
 
 
 INSTRUCTOR_RIGHTS = {
     "folders": {"action_create": True, "action_read": True, "action_update": False, "action_delete": False},
     "media": {"action_create": True, "action_read": True, "action_update": False, "action_delete": False},
 }
-
-
-class TestPinToRoot:
-    @pytest.fixture
-    async def instructor(self, db, org):
-        await _role(db, org, 3, INSTRUCTOR_RIGHTS, name="Instructor")
-        return await _user(db, org, 30, 3)
-
-    async def _media(self, db, org, uuid, author_id):
-        db.add(Media(
-            name=uuid, media_type=MediaTypeEnum.EMBED, public=True, org_id=org.id,
-            media_uuid=uuid, url="https://example.com", creation_date=_now(), update_date=_now(),
-        ))
-        _author(db, uuid, author_id)
-        await db.commit()
-
-    @pytest.mark.asyncio
-    async def test_author_pins_own_item_but_not_others(self, db, org, admin_user, instructor):
-        from src.services.folders.folders import add_org_root_content
-
-        await self._media(db, org, "media_mine", instructor.id)
-        await self._media(db, org, "media_theirs", admin_user.id)
-
-        item = await add_org_root_content(_req(), org.id, "media_mine", instructor, db)
-        assert item.resource_uuid == "media_mine"
-
-        with pytest.raises(HTTPException) as exc:
-            await add_org_root_content(_req(), org.id, "media_theirs", instructor, db)
-        assert exc.value.status_code == 403
-
-    @pytest.mark.asyncio
-    async def test_api_token_still_takes_folder_update(self, db, org, admin_user):
-        from src.services.folders.folders import add_org_root_content
-
-        await self._media(db, org, "media_tok", admin_user.id)
-        rights = {"folders": {"action_create": True}, "media": {"action_read": True}}
-        token = APITokenUser(id=5, org_id=org.id, created_by_user_id=admin_user.id, rights=rights)
-        with pytest.raises(HTTPException) as exc:
-            await add_org_root_content(_req(), org.id, "media_tok", token, db)
-        assert exc.value.status_code == 403
-
-        rights["folders"]["action_update"] = True
-        token = APITokenUser(id=5, org_id=org.id, created_by_user_id=admin_user.id, rights=rights)
-        item = await add_org_root_content(_req(), org.id, "media_tok", token, db)
-        assert item.resource_uuid == "media_tok"
-
-    @pytest.mark.asyncio
-    async def test_authorship_probe_error_is_not_authorship(self, db, regular_user):
-        from src.services.folders.folders import _authors_item
-
-        with patch(
-            "src.services.folders.folders.check_resource_access",
-            new=AsyncMock(side_effect=HTTPException(status_code=403, detail="2FA required")),
-        ):
-            assert not await _authors_item(_req(), regular_user, db, "media_any")
-
-
-class TestMediaUploadSize:
-    async def _create(self, db, org, admin_user, upload):
-        from src.services.media.media import create_media
-
-        with patch(
-            "src.services.media.media.upload_file", new=AsyncMock(return_value="media_abc.pdf")
-        ):
-            return await create_media(
-                _req(), MediaCreate(org_id=org.id, name="doc", media_type=MediaTypeEnum.UPLOAD),
-                admin_user, db, upload,
-            )
-
-    async def _size(self, db, media_uuid):
-        return (await db.execute(select(Media.file_size).where(Media.media_uuid == media_uuid))).scalar()
-
-    @pytest.mark.asyncio
-    async def test_size_from_multipart_without_reading(self, db, org, admin_user):
-        upload = UploadFile(file=io.BytesIO(b"hello"), filename="a.pdf", size=5)
-        with patch.object(UploadFile, "read", new=AsyncMock(side_effect=AssertionError("re-read"))):
-            media = await self._create(db, org, admin_user, upload)
-        assert await self._size(db, media.media_uuid) == 5
-
-    @pytest.mark.asyncio
-    async def test_size_from_file_end_when_unknown(self, db, org, admin_user):
-        upload = UploadFile(file=io.BytesIO(b"hello!"), filename="a.pdf", size=None)
-        media = await self._create(db, org, admin_user, upload)
-        assert await self._size(db, media.media_uuid) == 6
-
-    @pytest.mark.asyncio
-    async def test_unseekable_file_has_no_size(self, db, org, admin_user):
-        class Unseekable(io.BytesIO):
-            def seek(self, *args):
-                raise OSError("not seekable")
-
-        upload = UploadFile(file=Unseekable(b"x"), filename="a.pdf", size=None)
-        media = await self._create(db, org, admin_user, upload)
-        assert await self._size(db, media.media_uuid) is None
 
 
 # ---------------------------------------------------------------------------

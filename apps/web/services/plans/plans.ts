@@ -25,7 +25,12 @@ export const PLAN_HIERARCHY: PlanLevel[] = ['free', 'personal', 'personal-family
 // Features blocked in OSS mode; they require EE or SaaS/enterprise plan
 // (mirrors OSS_BLOCKED_FEATURES in the API's core/deployment_mode.py). Custom
 // domains only route in multi tenancy (EE); OSS is always single tenancy.
-const OSS_BLOCKED_FEATURES = new Set(['sso', 'audit_logs', 'payments', 'analytics', 'analytics_advanced', 'scorm', 'lti', 'xapi', 'live_sessions', 'scim', 'required_training', 'newsletter', 'custom_domains'])
+// mcp, landing and advanced_groups are web-only keys: pages with no feature of
+// their own in the API.
+const OSS_BLOCKED_FEATURES = new Set([
+  'sso', 'audit_logs', 'payments', 'analytics', 'analytics_advanced', 'scorm', 'lti', 'xapi', 'live_sessions', 'scim', 'required_training', 'newsletter', 'custom_domains',
+  'messaging', 'ai', 'folders', 'paths', 'contributions', 'mcp', 'landing', 'advanced_groups',
+])
 
 /**
  * Check if the current plan meets or exceeds the required plan level.

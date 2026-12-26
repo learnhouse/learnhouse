@@ -29,17 +29,10 @@ from src.db.communities.discussion_comments import (
     DiscussionCommentUpdate,
 )
 from src.db.communities.discussions import Discussion, DiscussionUpdate
-from src.db.folders.folder_content import FolderContent
-from src.db.folders.folders import Folder, FolderCreate, FolderUpdate
 from src.db.organization_config import OrganizationConfig
 from src.db.podcasts.episodes import PodcastEpisode, PodcastEpisodeUpdate
 from src.db.podcasts.podcasts import Podcast, PodcastUpdate
-from src.db.resource_authors import (
-    ResourceAuthor,
-    ResourceAuthorshipEnum,
-    ResourceAuthorshipStatusEnum,
-)
-from src.db.roles import Permission, Role, RoleTypeEnum
+from src.db.roles import Role, RoleTypeEnum
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
@@ -49,7 +42,6 @@ from src.routers.communities import discussions as discussions_router
 from src.services.communities import comments as comments_service
 from src.services.communities import communities as communities_service
 from src.services.communities import discussions as discussions_service
-from src.services.folders import folders as folders_service
 from src.services.podcasts import episodes as episodes_service
 from src.services.podcasts import podcasts as podcasts_service
 from src.services.search import search as search_service
@@ -99,27 +91,6 @@ async def _user(db, org, *, id: int, name: str, role_id: int) -> PublicUser:
     )
 
 
-async def _author(db, resource_uuid: str, user_id: int) -> None:
-    db.add(ResourceAuthor(
-        resource_uuid=resource_uuid, user_id=user_id,
-        authorship=ResourceAuthorshipEnum.CREATOR,
-        authorship_status=ResourceAuthorshipStatusEnum.ACTIVE,
-        creation_date=NOW, update_date=NOW,
-    ))
-    await db.commit()
-
-
-async def _folder(db, org, *, id: int, name: str, public: bool = False) -> Folder:
-    folder = Folder(
-        id=id, name=name, description="", public=public, org_id=org.id,
-        folder_uuid=f"folder_{name}", creation_date=NOW, update_date=NOW,
-    )
-    db.add(folder)
-    await db.commit()
-    await db.refresh(folder)
-    return folder
-
-
 async def _usergroup(db, org, *, id: int, resource_uuid: str, member_ids=()) -> None:
     db.add(UserGroup(
         id=id, org_id=org.id, name=f"group{id}", description="",
@@ -148,82 +119,6 @@ _DENY = HTTPException(status_code=403, detail="plan")
 # ---------------------------------------------------------------------------
 # 1. Folders: parent and library-root write rights
 # ---------------------------------------------------------------------------
-
-
-@pytest.fixture
-async def folder_makers(db, org):
-    """Two members whose role may create folders but not edit others'."""
-    folder_rights = Permission(
-        action_create=True, action_read=True, action_update=False, action_delete=False,
-    ).model_dump()
-    await _role(db, org, id=3, name="maker", rights=_rights(folders=folder_rights))
-    alice = await _user(db, org, id=10, name="alice", role_id=3)
-    bob = await _user(db, org, id=11, name="bob", role_id=3)
-    parent = await _folder(db, org, id=50, name="alices")
-    await _author(db, parent.folder_uuid, alice.id)
-    return alice, bob, parent
-
-
-@patch.object(folders_service, "dispatch_webhooks", new=AsyncMock())
-async def test_create_folder_needs_update_on_parent(db, org, folder_makers):
-    alice, bob, parent = folder_makers
-    body = FolderCreate(name="child", org_id=org.id, parent_folder_uuid=parent.folder_uuid)
-
-    with pytest.raises(HTTPException) as exc:
-        await folders_service.create_folder(_req(), body, bob, db)
-    assert exc.value.status_code == 403
-
-    child = await folders_service.create_folder(_req(), body, alice, db)
-    assert child.parent_folder_id == parent.id
-
-
-@patch.object(folders_service, "dispatch_webhooks", new=AsyncMock())
-async def test_move_folder_needs_update_on_new_parent(db, org, folder_makers):
-    _, bob, parent = folder_makers
-    own = await _folder(db, org, id=51, name="bobs")
-    await _author(db, own.folder_uuid, bob.id)
-
-    with pytest.raises(HTTPException) as exc:
-        await folders_service.update_folder(
-            _req(), FolderUpdate(parent_folder_uuid=parent.folder_uuid), own.folder_uuid, bob, db,
-        )
-    assert exc.value.status_code == 403
-    assert (await db.get(Folder, own.id)).parent_folder_id is None
-
-
-async def test_library_root_pin_needs_folder_update_right(db, org, course, folder_makers):
-    _, bob, _ = folder_makers
-    with pytest.raises(HTTPException) as exc:
-        await folders_service.add_org_root_content(_req(), org.id, course.course_uuid, bob, db)
-    assert exc.value.status_code == 403
-
-    create_only = _token(org, folders={"action_create": True, "action_read": True})
-    with pytest.raises(HTTPException) as exc:
-        await folders_service.add_org_root_content(
-            _req(), org.id, course.course_uuid, create_only, db,
-        )
-    assert exc.value.status_code == 403
-    rows = (await db.execute(select(FolderContent))).scalars().all()
-    assert rows == []
-
-
-async def test_library_root_pin_allowed_for_admin(db, org, course, admin_user):
-    item = await folders_service.add_org_root_content(
-        _req(), org.id, course.course_uuid, admin_user, db,
-    )
-    assert item.resource_uuid == course.course_uuid
-
-
-async def test_folder_listing_hides_community_moderation_words(db, org, admin_user):
-    community = Community(
-        id=60, org_id=org.id, name="c", description="", public=True,
-        community_uuid="community_listed", moderation_words=["secret"],
-        creation_date=NOW, update_date=NOW,
-    )
-    db.add(community)
-    await db.commit()
-    dumped = folders_service._public_resource_dump(community)
-    assert dumped["moderation_words"] == []
 
 
 # ---------------------------------------------------------------------------
@@ -472,69 +367,6 @@ async def test_usergroup_member_does_not_list_unpublished_podcast(db, org, regul
 # ---------------------------------------------------------------------------
 # 6/8. Search: folder UserGroups, API token rights buckets
 # ---------------------------------------------------------------------------
-
-
-@pytest.fixture
-async def searchable(db, org, admin_user, regular_user):
-    await _folder(db, org, id=100, name="match-public", public=True)
-    await _folder(db, org, id=101, name="match-orgwide")
-    await _folder(db, org, id=102, name="match-restricted")
-    await _folder(db, org, id=103, name="match-grouped")
-    await _folder(db, org, id=104, name="match-authored")
-    await _usergroup(db, org, id=1, resource_uuid="folder_match-restricted")
-    await _usergroup(db, org, id=2, resource_uuid="folder_match-grouped", member_ids=[regular_user.id])
-    await _usergroup(db, org, id=3, resource_uuid="folder_match-authored")
-    await _author(db, "folder_match-authored", regular_user.id)
-    for cid, public in ((110, True), (111, False)):
-        db.add(Community(
-            id=cid, org_id=org.id, name=f"match-community-{cid}", description="",
-            public=public, community_uuid=f"community_{cid}",
-            moderation_words=["secret"], creation_date=NOW, update_date=NOW,
-        ))
-    for pid, public in ((112, True), (113, False)):
-        db.add(Podcast(
-            id=pid, org_id=org.id, name=f"match-podcast-{pid}", description="", about="",
-            tags="", thumbnail_image="", public=public, published=True,
-            podcast_uuid=f"podcast_{pid}", creation_date=NOW, update_date=NOW,
-        ))
-    await db.commit()
-
-
-async def _search(db, org, user):
-    with patch.object(search_service, "search_courses", new=AsyncMock(return_value=[])):
-        return await search_service.search_across_org(_req(), user, org.slug, "match", db, limit=50)
-
-
-async def test_search_applies_folder_usergroups(db, org, searchable, regular_user, admin_user):
-    member = await _search(db, org, regular_user)
-    assert {f.name for f in member.folders} == {
-        "match-public", "match-orgwide", "match-grouped", "match-authored",
-    }
-    assert member.total_folders == 4
-    assert all(c.moderation_words == [] for c in member.communities)
-
-    admin = await _search(db, org, admin_user)
-    assert admin.total_folders == 5
-
-
-async def test_search_token_without_buckets_sees_public_only(db, org, searchable, admin_user):
-    result = await _search(db, org, _token(org, search=_READ))
-    assert {f.name for f in result.folders} == {"match-public"}
-    assert result.users == []
-    assert {c.community_uuid for c in result.communities} == {"community_110"}
-    assert {p.podcast_uuid for p in result.podcasts} == {"podcast_112"}
-
-
-async def test_search_token_with_buckets(db, org, searchable, admin_user, regular_user):
-    token = _token(
-        org, search=_READ, folders=_READ, users=_READ, communities=_READ,
-        podcasts=_READ, playgrounds=_READ,
-    )
-    result = await _search(db, org, token)
-    assert result.total_folders == 5
-    assert {u.username for u in result.users} == set()  # no user matches "match"
-    assert {c.community_uuid for c in result.communities} == {"community_110", "community_111"}
-    assert {p.podcast_uuid for p in result.podcasts} == {"podcast_112", "podcast_113"}
 
 
 async def test_search_token_users_bucket(db, org, admin_user, regular_user):

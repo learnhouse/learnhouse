@@ -378,3 +378,13 @@ class TestThemeEndpoint:
             json={"theme": {"card_style": "<script>"}},
         )
         assert response.status_code == 400
+
+
+def test_theme_states_for_a_picker():
+    from src.services.orgs.theme import THEME_PRESETS, current_theme_state, preset_state
+
+    for name in THEME_PRESETS:
+        state = preset_state(name)
+        assert state["theme"]["preset"] == name and set(state) == {"color", "font", "theme"}
+    assert current_theme_state({"config_version": "2.0", "customization": {"general": {"color": "#112233", "font": 5}}})["font"] == ""
+    assert set(current_theme_state({})) == {"color", "font", "theme"}

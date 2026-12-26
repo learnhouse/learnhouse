@@ -220,14 +220,3 @@ class TestSitemapAndSearchIndex:
         assert entry["default_locale"] == "en" and entry["available_locales"] == ["fr"]
         assert data["activities"][0]["available_locales"] == ["fr"]
 
-    async def test_rag_indexes_published_translations(self, db, course, chapter, page):
-        from src.services.ai.rag.sources import translated_segments
-
-        await _french(db, course, chapter, page)
-        [seg] = await translated_segments(page, db)
-        assert seg.locator == {"locale": "fr"} and "Bonjour" in seg.text and "Page FR" in seg.text
-        course_t = (await db.execute(__import__("sqlmodel").select(CourseTranslation))).scalars().first()
-        course_t.status = "draft"
-        db.add(course_t)
-        await db.commit()
-        assert await translated_segments(page, db) == []

@@ -18,7 +18,7 @@ import {
   AIEditorStateTypes,
   useAIEditor,
   useAIEditorDispatch,
-} from '@components/Contexts/AI/AIEditorContext'
+} from '@ee/components/Contexts/AI/AIEditorContext'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-hot-toast'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -35,7 +35,6 @@ import AudioBlock from './Extensions/Audio/AudioBlock'
 import MathEquationBlock from './Extensions/MathEquation/MathEquationBlock'
 import PDFBlock from './Extensions/PDF/PDFBlock'
 import H5PBlock from './Extensions/H5P/H5PBlock'
-import LibraryBlock from './Extensions/Library/LibraryBlock'
 import QuizBlock from './Extensions/Quiz/QuizBlock'
 import { plusExtensions } from '@components/Objects/Editor/Extensions/Plus'
 import Link from 'next/link'
@@ -48,8 +47,8 @@ import { lowlight } from './editorLowlight'
 import { LHCodeBlock as CodeBlockLowlight, ToggleBlock, DividerStyle, TableControls, TEXT_MARKS } from './Blocks/extensions'
 import { CourseProvider } from '@components/Contexts/CourseContext'
 const EmbeddedBar = dynamic(() => import('./EmbeddedBar'), { ssr: false, loading: () => null })
-const AIEditorToolkit = dynamic(() => import('./AI/AIEditorToolkit'), { ssr: false, loading: () => null })
-const AIEditorSidePanel = dynamic(() => import('./AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
+const AIEditorToolkit = dynamic(() => import('@ee/components/Objects/Editor/AI/AIEditorToolkit'), { ssr: false, loading: () => null })
+const AIEditorSidePanel = dynamic(() => import('@ee/components/Objects/Editor/AI/AIEditorSidePanel'), { ssr: false, loading: () => null })
 const ActivityComments = dynamic(() => import('./Comments/ActivityComments'), { ssr: false, loading: () => null })
 const SelectionBubble = dynamic(() => import('./Blocks/bubble/SelectionBubble'), { ssr: false, loading: () => null })
 import AIStreamingMark from './Extensions/AIStreaming/AIStreamingMark'
@@ -63,14 +62,13 @@ import Buttons from './Extensions/Buttons/Buttons'
 import Flipcard from './Extensions/Flipcard/Flipcard'
 import FlipcardGrid from './Extensions/Flipcard/FlipcardGrid'
 import Scenarios from './Extensions/Scenarios/Scenarios'
-import { experienceExtensions } from './Extensions/Experiences/extensions'
 import CodePlayground from './Extensions/CodePlayground/CodePlayground'
 import UserAvatar from '../UserAvatar'
 import UserBlock from './Extensions/Users/UserBlock'
 import DragHandle from './Extensions/DragHandle/DragHandle'
 import { SlashCommands } from './Extensions/SlashCommands'
 import PasteFileHandler from './Extensions/PasteFileHandler/PasteFileHandler'
-import MagicBlock from './Extensions/MagicBlocks/MagicBlock'
+import MagicBlock from '@components/Objects/Editor/Extensions/MagicBlocks/MagicBlock'
 import ConditionalBlock from './Extensions/Dynamic/ConditionalBlock'
 import DynamicVariable from './Extensions/Dynamic/DynamicVariable'
 import VariableSuggestion from './Extensions/Dynamic/VariableSuggestion'
@@ -78,7 +76,7 @@ import { CommunityTag, CommunityTagSuggestion } from '@components/Objects/Commun
 import { DynamicActivityContext, DynamicReachProvider } from './Extensions/Dynamic/DynamicReach'
 import { EDITOR_EVENTS } from './Templates/templateContent'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
-import { PlanLevel } from '@services/plans/plans'
+import { PlanLevel, isFeatureAvailable } from '@services/plans/plans'
 import { useOrg } from '@components/Contexts/OrgContext'
 import './editorShell.css'
 import type { CollabSession } from './Collab/collabRuntime'
@@ -234,7 +232,7 @@ function Editor(props: EditorProps) {
   // Settings > AI: the AI Editor panel has its own switch; the plan upsell
   // only shows when the plan lacks AI (not when an admin turned it off).
   const aiEditorOn = useAIFeature('ai_editor')
-  const aiPlanLocked = rf?.ai?.available === false
+  const aiPlanLocked = isFeatureAvailable('ai') && rf?.ai?.available === false
 
   // remove course_ from course_uuid
   const course_uuid = props.course.course_uuid.substring(7)
@@ -281,7 +279,6 @@ function Editor(props: EditorProps) {
       MathEquationBlock.configure({ editable: true, activity: stableActivity }),
       PDFBlock.configure({ editable: true, activity: stableActivity }),
       H5PBlock.configure({ editable: true, activity: stableActivity }),
-      LibraryBlock.configure({ editable: true, activity: stableActivity }),
       QuizBlock.configure({ editable: true, activity: stableActivity }),
       Youtube.configure({ controls: true, modestBranding: true }),
       CodeBlockLowlight.configure({ lowlight }),
@@ -295,7 +292,6 @@ function Editor(props: EditorProps) {
       Flipcard.configure({ editable: true, activity: stableActivity }),
       FlipcardGrid.configure({ editable: true, activity: stableActivity }),
       Scenarios.configure({ editable: true, activity: stableActivity }),
-      ...experienceExtensions({ editable: true, activity: stableActivity }),
       CodePlayground.configure({ editable: true, activity: stableActivity }),
       DragHandle,
       ToggleBlock, DividerStyle, TableControls, ...TEXT_MARKS,

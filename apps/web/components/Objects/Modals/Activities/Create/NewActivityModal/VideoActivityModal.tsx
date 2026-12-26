@@ -5,7 +5,7 @@ import { constructAcceptValue } from '@/lib/constants'
 import CaptionsSettings, {
   type CaptionsValue,
   EMPTY_CAPTIONS,
-} from '@components/Objects/Activities/Video/CaptionsSettings'
+} from '@ee/components/Objects/Activities/Video/CaptionsSettings'
 import { INPUT, SegmentedControl } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { VideoLinkField, VideoTrimFields } from '@components/Objects/Activities/Video/VideoSourceFields'
 import type { VideoLinkMatch } from '@components/Objects/Activities/Video/providers/registry'

@@ -1,4 +1,5 @@
 'use client'
+import { isFeatureAvailable } from '@services/plans/plans'
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -25,7 +26,7 @@ import AccessTab from './tabs/AccessTab'
 import HistoryTab from './tabs/HistoryTab'
 import MembersTab from './tabs/MembersTab'
 import ProgressTab from './tabs/ProgressTab'
-import RulesTab from './tabs/RulesTab'
+import RulesTab from '@ee/components/Dashboard/Pages/Users/OrgUserGroups/tabs/RulesTab'
 import SettingsTab from './tabs/SettingsTab'
 import { useGroupDetail, useInvalidateGroups, useUG, type GroupDetail } from './groupsApi'
 import { GroupTile, Toggle, TypeChips } from './ugUi'
@@ -64,11 +65,12 @@ export default function GroupDetailView({ id, onBack, backLabel }: { id: number;
   }
   const caps = group.capabilities
   const admin = caps.admin
+  const smart = admin && isFeatureAvailable('advanced_groups')
   const items = [
     { key: 'members' as const, label: t('groups.tabs.members'), icon: <UsersThree size={15} className="text-sky-600" />, badge: <span className="text-xs text-neutral-400 tabular-nums">{group.member_count}</span> },
     { key: 'access' as const, label: t('groups.tabs.access'), icon: <Key size={15} className="text-emerald-600" />, hidden: !admin },
     { key: 'progress' as const, label: t('groups.tabs.progress'), icon: <ChartLineUp size={15} className="text-violet-600" />, hidden: !caps.progress },
-    { key: 'rules' as const, label: t('groups.tabs.rules'), icon: <Lightning size={15} className="text-amber-600" />, hidden: !admin },
+    { key: 'rules' as const, label: t('groups.tabs.rules'), icon: <Lightning size={15} className="text-amber-600" />, hidden: !smart },
     { key: 'settings' as const, label: t('groups.tabs.settings'), icon: <GearSix size={15} className="text-neutral-600" />, hidden: !admin },
     { key: 'history' as const, label: t('groups.tabs.history'), icon: <ClockCounterClockwise size={15} className="text-rose-600" /> },
   ]
@@ -126,7 +128,7 @@ export default function GroupDetailView({ id, onBack, backLabel }: { id: number;
             <ProgressTab group={group} />
           </SubTabPanel>
         )}
-        {admin && (
+        {smart && (
           <SubTabPanel tab="rules">
             <RulesTab key={`${group.id}-${group.kind}-${JSON.stringify(group.rules)}`} group={group} />
           </SubTabPanel>

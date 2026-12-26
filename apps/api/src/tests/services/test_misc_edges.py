@@ -4,23 +4,19 @@ nudges, media streaming, and a few string helpers."""
 
 from datetime import datetime, timezone
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
 
 from src.db.courses.courses import Course
-from src.db.folders.folder_content import FolderContent
 from src.db.organizations import Organization
 from src.db.podcasts.podcasts import PodcastUpdate
-from src.db.users import AnonymousUser
 from src.services.communities.moderation import extract_youtube_video_id
 from src.services.email.safe_text import header_safe
 from src.services.email.utils import get_org_square_logo_url
 from src.services.explore.explore import _get_sort_expression, search_orgs_for_explore
-from src.services.folders import folders as folders_service
-from src.services.media import media_serve
 from src.services.podcasts.podcasts import update_podcast
 from src.services.search.search import _ilike_terms
 from src.services.webhooks import dispatch
@@ -116,34 +112,6 @@ async def test_explore_search_filters_by_label(db, mock_request):
 # ─── folders.py ──────────────────────────────────────────────────────────────
 
 
-def test_is_anonymous():
-    assert folders_service._is_anonymous(AnonymousUser()) is True
-
-
-async def test_folder_content_must_be_a_known_resource_in_the_org(db, org):
-    with pytest.raises(HTTPException) as missing:
-        await folders_service._require_resource_in_org(db, "course_missing", org.id)
-    assert missing.value.status_code == 404
-    with pytest.raises(HTTPException) as unknown:
-        await folders_service._require_resource_in_org(db, "spreadsheet_1", org.id)
-    assert unknown.value.status_code == 400
-    assert unknown.value.detail == "Unsupported resource type"
-
-
-async def test_library_search_caps_content_results(db, org, folder, mock_request, monkeypatch):
-    now = str(datetime.now())
-    db.add(Course(
-        id=2, name="Test Course Two", description="", public=True, published=True,
-        open_to_contributors=False, org_id=org.id, course_uuid="course_two", creation_date=now, update_date=now,
-    ))
-    db.add(FolderContent(folder_id=folder.id, resource_uuid="course_two", org_id=org.id, position=1, creation_date=now, update_date=now))
-    await db.commit()
-    monkeypatch.setattr(folders_service, "LIBRARY_SEARCH_MAX_RESULTS", 1)
-    with patch.object(folders_service, "_can_read_item", new=AsyncMock(return_value=True)):
-        result = await folders_service.search_library(mock_request, str(org.id), "test course", AnonymousUser(), db)
-    assert len(result["items"]) == 1
-
-
 # ─── nudges/runner.py ────────────────────────────────────────────────────────
 
 
@@ -159,35 +127,6 @@ async def test_nudge_run_survives_a_failed_rollback_after_reconcile(db):
 
 
 # ─── media streaming ─────────────────────────────────────────────────────────
-
-
-async def test_local_stream_stops_when_the_file_shrinks(tmp_path, monkeypatch):
-    """A file truncated mid-stream ends the range response instead of looping."""
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "content").mkdir()
-    target = tmp_path / "content" / "clip.bin"
-    target.write_bytes(b"0123456789")
-
-    response = media_serve._serve_fs("clip.bin", "application/octet-stream", {}, "bytes=0-9", False)
-    target.write_bytes(b"0123")
-    chunks = [chunk async for chunk in response.body_iterator]
-    assert response.status_code == 206
-    assert b"".join(chunks) == b"0123"
-
-
-async def test_s3_stream_stops_on_an_empty_body():
-    body = MagicMock()
-    body.read.return_value = b""
-    s3 = MagicMock()
-    s3.head_object.return_value = {"ContentLength": 10}
-    s3.get_object.return_value = {"Body": body}
-    with patch.object(media_serve, "get_storage_client", return_value=s3), \
-         patch.object(media_serve, "get_s3_bucket_name", return_value="bucket"):
-        response = media_serve._serve_s3("clip.bin", "application/octet-stream", {}, None, False)
-        chunks = [chunk async for chunk in response.body_iterator]
-    assert chunks == []
-    s3.get_object.assert_called_once()
-    body.close.assert_called_once()
 
 
 # ─── small helpers ───────────────────────────────────────────────────────────

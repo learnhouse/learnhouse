@@ -41,7 +41,7 @@ import { AVAILABLE_LANGUAGES } from '@/lib/languages'
 import OrgSquareLogo, { hasOrgLogo, OrgInitial } from '@components/Objects/Org/OrgSquareLogo'
 import { cn } from '@/lib/utils'
 import { usePlan } from '@components/Hooks/usePlan'
-import { planMeetsRequirement } from '@services/plans/plans'
+import { planMeetsRequirement, isFeatureAvailable } from '@services/plans/plans'
 import { FeedbackModal } from '@components/Objects/Modals/FeedbackModal'
 import { useCommandPalette } from '@components/Dashboard/CommandPalette/CommandPaletteContext'
 import { isWhiteLabelPlan } from '@components/Hooks/useLearnHouseBranding'
@@ -116,7 +116,7 @@ function DashMobileMenu() {
   const sections: { href: string; Icon: any; label: string; match?: string }[] = [
     ...pages.filter((p) => !extraTabs.includes(p)).map((p) => ({ href: p.href, Icon: p.icon, label: p.label, match: p.path })),
     ...(isOrgStaff ? [
-      { href: '/dash/website', Icon: Globe, label: t('website.title') },
+      ...(isFeatureAvailable('landing') ? [{ href: '/dash/website', Icon: Globe, label: t('website.title') }] : []),
       { href: '/dash/org/settings/overview', Icon: Buildings, label: t('common.organization'), match: '/dash/org' },
       { href: '/dash/developers', Icon: Code, label: t('dashboard.developers.breadcrumb', { defaultValue: 'Developers' }) },
     ] : []),

@@ -402,63 +402,6 @@ async def test_upload_migration_files_branches(monkeypatch, tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_suggest_structure_success_and_fallback(monkeypatch, tmp_path):
-    base = tmp_path / "migrations"
-    monkeypatch.setattr(migrations, "_TEMP_BASE_REAL", str(base))
-
-    temp_id = str(uuid4())
-    files = [
-        {
-            "file_id": "11111111-1111-1111-1111-111111111111",
-            "filename": "intro.mp4",
-            "file_type": "video/mp4",
-            "size": 12,
-            "extension": "mp4",
-        }
-    ]
-    temp_dir = _write_manifest(base, temp_id, files)
-
-    payload = {
-        "course_name": "Suggested Course",
-        "course_description": "Generated",
-        "chapters": [
-            {
-                "name": "Chapter 1",
-                "activities": [
-                    {
-                        "name": "Intro",
-                        "activity_type": "TYPE_VIDEO",
-                        "activity_sub_type": "SUBTYPE_VIDEO_HOSTED",
-                        "file_ids": [files[0]["file_id"]],
-                    }
-                ],
-            }
-        ],
-    }
-
-    async def _fake_generate(**kwargs):
-        return f"```json\n{json.dumps(payload)}\n```"
-
-    monkeypatch.setattr("src.services.ai.llm.generate", _fake_generate)
-
-    suggested = await migrations.suggest_structure(temp_id, "Suggested Course", "Generated")
-    assert suggested.course_name == "Suggested Course"
-    assert suggested.chapters[0].activities[0].name == "Intro"
-
-    async def _failing_generate(**kwargs):
-        raise RuntimeError("AI unavailable")
-
-    monkeypatch.setattr("src.services.ai.llm.generate", _failing_generate)
-    fallback = await migrations.suggest_structure(temp_id, "Fallback Course", None)
-    assert fallback.course_name == "Fallback Course"
-    assert fallback.chapters[0].name == "Content"
-    assert temp_dir.exists()
-
-    with pytest.raises(ValueError):
-        await migrations.suggest_structure("not-a-uuid", "Bad", None)
-
-
-@pytest.mark.asyncio
 async def test_create_course_from_migration_success_and_failure(monkeypatch, tmp_path, db, org, admin_user):
     monkeypatch.chdir(tmp_path)
     base = tmp_path / "migrations"

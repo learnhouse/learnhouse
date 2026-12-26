@@ -4,7 +4,7 @@ import lrnTextLogo from '@public/lrn-text.svg'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
-import { useMessaging } from '@components/Messaging/MessagingProvider'
+import { useMessaging } from '@ee/components/Messaging/MessagingProvider'
 
 function Watermark() {
     const { t } = useTranslation()

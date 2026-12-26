@@ -1,4 +1,4 @@
-// Pages holding blocks an optional edition adds (diagrams, 3D scenes) load in
+// Pages holding blocks an optional edition adds (diagrams, exercises...) load in
 // a build without it: the stand-ins keep every stored attribute through JSON
 // and HTML round trips, show nothing, and step aside when the real block is
 // installed.
@@ -20,12 +20,16 @@ const stubSlash = await import("../ee-stub/components/Editor/plusSlashItems.ts")
 
 const DIAGRAM = { title: "Loop", data: { layout: "cycle", nodes: [{ id: "a", label: "Seed", x: 10, y: 20 }, { id: "b", label: "Tree" }], links: [{ from: "a", to: "b", label: "grows" }] } };
 const SCENE = { title: "Wheel", data: { parts: [{ id: "w", shape: "cylinder", label: "Tyre", radius: 1, length: 0.3, motion: { kind: "spin", axis: "y" } }] } };
+const SORT = { blockId: "b1", title: "Sort", instructions: "Group them", categories: [{ id: "c1", label: "A", color: "green" }], items: [{ id: "i1", text: "One", categoryId: "c1" }], shuffle: false };
+const RESOURCE = { resourceUuid: "resource_1", resourceType: "file", snapshot: { name: "Syllabus" }, display: "card" };
 const PAGE = {
   type: "doc",
   content: [
     { type: "paragraph", content: [{ type: "text", text: "Intro" }] },
     { type: "diagram", attrs: DIAGRAM },
     { type: "scene3d", attrs: SCENE },
+    { type: "expSort", attrs: SORT },
+    { type: "blockLibrary", attrs: RESOURCE },
     { type: "paragraph", content: [{ type: "text", text: "Outro" }] },
   ],
 };
@@ -36,7 +40,7 @@ describe("without the edition", () => {
   test("the stub adds no blocks and no menu items", () => {
     expect(stub.eePlusExtensions({ mode: "learner" })).toEqual([]);
     expect(stubSlash.eePlusSlashItems).toEqual([]);
-    expect(Object.keys(KEPT_NODES).sort()).toEqual(["diagram", "scene3d"]);
+    expect(Object.keys(KEPT_NODES)).toEqual(expect.arrayContaining(["diagram", "scene3d", "blockLibrary", "expSort", "expWordGuess"]));
   });
 
   test("a page holding the blocks loads and keeps them as stored", () => {
@@ -61,6 +65,8 @@ describe("without the edition", () => {
 describe("with the edition", () => {
   test("no stand-in for a block that is installed", () => {
     const real = Node.create({ name: "diagram", group: "block", atom: true });
-    expect(keptNodes([real]).map((e) => e.name)).toEqual(["scene3d"]);
+    const kept = keptNodes([real]).map((e) => e.name);
+    expect(kept).not.toContain("diagram");
+    expect(kept).toHaveLength(Object.keys(KEPT_NODES).length - 1);
   });
 });

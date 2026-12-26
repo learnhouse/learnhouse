@@ -211,30 +211,6 @@ class TestCopiesAndExports:
         _assert_clean(stored.content)
 
 
-class TestIndexesAndAgent:
-    async def test_rag_text_has_no_marks_effect(self, db, commented_activity):
-        from src.services.ai.rag.sources.dynamic import extract
-
-        class Ctx:
-            pass
-
-        ctx = Ctx()
-        ctx.db = db
-        segments = await extract(commented_activity, ctx)
-        assert "Plain both only" in segments[0].text
-
-    def test_agent_loadable_check_accepts_kept_marks(self):
-        from src.services.ai.tools import doc_ops as d
-
-        d.check_loadable(commented_doc())  # an existing commented page stays editable
-
-    def test_agent_cannot_author_comment_marks(self):
-        from src.services.ai.tools import doc_ops as d
-
-        node = {"type": "paragraph", "content": [{"type": "text", "text": "x", "marks": [_comment("t")]}]}
-        assert any("comment" in p for p in d.strict_problems(node))
-
-
 def test_now_is_iso():
     from src.services.courses.activities.comments import _now
 

@@ -10,16 +10,17 @@ import { Panel } from '@/design'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { getUriWithOrg } from '@services/config/config'
 import { getOrgLogoMediaDirectory } from '@services/media/media'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { AIMarkIcon } from '@components/Objects/AI/AIBrand'
 import OrgEditPlanUsage from '@components/Dashboard/Pages/Org/OrgEditPlanUsage/OrgEditPlanUsage'
 
 const O = 'dashboard.organization.overview'
 
-const LINKS: { key: string; tab: string; icon: React.ReactNode }[] = [
+const LINKS: { key: string; tab: string; icon: React.ReactNode; feature?: string }[] = [
   { key: 'general', tab: 'general', icon: <TextAlignLeft size={15} /> },
   { key: 'branding', tab: 'branding', icon: <Palette size={15} /> },
   { key: 'menu', tab: 'menu', icon: <List size={15} /> },
-  { key: 'ai', tab: 'ai', icon: <AIMarkIcon size={15} /> },
+  { key: 'ai', tab: 'ai', icon: <AIMarkIcon size={15} />, feature: 'ai' },
   { key: 'other', tab: 'other', icon: <Code size={15} /> },
   { key: 'danger', tab: 'danger', icon: <Warning size={15} /> },
 ]
@@ -69,7 +70,7 @@ export function OrgIdentityHeader() {
         </div>
       </div>
       <nav aria-label={t(`${O}.quick_links`)} className="flex flex-wrap gap-2 pt-4 border-t border-neutral-100">
-        {LINKS.map((l) => (
+        {LINKS.filter((l) => !l.feature || isFeatureAvailable(l.feature)).map((l) => (
           <Link
             key={l.key}
             href={`${base}/${l.tab}`}

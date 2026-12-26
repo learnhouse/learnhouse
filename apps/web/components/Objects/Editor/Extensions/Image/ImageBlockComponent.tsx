@@ -22,7 +22,7 @@ import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { useTranslation } from 'react-i18next'
-import AIImageButton from '@components/Objects/AI/AIImageButton'
+import AIImageButton from '@ee/components/Objects/AI/AIImageButton'
 import {
   BlockChrome,
   BlockPopover,

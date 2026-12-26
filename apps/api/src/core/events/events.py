@@ -86,11 +86,6 @@ def startup_app(app: FastAPI) -> Callable:
         from src.services.usergroups.scheduler import start_scheduler as start_usergroup_scheduler
         start_usergroup_scheduler()
 
-        # Emails about messages that stayed unread (default: after an hour).
-        # Never raises.
-        from src.services.messaging.scheduler import start_scheduler as start_messaging_emails
-        start_messaging_emails()
-
         # Assignment due reminders for the notification inbox and push, plus a
         # daily prune of old rows. Never raises.
         from src.services.notifications.scheduler import start_scheduler as start_notifications
@@ -101,29 +96,11 @@ def startup_app(app: FastAPI) -> Callable:
         from src.services.plans.scheduler import start_scheduler as start_trial_job
         start_trial_job()
 
-        # One-time conversion of classic landing configs into page builder
-        # home pages (batched, per-org transactions, backed up, idempotent).
-        # Background task; never raises.
-        from src.services.landing.migrate_legacy import start_on_startup as start_landing_migration
-        start_landing_migration()
-
         # Start the in-app HLS transcoding consumer (drains the Redis queue as a
         # background task; no separate worker). No-op unless LEARNHOUSE_HLS_ENABLED.
         from src.services.utils.hls_jobs import start_consumer
         start_consumer()
 
-        # Start the in-app AI captions consumer (no-op without Redis; idle until an
-        # instructor enables captions on a video).
-        from src.services.utils.caption_jobs import start_consumer as start_captions_consumer
-        start_captions_consumer()
-
-        # Start the in-app RAG indexing consumer (no-op without Redis, where
-        # indexing runs in-process instead).
-        from src.services.ai.rag.queue import start_consumer as start_rag_consumer
-        start_rag_consumer()
-        # Every few hours, queue whatever the index is missing or behind on.
-        from src.services.ai.rag.scheduler import start_scheduler as start_rag_backfill
-        start_rag_backfill()
         # Every two days, re-run every content backfill (HLS, search index,
         # video chapters) for whatever slipped through.
         from src.services.backfill.scheduler import start_scheduler as start_backfill
@@ -159,13 +136,6 @@ def startup_app(app: FastAPI) -> Callable:
         # Start Enterprise Edition Startup tasks if available
         run_ee_startup(app)
 
-        # Load the AI provider clients off the event loop, after EE has set up
-        # its model routing, so a new worker's first AI request doesn't wait
-        # for them.
-        from src.services.ai.llm.provider import warm_up as warm_ai
-
-        asyncio.get_running_loop().run_in_executor(None, warm_ai)
-
     return start_app
 
 
@@ -180,17 +150,8 @@ def shutdown_app(app: FastAPI) -> Callable:
         # Stop the in-app HLS consumer and wait for in-flight transcodes.
         from src.services.utils.hls_jobs import stop_consumer
         await stop_consumer()
-        # Stop the in-app captions consumer.
-        from src.services.utils.caption_jobs import stop_consumer as stop_captions_consumer
-        await stop_captions_consumer()
-        # Stop the RAG backfill tick, then the indexing consumer; in-flight
-        # refs are re-queued.
         from src.services.backfill.scheduler import stop_scheduler as stop_backfill
         await stop_backfill()
-        from src.services.ai.rag.scheduler import stop_scheduler as stop_rag_backfill
-        await stop_rag_backfill()
-        from src.services.ai.rag.queue import stop_consumer as stop_rag_consumer
-        await stop_rag_consumer()
         # Wait for in-flight webhook deliveries before closing the HTTP client
         from src.services.webhooks.dispatch import close_webhook_client, _background_tasks as _webhook_tasks
         if _webhook_tasks:  # pragma: no cover
@@ -203,8 +164,6 @@ def shutdown_app(app: FastAPI) -> Callable:
         await stop_drip_scheduler()
         from src.services.usergroups.scheduler import stop_scheduler as stop_usergroup_scheduler
         await stop_usergroup_scheduler()
-        from src.services.messaging.scheduler import stop_scheduler as stop_messaging_emails
-        await stop_messaging_emails()
         from src.services.notifications.scheduler import stop_scheduler as stop_notifications
         await stop_notifications()
         from src.services.plans.scheduler import stop_scheduler as stop_trial_job

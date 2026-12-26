@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from '@components/ui/dropdown-menu'
 import { searchMatchesAny } from '@/lib/search/normalize'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { deleteUserGroup } from '@services/usergroups/usergroups'
 import { RowSkeleton } from '../usersUi'
 import CreateGroupDialog from './CreateGroupDialog'
@@ -45,6 +46,8 @@ type TypeFilter = 'all' | 'manual' | 'smart' | 'nested'
 
 // Desktop table: group, members, unlocks, managers, actions (subgrid rows).
 const TABLE = 'lg:grid lg:grid-cols-[minmax(0,2.6fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,1fr)_auto] lg:gap-x-4'
+// Without managers the table has no managers column.
+const TABLE_BASIC = 'lg:grid lg:grid-cols-[minmax(0,2.6fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_auto] lg:gap-x-4'
 const ROW = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
 
 /** Parents first, each followed by its sub-groups (depth for indentation). */
@@ -140,41 +143,45 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
 
   const loading = isLoading && !data
   const canAdmin = data?.can_admin !== false
+  // Smart groups, sub-groups and managers: with none of them every count is zero.
+  const advanced = isFeatureAvailable('advanced_groups')
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard
-          icon={<UsersThree size={16} />}
-          iconClass="bg-sky-50 text-sky-600"
-          label={t('groups.list.stats.groups')}
-          value={loading ? null : stats.total}
-          active={type === 'all'}
-          onClick={() => setType('all')}
-        />
-        <StatCard
-          icon={<Lightning size={16} weight="fill" />}
-          iconClass="bg-violet-50 text-violet-600"
-          label={t('groups.list.stats.smart')}
-          value={loading ? null : stats.smart}
-          active={type === 'smart'}
-          onClick={() => setType(type === 'smart' ? 'all' : 'smart')}
-        />
-        <StatCard
-          icon={<ArrowElbowDownRight size={16} className="rtl:-scale-x-100" />}
-          iconClass="bg-amber-50 text-amber-600"
-          label={t('groups.list.stats.nested')}
-          value={loading ? null : stats.nested}
-          active={type === 'nested'}
-          onClick={() => setType(type === 'nested' ? 'all' : 'nested')}
-        />
-        <StatCard
-          icon={<ShieldCheck size={16} />}
-          iconClass="bg-emerald-50 text-emerald-600"
-          label={t('groups.list.stats.managers')}
-          value={loading ? null : stats.managers}
-        />
-      </div>
+      {advanced && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <StatCard
+            icon={<UsersThree size={16} />}
+            iconClass="bg-sky-50 text-sky-600"
+            label={t('groups.list.stats.groups')}
+            value={loading ? null : stats.total}
+            active={type === 'all'}
+            onClick={() => setType('all')}
+          />
+          <StatCard
+            icon={<Lightning size={16} weight="fill" />}
+            iconClass="bg-violet-50 text-violet-600"
+            label={t('groups.list.stats.smart')}
+            value={loading ? null : stats.smart}
+            active={type === 'smart'}
+            onClick={() => setType(type === 'smart' ? 'all' : 'smart')}
+          />
+          <StatCard
+            icon={<ArrowElbowDownRight size={16} className="rtl:-scale-x-100" />}
+            iconClass="bg-amber-50 text-amber-600"
+            label={t('groups.list.stats.nested')}
+            value={loading ? null : stats.nested}
+            active={type === 'nested'}
+            onClick={() => setType(type === 'nested' ? 'all' : 'nested')}
+          />
+          <StatCard
+            icon={<ShieldCheck size={16} />}
+            iconClass="bg-emerald-50 text-emerald-600"
+            label={t('groups.list.stats.managers')}
+            value={loading ? null : stats.managers}
+          />
+        </div>
+      )}
 
       <div className="@container flex flex-wrap items-center gap-3">
         <SearchInput
@@ -183,19 +190,21 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
           placeholder={t('dashboard.users.usergroups.search_placeholder')}
           className="basis-full @2xl:basis-44 @2xl:max-w-xs"
         />
-        <div className="overflow-x-auto -mx-1 px-1">
-          <SegmentedControl<TypeFilter>
-            value={type}
-            onChange={setType}
-            ariaLabel={t('groups.list.type_filter')}
-            options={[
-              { key: 'all', label: t('groups.list.all') },
-              { key: 'manual', label: t('groups.types.manual') },
-              { key: 'smart', label: t('groups.types.smart') },
-              { key: 'nested', label: t('groups.types.nested') },
-            ]}
-          />
-        </div>
+        {advanced && (
+          <div className="overflow-x-auto -mx-1 px-1">
+            <SegmentedControl<TypeFilter>
+              value={type}
+              onChange={setType}
+              ariaLabel={t('groups.list.type_filter')}
+              options={[
+                { key: 'all', label: t('groups.list.all') },
+                { key: 'manual', label: t('groups.types.manual') },
+                { key: 'smart', label: t('groups.types.smart') },
+                { key: 'nested', label: t('groups.types.nested') },
+              ]}
+            />
+          </div>
+        )}
         {canAdmin && (
           <div className="flex items-center gap-2 @2xl:ms-auto">
             <Button icon={<FileArrowUp size={14} className="text-sky-600" />} onClick={() => setImportOpen(true)}>
@@ -232,7 +241,7 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
             <EmptyState
               icon={<UsersThree size={22} />}
               title={t('dashboard.users.usergroups.no_groups')}
-              description={t('groups.list.empty')}
+              description={t(advanced ? 'groups.list.empty' : 'groups.list.empty_basic')}
               action={
                 canAdmin ? (
                   <Button variant="primary" icon={<Plus size={14} />} onClick={() => setCreateOpen(true)}>
@@ -243,12 +252,12 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
             />
           )
         ) : (
-          <div className={TABLE}>
+          <div className={advanced ? TABLE : TABLE_BASIC}>
             <div className={`hidden ${ROW} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
               <span>{t('dashboard.users.dash.groups.col_group')}</span>
               <span>{t('dashboard.users.dash.groups.col_members')}</span>
               <span>{t('groups.list.col_unlocks')}</span>
-              <span>{t('groups.list.col_managers')}</span>
+              {advanced && <span>{t('groups.list.col_managers')}</span>}
               <span className="sr-only">{t('dashboard.users.active_users.table.actions')}</span>
             </div>
             <ul className={`divide-y divide-neutral-100 ${ROW}`}>
@@ -347,13 +356,15 @@ function GroupRow({
           <span className="text-neutral-400">—</span>
         )}
       </div>
-      <div className="hidden lg:block min-w-0">
-        {group.managers.length ? (
-          <AvatarStack people={group.managers.map((m) => ({ key: String(m.id), src: avatarSrc(m), label: personName(m) }))} />
-        ) : (
-          <span className="text-sm text-neutral-400">—</span>
-        )}
-      </div>
+      {isFeatureAvailable('advanced_groups') && (
+        <div className="hidden lg:block min-w-0">
+          {group.managers.length ? (
+            <AvatarStack people={group.managers.map((m) => ({ key: String(m.id), src: avatarSrc(m), label: personName(m) }))} />
+          ) : (
+            <span className="text-sm text-neutral-400">—</span>
+          )}
+        </div>
+      )}
 
       <div className="flex items-center justify-end gap-1 shrink-0">
         <span className="lg:hidden text-xs text-neutral-500 tabular-nums me-1">

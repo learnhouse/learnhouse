@@ -24,7 +24,6 @@ from src.db.courses.assignments import (
     GradingTypeEnum,
 )
 from src.db.courses.course_updates import CourseUpdate
-from src.db.messaging import Agent, Conversation, ConversationMember, Message
 from src.db.notifications import Notification, NotificationPreference, category_for
 from src.db.trail_runs import TrailRun
 from src.db.trails import Trail
@@ -463,97 +462,9 @@ async def test_push_task_uses_own_session(db, engine):
 # ---------------------------------------------------------------------------
 
 
-async def _conv(db, org, kind, members, **kw):
-    now = _now()
-    conv = Conversation(conversation_uuid=f"conversation_{kind}_{len(members)}", org_id=org.id, kind=kind,
-                        title=kw.pop("title", ""), creation_date=now, update_date=now, **kw)
-    db.add(conv)
-    await db.commit()
-    await db.refresh(conv)
-    for uid, muted in members:
-        db.add(ConversationMember(conversation_id=conv.id, user_id=uid, muted=muted, joined_at=now))
-    await db.commit()
-    return conv
-
-
-async def _msg(db, conv, **kw):
-    msg = Message(message_uuid=f"message_{kw.get('content', '')}_{kw.get('kind', 'text')}", conversation_id=conv.id,
-                  org_id=conv.org_id, creation_date=_now(), **kw)
-    db.add(msg)
-    await db.commit()
-    await db.refresh(msg)
-    return msg
-
-
-async def test_message_dm_and_mute(db, org, admin_user, regular_user, pushed):
-    await _user(db, org, 3, "muted")
-    conv = await _conv(db, org, "dm", [(admin_user.id, False), (regular_user.id, False), (3, True)])
-    msg = await _msg(db, conv, sender_user_id=admin_user.id, content="hey there")
-    created = await events.notify_new_message(db, conv.id, msg.id)
-    assert [c.user_id for c in created] == [regular_user.id]
-    row = created[0]
-    assert row.title == "Admin" or row.title  # sender's display name
-    assert row.body == "hey there" and row.group_key == f"conv:{conv.id}"
-    assert row.data["path"] == f"/messages?c={conv.conversation_uuid}"
-
-
-async def test_message_group_needs_mention_or_reply(db, org, admin_user, regular_user, pushed):
-    await _user(db, org, 3, "carol")
-    conv = await _conv(db, org, "group", [(admin_user.id, False), (regular_user.id, False), (3, False)], title="Team")
-    plain = await _msg(db, conv, sender_user_id=admin_user.id, content="morning")
-    assert await events.notify_new_message(db, conv.id, plain.id) == []
-    mention = await _msg(db, conv, sender_user_id=admin_user.id, content="ping @Carol")
-    created = await events.notify_new_message(db, conv.id, mention.id)
-    assert [c.user_id for c in created] == [3]
-    assert created[0].title.endswith("in Team")
-    reply = await _msg(db, conv, sender_user_id=3, content="yes", reply_to_id=mention.id)
-    assert [c.user_id for c in await events.notify_new_message(db, conv.id, reply.id)] == [admin_user.id]
-
-
-async def test_message_broadcast_agent_reminder_and_course_share(db, org, admin_user, regular_user, pushed):
-    now = _now()
-    agent = Agent(agent_uuid="agent_x", org_id=org.id, name="Tutor", emoji="🦉", creation_date=now, update_date=now)
-    db.add(agent)
-    await db.commit()
-    await db.refresh(agent)
-
-    bc = await _conv(db, org, "broadcast", [(admin_user.id, False), (regular_user.id, False)], title="News")
-    m = await _msg(db, bc, sender_user_id=admin_user.id, content="", attachment={"course": {"name": "Intro"}})
-    [row] = await events.notify_new_message(db, bc.id, m.id)
-    assert row.title == "News" and row.body.endswith("Shared a course: Intro")
-
-    chat = await _conv(db, org, "agent", [(regular_user.id, False)], agent_id=agent.id)
-    reply = await _msg(db, chat, sender_agent_id=agent.id, content="Here you go", status="complete")
-    [row] = await events.notify_new_message(db, chat.id, reply.id)
-    assert row.title == "Tutor" and row.image == "🦉"
-
-    rem = await _msg(db, chat, sender_agent_id=agent.id, kind="reminder", content="Study!",
-                     attachment={"for_user_id": regular_user.id})
-    [row] = await events.notify_new_message(db, chat.id, rem.id)
-    assert row.title == "Reminder"
-
-    system = await _msg(db, chat, kind="system", content="joined")
-    assert await events.notify_new_message(db, chat.id, system.id) == []
-    assert await events.notify_new_message(db, chat.id, 9999) == []
-
-
-async def test_message_skips_push_when_online(db, org, admin_user, regular_user, pushed):
-    conv = await _conv(db, org, "dm", [(admin_user.id, False), (regular_user.id, False)])
-    msg = await _msg(db, conv, sender_user_id=admin_user.id, content="hi")
-    with patch("src.services.messaging.realtime.is_online", return_value=True):
-        assert len(await events.notify_new_message(db, conv.id, msg.id)) == 1
-    assert pushed == []
-
-
 async def test_hook_failures_are_swallowed(db):
     with patch.object(events, "notify", side_effect=RuntimeError("down")):
         assert await events.notify_certificate(db, 1, SimpleNamespace(org_id=1, course_uuid="course_x", name="C", thumbnail_image=""), "cert_1") == []
-
-
-async def test_clear_conversation(db, org, admin_user, pushed):
-    await svc.notify(db, [_n(admin_user.id, group_key="conv:4")])
-    await events.clear_conversation(db, admin_user.id, 4)
-    assert (await svc.unread_count(db, admin_user.id))["unread_count"] == 0
 
 
 def test_grade_text():
@@ -717,14 +628,6 @@ async def test_scheduler_start_stop(monkeypatch):
 
     with patch("asyncio.create_task", side_effect=RuntimeError), patch.object(scheduler, "_loop", MagicMock()):
         scheduler.start_scheduler()  # never raises
-
-
-def test_helpers_edge_cases():
-    assert events._name(None) == ""
-    conv = SimpleNamespace(kind="group")
-    msg = SimpleNamespace(kind="text", sender_user_id=1, content="@ghost hi", attachment=None)
-    members = [SimpleNamespace(user_id=5, muted=False)]
-    assert events.message_targets(conv, msg, members, {}, None) == []  # member row without a user
 
 
 async def test_assignment_graded_without_activity(db, org, course, chapter, activity, regular_user, pushed):

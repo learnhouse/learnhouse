@@ -33,7 +33,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { isFeatureAvailable, type PlanLevel } from '@services/plans/plans'
 import { listAPITokens, type APIToken } from '@services/api_tokens/api_tokens'
 import { listCustomDomains, type CustomDomain } from '@services/custom_domains/custom_domains'
-import { getMCPSettings, listMCPConnections, type MCPConnection } from '@services/mcp/mcp'
+import { getMCPSettings, listMCPConnections, type MCPConnection } from '@ee/services/mcp/mcp'
 import { getSSOConfig } from '@services/auth/sso'
 import type { WebhookEndpoint } from '@services/webhooks/webhooks'
 import { buildSnippets } from '@components/Dashboard/Pages/Org/Developers/snippets'
@@ -74,6 +74,7 @@ export default function DevelopersHome() {
   const ssoAvailable = isFeatureAvailable('sso')
   // Custom domains only route in multi tenancy (EE); OSS hides the step.
   const domainsAvailable = isFeatureAvailable('custom_domains')
+  const mcpAvailable = isFeatureAvailable('mcp')
 
   const tokensQ = useQuery<APIToken[]>({
     queryKey: orgId ? ['org', orgId, 'api-tokens'] : ['api-tokens-disabled'],
@@ -99,13 +100,13 @@ export default function DevelopersHome() {
   const mcpSettingsQ = useQuery({
     queryKey: ['org', orgId, 'mcp', 'settings'],
     queryFn: () => getMCPSettings(orgId as number, accessToken as string),
-    enabled: ready,
+    enabled: ready && mcpAvailable,
     retry: false,
   })
   const mcpConnectionsQ = useQuery<MCPConnection[]>({
     queryKey: ['org', orgId, 'mcp', 'connections', 'org'],
     queryFn: () => listMCPConnections(orgId as number, 'org', accessToken as string),
-    enabled: ready,
+    enabled: ready && mcpAvailable,
     retry: false,
   })
   const ssoQ = useQuery({
@@ -154,14 +155,18 @@ export default function DevelopersHome() {
       state: stateFor(api, tokensQ, tokens.some((tk) => !!tk.last_used_at)),
       requiredPlan: api.reason === 'plan' ? 'pro' : undefined,
     },
-    {
-      key: 'mcp',
-      icon: <Plug size={16} />,
-      title: t('dashboard.developers.home.steps.mcp.title'),
-      description: t('dashboard.developers.home.steps.mcp.description'),
-      href: `${base}/mcp`,
-      state: stateFor({ loading: false }, mcpConnectionsQ, connections.length > 0),
-    },
+    ...(mcpAvailable
+      ? ([
+          {
+            key: 'mcp',
+            icon: <Plug size={16} />,
+            title: t('dashboard.developers.home.steps.mcp.title'),
+            description: t('dashboard.developers.home.steps.mcp.description'),
+            href: `${base}/mcp`,
+            state: stateFor({ loading: false }, mcpConnectionsQ, connections.length > 0),
+          },
+        ] satisfies Step[])
+      : []),
     {
       key: 'webhook',
       icon: <FlowArrow size={16} />,
@@ -231,12 +236,12 @@ export default function DevelopersHome() {
           <div className="flex flex-col gap-2 max-w-2xl">
             <div className="flex items-center gap-2">
               <Chip icon={<Code size={12} weight="bold" />}>{t('dashboard.developers.home.eyebrow')}</Chip>
-              <code dir="ltr" className="font-mono text-[11px] text-neutral-400">REST · MCP · Webhooks</code>
+              <code dir="ltr" className="font-mono text-[11px] text-neutral-400">{mcpAvailable ? 'REST · MCP · Webhooks' : 'REST · Webhooks'}</code>
             </div>
             <h2 className="text-2xl sm:text-[28px] font-bold tracking-tight text-neutral-900">
               {t('dashboard.developers.home.hero_title')}
             </h2>
-            <p className="text-sm text-neutral-500">{t('dashboard.developers.home.hero_subtitle')}</p>
+            <p className="text-sm text-neutral-500">{t(mcpAvailable ? 'dashboard.developers.home.hero_subtitle' : 'dashboard.developers.home.hero_subtitle_basic')}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`${base}/api`} className={buttonClass('primary', 'md')}>
@@ -342,11 +347,13 @@ export default function DevelopersHome() {
                 <MonoField label={t('dashboard.developers.home.org_id')} value={orgId ? String(orgId) : ''} />
                 <MonoField label={t('dashboard.developers.home.org_slug')} value={org?.slug ?? ''} />
               </div>
-              <MonoField
-                label={t('dashboard.developers.home.mcp_endpoint')}
-                value={mcpSettingsQ.data?.mcp_url ?? ''}
-                placeholder={mcpSettingsQ.isLoading ? '…' : '—'}
-              />
+              {mcpAvailable && (
+                <MonoField
+                  label={t('dashboard.developers.home.mcp_endpoint')}
+                  value={mcpSettingsQ.data?.mcp_url ?? ''}
+                  placeholder={mcpSettingsQ.isLoading ? '…' : '—'}
+                />
+              )}
               <MonoField
                 label={t('dashboard.developers.home.auth_header')}
                 value="Authorization: Bearer <YOUR_TOKEN>"
@@ -366,7 +373,9 @@ export default function DevelopersHome() {
               <ResourceLink href={DOCS.apiOverview} icon={<BookOpen size={15} />} label={t('dashboard.developers.home.res.api_overview')} />
               <ResourceLink href={DOCS.apiAuth} icon={<Key size={15} />} label={t('dashboard.developers.home.res.api_auth')} />
               <ResourceLink href={DOCS.apiReference} icon={<Books size={15} />} label={t('dashboard.developers.home.res.api_reference')} />
-              <ResourceLink href={DOCS.mcp} icon={<Plug size={15} />} label={t('dashboard.developers.home.res.mcp')} />
+              {mcpAvailable && (
+                <ResourceLink href={DOCS.mcp} icon={<Plug size={15} />} label={t('dashboard.developers.home.res.mcp')} />
+              )}
               <ResourceLink href={DOCS.webhooks} icon={<FlowArrow size={15} />} label={t('dashboard.developers.home.res.webhooks')} />
               <ResourceLink href={DOCS.domains} icon={<Globe size={15} />} label={t('dashboard.developers.home.res.domains')} />
               {ssoAvailable && (

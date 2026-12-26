@@ -38,7 +38,7 @@ from src.security.org_auth import is_org_member
 from src.security.auth import resolve_acting_user_id
 from src.security.features_utils.usage import check_feature_access
 from src.security.rbac import AccessAction, check_resource_access
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.services.courses.activities.versioning import cleanup_old_versions
 from src.services.webhooks.dispatch import dispatch_webhooks
 

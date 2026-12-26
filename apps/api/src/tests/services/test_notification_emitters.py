@@ -537,24 +537,3 @@ async def test_emitters_never_raise(db, org, regular_user):
     assert await _rows(db) == []
 
 
-async def test_path_completion_survives_a_broken_emitter(db, org, regular_user):
-    from src.services.paths import paths as svc
-
-    path = SimpleNamespace(id=1, org_id=org.id, name="P", path_uuid="path_p", published=True, certificate_enabled=False)
-    enrollment = SimpleNamespace(completed_at=None)
-    with patch.object(svc, "_load_path_courses", AsyncMock(return_value=[])), \
-         patch.object(svc, "_completed_course_ids", AsyncMock(return_value=set())), \
-         patch.object(svc, "_summarize", return_value={"complete": True}), \
-         patch.object(svc, "track", AsyncMock()), patch.object(svc, "dispatch_webhooks", AsyncMock()), \
-         patch("src.services.notifications.emit.emit", AsyncMock(side_effect=RuntimeError("boom"))):
-        fake_db = MagicMock()
-        fake_db.commit = AsyncMock()
-        first = MagicMock()
-        first.scalars.return_value.first.return_value = enrollment
-        user = MagicMock()
-        user.scalars.return_value.first.return_value = None
-        cert = MagicMock()
-        cert.scalars.return_value.first.return_value = None
-        fake_db.execute = AsyncMock(side_effect=[first, user, cert])
-        assert await svc.check_path_completion(None, path, regular_user.id, fake_db) is True
-    assert enrollment.completed_at

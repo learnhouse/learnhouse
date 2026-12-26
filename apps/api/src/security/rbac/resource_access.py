@@ -51,6 +51,15 @@ def _window_open(starts_at, expires_at, now: datetime) -> bool:
     return (starts_at is None or starts_at <= now) and (expires_at is None or expires_at > now)
 
 
+def _library_access():
+    """The library's folder rules. Imported directly, never None: media and
+    folders only resolve where the library exists, and skipping its rules
+    would open private folders."""
+    import importlib
+
+    return importlib.import_module("ee.services.media.media_access")
+
+
 class ResourceAccessChecker:
     """
     Unified access checker for courses, podcasts, and communities.
@@ -106,10 +115,9 @@ class ResourceAccessChecker:
             uuids.append(resource_uuid)
 
         if uuid_field == "media_uuid" and len(uuids) > 1:
-            from src.services.media.media_access import media_folder_ids_many
-
+            library = _library_access()
             pending_media = [uuid for uuid in uuids if uuid not in self._media_folder_ids]
-            self._media_folder_ids.update(await media_folder_ids_many(self.db_session, pending_media))
+            self._media_folder_ids.update(await library.media_folder_ids_many(self.db_session, pending_media))
 
         user_id = self._get_user_id()
         if user_id != 0 and len(uuids) > 1:
@@ -190,6 +198,18 @@ class ResourceAccessChecker:
             return AccessDecision(
                 allowed=False,
                 reason=f"Unknown resource type for UUID: {resource_uuid}",
+                resource_uuid=resource_uuid,
+                action=action.value,
+                context=context.value,
+            )
+
+        # Files and rows of the library outlive it (an install that no longer
+        # has it). Its rules can't be read there, so nobody gets in: an item
+        # whose owner is unknown would otherwise be open to anyone signed in.
+        if config.resource_type in ("folders", "media") and _resource_model(config.resource_type) is None:
+            return AccessDecision(
+                allowed=False,
+                reason="The library is not available",
                 resource_uuid=resource_uuid,
                 action=action.value,
                 context=context.value,
@@ -881,12 +901,11 @@ class ResourceAccessChecker:
     async def _enclosing_folders(self, resource, config: ResourceConfig):
         """(org folder tree, folder ids directly holding ``resource``) for a
         media or folder, or None when it sits at the library root."""
-        from src.services.media.media_access import load_folder_tree, media_folder_ids
-
+        library = _library_access()
         if config.resource_type == "media":
             folder_ids = self._media_folder_ids.get(resource.media_uuid)
             if folder_ids is None:
-                folder_ids = await media_folder_ids(self.db_session, resource.media_uuid)
+                folder_ids = await library.media_folder_ids(self.db_session, resource.media_uuid)
         elif config.resource_type == "folders" and resource.parent_folder_id is not None:
             folder_ids = [resource.parent_folder_id]
         else:
@@ -895,7 +914,7 @@ class ResourceAccessChecker:
             return None
         tree = self._folder_trees.get(resource.org_id)
         if tree is None:
-            tree = await load_folder_tree(self.db_session, resource.org_id)
+            tree = await library.load_folder_tree(self.db_session, resource.org_id)
             self._folder_trees[resource.org_id] = tree
         return tree, folder_ids
 
@@ -909,9 +928,7 @@ class ResourceAccessChecker:
         if not enclosing:
             return False
         if self._viewer_folder_grants is None:
-            from src.services.media.media_access import viewer_folder_grants
-
-            self._viewer_folder_grants = await viewer_folder_grants(
+            self._viewer_folder_grants = await _library_access().viewer_folder_grants(
                 self.db_session, self._get_user_id()
             )
         groups, authored = self._viewer_folder_grants
@@ -1141,6 +1158,10 @@ def _resource_model(resource_type: str):
     if resource_type == "communities":
         from src.db.communities.communities import Community
         return Community, "community_uuid"
+    if resource_type in ("folders", "media"):
+        from src.core.ee_hooks import is_ee_available
+        if not is_ee_available():  # The library is EE-only
+            return None
     if resource_type == "folders":
         from src.db.folders.folders import Folder
         return Folder, "folder_uuid"

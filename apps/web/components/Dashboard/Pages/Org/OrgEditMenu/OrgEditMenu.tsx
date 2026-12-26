@@ -9,6 +9,7 @@ import { queryKeys } from '@/lib/query/keys'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { updateOrgMenuConfig, MenuLinkItem } from '@services/settings/org'
 import { useTranslation } from 'react-i18next'
+import { getDeploymentMode } from '@services/config/config'
 import { PlanLevel, planMeetsRequirement } from '@services/plans/plans'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
@@ -206,7 +207,7 @@ const OrgEditMenu: React.FC = () => {
 
   const featureState = (type: string) => {
     const meta = BUILTIN_META[type]
-    if (!meta) return { requiredPlan: undefined as any, planAllowed: true, featureEnabled: true }
+    if (!meta) return { requiredPlan: undefined as any, planAllowed: true, featureEnabled: true, enterpriseOnly: false }
     const requiredPlan = rf?.[meta.feature]?.required_plan
     // `available` is the backend's answer (plan or a staff grant); the tier
     // comparison is only the fallback when it is not reported.
@@ -216,7 +217,9 @@ const OrgEditMenu: React.FC = () => {
         ? available
         : !requiredPlan || planMeetsRequirement(currentPlan, requiredPlan as PlanLevel)
     const featureEnabled = rf?.[meta.feature]?.enabled === true
-    return { requiredPlan, planAllowed, featureEnabled }
+    // The open source edition has no plans: what it lacks is in the Enterprise Edition.
+    const enterpriseOnly = !planAllowed && getDeploymentMode() === 'oss'
+    return { requiredPlan: enterpriseOnly ? undefined : requiredPlan, planAllowed, featureEnabled, enterpriseOnly }
   }
 
   const onDragEnd = (result: DropResult) => {
@@ -329,7 +332,7 @@ const OrgEditMenu: React.FC = () => {
                 >
                   {items.map((item, index) => {
                     const meta = BUILTIN_META[item.type]
-                    const { requiredPlan, planAllowed, featureEnabled } = featureState(item.type)
+                    const { requiredPlan, planAllowed, featureEnabled, enterpriseOnly } = featureState(item.type)
                     const isCustom = item.type === 'custom'
                     const Icon = meta?.Icon || menuIcon(item.icon)
                     // Gray out built-in links whose feature is plan-locked or turned off.
@@ -393,6 +396,9 @@ const OrgEditMenu: React.FC = () => {
                                     <span data-ltr-content>{meta?.link}</span>
                                     {!planAllowed && requiredPlan && (
                                       <span className="text-amber-600 inline-flex items-center gap-1 ms-2"><Lock size={10} />{t('dashboard.organization.menu.plan_locked', { plan: requiredPlan })}</span>
+                                    )}
+                                    {enterpriseOnly && (
+                                      <span className="inline-flex items-center gap-1 ms-2"><Lock size={10} />{t('dashboard.nav.enterprise_edition')}</span>
                                     )}
                                     {planAllowed && !featureEnabled && (
                                       <span className="text-neutral-400 ms-2">· {t('dashboard.organization.menu.feature_off')}</span>

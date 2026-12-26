@@ -46,6 +46,11 @@ def kind_of(uuid: str) -> Optional[str]:
 
 
 def _model(kind: str):
+    if kind in ("path", "folder", "media"):
+        from src.core.ee_hooks import is_ee_available
+
+        if not is_ee_available():  # Paths and the library are EE-only
+            return None
     if kind == "course":
         from src.db.courses.courses import Course
         return Course, Course.course_uuid, "name"

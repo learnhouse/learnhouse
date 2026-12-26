@@ -50,6 +50,7 @@ export const searchMetas: SearchMeta[] = [
     icon: Storefront,
     href: '/dash/website',
     group: 'settings',
+    featureKey: 'landing',
   },
   {
     id: 'dash.org.seo',
@@ -68,6 +69,7 @@ export const searchMetas: SearchMeta[] = [
     icon: AIMarkIcon,
     href: '/dash/org/settings/ai',
     group: 'settings',
+    featureKey: 'ai',
   },
   {
     id: 'dash.org.domains',

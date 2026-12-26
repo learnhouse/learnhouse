@@ -22,7 +22,7 @@ import toast from 'react-hot-toast'
 import { useFormik } from 'formik'
 import * as Yup from 'yup'
 import { UploadCloud } from 'lucide-react'
-import AIImageButton from '@components/Objects/AI/AIImageButton'
+import AIImageButton from '@ee/components/Objects/AI/AIImageButton'
 import FormTagInput from "@components/Objects/StyledElements/Form/TagInput"
 import { useTranslation } from "react-i18next"
 

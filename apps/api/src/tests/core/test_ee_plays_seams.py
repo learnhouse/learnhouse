@@ -96,14 +96,6 @@ def test_rbac_resource_model_with_ee():
         assert _resource_model("playgrounds") == (_StandInPlayground, "playground_uuid")
 
 
-def test_folder_registry_with_and_without_ee():
-    from src.services.folders.folders import _resource_registry
-
-    assert "playground_" not in _resource_registry()
-    with _with_ee():
-        assert _resource_registry()["playground_"] == ("playgrounds", _StandInPlayground, "playground_uuid")
-
-
 # ─── search ──────────────────────────────────────────────────────────────────
 
 
@@ -119,8 +111,6 @@ async def test_search_asks_ee_for_playgrounds(db, org, anonymous_user, mock_requ
     assert result.playgrounds == [{"name": "Tide pools"}] and result.total_playgrounds == 1
     kwargs = found.search_playgrounds.await_args.kwargs
     assert kwargs["only_public"] is True and kwargs["is_token"] is False
-
-
 
 
 @pytest.fixture(autouse=True)

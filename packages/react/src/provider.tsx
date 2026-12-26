@@ -33,7 +33,7 @@ export function LearnHouseProvider(props: LearnHouseProviderProps) {
   const { baseUrl, mediaUrl, getToken, onEvent } = props
 
   // Must be set before any block reads a URL, so it happens during render.
-  configureRuntime(baseUrl, mediaUrl, props.siteUrl)
+  configureRuntime(baseUrl, mediaUrl)
 
   const onEventRef = useRef(onEvent)
   onEventRef.current = onEvent

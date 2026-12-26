@@ -1,6 +1,6 @@
 // Friendly names for the generated schema components the resources return.
 // Everything here is an alias of src/generated/schema.ts, except the auth
-// response shapes noted below.
+// response shapes and the learning paths, noted below.
 import type { components } from './generated/schema'
 
 type Schemas = components['schemas']
@@ -296,7 +296,55 @@ export interface Certificate {
 // ---------------------------------------------------------------------------
 // Paths, communities, podcasts, notes, calendar
 
-export type LearningPath = Schemas['PathRead']
+// Enterprise routes, so the generated schema has none of these.
+export interface LearningPathCourse {
+  course_uuid: string
+  position: number
+  required: boolean
+  course: { [key: string]: unknown }
+  completed?: boolean
+  progress?: number
+  started?: boolean
+  locked?: boolean
+}
+export interface LearningPathProgress {
+  enrolled?: boolean
+  enrolled_at?: string | null
+  completed?: boolean
+  completed_at?: string | null
+  required_total?: number
+  required_done?: number
+  electives_done?: number
+  courses_needed?: number
+  courses_done?: number
+  percent?: number
+  certificate_uuid?: string | null
+  certificate_revoked?: boolean
+}
+export interface LearningPath {
+  id: number
+  org_id: number
+  path_uuid: string
+  slug?: string | null
+  name: string
+  description?: string | null
+  about?: string | null
+  thumbnail_image?: string | null
+  level?: string | null
+  public?: boolean
+  published?: boolean
+  sequential?: boolean
+  electives_required?: number
+  certificate_enabled?: boolean
+  certificate_config?: { [key: string]: unknown }
+  seo?: { [key: string]: unknown } | null
+  creation_date: string
+  update_date: string
+  course_count?: number
+  enrollment_count?: number
+  courses?: LearningPathCourse[]
+  progress?: LearningPathProgress | null
+}
 export type Community = Schemas['CommunityRead']
 export type CommunityActivity = Schemas['CommunityActivity']
 export type CommunitySummary = Schemas['CommunitySummary']

@@ -26,7 +26,6 @@ from sqlmodel import select
 
 from src.db.courses.activities import (
     Activity,
-    ActivityCreate,
     ActivityRead,
     ActivitySubTypeEnum,
     ActivityTypeEnum,
@@ -38,18 +37,7 @@ from src.db.resource_authors import (
     ResourceAuthorshipStatusEnum,
 )
 from src.routers import code_execution
-from src.services.ai import captions
 from src.services.courses.activities import access
-from src.services.courses.activities.activities import (
-    create_activity,
-    keep_server_owned_metadata,
-)
-from src.services.courses.activities.pdf import create_documentpdf_activity
-from src.services.courses.activities.video import (
-    ExternalVideo,
-    create_external_video_activity,
-    create_video_activity,
-)
 from src.services.courses.courses import clone_course
 from src.services.courses.migration import migration_service as migrations
 from src.services.courses.transfer import import_service
@@ -57,10 +45,14 @@ from src.services.courses.transfer.models import ImportOptions
 from src.services.courses.transfer.storage_utils import rewrite_sqlite_db_paths
 from src.services.utils import hls_transcode as ht
 from src.services.utils import video_processing as vp
+from src.services.courses.activities.activities import keep_server_owned_metadata
+from src.db.courses.activities import ActivityCreate
+from src.services.courses.activities.video import ExternalVideo
+from src.services.courses.activities.activities import create_activity
+from src.services.courses.activities.pdf import create_documentpdf_activity
+from src.services.courses.activities.video import create_external_video_activity
+from src.services.courses.activities.video import create_video_activity
 
-ACTIVITIES_MOD = "src.services.courses.activities.activities"
-VIDEO_MOD = "src.services.courses.activities.video"
-PDF_MOD = "src.services.courses.activities.pdf"
 COURSES_MOD = "src.services.courses.courses"
 
 _PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
@@ -305,77 +297,6 @@ class TestUploadSqliteActivityScope:
 # ---------------------------------------------------------------------------
 
 
-_FORGED = {"captions": {"status": "ready"}, "hls": {"status": "ready"}, "note": "kept"}
-
-
-def test_keep_server_owned_metadata():
-    assert keep_server_owned_metadata(_FORGED, None) == {"note": "kept"}
-    assert keep_server_owned_metadata(None, {"hls": {"s": 1}}) == {"hls": {"s": 1}}
-    assert keep_server_owned_metadata(_FORGED, {"captions": {"s": 1}}) == {
-        "captions": {"s": 1}, "note": "kept",
-    }
-
-
-class TestCreateDropsPipelineState:
-    async def _stored(self, db, uuid):
-        return (await db.execute(
-            select(Activity).where(Activity.activity_uuid == uuid)
-        )).scalars().first()
-
-    async def test_create_activity(self, db, org, course, chapter, admin_user, mock_request):
-        with patch(f"{ACTIVITIES_MOD}.check_resource_access", new_callable=AsyncMock), \
-                patch(f"{ACTIVITIES_MOD}.index_activity"):
-            created = await create_activity(
-                mock_request,
-                ActivityCreate(name="A", chapter_id=chapter.id, content={}, extra_metadata=dict(_FORGED)),
-                admin_user, db,
-            )
-            plain = await create_activity(
-                mock_request, ActivityCreate(name="B", chapter_id=chapter.id, content={}),
-                admin_user, db,
-            )
-        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
-        assert (await self._stored(db, plain.activity_uuid)).extra_metadata is None
-
-    async def test_create_external_video(self, db, org, course, chapter, admin_user, mock_request):
-        with patch(f"{VIDEO_MOD}.check_resource_access", new_callable=AsyncMock), \
-                patch(f"{VIDEO_MOD}.index_activity"):
-            created = await create_external_video_activity(
-                mock_request, admin_user,
-                ExternalVideo(name="V", uri="https://youtu.be/x", type="youtube",
-                              chapter_id=chapter.id, extra_metadata=dict(_FORGED)),
-                db,
-            )
-        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
-
-    async def test_create_hosted_video(self, db, org, course, chapter, admin_user, mock_request):
-        video = UploadFile(
-            filename="v.mp4", file=BytesIO(_MP4), headers={"content-type": "video/mp4"}
-        )
-        with patch(f"{VIDEO_MOD}.check_resource_access", new_callable=AsyncMock), \
-                patch(f"{VIDEO_MOD}.index_activity"), \
-                patch(f"{VIDEO_MOD}.upload_video", new_callable=AsyncMock, return_value="v.mp4"), \
-                patch("src.services.utils.hls_jobs.enqueue"):
-            created = await create_video_activity(
-                mock_request, "V", chapter.id, admin_user, db,
-                video_file=video, extra_metadata=dict(_FORGED),
-            )
-        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
-
-    async def test_create_pdf(self, db, org, course, chapter, admin_user, mock_request):
-        pdf = UploadFile(
-            filename="d.pdf", file=BytesIO(b"%PDF-1.4"), headers={"content-type": "application/pdf"}
-        )
-        with patch(f"{PDF_MOD}.check_resource_access", new_callable=AsyncMock), \
-                patch(f"{PDF_MOD}.index_activity"), \
-                patch(f"{PDF_MOD}.upload_pdf", new_callable=AsyncMock, return_value="d.pdf"):
-            created = await create_documentpdf_activity(
-                mock_request, "D", chapter.id, admin_user, db,
-                pdf_file=pdf, extra_metadata=dict(_FORGED),
-            )
-        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
-
-
 # ---------------------------------------------------------------------------
 # sqliteDbPath on clone / import
 # ---------------------------------------------------------------------------
@@ -490,20 +411,6 @@ async def test_import_drops_thumbnail_with_wrong_content(db, org, admin_user, tm
     assert imported.thumbnail_image == ""
 
 
-def test_file_content_matches_extension(tmp_path):
-    check = import_service.file_content_matches_extension
-    (tmp_path / "captions.vtt").write_text("WEBVTT")
-    assert check(str(tmp_path / "captions.vtt"))  # no upload type: not checked
-    (tmp_path / "bad.zip").write_bytes(b"PK\x03\x04garbage")
-    assert not check(str(tmp_path / "bad.zip"))  # stream validator
-    good = tmp_path / "good.zip"
-    import zipfile
-    with zipfile.ZipFile(good, "w") as zf:
-        zf.writestr("a.txt", "a")
-    assert check(str(good))
-    assert not check(str(tmp_path / "missing.png"))  # unreadable
-
-
 # ---------------------------------------------------------------------------
 # Migration uploads
 # ---------------------------------------------------------------------------
@@ -586,21 +493,6 @@ async def test_hls_probe_and_sprite_whitelist_input(tmp_path, monkeypatch):
         _assert_safe_input(args, "in.mp4")
 
 
-async def test_caption_ffmpeg_whitelists_input(tmp_path, monkeypatch):
-    calls = []
-
-    def fake_run(args, timeout):
-        calls.append(args)
-        return 0, b"1.0", b""
-
-    monkeypatch.setattr(captions, "_run", fake_run)
-    await captions.probe_duration("in.mp4")
-    await captions.extract_audio_chunks("in.mp4", str(tmp_path))
-    assert len(calls) == 2
-    for args in calls:
-        _assert_safe_input(args, "in.mp4")
-
-
 def test_faststart_whitelists_input(tmp_path, monkeypatch):
     p = tmp_path / "v.mp4"
     p.write_bytes(b"\x00\x00ftyp....mdat....moov....")
@@ -653,6 +545,99 @@ def test_playlist_cannot_pull_in_another_local_file(tmp_path):
     )
     assert ok.returncode == 0
 
+
+ACTIVITIES_MOD = "src.services.courses.activities.activities"
+
+
+VIDEO_MOD = "src.services.courses.activities.video"
+
+
+PDF_MOD = "src.services.courses.activities.pdf"
+
+
+_FORGED = {"captions": {"status": "ready"}, "hls": {"status": "ready"}, "note": "kept"}
+
+
+def test_keep_server_owned_metadata():
+    assert keep_server_owned_metadata(_FORGED, None) == {"note": "kept"}
+    assert keep_server_owned_metadata(None, {"hls": {"s": 1}}) == {"hls": {"s": 1}}
+    assert keep_server_owned_metadata(_FORGED, {"captions": {"s": 1}}) == {
+        "captions": {"s": 1}, "note": "kept",
+    }
+
+
+class TestCreateDropsPipelineState:
+    async def _stored(self, db, uuid):
+        return (await db.execute(
+            select(Activity).where(Activity.activity_uuid == uuid)
+        )).scalars().first()
+
+    async def test_create_activity(self, db, org, course, chapter, admin_user, mock_request):
+        with patch(f"{ACTIVITIES_MOD}.check_resource_access", new_callable=AsyncMock), \
+                patch(f"{ACTIVITIES_MOD}.index_activity"):
+            created = await create_activity(
+                mock_request,
+                ActivityCreate(name="A", chapter_id=chapter.id, content={}, extra_metadata=dict(_FORGED)),
+                admin_user, db,
+            )
+            plain = await create_activity(
+                mock_request, ActivityCreate(name="B", chapter_id=chapter.id, content={}),
+                admin_user, db,
+            )
+        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
+        assert (await self._stored(db, plain.activity_uuid)).extra_metadata is None
+
+    async def test_create_external_video(self, db, org, course, chapter, admin_user, mock_request):
+        with patch(f"{VIDEO_MOD}.check_resource_access", new_callable=AsyncMock), \
+                patch(f"{VIDEO_MOD}.index_activity"):
+            created = await create_external_video_activity(
+                mock_request, admin_user,
+                ExternalVideo(name="V", uri="https://youtu.be/x", type="youtube",
+                              chapter_id=chapter.id, extra_metadata=dict(_FORGED)),
+                db,
+            )
+        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
+
+    async def test_create_hosted_video(self, db, org, course, chapter, admin_user, mock_request):
+        video = UploadFile(
+            filename="v.mp4", file=BytesIO(_MP4), headers={"content-type": "video/mp4"}
+        )
+        with patch(f"{VIDEO_MOD}.check_resource_access", new_callable=AsyncMock), \
+                patch(f"{VIDEO_MOD}.index_activity"), \
+                patch(f"{VIDEO_MOD}.upload_video", new_callable=AsyncMock, return_value="v.mp4"), \
+                patch("src.services.utils.hls_jobs.enqueue"):
+            created = await create_video_activity(
+                mock_request, "V", chapter.id, admin_user, db,
+                video_file=video, extra_metadata=dict(_FORGED),
+            )
+        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
+
+    async def test_create_pdf(self, db, org, course, chapter, admin_user, mock_request):
+        pdf = UploadFile(
+            filename="d.pdf", file=BytesIO(b"%PDF-1.4"), headers={"content-type": "application/pdf"}
+        )
+        with patch(f"{PDF_MOD}.check_resource_access", new_callable=AsyncMock), \
+                patch(f"{PDF_MOD}.index_activity"), \
+                patch(f"{PDF_MOD}.upload_pdf", new_callable=AsyncMock, return_value="d.pdf"):
+            created = await create_documentpdf_activity(
+                mock_request, "D", chapter.id, admin_user, db,
+                pdf_file=pdf, extra_metadata=dict(_FORGED),
+            )
+        assert (await self._stored(db, created.activity_uuid)).extra_metadata == {"note": "kept"}
+
+
+def test_file_content_matches_extension(tmp_path):
+    check = import_service.file_content_matches_extension
+    (tmp_path / "captions.vtt").write_text("WEBVTT")
+    assert check(str(tmp_path / "captions.vtt"))  # no upload type: not checked
+    (tmp_path / "bad.zip").write_bytes(b"PK\x03\x04garbage")
+    assert not check(str(tmp_path / "bad.zip"))  # stream validator
+    good = tmp_path / "good.zip"
+    import zipfile
+    with zipfile.ZipFile(good, "w") as zf:
+        zf.writestr("a.txt", "a")
+    assert check(str(good))
+    assert not check(str(tmp_path / "missing.png"))  # unreadable
 
 
 async def test_update_keeps_pipeline_state(db, org, course, chapter, activity, admin_user, mock_request):

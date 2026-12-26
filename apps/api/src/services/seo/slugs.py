@@ -18,6 +18,7 @@ from fastapi import HTTPException
 from sqlalchemy import delete, event, or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.ee_hooks import is_ee_available
 from src.db.communities.communities import Community
 from src.db.courses.courses import Course
 from src.db.folders.folders import Folder
@@ -43,9 +44,18 @@ RESOURCES: dict[str, SlugResource] = {
 }
 
 
+# Learning paths and the library come with EE: without it their pages, and so
+# their URLs, do not exist.
+EE_RESOURCES = frozenset({"path", "folder"})
+
+
+def resource_available(resource_type: str) -> bool:
+    return resource_type in RESOURCES and (resource_type not in EE_RESOURCES or is_ee_available())
+
+
 def resource_spec(resource_type: str) -> SlugResource:
     spec = RESOURCES.get(resource_type)
-    if spec is None:
+    if spec is None or not resource_available(resource_type):
         raise HTTPException(status_code=404, detail="Unknown resource type")
     return spec
 

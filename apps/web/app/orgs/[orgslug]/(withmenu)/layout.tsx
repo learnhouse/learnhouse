@@ -10,7 +10,7 @@ import { OrgMFAPolicyGate } from '@components/Objects/Banners/OrgMFAPolicyGate'
 import { PodcastPlayerProvider } from '@components/Contexts/PodcastPlayerContext'
 import { SiteCommandPaletteProvider } from '@components/Objects/Search/SiteCommandPaletteContext'
 import { ShortcutsProvider } from '@/lib/shortcuts/ShortcutsContext'
-import { MessagingProvider } from '@components/Messaging/MessagingProvider'
+import { MessagingProvider } from '@ee/components/Messaging/MessagingProvider'
 import GlobalShortcuts from '@components/Objects/Shortcuts/GlobalShortcuts'
 import dynamic from 'next/dynamic'
 import AfterLoad from '@components/Utils/AfterLoad'
@@ -23,7 +23,7 @@ const CompanySpaceBar = dynamic(() => import('@ee/components/Companies/CompanySp
 // highlighting, charts) and only floats over the page, so it loads once the
 // page has loaded instead of in, or alongside, its first download, and only
 // for signed-in members of an org with messaging (the gate is tiny).
-import ChatDockGate from '@components/Messaging/Dock/ChatDockGate'
+import ChatDockGate from '@ee/components/Messaging/Dock/ChatDockGate'
 import Image from 'next/image'
 import Link from 'next/link'
 import { PageViewTracker } from '@components/Analytics/PageViewTracker'
