@@ -102,6 +102,18 @@ async def test_slow_mode_spaces_out_discussions_not_replies(db, community, admin
     assert exc.value.detail["code"] == "MODERATION_SLOW_MODE"
 
 
+async def test_slow_mode_longer_than_the_calendar_still_counts_old_threads(db, community, regular_user):
+    community.moderation_settings = {"slow_mode_seconds": 10**12}
+    await enforce_posting_limits(regular_user.id, community, db)
+    db.add(Discussion(
+        title="Old", discussion_uuid="discussion_old", creation_date="2001-01-01 00:00:00",
+        community_id=community.id, org_id=community.org_id, author_id=regular_user.id,
+    ))
+    await db.commit()
+    with pytest.raises(HTTPException) as exc:
+        await enforce_posting_limits(regular_user.id, community, db)
+    assert exc.value.detail["code"] == "MODERATION_SLOW_MODE"
+
 async def test_new_posts_keep_the_stored_date_format(db, community, regular_user, mock_request):
     thread = await create_discussion(
         mock_request, community.community_uuid, "Question", "Details", "general", regular_user, db
