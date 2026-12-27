@@ -3221,6 +3221,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/mcp/oauth/authorize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Describe a pending MCP app authorization
+         * @description Used by the consent screen: the app asking for access, the scopes it wants, and the organizations the signed-in member can grant.
+         */
+        get: operations["get_authorization_request_api_v1_mcp_oauth_authorize_get"];
+        put?: never;
+        /**
+         * Approve or deny an MCP app authorization
+         * @description Records the member's decision and returns the URL the browser must open next (the app's redirect URI with a code, or an access_denied error).
+         */
+        post: operations["post_authorization_decision_api_v1_mcp_oauth_authorize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mcp/orgs/{org_id}/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List connected AI apps
+         * @description Active MCP app connections in the organization. Members see their own; admins can pass scope=org to see everyone's.
+         */
+        get: operations["list_connections_api_v1_mcp_orgs__org_id__connections_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mcp/orgs/{org_id}/connections/{grant_uuid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Let an AI app publish without asking
+         * @description Whether one of the member's own connections may publish, and change what is live, in this organization without asking each time. Deletions, admin changes, people and outside files always ask. Only the member the app acts as can change it.
+         */
+        put: operations["update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put"];
+        post?: never;
+        /**
+         * Disconnect an AI app
+         * @description Cuts an MCP app off from this organization, and signs it out when it covers no other. Members can disconnect their own apps, with everywhere=true from all their organizations at once; admins can disconnect anyone's from their organization.
+         */
+        delete: operations["delete_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mcp/orgs/{org_id}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the organization's AI app connection settings
+         * @description Whether members may connect AI apps over MCP, and the endpoint URL to give those apps.
+         */
+        get: operations["get_settings_api_v1_mcp_orgs__org_id__settings_get"];
+        /**
+         * Turn AI app connections on or off
+         * @description Org admins only. Turning it off rejects every MCP call into the organization, including API tokens, without deleting the connections.
+         */
+        put: operations["put_settings_api_v1_mcp_orgs__org_id__settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mcp/approvals/{approval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get an AI app approval request
+         * @description What an app connected over MCP asks the signed-in member to approve. Only the member it acts as can see it.
+         */
+        get: operations["get_approval_api_v1_mcp_approvals__approval_id__get"];
+        put?: never;
+        /**
+         * Approve or decline an AI app request
+         * @description Records the member's answer. An approval lets the app run that exact call once, within ten minutes.
+         */
+        post: operations["decide_approval_api_v1_mcp_approvals__approval_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/webhooks/events": {
         parameters: {
             query?: never;
@@ -8664,6 +8780,2839 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the tools this API token can call
+         * @description Every tool of the agent registry this token may call: name, toolset, tier, whether a call may need the token creator's approval, and the JSON schema of its body. Call one with POST /api/v1/tools/{name}.
+         */
+        get: operations["api_list_tools_api_v1_tools_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get context
+         * @description Start here. Returns the organization (name, plan, web address), who you act as and their role, what this connection may do (read, write or admin), which features are on, how much the organization holds, its AI credits (used, limit, remaining; null when unknown or unlimited), and how content is organized.
+         *
+         *     Tier: read. Toolset: core.
+         */
+        post: operations["tool_get_context"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Search
+         * @description Find anything by name: courses, chapters, activities, assignments, communities, discussions, members, groups and roles. Returns ranked matches with ids and links, and a verdict: resolved (use match), ambiguous (ask the user to pick) or not_found. Set in_content to also find passages inside lessons, documents and transcripts. Open any result with fetch.
+         *
+         *     Tier: read. Toolset: core.
+         */
+        post: operations["tool_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/fetch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Open by id
+         * @description Open anything by its id (from search or any result) and get its readable text: a course or chapter outline, a page as Markdown, an assignment with its tasks, a discussion with replies, a member's profile. Returns {id, title, url, text, metadata}.
+         *
+         *     Tier: read. Toolset: core.
+         */
+        post: operations["tool_fetch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List courses
+         * @description List the courses you can open (up to 100 per call), filtered by text, published state, missing or broken cover (missing_thumbnail) or emptiness. Each has published/public flags, chapter and activity counts, enrollments, thumbnail_status (ok, missing, broken = file gone) and last update: answer 'which courses...' from it instead of opening courses one by one. Drafts only show to their editors.
+         *
+         *     Tier: read. Toolset: courses.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_list_courses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get course
+         * @description Read a course: its settings, learnings and tags, and its outline (chapters in order, each with its activities: uuid, type, published, link). Use it before editing or reorganizing a course. include_details adds authors and dates.
+         *
+         *     Tier: read. Toolset: core.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_get_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create course
+         * @description Create a course, optionally with its whole outline in one call: chapters in order, each with pages written in Markdown. Or copy an existing course with copy_from_course_uuid (an id or the course's name). Everything starts as a private draft the user reviews and publishes from editor_url. Returns every new id and link.
+         *
+         *     Tier: create. Toolset: courses.
+         *     Token right needed: courses.action_create.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update course
+         * @description Change a course's name, texts, learnings, tags, contributor setting, or publish it / make it public. publish_activities publishes (or unpublishes) every activity at once; thumbnail_url sets the thumbnail from an image link. Only send what changes. Publishing, visibility changes and fetching a link need approval.
+         *
+         *     Tier: edit. Toolset: courses.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete course
+         * @description Permanently delete a course with all its chapters, activities and files. Cannot be undone.
+         *
+         *     Tier: destructive. Toolset: courses.
+         *     Token right needed: courses.action_delete.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_course_update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post course announcement
+         * @description Post an announcement (title and plain text) in the course's updates section, visible to everyone who can open the course. It is shown on the course page only, not emailed. Needs approval.
+         *
+         *     Tier: create. Toolset: courses.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_course_update"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_chapter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create chapter
+         * @description Add a chapter to a course, at the end or at a 0-based position. Add pages to it with create_activity. Returns the new chapter_uuid.
+         *
+         *     Tier: create. Toolset: courses.
+         *     Token right needed: coursechapters.action_create.
+         */
+        post: operations["tool_create_chapter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_chapter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update chapter
+         * @description Rename a chapter, change its description or emoji, or set who may open its activities (lock). Only send what changes. Changing the lock needs approval.
+         *
+         *     Tier: edit. Toolset: courses.
+         *     Token right needed: coursechapters.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_chapter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_chapter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete chapter
+         * @description Permanently delete a chapter together with its activities and their files (an activity also linked from another chapter is kept). Cannot be undone.
+         *
+         *     Tier: destructive. Toolset: courses.
+         *     Token right needed: coursechapters.action_delete.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_chapter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/move_course_items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move chapters and activities
+         * @description Reorder a course: move chapters, or move activities within or between chapters, each placed before/after another item or at a 0-based position. Moves apply in order to the current structure; nothing else changes. Moving an activity into a chapter with a looser lock needs approval. Returns the new outline.
+         *
+         *     Tier: edit. Toolset: courses.
+         *     Token right needed: coursechapters.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_move_course_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_course_emojis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set course emojis
+         * @description Set the emoji icon of up to 100 chapters and lessons of a course in one call: one specific emoji for each, with the ids from get_course. An empty string removes it; nothing else changes. One item: update_chapter or update_activity.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: coursechapters.action_update.
+         */
+        post: operations["tool_set_course_emojis"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create page
+         * @description Add a page to a chapter, optionally written in Markdown, at the end or at a 0-based position. In a draft course it shows once the course is published; in a live course it starts as a draft page. Images and media in the Markdown are fetched and stored. Video and PDF activities: create_media_activity; assignments: create_assignment; SCORM is added in the dashboard. Returns the page's link and editor link.
+         *
+         *     Tier: create. Toolset: courses.
+         *     Token right needed: activities.action_create.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create pages
+         * @description Add up to 50 pages to a chapter in one call, each with optional Markdown content, at the end or from a 0-based position. Use it to fill a chapter of an existing course; create_course builds a new course with its pages. Pages follow the same draft rules as create_activity. Returns each page's link.
+         *
+         *     Tier: create. Toolset: courses.
+         *     Token right needed: activities.action_create.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_activities"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_media_activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create video or PDF activity
+         * @description Add a video or document activity to a chapter: a YouTube video (kind=youtube), or an mp4/webm video or PDF fetched from a public URL and stored (kind=video or pdf; fetching needs the user's approval). Follows the same draft rules as create_activity. For a video or PDF inside a page, use a fence in the page's Markdown or add_media_block instead.
+         *
+         *     Tier: create. Toolset: courses.
+         *     Token right needed: activities.action_create.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_media_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update activity
+         * @description Rename an activity, change its emoji, or publish/unpublish it. Content is changed with the content tools. In a draft course this needs no approval; in a published course, publishing or unpublishing a page does, since learners see it at once.
+         *
+         *     Tier: edit. Toolset: courses.
+         *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete activity
+         * @description Take an activity (page, video, document, ...) out of its course. It can be put back for 30 days (restore_course_items), with its content and learners' progress. Assignments, SCORM and live sessions are deleted for good. When what it teaches should stay in the course, move that into another lesson first.
+         *
+         *     Tier: destructive. Toolset: courses.
+         *     Token right needed: activities.action_delete.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_activity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/restore_course_items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Put lessons back
+         * @description Undo for a course: put back lessons deleted in the last 30 days (with their content and learners' progress) and take pages back to an earlier version, in one call. It can be undone itself.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_restore_course_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_activity_content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Read page content
+         * @description Read a page. format=outline (default) lists every block with its path, full text and key settings (quiz questions, callout type, media); markdown renders the page; json returns raw editor JSON. Narrow with paths or query. Returns the version to pass as expected_version when editing.
+         *
+         *     Tier: read. Toolset: core.
+         *     Token right needed: activities.action_read.
+         */
+        post: operations["tool_get_activity_content"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/write_activity_content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write page content
+         * @description Write a page from Markdown: replace it, or append/prepend. Best for drafting or rewriting a whole page; for small changes use edit_activity_content. Quizzes, flipcards, code exercises, scenarios, embeds and buttons are written as ```quiz-style fences. Long pages can be written in parts with mode=append. In replace mode, <!-- block [path] type --> comments from a Markdown read keep those blocks. Saves one version; returns an undo.
+         *
+         *     Tier: edit. Toolset: content.
+         *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_write_activity_content"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/edit_activity_content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Edit page content
+         * @description Change parts of a page in one atomic call: replace_text, set_text, set_attrs, insert, replace_block, delete, move (1 to 100 ops, paths from get_activity_content). Insert takes Markdown, a quiz, a callout, typed blocks ({blocks}) or a raw node (describe_activity_blocks). Adding or changing custom HTML, embed code, H5P or web preview blocks needs approval. Saves one version; returns per-op results and an undo.
+         *
+         *     Tier: edit. Toolset: content.
+         *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_edit_activity_content"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_activity_versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List page versions
+         * @description List a page's saved versions, newest first, with when, who and how each starts. Editors only. Pick one for restore_activity_version.
+         *
+         *     Tier: read. Toolset: content.
+         *     Token right needed: activities.action_update.
+         */
+        post: operations["tool_list_activity_versions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/restore_activity_version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore page version
+         * @description Bring back the content of an earlier version of a page. The current content is saved as a new version first, so this can itself be undone.
+         *
+         *     Tier: edit. Toolset: content.
+         *     Token right needed: activities.action_update.
+         */
+        post: operations["tool_restore_activity_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/describe_activity_blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Page block types
+         * @description List the block types a page can hold (text, lists, tables, callouts, quizzes, flipcards, math, embeds, code exercises, media, tabs, columns, accordions, timelines, checklists, charts, galleries) and how to add each. Pass type for one block's exact editor shape and a valid example.
+         *
+         *     Tier: read. Toolset: content.
+         */
+        post: operations["tool_describe_activity_blocks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/add_media_block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add media from URL
+         * @description Fetch an image, video, audio file or PDF from a public URL, store it, and insert its block in a page (end, start, or after a path). Returns the new block's path. For YouTube or Vimeo pages use an embed block (edit_activity_content). Size caps: image 15 MB, audio 30 MB, pdf 50 MB, video 200 MB.
+         *
+         *     Tier: edit. Toolset: content.
+         *     Token right needed: activities.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_add_media_block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/copy_course_items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy chapters and pages
+         * @description Copy chapters (with their pages) and/or single pages into a course of this organization, the same one or another, at the end or at a 0-based position. Pages keep their content, blocks and files. In a live course the copies start as drafts. Assignments are skipped and listed; locks are not copied. To duplicate a whole course, use create_course with copy_from_course_uuid.
+         *
+         *     Tier: create. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_copy_course_items"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/replace_in_course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find and replace in a course
+         * @description Find and replace exact text on every page of a course (or some chapters) in one call: up to 50 find/replace pairs, run in order, formatting kept, quiz, flipcard and scenario texts included. titles=true also renames pages and chapters. preview=true only counts and shows matches. Changing what learners see in a live course needs approval. Each page is saved as one version; returns an undo per page.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_replace_in_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/audit_course": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit a course
+         * @description Check a whole course for problems in one read: empty or placeholder pages, quiz questions with no right answer, media without a file, empty links, exercises without tests, pages with no practice or headings, empty chapters, assignments without tasks or due date, drafts learners of a live course cannot see. Returns issues ranked high, medium, low with block paths, plus figures (words, reading time, practice blocks). Editors only.
+         *
+         *     Tier: read. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_audit_course"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/audit_courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit many courses
+         * @description Run audit_course's checks over every course you can edit (or the ones given) in ONE call and get, per course, only the issues that matter: filter with codes (e.g. ['empty_link', 'broken_link'] for broken links, ['broken_thumbnail','no_thumbnail'] for covers) and min_severity; check_links visits external links to find dead ones. Use it for questions about all courses instead of auditing them one by one.
+         *
+         *     Tier: read. Toolset: advanced.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_audit_courses"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_course_admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get course certificate and contributors
+         * @description A course's completion certificate (on or off, its settings, how it is awarded, and how many were issued when you can edit the course) and its contributors: each with role (creator, maintainer, contributor, reporter), status (active, pending, inactive) and whether they can edit. Contributors are paged.
+         *
+         *     Tier: read. Toolset: advanced.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_get_course_admin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_course_certificate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set course certificate
+         * @description Turn a course's completion certificate on or off, change what it shows (name, description, type, background pattern, instructor), or take it back from learners with revoke_from. Issued automatically the moment a learner completes the course's last published activity, or gets the grade that settles its assignments, provided every assignment in the course is passed (graded at or above its pass mark; ungraded ones only need handing in). Learners who finished before certificates were turned on do not get one retroactively. Turning it off once certificates were issued revokes them all, so it needs revoke_issued=true; that and revoke_from need approval. Pro plan.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: certifications.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_set_course_certificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/manage_course_contributors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Manage course contributors
+         * @description Add, remove, or change the role or status of a course's contributors (co-authors), in one call. Active contributors can edit the course; maintainers also manage contributors; reporters are listed without edit rights; pending and inactive people cannot edit. Members added are active contributors unless role or status say otherwise. Only the course creator, a maintainer or an admin can do this, and it needs approval. Reports a result per member. List them with get_course_admin.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_manage_course_contributors"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_drip_schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Drip schedule
+         * @description Read a course's drip schedule: whether chapters are released over time, what the clock starts on (each learner's enrollment or a fixed cohort date), and each chapter's release rule. Needs edit rights on the course.
+         *
+         *     Tier: read. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_get_drip_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_drip_schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set drip schedule
+         * @description Turn a course's drip schedule on or off and set when chapters open: right away, N days after the start, or on a date, optionally after the previous chapter is finished or for a limited number of days. Chapters left out keep their rule. Read get_drip_schedule first. In a published course it needs approval. Returns the call that restores the previous schedule.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_set_drip_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_course_languages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List course languages
+         * @description A course's default language and its language versions (translations of the same course, not copies): status (draft/published), pages translated, outdated pages. With locale, also every chapter and page with its translation status in that language.
+         *
+         *     Tier: read. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_list_course_languages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/add_course_language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a course language
+         * @description Add a draft language version to a course (e.g. fr). Learners don't see it until it is published.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_add_course_language"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/remove_course_language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove a course language
+         * @description Delete a language version of a course and all of its translations.
+         *
+         *     Tier: destructive. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_remove_course_language"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_activity_translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a page translation
+         * @description Read an activity's translation in one language. For pages: the source text as segments (with any existing translation), to translate and write back with write_activity_translation.
+         *
+         *     Tier: read. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_get_activity_translation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/write_activity_translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Write a page translation
+         * @description Save an activity's translation in one language: translated segments (pages keep the source structure, quiz ids and media), the translated title, and optionally publish it.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_write_activity_translation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_course_translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update course translation
+         * @description Write a language version's course fields (name, description, about, learnings, tags, search title/description/keywords) and chapter names/descriptions.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         */
+        post: operations["tool_update_course_translation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_language_status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish a course language
+         * @description Publish a language version (learners in that language see it) or set it back to draft.
+         *
+         *     Tier: edit. Toolset: advanced.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_set_language_status"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List assignments
+         * @description List assignments, in one course or every course you can see: title, due date, published, grading type, task count, chapter and course. Instructors also get submission counts by status. Learners only see published ones they can open.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: assignments.action_read.
+         */
+        post: operations["tool_list_assignments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get assignment
+         * @description Read one assignment by assignment_uuid or by its activity_uuid: settings, due date, grading, and its tasks (type, points). Set include_task_contents to also get each task's questions; answer keys are included only for people who can edit it.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: assignments.action_read.
+         */
+        post: operations["tool_get_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create assignment
+         * @description Create an unpublished assignment in a chapter, with its learner activity. Then add its tasks in one create_assignment_tasks call. Returns the assignment and activity references. Publish later with update_assignment.
+         *
+         *     Tier: create. Toolset: teaching.
+         *     Token right needed: assignments.action_create.
+         */
+        post: operations["tool_create_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update assignment
+         * @description Change an assignment's title, instructions, due date, grading, retries or answer reveal, publish or unpublish it. Send only fields to change; an empty due_date removes the deadline.
+         *
+         *     Tier: edit. Toolset: teaching.
+         *     Token right needed: assignments.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete assignment
+         * @description Permanently delete an assignment together with its activity in the chapter, all of its tasks, and every learner submission and grade. Cannot be undone.
+         *
+         *     Tier: destructive. Toolset: teaching.
+         *     Token right needed: assignments.action_delete.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_assignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_assignment_tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create assignment tasks
+         * @description Add up to 30 tasks to an assignment, at the end, in one call. Each task's type picks its fields: quiz (questions with options marked correct and an optional explanation), short_answer (matched against accepted answers), written_answer (an open question that AI or a teacher grades), number_answer, form (blanks), file_submission, code (tests), custom. Ids are generated for you.
+         *
+         *     Tier: create. Toolset: teaching.
+         *     Token right needed: assignments.action_create.
+         */
+        post: operations["tool_create_assignment_tasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_assignment_task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update assignment task
+         * @description Change a task's title, instructions, hint or points, or replace its questions and settings with content (same typed shape as create_assignment_tasks). Read it first with get_assignment include_task_contents. Changing scoring regrades graded work.
+         *
+         *     Tier: edit. Toolset: teaching.
+         *     Token right needed: assignments.action_update.
+         */
+        post: operations["tool_update_assignment_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_assignment_task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete assignment task
+         * @description Permanently delete one task from an assignment, with every learner answer to it. Already graded submissions are regraded without it. Cannot be undone.
+         *
+         *     Tier: destructive. Toolset: teaching.
+         *     Token right needed: assignments.action_delete.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_assignment_task"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List submissions
+         * @description List learners' submissions to an assignment: learner, status, attempt, dates, final grade and per-task scores. Filter with status (needs_grading for work waiting on a grade). Instructors see everyone; learners only themselves.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: assignments.action_read.
+         */
+        post: operations["tool_list_submissions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get submission
+         * @description Read one learner's submission: their answer to each task (quiz choices, text, code, file names), task grades and feedback, status and final grade. Instructors can read anyone's; learners only their own.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: assignments.action_read.
+         */
+        post: operations["tool_get_submission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/grade_submission": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grade submission
+         * @description Grade a learner's submission: optionally set per-task points and feedback by hand, then (finalize, default) recompute the final grade from all task grades, mark it graded and complete the activity. Auto-graded tasks are re-checked unless set by hand. Finalizing needs approval; draft task grades do not.
+         *
+         *     Tier: edit. Toolset: teaching.
+         *     Token right needed: assignments.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_grade_submission"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_course_learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List course learners
+         * @description List a course's learners with progress (published activities done), last activity, enrollment date, assignment work (handed in, graded, overdue, average grade) and certificate, plus course-wide numbers. Filter by status (not_started, in_progress, completed, behind), inactive_days or overdue_only to find who needs help. Instructors of the course and admins only.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_list_course_learners"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_learner_progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get learner progress
+         * @description A learner's report per enrolled course: progress, last activity, assignment work and certificate. With course_uuid also each activity (done, when) and each assignment (status, grade, feedback, task scores). include adds the event timeline, engagement (time spent, active days) and code attempts. Omit user_uuid for your own; others need admin, or instructor rights on the course.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_get_learner_progress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_course_stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get course stats
+         * @description Numbers for a course or one assignment. Course: enrollment and progress figures, completion rate per activity (code exercises: tried and passed), and per assignment submission counts and grades. Assignment: counts by status (not started, in progress, handed in, graded, late, overdue), grade spread, per-task and per-question correct rates, and who has not handed in. Instructors of the course and admins.
+         *
+         *     Tier: read. Toolset: teaching.
+         *     Token right needed: courses.action_read.
+         */
+        post: operations["tool_get_course_stats"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_podcasts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List podcasts
+         * @description The organization's podcasts, newest first: name, description, published or not, episode count and the first episode titles (episodes_per_podcast). Use it before suggesting episode ideas so they do not repeat existing episodes.
+         *
+         *     Tier: read. Toolset: library.
+         *     Token right needed: podcasts.action_read.
+         *     Plan feature: podcasts.
+         */
+        post: operations["tool_list_podcasts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_podcast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get a podcast
+         * @description One podcast: description, about, tags, published and public flags, and its episodes in order (paged).
+         *
+         *     Tier: read. Toolset: library.
+         *     Token right needed: podcasts.action_read.
+         *     Plan feature: podcasts.
+         */
+        post: operations["tool_get_podcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_podcast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a podcast
+         * @description Create a draft podcast (unpublished, members only). Add episodes with create_podcast_episode.
+         *
+         *     Tier: create. Toolset: library.
+         *     Token right needed: podcasts.action_create.
+         *     Plan feature: podcasts.
+         */
+        post: operations["tool_create_podcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_podcast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update a podcast
+         * @description Change a podcast's name, description, about text or tags, publish it or make it public. Send only what changes.
+         *
+         *     Tier: edit. Toolset: library.
+         *     Token right needed: podcasts.action_update.
+         *     Plan feature: podcasts.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_podcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_podcast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete a podcast
+         * @description Permanently delete a podcast, its episodes and their files.
+         *
+         *     Tier: destructive. Toolset: library.
+         *     Token right needed: podcasts.action_delete.
+         *     Plan feature: podcasts.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_podcast"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_podcast_episode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a podcast episode
+         * @description Add a draft episode (title, show notes, number) to a podcast. Audio is uploaded in the dashboard.
+         *
+         *     Tier: create. Toolset: library.
+         *     Token right needed: podcasts.action_create.
+         *     Plan feature: podcasts.
+         */
+        post: operations["tool_create_podcast_episode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_podcast_episode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update a podcast episode
+         * @description Change an episode's title, show notes or number, or publish it. Send only what changes.
+         *
+         *     Tier: edit. Toolset: library.
+         *     Token right needed: podcasts.action_update.
+         *     Plan feature: podcasts.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_podcast_episode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_podcast_episode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete a podcast episode
+         * @description Permanently delete an episode and its audio.
+         *
+         *     Tier: destructive. Toolset: library.
+         *     Token right needed: podcasts.action_delete.
+         *     Plan feature: podcasts.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_podcast_episode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_communities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List communities
+         * @description List the communities you can read, newest first: name, link, public flag, linked course, discussion count and a clipped description. Paged.
+         *
+         *     Tier: read. Toolset: communities.
+         *     Token right needed: communities.action_read.
+         *     Plan feature: communities.
+         */
+        post: operations["tool_list_communities"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get community
+         * @description One community: description, visibility, linked course, discussion count and its 5 newest discussions. Moderators also get the blocked-words list.
+         *
+         *     Tier: read. Toolset: communities.
+         *     Token right needed: communities.action_read.
+         *     Plan feature: communities.
+         */
+        post: operations["tool_get_community"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create community
+         * @description Create a community, private by default, optionally linked to a course (one community per course). A public community or a course link needs approval. Returns the new community.
+         *
+         *     Tier: create. Toolset: communities.
+         *     Token right needed: communities.action_create.
+         *     Plan feature: communities.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_community"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update community
+         * @description Change a community: name, description, visibility, blocked words, or its course link (course_uuid, or "none" to unlink). Send only what changes. Visibility and course link changes need approval.
+         *
+         *     Tier: edit. Toolset: communities.
+         *     Token right needed: communities.action_update.
+         *     Plan feature: communities.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_community"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_community": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete community
+         * @description Permanently delete a community with all its discussions and comments.
+         *
+         *     Tier: destructive. Toolset: communities.
+         *     Token right needed: communities.action_delete.
+         *     Plan feature: communities.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_community"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_discussions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List discussions
+         * @description List discussions in one community, or across every community you can read. Filter by label, pinned, locked, unanswered or author; sort recent, top or hot. Items carry link, author, comment count and a clipped body. Paged.
+         *
+         *     Tier: read. Toolset: communities.
+         *     Token right needed: discussions.action_read.
+         *     Plan feature: communities.
+         */
+        post: operations["tool_list_discussions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_discussion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get discussion
+         * @description Read one discussion: full body (up to 4000 chars), author, label, pinned and locked state, then its comments oldest first, paged with limit and cursor.
+         *
+         *     Tier: read. Toolset: communities.
+         *     Token right needed: discussions.action_read.
+         *     Plan feature: communities.
+         */
+        post: operations["tool_get_discussion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_discussion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create discussion
+         * @description Start a discussion thread in a community you can read, as yourself. The community's moderation rules (blocked words, slow mode, daily caps) apply. Returns the new thread.
+         *
+         *     Tier: create. Toolset: communities.
+         *     Token right needed: discussions.action_create.
+         *     Plan feature: communities.
+         */
+        post: operations["tool_create_discussion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_discussion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update discussion
+         * @description Edit a discussion's title, body or label (authors: own posts, at most 2 edits; moderators: any) or pin or lock it (moderators only). Send only what changes.
+         *
+         *     Tier: edit. Toolset: communities.
+         *     Token right needed: discussions.action_update.
+         *     Plan feature: communities.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_discussion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_discussion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete discussion
+         * @description Permanently delete a discussion and its comments. Allowed for its author and moderators.
+         *
+         *     Tier: destructive. Toolset: communities.
+         *     Token right needed: discussions.action_delete.
+         *     Plan feature: communities.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_discussion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comment on discussion
+         * @description Reply to a discussion as yourself (up to 10000 chars). Fails on locked threads and when the community's moderation rules block it. Returns the new comment's id.
+         *
+         *     Tier: create. Toolset: communities.
+         *     Token right needed: discussions.action_create.
+         *     Plan feature: communities.
+         */
+        post: operations["tool_create_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_comment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete comment
+         * @description Permanently delete a comment. Allowed for its author and community moderators.
+         *
+         *     Tier: destructive. Toolset: communities.
+         *     Token right needed: discussions.action_delete.
+         *     Plan feature: communities.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_comment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List members
+         * @description List the organization's members with role, user groups, join date and email (admins and maintainers only), filtered by name/email, role or group. inactive_days lists who has not been active (no sign-in, no course progress) for that long, in one call. status='invited' lists email invitations not yet accepted.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: users.action_read.
+         */
+        post: operations["tool_list_members"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_member": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get member
+         * @description One member of this organization by user_uuid, username or email. Admins get email, role, groups, join date and recent activity; others get the public profile. People outside the organization are not found.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: users.action_read.
+         */
+        post: operations["tool_get_member"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/cancel_invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel invitation
+         * @description Withdraw a pending email invitation so it can no longer be used to join.
+         *
+         *     Tier: destructive. Toolset: people.
+         *     Token right needed: organizations.action_delete.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_cancel_invitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_invite_codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List invite links
+         * @description The organization's invite links (at most 6): code_uuid, the user group each adds people to, and expiry. The secret codes stay on the signups page; use code_uuid with delete_invite_code.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: organizations.action_create.
+         */
+        post: operations["tool_list_invite_codes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_invite_code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create invite link
+         * @description Create a shareable invite link anyone can use to join, optionally adding them to a user group and expiring sooner than a year. At most 6 links per organization. Returns the join link: share it only with its audience.
+         *
+         *     Tier: create. Toolset: people.
+         *     Token right needed: organizations.action_create.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_invite_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_invite_code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete invite link
+         * @description Delete an invite link so nobody else can join with it. People who already joined stay.
+         *
+         *     Tier: destructive. Toolset: people.
+         *     Token right needed: organizations.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_invite_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_member_role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set member role
+         * @description Give a member another role (role_uuid from list_roles). You cannot change your own role or grant more than your own role allows; the organization keeps at least one admin, and admin seats are limited by plan.
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: organizations.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_set_member_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_usergroups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List user groups
+         * @description The organization's user groups with member and linked-resource counts. Groups gate the resources linked to them: only their members see those.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: usergroups.action_read.
+         *     Plan feature: usergroups.
+         */
+        post: operations["tool_list_usergroups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_usergroup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get user group
+         * @description One user group: its members (paged) and the resources it gates (courses, communities, folders, media, boards, podcasts).
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: usergroups.action_read.
+         *     Plan feature: usergroups.
+         */
+        post: operations["tool_get_usergroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_usergroup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create user group
+         * @description Create a user group, optionally with members (who must already belong to the organization) and linked resources they will be able to see. Reports a result per member and per resource.
+         *
+         *     Tier: create. Toolset: people.
+         *     Token right needed: usergroups.action_create.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_usergroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_usergroup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update user group
+         * @description Rename a user group, change its members, or link and unlink the resources it gates, in one call. Members must already belong to the organization. Reports a result per member and per resource (added, already_in_group, not_a_member, linked, not_found, ...).
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: usergroups.action_update.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_usergroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_usergroup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete user group
+         * @description Delete a user group. Its members lose access granted only through it; the people and the resources themselves stay.
+         *
+         *     Tier: destructive. Toolset: people.
+         *     Token right needed: usergroups.action_delete.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_usergroup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_usergroups_overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * User groups overview
+         * @description Every user group with its type (manual, smart, nested), member count (and how many come from sub-groups), managers, what it unlocks and active join codes; plus which advanced features the plan allows.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: usergroups.action_read.
+         *     Plan feature: usergroups.
+         */
+        post: operations["tool_get_usergroups_overview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_usergroup_progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * User group progress
+         * @description A group's progress: completion by course, members at risk (quiet 14+ days with unfinished courses), weekly active members, and a per-member table.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: usergroups.action_read.
+         *     Plan feature: usergroups.
+         */
+        post: operations["tool_get_usergroup_progress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_usergroup_history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * User group history
+         * @description A group's history: members in and out (by hand, rules, codes, imports, expiry), access, settings and managers.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: usergroups.action_read.
+         *     Plan feature: usergroups.
+         */
+        post: operations["tool_get_usergroup_history"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_usergroup_members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add or remove group members with dates
+         * @description Add members (optionally joining on a future date and leaving on a date) or remove them. People who are in the group through its rules or a sub-group stay and are reported as kept.
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: usergroups.action_update.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_usergroup_members"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/bulk_usergroup_members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk add, remove or move members
+         * @description Add many members to several groups, remove them, or move them from one group to another.
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: usergroups.action_update.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_bulk_usergroup_members"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/import_usergroup_members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import group members from CSV
+         * @description Check (dry_run, the default) or apply a CSV of memberships: email, group, starts_at, expires_at. Rows with errors are listed and never applied.
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: usergroups.action_update.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_import_usergroup_members"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/set_usergroup_access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set what a group unlocks
+         * @description Unlock courses, paths, communities, podcasts, live sessions, boards and library items for a group, optionally from a start date and until an end date, or stop unlocking them.
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: usergroups.action_update.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_set_usergroup_access"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/manage_usergroup_join_code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create or revoke a join code
+         * @description Create a join code (optional use limit, expiry and membership length) that adds whoever redeems it to the group, or revoke one.
+         *
+         *     Tier: create. Toolset: people.
+         *     Token right needed: usergroups.action_create.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_manage_usergroup_join_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/sync_usergroups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync user groups now
+         * @description Re-run smart rules, auto-join domains, nesting, scheduled starts and expiries for every group now (they also run every 15 minutes).
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: usergroups.action_update.
+         *     Plan feature: usergroups.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_sync_usergroups"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List roles
+         * @description The roles members can have: built-in (global) roles and this organization's own, with how many members hold each and a summary of granted rights.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: roles.action_read.
+         *     Plan feature: roles.
+         */
+        post: operations["tool_list_roles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get role
+         * @description One role with every rights flag per bucket, as create_role and update_role take them.
+         *
+         *     Tier: read. Toolset: people.
+         *     Token right needed: roles.action_read.
+         *     Plan feature: roles.
+         */
+        post: operations["tool_get_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create role
+         * @description Create an organization role. Starts from base_role_uuid's rights (or all off) and applies the rights patch. You cannot grant a right your own role lacks; dashboard access uses admin seats.
+         *
+         *     Tier: create. Toolset: people.
+         *     Token right needed: roles.action_create.
+         *     Plan feature: roles.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update role
+         * @description Rename an organization role or change its rights with a patch (only the flags you send change). Applies at once to every member holding it. Built-in roles are fixed. You cannot grant a right your own role lacks.
+         *
+         *     Tier: edit. Toolset: people.
+         *     Token right needed: roles.action_update.
+         *     Plan feature: roles.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete role
+         * @description Delete an organization role nobody holds anymore (move its members with set_member_role first). Built-in roles cannot be deleted.
+         *
+         *     Tier: destructive. Toolset: people.
+         *     Token right needed: roles.action_delete.
+         *     Plan feature: roles.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_role"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_org_settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Get organization settings
+         * @description The organization's profile (name, description, contact, socials, links) and editable settings: signup mode, AI, feature switches, branding, sign-in page, SEO, menu, home page status, course completion screen.
+         *
+         *     Tier: read. Toolset: org.
+         *     Token right needed: organizations.action_read.
+         */
+        post: operations["tool_get_org_settings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_org": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update organization
+         * @description Change the organization's profile: name, description, about, category label, contact email, social profiles (merged) and external links (replaced). Only send fields to change. The address (slug) cannot be changed here.
+         *
+         *     Tier: edit. Toolset: org.
+         *     Token right needed: organizations.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_org"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_org_settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update organization settings
+         * @description Change one settings section (org admins only): signup mode, AI, feature switches, library sort, branding, sign-in page, SEO, menu, course completion screen. Unknown fields are refused. Payments, domains, sign-in methods and AI app connections are not here.
+         *
+         *     Tier: edit. Toolset: org.
+         *     Token right needed: organizations.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_org_settings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/audit_seo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * SEO audit
+         * @description Check every public, published page (courses, paths, podcasts, communities, folders) for search issues: missing or short descriptions, long titles, no image or image alt text, pages hidden from search. Admins only.
+         *
+         *     Tier: read. Toolset: org.
+         *     Token right needed: organizations.action_read.
+         */
+        post: operations["tool_audit_seo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_seo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update SEO
+         * @description Fix how one page appears in search: its search title, description, image alt text or URL slug. Needs edit rights on the page; a new slug changes the address and needs approval.
+         *
+         *     Tier: edit. Toolset: org.
+         *     Token right needed: courses.action_update.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_seo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_webhooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List webhooks
+         * @description The organization's webhook endpoints (manual and Zapier): URL, subscribed events, active or paused. Admins.
+         *
+         *     Tier: read. Toolset: integrations.
+         *     Token right needed: organizations.action_read.
+         *     Plan feature: webhooks.
+         */
+        post: operations["tool_list_webhooks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/list_webhook_events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * List webhook events
+         * @description Every event a webhook can subscribe to, with its category and what triggers it.
+         *
+         *     Tier: read. Toolset: integrations.
+         *     Plan feature: webhooks.
+         */
+        post: operations["tool_list_webhook_events"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_webhook_deliveries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Webhook deliveries
+         * @description Recent deliveries of one webhook endpoint: event, success, HTTP status, error. Use it to debug a failing integration.
+         *
+         *     Tier: read. Toolset: integrations.
+         *     Token right needed: organizations.action_read.
+         *     Plan feature: webhooks.
+         */
+        post: operations["tool_get_webhook_deliveries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/create_webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a webhook
+         * @description Send the chosen events to a URL as signed POSTs. Returns the signing secret once. Needs approval.
+         *
+         *     Tier: create. Toolset: integrations.
+         *     Token right needed: organizations.action_update.
+         *     Plan feature: webhooks.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_create_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update a webhook
+         * @description Change a webhook's URL, events or description, or pause / resume it. A new URL or new events need approval.
+         *
+         *     Tier: edit. Toolset: integrations.
+         *     Token right needed: organizations.action_update.
+         *     Plan feature: webhooks.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_update_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/send_test_webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test a webhook
+         * @description Send a test ping event to a webhook endpoint and record the delivery.
+         *
+         *     Tier: edit. Toolset: integrations.
+         *     Token right needed: organizations.action_update.
+         *     Plan feature: webhooks.
+         */
+        post: operations["tool_send_test_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/delete_webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Delete a webhook
+         * @description Delete a webhook endpoint (manual or Zapier) and its delivery log.
+         *
+         *     Tier: destructive. Toolset: integrations.
+         *     Token right needed: organizations.action_delete.
+         *     Plan feature: webhooks.
+         *     May need the token creator's approval: the first call answers 409 with approval_id and approval_url; once approved, repeat the same call with the X-Approval-Id header.
+         */
+        post: operations["tool_delete_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_signup_fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Signup fields
+         * @description The custom questions on the organization's signup form: key, label, type, required, options, and which people-data field (department, title, manager...) each answer is saved to.
+         *
+         *     Tier: read. Toolset: people.
+         */
+        post: operations["tool_get_signup_fields"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/get_notification_routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Who is notified about admin events
+         * @description For each admin notification type (submissions to grade, join requests, sync errors…), which roles receive it in this organization.
+         *
+         *     Tier: read. Toolset: org.
+         *     Token right needed: organizations.action_read.
+         */
+        post: operations["tool_get_notification_routing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tools/update_notification_routing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change who is notified about admin events
+         * @description Choose which roles (admins, maintainers, course_authors) receive each admin notification type.
+         *
+         *     Tier: edit. Toolset: org.
+         *     Token right needed: organizations.action_update.
+         */
+        post: operations["tool_update_notification_routing"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -9048,6 +11997,31 @@ export interface components {
             /** Expires At */
             expires_at?: string | null;
         };
+        /** AccessParams */
+        AccessParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+            /**
+             * Add
+             * @description Resource uuids: course_, path_ (links its courses), community_, podcast_, livesession_, board_, folder_, media_.
+             */
+            add?: string[];
+            /** Remove */
+            remove?: string[];
+            /**
+             * Starts At
+             * @description ISO date the group's access starts.
+             */
+            starts_at?: string | null;
+            /**
+             * Expires At
+             * @description ISO date the group's access ends.
+             */
+            expires_at?: string | null;
+        };
         /** ActivityCreate */
         ActivityCreate: {
             /** Name */
@@ -9329,10 +12303,59 @@ export interface components {
             /** Created By Avatar */
             created_by_avatar?: string | null;
         };
+        /** AddCourseLanguageParams */
+        AddCourseLanguageParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Locale
+             * @description Language code, e.g. fr, de, pt-BR, ar.
+             */
+            locale: string;
+        };
         /** AddLanguage */
         AddLanguage: {
             /** Locale */
             locale: string;
+        };
+        /** AddMediaParams */
+        AddMediaParams: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Kind
+             * @description What the URL holds.
+             * @enum {string}
+             */
+            kind: "image" | "video" | "pdf" | "audio";
+            /**
+             * Url
+             * @description Public http(s) URL of the file itself (jpg/png/gif/webp, mp4/webm, mp3/wav/ogg/m4a, pdf).
+             */
+            url: string;
+            /**
+             * Caption
+             * @description Optional caption, added as a line under the block.
+             */
+            caption?: string | null;
+            /**
+             * At
+             * @description Where to put the block.
+             * @default end
+             * @enum {string}
+             */
+            at?: "start" | "end" | "after";
+            /**
+             * Path
+             * @description With at=after: the block to put it after.
+             */
+            path?: number[] | null;
         };
         /** AdditionalFile */
         AdditionalFile: {
@@ -9340,6 +12363,41 @@ export interface components {
             name: string;
             /** Content */
             content: string;
+        };
+        /** AiSettings */
+        AiSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "ai";
+            /**
+             * Enabled
+             * @description AI for the whole organization (master switch).
+             */
+            enabled?: boolean | null;
+            /**
+             * Copilot Enabled
+             * @description Ask AI for learners (same as features.ask_ai).
+             */
+            copilot_enabled?: boolean | null;
+            /**
+             * Features
+             * @description One switch per AI feature, merged into the current ones: atlas, atlas_scheduled, ai_editor, course_builder, editor_ai, magic_blocks, quiz_generation, assignment_generation, course_import, seo, ask_ai, ai_grading, messaging_agents, plays, translations, image_generation, voice, video_ai, live_session_summary, boards, landing_builder, newsletter, mcp_tools. get_org_settings lists them by group.
+             */
+            features?: {
+                [key: string]: boolean;
+            } | null;
+            /**
+             * Ask Ai Staff Only
+             * @description Limit Ask AI to members whose role opens the dashboard.
+             */
+            ask_ai_staff_only?: boolean | null;
+            /**
+             * Monthly Credit Cap
+             * @description AI credits the organization may spend per month; 0 removes the cap.
+             */
+            monthly_credit_cap?: number | null;
         };
         /** AnalyticsOrgConfig */
         AnalyticsOrgConfig: {
@@ -9353,6 +12411,11 @@ export interface components {
              * @default 10
              */
             limit?: number;
+        };
+        /** ApprovalDecision */
+        ApprovalDecision: {
+            /** Approve */
+            approve: boolean;
         };
         /**
          * AssignmentCreate
@@ -9531,6 +12594,14 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** AssignmentRefParams */
+        AssignmentRefParams: {
+            /**
+             * Assignment Uuid
+             * @description The assignment.
+             */
+            assignment_uuid: string;
+        };
         /**
          * AssignmentTaskCreate
          * @description Model for creating a new assignment task.
@@ -9562,6 +12633,14 @@ export interface components {
         AssignmentTaskOrder: {
             /** Task Uuids */
             task_uuids: string[];
+        };
+        /** AssignmentTaskRefParams */
+        AssignmentTaskRefParams: {
+            /**
+             * Assignment Task Uuid
+             * @description The task.
+             */
+            assignment_task_uuid: string;
         };
         /**
          * AssignmentTaskSubmissionUpdate
@@ -9679,6 +12758,71 @@ export interface components {
          * @enum {string}
          */
         AssignmentUserSubmissionStatus: "PENDING" | "SUBMITTED" | "GRADED" | "LATE" | "NOT_SUBMITTED";
+        /** AuditCourseParams */
+        AuditCourseParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Chapter Uuids
+             * @description Only these chapters (course checks are skipped).
+             */
+            chapter_uuids?: string[] | null;
+            /**
+             * Min Severity
+             * @description Leave out issues below this level.
+             * @default low
+             * @enum {string}
+             */
+            min_severity?: "high" | "medium" | "low";
+            /**
+             * Check Links
+             * @description Also visit every external link (text links and buttons) and report dead ones as broken_link. Slower.
+             * @default false
+             */
+            check_links?: boolean;
+        };
+        /** AuditCoursesParams */
+        AuditCoursesParams: {
+            /**
+             * Course Uuids
+             * @description Only these courses; omit for every course you can edit.
+             */
+            course_uuids?: string[] | null;
+            /**
+             * Published
+             * @description true: only published courses; false: only drafts.
+             */
+            published?: boolean | null;
+            /**
+             * Codes
+             * @description Only these issue codes, e.g. empty_link, broken_link, broken_thumbnail, no_thumbnail, empty_page, empty_chapter, quiz_no_correct, media_missing, assignment_no_due_date, hidden_from_learners.
+             */
+            codes?: string[] | null;
+            /**
+             * Min Severity
+             * @description Leave out issues below this level.
+             * @default low
+             * @enum {string}
+             */
+            min_severity?: "high" | "medium" | "low";
+            /**
+             * Check Links
+             * @description Also visit every external link (text links and buttons) and report dead ones as broken_link. Slower.
+             * @default false
+             */
+            check_links?: boolean;
+        };
+        /** AuditSeoParams */
+        AuditSeoParams: {
+            /**
+             * Resource Type
+             * @description Only this kind of page; omit for all.
+             */
+            resource_type?: ("course" | "path" | "podcast" | "community" | "folder") | null;
+        };
         /** AuthBrandingConfig */
         AuthBrandingConfig: {
             /**
@@ -9719,6 +12863,26 @@ export interface components {
              */
             unsplash_photo_url?: string;
         };
+        /** AuthBrandingSettings */
+        AuthBrandingSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "auth_branding";
+            /**
+             * Welcome Message
+             * @description Shown on the sign-in page.
+             */
+            welcome_message?: string | null;
+            /**
+             * Background Type
+             * @description custom uses the image uploaded in the dashboard.
+             */
+            background_type?: ("gradient" | "custom") | null;
+            /** Text Color */
+            text_color?: ("light" | "dark") | null;
+        };
         /** AuthMeResponse */
         AuthMeResponse: {
             /** User Uuid */
@@ -9743,6 +12907,24 @@ export interface components {
             creation_date: string;
             /** Update Date */
             update_date: string;
+        };
+        /** AuthorizationDecision */
+        AuthorizationDecision: {
+            /** Request */
+            request: string;
+            /** Approve */
+            approve: boolean;
+            /** Org Id */
+            org_id?: number | null;
+            /** Org Ids */
+            org_ids?: number[];
+            /**
+             * All Orgs
+             * @default false
+             */
+            all_orgs?: boolean;
+            /** Scope */
+            scope?: string | null;
         };
         /** AutosaveResult */
         AutosaveResult: {
@@ -10165,6 +13347,44 @@ export interface components {
             /** Course Uuid */
             course_uuid: string;
         };
+        /** BrandingSettings */
+        BrandingSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "branding";
+            /**
+             * Color
+             * @description Brand colour as #rgb or #rrggbb; empty string for the default.
+             */
+            color?: string | null;
+            /**
+             * Font
+             * @description One of the offered fonts; empty string for the default.
+             */
+            font?: ("Albert Sans" | "Barlow" | "Cabin" | "DM Sans" | "Exo 2" | "Figtree" | "Fira Sans" | "IBM Plex Sans" | "Instrument Sans" | "Inter" | "Josefin Sans" | "Karla" | "Lato" | "Lexend" | "Libre Franklin" | "Manrope" | "Montserrat" | "Mulish" | "Noto Sans" | "Nunito" | "Onest" | "Open Sans" | "Outfit" | "Overpass" | "Plus Jakarta Sans" | "Poppins" | "PT Sans" | "Quicksand" | "Raleway" | "Red Hat Display" | "Roboto" | "Rubik" | "Source Sans 3" | "Sora" | "Space Grotesk" | "Titillium Web" | "Urbanist" | "Wix Madefor Text" | "Work Sans" | "") | null;
+            /**
+             * Footer Text
+             * @description Text in the page footer.
+             */
+            footer_text?: string | null;
+            /**
+             * Default Language
+             * @description UI language code, e.g. 'en'.
+             */
+            default_language?: string | null;
+            /**
+             * Watermark
+             * @description Show the LearnHouse watermark (required on the free plan).
+             */
+            watermark?: boolean | null;
+            /**
+             * Email Sender Name
+             * @description Display name on email sent for the organization.
+             */
+            email_sender_name?: string | null;
+        };
         /** Bulk */
         Bulk: {
             /** Notification Uuids */
@@ -10206,6 +13426,29 @@ export interface components {
             /** Expires At */
             expires_at?: string | null;
         };
+        /** BulkParams */
+        BulkParams: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add" | "remove" | "move";
+            /**
+             * Members
+             * @description Members by user_uuid, username or email; they must already belong to the organization.
+             */
+            members?: string[];
+            /**
+             * Usergroup Uuids
+             * @description Target groups (one for move).
+             */
+            usergroup_uuids: string[];
+            /**
+             * From Usergroup Uuid
+             * @description For move: the group they leave.
+             */
+            from_usergroup_uuid?: string | null;
+        };
         /** CalendarCourseRef */
         CalendarCourseRef: {
             /** Course Uuid */
@@ -10246,6 +13489,35 @@ export interface components {
             meta?: {
                 [key: string]: unknown;
             };
+        };
+        /** CalloutBlock */
+        CalloutBlock: {
+            /** @description A highlighted note box. */
+            callout: components["schemas"]["CalloutSpec"];
+        };
+        /** CalloutSpec */
+        CalloutSpec: {
+            /**
+             * Type
+             * @description Callout style.
+             * @default info
+             * @enum {string}
+             */
+            type?: "info" | "tip" | "warning" | "success" | "error";
+            /**
+             * Markdown
+             * @description Callout body: paragraphs and lists.
+             */
+            markdown: string;
+        };
+        /** CancelInvitationParams */
+        CancelInvitationParams: {
+            /**
+             * Email
+             * Format: email
+             * @description The invited address to withdraw.
+             */
+            email: string;
         };
         /** CertificationCreate */
         CertificationCreate: {
@@ -10347,6 +13619,15 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ChapterNameIn */
+        ChapterNameIn: {
+            /** Chapter Uuid */
+            chapter_uuid: string;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+        };
         /** ChapterOrder */
         ChapterOrder: {
             /** Chapter Id */
@@ -10409,6 +13690,40 @@ export interface components {
             /** Drip Closes At */
             drip_closes_at?: string | null;
         };
+        /** ChapterRuleIn */
+        ChapterRuleIn: {
+            /**
+             * Chapter Uuid
+             * @description A chapter of the course (chapter_...).
+             */
+            chapter_uuid: string;
+            /**
+             * Mode
+             * @description immediate: opens when the schedule starts; delay: delay_days later; date: at release_at.
+             * @enum {string}
+             */
+            mode: "immediate" | "delay" | "date";
+            /**
+             * Delay Days
+             * @description Days after the start (mode=delay).
+             */
+            delay_days?: number | null;
+            /**
+             * Release At
+             * @description ISO date and time it opens (mode=date).
+             */
+            release_at?: string | null;
+            /**
+             * Require Previous
+             * @description Also wait until the learner finished the previous chapter.
+             */
+            require_previous?: boolean | null;
+            /**
+             * Available Days
+             * @description Close it again this many days after it opens; omit to keep it open.
+             */
+            available_days?: number | null;
+        };
         /** ChapterTranslationWrite */
         ChapterTranslationWrite: {
             /** Name */
@@ -10459,6 +13774,77 @@ export interface components {
             /** Membership Days */
             membership_days?: number | null;
         };
+        /** CodeContent */
+        CodeContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "code";
+            /**
+             * Language Id
+             * @description Judge0 language id (71 Python 3, 63 JavaScript, 62 Java, 54 C++).
+             * @default 71
+             */
+            language_id?: number;
+            /**
+             * Starter Code
+             * @description Code learners start from.
+             * @default
+             */
+            starter_code?: string;
+            /**
+             * Solution Code
+             * @description Reference solution, never shown to learners.
+             * @default
+             */
+            solution_code?: string;
+            /**
+             * Grading Mode
+             * @description equal_weight: share of tests passed; binary: all or nothing.
+             * @default equal_weight
+             * @enum {string}
+             */
+            grading_mode?: "equal_weight" | "binary" | "custom_weights";
+            /**
+             * Tests
+             * @description Test cases.
+             */
+            tests: components["schemas"]["CodeTest"][];
+            /**
+             * Allow Student Run
+             * @description Let learners run the visible tests before submitting.
+             * @default true
+             */
+            allow_student_run?: boolean;
+        };
+        /** CodeParams */
+        CodeParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+            /**
+             * Revoke Code
+             * @description Revoke this code instead of creating one.
+             */
+            revoke_code?: string | null;
+            /**
+             * Label
+             * @default
+             */
+            label?: string;
+            /** Max Uses */
+            max_uses?: number | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Membership Days
+             * @description Memberships made with the code end after this many days.
+             */
+            membership_days?: number | null;
+        };
         /** CodePatchBody */
         CodePatchBody: {
             /** Label */
@@ -10494,6 +13880,104 @@ export interface components {
             execution_time_ms: number | null;
             /** Created At */
             created_at: string;
+        };
+        /** CodeTask */
+        CodeTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "code";
+            /**
+             * Language Id
+             * @description Judge0 language id (71 Python 3, 63 JavaScript, 62 Java, 54 C++).
+             * @default 71
+             */
+            language_id?: number;
+            /**
+             * Starter Code
+             * @description Code learners start from.
+             * @default
+             */
+            starter_code?: string;
+            /**
+             * Solution Code
+             * @description Reference solution, never shown to learners.
+             * @default
+             */
+            solution_code?: string;
+            /**
+             * Grading Mode
+             * @description equal_weight: share of tests passed; binary: all or nothing.
+             * @default equal_weight
+             * @enum {string}
+             */
+            grading_mode?: "equal_weight" | "binary" | "custom_weights";
+            /**
+             * Tests
+             * @description Test cases.
+             */
+            tests: components["schemas"]["CodeTest"][];
+            /**
+             * Allow Student Run
+             * @description Let learners run the visible tests before submitting.
+             * @default true
+             */
+            allow_student_run?: boolean;
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
+        };
+        /** CodeTest */
+        CodeTest: {
+            /**
+             * Label
+             * @description Short test name.
+             */
+            label?: string | null;
+            /**
+             * Stdin
+             * @description Input fed to the program.
+             * @default
+             */
+            stdin?: string;
+            /**
+             * Expected Output
+             * @description Expected stdout (trailing whitespace ignored).
+             */
+            expected_output: string;
+            /**
+             * Hidden
+             * @description Hide this test's input and output from learners.
+             * @default false
+             */
+            hidden?: boolean;
+            /**
+             * Weight
+             * @description Weight when grading_mode is custom_weights.
+             * @default 1
+             */
+            weight?: number;
         };
         /** CollabAccessRead */
         CollabAccessRead: {
@@ -10779,6 +14263,57 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ConnectionUpdate */
+        ConnectionUpdate: {
+            /** May Publish */
+            may_publish: boolean;
+        };
+        /** ContributorChange */
+        ContributorChange: {
+            /**
+             * Member
+             * @description A member by user_uuid, username or email.
+             */
+            member: string;
+            /**
+             * Role
+             * @description New role.
+             */
+            role?: ("contributor" | "maintainer" | "reporter") | null;
+            /**
+             * Status
+             * @description New status.
+             */
+            status?: ("active" | "pending" | "inactive") | null;
+        };
+        /** CopyCourseItemsParams */
+        CopyCourseItemsParams: {
+            /**
+             * Course Uuid
+             * @description The course that receives the copies (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Chapter Uuids
+             * @description Chapters to copy with all their pages, added to the course as new chapters (max 20).
+             */
+            chapter_uuids?: string[];
+            /**
+             * Activity Uuids
+             * @description Single pages to copy into to_chapter_uuid (max 50).
+             */
+            activity_uuids?: string[];
+            /**
+             * To Chapter Uuid
+             * @description Chapter of the course that receives the copied pages (needed with activity_uuids).
+             */
+            to_chapter_uuid?: string | null;
+            /**
+             * Position
+             * @description 0-based place of the copies: among the course's chapters for copied chapters, inside to_chapter_uuid for copied pages. Omit to add them at the end.
+             */
+            position?: number | null;
+        };
         /** CourseDripSettings */
         CourseDripSettings: {
             /**
@@ -10797,6 +14332,26 @@ export interface components {
              * @default false
              */
             notify_email?: boolean;
+        };
+        /** CourseEndSettings */
+        CourseEndSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "course_end";
+            /**
+             * Message
+             * @description Shown when a learner completes a course.
+             */
+            message?: string | null;
+            /** Button Text */
+            button_text?: string | null;
+            /**
+             * Button Link
+             * @description Internal path or http(s) URL.
+             */
+            button_link?: string | null;
         };
         /** CourseFieldsRead */
         CourseFieldsRead: {
@@ -11032,6 +14587,297 @@ export interface components {
             /** Linked Activity Uuids */
             linked_activity_uuids?: string | null;
         };
+        /** CreateActivitiesParams */
+        CreateActivitiesParams: {
+            /**
+             * Chapter Uuid
+             * @description The chapter to add the pages to (chapter_...).
+             */
+            chapter_uuid: string;
+            /**
+             * Pages
+             * @description The pages, in order (1 to 50).
+             */
+            pages: components["schemas"]["NewPage"][];
+            /**
+             * Position
+             * @description 0-based place of the first page in the chapter; omit to add at the end.
+             */
+            position?: number | null;
+        };
+        /** CreateActivityParams */
+        CreateActivityParams: {
+            /**
+             * Chapter Uuid
+             * @description The chapter to add the page to (chapter_...).
+             */
+            chapter_uuid: string;
+            /**
+             * Name
+             * @description Page name.
+             */
+            name: string;
+            /**
+             * Markdown
+             * @description Optional page content in Markdown: headings, lists, tables, code, > [!NOTE] callouts, $$ math $$, images (![alt](https://...) on their own line, fetched and stored), and ```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```video / ```pdf fences for rich blocks (describe_activity_blocks shows their syntax).
+             */
+            markdown?: string | null;
+            /**
+             * Position
+             * @description 0-based place in the chapter; omit to add at the end.
+             */
+            position?: number | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+        };
+        /** CreateAssignmentParams */
+        CreateAssignmentParams: {
+            /**
+             * Chapter Uuid
+             * @description The chapter to add the assignment to.
+             */
+            chapter_uuid: string;
+            /**
+             * Title
+             * @description Assignment title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown to learners.
+             * @default
+             */
+            description?: string;
+            /**
+             * Due Date
+             * @description ISO date (2026-12-31) or date-time; omit for no deadline.
+             */
+            due_date?: string | null;
+            /**
+             * Grading Type
+             * @description How the final grade is shown.
+             * @default percentage
+             * @enum {string}
+             */
+            grading_type?: "alphabet" | "numeric" | "percentage" | "pass_fail" | "gpa_scale";
+            /**
+             * Auto Grading
+             * @description Grade on submit when every task can be graded automatically (no files, no custom).
+             * @default false
+             */
+            auto_grading?: boolean;
+            /**
+             * Allow Retries
+             * @description Let learners try again after grading.
+             * @default false
+             */
+            allow_retries?: boolean;
+            /**
+             * Max Retries
+             * @description Maximum attempts when retries are allowed; 0 means unlimited.
+             * @default 0
+             */
+            max_retries?: number;
+            /**
+             * Show Correct Answers
+             * @description Reveal answer keys to learners once graded.
+             * @default false
+             */
+            show_correct_answers?: boolean;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+        };
+        /** CreateAssignmentTasksParams */
+        CreateAssignmentTasksParams: {
+            /**
+             * Assignment Uuid
+             * @description The assignment to add the tasks to.
+             */
+            assignment_uuid: string;
+            /**
+             * Tasks
+             * @description Tasks to add at the end, in order; each one's type picks its fields.
+             */
+            tasks: (components["schemas"]["QuizTask"] | components["schemas"]["ShortAnswerTask"] | components["schemas"]["WrittenAnswerTask"] | components["schemas"]["NumberAnswerTask"] | components["schemas"]["FormTask"] | components["schemas"]["FileSubmissionTask"] | components["schemas"]["CodeTask"] | components["schemas"]["CustomTask"])[];
+        };
+        /** CreateChapterParams */
+        CreateChapterParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Name
+             * @description Chapter name.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Optional short description.
+             * @default
+             */
+            description?: string;
+            /**
+             * Position
+             * @description 0-based place among the chapters; omit to add at the end.
+             */
+            position?: number | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+        };
+        /** CreateCommentParams */
+        CreateCommentParams: {
+            /**
+             * Discussion Uuid
+             * @description Discussion to reply to.
+             */
+            discussion_uuid: string;
+            /**
+             * Body
+             * @description Comment text.
+             */
+            body: string;
+        };
+        /** CreateCommunityParams */
+        CreateCommunityParams: {
+            /**
+             * Name
+             * @description Community name.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Short description shown on the community page.
+             */
+            description?: string | null;
+            /**
+             * Public
+             * @description True lets anyone, even signed-out visitors, read it. Private communities are for members.
+             * @default false
+             */
+            public?: boolean;
+            /**
+             * Course Uuid
+             * @description Course to link the community to (a course has at most one).
+             */
+            course_uuid?: string | null;
+        };
+        /** CreateCourseParams */
+        CreateCourseParams: {
+            /**
+             * Name
+             * @description Course name.
+             */
+            name: string;
+            /**
+             * Description
+             * @description One or two sentences shown on the course card.
+             * @default
+             */
+            description?: string;
+            /**
+             * About
+             * @description Longer plain-text presentation of the course.
+             * @default
+             */
+            about?: string;
+            /**
+             * Learnings
+             * @description What learners will be able to do, one outcome per item (up to 20, 300 characters each).
+             */
+            learnings?: string[];
+            /**
+             * Tags
+             * @description Short keywords (up to 20, 60 characters each).
+             */
+            tags?: string[];
+            /**
+             * Chapters
+             * @description Optional outline: chapters in order with their pages (max 60 chapters, 200 pages).
+             */
+            chapters?: components["schemas"]["OutlineChapter"][];
+            /**
+             * Copy From Course Uuid
+             * @description Copy this course (chapters, activities, files) instead of starting empty; the copy takes `name` and any other field given here. Not combinable with chapters.
+             */
+            copy_from_course_uuid?: string | null;
+        };
+        /** CreateCourseUpdateParams */
+        CreateCourseUpdateParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Title
+             * @description Announcement title.
+             */
+            title: string;
+            /**
+             * Content
+             * @description Announcement text (plain text).
+             */
+            content: string;
+        };
+        /** CreateDiscussionParams */
+        CreateDiscussionParams: {
+            /**
+             * Community Uuid
+             * @description Community to post in.
+             */
+            community_uuid: string;
+            /**
+             * Title
+             * @description Thread title.
+             */
+            title: string;
+            /**
+             * Body
+             * @description Thread body (plain text).
+             */
+            body: string;
+            /**
+             * Label
+             * @description Thread category.
+             * @default general
+             * @enum {string}
+             */
+            label?: "general" | "question" | "idea" | "announcement" | "showcase";
+        };
+        /** CreateEpisodeParams */
+        CreateEpisodeParams: {
+            /**
+             * Podcast Uuid
+             * @description The show to add the episode to.
+             */
+            podcast_uuid: string;
+            /**
+             * Title
+             * @description Episode title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Show notes.
+             */
+            description?: string | null;
+            /**
+             * Episode Number
+             * @description Episode number; next one when omitted.
+             */
+            episode_number?: number | null;
+        };
         /**
          * CreateFromMigrationRequest
          * @description Request to create a course from the migration tree.
@@ -11040,6 +14886,53 @@ export interface components {
             /** Temp Id */
             temp_id: string;
             structure: components["schemas"]["MigrationTreeStructure"];
+        };
+        /** CreateInviteCodeParams */
+        CreateInviteCodeParams: {
+            /**
+             * Usergroup Uuid
+             * @description Put everyone who joins with this link into this user group (usergroup_...).
+             */
+            usergroup_uuid?: string | null;
+            /**
+             * Expires In Days
+             * @description Days until the link stops working (1 to 365, default 365).
+             */
+            expires_in_days?: number | null;
+        };
+        /** CreateMediaActivityParams */
+        CreateMediaActivityParams: {
+            /**
+             * Chapter Uuid
+             * @description The chapter to add the activity to (chapter_...).
+             */
+            chapter_uuid: string;
+            /**
+             * Name
+             * @description Activity name.
+             */
+            name: string;
+            /**
+             * Kind
+             * @description youtube: a YouTube video shown in the video player; video: an mp4/webm file, fetched and stored (up to 200 MB); pdf: a PDF document, fetched and stored (up to 50 MB).
+             * @enum {string}
+             */
+            kind: "youtube" | "video" | "pdf";
+            /**
+             * Url
+             * @description The YouTube link, or the public URL of the file itself.
+             */
+            url: string;
+            /**
+             * Position
+             * @description 0-based place in the chapter; omit to add at the end.
+             */
+            position?: number | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
         };
         /** CreateOrgBody */
         CreateOrgBody: {
@@ -11054,6 +14947,107 @@ export interface components {
              * @default false
              */
             allow_duplicate?: boolean;
+        };
+        /** CreatePodcastParams */
+        CreatePodcastParams: {
+            /**
+             * Name
+             * @description Show name.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Short description.
+             */
+            description?: string | null;
+            /**
+             * About
+             * @description Longer 'about' text.
+             */
+            about?: string | null;
+            /**
+             * Tags
+             * @description Comma-separated tags.
+             */
+            tags?: string | null;
+        };
+        /** CreateRoleParams */
+        CreateRoleParams: {
+            /**
+             * Name
+             * @description Role name, unique in the organization.
+             */
+            name: string;
+            /**
+             * Description
+             * @description What the role is for.
+             * @default
+             */
+            description?: string;
+            /**
+             * Base Role Uuid
+             * @description Start from this role's rights (role_...). Omit to start with everything off.
+             */
+            base_role_uuid?: string | null;
+            /** @description Only the flags to change, per bucket, e.g. {"courses": {"action_update": true}}. Buckets: courses, users, usergroups, folders, media, organizations, coursechapters, activities, assignments, roles, dashboard, communities, discussions, podcasts, boards, playgrounds. You cannot grant a flag your own role lacks. */
+            rights?: components["schemas"]["RightsPatch"] | null;
+        };
+        /** CreateUserGroupParams */
+        CreateUserGroupParams: {
+            /**
+             * Name
+             * @description Group name.
+             */
+            name: string;
+            /**
+             * Description
+             * @description What the group is for.
+             * @default
+             */
+            description?: string;
+            /**
+             * Members
+             * @description Members by user_uuid, username or email; they must already belong to the organization.
+             */
+            members?: string[] | null;
+            /**
+             * Resource Uuids
+             * @description Resource uuids: course_, community_, folder_, media_, board_ or podcast_.
+             */
+            resource_uuids?: string[] | null;
+        };
+        /** CreateWebhookParams */
+        CreateWebhookParams: {
+            /**
+             * Url
+             * @description HTTPS URL that receives the POSTs.
+             */
+            url: string;
+            /**
+             * Events
+             * @description Event names (list_webhook_events).
+             */
+            events: string[];
+            /**
+             * Description
+             * @description What it is for.
+             */
+            description?: string | null;
+        };
+        /** CustomContent */
+        CustomContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "custom";
+            /**
+             * Data
+             * @description Free-form task definition for a custom frontend; graded by hand.
+             */
+            data?: {
+                [key: string]: unknown;
+            };
         };
         /**
          * CustomDomainCreate
@@ -11125,6 +15119,52 @@ export interface components {
             /** Instructions */
             instructions: string;
         };
+        /** CustomTask */
+        CustomTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "custom";
+            /**
+             * Data
+             * @description Free-form task definition for a custom frontend; graded by hand.
+             */
+            data?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
+        };
+        /** DashboardPatch */
+        DashboardPatch: {
+            /**
+             * Action Access
+             * @description Can open the admin dashboard (uses an admin seat).
+             */
+            action_access?: boolean | null;
+        };
         /** DashboardPermission */
         DashboardPermission: {
             /** Action Access */
@@ -11134,6 +15174,99 @@ export interface components {
         DefaultLocaleWrite: {
             /** Locale */
             locale: string;
+        };
+        /** DeleteActivityParams */
+        DeleteActivityParams: {
+            /**
+             * Activity Uuid
+             * @description The activity (activity_...).
+             */
+            activity_uuid: string;
+        };
+        /** DeleteChapterParams */
+        DeleteChapterParams: {
+            /**
+             * Chapter Uuid
+             * @description The chapter (chapter_...).
+             */
+            chapter_uuid: string;
+        };
+        /** DeleteCommentParams */
+        DeleteCommentParams: {
+            /**
+             * Comment Uuid
+             * @description The comment to delete, e.g. comment_...
+             */
+            comment_uuid: string;
+        };
+        /** DeleteCommunityParams */
+        DeleteCommunityParams: {
+            /**
+             * Community Uuid
+             * @description The community to delete.
+             */
+            community_uuid: string;
+        };
+        /** DeleteCourseParams */
+        DeleteCourseParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+        };
+        /** DeleteDiscussionParams */
+        DeleteDiscussionParams: {
+            /**
+             * Discussion Uuid
+             * @description The discussion to delete.
+             */
+            discussion_uuid: string;
+        };
+        /** DeleteInviteCodeParams */
+        DeleteInviteCodeParams: {
+            /**
+             * Code Uuid
+             * @description The link's code_uuid (org_invite_code_...) from list_invite_codes.
+             */
+            code_uuid: string;
+        };
+        /** DeleteOp */
+        DeleteOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "delete";
+            /**
+             * Path
+             * @description Block path from the outline, e.g. [3] or [3, 1].
+             */
+            path: number[];
+        };
+        /** DeleteRoleParams */
+        DeleteRoleParams: {
+            /**
+             * Role Uuid
+             * @description An organization role (role_...).
+             */
+            role_uuid: string;
+        };
+        /** DeleteUserGroupParams */
+        DeleteUserGroupParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group to delete (usergroup_...).
+             */
+            usergroup_uuid: string;
+        };
+        /** DescribeBlocksParams */
+        DescribeBlocksParams: {
+            /**
+             * Type
+             * @description A block type (e.g. blockQuiz, callout) for its exact shape and an example.
+             */
+            type?: string | null;
         };
         /** DeviceRegister */
         DeviceRegister: {
@@ -11526,6 +15659,24 @@ export interface components {
              */
             truncated?: boolean;
         };
+        /** EditContentParams */
+        EditContentParams: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Expected Version
+             * @description The version you read. The call is refused (conflict) if the page changed since; read it again and retry.
+             */
+            expected_version?: number | null;
+            /**
+             * Ops
+             * @description Changes, applied in order and saved together as one version. Every path refers to the page as you read it; earlier ops never shift later paths.
+             */
+            ops: (components["schemas"]["ReplaceTextOp"] | components["schemas"]["SetTextOp"] | components["schemas"]["SetAttrsOp"] | components["schemas"]["InsertOp"] | components["schemas"]["ReplaceBlockOp"] | components["schemas"]["DeleteOp"] | components["schemas"]["MoveOp"])[];
+        };
         /** EditorBootstrapCourse */
         EditorBootstrapCourse: {
             /** Course Uuid */
@@ -11681,6 +15832,14 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** EpisodeIdParams */
+        EpisodeIdParams: {
+            /**
+             * Episode Uuid
+             * @description The episode.
+             */
+            episode_uuid: string;
+        };
         /** EventBody */
         EventBody: {
             /** Event */
@@ -11758,6 +15917,76 @@ export interface components {
             autoplay?: boolean | null;
             /** Muted */
             muted?: boolean | null;
+        };
+        /** FeatureSettings */
+        FeatureSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "features";
+            /** Courses */
+            courses?: boolean | null;
+            /** Communities */
+            communities?: boolean | null;
+            /**
+             * Folders
+             * @description The library.
+             */
+            folders?: boolean | null;
+            /** Podcasts */
+            podcasts?: boolean | null;
+            /** Boards */
+            boards?: boolean | null;
+            /** Playgrounds */
+            playgrounds?: boolean | null;
+        };
+        /** FetchParams */
+        FetchParams: {
+            /**
+             * Id
+             * @description Any id from search or another result: course_..., chapter_..., activity_..., assignment_..., discussion_..., user_...
+             */
+            id: string;
+        };
+        /** FileSubmissionContent */
+        FileSubmissionContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "file_submission";
+        };
+        /** FileSubmissionTask */
+        FileSubmissionTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "file_submission";
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
         };
         /** FolderBreadcrumb */
         FolderBreadcrumb: {
@@ -11866,6 +16095,87 @@ export interface components {
              */
             sort_mode?: string;
         };
+        /** FormBlank */
+        FormBlank: {
+            /**
+             * Answer
+             * @description The expected text (case-insensitive).
+             */
+            answer: string;
+            /**
+             * Placeholder
+             * @description Placeholder shown in the blank.
+             * @default
+             */
+            placeholder?: string;
+            /**
+             * Hint
+             * @description Optional hint for this blank.
+             */
+            hint?: string | null;
+        };
+        /** FormContent */
+        FormContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "form";
+            /**
+             * Questions
+             * @description Fill-in-the-blank questions.
+             */
+            questions: components["schemas"]["FormQuestion"][];
+        };
+        /** FormQuestion */
+        FormQuestion: {
+            /**
+             * Text
+             * @description Question or sentence with blanks.
+             */
+            text: string;
+            /**
+             * Blanks
+             * @description Blanks to fill.
+             */
+            blanks: components["schemas"]["FormBlank"][];
+        };
+        /** FormTask */
+        FormTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "form";
+            /**
+             * Questions
+             * @description Fill-in-the-blank questions.
+             */
+            questions: components["schemas"]["FormQuestion"][];
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
+        };
         /** FullCourseRead */
         FullCourseRead: {
             /** Name */
@@ -11946,6 +16256,261 @@ export interface components {
             /** Authors */
             authors: components["schemas"]["AuthorWithRole"][];
         };
+        /** GetActivityTranslationParams */
+        GetActivityTranslationParams: {
+            /**
+             * Activity Uuid
+             * @description The activity (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Locale
+             * @description Language code, e.g. fr, de, pt-BR, ar.
+             */
+            locale: string;
+        };
+        /** GetAssignmentParams */
+        GetAssignmentParams: {
+            /**
+             * Assignment Uuid
+             * @description The assignment.
+             */
+            assignment_uuid?: string | null;
+            /**
+             * Activity Uuid
+             * @description Or the assignment's activity, from a course structure.
+             */
+            activity_uuid?: string | null;
+            /**
+             * Include Task Contents
+             * @description Also return each task's questions and settings (answer keys only for people who can edit).
+             * @default false
+             */
+            include_task_contents?: boolean;
+        };
+        /** GetCommunityParams */
+        GetCommunityParams: {
+            /**
+             * Community Uuid
+             * @description The community, e.g. community_...
+             */
+            community_uuid: string;
+        };
+        /** GetContentParams */
+        GetContentParams: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Format
+             * @description outline: every block with its path, full text and key settings (default, best for finding what to edit). markdown: the page as Markdown. json: raw editor JSON.
+             * @default outline
+             * @enum {string}
+             */
+            format?: "outline" | "markdown" | "json";
+            /**
+             * Paths
+             * @description Only these blocks (and what is inside them).
+             */
+            paths?: number[][] | null;
+            /**
+             * Query
+             * @description Only blocks whose text contains this (case-insensitive).
+             */
+            query?: string | null;
+        };
+        /** GetContextParams */
+        GetContextParams: Record<string, never>;
+        /** GetCourseAdminParams */
+        GetCourseAdminParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+        };
+        /** GetCourseParams */
+        GetCourseParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Include Details
+             * @description Also return authors, dates and SEO settings.
+             * @default false
+             */
+            include_details?: boolean;
+        };
+        /** GetCourseStatsParams */
+        GetCourseStatsParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Course Uuid
+             * @description The course: activity completion and assignment figures.
+             */
+            course_uuid?: string | null;
+            /**
+             * Assignment Uuid
+             * @description Or one assignment: status counts, grades, per-task and per-question results, and (as items) who has not handed in.
+             */
+            assignment_uuid?: string | null;
+        };
+        /** GetDiscussionParams */
+        GetDiscussionParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Discussion Uuid
+             * @description The discussion, e.g. discussion_...
+             */
+            discussion_uuid: string;
+        };
+        /** GetDripScheduleParams */
+        GetDripScheduleParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+        };
+        /** GetLearnerProgressParams */
+        GetLearnerProgressParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * User Uuid
+             * @description Whose progress to read; omit for your own.
+             */
+            user_uuid?: string | null;
+            /**
+             * Course Uuid
+             * @description Limit to one course and also list its activities (done, when) and each assignment with status, grade, feedback and per-task scores.
+             */
+            course_uuid?: string | null;
+            /**
+             * Include
+             * @description Extra audit sections (org admin, Pro plan): timeline of learning events, engagement (active days, time spent, views), code exercise attempts.
+             */
+            include?: ("timeline" | "engagement" | "code")[];
+            /**
+             * Days
+             * @description Window in days for timeline and engagement.
+             * @default 90
+             */
+            days?: number;
+        };
+        /** GetMemberParams */
+        GetMemberParams: {
+            /**
+             * Member
+             * @description The member's user_uuid (user_...), username, or email.
+             */
+            member: string;
+        };
+        /** GetOrgSettingsParams */
+        GetOrgSettingsParams: Record<string, never>;
+        /** GetPodcastParams */
+        GetPodcastParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Podcast Uuid
+             * @description The podcast, e.g. podcast_...
+             */
+            podcast_uuid: string;
+        };
+        /** GetRoleParams */
+        GetRoleParams: {
+            /**
+             * Role Uuid
+             * @description The role (role_...).
+             */
+            role_uuid: string;
+        };
+        /** GetSubmissionParams */
+        GetSubmissionParams: {
+            /**
+             * Assignment Uuid
+             * @description The assignment.
+             */
+            assignment_uuid: string;
+            /**
+             * User Uuid
+             * @description The learner whose work to read.
+             */
+            user_uuid: string;
+        };
+        /** GetUserGroupParams */
+        GetUserGroupParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+        };
         /** Glossary */
         Glossary: {
             /** Do Not Translate */
@@ -11976,6 +16541,35 @@ export interface components {
             /** Overall Feedback */
             overall_feedback?: string | null;
         };
+        /** GradeSubmissionParams */
+        GradeSubmissionParams: {
+            /**
+             * Assignment Uuid
+             * @description The assignment.
+             */
+            assignment_uuid: string;
+            /**
+             * User Uuid
+             * @description The learner being graded.
+             */
+            user_uuid: string;
+            /**
+             * Task Grades
+             * @description Per-task points to set by hand.
+             */
+            task_grades?: components["schemas"]["TaskGrade"][];
+            /**
+             * Feedback
+             * @description Overall feedback, saved when the grade is finalized.
+             */
+            feedback?: string | null;
+            /**
+             * Finalize
+             * @description Compute the final grade from the task grades and mark the submission graded.
+             * @default true
+             */
+            finalize?: boolean;
+        };
         /**
          * GradingTypeEnum
          * @enum {string}
@@ -12005,6 +16599,14 @@ export interface components {
             /** Color */
             color?: string | null;
         };
+        /** GroupParams */
+        GroupParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+        };
         /** GroupSettingsBody */
         GroupSettingsBody: {
             /** Name */
@@ -12030,6 +16632,19 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HistoryParams */
+        HistoryParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+            /**
+             * Page
+             * @default 1
+             */
+            page?: number;
         };
         /** ImpersonationSwitch */
         ImpersonationSwitch: {
@@ -12104,6 +16719,25 @@ export interface components {
             /** Error */
             error?: string | null;
         };
+        /** ImportParams */
+        ImportParams: {
+            /**
+             * Csv
+             * @description CSV with a header row: email (required), group, starts_at, expires_at.
+             */
+            csv: string;
+            /**
+             * Usergroup Uuid
+             * @description Import everyone into this group (the group column is then optional).
+             */
+            usergroup_uuid?: string | null;
+            /**
+             * Dry Run
+             * @description Check every row without changing anything (default).
+             * @default true
+             */
+            dry_run?: boolean;
+        };
         /**
          * ImportRequest
          * @description Request model for course import.
@@ -12141,6 +16775,31 @@ export interface components {
             failed: number;
             /** Courses */
             courses: components["schemas"]["ImportCourseResult"][];
+        };
+        /** InsertOp */
+        InsertOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "insert";
+            /**
+             * At
+             * @description Where: start/end of the page, before/after the block at path, or inside it (first/last child).
+             * @default end
+             * @enum {string}
+             */
+            at?: "start" | "end" | "before" | "after" | "inside_start" | "inside_end";
+            /**
+             * Path
+             * @description Reference block; required unless at is start or end.
+             */
+            path?: number[] | null;
+            /**
+             * Block
+             * @description What to add: {markdown} | {quiz} | {callout} | {node} | {blocks} (typed blocks).
+             */
+            block: components["schemas"]["MarkdownBlock"] | components["schemas"]["QuizBlock"] | components["schemas"]["CalloutBlock"] | components["schemas"]["NodeBlock"] | components["schemas"]["TypedBlocks"];
         };
         /** InvitationBulk */
         InvitationBulk: {
@@ -12269,6 +16928,19 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ItemEmoji */
+        ItemEmoji: {
+            /**
+             * Uuid
+             * @description The chapter_... or activity_... to change.
+             */
+            uuid: string;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon; an empty string removes it.
+             */
+            emoji: string | null;
+        };
         /** JoinBody */
         JoinBody: {
             /** Code */
@@ -12381,6 +17053,348 @@ export interface components {
             /** Rtl Locales */
             rtl_locales?: string[];
         };
+        /** LibrarySortSettings */
+        LibrarySortSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "library_sort";
+            /**
+             * Sort Mode
+             * @enum {string}
+             */
+            sort_mode: "name_asc" | "name_desc" | "newest" | "oldest" | "manual";
+        };
+        /** ListAssignmentsParams */
+        ListAssignmentsParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Course Uuid
+             * @description Only this course's assignments; omit for every course you can see.
+             */
+            course_uuid?: string | null;
+        };
+        /** ListCommunitiesParams */
+        ListCommunitiesParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+        };
+        /** ListCourseLanguagesParams */
+        ListCourseLanguagesParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Locale
+             * @description Also list every chapter and activity with its translation status in this language.
+             */
+            locale?: string | null;
+        };
+        /** ListCourseLearnersParams */
+        ListCourseLearnersParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Course Uuid
+             * @description The course to list learners of.
+             */
+            course_uuid: string;
+            /**
+             * Sort
+             * @description progress_asc puts learners who are furthest behind first; last_active_asc puts the longest inactive first; grade_asc the lowest average assignment grade.
+             * @default progress_asc
+             * @enum {string}
+             */
+            sort?: "progress_asc" | "progress_desc" | "last_active_asc" | "grade_asc" | "name";
+            /**
+             * Status
+             * @description Only learners in this state. behind: not completed and below the course's median progress.
+             */
+            status?: ("not_started" | "in_progress" | "completed" | "behind") | null;
+            /**
+             * Inactive Days
+             * @description Only learners with no activity in this many days (never active counts).
+             */
+            inactive_days?: number | null;
+            /**
+             * Overdue Only
+             * @description Only learners with an assignment past its due date that they have not handed in.
+             * @default false
+             */
+            overdue_only?: boolean;
+        };
+        /** ListCoursesParams */
+        ListCoursesParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 50
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Query
+             * @description Only courses whose name, description, about, learnings or tags contain this text.
+             */
+            query?: string | null;
+            /**
+             * Published
+             * @description true: only published courses; false: only drafts. Omit for both.
+             */
+            published?: boolean | null;
+            /**
+             * Missing Thumbnail
+             * @description true: only courses whose cover does not show (none set, or its file is missing from storage); false: only courses with a working cover.
+             */
+            missing_thumbnail?: boolean | null;
+            /**
+             * Empty
+             * @description true: only courses with no activities; false: only courses with at least one.
+             */
+            empty?: boolean | null;
+            /**
+             * Sort
+             * @description newest (created), updated (last changed) or name.
+             * @default newest
+             * @enum {string}
+             */
+            sort?: "newest" | "updated" | "name";
+        };
+        /** ListDiscussionsParams */
+        ListDiscussionsParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Community Uuid
+             * @description Limit to one community; omit for every community you can read.
+             */
+            community_uuid?: string | null;
+            /**
+             * Label
+             * @description Only discussions with this label.
+             */
+            label?: ("general" | "question" | "idea" | "announcement" | "showcase") | null;
+            /**
+             * Pinned
+             * @description Only pinned (true) or unpinned (false) discussions.
+             */
+            pinned?: boolean | null;
+            /**
+             * Locked
+             * @description Only locked (true) or open (false) discussions.
+             */
+            locked?: boolean | null;
+            /**
+             * Author Uuid
+             * @description Only posts by this member (user_uuid, username or email).
+             */
+            author_uuid?: string | null;
+            /**
+             * Unanswered
+             * @description Only open discussions nobody but their author has replied to, to find who waits for an answer.
+             * @default false
+             */
+            unanswered?: boolean;
+            /**
+             * Sort
+             * @description recent = newest first, top = most upvoted, hot = upvotes weighted by age.
+             * @default recent
+             * @enum {string}
+             */
+            sort?: "recent" | "top" | "hot";
+        };
+        /** ListInviteCodesParams */
+        ListInviteCodesParams: Record<string, never>;
+        /** ListMembersParams */
+        ListMembersParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Status
+             * @description active: people who joined. invited: email invitations not yet accepted.
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "invited";
+            /**
+             * Query
+             * @description Match on name, username or email.
+             */
+            query?: string | null;
+            /**
+             * Role Uuid
+             * @description Only members with this role (role_...). Active members only.
+             */
+            role_uuid?: string | null;
+            /**
+             * Usergroup Uuid
+             * @description Only members of this user group (usergroup_...). Active members only.
+             */
+            usergroup_uuid?: string | null;
+            /**
+             * Inactive Days
+             * @description Only members with no sign-in and no course progress in this many days (never active counts), least recently active first, each with last_active_at.
+             */
+            inactive_days?: number | null;
+        };
+        /** ListPodcastsParams */
+        ListPodcastsParams: {
+            /**
+             * Limit
+             * @description How many podcasts to return, newest first.
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Episodes Per Podcast
+             * @description Episode titles to list per podcast, in order; 0 for counts only.
+             * @default 10
+             */
+            episodes_per_podcast?: number;
+        };
+        /** ListRolesParams */
+        ListRolesParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+        };
+        /** ListSubmissionsParams */
+        ListSubmissionsParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Assignment Uuid
+             * @description The assignment.
+             */
+            assignment_uuid: string;
+            /**
+             * Status
+             * @description Only this status; needs_grading is submitted or late and not graded yet.
+             */
+            status?: ("needs_grading" | "pending" | "submitted" | "late" | "graded" | "not_submitted") | null;
+        };
+        /** ListUserGroupsParams */
+        ListUserGroupsParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+        };
+        /** ListVersionsParams */
+        ListVersionsParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+        };
+        /** ListWebhooksParams */
+        ListWebhooksParams: {
+            /**
+             * Limit
+             * @description How many items to return (1 to 100).
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Cursor
+             * @description next_cursor from the previous page; omit for the first page.
+             */
+            cursor?: string | null;
+            /**
+             * Source
+             * @description Only endpoints from this source: manual or zapier.
+             */
+            source?: string | null;
+        };
         /** LmsImportReport */
         LmsImportReport: {
             /**
@@ -12454,6 +17468,11 @@ export interface components {
          * @enum {string}
          */
         LockType: "public" | "authenticated" | "restricted";
+        /** MCPSettingsUpdate */
+        MCPSettingsUpdate: {
+            /** Enabled */
+            enabled: boolean;
+        };
         /** MFACodeRequest */
         MFACodeRequest: {
             /** Code */
@@ -12500,6 +17519,43 @@ export interface components {
             /** Token */
             token: string;
         };
+        /** ManageCourseContributorsParams */
+        ManageCourseContributorsParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Add
+             * @description Members to add (user_uuid, username or email); they must belong to the organization.
+             */
+            add?: string[] | null;
+            /**
+             * Role
+             * @description Role for the members added.
+             * @default contributor
+             * @enum {string}
+             */
+            role?: "contributor" | "maintainer" | "reporter";
+            /**
+             * Status
+             * @description Status for the members added: only active ones can edit.
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "pending" | "inactive";
+            /**
+             * Update
+             * @description Role or status changes for current contributors.
+             */
+            update?: components["schemas"]["ContributorChange"][] | null;
+            /**
+             * Remove
+             * @description Contributors to take off the course.
+             */
+            remove?: string[] | null;
+        };
         /** MarkRead */
         MarkRead: {
             /** Notification Uuids */
@@ -12519,6 +17575,14 @@ export interface components {
              * @enum {string}
              */
             audience?: "personal" | "admin" | "all";
+        };
+        /** MarkdownBlock */
+        MarkdownBlock: {
+            /**
+             * Markdown
+             * @description One or more blocks written in Markdown (rich blocks as ```quiz, ```exercise, ```scenario, ... fences).
+             */
+            markdown: string;
         };
         /** MemberEnrollmentResult */
         MemberEnrollmentResult: {
@@ -12575,6 +17639,78 @@ export interface components {
             starts_at?: string | null;
             /** Expires At */
             expires_at?: string | null;
+        };
+        /** MembersParams */
+        MembersParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+            /**
+             * Add
+             * @description Members by user_uuid, username or email; they must already belong to the organization.
+             */
+            add?: string[];
+            /**
+             * Remove
+             * @description Members by user_uuid, username or email; they must already belong to the organization.
+             */
+            remove?: string[];
+            /**
+             * Starts At
+             * @description ISO date: added people join on this date (scheduled).
+             */
+            starts_at?: string | null;
+            /**
+             * Expires At
+             * @description ISO date: added people leave on this date.
+             */
+            expires_at?: string | null;
+        };
+        /** MenuItem */
+        MenuItem: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "courses" | "library" | "podcasts" | "communities" | "playgrounds" | "store" | "custom";
+            /** Enabled */
+            enabled?: boolean | null;
+            /** Order */
+            order?: number | null;
+            /**
+             * Label
+             * @description Overrides the default label.
+             */
+            label?: string | null;
+            /**
+             * Url
+             * @description custom items: internal path or http(s) URL.
+             */
+            url?: string | null;
+            /**
+             * Icon
+             * @description custom items: icon name.
+             */
+            icon?: string | null;
+        };
+        /** MenuSettings */
+        MenuSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "menu";
+            /**
+             * Mode
+             * @description merge: update built-in items by type and custom items by url. replace: the menu becomes exactly items.
+             * @default merge
+             * @enum {string}
+             */
+            mode?: "merge" | "replace";
+            /** Items */
+            items: components["schemas"]["MenuItem"][];
         };
         /**
          * MigrationActivityNode
@@ -12661,6 +17797,71 @@ export interface components {
              */
             avatar_image?: string;
         };
+        /** Move */
+        Move: {
+            /**
+             * Item Uuid
+             * @description The chapter_... or activity_... to move.
+             */
+            item_uuid: string;
+            /**
+             * To Chapter Uuid
+             * @description Activities only: the chapter to move it into. Omit to stay in its chapter (or the anchor's).
+             */
+            to_chapter_uuid?: string | null;
+            /**
+             * Before Uuid
+             * @description Put it just before this item (same kind as item_uuid).
+             */
+            before_uuid?: string | null;
+            /**
+             * After Uuid
+             * @description Put it just after this item (same kind as item_uuid).
+             */
+            after_uuid?: string | null;
+            /**
+             * Position
+             * @description Place among its siblings: 0 is first, 1 second; 10000 means last.
+             */
+            position?: number | null;
+        };
+        /** MoveCourseItemsParams */
+        MoveCourseItemsParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Moves
+             * @description Moves applied in order to the course's current structure.
+             */
+            moves: components["schemas"]["Move"][];
+        };
+        /** MoveOp */
+        MoveOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "move";
+            /**
+             * From Path
+             * @description Block path from the outline, e.g. [3] or [3, 1].
+             */
+            from_path: number[];
+            /**
+             * To
+             * @description Place it before or after the block at path.
+             * @enum {string}
+             */
+            to: "before" | "after";
+            /**
+             * Path
+             * @description Block path from the outline, e.g. [3] or [3, 1].
+             */
+            path: number[];
+        };
         /** MyAssignmentCourse */
         MyAssignmentCourse: {
             /** Course Uuid */
@@ -12725,6 +17926,36 @@ export interface components {
         NamedVersionWrite: {
             /** Label */
             label: string;
+        };
+        /** NewPage */
+        NewPage: {
+            /**
+             * Name
+             * @description Page name.
+             */
+            name: string;
+            /**
+             * Markdown
+             * @description Optional page content in Markdown: headings, lists, tables, code, > [!NOTE] callouts, $$ math $$, images (![alt](https://...) on their own line, fetched and stored), and ```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```video / ```pdf fences for rich blocks (describe_activity_blocks shows their syntax).
+             */
+            markdown?: string | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+        };
+        /** NoParams */
+        NoParams: Record<string, never>;
+        /** NodeBlock */
+        NodeBlock: {
+            /**
+             * Node
+             * @description One raw editor node, checked against the editor schema (see describe_activity_blocks).
+             */
+            node: {
+                [key: string]: unknown;
+            };
         };
         /** NoteActivityRef */
         NoteActivityRef: {
@@ -12831,6 +18062,97 @@ export interface components {
             updated_at: string;
             course: components["schemas"]["NoteCourseRef"];
             activity: components["schemas"]["NoteActivityRef"];
+        };
+        /** NumberAnswerContent */
+        NumberAnswerContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "number_answer";
+            /**
+             * Prompt
+             * @description The question learners answer.
+             */
+            prompt: string;
+            /**
+             * Correct Value
+             * @description The right number.
+             */
+            correct_value: number;
+            /**
+             * Tolerance
+             * @description Accepted plus or minus range.
+             * @default 0
+             */
+            tolerance?: number;
+            /**
+             * Unit
+             * @description Unit shown next to the input, e.g. kg.
+             */
+            unit?: string | null;
+            /**
+             * Explanation
+             * @description Shown after grading when answers are revealed.
+             */
+            explanation?: string | null;
+        };
+        /** NumberAnswerTask */
+        NumberAnswerTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "number_answer";
+            /**
+             * Prompt
+             * @description The question learners answer.
+             */
+            prompt: string;
+            /**
+             * Correct Value
+             * @description The right number.
+             */
+            correct_value: number;
+            /**
+             * Tolerance
+             * @description Accepted plus or minus range.
+             * @default 0
+             */
+            tolerance?: number;
+            /**
+             * Unit
+             * @description Unit shown next to the input, e.g. kg.
+             */
+            unit?: string | null;
+            /**
+             * Explanation
+             * @description Shown after grading when answers are revealed.
+             */
+            explanation?: string | null;
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
         };
         /** OrgCloudConfig */
         OrgCloudConfig: {
@@ -13011,6 +18333,19 @@ export interface components {
              *     }
              */
             auth_branding?: components["schemas"]["AuthBrandingConfig"];
+        };
+        /** OrgLink */
+        OrgLink: {
+            /**
+             * Label
+             * @description Link text.
+             */
+            label: string;
+            /**
+             * Url
+             * @description http(s) URL.
+             */
+            url: string;
         };
         /** OrgLiveEditingRead */
         OrgLiveEditingRead: {
@@ -13265,6 +18600,76 @@ export interface components {
             /** Email */
             email?: string | null;
         };
+        /** OutlineChapter */
+        OutlineChapter: {
+            /**
+             * Name
+             * @description Chapter name.
+             */
+            name: string;
+            /**
+             * Description
+             * @description Optional chapter description.
+             * @default
+             */
+            description?: string;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+            /**
+             * Activities
+             * @description The chapter's pages, in order.
+             */
+            activities?: components["schemas"]["OutlinePage"][];
+        };
+        /** OutlinePage */
+        OutlinePage: {
+            /**
+             * Name
+             * @description Page name.
+             */
+            name: string;
+            /**
+             * Markdown
+             * @description Optional page content in Markdown: headings, lists, tables, code, > [!TIP] callouts, $$ math $$, plus ```quiz, ```flipcards, ```exercise, ```scenario, ```embed and ```button fences for rich blocks (describe_activity_blocks shows their syntax).
+             */
+            markdown?: string | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon, specific to the subject; omit to get a fitting default.
+             */
+            emoji?: string | null;
+        };
+        /** OverviewParams */
+        OverviewParams: Record<string, never>;
+        /** OwnPermissionPatch */
+        OwnPermissionPatch: {
+            /** Action Create */
+            action_create?: boolean | null;
+            /** Action Read */
+            action_read?: boolean | null;
+            /** Action Update */
+            action_update?: boolean | null;
+            /** Action Delete */
+            action_delete?: boolean | null;
+            /**
+             * Action Read Own
+             * @description Read what they authored.
+             */
+            action_read_own?: boolean | null;
+            /**
+             * Action Update Own
+             * @description Edit what they authored.
+             */
+            action_update_own?: boolean | null;
+            /**
+             * Action Delete Own
+             * @description Delete what they authored.
+             */
+            action_delete_own?: boolean | null;
+        };
         /** PackCatalogItem */
         PackCatalogItem: {
             /** Pack Id */
@@ -13282,6 +18687,24 @@ export interface components {
             ai_credits: number;
             /** Active Pack Count */
             active_pack_count: number;
+        };
+        /** PageVersion */
+        PageVersion: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Version
+             * @description The version to bring back.
+             */
+            version: number;
+            /**
+             * Name
+             * @description Its name then, when it was renamed.
+             */
+            name?: string | null;
         };
         /** PaymentOrgConfig */
         PaymentOrgConfig: {
@@ -13453,6 +18876,17 @@ export interface components {
             /** Action Delete */
             action_delete: boolean;
         };
+        /** PermissionPatch */
+        PermissionPatch: {
+            /** Action Create */
+            action_create?: boolean | null;
+            /** Action Read */
+            action_read?: boolean | null;
+            /** Action Update */
+            action_update?: boolean | null;
+            /** Action Delete */
+            action_delete?: boolean | null;
+        };
         /** PermissionsWithOwn */
         PermissionsWithOwn: {
             /** Action Create */
@@ -13559,6 +18993,14 @@ export interface components {
             published?: boolean | null;
             /** Order */
             order?: number | null;
+        };
+        /** PodcastIdParams */
+        PodcastIdParams: {
+            /**
+             * Podcast Uuid
+             * @description The podcast.
+             */
+            podcast_uuid: string;
         };
         /** PodcastRead */
         PodcastRead: {
@@ -13764,6 +19206,80 @@ export interface components {
             /** User Uuid */
             user_uuid?: string | null;
         };
+        /** QuizBlock */
+        QuizBlock: {
+            /** @description A multiple-choice quiz; ids are generated for you. */
+            quiz: components["schemas"]["QuizSpec"];
+        };
+        /** QuizContent */
+        QuizContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "quiz";
+            /**
+             * Questions
+             * @description Quiz questions.
+             */
+            questions: components["schemas"]["src__services__ai__tools__assignments__QuizQuestion"][];
+            /**
+             * Partial Credit
+             * @description Give partial credit on select-all-that-apply questions.
+             * @default false
+             */
+            partial_credit?: boolean;
+        };
+        /** QuizSpec */
+        QuizSpec: {
+            /**
+             * Questions
+             * @description 1 to 50 questions.
+             */
+            questions: components["schemas"]["src__services__ai__tools__content_edit__QuizQuestion"][];
+        };
+        /** QuizTask */
+        QuizTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "quiz";
+            /**
+             * Questions
+             * @description Quiz questions.
+             */
+            questions: components["schemas"]["src__services__ai__tools__assignments__QuizQuestion"][];
+            /**
+             * Partial Credit
+             * @description Give partial credit on select-all-that-apply questions.
+             * @default false
+             */
+            partial_credit?: boolean;
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
+        };
         /** ReactionRequest */
         ReactionRequest: {
             /** Emoji */
@@ -13791,6 +19307,109 @@ export interface components {
             last_name?: string | null;
             /** Avatar Image */
             avatar_image?: string | null;
+        };
+        /** RemoveCourseLanguageParams */
+        RemoveCourseLanguageParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Locale
+             * @description Language code, e.g. fr, de, pt-BR, ar.
+             */
+            locale: string;
+        };
+        /** ReplaceBlockOp */
+        ReplaceBlockOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "replace_block";
+            /**
+             * Path
+             * @description Block path from the outline, e.g. [3] or [3, 1].
+             */
+            path: number[];
+            /**
+             * Block
+             * @description What to add: {markdown} | {quiz} | {callout} | {node} | {blocks} (typed blocks).
+             */
+            block: components["schemas"]["MarkdownBlock"] | components["schemas"]["QuizBlock"] | components["schemas"]["CalloutBlock"] | components["schemas"]["NodeBlock"] | components["schemas"]["TypedBlocks"];
+        };
+        /** ReplaceInCourseParams */
+        ReplaceInCourseParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Replacements
+             * @description Run in this order on every page.
+             */
+            replacements: components["schemas"]["Replacement"][];
+            /**
+             * Chapter Uuids
+             * @description Only pages in these chapters.
+             */
+            chapter_uuids?: string[] | null;
+            /**
+             * Titles
+             * @description Also rename pages and chapters whose names contain a find.
+             * @default false
+             */
+            titles?: boolean;
+            /**
+             * Preview
+             * @description Only count and show the matches; change nothing.
+             * @default false
+             */
+            preview?: boolean;
+        };
+        /** ReplaceTextOp */
+        ReplaceTextOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "replace_text";
+            /**
+             * Find
+             * @description Exact text to find (case-sensitive).
+             */
+            find: string;
+            /**
+             * Replace
+             * @description Replacement text; formatting of the match is kept.
+             */
+            replace: string;
+            /**
+             * Path
+             * @description Only search inside this block.
+             */
+            path?: number[] | null;
+            /**
+             * All
+             * @description Replace every match. Without it, the text must occur exactly once.
+             * @default false
+             */
+            all?: boolean;
+        };
+        /** Replacement */
+        Replacement: {
+            /**
+             * Find
+             * @description Exact text to find (case-sensitive).
+             */
+            find: string;
+            /**
+             * Replace
+             * @description Replacement text; empty removes the match.
+             */
+            replace: string;
         };
         /** ReportContext */
         ReportContext: {
@@ -13981,6 +19600,42 @@ export interface components {
             /** Audience */
             audience?: string | null;
         };
+        /** RestoreItemsParams */
+        RestoreItemsParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Pages
+             * @description Pages to take back to a version.
+             */
+            pages?: components["schemas"]["PageVersion"][];
+            /**
+             * Removed
+             * @description Deleted lessons to put back (activity_...).
+             */
+            removed?: string[];
+            /**
+             * Added
+             * @description Lessons that were not there then, to take out again (activity_...).
+             */
+            added?: string[];
+        };
+        /** RestoreVersionParams */
+        RestoreVersionParams: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Version
+             * @description Version number from list_activity_versions.
+             */
+            version: number;
+        };
         /** Rights */
         Rights: {
             courses: components["schemas"]["PermissionsWithOwn"];
@@ -14045,6 +19700,25 @@ export interface components {
              *     }
              */
             playgrounds?: components["schemas"]["PermissionsWithOwn"];
+        };
+        /** RightsPatch */
+        RightsPatch: {
+            courses?: components["schemas"]["OwnPermissionPatch"] | null;
+            users?: components["schemas"]["PermissionPatch"] | null;
+            usergroups?: components["schemas"]["PermissionPatch"] | null;
+            folders?: components["schemas"]["PermissionPatch"] | null;
+            media?: components["schemas"]["PermissionPatch"] | null;
+            organizations?: components["schemas"]["PermissionPatch"] | null;
+            coursechapters?: components["schemas"]["PermissionPatch"] | null;
+            activities?: components["schemas"]["PermissionPatch"] | null;
+            assignments?: components["schemas"]["PermissionPatch"] | null;
+            roles?: components["schemas"]["PermissionPatch"] | null;
+            dashboard?: components["schemas"]["DashboardPatch"] | null;
+            communities?: components["schemas"]["PermissionPatch"] | null;
+            discussions?: components["schemas"]["OwnPermissionPatch"] | null;
+            podcasts?: components["schemas"]["OwnPermissionPatch"] | null;
+            boards?: components["schemas"]["OwnPermissionPatch"] | null;
+            playgrounds?: components["schemas"]["OwnPermissionPatch"] | null;
         };
         /** RoleCreate */
         RoleCreate: {
@@ -14215,6 +19889,36 @@ export interface components {
              * @default
              */
             community_uuid?: string;
+        };
+        /** SearchParams */
+        SearchParams: {
+            /**
+             * Query
+             * @description A name, title or topic as the user said it.
+             */
+            query: string;
+            /**
+             * Kinds
+             * @description Only look for these kinds. Omit to look everywhere. Chapters and activities are matched inside course_uuid when given, across the organization otherwise.
+             */
+            kinds?: ("course" | "chapter" | "activity" | "assignment" | "community" | "discussion" | "member" | "usergroup" | "role")[] | null;
+            /**
+             * Course Uuid
+             * @description Only search inside this course (course_...).
+             */
+            course_uuid?: string | null;
+            /**
+             * In Content
+             * @description Also search inside lesson text, documents and video/audio transcripts by meaning, returning passages. Needs the organization's AI search.
+             * @default false
+             */
+            in_content?: boolean;
+            /**
+             * Limit
+             * @description Most matches to return.
+             * @default 10
+             */
+            limit?: number;
         };
         /**
          * SearchResult
@@ -14436,6 +20140,27 @@ export interface components {
              */
             indexnow_key?: string;
         };
+        /** SeoSettings */
+        SeoSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "seo";
+            /** Default Meta Title Suffix */
+            default_meta_title_suffix?: string | null;
+            /** Default Meta Description */
+            default_meta_description?: string | null;
+            /** Twitter Handle */
+            twitter_handle?: string | null;
+            /** Google Site Verification */
+            google_site_verification?: string | null;
+            /**
+             * Noindex Communities
+             * @description Keep community pages out of search engines.
+             */
+            noindex_communities?: boolean | null;
+        };
         /**
          * SeoSettingsUpdate
          * @description Body of ``PUT /seo/{type}/{uuid}``: SEO settings and, optionally, a new slug.
@@ -14444,6 +20169,259 @@ export interface components {
             seo?: components["schemas"]["ResourceSEO"] | null;
             /** Slug */
             slug?: string | null;
+        };
+        /** SetAttrsOp */
+        SetAttrsOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "set_attrs";
+            /**
+             * Path
+             * @description Block path from the outline, e.g. [3] or [3, 1].
+             */
+            path: number[];
+            /**
+             * Attrs
+             * @description Settings to change, e.g. {"type": "warning"} on a callout or {"level": 2} on a heading. null resets one.
+             */
+            attrs: {
+                [key: string]: unknown;
+            };
+        };
+        /** SetCourseCertificateParams */
+        SetCourseCertificateParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Enabled
+             * @description true turns the certificate on, false turns it off; omit to keep it as is and only change settings.
+             */
+            enabled?: boolean | null;
+            /**
+             * Name
+             * @description Title printed on the certificate.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description Text printed under the title.
+             */
+            description?: string | null;
+            /**
+             * Type
+             * @description Kind of certificate, printed on it.
+             */
+            type?: ("completion" | "achievement" | "assessment" | "participation" | "mastery" | "professional" | "continuing" | "workshop" | "specialization") | null;
+            /**
+             * Pattern
+             * @description Background design.
+             */
+            pattern?: ("royal" | "tech" | "nature" | "geometric" | "vintage" | "waves" | "minimal" | "professional" | "academic" | "modern") | null;
+            /**
+             * Instructor
+             * @description Instructor name printed on it; empty string to leave it off.
+             */
+            instructor?: string | null;
+            /**
+             * Revoke Issued
+             * @description With enabled=false: also revoke every certificate already issued, which turning off requires when there are any. Needs approval.
+             * @default false
+             */
+            revoke_issued?: boolean;
+            /**
+             * Revoke From
+             * @description Take the certificate back from these learners (user_uuid, username or email). Needs approval.
+             */
+            revoke_from?: string[] | null;
+        };
+        /** SetCourseEmojisParams */
+        SetCourseEmojisParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Items
+             * @description The chapters and activities of this course to change, each with its emoji.
+             */
+            items: components["schemas"]["ItemEmoji"][];
+        };
+        /** SetDripScheduleParams */
+        SetDripScheduleParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Enabled
+             * @description Turn the drip schedule on (true) or off (false).
+             */
+            enabled: boolean;
+            /**
+             * Anchor
+             * @description enrollment: each learner's clock starts when they enroll (self-paced); fixed_date: one start date for a cohort (needs start_date).
+             */
+            anchor?: ("enrollment" | "fixed_date") | null;
+            /**
+             * Start Date
+             * @description Cohort start, ISO date and time (anchor=fixed_date).
+             */
+            start_date?: string | null;
+            /**
+             * Notify Email
+             * @description Email learners when a chapter opens for them.
+             */
+            notify_email?: boolean | null;
+            /**
+             * Chapters
+             * @description Release rules by chapter; chapters left out keep their current rule.
+             */
+            chapters?: components["schemas"]["ChapterRuleIn"][];
+        };
+        /** SetLanguageStatusParams */
+        SetLanguageStatusParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Locale
+             * @description Language code, e.g. fr, de, pt-BR, ar.
+             */
+            locale: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "published" | "draft";
+            /**
+             * Include Items
+             * @description Also publish/unpublish every chapter and page translation of this language.
+             * @default true
+             */
+            include_items?: boolean;
+        };
+        /** SetMemberRoleParams */
+        SetMemberRoleParams: {
+            /**
+             * Member
+             * @description The member's user_uuid (user_...), username, or email.
+             */
+            member: string;
+            /**
+             * Role Uuid
+             * @description The role to give (role_...), from list_roles.
+             */
+            role_uuid: string;
+        };
+        /** SetTextOp */
+        SetTextOp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            op: "set_text";
+            /**
+             * Path
+             * @description Block path from the outline, e.g. [3] or [3, 1].
+             */
+            path: number[];
+            /**
+             * Text
+             * @description New text of the block, as inline Markdown (**bold**, *italic*, `code`, links). Newlines become line breaks.
+             */
+            text: string;
+        };
+        /** ShortAnswerContent */
+        ShortAnswerContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "short_answer";
+            /**
+             * Prompt
+             * @description The question learners answer.
+             */
+            prompt: string;
+            /**
+             * Accepted Answers
+             * @description Answers graded as correct.
+             */
+            accepted_answers: string[];
+            /**
+             * Match Mode
+             * @description How an answer is compared with the accepted ones.
+             * @default case_insensitive
+             * @enum {string}
+             */
+            match_mode?: "case_insensitive" | "exact" | "contains" | "regex";
+            /**
+             * Explanation
+             * @description Shown after grading when answers are revealed.
+             */
+            explanation?: string | null;
+        };
+        /** ShortAnswerTask */
+        ShortAnswerTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "short_answer";
+            /**
+             * Prompt
+             * @description The question learners answer.
+             */
+            prompt: string;
+            /**
+             * Accepted Answers
+             * @description Answers graded as correct.
+             */
+            accepted_answers: string[];
+            /**
+             * Match Mode
+             * @description How an answer is compared with the accepted ones.
+             * @default case_insensitive
+             * @enum {string}
+             */
+            match_mode?: "case_insensitive" | "exact" | "contains" | "regex";
+            /**
+             * Explanation
+             * @description Shown after grading when answers are revealed.
+             */
+            explanation?: string | null;
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
         };
         /**
          * SidebarFavorite
@@ -14471,6 +20449,20 @@ export interface components {
             /** Image */
             image?: string | null;
         };
+        /** SignupSettings */
+        SignupSettings: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            section: "signup";
+            /**
+             * Mode
+             * @description open: anyone can sign up. invite_only: an invitation or invite link is needed.
+             * @enum {string}
+             */
+            mode: "open" | "invite_only";
+        };
         /** SkippedItemModel */
         SkippedItemModel: {
             /** Title */
@@ -14479,6 +20471,34 @@ export interface components {
             kind: string;
             /** Reason */
             reason: string;
+        };
+        /** Socials */
+        Socials: {
+            /**
+             * Twitter
+             * @description Profile URL; empty string clears it.
+             */
+            twitter?: string | null;
+            /**
+             * Facebook
+             * @description Profile URL; empty string clears it.
+             */
+            facebook?: string | null;
+            /**
+             * Instagram
+             * @description Profile URL; empty string clears it.
+             */
+            instagram?: string | null;
+            /**
+             * Linkedin
+             * @description Profile URL; empty string clears it.
+             */
+            linkedin?: string | null;
+            /**
+             * Youtube
+             * @description Channel URL; empty string clears it.
+             */
+            youtube?: string | null;
         };
         /**
          * SolutionRevealEnum
@@ -14565,6 +20585,26 @@ export interface components {
             course_name: string;
             /** Description */
             description?: string | null;
+        };
+        /** SyncParams */
+        SyncParams: Record<string, never>;
+        /** TaskGrade */
+        TaskGrade: {
+            /**
+             * Assignment Task Uuid
+             * @description The task being graded.
+             */
+            assignment_task_uuid: string;
+            /**
+             * Grade
+             * @description Points for this task, up to its maximum.
+             */
+            grade: number;
+            /**
+             * Feedback
+             * @description Feedback on this task.
+             */
+            feedback?: string | null;
         };
         /** TestCase */
         TestCase: {
@@ -14658,6 +20698,27 @@ export interface components {
         TokenBody: {
             /** Token */
             token: string;
+        };
+        /** ToolListing */
+        ToolListing: {
+            /** Name */
+            name: string;
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description: string;
+            /** Toolset */
+            toolset: string;
+            /** Tier */
+            tier: string;
+            /** Needs Approval */
+            needs_approval: boolean;
+            /** Rights Bucket */
+            rights_bucket?: string | null;
+            /** Input Schema */
+            input_schema: {
+                [key: string]: unknown;
+            };
         };
         /** Trail */
         Trail: {
@@ -14771,6 +20832,528 @@ export interface components {
             creation_date: string;
             /** Update Date */
             update_date: string;
+        };
+        /** TypedBlocks */
+        TypedBlocks: {
+            /**
+             * Blocks
+             * @description Typed blocks exactly as add_blocks takes them ({type: 'timeline', ...}, see learnhouse://blocks); ids are generated. No files or member cards here.
+             */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** UpdateActivityParams */
+        UpdateActivityParams: {
+            /**
+             * Activity Uuid
+             * @description The activity (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Name
+             * @description New name.
+             */
+            name?: string | null;
+            /**
+             * Published
+             * @description Publish (true) or unpublish (false) for learners.
+             */
+            published?: boolean | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon; an empty string removes it.
+             */
+            emoji?: string | null;
+        };
+        /** UpdateAssignmentParams */
+        UpdateAssignmentParams: {
+            /**
+             * Assignment Uuid
+             * @description The assignment to change.
+             */
+            assignment_uuid: string;
+            /**
+             * Title
+             * @description New title.
+             */
+            title?: string | null;
+            /**
+             * Description
+             * @description New instructions.
+             */
+            description?: string | null;
+            /**
+             * Due Date
+             * @description New ISO date or date-time; an empty string removes the deadline.
+             */
+            due_date?: string | null;
+            /**
+             * Grading Type
+             * @description How the final grade is shown.
+             */
+            grading_type?: ("alphabet" | "numeric" | "percentage" | "pass_fail" | "gpa_scale") | null;
+            /**
+             * Auto Grading
+             * @description Answer-key grading (quiz and choice tasks) on submit when every task has an answer key.
+             */
+            auto_grading?: boolean | null;
+            /**
+             * Allow Retries
+             * @description Let learners try again after grading.
+             */
+            allow_retries?: boolean | null;
+            /**
+             * Max Retries
+             * @description Maximum attempts; 0 means unlimited.
+             */
+            max_retries?: number | null;
+            /**
+             * Show Correct Answers
+             * @description Reveal answer keys to learners once graded.
+             */
+            show_correct_answers?: boolean | null;
+            /**
+             * Published
+             * @description Publish (true) or unpublish (false) the assignment and its activity for learners.
+             */
+            published?: boolean | null;
+        };
+        /** UpdateAssignmentTaskParams */
+        UpdateAssignmentTaskParams: {
+            /**
+             * Assignment Task Uuid
+             * @description The task to change.
+             */
+            assignment_task_uuid: string;
+            /**
+             * Title
+             * @description New title.
+             */
+            title?: string | null;
+            /**
+             * Description
+             * @description New instructions.
+             */
+            description?: string | null;
+            /**
+             * Hint
+             * @description New hint.
+             */
+            hint?: string | null;
+            /**
+             * Points
+             * @description New maximum points.
+             */
+            points?: number | null;
+            /**
+             * Content
+             * @description Full replacement of the task's questions or settings, typed like create_assignment_tasks. Ids are kept by position, so edit in place rather than reorder.
+             */
+            content?: (components["schemas"]["QuizContent"] | components["schemas"]["ShortAnswerContent"] | components["schemas"]["WrittenAnswerContent"] | components["schemas"]["NumberAnswerContent"] | components["schemas"]["FormContent"] | components["schemas"]["FileSubmissionContent"] | components["schemas"]["CodeContent"] | components["schemas"]["CustomContent"]) | null;
+        };
+        /** UpdateChapterParams */
+        UpdateChapterParams: {
+            /**
+             * Chapter Uuid
+             * @description The chapter (chapter_...).
+             */
+            chapter_uuid: string;
+            /**
+             * Name
+             * @description New name.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description New description.
+             */
+            description?: string | null;
+            /**
+             * Lock
+             * @description Who may open the chapter's activities: 'public' (anyone who can see the course), 'authenticated' (signed in), 'restricted' (only usergroups assigned to the chapter in the dashboard, plus admins).
+             */
+            lock?: ("public" | "authenticated" | "restricted") | null;
+            /**
+             * Emoji
+             * @description One emoji shown as its icon; an empty string removes it.
+             */
+            emoji?: string | null;
+        };
+        /** UpdateCommunityParams */
+        UpdateCommunityParams: {
+            /**
+             * Community Uuid
+             * @description The community to change.
+             */
+            community_uuid: string;
+            /**
+             * Name
+             * @description New name.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description New description.
+             */
+            description?: string | null;
+            /**
+             * Public
+             * @description True opens it to everyone, false limits it to members.
+             */
+            public?: boolean | null;
+            /**
+             * Course Uuid
+             * @description Course to link (course_...), or "none" to unlink the current course.
+             */
+            course_uuid?: string | null;
+            /**
+             * Moderation Words
+             * @description Words blocked in posts and comments; replaces the whole list ([] clears it).
+             */
+            moderation_words?: string[] | null;
+        };
+        /** UpdateCourseParams */
+        UpdateCourseParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Name
+             * @description New name.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description New card description.
+             */
+            description?: string | null;
+            /**
+             * About
+             * @description New long presentation.
+             */
+            about?: string | null;
+            /**
+             * Learnings
+             * @description Replaces all learning outcomes (up to 20).
+             */
+            learnings?: string[] | null;
+            /**
+             * Tags
+             * @description Replaces all tags (up to 20).
+             */
+            tags?: string[] | null;
+            /**
+             * Open To Contributors
+             * @description Let members apply to co-author the course.
+             */
+            open_to_contributors?: boolean | null;
+            /**
+             * Published
+             * @description Publish (true) or unpublish (false) the course.
+             */
+            published?: boolean | null;
+            /**
+             * Public
+             * @description true: anyone, signed in or not, can see it; false: members only.
+             */
+            public?: boolean | null;
+            /**
+             * Publish Activities
+             * @description true publishes every activity of the course at once; false unpublishes them all.
+             */
+            publish_activities?: boolean | null;
+            /**
+             * Thumbnail Url
+             * @description Public http(s) URL of an image (jpg/png/gif/webp) to fetch and use as the course thumbnail.
+             */
+            thumbnail_url?: string | null;
+        };
+        /** UpdateCourseTranslationParams */
+        UpdateCourseTranslationParams: {
+            /**
+             * Course Uuid
+             * @description The course (course_...).
+             */
+            course_uuid: string;
+            /**
+             * Locale
+             * @description Language code, e.g. fr, de, pt-BR, ar.
+             */
+            locale: string;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** About */
+            about?: string | null;
+            /**
+             * Learnings
+             * @description Same format as the course's learnings (JSON list).
+             */
+            learnings?: string | null;
+            /**
+             * Tags
+             * @description Comma separated.
+             */
+            tags?: string | null;
+            /** Seo Title */
+            seo_title?: string | null;
+            /** Seo Description */
+            seo_description?: string | null;
+            /** Seo Keywords */
+            seo_keywords?: string | null;
+            /** Chapters */
+            chapters?: components["schemas"]["ChapterNameIn"][];
+        };
+        /** UpdateDiscussionParams */
+        UpdateDiscussionParams: {
+            /**
+             * Discussion Uuid
+             * @description The discussion to change.
+             */
+            discussion_uuid: string;
+            /**
+             * Title
+             * @description New title.
+             */
+            title?: string | null;
+            /**
+             * Body
+             * @description New body.
+             */
+            body?: string | null;
+            /**
+             * Label
+             * @description New label.
+             */
+            label?: ("general" | "question" | "idea" | "announcement" | "showcase") | null;
+            /**
+             * Pinned
+             * @description Pin (true) or unpin (false). Moderators only.
+             */
+            pinned?: boolean | null;
+            /**
+             * Locked
+             * @description Lock (true) or reopen (false) replies. Moderators only.
+             */
+            locked?: boolean | null;
+        };
+        /** UpdateEpisodeParams */
+        UpdateEpisodeParams: {
+            /**
+             * Episode Uuid
+             * @description The episode, e.g. episode_...
+             */
+            episode_uuid: string;
+            /** Title */
+            title?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Episode Number */
+            episode_number?: number | null;
+            /**
+             * Published
+             * @description Publish or unpublish. Needs approval.
+             */
+            published?: boolean | null;
+        };
+        /** UpdateOrgParams */
+        UpdateOrgParams: {
+            /**
+             * Name
+             * @description Organization name.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description Short description.
+             */
+            description?: string | null;
+            /**
+             * About
+             * @description Longer about text.
+             */
+            about?: string | null;
+            /**
+             * Label
+             * @description Category shown in listings.
+             */
+            label?: ("languages" | "business" | "ecommerce" | "gaming" | "music" | "sports" | "cars" | "sales_marketing" | "tech" | "photo_video" | "pets" | "personal_development" | "real_estate" | "beauty_fashion" | "travel" | "productivity" | "health_fitness" | "finance" | "arts_crafts" | "education" | "stem" | "humanities" | "professional_skills" | "digital_skills" | "creative_arts" | "social_sciences" | "test_prep" | "vocational" | "early_education") | null;
+            /**
+             * Email
+             * @description Contact email of the organization.
+             */
+            email?: string | null;
+            /** @description Social profiles to set; omitted ones keep their value. */
+            socials?: components["schemas"]["Socials"] | null;
+            /**
+             * Links
+             * @description Replaces all external links shown on the organization page.
+             */
+            links?: components["schemas"]["OrgLink"][] | null;
+        };
+        /** UpdateOrgSettingsParams */
+        UpdateOrgSettingsParams: {
+            /**
+             * Settings
+             * @description One section, picked by its 'section' field: signup, ai, features, library_sort, branding, auth_branding, seo, menu, course_end. Fields you omit keep their value.
+             */
+            settings: components["schemas"]["SignupSettings"] | components["schemas"]["AiSettings"] | components["schemas"]["FeatureSettings"] | components["schemas"]["LibrarySortSettings"] | components["schemas"]["BrandingSettings"] | components["schemas"]["AuthBrandingSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["CourseEndSettings"];
+        };
+        /** UpdatePodcastParams */
+        UpdatePodcastParams: {
+            /**
+             * Podcast Uuid
+             * @description The podcast to change.
+             */
+            podcast_uuid: string;
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /** About */
+            about?: string | null;
+            /** Tags */
+            tags?: string | null;
+            /**
+             * Published
+             * @description Publish (true) or unpublish (false). Needs approval.
+             */
+            published?: boolean | null;
+            /**
+             * Public
+             * @description Open to signed-out visitors (true) or members only. Needs approval.
+             */
+            public?: boolean | null;
+        };
+        /** UpdateRoleParams */
+        UpdateRoleParams: {
+            /**
+             * Role Uuid
+             * @description An organization role (role_...); global roles are fixed.
+             */
+            role_uuid: string;
+            /**
+             * Name
+             * @description New name.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description New description.
+             */
+            description?: string | null;
+            /** @description Only the flags to change, per bucket, e.g. {"courses": {"action_update": true}}. Buckets: courses, users, usergroups, folders, media, organizations, coursechapters, activities, assignments, roles, dashboard, communities, discussions, podcasts, boards, playgrounds. You cannot grant a flag your own role lacks. */
+            rights?: components["schemas"]["RightsPatch"] | null;
+        };
+        /** UpdateRoutingParams */
+        UpdateRoutingParams: {
+            /**
+             * Routing
+             * @description Admin notification type -> role groups that receive it, e.g. {"submission_to_grade": ["course_authors", "admins"]}. Types left out keep their setting.
+             */
+            routing: {
+                [key: string]: ("admins" | "maintainers" | "course_authors")[];
+            };
+        };
+        /** UpdateSeoParams */
+        UpdateSeoParams: {
+            /**
+             * Resource Type
+             * @enum {string}
+             */
+            resource_type: "course" | "path" | "podcast" | "community" | "folder";
+            /**
+             * Resource Uuid
+             * @description The page's uuid (course_..., path_..., ...).
+             */
+            resource_uuid: string;
+            /**
+             * Title
+             * @description Search result title.
+             */
+            title?: string | null;
+            /**
+             * Description
+             * @description Search result description.
+             */
+            description?: string | null;
+            /**
+             * Slug
+             * @description New URL slug (changes the page address).
+             */
+            slug?: string | null;
+            /**
+             * Image Alt
+             * @description Alt text for the page image.
+             */
+            image_alt?: string | null;
+        };
+        /** UpdateUserGroupParams */
+        UpdateUserGroupParams: {
+            /**
+             * Usergroup Uuid
+             * @description The group (usergroup_...).
+             */
+            usergroup_uuid: string;
+            /**
+             * Name
+             * @description New name.
+             */
+            name?: string | null;
+            /**
+             * Description
+             * @description New description.
+             */
+            description?: string | null;
+            /**
+             * Add Members
+             * @description Members by user_uuid, username or email; they must already belong to the organization.
+             */
+            add_members?: string[] | null;
+            /**
+             * Remove Members
+             * @description Members by user_uuid, username or email; they must already belong to the organization.
+             */
+            remove_members?: string[] | null;
+            /**
+             * Link Resources
+             * @description Resource uuids: course_, community_, folder_, media_, board_ or podcast_.
+             */
+            link_resources?: string[] | null;
+            /**
+             * Unlink Resources
+             * @description Resource uuids: course_, community_, folder_, media_, board_ or podcast_.
+             */
+            unlink_resources?: string[] | null;
+        };
+        /** UpdateWebhookParams */
+        UpdateWebhookParams: {
+            /**
+             * Webhook Uuid
+             * @description The endpoint to change.
+             */
+            webhook_uuid: string;
+            /**
+             * Url
+             * @description New URL. Needs approval.
+             */
+            url?: string | null;
+            /**
+             * Events
+             * @description New event list. Needs approval.
+             */
+            events?: string[] | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Active
+             * @description Pause (false) or resume (true) deliveries.
+             */
+            active?: boolean | null;
         };
         /**
          * UploadedFileInfo
@@ -15232,6 +21815,26 @@ export interface components {
             /** Email */
             email?: string | null;
         };
+        /** WebhookDeliveriesParams */
+        WebhookDeliveriesParams: {
+            /**
+             * Webhook Uuid
+             * @description The endpoint.
+             */
+            webhook_uuid: string;
+            /**
+             * Limit
+             * @description How many recent deliveries, newest first.
+             * @default 20
+             */
+            limit?: number;
+            /**
+             * Failed Only
+             * @description Only failed deliveries.
+             * @default false
+             */
+            failed_only?: boolean;
+        };
         /** WebhookDeliveryLogRead */
         WebhookDeliveryLogRead: {
             /** Id */
@@ -15338,6 +21941,133 @@ export interface components {
             /** Is Active */
             is_active?: boolean | null;
         };
+        /** WebhookIdParams */
+        WebhookIdParams: {
+            /**
+             * Webhook Uuid
+             * @description The endpoint, e.g. webhook_...
+             */
+            webhook_uuid: string;
+        };
+        /** WriteActivityTranslationParams */
+        WriteActivityTranslationParams: {
+            /**
+             * Activity Uuid
+             * @description The activity (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Locale
+             * @description Language code, e.g. fr, de, pt-BR, ar.
+             */
+            locale: string;
+            /**
+             * Name
+             * @description Translated activity title.
+             */
+            name?: string | null;
+            /**
+             * Segments
+             * @description Translated segment texts by id (s0, s1, ...), from get_activity_translation. Omitted ids keep their current text.
+             */
+            segments?: {
+                [key: string]: string;
+            };
+            /**
+             * Source Hash
+             * @description source_hash from get_activity_translation (refused if the page changed since).
+             */
+            source_hash?: string | null;
+            /**
+             * Publish
+             * @description true: publish this page's translation; false: keep it a draft. Omit to leave as is.
+             */
+            publish?: boolean | null;
+        };
+        /** WriteContentParams */
+        WriteContentParams: {
+            /**
+             * Activity Uuid
+             * @description The page (activity_...).
+             */
+            activity_uuid: string;
+            /**
+             * Markdown
+             * @description Page content in Markdown: # headings, **bold**, *italic*, `code`, [links](https://...), lists, tables, ``` code fences, > quotes, > [!TIP] / > [!WARNING] callouts, $$ math $$, and ```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```button / ```badge / ```preview / ```h5p / ```widget fences for rich blocks. Keep <!-- block [path] type --> comments from a read to keep those blocks.
+             */
+            markdown: string;
+            /**
+             * Mode
+             * @description replace the whole page, or add to its end or start.
+             * @default replace
+             * @enum {string}
+             */
+            mode?: "replace" | "append" | "prepend";
+            /**
+             * Expected Version
+             * @description The version you read. The call is refused (conflict) if the page changed since; read it again and retry.
+             */
+            expected_version?: number | null;
+        };
+        /** WrittenAnswerContent */
+        WrittenAnswerContent: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "written_answer";
+            /**
+             * Prompt
+             * @description The open question learners answer in writing.
+             */
+            prompt: string;
+            /**
+             * Model Answer
+             * @description What a strong answer says. The grader reads it; learners see it once answers are revealed.
+             */
+            model_answer?: string | null;
+        };
+        /** WrittenAnswerTask */
+        WrittenAnswerTask: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "written_answer";
+            /**
+             * Prompt
+             * @description The open question learners answer in writing.
+             */
+            prompt: string;
+            /**
+             * Model Answer
+             * @description What a strong answer says. The grader reads it; learners see it once answers are revealed.
+             */
+            model_answer?: string | null;
+            /**
+             * Title
+             * @description Task title.
+             */
+            title: string;
+            /**
+             * Description
+             * @description Instructions shown with the task.
+             * @default
+             */
+            description?: string;
+            /**
+             * Hint
+             * @description Optional hint for learners.
+             * @default
+             */
+            hint?: string;
+            /**
+             * Points
+             * @description Maximum points for this task.
+             * @default 100
+             */
+            points?: number;
+        };
         /** ZapierCourseItem */
         ZapierCourseItem: {
             /** Id */
@@ -15425,6 +22155,74 @@ export interface components {
             first_name: string;
             /** Last Name */
             last_name: string;
+        };
+        /** QuizOption */
+        src__services__ai__tools__assignments__QuizOption: {
+            /**
+             * Text
+             * @description Option text.
+             */
+            text: string;
+            /**
+             * Correct
+             * @description Whether this option is a right answer.
+             * @default false
+             */
+            correct?: boolean;
+        };
+        /** QuizQuestion */
+        src__services__ai__tools__assignments__QuizQuestion: {
+            /**
+             * Text
+             * @description Question text.
+             */
+            text: string;
+            /**
+             * Explanation
+             * @description Shown after grading when answers are revealed.
+             */
+            explanation?: string | null;
+            /**
+             * Options
+             * @description 2 to 10 options; mark at least one correct.
+             */
+            options: components["schemas"]["src__services__ai__tools__assignments__QuizOption"][];
+            /**
+             * Response Type
+             * @description single: pick one; multiple: select all that apply. Omit to infer from the answer key.
+             */
+            response_type?: ("single" | "multiple") | null;
+        };
+        /** QuizOption */
+        src__services__ai__tools__content_edit__QuizOption: {
+            /**
+             * Text
+             * @description Option text.
+             */
+            text: string;
+            /**
+             * Correct
+             * @description Whether this option is a right answer.
+             */
+            correct: boolean;
+        };
+        /** QuizQuestion */
+        src__services__ai__tools__content_edit__QuizQuestion: {
+            /**
+             * Text
+             * @description The question.
+             */
+            text: string;
+            /**
+             * Options
+             * @description 2 to 12 options, at least one correct.
+             */
+            options: components["schemas"]["src__services__ai__tools__content_edit__QuizOption"][];
+            /**
+             * Explanation
+             * @description Optional note stored with the question (not shown to learners today).
+             */
+            explanation?: string | null;
         };
     };
     responses: never;
@@ -23994,6 +30792,305 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_authorization_request_api_v1_mcp_oauth_authorize_get: {
+        parameters: {
+            query: {
+                request: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_authorization_decision_api_v1_mcp_oauth_authorize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuthorizationDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_connections_api_v1_mcp_orgs__org_id__connections_get: {
+        parameters: {
+            query?: {
+                scope?: string;
+            };
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+                grant_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_connection_api_v1_mcp_orgs__org_id__connections__grant_uuid__delete: {
+        parameters: {
+            query?: {
+                everywhere?: boolean;
+            };
+            header?: never;
+            path: {
+                org_id: number;
+                grant_uuid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_settings_api_v1_mcp_orgs__org_id__settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_mcp_orgs__org_id__settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                org_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MCPSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_approval_api_v1_mcp_approvals__approval_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_approval_api_v1_mcp_approvals__approval_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -40030,6 +47127,6409 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    api_list_tools_api_v1_tools_get: {
+        parameters: {
+            query?: {
+                toolset?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolListing"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tool_get_context: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetContextParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_search: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SearchParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_fetch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["FetchParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_courses: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListCoursesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_course: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetCourseParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_course: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateCourseParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_course: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateCourseParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_course: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteCourseParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_course_update: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateCourseUpdateParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_chapter: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateChapterParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_chapter: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateChapterParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_chapter: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteChapterParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_move_course_items: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MoveCourseItemsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_set_course_emojis: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SetCourseEmojisParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_activity: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateActivityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_activities: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateActivitiesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_media_activity: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateMediaActivityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_activity: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateActivityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_activity: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteActivityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_restore_course_items: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RestoreItemsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_activity_content: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetContentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_write_activity_content: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WriteContentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_edit_activity_content: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EditContentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_activity_versions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListVersionsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_restore_activity_version: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RestoreVersionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_describe_activity_blocks: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DescribeBlocksParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_add_media_block: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AddMediaParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_copy_course_items: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CopyCourseItemsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_replace_in_course: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ReplaceInCourseParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_audit_course: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AuditCourseParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_audit_courses: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AuditCoursesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_course_admin: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetCourseAdminParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_set_course_certificate: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SetCourseCertificateParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_manage_course_contributors: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ManageCourseContributorsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_drip_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetDripScheduleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_set_drip_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SetDripScheduleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_course_languages: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListCourseLanguagesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_add_course_language: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AddCourseLanguageParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_remove_course_language: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RemoveCourseLanguageParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_activity_translation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetActivityTranslationParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_write_activity_translation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WriteActivityTranslationParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_course_translation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateCourseTranslationParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_set_language_status: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SetLanguageStatusParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_assignments: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListAssignmentsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetAssignmentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateAssignmentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateAssignmentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRefParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_assignment_tasks: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateAssignmentTasksParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_assignment_task: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateAssignmentTaskParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_assignment_task: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AssignmentTaskRefParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_submissions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListSubmissionsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_submission: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetSubmissionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_grade_submission: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GradeSubmissionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_course_learners: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListCourseLearnersParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_learner_progress: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetLearnerProgressParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_course_stats: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetCourseStatsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_podcasts: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListPodcastsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_podcast: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetPodcastParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_podcast: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreatePodcastParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_podcast: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdatePodcastParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_podcast: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PodcastIdParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_podcast_episode: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateEpisodeParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_podcast_episode: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateEpisodeParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_podcast_episode: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EpisodeIdParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_communities: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListCommunitiesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_community: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetCommunityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_community: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateCommunityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_community: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateCommunityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_community: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteCommunityParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_discussions: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListDiscussionsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_discussion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetDiscussionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_discussion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateDiscussionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_discussion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateDiscussionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_discussion: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteDiscussionParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_comment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateCommentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_comment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteCommentParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_members: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListMembersParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_member: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetMemberParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_cancel_invitation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CancelInvitationParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_invite_codes: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListInviteCodesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_invite_code: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateInviteCodeParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_invite_code: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteInviteCodeParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_set_member_role: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SetMemberRoleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_usergroups: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListUserGroupsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_usergroup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetUserGroupParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_usergroup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateUserGroupParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_usergroup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserGroupParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_usergroup: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteUserGroupParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_usergroups_overview: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["OverviewParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_usergroup_progress: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GroupParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_usergroup_history: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HistoryParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_usergroup_members: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MembersParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_bulk_usergroup_members: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["BulkParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_import_usergroup_members: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ImportParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_set_usergroup_access: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AccessParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_manage_usergroup_join_code: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CodeParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_sync_usergroups: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SyncParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_roles: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListRolesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_role: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetRoleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_role: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateRoleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_role: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_role: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DeleteRoleParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_org_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["GetOrgSettingsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_org: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrgParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_org_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateOrgSettingsParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_audit_seo: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AuditSeoParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_seo: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateSeoParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_webhooks: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ListWebhooksParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_list_webhook_events: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NoParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_webhook_deliveries: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WebhookDeliveriesParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_create_webhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CreateWebhookParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_webhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateWebhookParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_send_test_webhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WebhookIdParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_delete_webhook: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["WebhookIdParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_signup_fields: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NoParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_get_notification_routing: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NoParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tool_update_notification_routing: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Approval-Id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["UpdateRoutingParams"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The token lacks the right, or the plan lacks the feature */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown tool or object, or not available to this token */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Needs the token creator's approval (approval_id, approval_url) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid arguments */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
