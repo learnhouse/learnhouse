@@ -9,6 +9,7 @@ import { useActivity } from '@/hooks/queries/useActivity'
 import { useCourseMeta } from '@/hooks/queries/useCourses'
 import { isBrandingRequired, useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
 import { usePlan } from '@components/Hooks/usePlan'
+import { useOrg } from '@components/Contexts/OrgContext'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { TranslationFallbackNotice, contentLangProps } from '@components/Objects/Courses/ContentLanguage/ContentLanguage'
 import { servedLocale, showsTranslationFallback } from '@/lib/contentLanguage'
@@ -109,8 +110,10 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
   const searchParams = useSearchParams()
   const options = parseEmbedOptions(searchParams, SUPPORTED_LANGUAGES)
   const showBranding = useShowLearnHouseBranding()
-  // ?showlearnhouselogo=false only counts where the badge is optional.
-  const brandingRequired = isBrandingRequired(usePlan())
+  // ?showlearnhouselogo=false only counts where the badge is optional. The plan
+  // reads as free until the org has loaded, so nothing is required before that.
+  const plan = usePlan()
+  const brandingRequired = Boolean(useOrg()) && isBrandingRequired(plan)
   const showLearnHouseLogo = showBranding && (options.showLogo || brandingRequired)
   const endRef = useRef<HTMLDivElement>(null)
   // The dashboard's side panel also shows drafts to who can edit them.
