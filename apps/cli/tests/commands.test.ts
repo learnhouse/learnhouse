@@ -2438,6 +2438,22 @@ describe('setup / update in-process', () => {
     expect(env).toContain('NEXTAUTH_SECRET=kept-nextauth')
   })
 
+  it.each([
+    ['the connection string', 'LEARNHOUSE_SQL_CONNECTION_STRING=postgresql://learnhouse:old-pw@db:5432/learnhouse\n', 'old-pw'], // fake test password  gitleaks:allow
+    ['the old compose default', 'NEXTAUTH_SECRET=kept-nextauth\n', 'learnhouse'],
+  ])('reconfiguring an install whose .env has no POSTGRES_PASSWORD takes it from %s', async (_from, envText, password) => {
+    const existing = seedExisting('nopw')
+    fs.writeFileSync(path.join(existing, '.env'), envText)
+    fs.writeFileSync(path.join(existing, 'docker-compose.yml'), 'services:\n  learnhouse-app:\n    image: ghcr.io/learnhouse/app:2.0.1\n    volumes:\n      - learnhouse_content_keep1234:/app/api/content\n  db:\n    image: pgvector/pgvector:pg16\n')
+    H.q.select.push('community', 'stable', 'continue', 'local', 'ai', 'local', 'continue', 'continue', 'continue', 'confirm')
+    H.q.text.push('nopw', 'localhost', '8108', 'Test Org', 'default', 'admin@school.dev')
+    H.q.password.push('adminpassword123')
+    H.q.confirm.push(true, false) // "Reconfigure it?" = yes, start now = no
+    H.q.multiselect.push([])
+    await setupCommand({})
+    expect(fs.readFileSync(path.join(existing, '.env'), 'utf-8')).toContain(`\nPOSTGRES_PASSWORD=${password}\n`)
+  })
+
   it('the wizard exits when an existing-install overwrite is declined', async () => {
     const existing = seedExisting('dup2')
     H.q.select.push('community', 'stable')

@@ -115,6 +115,8 @@ docker compose cp learnhouse-app:/tmp/course.zip ./course.zip
 docker compose exec learnhouse-app learnhouse-lms-import push /tmp/backup.mbz --url https://learn.example.com --token lh_... --org-id 1
 ```
 
+The command runs as the app's own user, not as root, so write its output to `/tmp`. If it says it cannot read the export, run the `chmod` command it prints with `docker compose exec learnhouse-app`.
+
 From a source checkout, run it from `apps/api`: `uv run python cli.py lms-import --help`.
 
 | Option | Commands | Meaning |

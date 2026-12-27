@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
-import { execSync } from 'node:child_process'
+import { execFileSync, execSync } from 'node:child_process'
 
 // Real tar runs (child_process is NOT mocked here; tar is a deterministic
 // system tool, no daemon needed). Only the docker helpers are stubbed: the
@@ -35,7 +35,7 @@ const dockerMock = vi.hoisted(() => ({
 }))
 vi.mock('../src/services/docker.js', () => dockerMock)
 
-import { backupCommand } from '../src/commands/backup.js'
+import { backupCommand, CONTENT_RESTORE } from '../src/commands/backup.js'
 import { restoreCommand } from '../src/commands/restore.js'
 
 class ProcessExit extends Error {
@@ -74,7 +74,7 @@ describe('backup / restore: real tar, stubbed database', () => {
   }
   /** `.restore-XXXXXX` work dirs left in the install dir. */
   const restoreDirs = (dir = installDir) => fs.readdirSync(dir).filter((e) => e.startsWith('.restore-'))
-  const psqlCalls = () => dockerMock.dockerExecFromFile.mock.calls.filter((c) => c[1][0] === 'sh')
+  const psqlCalls = () => dockerMock.dockerExecFromFile.mock.calls.filter((c) => !c[2].endsWith('content.tar'))
 
   beforeEach(() => {
     home = fs.mkdtempSync(path.join(os.tmpdir(), 'lh-br-'))
@@ -92,8 +92,8 @@ describe('backup / restore: real tar, stubbed database', () => {
     dockerMock.isDeploymentRunning.mockReset().mockReturnValue(true)
     dockerMock.dockerComposeStop.mockReset()
     dockerMock.dockerComposeUp.mockReset()
-    dockerMock.dockerExecFromFile.mockReset().mockImplementation((_c: string, cmd: string[], inPath: string) => {
-      if (cmd[0] === 'sh') restoredSql.push(fs.readFileSync(inPath, 'utf-8'))
+    dockerMock.dockerExecFromFile.mockReset().mockImplementation((_c: string, _cmd: string[], inPath: string) => {
+      if (!inPath.endsWith('content.tar')) restoredSql.push(fs.readFileSync(inPath, 'utf-8'))
     })
     dockerMock.dockerExecToFile.mockReset().mockImplementation((_c: string, cmd: string[], out: string) =>
       fs.writeFileSync(out, cmd[0] === 'tar' ? 'content-tar-bytes' : DUMP_SQL))
@@ -316,8 +316,8 @@ describe('backup / restore: real tar, stubbed database', () => {
   it('restore exits 1 when the uploaded content cannot be put back, with the services started again', async () => {
     await backupCommand()
     const archive = latestArchive()
-    dockerMock.dockerExecFromFile.mockImplementation((_c: string, cmd: string[], inPath: string) => {
-      if (cmd[0] === 'tar') {
+    dockerMock.dockerExecFromFile.mockImplementation((_c: string, _cmd: string[], inPath: string) => {
+      if (inPath.endsWith('content.tar')) {
         throw Object.assign(new Error('docker exec tar exited with 2'), { stderr: Buffer.from('tar: no space left') })
       }
       restoredSql.push(fs.readFileSync(inPath, 'utf-8'))
@@ -507,9 +507,30 @@ describe('backup / restore: real tar, stubbed database', () => {
     expect(stopAt).toBeLessThan(psqlAt)
     expect(psqlAt).toBeLessThan(upAt)
     expect(dockerMock.dockerExecFromFile).toHaveBeenCalledWith(
-      'cid-learnhouse-app', ['tar', '-C', '/app/api/content', '-xf', '-'], expect.stringMatching(/content\.tar$/),
+      'cid-learnhouse-app', ['sh', '-c', CONTENT_RESTORE, 'sh', '/app/api/content'], expect.stringMatching(/content\.tar$/),
     )
     expect(dockerMock.dockerExecFromFile.mock.invocationCallOrder[1]).toBeGreaterThan(upAt)
+  })
+
+  // The script runs inside the app container, so run it for real.
+  it.skipIf(process.platform === 'win32')('restore unpacks content as the app user when the image has the helper', () => {
+    const bin = path.join(home, 'bin')
+    const src = path.join(home, 'src')
+    const dst = path.join(home, 'dst dir')
+    for (const d of [bin, src, dst]) fs.mkdirSync(d)
+    fs.writeFileSync(path.join(src, 'photo.png'), 'bytes')
+    const tar = execSync(`tar -C "${src}" -cf - .`)
+    const run = () => execFileSync('sh', ['-c', CONTENT_RESTORE, 'sh', dst], {
+      input: tar, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    }).toString()
+
+    expect(run()).toBe('') // image without the helper: plain tar
+    expect(fs.readFileSync(path.join(dst, 'photo.png'), 'utf-8')).toBe('bytes')
+
+    fs.rmSync(path.join(dst, 'photo.png'))
+    fs.writeFileSync(path.join(bin, 'run-as-learnhouse'), '#!/bin/sh\necho "as app: $1"\nexec "$@"\n', { mode: 0o755 })
+    expect(run()).toBe('as app: tar\n')
+    expect(fs.readFileSync(path.join(dst, 'photo.png'), 'utf-8')).toBe('bytes')
   })
 
   it('restore on an Enterprise install stops only the running db clients', async () => {
@@ -523,7 +544,7 @@ describe('backup / restore: real tar, stubbed database', () => {
     expect(dockerMock.dockerComposeUp).toHaveBeenCalledWith(installDir)
     // EE content lives in the api container.
     expect(dockerMock.dockerExecFromFile).toHaveBeenCalledWith(
-      'cid-api', ['tar', '-C', '/app/content', '-xf', '-'], expect.stringMatching(/content\.tar$/),
+      'cid-api', ['sh', '-c', CONTENT_RESTORE, 'sh', '/app/content'], expect.stringMatching(/content\.tar$/),
     )
   })
 
