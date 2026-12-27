@@ -199,16 +199,39 @@ def test_imported_metadata_keeps_generated_files_and_drops_forged_state():
         "emoji": "x",
         "removed": {"course_uuid": "course_other"},
         "thumbnail": {"filename": "../../../../other/file.png"},
-        "captions": {"languages": [{"code": "../../x", "status": "ready"}, "en"]},
+        "captions": {"status": "ready", "languages": [{"code": "../../x", "status": "ready"}, "en"]},
         "hls": {"status": "processing"},
     })
-    assert forged == {"emoji": "x", "captions": {"languages": []}}
+    assert forged == {"emoji": "x"}
     for url in ("https://evil.example/x.vtt", "../x.vtt", "/x.vtt", None):
         assert "thumbnails" not in imported_activity_metadata(
             {"hls": {"status": "ready", "thumbnails": {"url": url}}}
         )["hls"]
     assert imported_activity_metadata(None) is None
     assert imported_activity_metadata(["x"]) is None
+
+
+@pytest.mark.parametrize("status", ["queued", "processing", "failed", "idle", None])
+def test_import_drops_unfinished_video_jobs(status):
+    from src.services.courses.activities.activities import imported_activity_metadata
+
+    ready = {"code": "en", "status": "ready"}
+    assert imported_activity_metadata({
+        "captions": {"status": status, "languages": [ready]},
+        "chapters": {"status": status},
+    }) == {}
+
+
+def test_import_keeps_finished_tracks_from_a_partial_caption_job():
+    from src.services.courses.activities.activities import imported_activity_metadata
+
+    ready = {"code": "en", "status": "ready"}
+    captions = {"status": "partial", "languages": [
+        ready, {"code": "fr", "status": "failed"}, {"code": "de", "status": "queued"},
+    ]}
+    assert imported_activity_metadata({"captions": captions}) == {
+        "captions": {"status": "ready", "languages": [ready]},
+    }
 
 
 @pytest.mark.parametrize("name", ["../a.png", "a/b.png", "a\\b.png", "..", "", None, 3])
