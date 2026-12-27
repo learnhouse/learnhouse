@@ -15,7 +15,7 @@
 
   var INTERVAL = 3000
   // Not a visitor's page: the dashboard, editors, sign-in, consent screens and
-  // embeds (which carry their own badge).
+  // the /embed pages (which carry their own badge).
   var SKIP = /^\/(dash|dashboard|editor|board|messages|copilot|embed|lti|auth|login|signup|reset|forgot|verify-email|oauth|payments|home|organizations|billing|subscriptions|new|aws-marketplace|backoffice|license-locked|health|redirect_from_auth|design-system)(\/|$)|\/edit\/?$/
 
   var root = document.documentElement
@@ -26,8 +26,9 @@
   var misses = 0
 
   function isPublicPage() {
-    if (window.top !== window.self) return false
-    if (/[?&]chrome=none(&|$)/.test(location.search)) return false
+    // In a frame, only pages made to be framed.
+    var chromeless = new URLSearchParams(location.search).get('chrome') === 'none'
+    if (window.top !== window.self && !chromeless) return false
     return !SKIP.test(location.pathname)
   }
 

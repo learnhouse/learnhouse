@@ -37,11 +37,11 @@ describe('the badge checksums', () => {
     fs.appendFileSync(path.join(dir, 'components/Objects/Watermark.tsx'), '\n// changed\n')
     fs.rmSync(path.join(dir, 'lib/branding.ts'))
     const layout = path.join(dir, MOUNTS[0].file)
-    fs.writeFileSync(layout, fs.readFileSync(layout, 'utf8').replace('<Watermark />', 'null'))
+    fs.writeFileSync(layout, fs.readFileSync(layout, 'utf8').replace(MOUNTS[0].contains, 'null'))
     expect(checkAttribution(dir)).toEqual([
       'components/Objects/Watermark.tsx was changed',
       'lib/branding.ts is missing',
-      `${MOUNTS[0].file} no longer has <Watermark />`,
+      `${MOUNTS[0].file} no longer has ${MOUNTS[0].contains}`,
     ])
   })
 
@@ -112,9 +112,10 @@ describe('the badge checksums', () => {
 })
 
 // The guard in a small DOM. happy-dom has no layout, so sizes are given.
-function page({ path: url = '/courses', mode = 'oss', api = { mode: 'oss' }, badge = true } = {}) {
+function page({ path: url = '/courses', mode = 'oss', api = { mode: 'oss' }, badge = true, framed = false } = {}) {
   const window = new Window({ url: `https://school.example${url}`, width: 1200, height: 800 })
   const { document } = window
+  if (framed) Object.defineProperty(window, 'top', { value: {} })
   if (mode) document.documentElement.setAttribute('data-lh-mode', mode)
   window.HTMLElement.prototype.getBoundingClientRect = function () {
     const shown = this.isConnected && window.getComputedStyle(this).display !== 'none'
@@ -236,7 +237,7 @@ describe('the badge guard', () => {
     expect(p.requests).toHaveLength(5)
   })
 
-  test.each(['/dash/courses', '/login', '/editor/course/x', '/board/x', '/embed/a/course/b', '/course/a/activity/b/edit', '/courses?chrome=none'])(
+  test.each(['/dash/courses', '/login', '/editor/course/x', '/board/x', '/embed/a/course/b', '/course/a/activity/b/edit'])(
     'leaves %s alone',
     async (url) => {
       const p = page({ badge: false, path: url })
@@ -245,7 +246,16 @@ describe('the badge guard', () => {
     },
   )
 
-  test.each(['/', '/boards', '/course/a/activity/b', '/newsletter'])('watches %s', async (url) => {
+  test('in a frame, watches the pages made to be framed', async () => {
+    const embedded = page({ badge: false, framed: true, path: '/course/a?x=1&chrome=none' })
+    await embedded.wait()
+    expect(embedded.copies()).toHaveLength(1)
+    const other = page({ badge: false, framed: true, path: '/course/a' })
+    await other.wait()
+    expect(other.copies()).toHaveLength(0)
+  })
+
+  test.each(['/', '/boards', '/course/a/activity/b', '/newsletter', '/courses?chrome=none'])('watches %s', async (url) => {
     const p = page({ badge: false, path: url })
     await p.wait()
     expect(p.copies()).toHaveLength(1)

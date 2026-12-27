@@ -30,6 +30,7 @@ import {
 } from '@services/api_tokens/api_tokens'
 import { getAPIUrl } from '@services/config/config'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
 import {
   Button,
   Chip,
@@ -146,7 +147,7 @@ const OrgEditAPIAccess: React.FC = () => {
   const [tokenRights, setTokenRights] = useState<APITokenRights>(getReadOnlyRights())
   const [rightsPreset, setRightsPreset] = useState<RightsPreset>('readonly')
 
-  const { data, isLoading } = useQuery<APIToken[]>({
+  const { data, isLoading, isLoadingError, error, refetch } = useQuery<APIToken[]>({
     queryKey: org?.id ? ['org', org.id, 'api-tokens'] : ['api-tokens-disabled'],
     queryFn: () => listAPITokens(org.id, access_token),
     enabled: !!(org?.id && access_token),
@@ -291,7 +292,7 @@ const OrgEditAPIAccess: React.FC = () => {
                     {t('dashboard.organization.api_access.api_tokens')}
                   </>
                 ),
-                count: isLoading ? undefined : activeCount,
+                count: data ? activeCount : undefined,
               },
               {
                 key: 'docs',
@@ -349,6 +350,10 @@ const OrgEditAPIAccess: React.FC = () => {
                     <div className="hidden sm:block h-6 w-28 bg-neutral-100 rounded-full" />
                   </div>
                 ))}
+              </div>
+            ) : isLoadingError ? (
+              <div className="lg:col-span-full">
+                <LoadError error={error} onRetry={() => refetch()} />
               </div>
             ) : tokens.length === 0 ? (
               <div className="lg:col-span-full">

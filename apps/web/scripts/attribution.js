@@ -34,7 +34,12 @@ const FILES = [
 ]
 
 const MOUNTS = [
-  { file: 'app/orgs/[orgslug]/(withmenu)/layout.tsx', contains: '<Watermark />' },
+  { file: 'app/orgs/[orgslug]/(withmenu)/layout.tsx', contains: '<Watermark chromeless={chromeless} />' },
+  {
+    file: 'app/embed/[orgslug]/course/[courseuuid]/activity/[activityid]/EmbedActivityClient.tsx',
+    contains: '(options.showLogo || brandingRequired)',
+  },
+  { file: 'components/Objects/Podcasts/PodcastEmbed.tsx', contains: '{brandsEmbeddedPages(plan) && (' },
   { file: 'app/layout.tsx', contains: 'attributionScript()' },
   { file: 'app/layout.tsx', contains: 'softwareNotice(deploymentMode)' },
   { file: 'components/Dashboard/Menus/SidebarFooter.tsx', contains: '{COPYRIGHT}' },
