@@ -6,8 +6,13 @@ Rate limits:
 - Signup: 10 attempts per hour per IP
 - Verification resend: 5 attempts per 5 minutes per email
 """
+import base64
+import hashlib
+import hmac
 import ipaddress
+import json
 import os
+import time
 from contextvars import ContextVar
 from typing import Literal, Optional, Tuple
 from fastapi import HTTPException, Request
@@ -48,44 +53,97 @@ def _trust_proxy_headers() -> bool:
     return value.strip().lower() not in ("false", "0", "no", "off")
 
 
+def _client_ip_from_headers(forwarded: Optional[str], real_ip: Optional[str]) -> Optional[str]:
+    """The visitor's address in an X-Forwarded-For / X-Real-IP pair, if any."""
+    if forwarded:
+        # Walk from the right, skipping our own proxy hops
+        for hop in reversed(forwarded.split(",")):
+            hop = hop.strip()
+            try:
+                ipaddress.ip_address(hop)
+            except ValueError:
+                break
+            if not _is_trusted_proxy(hop):
+                return hop
+
+    if real_ip:
+        real_ip = real_ip.strip()
+        try:
+            ipaddress.ip_address(real_ip)
+            return real_ip
+        except ValueError:
+            pass
+
+    return None
+
+
+# Set by the web app when it calls the API on a visitor's behalf (see
+# apps/web/lib/auth/clientAddress.ts). A proxy between the two servers replaces
+# X-Forwarded-For with the web server's own address but leaves this alone.
+CLIENT_ADDRESS_HEADER = "X-LearnHouse-Client-Address"
+_CLIENT_ADDRESS_KEY_CONTEXT = b"learnhouse/client-address/v1"
+_CLIENT_ADDRESS_MAX_AGE_SECONDS = 5 * 60
+
+
+def _signed_client_ip(request: Request) -> Optional[str]:
+    """The visitor's address as vouched for by our own web server, or None.
+
+    Anyone can send the header, so it only counts with a valid, recent
+    signature made with the key the two servers share (CLOUD_INTERNAL_KEY).
+    """
+    secret = os.environ.get("CLOUD_INTERNAL_KEY", "")
+    value = request.headers.get(CLIENT_ADDRESS_HEADER) if secret else None
+    if not value:
+        return None
+
+    body, _, signature = value.partition(".")
+    key = hmac.new(secret.encode(), _CLIENT_ADDRESS_KEY_CONTEXT, hashlib.sha256).digest()
+    digest = hmac.new(key, body.encode(), hashlib.sha256).digest()
+    expected = base64.urlsafe_b64encode(digest).rstrip(b"=")
+    if not hmac.compare_digest(signature.encode(), expected):
+        return None
+
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
+        age = time.time() - payload["iat"] / 1000
+        if abs(age) > _CLIENT_ADDRESS_MAX_AGE_SECONDS:
+            return None
+        return _client_ip_from_headers(payload["forwardedFor"], payload["realIp"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
 def get_client_ip(request: Request) -> str:
     """
     Extract client IP from request, considering proxy headers.
 
     Only trusts X-Forwarded-For/X-Real-IP when the direct connection
-    comes from a private/loopback address (i.e., a local reverse proxy).
+    comes from a private/loopback address (i.e., a local reverse proxy), or
+    when our own web server signed them.
     """
     # SECURITY: This trusts X-Forwarded-For only when the direct connection comes
     # from a private IP (assumed to be a trusted reverse proxy), and then only
     # the right-most entry that is not itself a trusted proxy: entries to the
     # left of that are client-supplied and trivially spoofable.
     # For self-hosted deployments without a reverse proxy, set
-    # LEARNHOUSE_SECURITY__TRUST_PROXY_HEADERS=false to disable this.
+    # LEARNHOUSE_SECURITY__TRUST_PROXY_HEADERS=false to disable this. It turns the
+    # signed copy off too: with no proxy in front, the web server only has
+    # what the visitor sent.
     direct_ip = request.client.host if request.client else None
 
-    # Only trust proxy headers if request comes from a local reverse proxy
-    if direct_ip and _trust_proxy_headers() and _is_trusted_proxy(direct_ip):
-        forwarded = request.headers.get("X-Forwarded-For")
-        if forwarded:
-            # Walk from the right, skipping our own proxy hops
-            for hop in reversed(forwarded.split(",")):
-                hop = hop.strip()
-                try:
-                    ipaddress.ip_address(hop)
-                except ValueError:
-                    break
-                if not _is_trusted_proxy(hop):
-                    return hop
+    if _trust_proxy_headers():
+        signed_ip = _signed_client_ip(request)
+        if signed_ip:
+            return signed_ip
 
-        # Check for real IP header
-        real_ip = request.headers.get("X-Real-IP")
-        if real_ip:
-            real_ip = real_ip.strip()
-            try:
-                ipaddress.ip_address(real_ip)
-                return real_ip
-            except ValueError:
-                pass
+        # Only trust proxy headers if request comes from a local reverse proxy
+        if direct_ip and _is_trusted_proxy(direct_ip):
+            forwarded_ip = _client_ip_from_headers(
+                request.headers.get("X-Forwarded-For"),
+                request.headers.get("X-Real-IP"),
+            )
+            if forwarded_ip:
+                return forwarded_ip
 
     # Fall back to direct client host
     if direct_ip:

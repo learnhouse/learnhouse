@@ -14,6 +14,7 @@ import { isLocalhost } from '@services/utils/ts/hostUtils'
 import { endReasonOf } from '@/lib/auth/impersonation'
 import { checkImpersonation, impersonationClaims } from '@/lib/auth/impersonationToken'
 import { noStore } from '@/lib/auth/noStore'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 
 const BACKEND_URL = getServerBackendUrl('http://localhost:1338')
 
@@ -284,6 +285,7 @@ async function proxyRequest(
     const value = request.headers.get(name)
     if (value) headers[name] = value
   }
+  Object.assign(headers, signedClientAddress(request.headers))
 
   // The host the browser is on. The backend can't see it through this proxy,
   // and needs it to hold a session signed in on an org's custom domain to that
