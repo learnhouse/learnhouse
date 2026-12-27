@@ -2424,7 +2424,10 @@ async def update_user_profile(
     user = await _get_user_in_org(user_id, token_user.org_id, db_session)
     await _check_token_can_edit_account(user, token_user.org_id, db_session)
 
-    if "email" in updates and updates["email"] is not None and updates["email"] != user.email:
+    # Another spelling of the same address is not a change, as in self-service.
+    new_email = updates.get("email")
+    email_changed = new_email is not None and new_email.strip().lower() != (user.email or "").strip().lower()
+    if email_changed:
         # Whoever receives the account's mail can reset its password, so a new
         # address is worth a session: same limits as minting one.
         await _check_token_can_impersonate(user, token_user, db_session)
@@ -2432,7 +2435,7 @@ async def update_user_profile(
         # could give this account another user's address in different case.
         existing = (await db_session.execute(
             select(User).where(
-                func.lower(User.email) == str(updates["email"]).strip().lower(),
+                func.lower(User.email) == new_email.strip().lower(),
                 User.id != user_id,
             )
         )).scalars().first()
@@ -2465,8 +2468,6 @@ async def update_user_profile(
         )
 
     # A new address must be re-verified, same as the self-service path.
-    new_email = updates.get("email")
-    email_changed = new_email is not None and new_email != user.email
     if email_changed:
         user.email_verified = False
         user.email_verified_at = None

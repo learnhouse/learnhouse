@@ -528,16 +528,21 @@ def imported_activity_metadata(meta) -> dict | None:
         out["thumbnail"] = {"filename": thumbnail["filename"]}
 
     captions = meta.get("captions")
-    if isinstance(captions, dict) and isinstance(captions.get("languages"), list):
-        out["captions"] = {**captions, "languages": [
+    if (isinstance(captions, dict) and captions.get("status") in ("ready", "partial")
+            and isinstance(captions.get("languages"), list)):
+        languages = [
             lang for lang in captions["languages"]
-            if isinstance(lang, dict)
+            if isinstance(lang, dict) and lang.get("status") == "ready"
             and isinstance(lang.get("code"), str)
             and _CAPTION_CODE_RE.match(lang["code"])
-        ]}
+        ]
+        if languages:
+            # Only the successful tracks of a partial job travel with the files.
+            out["captions"] = {**captions, "status": "ready", "languages": languages}
 
-    if isinstance(meta.get("chapters"), dict):
-        out["chapters"] = meta["chapters"]
+    chapters = meta.get("chapters")
+    if isinstance(chapters, dict) and chapters.get("status") == "ready":
+        out["chapters"] = chapters
 
     hls = meta.get("hls")
     if isinstance(hls, dict) and hls.get("status") in TERMINAL_STATUSES:
