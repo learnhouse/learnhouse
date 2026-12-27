@@ -33085,6 +33085,11 @@
       "load_more": "Load more"
     }
   },
+  "rich_text": {
+    "code": "Code",
+    "link": "Link",
+    "math": "Math (LaTeX)"
+  },
   "emoji_picker": {
     "title": "Emojis",
     "search": "Search emojis",
