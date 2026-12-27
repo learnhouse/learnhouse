@@ -74,7 +74,30 @@ lsof -i :80
 lsof -i :443
 ```
 
-Stop the conflicting service, or reconfigure LearnHouse to use a different port by re-running `npx learnhouse setup` (for example `npx learnhouse setup --ci --port 8080` on an existing install). Changing `HTTP_PORT` alone is not enough: the port is also part of the public URLs in `.env`.
+Stop the conflicting service, or move LearnHouse to another port. Changing `HTTP_PORT` alone is not enough: the port is also part of the public URLs in `.env`. Re-run the wizard on the same installation instead:
+
+```bash
+npx learnhouse setup
+```
+
+Give the same answers as the first time, including the optional features you use, and change only the port. Your data and secrets are kept.
+
+Without prompts, `--ci` needs `--port` and the admin password. Pass the same name, domain, organization and admin email as the first time too, and `--channel dev` if you use the dev channel:
+
+```bash
+npx learnhouse setup --ci \
+  --name default \
+  --domain learn.yourdomain.com \
+  --org-name "Your Organization" \
+  --org-slug your-organization \
+  --admin-email admin@yourdomain.com \
+  --admin-password 'your-admin-password' \
+  --port 8080
+```
+
+`--ci` keeps your AI, email, S3 and Google sign-in settings. The password is only used when the first admin account is created, so this does not change your existing one.
+
+With automatic SSL, Caddy always needs port 80, so stop the conflicting service instead.
 
 ## Storage Permission Errors
 
@@ -96,7 +119,7 @@ Stop the conflicting service, or reconfigure LearnHouse to use a different port 
 **Symptoms:** Users cannot log in, or sessions expire immediately.
 
 - Verify `LEARNHOUSE_AUTH_JWT_SECRET_KEY` is set (at least 32 characters) and has not changed. Changing it signs every user out.
-- Verify `LEARNHOUSE_COOKIE_DOMAIN` matches your actual domain. An incorrect cookie domain prevents authentication from working.
+- Open LearnHouse on the exact hostname in `LEARNHOUSE_DOMAIN`. Sessions belong to one hostname, so signing in on `www.example.com` does not sign you in on `example.com`. See [www and other hostnames](/self-hosting/configuration/ssl#www-and-other-hostnames).
 - If using SSL, make sure the public URLs in `.env` (`NEXT_PUBLIC_LEARNHOUSE_API_URL`, `NEXT_PUBLIC_LEARNHOUSE_BACKEND_URL`, `NEXTAUTH_URL`) use `https://`, and that `NEXT_PUBLIC_LEARNHOUSE_HTTPS` is set to `true`.
 - Users who don't open LearnHouse for 30 days must sign in again. Change this with `LEARNHOUSE_AUTH_REFRESH_TOKEN_DAYS`.
 

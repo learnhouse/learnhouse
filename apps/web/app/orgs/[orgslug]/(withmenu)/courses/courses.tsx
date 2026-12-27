@@ -25,6 +25,8 @@ import { useCourses } from '@/hooks/queries/useCourses'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import CatalogPagination, { useCatalogPagination } from '@components/Objects/Catalog/CatalogPagination'
 import ListShortcuts from '@components/Objects/Shortcuts/ListShortcuts'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
+import { Panel } from '@/design'
 import { asArray } from '@services/utils/ts/requests'
 import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { withNextParam } from '@/lib/auth/nextParam'
@@ -55,16 +57,23 @@ function Courses(props: CourseProps) {
   // The member's required training per course (EE; empty otherwise).
   const required = useRequiredTrainingMap()
   const [languageFilter, setLanguageFilter] = useState('')
-  const { data: coursesData, isLoading: coursesQueryLoading } = useCourses(orgslug, {
+  const coursesQuery = useCourses(orgslug, {
     lang: contentLang.lang || undefined,
     enabled: contentLang.ready,
   })
-  const { data: languageCourses, isLoading: languageLoading } = useCourses(orgslug, {
+  const { data: coursesData } = coursesQuery
+  const languageQuery = useCourses(orgslug, {
     lang: contentLang.lang || undefined,
     language: languageFilter || undefined,
     enabled: contentLang.ready && !!languageFilter,
   })
-  const coursesLoading = coursesQueryLoading || (!contentLang.ready && !coursesData)
+  const { data: languageCourses, isLoading: languageLoading } = languageQuery
+  const coursesLoading = coursesQuery.isLoading || (!contentLang.ready && !coursesData)
+  // The list on screen could not be loaded (not: it is empty). A signed-out
+  // visitor who is refused gets the sign-in prompt further down instead.
+  const failedQuery = [coursesQuery, languageQuery].find((q) => q.isLoadingError)
+  const refused = [401, 403].includes((failedQuery?.error as any)?.status)
+  const loadFailed = !!failedQuery && (isAuthenticated || !refused)
 
   const baseCourses: any[] = useMemo(() => (Array.isArray(coursesData) ? coursesData : []), [coursesData])
   // Languages offered by the loaded courses (default + published translations).
@@ -362,7 +371,12 @@ function Courses(props: CourseProps) {
                 )}
               </div>
             ))}
-            {filteredCourses.length === 0 && (searchQuery || languageFilter) && baseCourses.length > 0 && (
+            {failedQuery && loadFailed && (
+              <Panel className="col-span-full">
+                <LoadError error={failedQuery.error} onRetry={() => failedQuery.refetch()} />
+              </Panel>
+            )}
+            {filteredCourses.length === 0 && (searchQuery || languageFilter) && baseCourses.length > 0 && !loadFailed && (
               <div className="col-span-full flex flex-col justify-center items-center py-12 px-4">
                 <Search className="w-12 h-12 text-gray-300 mb-4" />
                 <h2 className="text-xl font-semibold text-gray-600 mb-2">
@@ -373,7 +387,7 @@ function Courses(props: CourseProps) {
                 </p>
               </div>
             )}
-            {baseCourses.length === 0 && !searchQuery && (
+            {baseCourses.length === 0 && !searchQuery && !loadFailed && (
               <div className="col-span-full flex flex-col justify-center items-center py-12 px-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50/30">
                 <div className="p-4 bg-white rounded-full nice-shadow mb-4">
                   {isAuthenticated ? (

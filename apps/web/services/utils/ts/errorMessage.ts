@@ -15,6 +15,7 @@ const ERROR_CODE_KEYS: Record<string, string> = {
   INVITE_REQUIRED: 'auth.errors.invite_required',
   INVITE_EMAIL_MISMATCH: 'auth.errors.invite_email_mismatch',
   INVITE_VERIFY_EMAIL: 'auth.errors.invite_verify_email',
+  INVITE_SET_PASSWORD: 'auth.errors.invite_set_password',
 }
 
 // Labels for the field names the API reports in `invalid_fields`.

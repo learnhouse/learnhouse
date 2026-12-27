@@ -12,6 +12,12 @@ from fastapi import HTTPException
 from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
+from src.db.courses.assignments import (
+    Assignment,
+    AssignmentTask,
+    AssignmentTaskTypeEnum,
+    GradingTypeEnum,
+)
 from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.courses import Course
 from src.db.paths import (
@@ -105,6 +111,37 @@ async def _complete(db, org, course: Course, user_id: int) -> None:
             update_date="2026-01-01",
         )
     )
+    await db.commit()
+
+
+async def _add_assignment(db, org, course: Course, *, published: bool) -> None:
+    """A graded assignment nobody has handed in, on its own activity."""
+    now = str(datetime.now())
+    where = {"org_id": org.id, "course_id": course.id, "creation_date": now, "update_date": now}
+    activity = Activity(
+        id=course.id + 500,
+        name="Assignment",
+        activity_type=ActivityTypeEnum.TYPE_ASSIGNMENT,
+        activity_sub_type=ActivitySubTypeEnum.SUBTYPE_ASSIGNMENT_ANY,
+        content={},
+        published=published,
+        activity_uuid=f"activity_a{course.id}",
+        **where,
+    )
+    db.add(activity)
+    await db.commit()
+    where.update(chapter_id=1, activity_id=activity.id)
+    assignment = Assignment(
+        title="Assignment", description="", published=published,
+        grading_type=GradingTypeEnum.NUMERIC, assignment_uuid=f"assignment_a{course.id}", **where,
+    )
+    db.add_all([ChapterActivity(order=2, **where), assignment])
+    await db.commit()
+    db.add(AssignmentTask(
+        title="Q", description="", hint="", contents={}, max_grade_value=100,
+        assignment_type=AssignmentTaskTypeEnum.SHORT_ANSWER, assignment_id=assignment.id,
+        assignment_task_uuid=f"assignmenttask_a{course.id}", **where,
+    ))
     await db.commit()
 
 
@@ -346,6 +383,26 @@ class TestCompletion:
         view = await svc.enroll_in_path(None, read.path_uuid, regular_user, db)
         assert view.progress.completed and view.progress.certificate_uuid is None
         assert (await db.execute(select(PathEnrollment))).scalars().one().completed_at
+
+    async def test_draft_assignment_does_not_hold_back_the_path(self, db, org, admin_user, regular_user):
+        a = await _course(db, org, 1)
+        await _add_assignment(db, org, a, published=False)
+        await _complete(db, org, a, regular_user.id)
+        read = await _path(db, org, admin_user, [(a, True)], certificate_enabled=True)
+        view = await svc.enroll_in_path(None, read.path_uuid, regular_user, db)
+        assert view.progress.completed and view.progress.certificate_uuid
+
+    async def test_published_unpassed_assignment_holds_back_the_path(self, db, org, admin_user, regular_user):
+        a = await _course(db, org, 1)
+        await _add_assignment(db, org, a, published=True)
+        await _complete(db, org, a, regular_user.id)
+        step = (await db.execute(select(TrailStep))).scalars().one()
+        db.add(TrailStep(**step.model_dump(exclude={"id", "activity_id"}), activity_id=a.id + 500))
+        await db.commit()
+        read = await _path(db, org, admin_user, [(a, True)], certificate_enabled=True)
+        view = await svc.enroll_in_path(None, read.path_uuid, regular_user, db)
+        assert view.courses[0].progress == 100
+        assert not view.progress.completed and view.progress.certificate_uuid is None
 
     async def test_not_enrolled_learner_gets_nothing(self, db, org, admin_user, regular_user):
         a = await _course(db, org, 1)

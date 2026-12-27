@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
-import type { Socket } from 'node:net'
+import { isIP, type Socket } from 'node:net'
 
 // Hocuspocus queues every message a socket sends before it authenticates, and
 // websocket upgrades never pass through onRequest. This guards the upgrade
@@ -42,12 +42,23 @@ export function createRateLimiter(windowMs: number, max: number) {
 }
 
 export function clientIp(request: IncomingMessage, trustProxy: boolean): string {
-  // Only read x-forwarded-for behind a trusted proxy; otherwise a client can
-  // spoof the header to rotate through unlimited buckets.
-  const forwarded = trustProxy
-    ? (request.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim()
-    : undefined
-  return forwarded || request.socket.remoteAddress || 'unknown'
+  // Only read x-forwarded-for behind a trusted proxy, and then from the right:
+  // each proxy appends the peer it saw, so what stands to the left of the first
+  // address that is not one of our own hops was written by the client, who
+  // could otherwise rotate through unlimited buckets.
+  if (trustProxy) {
+    const hops = String(request.headers['x-forwarded-for'] ?? '').split(',').map((hop) => hop.trim())
+    let client: string | undefined
+    for (const hop of hops.reverse()) {
+      if (!isIP(hop)) break
+      client = hop
+      if (!isPrivateAddress(hop)) break
+    }
+    // Private all the way: an install on a local network, where the furthest
+    // hop is the person and the nearer ones are proxies everyone shares.
+    if (client) return client
+  }
+  return request.socket.remoteAddress || 'unknown'
 }
 
 const PRIVATE_ADDRESS =

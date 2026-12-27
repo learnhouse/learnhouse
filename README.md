@@ -231,4 +231,6 @@ Found a security issue? Please email **security@learnhouse.app** instead of open
 
 LearnHouse is licensed under [AGPL-3.0](LICENSE). The packages in [`packages/`](packages) are MIT.
 
+© 2022–present LearnHouse, Inc. See [NOTICE](NOTICE).
+
 Made with care by [@swve](https://github.com/swve) and contributors since 2022 💜

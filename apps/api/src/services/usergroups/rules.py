@@ -34,6 +34,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
+from src.services.orgs.signup_fields import get_org_signup_fields
 from src.services.usergroups.common import parse_when, utcnow
 from src.services.usergroups.membership import org_member_ids
 
@@ -133,6 +134,22 @@ def validate_rules(rules: Any) -> dict:
     return {"match": match, "conditions": clean}
 
 
+async def _require_signup_fields(db: AsyncSession, org_id: int, keys: set[str]) -> None:
+    # A retired question invalidates the rule. Matching nobody would remove
+    # everyone on the next sync (or add everyone if the rule is negated).
+    if keys:
+        missing = keys - {f.key for f in await get_org_signup_fields(org_id, db)}
+        if missing:
+            raise _bad(f"Unknown signup field: {min(missing)}")
+
+
+async def validate_for_save(db: AsyncSession, org_id: int, rules: Any) -> dict:
+    clean = validate_rules(rules)
+    keys = {c["key"] for c in clean["conditions"] if c["type"] == "signup_field"}
+    await _require_signup_fields(db, org_id, keys)
+    return clean
+
+
 # ── condition sets ──────────────────────────────────────────────────────
 
 
@@ -219,6 +236,9 @@ async def condition_set(db: AsyncSession, org_id: int, c: dict, members: set[int
         ))).scalars().all())
     if kind == "signup_field":
         key, value = c["key"], str(c.get("value") or "").strip().lower()
+        # Answers live on the account, next to those given to other orgs: only
+        # a field this org asks for may be read.
+        await _require_signup_fields(db, org_id, {key})
         rows = (await db.execute(select(User.id, User.extra_metadata).where(User.id.in_(list(members))))).all() if members else []  # type: ignore[union-attr]
         out = set()
         for uid, meta in rows:

@@ -16,12 +16,13 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from sqlmodel import select
+from sqlmodel import and_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.messaging import Agent, Conversation, ConversationMember, Message, MessagingProfile
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
+from src.db.user_organizations import UserOrganization
 from src.db.users import User
 
 logger = logging.getLogger(__name__)
@@ -96,6 +97,11 @@ async def run_unread_emails(db: AsyncSession, now: Optional[datetime] = None) ->
         select(ConversationMember, Message, Conversation)
         .join(Message, Message.conversation_id == ConversationMember.conversation_id)
         .join(Conversation, Conversation.id == Message.conversation_id)
+        # Someone who left the org no longer receives what is said in it.
+        .join(UserOrganization, and_(
+            UserOrganization.user_id == ConversationMember.user_id,
+            UserOrganization.org_id == Conversation.org_id,
+        ))
         .where(
             Message.creation_date >= earliest,
             Message.creation_date <= latest,
