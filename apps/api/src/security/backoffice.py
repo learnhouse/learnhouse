@@ -1,3 +1,4 @@
+import contextlib
 import contextvars
 import logging
 from typing import Optional
@@ -77,6 +78,17 @@ def block_backoffice_org_bypass(user_id: int, path: str) -> None:
     if is_backoffice_console_path(path):
         return
     _org_bypass_blocked_for.set(user_id)
+
+
+@contextlib.contextmanager
+def org_bypass_blocked(user_id: int):
+    """The same for work done on someone's behalf outside their own request
+    (what may this person see?), without touching the caller's own state."""
+    token = _org_bypass_blocked_for.set(user_id)
+    try:
+        yield
+    finally:
+        _org_bypass_blocked_for.reset(token)
 
 
 def backoffice_org_bypass_blocked(user_id: Optional[int]) -> bool:

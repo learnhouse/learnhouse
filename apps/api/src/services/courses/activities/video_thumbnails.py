@@ -26,6 +26,7 @@ from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
 from src.security.rbac import AccessAction, check_resource_access
+from src.services.ai.rag.formats import is_safe_file_name
 from src.services.utils.upload_content import upload_file
 
 # Posters are shown at player size; anything bigger is wasted bandwidth.
@@ -41,7 +42,9 @@ def thumbnail_filename(activity: Activity) -> str | None:
     """The activity's thumbnail file name, if it has one."""
     meta = activity.extra_metadata if isinstance(activity.extra_metadata, dict) else {}
     thumb = meta.get("thumbnail")
-    if isinstance(thumb, dict) and isinstance(thumb.get("filename"), str) and thumb["filename"]:
+    # A bare file name only: it is joined to the thumbnails folder and the old
+    # file is deleted, so a stored path must never lead anywhere else.
+    if isinstance(thumb, dict) and is_safe_file_name(thumb.get("filename")):
         return thumb["filename"]
     return None
 

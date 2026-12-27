@@ -89,7 +89,11 @@ export function legacyBackofficeRest(pathname: string): string | null {
   return null
 }
 
-const abs = (path: string, base: string) => new URL(path, base).toString()
+function abs(path: string, base: string): string {
+  const origin = new URL(base).origin
+  const destination = new URL(path, origin)
+  return destination.origin === origin ? destination.toString() : new URL('/', origin).toString()
+}
 
 // SEO: canonicalize mixed-case top-level route names (/Login → /login). Scoped
 // to KNOWN static routes only so it never lowercases data-bearing segments
@@ -422,19 +426,18 @@ export async function decideRoute(
     // raw string: this is an open-redirect sink, and a prefix test lets through
     // anything the URL parser later normalises into another origin ("//evil",
     // "/\evil", encoded control characters). Only the path survives.
-    let dest = '/'
+    let redirectUrl = new URL('/', baseOrigin)
     if (rawNext) {
       try {
         const candidate = new URL(rawNext, baseOrigin)
         if (candidate.origin === baseOrigin) {
-          dest = `${candidate.pathname}${candidate.search}${candidate.hash}`
+          redirectUrl = candidate
         }
       } catch {
         // Unparseable; fall back to the root.
       }
     }
 
-    const redirectUrl = new URL(dest, base)
     const remaining = params.toString()
     if (remaining) {
       redirectUrl.search = redirectUrl.search ? `${redirectUrl.search}&${remaining}` : remaining

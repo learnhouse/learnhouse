@@ -461,6 +461,9 @@ async def api_accept_invite(
     current_user: PublicUser = Depends(get_current_user),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> dict:
+    # Joining an org is the person's own call: never an LMS, embed or
+    # API-token session's (same rule as accepting an invitation link).
+    refuse_lms_session()
     user_id = resolve_acting_user_id(current_user)
     enforce_limit("invite", user_id)
     return await invite_service.accept_invite(request, db_session, user_id, org_uuid)

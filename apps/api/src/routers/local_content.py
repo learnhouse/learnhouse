@@ -153,6 +153,7 @@ async def _check_content_access(
     - orgs/{uuid}/courses/{uuid}/{file}                → course metadata (public)
     - orgs/{uuid}/courses/{uuid}/{other}/...           → denied (e.g. SCORM)
     - orgs/{uuid}/podcasts/{uuid}/episodes/{uuid}/...  → check podcast access
+    - orgs/{uuid}/live_sessions/{uuid}/recordings/...  → check session access
     - orgs/{uuid}/...                                  → org-level (public)
     """
     parts = split_content_path(file_path)
@@ -209,6 +210,16 @@ async def _check_content_access(
         await _verify_episode_access(
             parts[1], parts[3], parts[5], current_user, db_session, request
         )
+        return False
+
+    # Live session recordings: for whoever may open the session, or the lesson
+    # that replays it.
+    if len(parts) >= 5 and parts[0] == 'orgs' and parts[2] == 'live_sessions' and parts[4] == 'recordings':
+        if len(parts) != 6:
+            raise HTTPException(status_code=404, detail="File not found")
+        from src.core.ee_hooks import require_ee_live_recording_access
+
+        await require_ee_live_recording_access(request, db_session, current_user, parts[3], parts[5])
         return False
 
     # Library media content: enforce the media's (folder-aware) access. Closes

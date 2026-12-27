@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlmodel import select
 
+from src.core.ee_hooks import is_ee_resource_locked, require_ee_resource_paid_access
 from src.db.communities.communities import Community, CommunityCreate, CommunityUpdate
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion, DiscussionUpdate
@@ -164,6 +165,21 @@ async def _visible_community_ids(ctx: ToolContext):
     ):
         return everything
     return accessible_community_ids_select(ctx.org.id, user_id)
+
+
+async def _locked_community_ids(ctx: ToolContext, visible) -> list[int]:
+    """Among ``visible``, the communities sold to members which the caller has
+    not bought: their name shows, what is posted in them does not."""
+    rows = (
+        await ctx.db_session.execute(
+            select(Community.id, Community.community_uuid).where(Community.id.in_(visible))
+        )
+    ).all()
+    return [
+        community_id
+        for community_id, community_uuid in rows
+        if await is_ee_resource_locked(ctx.request, ctx.db_session, ctx.user, community_uuid)
+    ]
 
 
 async def _discussion_items(ctx: ToolContext, discussions: list[Discussion]) -> list[dict]:
@@ -367,7 +383,9 @@ async def _get_community(ctx: ToolContext, p: GetCommunityParams):
     # The service checks read access and decides who sees the word list.
     community = await get_community(ctx.request, row.community_uuid, ctx.user, ctx.db_session)
     courses = await _course_refs(ctx, {row.course_id})
-    recent = (
+    # A sold community still shows its name and description, not its posts.
+    locked = await is_ee_resource_locked(ctx.request, ctx.db_session, ctx.user, row.community_uuid)
+    recent = [] if locked else (
         await ctx.db_session.execute(
             select(Discussion)
             .where(Discussion.community_id == row.id)
@@ -493,9 +511,16 @@ async def _list_discussions(ctx: ToolContext, p: ListDiscussionsParams):
         await check_resource_access(
             ctx.request, ctx.db_session, ctx.user, community.community_uuid, AccessAction.READ
         )
+        await require_ee_resource_paid_access(
+            ctx.request, ctx.db_session, ctx.user, community.community_uuid
+        )
         conditions.append(Discussion.community_id == community.id)
     else:
-        conditions.append(Discussion.community_id.in_(await _visible_community_ids(ctx)))
+        visible = await _visible_community_ids(ctx)
+        conditions.append(Discussion.community_id.in_(visible))
+        locked = await _locked_community_ids(ctx, visible)
+        if locked:
+            conditions.append(Discussion.community_id.not_in(locked))
     if p.label:
         conditions.append(Discussion.label == p.label)
     if p.pinned is not None:
