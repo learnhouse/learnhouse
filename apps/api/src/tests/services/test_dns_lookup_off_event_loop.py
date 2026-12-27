@@ -23,6 +23,7 @@ from src.services.utils import link_preview
 from src.services.webhooks import dispatch, webhooks
 
 _PUBLIC_ADDRESS = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
+_SLOW_HOSTS = {"example.com", "learn.example.com", "slow.example.com", "txt.example.com"}
 _REAL_ASYNC_CLIENT = httpx.AsyncClient
 _REAL_GETADDRINFO = socket.getaddrinfo
 
@@ -41,7 +42,7 @@ async def slow_dns():
         return True
 
     def lookup(host, *args, **kwargs):
-        if not str(host).endswith("example.com"):
+        if host not in _SLOW_HOSTS:
             return _REAL_GETADDRINFO(host, *args, **kwargs)
         pending = asyncio.run_coroutine_threadsafe(other_request(), loop)
         try:
