@@ -17,6 +17,7 @@ from src.routers import nudges as nudges_router_module
 from src.routers import stream
 from src.routers import seo as seo_router_module
 from src.routers import api_tokens
+from src.routers import mcp_oauth
 from src.routers import calendar as calendar_router_module
 from src.routers import notifications as notifications_router_module
 from src.routers import moderation as moderation_router_module
@@ -151,6 +152,7 @@ v1_router.include_router(
     tags=["api-tokens"],
     dependencies=[Depends(require_authenticated_user), Depends(require_plan("pro", "API Access", feature="api_tokens"))]
 )
+v1_router.include_router(mcp_oauth.router, prefix="/mcp", tags=["mcp"])
 v1_router.include_router(
     webhooks.router,
     prefix="/orgs",
@@ -409,6 +411,12 @@ v1_router.include_router(
 
 # Register EE Routers if available
 register_ee_routers(v1_router)
+
+# Tools API: every token-callable agent tool (EE ones included, so after the
+# EE routers) as POST /api/v1/tools/{name}, in the API token OpenAPI spec.
+from src.routers.tools_api import register_tool_routes  # noqa: E402
+
+register_tool_routes(v1_router)
 
 v1_router.include_router(
     health.router,

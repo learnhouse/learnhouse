@@ -73,12 +73,15 @@ def register_ee_routers(v1_router):
     if hooks and hasattr(hooks, "register_routers"):
         hooks.register_routers(v1_router)
 
-def register_ee_mcp(app):
-    """Let EE mount its MCP servers and the sign-in they use. Called only when
-    MCP is enabled; nothing is mounted without EE."""
+def register_ee_platform_mcp(app):
+    """Let EE mount the platform (backoffice) MCP server at /mcp/platform.
+    Called only when MCP is enabled; nothing is mounted without EE."""
     hooks = get_ee_hooks()
-    if hooks and hasattr(hooks, "register_mcp"):
-        hooks.register_mcp(app)
+    if hooks and hasattr(hooks, "register_platform_mcp"):
+        try:
+            hooks.register_platform_mcp(app)
+        except Exception as e:
+            logger.error(f"Failed to mount the platform MCP server: {e}")
 
 def register_ee_cli(cli):
     """Let EE add its commands to the CLI."""
@@ -427,14 +430,3 @@ async def notify_ee_course_completed(request, user_id: int, course_id: int, db_s
     paths = get_ee_module("ee.services.paths.paths")
     if paths is not None:
         await paths.check_paths_for_completed_course(request, user_id, course_id, db_session)
-
-
-async def revoke_ee_app_grants(db_session, user_id: int, org_id: int | None = None) -> int:
-    """Disconnect the outside apps a member connected, from one org or
-    everywhere. The caller commits. 0 without EE, where none can connect."""
-    if not is_ee_available():
-        return 0
-    # Imported directly: a failure here must reach the caller, never read as
-    # "nothing was connected".
-    oauth = importlib.import_module("ee.services.mcp.oauth")
-    return await oauth.revoke_member_grants(db_session, user_id, org_id)

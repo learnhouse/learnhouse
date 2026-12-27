@@ -24,7 +24,7 @@ async def test_saving_content_without_a_search_index_does_nothing(db):
 
 async def test_learner_progress_and_access_changes_reach_nobody(db):
     with patch.object(ee_hooks, "get_ee_hooks", return_value=None):
-        ee_hooks.register_ee_mcp(object())
+        ee_hooks.register_ee_platform_mcp(object())
         ee_hooks.register_ee_cli(object())
 
 

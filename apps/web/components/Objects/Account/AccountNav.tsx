@@ -6,18 +6,17 @@ import { Bell, CircleHalf, IconContext, Notepad, Plugs, Receipt, ShieldCheck, Us
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import UserAvatar from '@components/Objects/UserAvatar'
 import { getUriWithOrg } from '@services/config/config'
-import { isFeatureAvailable } from '@services/plans/plans'
 
 export type AccountSection = 'general' | 'security' | 'notifications' | 'appearance' | 'notes' | 'purchases' | 'ai-apps'
 
-export const ACCOUNT_SECTIONS: { id: AccountSection; icon: React.ElementType; labelKey: string; feature?: string }[] = [
+export const ACCOUNT_SECTIONS: { id: AccountSection; icon: React.ElementType; labelKey: string }[] = [
   { id: 'general', icon: UserCircle, labelKey: 'account.profile' },
   { id: 'security', icon: ShieldCheck, labelKey: 'account.security' },
   { id: 'notifications', icon: Bell, labelKey: 'notifications.title' },
   { id: 'appearance', icon: CircleHalf, labelKey: 'account.appearance' },
   { id: 'notes', icon: Notepad, labelKey: 'notes.title' },
   { id: 'purchases', icon: Receipt, labelKey: 'account.purchases' },
-  { id: 'ai-apps', icon: Plugs, labelKey: 'account.ai_apps', feature: 'mcp' },
+  { id: 'ai-apps', icon: Plugs, labelKey: 'account.ai_apps' },
 ]
 
 // Tab and nav icons use Phosphor's duotone (semi-filled) weight.
@@ -30,7 +29,6 @@ const DUOTONE = { weight: 'duotone' as const }
  */
 export function AccountNav({ orgslug, current }: { orgslug: string; current: AccountSection }) {
   const { t } = useTranslation()
-  const sections = ACCOUNT_SECTIONS.filter((s) => !s.feature || isFeatureAvailable(s.feature))
   const session = useLHSession() as any
   const user = session?.data?.user
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ')
@@ -61,7 +59,7 @@ export function AccountNav({ orgslug, current }: { orgslug: string; current: Acc
           </div>
         </div>
         <nav aria-label={t('account.title')} className="flex flex-col gap-0.5">
-          {sections.map(({ id, icon: Icon, labelKey }) => {
+          {ACCOUNT_SECTIONS.map(({ id, icon: Icon, labelKey }) => {
             const active = id === current
             return (
               <Link
@@ -85,7 +83,7 @@ export function AccountNav({ orgslug, current }: { orgslug: string; current: Acc
       {/* Phone: underlined row, scrolls inside itself */}
       <nav aria-label={t('account.title')} className="md:hidden -mx-4 px-4 sm:-mx-6 sm:px-6 border-b border-neutral-200">
         <div ref={rowRef} className="flex gap-5 overflow-x-auto scrollbar-hide">
-          {sections.map(({ id, icon: Icon, labelKey }) => {
+          {ACCOUNT_SECTIONS.map(({ id, icon: Icon, labelKey }) => {
             const active = id === current
             return (
               <Link

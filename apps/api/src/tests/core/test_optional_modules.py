@@ -6,8 +6,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
-import pytest
-
 from src.core import ee_hooks
 from src.db.messaging import Conversation, Message
 from src.services import content_index
@@ -51,19 +49,6 @@ def test_the_cli_can_be_extended():
     with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
         ee_hooks.register_ee_cli("cli")
     hooks.register_cli.assert_called_once_with("cli")
-
-
-async def test_disconnecting_apps_never_reads_a_failure_as_nothing_connected(db, monkeypatch):
-    monkeypatch.setattr("src.core.ee_hooks.is_ee_available", lambda: False)
-    assert await ee_hooks.revoke_ee_app_grants(db, 1) == 0
-
-    monkeypatch.setattr("src.core.ee_hooks.is_ee_available", lambda: True)
-    oauth = SimpleNamespace(revoke_member_grants=AsyncMock(return_value=2))
-    with patch("src.core.ee_hooks.importlib.import_module", return_value=oauth):
-        assert await ee_hooks.revoke_ee_app_grants(db, 1, 4) == 2
-    with patch("src.core.ee_hooks.importlib.import_module", side_effect=ImportError("broken")):
-        with pytest.raises(ImportError):
-            await ee_hooks.revoke_ee_app_grants(db, 1)
 
 
 # ── search index ────────────────────────────────────────────────────────

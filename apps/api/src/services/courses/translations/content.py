@@ -102,7 +102,6 @@ TEXT_ATTRS: dict[str, tuple[str, ...]] = {
     # translated, symbols ("$", "%") are skipped as having no words.
     "statHighlights": ("items.*.label", "items.*.description", "items.*.prefix", "items.*.suffix"),
     **{n.name: n.text_attrs for n in content_nodes.nodes() if n.text_attrs},
-    **(_exercises.TRANSLATED_ATTRS if _exercises is not None else {}),
     "gallery": ("images.*.caption", "images.*.alt"),
     "imageCompare": ("before.label", "before.alt", "after.label", "after.alt"),
     "fileCard": ("name", "description"),

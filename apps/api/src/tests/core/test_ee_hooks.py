@@ -114,16 +114,12 @@ def test_notify_course_content_changed_never_raises():
         ee_hooks.notify_ee_course_content_changed(7)
 
 
-def test_register_ee_mcp_mounts_through_ee():
-    hooks = SimpleNamespace(register_mcp=MagicMock())
+def test_the_platform_mcp_server_mounts_through_ee():
+    hooks = MagicMock()
     app = object()
-    with patch.object(ee_hooks, "get_ee_hooks", return_value=hooks):
-        ee_hooks.register_ee_mcp(app)
-    hooks.register_mcp.assert_called_once_with(app)
-
-
-def test_register_ee_mcp_without_ee():
-    with patch.object(ee_hooks, "get_ee_hooks", return_value=None):
-        ee_hooks.register_ee_mcp(object())
-    with patch.object(ee_hooks, "get_ee_hooks", return_value=SimpleNamespace()):
-        ee_hooks.register_ee_mcp(object())
+    with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
+        ee_hooks.register_ee_platform_mcp(app)
+        hooks.register_platform_mcp.assert_called_once_with(app)
+        # A server that fails to mount must not stop the API.
+        hooks.register_platform_mcp.side_effect = RuntimeError("boom")
+        ee_hooks.register_ee_platform_mcp(app)

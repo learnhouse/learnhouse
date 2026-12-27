@@ -215,3 +215,16 @@ def test_now_is_iso():
     from src.services.courses.activities.comments import _now
 
     assert datetime.fromisoformat(_now()).tzinfo is not None
+
+
+class TestAgentTools:
+    def test_agent_loadable_check_accepts_kept_marks(self):
+        from src.services.ai.tools import doc_ops as d
+
+        d.check_loadable(commented_doc())  # an existing commented page stays editable
+
+    def test_agent_cannot_author_comment_marks(self):
+        from src.services.ai.tools import doc_ops as d
+
+        node = {"type": "paragraph", "content": [{"type": "text", "text": "x", "marks": [_comment("t")]}]}
+        assert any("comment" in p for p in d.strict_problems(node))

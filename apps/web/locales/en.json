@@ -11553,11 +11553,9 @@
       "home": {
         "page_title": "Developers",
         "page_subtitle": "API tokens, AI apps, webhooks and integrations for this organization",
-        "page_subtitle_basic": "API tokens, webhooks and integrations for this organization",
         "eyebrow": "Developers",
         "hero_title": "Build on LearnHouse",
         "hero_subtitle": "Use the REST API, connect AI apps over MCP and react to events with webhooks. Everything you need to get started is on this page.",
-        "hero_subtitle_basic": "Use the REST API and react to events with webhooks. Everything you need to get started is on this page.",
         "create_token": "Create an API token",
         "read_docs": "Read the docs",
         "api_reference": "API reference",

@@ -11,8 +11,7 @@ import AccountSecurity from '@components/Objects/Account/subpages/AccountSecurit
 import AccountNotes from '@components/Objects/Account/subpages/AccountNotes'
 import UserProfileBuilder from '@components/Dashboard/Pages/UserAccount/UserProfile/UserProfileBuilder'
 import AccountPurchases from '@ee/components/Payments/AccountPurchases'
-import OrgEditMCP from '@ee/components/Dashboard/Pages/Org/OrgEditMCP/OrgEditMCP'
-import { isFeatureAvailable } from '@services/plans/plans'
+import OrgEditMCP from '@components/Dashboard/Pages/Org/OrgEditMCP/OrgEditMCP'
 import { Panel, SubTabPanel, SubTabs, useSubTab } from '@/design'
 import { ThemeChoice } from '@components/Objects/Theme/ThemeSwitch'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
@@ -97,7 +96,7 @@ const AccountClient = ({ orgslug, org_id, subpage }: AccountClientProps) => {
   }, [subpage])
 
   const section: AccountSection =
-    subpage === 'security' || subpage === 'notifications' || subpage === 'appearance' || subpage === 'notes' || subpage === 'purchases' || (subpage === 'ai-apps' && isFeatureAvailable('mcp')) ? subpage : 'general'
+    subpage === 'security' || subpage === 'notifications' || subpage === 'appearance' || subpage === 'notes' || subpage === 'purchases' || subpage === 'ai-apps' ? subpage : 'general'
 
   const renderSection = () => {
     switch (section) {

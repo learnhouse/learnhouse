@@ -389,3 +389,18 @@ async def test_edition_settings_need_the_enterprise_edition(client, db, org, qui
     assert "ee" not in (await _stored(db, org)).get("admin_toggles", {}).get("ai", {})
 
 
+async def test_org_tool_reads_and_writes_ai_settings(db, org, admin_user, mock_request, quiet):
+    from src.services.ai.tools import org as org_tools
+
+    await _config(db, org, _v2({"features": {"voice": False}, "monthly_credit_cap": 7}))
+    state = org_tools._ai_state(await _stored(db, org), org.id)
+    assert state["features"]["content"]["voice"] is False and state["monthly_credit_cap"] == 7
+    assert state["copilot_enabled"] is True
+
+    ctx = SimpleNamespace(org=SimpleNamespace(id=org.id), user=admin_user, db_session=db, request=mock_request)
+    params = org_tools.AiSettings(section="ai", copilot_enabled=False, features={"atlas": False}, monthly_credit_cap=0)
+    assert await org_tools._apply_settings(ctx, params) == ["copilot_enabled", "features", "monthly_credit_cap"]
+    ai = (await _stored(db, org))["admin_toggles"]["ai"]
+    assert ai["features"]["atlas"] is False and ai["copilot_enabled"] is False and ai["monthly_credit_cap"] == 0
+    with pytest.raises(Exception):
+        org_tools.AiSettings(section="ai", features={"nope": True})

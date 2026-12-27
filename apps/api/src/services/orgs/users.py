@@ -223,10 +223,10 @@ async def _revoke_org_grants(
         .values(is_active=False, update_date=now)
     )
     # Connected AI apps too, or rejoining later would bring them back.
-    from src.core.ee_hooks import revoke_ee_app_grants
+    from src.services.mcp.oauth import revoke_member_grants
 
     for user_id in user_ids:
-        await revoke_ee_app_grants(db_session, user_id, org.id)
+        await revoke_member_grants(db_session, user_id, org.id)
     # Private notes live as long as the membership does.
     from src.services.courses.activities.learner_notes import purge_member_notes
 
@@ -782,9 +782,9 @@ async def export_organization_users_csv(
 
 async def _disconnect_ai_apps(db_session: AsyncSession, user_id: int, org_id: int) -> None:
     """A member who leaves takes their AI app connections with them."""
-    from src.core.ee_hooks import revoke_ee_app_grants
+    from src.services.mcp.oauth import revoke_member_grants
 
-    await revoke_ee_app_grants(db_session, user_id, org_id)
+    await revoke_member_grants(db_session, user_id, org_id)
 
 
 async def remove_user_from_org(

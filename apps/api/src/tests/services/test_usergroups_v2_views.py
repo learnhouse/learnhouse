@@ -638,3 +638,57 @@ async def test_small_group_helpers(db, world):
 
     assert await course_progress(db, 1, "course_unknown") == {}
     assert groups.default_expiry(None) is None and groups.default_expiry(3) > utcnow() + timedelta(days=2)
+
+
+# ── tools ───────────────────────────────────────────────────────────────
+
+
+async def test_tools_run_through_the_pipeline(db, world, org, course):
+    from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, run_tool
+    from src.services.ai.tools import usergroups_plus
+
+    reg = ToolRegistry()
+    reg.register_all(usergroups_plus.SPECS)
+
+    def ctx(approved=True, user=None):
+        return ToolContext(request=make_synthetic_request(), db_session=db, user=user or world["admin"], org=org,
+                           org_slug=org.slug, mode="execute", scope_key="t", surface="mcp", approved=approved)
+
+    async def run(name, args):
+        out = await run_tool(reg, name, args, ctx())
+        assert out.status == "executed", (name, out.denied_code, out.reason)
+        return out.result
+
+    group = {"usergroup_uuid": "usergroup_10"}
+    overview = await run("get_usergroups_overview", {})
+    assert {g["name"] for g in overview["items"]} == {"Group A", "Group B", "A child"} and overview["features"] == OFF
+    assert (await run("get_usergroup_progress", group))["summary"]
+    assert (await run("get_usergroup_history", group))["total"] >= 0
+
+    out = await run("update_usergroup_members", {**group, "add": ["user_5", "nobody"], "remove": ["user_4"], "expires_at": "2099-01-01"})
+    assert "1 added" in out["summary"] and "1 removed" in out["summary"]
+    assert out["results"]["skipped"] == [{"member": "nobody", "result": "not_a_member"}]
+    await run("bulk_usergroup_members", {"action": "add", "members": ["user_3"], "usergroup_uuids": ["usergroup_12"]})
+    dry = await run("import_usergroup_members", {"csv": "email\nnope@x.com\n", **group})
+    assert dry["errors"] and "Dry run" in dry["summary"]
+    done = await run("import_usergroup_members", {"csv": "email\nben@school.edu\n", **group, "dry_run": False})
+    assert done["ok"] == 1
+
+    out = await run("set_usergroup_access", {**group, "add": ["course_test"], "expires_at": "2099-01-01"})
+    assert "1 resource(s) unlocked" in out["summary"]
+    assert "1 removed" in (await run("set_usergroup_access", {**group, "remove": ["course_test"]}))["summary"]
+    created = await run("manage_usergroup_join_code", {**group, "max_uses": 3})
+    assert "Revoked" in (await run("manage_usergroup_join_code", {**group, "revoke_code": created["code"]["code"]}))["summary"]
+    out = await run_tool(reg, "manage_usergroup_join_code", {**group, "revoke_code": "ZZZZ-ZZZZ"}, ctx())
+    assert out.status != "executed"
+    assert "Synced" in (await run("sync_usergroups", {}))["summary"]
+
+    # Removals and bulk changes wait for a person's yes.
+    for name, args in (("update_usergroup_members", {**group, "remove": ["user_5"]}),
+                       ("bulk_usergroup_members", {"action": "remove", "members": ["user_5"], "usergroup_uuids": ["usergroup_10"]}),
+                       ("set_usergroup_access", {**group, "remove": ["course_test"]})):
+        pending = await run_tool(reg, name, args, ctx(approved=False))
+        assert pending.denied_code == "approval_required", name
+    # Members, the group's own included, have no say here.
+    denied = await run_tool(reg, "get_usergroup_progress", group, ctx(user=world["ana"]))
+    assert denied.status == "denied"

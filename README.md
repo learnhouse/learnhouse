@@ -85,7 +85,7 @@ Podcasts, certificates on completion, communities, imports from other platforms,
 | 👥 **People** | Invites, user groups, roles and permissions |
 | 🎨 **Your brand** | Your logo, colors and fonts, and SEO |
 | 🌍 **Languages** | Interface in 22 languages |
-| 🔌 **Integrations** | REST API, API tokens and webhooks |
+| 🔌 **Integrations** | REST API, API tokens, webhooks and an MCP server for Claude, ChatGPT and other AI apps |
 
 ## 🏢 Enterprise
 
@@ -104,7 +104,6 @@ The table above is the open source edition, free to run yourself. Teams that sel
 | 🌐 **Page builder** | Design your home page and landing pages from sections and templates |
 | 🗂️ **Library and learning paths** | Shared folders and files, and ordered sets of courses with their own certificate |
 | 🧠 **Interactive exercises, Boards and Plays** | Sorting, matching, hotspots and more in any lesson, collaborative whiteboards and AI-generated activities |
-| 🔌 **MCP server** | Connect Claude, ChatGPT and other AI apps to your academy |
 | 💬 **Messages and smart groups** | Direct messages and course announcements, and groups that fill themselves |
 | 🏢 **Multiple organizations** | Run several academies from one install, with audit logs |
 
