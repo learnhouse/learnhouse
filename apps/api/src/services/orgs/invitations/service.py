@@ -111,6 +111,16 @@ async def _sending_context(request: Request, db_session: AsyncSession, org_id: i
     return org, sender
 
 
+async def _reserve_sends(db_session: AsyncSession, org: Organization, sender: User, count: int) -> None:
+    """Count ``count`` emails against the daily limits (429 when over), with
+    the lower ceiling of an org whose free trial just started."""
+    from src.services.security.account_age import trial_invite_cap
+    from src.services.security.rate_limiting import enforce_invite_rate_limit
+
+    cap = await trial_invite_cap(org.id, db_session)
+    enforce_invite_rate_limit(org.id, sender.id, count, trial_cap=cap)
+
+
 async def _load(db_session: AsyncSession, org: Organization, invitation_uuid: str) -> OrgInvitation:
     """An invitation of this org (another org's uuid is a plain 404)."""
     inv = (await db_session.execute(
@@ -465,7 +475,6 @@ async def _update_member(
 async def create_invitations(request: Request, db_session: AsyncSession, org_id: int, body: InvitationCreate, current_user: Caller) -> dict:
     from src.services.analytics import events as analytics_events
     from src.services.analytics.analytics import track
-    from src.services.security.rate_limiting import enforce_invite_rate_limit
     from src.services.webhooks.dispatch import dispatch_webhooks
 
     org, sender = await _sending_context(request, db_session, org_id, current_user)
@@ -492,7 +501,7 @@ async def create_invitations(request: Request, db_session: AsyncSession, org_id:
     new_members, new_seats = await _plan_demand(db_session, role, new_emails, pending, to_update)
     await policy.check_capacity(db_session, org.id, new_members, new_seats)
     if new_emails:
-        enforce_invite_rate_limit(org.id, sender.id, len(new_emails))
+        await _reserve_sends(db_session, org, sender, len(new_emails))
 
     # Rows first (one commit), then the emails, then their outcome.
     now = utcnow()
@@ -829,15 +838,13 @@ async def _rotate_and_send(
 async def resend_invitation(
     request: Request, db_session: AsyncSession, org_id: int, invitation_uuid: str, body: InvitationResend, current_user: Caller
 ) -> dict:
-    from src.services.security.rate_limiting import enforce_invite_rate_limit
-
     org, sender = await _sending_context(request, db_session, org_id, current_user)
     inv = await _load(db_session, org, invitation_uuid)
     _require_status(
         inv, (InvitationStatus.PENDING.value, InvitationStatus.EXPIRED.value),
         "Only pending or expired invitations can be sent again.",
     )
-    enforce_invite_rate_limit(org.id, sender.id, 1)
+    await _reserve_sends(db_session, org, sender, 1)
     sent = await _rotate_and_send(request, db_session, org, sender, inv, current_user, body.expires_in_days)
     return {**(await _serialize_one(db_session, inv)), "resent": sent}
 
@@ -899,8 +906,6 @@ async def revoke_invitation(request: Request, db_session: AsyncSession, org_id: 
 
 async def bulk_invitations(request: Request, db_session: AsyncSession, org_id: int, body: InvitationBulk, current_user: Caller) -> dict:
     """Resend or revoke several invitations; each one reports its outcome."""
-    from src.services.security.rate_limiting import enforce_invite_rate_limit
-
     if body.action == "resend":
         org, sender = await _sending_context(request, db_session, org_id, current_user)
     else:
@@ -916,7 +921,7 @@ async def bulk_invitations(request: Request, db_session: AsyncSession, org_id: i
     open_states = (InvitationStatus.PENDING.value, InvitationStatus.EXPIRED.value)
     actionable = [rows[u] for u in uuids if u in rows and policy.effective_status(rows[u]) in open_states]
     if body.action == "resend" and actionable:
-        enforce_invite_rate_limit(org.id, sender.id, len(actionable))
+        await _reserve_sends(db_session, org, sender, len(actionable))
 
     results = []
     for uuid_ in uuids:
