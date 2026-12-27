@@ -18,6 +18,7 @@ import httpx
 from src.services.utils.ssrf_guard import (
     SSRFBlockedError,
     assert_connected_peer_allowed,
+    pinned_transport,
     resolve_and_validate_url,
 )
 
@@ -92,7 +93,13 @@ async def check_links(urls: list[str]) -> dict[str, dict[str, Any]]:
         return {}
     gate = asyncio.Semaphore(CONCURRENCY)
     async with httpx.AsyncClient(
-        follow_redirects=False, timeout=TIMEOUT_SECONDS, max_redirects=0, headers=_HEADERS
+        follow_redirects=False,
+        timeout=TIMEOUT_SECONDS,
+        max_redirects=0,
+        headers=_HEADERS,
+        # Connects only to an address the guard approved, so a name that
+        # resolves differently the second time never reaches an internal host.
+        transport=pinned_transport(),
     ) as client:
 
         async def one(url: str) -> tuple[str, dict[str, Any]]:

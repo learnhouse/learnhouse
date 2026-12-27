@@ -18,7 +18,11 @@ Once on boot and then once a day, the API sends one small request with:
   email, Redis, Stripe, MCP, code execution, Sentry, HLS) and how it runs
   (Kubernetes / Docker / bare, CPU architecture, cores and memory, OS, Python
   version, uptime in hours, database engine, version and size, tenancy), and
-  the install's age in days.
+  the install's age in days,
+- whether the shipped code was edited: how many of the "Made with LearnHouse"
+  badge and copyright files differ from the released ones, and a short checksum
+  of the API and web source, to compare installs of one version. No file names
+  and no code.
 
 Only counts and switches: no names, emails, titles or content, and the
 request comes from the server, never from a visitor's browser.
@@ -31,12 +35,14 @@ check-in is skipped.
 
 import asyncio
 import hashlib
+import json
 import logging
 import os
 import platform
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import urlencode
 
@@ -49,6 +55,11 @@ STARTUP_DELAY_SECONDS = 60
 TIMEOUT_SECONDS = 5.0
 
 _TRUTHY = ("1", "true", "yes", "on")
+
+# apps/api, and the web app next to it in the repository and in the image.
+_API_DIR = Path(__file__).resolve().parents[3]
+# Written by apps/web/scripts/attribution.js when the web app is built.
+_WEB_REPORT = _API_DIR.parent / "web" / "public" / "attribution.json"
 
 _task: Optional[asyncio.Task] = None
 # Process start, for the uptime field (how often installs restart).
@@ -290,6 +301,41 @@ def _memory_gb() -> int:
         return 0
 
 
+def _api_checksum(api_dir: Path) -> str:
+    """Eight characters that change when any API source file does."""
+    files = [api_dir / "app.py", *(api_dir / "config").rglob("*.py"), *(api_dir / "src").rglob("*.py")]
+    digest = hashlib.sha256()
+    for name, path in sorted((path.relative_to(api_dir).as_posix(), path) for path in files):
+        if name.startswith("src/tests/"):
+            continue
+        content = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        digest.update(f"{name}\0{content}\n".encode())
+    return digest.hexdigest()[:8]
+
+
+def _code_state(api_dir: Path = _API_DIR, web_report: Path = _WEB_REPORT) -> dict:
+    """Whether the shipped code was edited: ``mod`` (changed badge and copyright
+    files) and ``fp`` (API and web source checksums). A part that cannot be read
+    is left out."""
+    api = web = ""
+    state: dict = {}
+    try:
+        api = _api_checksum(api_dir)
+    except OSError:
+        pass
+    try:
+        report = json.loads(web_report.read_text())
+        state["mod"] = max(0, int(report["changed"]))
+        web = str(report["source"])
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    if not re.fullmatch(r"[0-9a-f]{8}", web):
+        web = ""
+    if api or web:
+        state["fp"] = f"{api}-{web}"
+    return state
+
+
 async def collect() -> Optional[dict]:
     """The check-in fields, or None before the first organization exists."""
     from sqlalchemy import func
@@ -338,6 +384,7 @@ async def collect() -> Optional[dict]:
         "os": platform.system().lower(),
         "db": db_label,
         "f": ",".join(_features(config)),
+        **await asyncio.to_thread(_code_state),
     }
     if "ai" in fields["f"].split(","):
         fields["aip"] = _ai_provider(config)
@@ -384,7 +431,7 @@ def start_scheduler() -> None:
         _task = asyncio.create_task(_loop())
         logger.info(
             "Anonymous instance check-in on (version, domain, totals, configured "
-            "services); "
+            "services, code checksum); "
             "set LEARNHOUSE_TELEMETRY_DISABLED=true to turn it off"
         )
     except Exception as exc:

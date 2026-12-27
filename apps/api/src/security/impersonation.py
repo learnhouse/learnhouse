@@ -43,6 +43,7 @@ from dataclasses import dataclass, replace
 from typing import Any, Optional
 
 import jwt
+from jwt.api_jws import decode as decode_signed_payload
 from jwt.exceptions import ExpiredSignatureError, PyJWTError
 
 from src.security.security import ALGORITHM, SECRET_KEY
@@ -218,10 +219,12 @@ def mint_impersonation_token(
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def _unverified_purpose(token: str) -> Optional[str]:
+def _signed_purpose(token: str) -> Optional[str]:
+    # Authenticate the payload before classifying a token that failed strict
+    # claim validation. Only the strict decoder can accept a token for use.
     try:
-        claims = jwt.decode(token, options={"verify_signature": False})
-    except PyJWTError:
+        claims = json.loads(decode_signed_payload(token, SECRET_KEY, algorithms=[ALGORITHM]))
+    except (PyJWTError, ValueError):
         return None
     purpose = claims.get("purpose") if isinstance(claims, dict) else None
     return purpose if isinstance(purpose, str) else None
@@ -241,9 +244,9 @@ def decode_impersonation_token(token: Optional[str]) -> tuple[str, Optional[dict
             token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]}
         )
     except ExpiredSignatureError:
-        return ("expired", None) if _unverified_purpose(token) == IMPERSONATION_PURPOSE else ("none", None)
+        return ("expired", None) if _signed_purpose(token) == IMPERSONATION_PURPOSE else ("none", None)
     except PyJWTError:
-        return ("invalid", None) if _unverified_purpose(token) == IMPERSONATION_PURPOSE else ("none", None)
+        return ("invalid", None) if _signed_purpose(token) == IMPERSONATION_PURPOSE else ("none", None)
     if payload.get("purpose") != IMPERSONATION_PURPOSE:
         return "none", None
     return "ok", payload

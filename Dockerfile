@@ -133,6 +133,7 @@ COPY ./apps/api/docker-entrypoint.sh /app/api/docker-entrypoint.sh
 COPY ./docker/start.sh /app/start.sh
 COPY ./docker/run-as-learnhouse.sh /usr/local/bin/run-as-learnhouse
 COPY ./docker/uv.sh /usr/local/bin/uv
+COPY ./LICENSE ./NOTICE /app/
 RUN chmod +x /app/api/docker-entrypoint.sh /app/start.sh /app/api/bin/learnhouse-lms-import \
         /usr/local/bin/run-as-learnhouse /usr/local/bin/uv \
     && ln -s /app/api/bin/learnhouse-lms-import /usr/local/bin/learnhouse-lms-import
@@ -150,6 +151,11 @@ RUN mkdir -p /app/api/content /app/api/logs /app/api/data \
 # UV_NO_SYNC: `uv run` uses the environment built above as it is. It never
 # installs development packages, rewrites uv.lock or needs the network.
 ENV UV_NO_SYNC=1
+LABEL org.opencontainers.image.vendor="LearnHouse, Inc." \
+      org.opencontainers.image.authors="LearnHouse, Inc." \
+      org.opencontainers.image.url="https://www.learnhouse.app" \
+      org.opencontainers.image.licenses="AGPL-3.0"
+
 ENV PORT=8000 LEARNHOUSE_PORT=9000 COLLAB_PORT=4000 HOSTNAME=0.0.0.0 LEARNHOUSE_OSS=true NEXT_PUBLIC_LEARNHOUSE_OSS=true PYTHONDONTWRITEBYTECODE=1
 
 EXPOSE 80 9000 4000

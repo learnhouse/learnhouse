@@ -95,6 +95,7 @@ def message_targets(conv, msg, members: list, users: dict, reply_author_id: Opti
 @_never_raise
 async def notify_new_message(db: AsyncSession, conversation_id: int, message_id: int):
     from src.db.messaging import Agent, Conversation, ConversationMember, Message
+    from src.db.user_organizations import UserOrganization
     from src.db.users import User
     from src.services.messaging import realtime
 
@@ -102,8 +103,11 @@ async def notify_new_message(db: AsyncSession, conversation_id: int, message_id:
     msg = await db.get(Message, message_id)
     if conv is None or msg is None or msg.deleted_at is not None or msg.kind == "system":
         return []
+    # Someone who left the org no longer receives what is said in it.
     members = (await db.execute(
-        select(ConversationMember).where(ConversationMember.conversation_id == conv.id)
+        select(ConversationMember)
+        .join(UserOrganization, UserOrganization.user_id == ConversationMember.user_id)
+        .where(ConversationMember.conversation_id == conv.id, UserOrganization.org_id == conv.org_id)
     )).scalars().all()
     reply_author_id = None
     if msg.reply_to_id:

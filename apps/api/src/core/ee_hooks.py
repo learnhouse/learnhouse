@@ -175,6 +175,19 @@ async def require_ee_resource_paid_access(request, db_session, current_user, res
         await hooks.require_resource_paid_access(request, resource_uuid, current_user, db_session)
 
 
+async def require_ee_live_recording_access(
+    request, db_session, current_user, session_uuid: str, file_name: str
+) -> None:
+    """Gate an uploaded live session recording like the session's own page (or
+    the lesson that replays it). 404 without EE: there are no recordings."""
+    from fastapi import HTTPException
+
+    module = get_ee_module("ee.services.live_sessions.recordings")
+    if module is None or not hasattr(module, "require_recording_file_access"):
+        raise HTTPException(status_code=404, detail="File not found")
+    await module.require_recording_file_access(request, session_uuid, file_name, current_user, db_session)
+
+
 async def is_ee_resource_locked(request, db_session, current_user, resource_uuid: str) -> bool:
     """Whether the caller would get a 402 reading this resource's content."""
     from fastapi import HTTPException

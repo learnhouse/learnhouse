@@ -3,6 +3,7 @@ import { getServerAPIUrl } from '@services/config/config'
 import { isSaaSMode, getCustomDomainOrgId } from '@lib/saas'
 import { verifyTurnstile, clientIpFromHeaders } from '@lib/turnstile'
 import { validateSignupEmail } from '@services/emails/disposableEmail'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 import { addContactWithLoops, sendLoopsEvent, LOOPS_SIGNED_USERS_GROUP } from '@services/emails/loops'
 
 // Signup gateway. Runs the anti-abuse add-ons (Turnstile, disposable-email)
@@ -156,6 +157,7 @@ export async function POST(request: NextRequest) {
     const value = request.headers.get(ipHeader)
     if (value) headers[ipHeader] = value
   }
+  Object.assign(headers, signedClientAddress(request.headers))
 
   let backendRes: Response
   try {

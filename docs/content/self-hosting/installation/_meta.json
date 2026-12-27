@@ -1,5 +1,6 @@
 {
   "index": "Overview",
   "requirements": "Requirements",
-  "quick-install": "Quick Install"
+  "quick-install": "Quick Install",
+  "docker-compose": "Docker Compose"
 }

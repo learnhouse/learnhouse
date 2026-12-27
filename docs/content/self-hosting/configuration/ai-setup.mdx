@@ -64,8 +64,8 @@ The setup wizard only asks for a Gemini key. For any other provider, add these v
 `LEARNHOUSE_GEMINI_API_KEY`, `provider` defaults to `google` and that key is used automatically
 (for generation **and** embeddings). The one difference is that the default models are now the
 **Gemini 3 family** (`gemini-3.5-flash`, `gemini-3.1-flash-lite`, `gemini-3.1-pro-preview`)
-rather than Gemini 2.5, so your key/project must have Gemini 3 access (the Pro tier uses a
-*preview* model). To stay on the previous models, pin them explicitly:
+rather than Gemini 2.5, so your key/project must have Gemini 3 access. To stay on the previous
+models, pin them explicitly:
 
 ```env
 LEARNHOUSE_AI_MODEL_FAST=gemini-2.0-flash-lite
@@ -163,26 +163,43 @@ AWS_SECRET_ACCESS_KEY=...
 </Tabs.Tab>
 
 <Tabs.Tab>
-Run any model locally with [Ollama](https://ollama.com) (`ollama serve`). No API key is needed.
+Run any model locally with [Ollama](https://ollama.com) (`ollama serve`). No API key is needed. If Ollama runs on the same server as LearnHouse, see [Ollama on the same server](#ollama-on-the-same-server) for the address.
 
 ```env
 LEARNHOUSE_AI_PROVIDER=ollama
-LEARNHOUSE_AI_BASE_URL=http://localhost:11434/v1
+LEARNHOUSE_AI_BASE_URL=http://host.docker.internal:11434/v1
 LEARNHOUSE_AI_MODEL_STANDARD=qwen2.5:3b
+LEARNHOUSE_AI_MODEL_FAST=qwen2.5:3b
 ```
 </Tabs.Tab>
 </Tabs>
 
+### Ollama on the same server
+
+LearnHouse runs in a container, where `localhost` is the container itself. `http://localhost:11434/v1` therefore never reaches an Ollama that runs on the server. Use `http://host.docker.internal:11434/v1`.
+
+Docker Desktop (macOS and Windows) knows that name already. On Linux, add it yourself: create `docker-compose.override.yml` next to `docker-compose.yml`, then run `npx learnhouse start`.
+
+```yaml title="docker-compose.override.yml"
+services:
+  learnhouse-app:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+On Linux, Ollama also has to accept connections from outside `localhost`. Start it with `OLLAMA_HOST=0.0.0.0`, and block port 11434 from the internet in your firewall, because Ollama has no login.
+
 ## Models & tiers
 
-LearnHouse maps features to three model tiers. Leave them unset to use the built-in Gemini 3
-defaults, or override any of them with a model name valid for your provider.
+LearnHouse maps features to model tiers, the same way on every plan. With Google, leave them unset to
+use the built-in Gemini 3 defaults. With any other provider, set both `LEARNHOUSE_AI_MODEL_STANDARD`
+and `LEARNHOUSE_AI_MODEL_FAST` to model names valid for it: the defaults are Gemini models.
 
 | Env variable | Used for | Default (Gemini 3) |
 | --- | --- | --- |
-| `LEARNHOUSE_AI_MODEL_FAST` | Chat titles, follow-up suggestions, course migration | `gemini-3.1-flash-lite` |
-| `LEARNHOUSE_AI_MODEL_STANDARD` | Activity chat, RAG answers, and course planning / MagicBlocks / boards / playgrounds on free & standard plans | `gemini-3.5-flash` |
-| `LEARNHOUSE_AI_MODEL_PRO` | Course planning / MagicBlocks / boards / playgrounds on Pro+ plans | `gemini-3.1-pro-preview` |
+| `LEARNHOUSE_AI_MODEL_FAST` | MagicBlocks, boards, plays, follow-up suggestions, video chapters, course migration | `gemini-3.1-flash-lite` |
+| `LEARNHOUSE_AI_MODEL_STANDARD` | Activity chat, RAG answers, editor assistant, course planning, quizzes, assignments, captions and other generation | `gemini-3.5-flash` |
+| `LEARNHOUSE_AI_MODEL_PRO` | Not used by any built-in feature at the moment | `gemini-3.1-pro-preview` |
 
 ## RAG embeddings
 
