@@ -12,6 +12,7 @@ from sqlmodel import select
 from src.db.org_invitations import OrgInvitation
 from src.db.organization_config import OrganizationConfig
 from src.services.orgs.invitations import codes, service
+from src.services.orgs.invites import send_invite_email
 from src.services.plans import trial
 from src.services.security import account_age, rate_limiting
 from src.services.security.account_age import (
@@ -25,6 +26,7 @@ from src.tests.fixtures.invitations import _invite, _row
 
 # The `quiet` fixture fakes the limiter; these tests run the real one.
 _REAL_LIMIT = rate_limiting.enforce_invite_rate_limit
+_REAL_RELEASE = rate_limiting.release_invites
 
 
 class _FakeRedis:
@@ -50,6 +52,7 @@ def limits(quiet, monkeypatch):
     redis = _FakeRedis()
     monkeypatch.setattr(rate_limiting, "get_redis_connection", lambda: redis)
     quiet.rate.side_effect = _REAL_LIMIT
+    quiet.release.side_effect = _REAL_RELEASE
     return redis
 
 
@@ -174,6 +177,44 @@ async def test_resending_counts_against_the_trial_limit(world, mock_request, db,
     with pytest.raises(HTTPException) as exc:
         await service.resend_invitation(mock_request, db, world.org.id, uuids[1], service.InvitationResend(), world.admin)
     assert exc.value.detail["remaining"] == 0
+
+
+async def test_a_refused_resend_uses_none_of_the_limit(world, mock_request, db, limits, on_saas, quiet):
+    await _start_trial(db, world.org.id)
+    await _invite(world, mock_request, db)
+    old = await _row(db, "new@test.com")
+    old.expires_at = datetime.now(timezone.utc) - timedelta(days=1)
+    db.add(old)
+    await db.commit()
+    await _invite(world, mock_request, db)  # a newer one replaces it
+    before, sent = dict(limits.store), quiet.send.await_count
+
+    with pytest.raises(HTTPException) as exc:
+        await service.resend_invitation(
+            mock_request, db, world.org.id, old.invitation_uuid, service.InvitationResend(), world.admin
+        )
+    assert exc.value.detail["code"] == "INVITATION_SUPERSEDED"
+    bulk = service.InvitationBulk(action="resend", invitation_uuids=[old.invitation_uuid])
+    out = await service.bulk_invitations(mock_request, db, world.org.id, bulk, world.admin)
+    assert out["results"][0]["status"] == "failed"
+    assert limits.store == before and quiet.send.await_count == sent
+
+
+async def test_the_plain_invite_email_counts_too(world, mock_request, db, limits, on_saas):
+    await _start_trial(db, world.org.id)
+    with patch("src.services.orgs.invites.send_invitation_email", return_value={"id": "email"}) as send:
+        for email in _emails(10):
+            assert await send_invite_email(world.org, None, world.admin, email, mock_request, db) is True
+        with pytest.raises(HTTPException) as exc:
+            await send_invite_email(world.org, None, world.admin, "late@test.com", mock_request, db)
+    assert exc.value.detail["code"] == "TRIAL_INVITE_LIMIT" and send.call_count == 10
+
+
+def test_a_plan_is_only_offered_when_it_would_help(limits):
+    _REAL_LIMIT(4, 7, rate_limiting.INVITE_USER_MAX_PER_DAY)  # their paying org, all day's worth
+    with pytest.raises(HTTPException) as exc:
+        _REAL_LIMIT(1, 7, 1, trial_cap=10)
+    assert exc.value.detail["code"] == "RATE_LIMITED"
 
 
 def test_opening_more_trials_does_not_raise_the_limit(limits):

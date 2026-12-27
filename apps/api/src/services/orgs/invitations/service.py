@@ -111,14 +111,16 @@ async def _sending_context(request: Request, db_session: AsyncSession, org_id: i
     return org, sender
 
 
-async def _reserve_sends(db_session: AsyncSession, org: Organization, sender: User, count: int) -> None:
+async def reserve_sends(db_session: AsyncSession, org_id: int, user_id: int, count: int) -> Optional[int]:
     """Count ``count`` emails against the daily limits (429 when over), with
-    the lower ceiling of an org whose free trial just started."""
+    the lower ceiling of an org whose free trial just started. Returns that
+    ceiling, which ``release_invites`` needs to give any of them back."""
     from src.services.security.account_age import trial_invite_cap
     from src.services.security.rate_limiting import enforce_invite_rate_limit
 
-    cap = await trial_invite_cap(org.id, db_session)
-    enforce_invite_rate_limit(org.id, sender.id, count, trial_cap=cap)
+    cap = await trial_invite_cap(org_id, db_session)
+    enforce_invite_rate_limit(org_id, user_id, count, trial_cap=cap)
+    return cap
 
 
 async def _load(db_session: AsyncSession, org: Organization, invitation_uuid: str) -> OrgInvitation:
@@ -501,7 +503,7 @@ async def create_invitations(request: Request, db_session: AsyncSession, org_id:
     new_members, new_seats = await _plan_demand(db_session, role, new_emails, pending, to_update)
     await policy.check_capacity(db_session, org.id, new_members, new_seats)
     if new_emails:
-        await _reserve_sends(db_session, org, sender, len(new_emails))
+        await reserve_sends(db_session, org.id, sender.id, len(new_emails))
 
     # Rows first (one commit), then the emails, then their outcome.
     now = utcnow()
@@ -838,14 +840,21 @@ async def _rotate_and_send(
 async def resend_invitation(
     request: Request, db_session: AsyncSession, org_id: int, invitation_uuid: str, body: InvitationResend, current_user: Caller
 ) -> dict:
+    from src.services.security.rate_limiting import release_invites
+
     org, sender = await _sending_context(request, db_session, org_id, current_user)
     inv = await _load(db_session, org, invitation_uuid)
     _require_status(
         inv, (InvitationStatus.PENDING.value, InvitationStatus.EXPIRED.value),
         "Only pending or expired invitations can be sent again.",
     )
-    await _reserve_sends(db_session, org, sender, 1)
-    sent = await _rotate_and_send(request, db_session, org, sender, inv, current_user, body.expires_in_days)
+    cap = await reserve_sends(db_session, org.id, sender.id, 1)
+    try:
+        sent = await _rotate_and_send(request, db_session, org, sender, inv, current_user, body.expires_in_days)
+    except HTTPException:
+        # Refused before anything was sent (no seat left, a newer invitation).
+        release_invites(org.id, sender.id, trial_cap=cap)
+        raise
     return {**(await _serialize_one(db_session, inv)), "resent": sent}
 
 
@@ -906,6 +915,9 @@ async def revoke_invitation(request: Request, db_session: AsyncSession, org_id: 
 
 async def bulk_invitations(request: Request, db_session: AsyncSession, org_id: int, body: InvitationBulk, current_user: Caller) -> dict:
     """Resend or revoke several invitations; each one reports its outcome."""
+    from src.services.security.rate_limiting import release_invites
+
+    cap = None
     if body.action == "resend":
         org, sender = await _sending_context(request, db_session, org_id, current_user)
     else:
@@ -921,7 +933,7 @@ async def bulk_invitations(request: Request, db_session: AsyncSession, org_id: i
     open_states = (InvitationStatus.PENDING.value, InvitationStatus.EXPIRED.value)
     actionable = [rows[u] for u in uuids if u in rows and policy.effective_status(rows[u]) in open_states]
     if body.action == "resend" and actionable:
-        await _reserve_sends(db_session, org, sender, len(actionable))
+        cap = await reserve_sends(db_session, org.id, sender.id, len(actionable))
 
     results = []
     for uuid_ in uuids:
@@ -940,6 +952,8 @@ async def bulk_invitations(request: Request, db_session: AsyncSession, org_id: i
                 await _revoke(request, db_session, org, inv, current_user)
                 results.append({"invitation_uuid": uuid_, "status": "revoked"})
         except HTTPException as exc:
+            if body.action == "resend":
+                release_invites(org.id, sender.id, trial_cap=cap)
             detail = exc.detail
             results.append({
                 "invitation_uuid": uuid_,
