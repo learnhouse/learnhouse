@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerBackendUrl } from '@services/config/config'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 
 // Allow large file uploads (videos, SCORM packages up to 5GB) to pass through
 export const maxDuration = 3600 // 60 minutes
@@ -24,6 +25,9 @@ async function proxyToBackend(request: NextRequest): Promise<Response> {
       headers.set(key, value)
     }
   })
+  for (const [key, value] of Object.entries(signedClientAddress(request.headers))) {
+    headers.set(key, value)
+  }
 
   // Forward request body as-is (no parsing/re-serializing)
   const body = request.method !== 'GET' && request.method !== 'HEAD'

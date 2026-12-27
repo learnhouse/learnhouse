@@ -46,7 +46,7 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_PUBLIC` | Docker build argument that produces a community build by excluding non-community code. Also forces the community build of the web app when set to `true`. | boolean | `false` | Dockerfiles (root, API, Web), Web build |
 | `LEARNHOUSE_PLATFORM_URL` | Base URL for LearnHouse platform links, upgrade URLs, and email allowlist checks. | URL | unset; backend flows fall back to `https://www.learnhouse.app` and the web token-exchange to `https://learnhouse.app` | API, Web |
 | `LEARNHOUSE_PLATFORM_API_KEY` | Shared secret for platform-only internal endpoints such as packs. When unset, those endpoints reject every request with a 403 and the API logs an error on the first rejected request. | secret string | required for SaaS/platform endpoints | API |
-| `CLOUD_INTERNAL_KEY` | Shared secret for SaaS-internal endpoints (custom-domain sync and the `cloud_internal` router). When unset, those endpoints reject every request and the API logs a startup warning. | secret string | unset; required for SaaS custom-domain provisioning | API |
+| `CLOUD_INTERNAL_KEY` | Shared secret for SaaS-internal endpoints (custom-domain sync and the `cloud_internal` router). When unset, those endpoints reject every request and the API logs a startup warning. Set the same value on the web server when it reaches the API through a proxy that rewrites `X-Forwarded-For`, so sign-in and signup limits still count per visitor. | secret string | unset; required for SaaS custom-domain provisioning | API, Web |
 
 ## Database, Redis, and collaboration
 
@@ -155,7 +155,7 @@ optional: the feature stays disabled or uses a runtime fallback when the variabl
 | `LEARNHOUSE_AUTH_REFRESH_TOKEN_DAYS` | How many days a user can stay away before having to sign in again. Each refresh starts a new window, so active users stay signed in. Values below `14` are raised to `14`. | integer | `30` | API |
 | `LEARNHOUSE_AUTH_LEGACY_SESSION_GRACE_DAYS` | How long, in days, a session created before LearnHouse recorded the sign-in method keeps working after it is first refreshed. | integer | `30` | API |
 | `LEARNHOUSE_MFA_ENCRYPTION_KEY` | Key material used to encrypt users' MFA secrets in the database. | secret string | falls back to `LEARNHOUSE_AUTH_JWT_SECRET_KEY` | API |
-| `LEARNHOUSE_SECURITY__TRUST_PROXY_HEADERS` | Read the client IP from `X-Forwarded-For` / `X-Real-IP` for rate limiting, but only when the direct connection comes from a private or loopback address. Set to `false` to always use the connection address. | boolean | `true` | API |
+| `LEARNHOUSE_SECURITY__TRUST_PROXY_HEADERS` | Read the client IP from `X-Forwarded-For` / `X-Real-IP` for rate limiting, but only when the direct connection comes from a private or loopback address, or when the web server signed them with `CLOUD_INTERNAL_KEY`. Set to `false` to always use the connection address. | boolean | `true` | API |
 
 ## Logging and startup
 
