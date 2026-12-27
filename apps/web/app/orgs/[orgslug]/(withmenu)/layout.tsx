@@ -139,7 +139,7 @@ function LayoutContent({ children, orgslug }: { children: ReactNode; orgslug: st
         {children}
       </div>
       {!isFullBleedPage && !chromeless && <OrgFooter />}
-      {!isFullBleedPage && !chromeless && <Watermark />}
+      {!isFullBleedPage && <Watermark chromeless={chromeless} />}
       {!chromeless && <GlobalShortcuts />}
       {/* Overlays that are closed (or absent) on load: their code comes once
           the page has loaded, not in the same burst as the page's own chunks. */}

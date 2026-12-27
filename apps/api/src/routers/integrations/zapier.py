@@ -11,6 +11,7 @@ The existing dispatcher delivers events to it just like any other webhook.
 When the Zap is disabled, Zapier calls ``DELETE /subscriptions/{id}``.
 """
 
+import asyncio
 import secrets
 from datetime import datetime
 from typing import List, Optional
@@ -366,7 +367,7 @@ async def zapier_create_subscription(
     await require_org_admin(api_user.created_by_user_id, api_user.org_id, db_session)
     _validate_event(payload.event)
     _require_subscription_rights(api_user, payload.event)
-    _validate_webhook_url(payload.target_url)
+    await asyncio.to_thread(_validate_webhook_url, payload.target_url)
     # Subscriptions are webhook endpoints: same creation rate limit and
     # per-org cap as the dashboard path, so a token cannot add them unbounded.
     _enforce_webhook_rate_limit(api_user.org_id, "create")

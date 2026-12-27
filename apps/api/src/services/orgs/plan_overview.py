@@ -53,11 +53,15 @@ FEATURE_AREAS: dict[str, tuple[str, ...]] = {
 }
 
 # Plan perks that are not features in the resolver: read straight from the plan
-# config. Self-hosted installs have no plan, so they always have them.
+# config. Self-hosted installs have no plan, so they have them, except those in
+# COMMUNITY_EXCLUDED_PERKS on the community edition.
 PLAN_PERKS: dict[str, Callable[[dict], bool]] = {
     "custom_domain": lambda cfg: bool(cfg.get("cloud", {}).get("custom_domain", False)),
     "remove_watermark": lambda cfg: not cfg.get("general", {}).get("watermark", True),
 }
+
+# The community edition always shows the watermark (update_org_watermark_config).
+COMMUNITY_EXCLUDED_PERKS = frozenset({"remove_watermark"})
 
 # Where the feature's on/off switch lives, for those an admin can flip.
 TOGGLE_TAB = {key: "features" for key in ORG_TOGGLEABLE_FEATURES} | {"ai": "ai"}
@@ -81,7 +85,9 @@ PERK_GRANTS: dict[str, str] = {"custom_domain": "custom_domains"}
 
 
 def _perk_entry(key: str, mode: str, plan: str, poc_base: Optional[str], config: Optional[dict] = None) -> dict:
-    if mode != "saas":
+    if mode == "oss" and key in COMMUNITY_EXCLUDED_PERKS:
+        state, upgrade = "edition", None
+    elif mode != "saas":
         state, upgrade = "included", None
     elif _plan_has(plan, key):
         state = "poc" if poc_base and not _plan_has(poc_base, key) else "included"
@@ -90,7 +96,7 @@ def _perk_entry(key: str, mode: str, plan: str, poc_base: Optional[str], config:
         state, upgrade = "addon", None
     else:
         state, upgrade = "locked", _perk_upgrade(plan, key)
-    return {"enabled": state != "locked", "disabled_by": None, "limit": 0, "state": state, "upgrade_plan": upgrade}
+    return {"enabled": state not in ("locked", "edition"), "disabled_by": None, "limit": 0, "state": state, "upgrade_plan": upgrade}
 
 
 def _feature_entry(key: str, config: dict, org_id: int, extras: dict, mode: str, plan: str, poc_base: Optional[str]) -> dict:

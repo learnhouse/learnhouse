@@ -2,7 +2,8 @@
 // Shared legal/footer bits, ported from the platform's look.
 //
 // AuthFooter:    the "By continuing, you agree to … Terms of Service and
-//                Privacy Policy." line shown under the auth forms.
+//                Privacy Policy." line shown under the auth forms, with the
+//                copyright line where LearnHouse branding shows.
 // CopyrightFooter: the "© {year} LearnHouse, Inc." line for app surfaces
 //                (the apex /home hub, the onboarding page, …).
 //
@@ -12,12 +13,15 @@ import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
 import { getPlatformUrl } from '@services/config/config'
+import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBranding'
+import { COPYRIGHT } from '@/lib/copyright'
 
 const TERMS_URL = getPlatformUrl('/terms') || 'https://www.learnhouse.io/terms'
 const PRIVACY_URL = getPlatformUrl('/privacy') || 'https://www.learnhouse.io/privacy'
 
 export function AuthFooter({ className = '' }: { className?: string }) {
   const { t } = useTranslation()
+  const showBranding = useShowLearnHouseBranding()
   return (
     <div className={`pb-6 pt-4 text-center px-4 sm:px-8 ${className}`}>
       <p className="text-xs text-neutral-400 leading-relaxed">
@@ -41,6 +45,7 @@ export function AuthFooter({ className = '' }: { className?: string }) {
         </Link>
         .
       </p>
+      {showBranding && <p className="mt-1 text-[11px] text-neutral-400">{COPYRIGHT}</p>}
     </div>
   )
 }

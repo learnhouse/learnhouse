@@ -108,10 +108,9 @@ async def _plan(db: AsyncSession, org_id: int, body: ImportBody) -> list[dict]:
             plan.append({**out, "status": "error", "error": "invalid_email"})
             continue
         u = users.get(email)
-        if u is None:
-            plan.append({**out, "status": "error", "error": "unknown_email"})
-            continue
-        if u.id not in members:
+        # One answer for both: whether an address has an account elsewhere on
+        # the platform is not this org's to know.
+        if u is None or u.id not in members:
             plan.append({**out, "status": "error", "error": "not_in_org"})
             continue
         try:

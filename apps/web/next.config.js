@@ -67,14 +67,31 @@ const turbopackRoot =
   }
 }
 
+// The "Made with LearnHouse" badge: write its browser guard and compare its
+// files with the shipped checksums (scripts/attribution.js). A changed badge
+// never stops the build; it is reported here and marks the build as modified.
+const attribution = require('./scripts/attribution')
+attribution.writeGuard(__dirname)
+const attributionProblems = attribution.checkAttribution(__dirname)
+attribution.writeReport(__dirname, attributionProblems)
+if (attributionProblems.length) {
+  console.warn(
+    `[attribution] The "Made with LearnHouse" badge differs from the one LearnHouse ships:\n` +
+      attributionProblems.map((problem) => `  - ${problem}`).join('\n')
+  )
+}
+
 /** @type {import('common.next').NextConfig} */
 const nextConfig = {
+  // Replaced by our own X-Powered-By in headers().
+  poweredByHeader: false,
   // Shown at the bottom of the dashboard sidebar (lib/version.ts). Inlined at
   // build time: the release version from package.json and the commit CI builds
   // from (BUILD_ID, also used for generateBuildId below).
   env: {
     NEXT_PUBLIC_LEARNHOUSE_VERSION: require('./package.json').version,
     NEXT_PUBLIC_LEARNHOUSE_BUILD: process.env.BUILD_ID || '',
+    NEXT_PUBLIC_LEARNHOUSE_MODIFIED: attributionProblems.length ? '1' : '',
   },
   // Keeps trailing-slash handling from 308-redirecting PostHog ingestion
   // requests (/lhrel/e/, /lhrel/s/) before they reach the relay.
@@ -124,6 +141,7 @@ const nextConfig = {
           { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-Download-Options', value: 'noopen' },
+          { key: 'X-Powered-By', value: 'LearnHouse (c) 2022-present LearnHouse, Inc.' },
         ],
       },
       // App chrome is never search content: dashboards, editors, auth, the
@@ -148,7 +166,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/:file(dir-init\\.js|embed-bg\\.js)',
+        source: '/:file(dir-init\\.js|embed-bg\\.js|attribution\\.js)',
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=86400' },
         ],

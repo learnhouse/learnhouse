@@ -20,6 +20,12 @@ from src.services.orgs.invites import (
 )
 
 
+@pytest.fixture(autouse=True)
+def invite_limit():
+    with patch("src.services.security.rate_limiting.enforce_invite_rate_limit") as limit:
+        yield limit
+
+
 def _make_usergroup(db, org, **overrides):
     usergroup = UserGroup(
         id=overrides.pop("id", None),

@@ -10,6 +10,7 @@ import * as encoding from 'lib0/encoding'
 import {
   CONNECTION_ID_HEADER,
   type ConnectionGuardOptions,
+  clientIp,
   createConnectionGuard,
   isPrivateAddress,
 } from '../src/connectionGuard.ts'
@@ -220,5 +221,32 @@ describe('isPrivateAddress', () => {
     for (const ip of ['8.8.8.8', '172.32.0.1', '11.0.0.1', '2001:db8::1', '::ffff:8.8.8.8']) {
       assert.equal(isPrivateAddress(ip), false, ip)
     }
+  })
+})
+
+describe('clientIp', () => {
+  const ip = (forwarded: string | undefined, trustProxy = true) =>
+    clientIp(
+      { headers: forwarded === undefined ? {} : { 'x-forwarded-for': forwarded }, socket: { remoteAddress: '10.0.0.9' } } as never,
+      trustProxy,
+    )
+
+  it('ignores addresses the client wrote in front of its own', () => {
+    assert.equal(ip('203.0.113.7'), '203.0.113.7')
+    assert.equal(ip('1.1.1.1, 2.2.2.2, 203.0.113.7'), '203.0.113.7')
+    assert.equal(ip('1.1.1.1, 203.0.113.7, 10.0.0.4'), '203.0.113.7')
+    assert.equal(ip('not-an-ip, 203.0.113.7, 10.0.0.4'), '203.0.113.7')
+    assert.equal(ip('2001:db8::1, 10.0.0.4'), '2001:db8::1')
+  })
+
+  it('keeps people on a local network apart', () => {
+    assert.equal(ip('192.168.1.5, 172.17.0.1'), '192.168.1.5')
+    assert.equal(ip('192.168.1.6, 172.17.0.1'), '192.168.1.6')
+  })
+
+  it('falls back to the peer', () => {
+    assert.equal(ip(undefined), '10.0.0.9')
+    assert.equal(ip('garbage'), '10.0.0.9')
+    assert.equal(ip('203.0.113.7', false), '10.0.0.9')
   })
 })

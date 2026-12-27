@@ -154,6 +154,16 @@ async def _require_rights_over_members(
             )
 
 
+async def _require_org_usergroup(db_session: AsyncSession, org_id: int, usergroup_id: int) -> None:
+    """404 unless the group is this org's: filtering members by another org's
+    group would tell who belongs to it."""
+    found = (await db_session.execute(
+        select(UserGroup.id).where(UserGroup.id == usergroup_id, UserGroup.org_id == org_id)
+    )).first()
+    if found is None:
+        raise HTTPException(status_code=404, detail="UserGroup not found")
+
+
 async def _revoke_org_grants(
     db_session: AsyncSession, org: Organization, user_ids: list[int]
 ) -> None:
@@ -174,6 +184,7 @@ async def _revoke_org_grants(
     from src.db.media.media import Media
     from src.db.podcasts.podcasts import Podcast
     from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipStatusEnum
+    from src.db.usergroup_extras import UserGroupManager
 
     now = str(datetime.now())
     # Boards are EE-only: without EE there are no boards or board members.
@@ -203,6 +214,12 @@ async def _revoke_org_grants(
             UserGroupUser.usergroup_id.in_(
                 select(UserGroup.id).where(UserGroup.org_id == org.id)
             ),
+        )
+    )
+    # Running a group is a grant too, and its digest emails member data.
+    await db_session.execute(
+        delete(UserGroupManager).where(
+            UserGroupManager.user_id.in_(user_ids), UserGroupManager.org_id == org.id
         )
     )
     if boards is not None:
@@ -376,6 +393,9 @@ async def get_organization_users(
         base_statement = base_statement.where(User.email_verified == True)  # noqa: E712
     elif status == "unverified":
         base_statement = base_statement.where(User.email_verified == False)  # noqa: E712
+
+    if usergroup_id is not None:
+        await _require_org_usergroup(db_session, org_id, usergroup_id)
 
     # People data filters (department, manager's team, no manager, attributes).
     from src.services.orgs.member_profiles import apply_profile_filters, profiles_for
@@ -637,6 +657,9 @@ async def export_organization_users_csv(
         base_statement = base_statement.where(User.email_verified == True)  # noqa: E712
     elif status == "unverified":
         base_statement = base_statement.where(User.email_verified == False)  # noqa: E712
+
+    if usergroup_id is not None:
+        await _require_org_usergroup(db_session, org_id, usergroup_id)
 
     # People data filters (department, manager's team, no manager, attributes).
     from src.services.orgs.member_profiles import apply_profile_filters
