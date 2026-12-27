@@ -158,6 +158,8 @@ class TestReading:
             assert await match(org_id, "team", value) == set()
         with pytest.raises(HTTPException):  # org 1 never asked
             await match(1, "badge", "")
+        await declare(db, 1, "team", "badge")  # asked now, not answered yet
+        assert await match(1, "badge", "") == set()
 
     async def test_a_field_switched_off_is_kept_but_not_shown(self, db, person):
         await declare(db, 2, "team")
