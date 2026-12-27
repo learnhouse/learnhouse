@@ -358,7 +358,12 @@ async function proxyRequest(
 
     // Best-effort backend token invalidation
     try {
-      const logoutHeaders: HeadersInit = {}
+      // The visitor's address goes along: the sign-out is in the audit log too.
+      const logoutHeaders: Record<string, string> = { ...signedClientAddress(request.headers) }
+      for (const name of CLIENT_IDENTITY_HEADERS) {
+        const value = request.headers.get(name)
+        if (value) logoutHeaders[name] = value
+      }
       // Both cookies must go: the backend identifies the session to revoke from
       // LH_access (Authorization header or the LH_access cookie, never
       // LH_refresh), so sending only the refresh cookie made every logout 401

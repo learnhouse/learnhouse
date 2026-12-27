@@ -82,6 +82,7 @@ describe("routes that call the API for a visitor", () => {
   const calls = {
     "sign-in": (headers) => auth.POST(post("/api/auth/login", headers, { email: "a@example.test" })),
     "Google sign-in": (headers) => auth.POST(post("/api/auth/oauth", headers, { provider: "google" })),
+    "sign-out": (headers) => auth.POST(post("/api/auth/logout", headers, {})),
     signup: (headers) =>
       signup.POST(post("/api/signup", headers, { email: "a@example.test", password: "x", username: "a" })),
     "API proxy": (headers) => v1.POST(post("/api/v1/auth/login", headers, {})),
