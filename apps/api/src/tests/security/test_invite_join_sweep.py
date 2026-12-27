@@ -683,8 +683,8 @@ async def test_accepting_settles_the_other_pending_invitations_and_counts_only_l
     db.add(expired)
     await db.commit()
     # Only a pending, unexpired invitation counts.
-    assert await apply.has_pending_invitations(db, world.other_org.id) is False
-    assert await apply.has_pending_invitations(db, world.org.id) is True
+    assert await apply.orgs_with_pending_invitations(db, [world.other_org.id]) == set()
+    assert await apply.orgs_with_pending_invitations(db, [world.org.id]) == {world.org.id}
     max_ = await _user(db, 87, "max@test.com")
     with join_side_effects():
         await apply.accept_invitation(mock_request, db, max_, world.org, await _row(db, "max@test.com"), via="t")

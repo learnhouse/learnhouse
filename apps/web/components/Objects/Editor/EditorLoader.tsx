@@ -12,6 +12,7 @@ import MarkdownActivity from '@components/Objects/Activities/Markdown/MarkdownAc
 import EmbedActivity from '@components/Objects/Activities/Embed/EmbedActivity'
 import ResourceActivity from '@components/Objects/Activities/Resource/ResourceActivity'
 import OnboardingTracker from '@components/Dashboard/Onboarding/OnboardingTracker'
+import Toast from '@components/Objects/StyledElements/Toast/Toast'
 import { useRegisterAtlasPageContext } from '@ee/components/Atlas/AtlasMiniContext'
 import TranslationGate, { useEditorLocaleParam } from './Translation/TranslationGate'
 import { withNextParam } from '@/lib/auth/nextParam'
@@ -127,12 +128,23 @@ export default function EditorLoader({ courseid: _courseid, activityuuid }: Edit
   const isEmbedActivity = activity?.activity_sub_type === 'SUBTYPE_DYNAMIC_EMBED'
   const isResourceActivity = activity?.activity_sub_type === 'SUBTYPE_DYNAMIC_RESOURCE'
 
+  // EditorWrapper brings its own Toast; these two save without it.
   if (isMarkdownActivity && dataReady) {
-    return <MarkdownActivity activity={activity} editable />
+    return (
+      <>
+        <Toast />
+        <MarkdownActivity activity={activity} editable />
+      </>
+    )
   }
 
   if (isEmbedActivity && dataReady) {
-    return <EmbedActivity activity={activity} editable />
+    return (
+      <>
+        <Toast />
+        <EmbedActivity activity={activity} editable />
+      </>
+    )
   }
 
   if (isResourceActivity && dataReady) {

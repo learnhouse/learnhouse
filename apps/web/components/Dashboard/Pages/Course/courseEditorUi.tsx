@@ -105,29 +105,25 @@ export function CharCount({ current, max }: { current: number; max: number }) {
 }
 
 // Square checkbox drawn by hand so selection rows look the same everywhere.
+// Tools on an outline row or chapter: out of the way until you point at it or
+// reach it with the keyboard. Always there on touch, and while one is open.
+export const ROW_TOOLS =
+  '[@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 has-[[data-state=open]]:opacity-100 data-[state=open]:opacity-100 transition-opacity duration-150'
+
 export function SelectBox({
   checked,
   onClick,
   disabled,
   label,
-  inverse = false,
   className = '',
 }: {
   checked: boolean
   onClick?: (_e: React.MouseEvent) => void
   disabled?: boolean
   label?: string
-  // For use on a dark surface (the selection bar).
-  inverse?: boolean
   className?: string
 }) {
-  const tone = inverse
-    ? checked
-      ? 'bg-white text-neutral-900'
-      : 'ring-1 ring-inset ring-white/40 hover:ring-white/70'
-    : checked
-      ? 'bg-neutral-900 text-white'
-      : 'bg-white ring-1 ring-inset ring-neutral-300 hover:ring-neutral-400'
+  const tone = checked ? 'bg-neutral-900 text-white' : 'bg-white ring-1 ring-inset ring-neutral-300 hover:ring-neutral-400'
   return (
     <button
       type="button"

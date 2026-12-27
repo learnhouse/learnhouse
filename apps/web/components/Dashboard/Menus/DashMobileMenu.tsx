@@ -3,24 +3,15 @@ import { createPortal } from 'react-dom'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { signOut } from '@components/Contexts/AuthContext'
 import {
+  GlobeStand,
   House,
   BookOpen,
-  Files,
-  Users,
-  CurrencyCircleDollar,
   Buildings,
   Globe,
   Moon,
   Sun,
   Gear,
   SignOut,
-  Headphones,
-  VideoCamera,
-  ChartBar,
-  ChalkboardSimple,
-  Lightning,
-  FolderSimple,
-  Circuitry,
   Check,
   ChatCircleDots,
   Book,
@@ -29,9 +20,6 @@ import {
   MagnifyingGlass,
   Code,
   DotsNine,
-  Garage,
-  Newspaper,
-  SealCheck,
 } from '@phosphor-icons/react'
 import { DiscordIcon } from '@components/Objects/Icons/DiscordIcon'
 import Link from 'next/link'
@@ -42,7 +30,10 @@ import { useUnreadCount } from '@components/Notifications/useUnreadCount'
 import { Bell as BellIcon } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg, getDeploymentMode } from '@services/config/config'
-import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
+import { isSoloPlan } from '@/lib/dash/sidebarPages'
+import { useIsOrgStaff } from '@components/Hooks/useIsOrgStaff'
+import { useAtlasMini } from '@ee/components/Atlas/AtlasMiniContext'
+import { useDashPages } from './useDashPages'
 import { useTranslation } from 'react-i18next'
 import { changeLanguage } from '@/lib/i18n'
 import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
@@ -70,6 +61,9 @@ function DashMobileMenu() {
   const pathname = usePathname() || ''
   const plan = usePlan()
   const { toggle: openSearch } = useCommandPalette()
+  const pages = useDashPages()
+  const isOrgStaff = useIsOrgStaff()
+  const { available: atlasAvailable } = useAtlasMini()
   const [moreOpen, setMoreOpen] = useState(false)
   const adminUnread = useUnreadCount('admin')
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
@@ -95,9 +89,6 @@ function DashMobileMenu() {
     mode === 'oss' ? 'OSS' :
     plan
 
-  const rf = org?.config?.config?.resolved_features
-  const isEnabled = (f: string) => rf?.[f]?.enabled === true
-
   const isActive = (path: string) => {
     if (path === '/dash') return pathname === '/dash' || pathname === '/dash/'
     return pathname === path || pathname.startsWith(path + '/')
@@ -109,30 +100,27 @@ function DashMobileMenu() {
 
   const close = () => { setMoreOpen(false); setLangExpanded(false) }
 
+  // The tabs are the same places as the sidebar's first rows. The last one or
+  // two depend on who the plan is for: someone learning alone goes back to
+  // their library, a team to its members.
+  const preferred = isSoloPlan(plan) ? ['library', 'assignments', 'users'] : ['users', 'assignments', 'library']
+  const extraTabs = preferred.flatMap((key) => pages.filter((p) => p.key === key)).slice(0, atlasAvailable ? 1 : 2)
   const tabs = [
     { key: 'home', href: '/dash', Icon: House, label: t('common.home'), active: isActive('/dash') },
     { key: 'courses', href: '/dash/courses', Icon: BookOpen, label: t('courses.courses'), active: isActive('/dash/courses') },
-    { key: 'assignments', href: '/dash/assignments', Icon: Files, label: t('common.assignments'), active: isActive('/dash/assignments') },
-    { key: 'users', href: '/dash/users/settings/users', Icon: Users, label: t('common.users'), active: isActive('/dash/users') },
+    ...(atlasAvailable ? [{ key: 'atlas', href: '/dash/atlas', Icon: GlobeStand, label: t('dashboard.atlas.title'), active: isActive('/dash/atlas') }] : []),
+    ...extraTabs.map((p) => ({ key: p.key, href: p.href, Icon: p.icon, label: p.label, active: isActive(p.path) })),
   ]
 
   // Everything that isn't a tab, as a grid of large targets in the sheet.
-  const sections = [
-    { href: '/dash/website', Icon: Globe, label: t('website.title'), match: '/dash/website' },
-    isEnabled('paths') && { href: '/dash/paths', Icon: Circuitry, label: t('paths.title') },
-    isEnabled('folders') && { href: '/dash/library', Icon: FolderSimple, label: t('library.library') },
-    isEnabled('communities') && { href: '/dash/communities', Icon: Garage, label: t('communities.title') },
-    isEnabled('podcasts') && { href: '/dash/podcasts', Icon: Headphones, label: t('podcasts.podcasts') },
-    isEnabled('live_sessions') && { href: '/dash/live-sessions', Icon: VideoCamera, label: t('live_sessions.title') },
-    isEnabled('boards') && { href: '/dash/boards', Icon: ChalkboardSimple, label: t('common.boards') },
-    isEnabled('newsletter') && { href: '/dash/newsletter/overview', Icon: Newspaper, label: t('newsletter.common.title'), match: '/dash/newsletter' },
-    isEnabled('playgrounds') && { href: '/dash/playgrounds', Icon: Lightning, label: t('common.playgrounds') },
-    isEnabled('payments') && { href: '/dash/payments/overview', Icon: CurrencyCircleDollar, label: t('common.payments') },
-    isEnabled('required_training') && { href: '/dash/training/compliance', Icon: SealCheck, label: t('hr.training.nav'), match: '/dash/training' },
-    isOrgAnalyticsAvailable() && { href: '/dash/analytics', Icon: ChartBar, label: t('common.analytics') },
-    { href: '/dash/org/settings/overview', Icon: Buildings, label: t('common.organization'), match: '/dash/org' },
-    { href: '/dash/developers', Icon: Code, label: t('dashboard.developers.breadcrumb', { defaultValue: 'Developers' }), match: '/dash/developers' },
-  ].filter(Boolean) as { href: string; Icon: any; label: string; match?: string }[]
+  const sections: { href: string; Icon: any; label: string; match?: string }[] = [
+    ...pages.filter((p) => !extraTabs.includes(p)).map((p) => ({ href: p.href, Icon: p.icon, label: p.label, match: p.path })),
+    ...(isOrgStaff ? [
+      { href: '/dash/website', Icon: Globe, label: t('website.title') },
+      { href: '/dash/org/settings/overview', Icon: Buildings, label: t('common.organization'), match: '/dash/org' },
+      { href: '/dash/developers', Icon: Code, label: t('dashboard.developers.breadcrumb', { defaultValue: 'Developers' }) },
+    ] : []),
+  ]
 
   const moreActive = moreOpen || sections.some((s) => isActive(s.match ?? s.href))
 

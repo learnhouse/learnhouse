@@ -36,10 +36,20 @@ describe("withNextParam", () => {
 describe("call sites", () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-  test("the course start prompt sends people back to the course", () => {
+  test("every sign-up prompt on a course sends people back to the course", () => {
     const src = read("../components/Objects/Courses/CourseActions/CoursesActions.tsx");
     expect(src).toContain("withNextParam('/signup', `/course/${cleanCourseUuid}`)");
-    expect(src).not.toMatch(/router\.push\(getUriWithOrg\(orgslug, '\/signup'\)\)\n\s*return\n\s*\}\n\n\s*\/\/ Check if user is part/);
+    expect(src).not.toContain("getUriWithOrg(orgslug, '/signup')");
+  });
+
+  test("signing in from a locked lesson or the catalog comes back to it", () => {
+    const menu = "../app/orgs/[orgslug]/(withmenu)";
+    const lesson = read(`${menu}/course/[courseuuid]/activity/[activityid]/activity.tsx`);
+    expect(lesson).toContain("withNextParam('/login', `/course/${courseuuid}/activity/${activityid}`)");
+    expect(lesson).not.toContain("getUriWithOrg(orgslug, '/login')");
+    const catalog = read(`${menu}/courses/courses.tsx`);
+    expect(catalog).toContain("withNextParam('/login', '/courses')");
+    expect(catalog).not.toContain("getUriWithOrg(orgslug, '/login')");
   });
 
   test("signup and login links keep ?next", () => {

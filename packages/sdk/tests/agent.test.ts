@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AgentMessageBuilder,
   AgentStream,
@@ -12,7 +12,7 @@ import {
   type Approval,
   type View,
 } from '../src'
-import { json, mockFetch } from './helpers'
+import { json, mockFetch, type Call } from './helpers'
 
 const BASE = 'https://api.example.test'
 const CONV = 'agconv_1'
@@ -299,6 +299,111 @@ describe('client.agent: streams', () => {
     expect(err).toBeInstanceOf(LearnHouseError)
     expect(err.code).toBe('STREAM_INTERRUPTED')
     expect(m.calls).toHaveLength(1)
+  })
+
+  describe('when a reconnect fails', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const hang = (call: Call) =>
+      new Promise<Response>((_resolve, reject) => {
+        call.init.signal?.addEventListener('abort', () => reject(new Error('aborted')))
+      })
+
+    /** Reads the stream to its end (or its error) with the clock running ahead. */
+    async function drain(stream: AgentStream) {
+      const events: AgentEvent[] = []
+      const done = (async () => {
+        for await (const e of stream) events.push(e)
+      })().catch((e: unknown) => e as LearnHouseError)
+      await vi.runAllTimersAsync()
+      return { events, error: await done }
+    }
+
+    it.each([
+      ['a 503', () => json({ detail: 'restarting' }, 503), { status: 503 }],
+      ['a network error', () => new TypeError('fetch failed'), { code: 'NETWORK_ERROR' }],
+      ['a timeout', hang, { code: 'TIMEOUT' }],
+    ])('tries again after %s, without losing or repeating events', async (_name, refuse, error) => {
+      vi.useFakeTimers()
+      const frames = turn()
+      const lastSeen = frames[2].match(/^id: (\S+)/)![1]
+      const m = mockFetch(() => sse(frames.slice(0, 3), { failAfter: true }), refuse, refuse, () => sse(frames.slice(3)))
+      const onReconnect = vi.fn()
+      const lh = createClient({ baseUrl: BASE, token: 'lh_x', fetch: m.fetch, retry: false })
+      const out = await drain(lh.agent.streamMessage(CONV, 'Hi', { onReconnect }))
+      expect(out.error).toBeUndefined()
+      expect(out.events.map((e) => e.id)).toEqual(frames.map((f) => f.match(/^id: (\S+)/)![1]))
+      expect(m.calls.slice(1).map((c) => [c.method, c.headers.get('last-event-id')])).toEqual([
+        ['GET', lastSeen],
+        ['GET', lastSeen],
+        ['GET', lastSeen],
+      ])
+      expect(onReconnect.mock.calls.map(([info]) => [info.attempt, info.lastEventId])).toEqual([
+        [1, lastSeen],
+        [2, lastSeen],
+        [3, lastSeen],
+      ])
+      expect(onReconnect.mock.calls[1][0].error).toMatchObject(error)
+    })
+
+    it('throws the last error once every attempt is used', async () => {
+      vi.useFakeTimers()
+      const m = mockFetch(() => sse(turn().slice(0, 3), { failAfter: true }), () => json({ detail: 'restarting' }, 503))
+      const lh = createClient({ baseUrl: BASE, token: 'lh_x', fetch: m.fetch, retry: false })
+      const out = await drain(lh.agent.streamMessage(CONV, 'Hi', { reconnect: 2 }))
+      expect(out.events).toHaveLength(3)
+      expect(out.error).toMatchObject({ status: 503, message: 'restarting' })
+      expect(m.calls).toHaveLength(3)
+    })
+
+    it('counts attempts afresh once events arrive again', async () => {
+      vi.useFakeTimers()
+      const frames = turn()
+      const refuse = () => json({ detail: 'restarting' }, 503)
+      const m = mockFetch(
+        () => sse(frames.slice(0, 3), { failAfter: true }),
+        refuse,
+        () => sse(frames.slice(3, 6), { failAfter: true }),
+        refuse,
+        () => sse(frames.slice(6)),
+      )
+      const lh = createClient({ baseUrl: BASE, token: 'lh_x', fetch: m.fetch, retry: false })
+      const out = await drain(lh.agent.streamMessage(CONV, 'Hi', { reconnect: 2 }))
+      expect(out.error).toBeUndefined()
+      expect(out.events).toHaveLength(frames.length)
+    })
+
+    it('ends with the error when the API refuses the reconnect (4xx)', async () => {
+      vi.useFakeTimers()
+      const m = mockFetch(
+        () => sse(turn().slice(0, 3), { failAfter: true }),
+        () => json({ detail: { code: 'conversation_not_found', message: 'Gone' } }, 404),
+      )
+      const lh = createClient({ baseUrl: BASE, token: 'lh_x', fetch: m.fetch, retry: false })
+      const out = await drain(lh.agent.streamMessage(CONV, 'Hi'))
+      expect(out.events).toHaveLength(3)
+      expect(out.error).toMatchObject({ status: 404, code: 'conversation_not_found' })
+      expect(m.calls).toHaveLength(2)
+    })
+
+    it.each([
+      ['during the reconnect request', hang, 300, 2],
+      ['while waiting for the next attempt', () => json({ detail: 'restarting' }, 503), 1_000, 3],
+    ])('stops at once on abort %s', async (_name, answer, afterMs, calls) => {
+      vi.useFakeTimers()
+      const m = mockFetch(() => sse(turn().slice(0, 3), { failAfter: true }), answer)
+      const ac = new AbortController()
+      const lh = createClient({ baseUrl: BASE, token: 'lh_x', fetch: m.fetch, retry: false })
+      const done = lh.agent.streamMessage(CONV, 'Hi', { signal: ac.signal }).finalMessage().catch((e: unknown) => e)
+      await vi.advanceTimersByTimeAsync(afterMs)
+      expect(m.calls).toHaveLength(calls)
+      ac.abort()
+      expect(await done).toMatchObject({ name: 'AbortError' })
+      await vi.runAllTimersAsync()
+      expect(m.calls).toHaveLength(calls)
+    })
   })
 
   it('resume() sends Last-Event-ID and replays the rest', async () => {

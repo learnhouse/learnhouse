@@ -139,7 +139,7 @@ function AuditEntries({ filters, emptyTitle }: { filters: Record<string, any>; e
                   <AuditSentence entry={entry} />
                 </p>
                 <time className="text-[11px] text-neutral-400 tabular-nums" dateTime={entry.created_at}>
-                  {formatRelative(entry.created_at.endsWith('Z') || entry.created_at.includes('+') ? entry.created_at : `${entry.created_at}Z`, i18n.language)}
+                  {formatRelative(entry.created_at, i18n.language)}
                 </time>
               </div>
             </li>

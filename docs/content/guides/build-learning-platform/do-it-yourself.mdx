@@ -44,11 +44,21 @@ Replace `your-org-slug` with your real slug. You can confirm it resolves by open
 
 ### Step 2: A tiny API client
 
-Every call to LearnHouse goes through one small helper. Create `src/lib/learnhouse.ts`. This mirrors the pattern the official frontend uses in `apps/web/services/utils/ts/requests.ts`: a thin `fetch` wrapper that surfaces the API's `{ "detail": "..." }` error shape.
+Every call to LearnHouse goes through one small helper. Create `src/lib/learnhouse.ts`. This mirrors the pattern the official frontend uses in `apps/web/services/utils/ts/requests.ts`: a thin `fetch` wrapper that turns the API's `detail` field into an error message.
 
 ```ts filename="src/lib/learnhouse.ts"
 export const API_URL = process.env.NEXT_PUBLIC_LEARNHOUSE_API_URL!
 export const ORG_SLUG = process.env.NEXT_PUBLIC_LEARNHOUSE_ORG_SLUG!
+
+/**
+ * The text of an API error. `detail` is a string, an object with a `code` and a
+ * `message` (login errors, for example), or a list of validation errors.
+ */
+export function errorMessage(detail: any, fallback: string): string {
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) return detail[0]?.msg ?? fallback
+  return detail?.message ?? fallback
+}
 
 /**
  * Fetch JSON from the LearnHouse API.
@@ -70,13 +80,8 @@ export async function lhFetch<T = any>(
   })
 
   if (!res.ok) {
-    let detail = res.statusText
-    try {
-      detail = (await res.json()).detail ?? detail
-    } catch {
-      /* non-JSON error body */
-    }
-    throw new Error(`LearnHouse API ${res.status}: ${detail}`)
+    const body = await res.json().catch(() => null) // null when the body isn't JSON
+    throw new Error(`LearnHouse API ${res.status}: ${errorMessage(body?.detail, res.statusText)}`)
   }
   return res.json()
 }
@@ -356,7 +361,7 @@ Now we add accounts. The main rule: **LearnHouse tokens never reach the browser.
 <AuthFlowDiagram />
 
 <Callout type="warning">
-**The refresh gotcha.** `POST /api/v1/auth/login` returns `access_token` **and** `refresh_token` in the JSON body. But `GET /api/v1/auth/refresh` reads the refresh token **only from the `LH_refresh` cookie**, not a header and not the body. So when your server refreshes, it must send the stored refresh token *as the `LH_refresh` cookie*. We handle this in `lib/session.ts` below.
+**The refresh gotcha.** `POST /api/v1/auth/login` returns `access_token` **and** `refresh_token` in the JSON body. But `GET /api/v1/auth/refresh` reads the refresh token **only from the `LH_refresh` cookie**, not a header and not the body. So when your server refreshes, it must send the stored refresh token *as the `LH_refresh` cookie*. We handle this in `src/proxy.ts` below.
 </Callout>
 
 ### Step 6: A server-side session
@@ -366,11 +371,20 @@ Create `src/lib/session.ts` to read and write the session cookie. It stores the 
 ```ts filename="src/lib/session.ts"
 import { cookies } from 'next/headers'
 
-const SESSION_COOKIE = 'lh_session'
+export const SESSION_COOKIE = 'lh_session'
+
+export const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge: 60 * 60 * 24 * 30, // 30 days, matches the refresh-token lifetime
+}
 
 export type Session = {
   access_token: string
   refresh_token: string
+  expiry: number // when the access token expires, Unix ms
   user: { user_uuid: string; username: string; email: string }
 }
 
@@ -380,13 +394,7 @@ export async function getSession(): Promise<Session | null> {
 }
 
 export async function setSession(session: Session) {
-  ;(await cookies()).set(SESSION_COOKIE, JSON.stringify(session), {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30, // 30 days, matches the refresh-token lifetime
-  })
+  ;(await cookies()).set(SESSION_COOKIE, JSON.stringify(session), SESSION_COOKIE_OPTIONS)
 }
 
 export async function clearSession() {
@@ -400,7 +408,7 @@ The login endpoint expects **form-encoded** fields `username` (the email) and `p
 
 ```ts filename="src/app/api/auth/login/route.ts"
 import { NextRequest, NextResponse } from 'next/server'
-import { API_URL } from '@/lib/learnhouse'
+import { API_URL, errorMessage } from '@/lib/learnhouse'
 import { setSession } from '@/lib/session'
 
 export async function POST(req: NextRequest) {
@@ -414,15 +422,20 @@ export async function POST(req: NextRequest) {
   })
 
   if (!res.ok) {
-    const { detail } = await res.json().catch(() => ({ detail: 'Login failed' }))
-    return NextResponse.json({ error: detail }, { status: res.status })
+    const body = await res.json().catch(() => null)
+    return NextResponse.json({ error: errorMessage(body?.detail, 'Login failed') }, { status: res.status })
   }
 
-  const { user, tokens } = await res.json()
+  const { user, tokens, mfa_required } = await res.json()
+  if (mfa_required) {
+    // Finish these sign-ins with POST /auth/login/mfa. Not covered in this guide.
+    return NextResponse.json({ error: 'This account uses two-factor sign-in' }, { status: 403 })
+  }
   await setSession({
     access_token: tokens.access_token,
     refresh_token: tokens.refresh_token,
-    user,
+    expiry: tokens.expiry,
+    user: { user_uuid: user.user_uuid, username: user.username, email: user.email },
   })
   return NextResponse.json({ ok: true })
 }
@@ -432,7 +445,7 @@ Signup creates a user in your organization with `POST /api/v1/users/{org_id}` (J
 
 ```ts filename="src/app/api/auth/signup/route.ts"
 import { NextRequest, NextResponse } from 'next/server'
-import { API_URL, lhFetch, ORG_SLUG } from '@/lib/learnhouse'
+import { API_URL, errorMessage, lhFetch, ORG_SLUG } from '@/lib/learnhouse'
 
 export async function POST(req: NextRequest) {
   const body = await req.json() // { email, password, username, first_name, last_name }
@@ -447,8 +460,8 @@ export async function POST(req: NextRequest) {
   })
 
   if (!res.ok) {
-    const { detail } = await res.json().catch(() => ({ detail: 'Signup failed' }))
-    return NextResponse.json({ error: detail }, { status: res.status })
+    const error = await res.json().catch(() => null)
+    return NextResponse.json({ error: errorMessage(error?.detail, 'Signup failed') }, { status: res.status })
   }
   return NextResponse.json({ ok: true })
 }
@@ -576,14 +589,14 @@ export default function SignupPage() {
 
 ### Step 8: Authenticated requests & refresh
 
-Add a helper that pulls the token from the session and refreshes it when it has expired. Append to `src/lib/session.ts`:
+Add a helper that calls the API with the token from the session. Append to `src/lib/session.ts`:
 
 ```ts filename="src/lib/session.ts (continued)"
 import { API_URL } from '@/lib/learnhouse'
 
 /**
- * Run an API call as the logged-in user. On a 401, transparently refresh the
- * token and retry once. Returns null if there is no session.
+ * Run an API call as the logged-in user. Returns null if there is no session,
+ * or if it was revoked. The token is refreshed before this runs, in proxy.ts.
  */
 export async function authedFetch<T = any>(
   path: string,
@@ -592,36 +605,69 @@ export async function authedFetch<T = any>(
   const session = await getSession()
   if (!session) return null
 
-  const call = (token: string) =>
-    fetch(`${API_URL}/${path.replace(/^\//, '')}`, {
-      ...init,
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...init.headers },
-      cache: 'no-store',
-    })
+  const res = await fetch(`${API_URL}/${path.replace(/^\//, '')}`, {
+    ...init,
+    headers: { Accept: 'application/json', Authorization: `Bearer ${session.access_token}`, ...init.headers },
+    cache: 'no-store',
+  })
 
-  let res = await call(session.access_token)
-
-  if (res.status === 401) {
-    // /auth/refresh reads the refresh token from the LH_refresh *cookie*,
-    // so send it as one (not as a header or body).
-    const refreshed = await fetch(`${API_URL}/auth/refresh`, {
-      headers: { Cookie: `LH_refresh=${session.refresh_token}` },
-    })
-    if (refreshed.ok) {
-      const tokens = await refreshed.json()
-      await setSession({ ...session, access_token: tokens.access_token, refresh_token: tokens.refresh_token })
-      res = await call(tokens.access_token)
-    }
-  }
-
+  if (res.status === 401) return null
   if (!res.ok) throw new Error(`LearnHouse API ${res.status}`)
   return res.json()
 }
 ```
 
+Access tokens last 8 hours, so the session has to be refreshed. Each refresh token works once: the new one must be saved, or the learner is signed out. Next.js can't write cookies while it renders a page, so refresh in a [proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy), which runs before the page. Create `src/proxy.ts`:
+
+```ts filename="src/proxy.ts"
+import { NextRequest, NextResponse } from 'next/server'
+import { API_URL } from '@/lib/learnhouse'
+import { SESSION_COOKIE, SESSION_COOKIE_OPTIONS, type Session } from '@/lib/session'
+
+export async function proxy(req: NextRequest) {
+  const raw = req.cookies.get(SESSION_COOKIE)?.value
+  if (!raw) return NextResponse.next()
+
+  // Nothing to do until the last minute of the access token.
+  const session = JSON.parse(raw) as Session
+  if (session.expiry - Date.now() > 60_000) return NextResponse.next()
+
+  // /auth/refresh reads the refresh token from the LH_refresh *cookie*,
+  // so send it as one (not as a header or body).
+  const refreshed = await fetch(`${API_URL}/auth/refresh`, {
+    headers: { Cookie: `LH_refresh=${session.refresh_token}` },
+  })
+
+  if (refreshed.ok) {
+    const { access_token, refresh_token, expiry } = await refreshed.json()
+    const value = JSON.stringify({ ...session, access_token, refresh_token, expiry })
+    req.cookies.set(SESSION_COOKIE, value) // for the page about to render
+    const res = NextResponse.next({ request: req })
+    res.cookies.set(SESSION_COOKIE, value, SESSION_COOKIE_OPTIONS) // for the browser
+    return res
+  }
+
+  if (refreshed.status === 401) {
+    // Expired or revoked: sign out.
+    req.cookies.delete(SESSION_COOKIE)
+    const res = NextResponse.next({ request: req })
+    res.cookies.delete(SESSION_COOKIE)
+    return res
+  }
+
+  return NextResponse.next()
+}
+
+export const config = {
+  matcher: '/((?!_next/static|_next/image|favicon.ico).*)',
+}
+```
+
+On Next.js 15 or older, name the file `src/middleware.ts` and the function `middleware`.
+
 ### Step 9: Enrollment
 
-A learner's enrollments and progress live on a **Trail** (one per user per organization). Adding a course to the trail is `POST /api/v1/trail/add_course/{course_uuid}`, but the trail must **exist first**, or you'll get a `404 Trail not found`. The easiest way to make sure it exists is to read the trail once (`GET /api/v1/trail/org/{org_id}/trail` creates it lazily) right before enrolling.
+A learner's enrollments and progress live on a **Trail** (one per user per organization). Adding a course to the trail is `POST /api/v1/trail/add_course/{course_uuid}`. It creates the trail if the learner has none. Adding a course they are already enrolled in answers `400 TrailRun already exists`, so only show the button to learners who aren't enrolled yet.
 
 Add a Server Action and wire it to a button. Create `src/app/courses/[uuid]/actions.ts`:
 
@@ -631,16 +677,13 @@ Add a Server Action and wire it to a button. Create `src/app/courses/[uuid]/acti
 import { revalidatePath } from 'next/cache'
 import { authedFetch } from '@/lib/session'
 
-export async function enroll(courseUuid: string, orgId: number) {
-  // Reading the trail creates it if it doesn't exist yet; required before a
-  // course can be added. orgId comes from the course `meta` response.
-  await authedFetch(`trail/org/${orgId}/trail`)
+export async function enroll(courseUuid: string) {
   await authedFetch(`trail/add_course/${courseUuid}`, { method: 'POST' })
   revalidatePath(`/courses/${courseUuid}`)
 }
 
 export async function markActivityDone(courseUuid: string, activityUuid: string) {
-  // add_activity creates the trail/run on the fly, so no pre-step is needed here.
+  // add_activity also enrolls the learner if they aren't yet.
   await authedFetch(`trail/add_activity/${activityUuid}`, { method: 'POST' })
   revalidatePath(`/courses/${courseUuid}`)
 }
@@ -656,11 +699,9 @@ import { enroll } from './actions'
 
 export default function EnrollButton({
   courseUuid,
-  orgId,
   loggedIn,
 }: {
   courseUuid: string
-  orgId: number
   loggedIn: boolean
 }) {
   const [pending, start] = useTransition()
@@ -672,7 +713,7 @@ export default function EnrollButton({
   return (
     <button
       disabled={pending}
-      onClick={() => start(() => enroll(courseUuid, orgId))}
+      onClick={() => start(() => enroll(courseUuid))}
       className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
     >
       {pending ? 'Enrolling…' : 'Enroll'}
@@ -685,7 +726,7 @@ export default function EnrollButton({
 
 A learner's progress lives on their **Trail**. Fetch it for the current org with `GET /api/v1/trail/org/{org_id}/trail`; it returns a `runs` array (one per enrolled course), each with `steps` (one per completed activity, keyed by numeric `activity_id`) and a `course_total_steps` count.
 
-Now wire it all together. Update the course page from Step 4 to fetch the trail for a logged-in user, show the **Enroll** button, and render a ✓ next to completed activities:
+Now wire it all together. Update the course page from Step 4 to fetch the trail for a logged-in user, show the **Enroll** button to learners who aren't enrolled, and render a ✓ next to completed activities:
 
 ```tsx filename="src/app/courses/[uuid]/page.tsx (updated)"
 import Link from 'next/link'
@@ -703,10 +744,12 @@ export default async function CoursePage({
 
   // Logged-in extras: enrollment + completed activities.
   const session = await getSession()
+  let enrolled = false
   let completed = new Set<number>()
   if (session) {
     const trail = await authedFetch<{ runs: any[] }>(`trail/org/${course.org_id}/trail`)
     const run = trail?.runs.find((r) => r.course?.course_uuid === course.course_uuid)
+    enrolled = !!run
     completed = new Set(run?.steps?.map((s: any) => s.activity_id) ?? [])
   }
 
@@ -715,7 +758,7 @@ export default async function CoursePage({
       <Link href="/" className="text-sm text-gray-500">← All courses</Link>
       <div className="mt-4 flex items-center justify-between gap-4">
         <h1 className="text-3xl font-bold">{course.name}</h1>
-        <EnrollButton courseUuid={course.course_uuid} orgId={course.org_id} loggedIn={!!session} />
+        {!enrolled && <EnrollButton courseUuid={course.course_uuid} loggedIn={!!session} />}
       </div>
       <p className="mt-2 text-gray-600">{course.description}</p>
 
@@ -746,7 +789,7 @@ export default async function CoursePage({
 }
 ```
 
-Finally, call `markActivityDone(course_uuid, activity_uuid)` from the activity viewer when a learner finishes, e.g. a "Mark as complete" button (a client component using the same `useTransition` pattern as `EnrollButton`).
+Finally, call `markActivityDone(course_uuid, activity_uuid)` from the activity viewer when a learner finishes, e.g. a "Mark as complete" button (a client component using the same `useTransition` pattern as `EnrollButton`). Leave the button off assignments and Plays: the API answers `400`, because they are completed by submitting or passing them.
 
 <Callout type="info">
 `steps` are keyed by the activity's numeric `id`, so the completed-set check uses `activity.id`. The `meta` response includes both `id` and `activity_uuid` on each activity: `id` for matching progress, `activity_uuid` for routing.
@@ -760,7 +803,7 @@ You now have the full loop: **browse → sign up → log in → enroll → learn
 
 ## Where to go next
 
-- **Make it yours**: swap in real block rendering for dynamic activities ([Editor model](/platform/editor)), add search (`GET /api/v1/courses/org_slug/{slug}/search?query=…`), and collections.
+- **Make it yours**: swap in real block rendering for dynamic activities ([Editor model](/platform/editor)) and add search (`GET /api/v1/courses/org_slug/{slug}/search?query=…`).
 - **React to events**: add [webhooks](/platform/automations/webhooks) so your platform (or an external tool) reacts when a learner completes a course.
 - **Go deeper on the API**: the [API Reference](/reference) lists every endpoint and schema. The [SDK](/developers/sdk) and [React component](/developers/react) replace most of the hand-written fetching and rendering.
 - **Compare with the reference**: see [`learnhouse/headless-examples`](https://github.com/learnhouse/headless-examples) for a complete project.

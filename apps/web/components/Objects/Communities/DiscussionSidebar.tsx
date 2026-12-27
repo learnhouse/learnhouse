@@ -6,6 +6,7 @@ import { ArrowLeft, CalendarBlank, CaretUp, ChatCircleDots, CheckCircle, Garage 
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { parseApiDate } from '@/lib/format'
 import { Community } from '@services/communities/communities'
 import { DiscussionWithAuthor } from '@services/communities/discussions'
 import { getCommunityThumbnailMediaDirectory } from '@services/media/media'
@@ -28,7 +29,7 @@ export function DiscussionSidebar({ discussion, community, orgslug }: Discussion
     community.thumbnail_image && org?.org_uuid
       ? getCommunityThumbnailMediaDirectory(org.org_uuid, community.community_uuid, community.thumbnail_image)
       : null
-  const created = new Date(discussion.creation_date)
+  const created = parseApiDate(discussion.creation_date)
   const createdLabel = isNaN(created.getTime())
     ? null
     : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(created)

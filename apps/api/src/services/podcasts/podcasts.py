@@ -35,6 +35,7 @@ from src.security.rbac import (
     AccessAction,
 )
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
+from src.security.rbac.listing import assigned_items_clause
 from src.security.backoffice import is_user_backoffice_staff
 from src.services.podcasts.thumbnails import upload_podcast_thumbnail
 from fastapi import HTTPException, Request, UploadFile, status
@@ -324,6 +325,7 @@ async def get_podcasts_orgslug(
     page: int = 1,
     limit: int = 10,
     include_unpublished: bool = False,
+    assigned_only: bool = False,
 ) -> List[PodcastReadWithEpisodeCount]:
     offset = (page - 1) * limit
 
@@ -383,6 +385,16 @@ async def get_podcasts_orgslug(
             pass
         else:
             query = query.where(Podcast.id.in_(accessible_podcast_ids_query(acting_user_id)))
+
+    # A token acts through its own rights and is never assigned anything.
+    if assigned_only and not is_token:
+        if isinstance(current_user, AnonymousUser):
+            return []
+        assigned = await assigned_items_clause(
+            acting_user_id, org.id, "podcasts", Podcast.podcast_uuid, Podcast.published, db_session
+        )
+        if assigned is not None:
+            query = query.where(assigned)
 
     # Apply ordering and pagination
     query = query.order_by(Podcast.creation_date.desc()).offset(offset).limit(limit).distinct()
@@ -790,6 +802,9 @@ async def delete_podcast(
         content_path = f"content/orgs/{org.org_uuid}/podcasts/{podcast_uuid}"
         delete_storage_directory(content_path)
 
+    from src.services.folders.folders import remove_from_folders
+
+    await remove_from_folders(db_session, [podcast.podcast_uuid])
     await db_session.delete(podcast)
     await db_session.commit()
 

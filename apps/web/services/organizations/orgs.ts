@@ -158,7 +158,7 @@ export async function updateOrgFoldersSort(
     `${getAPIUrl()}orgs/${org_id}/config/folders-sort?sort_mode=${sort_mode}`,
     RequestBodyWithAuthHeader('PUT', null, null, access_token)
   )
-  const res = await getResponseMetadata(result)
+  const res = await errorHandling(result)
   return res
 }
 

@@ -10,6 +10,7 @@ import EditorPreview from '../EditorPreview'
 import { CourseProvider } from '@components/Contexts/CourseContext'
 import { useTranslation } from 'react-i18next'
 import { useDirection } from '@hooks/useDirection'
+import { parseApiDate } from '@/lib/format'
 
 interface VersionHistoryPanelProps {
   isOpen: boolean
@@ -39,7 +40,7 @@ function VersionHistoryPanel({
 
   const formatDate = (dateString: string): string => {
     try {
-      const date = new Date(dateString)
+      const date = parseApiDate(dateString)
       const now = new Date()
       const diffMs = now.getTime() - date.getTime()
       const diffMins = Math.floor(diffMs / 60000)

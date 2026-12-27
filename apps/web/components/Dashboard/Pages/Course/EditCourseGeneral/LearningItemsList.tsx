@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, memo, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useRef, memo, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, X, Link as LinkIcon, ArrowSquareOut, DotsSixVertical } from '@phosphor-icons/react'
-import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
-const Picker = lazy(() => import('@emoji-mart/react'));
+import { EmojiPickerPopover } from '@components/ui/emoji-picker'
 
 interface LearningItem {
   id: string;
@@ -34,18 +33,17 @@ const newId = () => `l_${Date.now().toString(36)}_${Math.random().toString(36).s
 
 const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) => {
   const { t } = useTranslation();
-  const { colorScheme } = useColorScheme();
   // Fully controlled: items are always derived from `value`.
   // Tab switches and remounts stay in sync without a local shadow copy.
   const items = useMemo(() => parseItems(value), [value]);
 
-  const [showEmojiPicker, setShowEmojiPicker] = useState<string | null>(null);
   const [expandedLink, setExpandedLink] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
 
-  const pickerRef = useRef<HTMLDivElement>(null);
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const linkInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  // Item that just got its emoji: its text comes next.
+  const picked = useRef<string | null>(null);
 
   const commit = useCallback((next: LearningItem[]) => {
     onChange(JSON.stringify(next));
@@ -67,8 +65,7 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
 
   const updateEmoji = useCallback((id: string, emoji: string) => {
     commit(items.map(it => it.id === id ? { ...it, emoji } : it));
-    setShowEmojiPicker(null);
-    setTimeout(() => inputRefs.current[id]?.focus(), 0);
+    picked.current = id;
   }, [items, commit]);
 
   const updateLink = useCallback((id: string, link: string) => {
@@ -79,18 +76,6 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
     commit(items.map(it => it.id === id ? { ...it, link: '' } : it));
     setExpandedLink(null);
   }, [items, commit]);
-
-  // Close emoji picker when clicking outside
-  useEffect(() => {
-    if (!showEmojiPicker) return;
-    const handler = (e: MouseEvent) => {
-      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
-        setShowEmojiPicker(null);
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [showEmojiPicker]);
 
   // Drag and drop reordering
   const onDragStart = (id: string) => (e: React.DragEvent) => {
@@ -148,34 +133,23 @@ const LearningItemsList = ({ value, onChange, error }: LearningItemsListProps) =
                 </div>
 
                 {/* Emoji button */}
-                <div className="relative shrink-0">
+                <EmojiPickerPopover
+                  onPick={(emoji) => updateEmoji(item.id, emoji)}
+                  onCloseAutoFocus={(e) => {
+                    if (picked.current !== item.id) return;
+                    picked.current = null;
+                    e.preventDefault();
+                    inputRefs.current[item.id]?.focus();
+                  }}
+                >
                   <button
                     type="button"
-                    onClick={() => setShowEmojiPicker(showEmojiPicker === item.id ? null : item.id)}
-                    className="w-8 h-8 flex items-center justify-center text-xl leading-none rounded-lg hover:bg-neutral-100 transition-colors select-none"
+                    className="w-8 h-8 shrink-0 flex items-center justify-center text-xl leading-none rounded-lg hover:bg-neutral-100 transition-colors select-none"
                     title={t('dashboard.courses.general.learning_items.change_emoji')}
                   >
                     {item.emoji}
                   </button>
-                  {showEmojiPicker === item.id && (
-                    <div ref={pickerRef} className="absolute z-50 top-9 start-0">
-                      <Suspense fallback={
-                        <div className="p-3 text-xs text-neutral-400 bg-white rounded-xl nice-shadow w-[280px]">
-                          {t('common.loading')}
-                        </div>
-                      }>
-                        <Picker
-                          onEmojiSelect={(e: any) => updateEmoji(item.id, e.native)}
-                          theme={colorScheme}
-                          previewPosition="none"
-                          searchPosition="top"
-                          maxFrequentRows={0}
-                          autoFocus={false}
-                        />
-                      </Suspense>
-                    </div>
-                  )}
-                </div>
+                </EmojiPickerPopover>
 
                 {/* Text input */}
                 <input

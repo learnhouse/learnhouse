@@ -177,10 +177,10 @@ class TestChecklist:
 
     async def test_pending_invite_without_redis_or_on_error(self, db, org):
         with patch("src.core.redis.get_redis_client", return_value=None):
-            assert not state._has_pending_invite(org)
+            assert await state.data_signals(db, org) == set()
         broken = SimpleNamespace(scan_iter=lambda **_: (_ for _ in ()).throw(RuntimeError("down")))
         with patch("src.core.redis.get_redis_client", return_value=broken):
-            assert not state._has_pending_invite(org)
+            assert await state.data_signals(db, org) == set()
 
     async def test_invite_gate(self, db, org, admin_user):
         assert await state.invite_gate(db, org, None) == {"gated": False, "unlocks_at": None}
@@ -504,15 +504,20 @@ class TestHub:
         with redis():
             assert (await hub.hub_summary(db, 20))["orgs"] == []
 
-    async def test_setup_hidden_when_old_dismissed_or_done(self, db, org, course, activity):
-        assert await hub._setup(db, org, None) is not None
+    async def test_setup_hidden_when_old_dismissed_or_done(self, db, org, admin_user, course, activity):
+        async def setup():
+            with redis():
+                return (await hub.hub_summary(db, admin_user.id))["orgs"][0]["setup"]
+
+        assert await setup() == {"done": 3, "total": 6, "goal": None}
         org.creation_date = _now_str(90)
-        assert await hub._setup(db, org, None) is None
+        assert await setup() is None
         org.creation_date = _now_str()
         row = OrgOnboarding(org_id=org.id, state={"dismissed": True}, milestones={})
-        assert await hub._setup(db, org, row) is None
-        everything = OrgOnboarding(org_id=org.id, goal=None, state={"skipped": goals.DEFAULT_STEPS}, milestones={})
-        assert await hub._setup(db, org, everything) is None
+        db.add(row)
+        assert await setup() is None
+        row.state = {"skipped": goals.DEFAULT_STEPS}
+        assert await setup() is None
 
 
 # ── plan picker ──────────────────────────────────────────────────────────

@@ -5,7 +5,11 @@ function notAvailable(): never {
   throw Object.assign(new Error('Plays require LearnHouse Enterprise'), { status: 404 })
 }
 
-export async function getOrgPlaygrounds(_orgId: number, _access_token?: string): Promise<any[]> {
+export async function getOrgPlaygrounds(
+  _orgId: number,
+  _access_token?: string,
+  _options?: { assignedOnly?: boolean }
+): Promise<any[]> {
   return []
 }
 

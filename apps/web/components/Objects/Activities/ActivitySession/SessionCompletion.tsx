@@ -20,7 +20,7 @@ import { useAssignmentSubmission } from '@components/Contexts/Assignments/Assign
 import { useAssignmentDirtyTasks } from '@components/Contexts/Assignments/AssignmentDirtyTasksContext'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import { ASSIGNMENT_SUBMIT_EVENT } from '@components/Objects/Activities/Assignment/assignmentUI'
-import { isAssignmentPastDue } from '@components/Objects/Activities/Assignment/AssignmentStudentActivity'
+import { isAssignmentPastDue } from '@/lib/assignments/dueDate'
 import { navControlClass } from '@components/Pages/Activity/ActivityNavBar'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { cleanCourseUuid } from './activityTypes'

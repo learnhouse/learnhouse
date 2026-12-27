@@ -9,12 +9,16 @@ from unittest.mock import patch
 import mcp_types as types
 import pytest
 from pydantic import BaseModel
+from sqlmodel import select
 
+from src.db.mcp_oauth import MCPOAuthClient, MCPOAuthGrant, MCPOAuthGrantOrg
+from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, PublicUser
 from src.security.mcp_auth import MCPPrincipal
 from src.security.rbac import AccessAction
-from src.services.ai.tools import ActionTier, ToolRegistry, ToolSpec
-from src.services.mcp import approvals
+from src.services.ai.tools import ActionTier, ToolRegistry, ToolSpec, build_registry
+from src.services.ai.tools.base import require_approval
+from src.services.mcp import approvals, oauth
 from src.services.mcp import handlers as h
 
 MODERN = "2026-07-28"
@@ -161,6 +165,17 @@ async def _ok(ctx, params):
     return {"ok": True, "approved": ctx.approved}
 
 
+async def _changes_a_live_course(ctx, params):
+    if params.publish:
+        require_approval(ctx, "Changes what learners of a published course see")
+    return {"ok": True, "approved": ctx.approved}
+
+
+async def _fetches_a_link(ctx, params):
+    require_approval(ctx, "Fetches an image from an outside link.", person=True)
+    return {"ok": True, "approved": ctx.approved}
+
+
 def _registry():
     r = ToolRegistry()
     r.register_all([
@@ -182,6 +197,31 @@ def _registry():
             name="grant_admin", description="g", params_model=_Params, tier=ActionTier.EDIT,
             rights_bucket=None, access_action=AccessAction.UPDATE, execute=_ok, access="admin",
             approval=True,
+        ),
+        ToolSpec(
+            name="publish_course", description="p", params_model=_Params, tier=ActionTier.EDIT,
+            rights_bucket="courses", access_action=AccessAction.UPDATE, execute=_ok,
+            approval_if=lambda p: p.publish, publishes=lambda p: p.course_uuid != "course_people",
+        ),
+        ToolSpec(
+            name="publish_with_link", description="l", params_model=_Params, tier=ActionTier.EDIT,
+            rights_bucket="courses", access_action=AccessAction.UPDATE, execute=_fetches_a_link,
+            approval_if=lambda p: p.publish, approval_in_call=True, publishes=lambda p: True,
+        ),
+        ToolSpec(
+            name="edit_live", description="e", params_model=_Params, tier=ActionTier.EDIT,
+            rights_bucket="courses", access_action=AccessAction.UPDATE, execute=_changes_a_live_course,
+            approval_in_call=True, publishes=lambda p: True,
+        ),
+        # Marked by mistake: deletions and admin changes ask all the same.
+        ToolSpec(
+            name="delete_marked", description="d", params_model=_Params, tier=ActionTier.DESTRUCTIVE,
+            rights_bucket="courses", access_action=AccessAction.DELETE, execute=_ok, publishes=lambda p: True,
+        ),
+        ToolSpec(
+            name="admin_marked", description="a", params_model=_Params, tier=ActionTier.EDIT,
+            rights_bucket=None, access_action=AccessAction.UPDATE, execute=_ok, access="admin",
+            approval=True, publishes=lambda p: True,
         ),
     ])
     return r
@@ -397,3 +437,158 @@ async def test_redis_down_refuses(db, org, admin_user, sessions):
     with patch.object(approvals, "get_redis_client", return_value=None):
         out = await h.Handlers(_registry()).call_tool(ctx_for(member(admin_user, org)), call("delete_course"))
     assert err(out)["code"] == "approval_unavailable"
+
+
+# ─── publishing without asking ───────────────────────────────────────────────
+
+
+@pytest.fixture
+async def connected(db, org, admin_user):
+    """A live connection of the admin's, known to the database."""
+    db.add(MCPOAuthClient(client_id="c1", client_name="Claude", redirect_uris=[], created_at=1))
+    await db.flush()
+    db.add(MCPOAuthGrant(
+        grant_uuid="mcpgrant_x", client_id="c1", user_id=admin_user.id, org_id=org.id,
+        scope="mcp:read mcp:write mcp:admin", created_at=1,
+    ))
+    await db.commit()
+    return SimpleNamespace(id=org.id), PublicUser.model_validate(admin_user, from_attributes=True)
+
+
+ALL = ("mcp:read", "mcp:write", "mcp:admin")
+
+
+async def test_publishing_asks_until_the_member_says_otherwise(db, connected, sessions):
+    org, user = connected
+    handlers = h.Handlers(_registry())
+    ctx = ctx_for(member(user, org, ALL))
+    assert err(await handlers.call_tool(ctx, call("publish_course", _pub("course_1"))))["code"] == "approval_required"
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    with patch.object(h.audit, "record") as log:
+        done = await handlers.call_tool(ctx, call("publish_course", _pub("course_1")))
+    assert done.structured_content["ok"] is True
+    assert log.call_args.kwargs["approval"] == "may publish"
+    # Turning on what is on changes nothing, and logs nothing.
+    with patch.object(oauth, "audit_event") as event:
+        assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    event.assert_not_called()
+    # Off again, it counts from the next call on.
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, False, user, db)
+    assert err(await handlers.call_tool(ctx, call("publish_course", _pub("course_1"))))["code"] == "approval_required"
+
+
+async def test_publishing_without_asking_covers_nothing_else(db, connected, sessions):
+    org, user = connected
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    handlers = h.Handlers(_registry())
+    ctx = ctx_for(member(user, org, ALL))
+    for name, args in (
+        ("delete_course", {}),
+        ("grant_admin", {}),
+        ("update_course", _pub("course_1")),  # not marked: it keeps asking
+        ("publish_course", _pub("course_people")),  # marked, but not for these arguments
+        ("publish_with_link", _pub("course_1")),  # an outside link inside the call
+        ("delete_marked", {}),
+        ("admin_marked", {}),
+    ):
+        assert err(await handlers.call_tool(ctx, call(name, args)))["code"] == "approval_required", name
+
+
+async def test_an_outside_link_still_runs_once_a_person_says_yes(db, connected, sessions):
+    org, user = connected
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    handlers = h.Handlers(_registry())
+    ctx = ctx_for(member(user, org))
+    asked = err(await handlers.call_tool(ctx, call("publish_with_link", _pub("course_1"))))
+    approvals.decide(asked["approval_id"], user.id, True)
+    done = await handlers.call_tool(ctx, call("publish_with_link", _pub("course_1", approval_id=asked["approval_id"])))
+    assert done.structured_content["ok"] is True
+
+
+async def test_publishing_stays_with_its_connection_member_and_org(db, connected, other_org, regular_user, sessions):
+    org, user = connected
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    other_id, someone = other_org.id, PublicUser.model_validate(regular_user, from_attributes=True)
+    assert await oauth.may_publish("mcpgrant_x", user.id, org.id, db)
+    assert not await oauth.may_publish("mcpgrant_x", user.id, other_id, db)
+    assert not await oauth.may_publish("mcpgrant_x", someone.id, org.id, db)
+    assert not await oauth.may_publish("mcpgrant_y", user.id, org.id, db)
+    # Nobody else can turn it on, nor for an organization the connection does not cover.
+    assert not await oauth.set_may_publish("mcpgrant_x", org.id, True, someone, db)
+    assert not await oauth.set_may_publish("mcpgrant_x", other_id, True, user, db)
+    # Disconnecting ends it.
+    assert await oauth.revoke_grant_by_uuid("mcpgrant_x", org.id, db, user_id=user.id, actor=user)
+    assert not await oauth.may_publish("mcpgrant_x", user.id, org.id, db)
+    assert not await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+
+
+async def test_leaving_one_org_of_several_forgets_it_there(db, connected, other_org):
+    org, user = connected
+    grant = (await db.execute(select(MCPOAuthGrant))).scalars().one()
+    db.add(MCPOAuthGrantOrg(grant_id=grant.id, org_id=other_org.id))
+    grant.publish_org_ids = [org.id, other_org.id]
+    db.add(grant)
+    db.add(UserOrganization(user_id=user.id, org_id=other_org.id, role_id=1, creation_date="", update_date=""))
+    await db.commit()
+    other_id = other_org.id
+    assert await oauth.revoke_grant_by_uuid("mcpgrant_x", org.id, db, user_id=user.id, actor=user)
+    left = (await db.execute(select(MCPOAuthGrant))).scalars().one()
+    assert left.revoked_at is None and left.publish_org_ids == [other_id]
+
+
+async def test_a_read_only_connection_cannot_publish(db, connected):
+    org, user = connected
+    grant = (await db.execute(select(MCPOAuthGrant))).scalars().one()
+    grant.scope = "mcp:read"
+    db.add(grant)
+    await db.commit()
+    assert not await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+
+
+async def test_api_tokens_always_ask(db, connected, sessions):
+    org, user = connected
+    token = MCPPrincipal(
+        user=APITokenUser(id=41, org_id=org.id, rights={"courses": {"action_update": True}}, created_by_user_id=user.id),
+        org_id=org.id, scopes=frozenset({"mcp:read", "mcp:write"}), kind="api_token",
+    )
+    out = await h.Handlers(_registry()).call_tool(ctx_for(token), call("publish_course", _pub("course_1")))
+    assert err(out)["code"] == "approval_required"
+
+
+def test_the_tools_that_may_publish():
+    """Adding one here is a decision: could someone undo it, and is it only
+    about what learners see? Money, people and messages never belong."""
+    with patch("src.services.ai.tools._ee_modules", return_value=[]):
+        marked = {s.name for s in build_registry().specs() if s.publishes is not None}
+    assert marked == {
+        "update_course", "update_activity", "replace_in_course", "update_path",
+        "update_podcast", "update_podcast_episode", "set_language_status",
+    }
+
+
+def test_certificate_rules_are_not_publishing():
+    """Loosening them on the way to publishing would hand out certificates
+    that putting them back does not take away."""
+    spec = build_registry().get("update_path")
+    assert spec.only_publishes({"path_uuid": "path_1", "published": True, "members_only": False, "name": "New"})
+    for rule in ({"electives_required": 0}, {"certificate_enabled": True}, {"certificate_name": "x"}, {"sequential": False}):
+        assert not spec.only_publishes({"path_uuid": "path_1", "published": True, **rule}), rule
+
+
+async def test_the_log_says_so_only_when_it_mattered(db, connected, sessions):
+    org, user = connected
+    assert await oauth.set_may_publish("mcpgrant_x", org.id, True, user, db)
+    handlers = h.Handlers(_registry())
+    ctx = ctx_for(member(user, org))
+    with patch.object(h.audit, "record") as log:
+        await handlers.call_tool(ctx, call("publish_course", {"publish": False}))
+        await handlers.call_tool(ctx, call("edit_live", {"publish": False}))
+        await handlers.call_tool(ctx, call("edit_live", {"publish": True}))
+    assert [c.kwargs["approval"] for c in log.call_args_list] == [None, None, "may publish"]
+
+
+def test_adding_co_authors_is_not_publishing():
+    spec = build_registry().get("update_course")
+    assert spec.only_publishes({"course_uuid": "course_1", "published": True, "public": True})
+    assert not spec.only_publishes({"course_uuid": "course_1", "published": True, "open_to_contributors": True})
+    assert not spec.only_publishes({"published": "nonsense"})

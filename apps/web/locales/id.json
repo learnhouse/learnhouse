@@ -688,6 +688,7 @@
       "link_invalid": "Tautan ini sudah tidak valid.",
       "google_not_configured": "Google OAuth belum dikonfigurasi",
       "profile_field_invalid": "Tautan dan alamat email tidak diizinkan di: {{fields}}",
+      "full_name_required": "Masukkan nama depan dan nama belakang Anda.",
       "field_no_links": "Tanpa tautan atau alamat email",
       "rate_limited": "Terlalu banyak percobaan. Harap tunggu sebentar lalu coba lagi.",
       "invite_required": "Anda memerlukan undangan untuk bergabung dengan organisasi ini.",
@@ -7162,7 +7163,7 @@
             "subtitle": "Pilih berapa lama data analitik disimpan dan apa yang dikumpulkan"
           },
           "mcp": {
-            "subtitle": "Hubungkan Claude, ChatGPT, Cursor, dan aplikasi AI lain ke organisasi Anda",
+            "subtitle": "Hubungkan Claude, ChatGPT, Grok Build, dan aplikasi AI lain ke organisasi Anda",
             "title": "Aplikasi AI (MCP)"
           },
           "plan": {
@@ -9683,6 +9684,8 @@
         "saving": "Menyimpan kolom pendaftaran…",
         "saved": "Kolom pendaftaran diperbarui.",
         "save_error": "Tidak dapat menyimpan kolom pendaftaran. Silakan coba lagi.",
+        "full_name_title": "Wajibkan nama lengkap",
+        "full_name_description": "Anggota baru mengisi nama depan dan nama belakang agar keduanya tercantum di sertifikat. Anggota saat ini yang belum punya nama lengkap akan diminta mengisinya pada kunjungan berikutnya.",
         "title": "Kolom pendaftaran kustom",
         "subtitle": "Pertanyaan tambahan yang diajukan saat seseorang bergabung. Jawaban disimpan pada setiap anggota.",
         "public_notice": "Label, teks bantuan, dan opsi muncul di halaman pendaftaran publik Anda, tempat siapa pun dapat membacanya. Jangan masukkan hal yang bersifat rahasia di sini.",
@@ -11514,7 +11517,7 @@
             "title": "Tambahkan domain kustom"
           },
           "mcp": {
-            "description": "Gunakan LearnHouse dari Claude, ChatGPT, Cursor, dan klien MCP lainnya.",
+            "description": "Gunakan LearnHouse dari Claude, ChatGPT, Grok Build, dan klien MCP lainnya.",
             "title": "Hubungkan aplikasi AI lewat MCP"
           },
           "request": {
@@ -11981,8 +11984,8 @@
       "connections_title": "Aplikasi terhubung",
       "copied": "Disalin",
       "copy": "Salin",
-      "description": "Izinkan anggota memakai LearnHouse dari Claude, ChatGPT, Cursor, dan aplikasi AI lain yang mendukung MCP. Setiap anggota masuk dengan akunnya sendiri, memilih organisasi ini, lalu memilih akses hanya baca atau baca dan edit. Aplikasi tidak pernah bisa melakukan lebih dari yang diizinkan peran anggota.",
-      "description_member": "Gunakan LearnHouse dari Claude, ChatGPT, Cursor, dan aplikasi AI lain yang mendukung MCP. Anda masuk dengan akun ini, memilih organisasi, lalu memilih akses hanya baca atau baca dan edit. Aplikasi tidak pernah bisa melakukan lebih dari yang diizinkan peran Anda.",
+      "description": "Izinkan anggota memakai LearnHouse dari Claude, ChatGPT, Grok Build, dan aplikasi AI lain yang mendukung MCP. Setiap anggota masuk dengan akunnya sendiri, memilih organisasi ini, lalu memilih akses hanya baca atau baca dan edit. Aplikasi tidak pernah bisa melakukan lebih dari yang diizinkan peran anggota.",
+      "description_member": "Gunakan LearnHouse dari Claude, ChatGPT, Grok Build, dan aplikasi AI lain yang mendukung MCP. Anda masuk dengan akun ini, memilih organisasi, lalu memilih akses hanya baca atau baca dan edit. Aplikasi tidak pernah bisa melakukan lebih dari yang diizinkan peran Anda.",
       "disconnect": "Putuskan",
       "how_to": "Cara menghubungkan",
       "last_used": "terakhir dipakai {{date}}",
@@ -12016,9 +12019,9 @@
           "Masuk ke LearnHouse saat diminta dan pilih organisasi ini."
         ],
         "cursor": [
-          "Buka Cursor Settings > MCP dan tambahkan server baru.",
+          "Buka Grok Build > Customize > MCPs dan tambahkan server baru.",
           "Gunakan URL {{url}} sebagai server HTTP streamable.",
-          "Cursor membuka LearnHouse agar Anda bisa masuk."
+          "Grok Build membuka LearnHouse agar Anda bisa masuk."
         ],
         "vscode": [
           "Jalankan perintah MCP: Add Server dan pilih HTTP.",
@@ -21300,7 +21303,7 @@
       "step3_body": "Setiap panggilan dibatasi lajunya dan dicatat di log audit dengan label MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "Konfigurasi JSON (Claude Desktop, Cursor, lainnya)",
+      "json_config": "Konfigurasi JSON (Claude Desktop, Grok Build, lainnya)",
       "create_token": "Buat token MCP",
       "safety_title": "Apa yang bisa dan tidak bisa dilakukan",
       "safety_desc": "MCP platform sebagian besar baca-saja. Peran token Anda tetap membatasi setiap tool.",

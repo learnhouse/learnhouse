@@ -55,15 +55,15 @@ test('start a course, complete activities, resume, leave', async ({ page, guard 
   await page.goto('/trail')
   await expect(page.getByText(course.name).filter({ visible: true }).first()).toBeVisible()
 
-  // Leave the course.
+  // Leave the course: progress is deleted, so it asks first.
   await page.goto(api.coursePath(course.course_uuid))
   const leave = page.getByRole('button', { name: /leave course/i }).first()
   await expect(leave).toBeVisible()
   await leave.click()
-  const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).first()
-  if (await dialog.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await dialog.getByRole('button', { name: /leave|confirm|yes/i }).last().click()
-  }
+  const dialog = page.getByRole('dialog').filter({ hasText: /leave this course/i })
+  await expect(dialog).toBeVisible()
+  expect(Boolean(await api.getRun(stu, course.course_uuid))).toBe(true)
+  await dialog.getByRole('button', { name: /leave course/i }).click()
   await expect(page.getByRole('button', { name: /start course/i }).first()).toBeVisible()
   await expect.poll(async () => Boolean(await api.getRun(stu, course.course_uuid)), { timeout: 15_000 }).toBe(false)
   await guard.check()

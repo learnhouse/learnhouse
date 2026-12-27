@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "Nếu tài liệu của bạn đã tồn tại dưới dạng văn bản, slide hay bản xuất từ nền tảng khác, bạn có thể đưa vào {org_name} thay vì gõ lại.",
     "nudge.activation.import_existing_d5.cta": "Nhập tài liệu của bạn",
 
-    "nudge.activation.setup_checklist_d7.subject": "Mười lăm phút để có một học viện chạy được",
-    "nudge.activation.setup_checklist_d7.heading": "Một danh sách ngắn",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} vẫn đang chờ khóa học đầu tiên. Danh sách thiết lập sẽ dẫn bạn qua vài bước ngắn; phần lớn mọi người xong trong khoảng mười lăm phút.",
-    "nudge.activation.setup_checklist_d7.cta": "Mở danh sách",
-
     "nudge.activation.whats_blocking_d14.subject": "Điều gì đã cản trở?",
     "nudge.activation.whats_blocking_d14.heading": "Chúng tôi hỏi được không, điều gì khiến bạn dừng lại?",
     "nudge.activation.whats_blocking_d14.body": "Bạn tạo {org_name} cách đây hai tuần và vẫn chưa thêm khóa học nào. Nếu có gì khó hiểu hoặc còn thiếu, chúng tôi rất muốn biết: chỉ cần trả lời email này, nó đến thẳng chỗ chúng tôi.",

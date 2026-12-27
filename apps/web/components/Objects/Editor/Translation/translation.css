@@ -30,6 +30,7 @@
 
 .lh-translation-readonly {
   border-radius: 9999px;
+  corner-shape: round;
   background: #f0f0f0;
   padding: 2px 8px;
   text-transform: none;
@@ -81,6 +82,7 @@
   height: 24px;
   padding: 0 8px;
   border-radius: 9999px;
+  corner-shape: round;
   background: #f5f5f5;
   color: #525252;
   text-transform: none;

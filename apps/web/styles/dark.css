@@ -773,9 +773,15 @@ html[data-theme='dark']:not(:has([data-adm-theme])) :is(button, a, [role='button
 
 /* The dashboard sidebar sits on the page color with one hairline edge; the
    decorative dot grid and glow are for the light page only. */
+html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-nav {
+  --lh-edge: rgb(255 255 255 / 0.1);
+  --lh-thumb: rgb(255 255 255 / 0.25);
+}
+html[data-theme='dark']:not(:has([data-adm-theme])) .lh-dash-main {
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+}
 html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-sidebar {
-  background-color: var(--lhd-canvas);
-  border-inline-end-color: var(--lhd-border);
+  --lh-bar: var(--lhd-canvas);
 }
 html[data-theme='dark']:not(:has([data-adm-theme])) nav.lh-dash-sidebar > [aria-hidden='true'].-z-10 {
   display: none;

@@ -4,6 +4,7 @@ import React from 'react'
 import type { TFunction } from 'i18next'
 import type { Podcast, PodcastEpisode } from '@services/podcasts/podcasts'
 import { getEpisodeThumbnailMediaDirectory, getPodcastThumbnailMediaDirectory } from '@services/media/media'
+import { parseApiDate } from '@/lib/format'
 
 // Shared bits of the learner podcast screens: covers, the "now playing" bars
 // and the duration/date wording.
@@ -28,10 +29,9 @@ export function episodeCover(
   return podcastCover(orgUuid, podcast)
 }
 
-/** API dates come as "2026-11-01 10:04:27.9", which Safari won't parse. */
-export function parseApiDate(value: string | null | undefined): Date | null {
+export function parsePodcastDate(value: string | null | undefined): Date | null {
   if (!value) return null
-  const date = new Date(value.includes('T') ? value : value.replace(' ', 'T'))
+  const date = parseApiDate(value)
   return isNaN(date.getTime()) ? null : date
 }
 
@@ -39,8 +39,8 @@ export function parseApiDate(value: string | null | undefined): Date | null {
 export function newestFirst(episodes: PodcastEpisode[] | null | undefined): PodcastEpisode[] {
   const list = Array.isArray(episodes) ? episodes.filter((e) => e?.audio_file) : []
   return list.sort((a, b) => {
-    const da = parseApiDate(a.creation_date)?.getTime() ?? 0
-    const db = parseApiDate(b.creation_date)?.getTime() ?? 0
+    const da = parsePodcastDate(a.creation_date)?.getTime() ?? 0
+    const db = parsePodcastDate(b.creation_date)?.getTime() ?? 0
     return db - da || (b.episode_number ?? 0) - (a.episode_number ?? 0)
   })
 }
@@ -51,7 +51,7 @@ export function latestEpisode(episodes: PodcastEpisode[] | null | undefined): Po
 
 /** "Nov 1, 2026", or "3 days ago" for the last week. */
 export function formatEpisodeDate(value: string | null | undefined, locale: string): string | null {
-  const date = parseApiDate(value)
+  const date = parsePodcastDate(value)
   if (!date) return null
   const days = Math.round((date.getTime() - Date.now()) / 86_400_000)
   if (days > -7 && days <= 0) {
@@ -63,7 +63,7 @@ export function formatEpisodeDate(value: string | null | undefined, locale: stri
 
 /** Added in the last seven days, for a "New" badge. */
 export function isWithinWeek(value: string | null | undefined): boolean {
-  const date = parseApiDate(value)
+  const date = parsePodcastDate(value)
   return !!date && Date.now() - date.getTime() < 7 * 86_400_000
 }
 

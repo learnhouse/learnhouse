@@ -8,7 +8,7 @@ import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, INPUT, ToolbarSelect } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { Switch } from '@components/ui/switch'
 import { useMessaging } from '@components/Messaging/MessagingProvider'
-import EmojiPickerPopover from '@components/Messaging/ui/EmojiPicker'
+import { EmojiPickerPopover } from '@components/ui/emoji-picker'
 import { Availability, EmailMode, MyStatus, getMe, updateMe } from '@services/messaging/messaging'
 import { PRESENCE_DOT } from '@components/Messaging/utils'
 

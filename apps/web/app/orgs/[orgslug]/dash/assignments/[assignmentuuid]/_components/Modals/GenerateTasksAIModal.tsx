@@ -11,7 +11,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { queryKeys } from '@/lib/query/keys'
 import { getAPIUrl } from '@services/config/config'
-import { apiFetch } from '@services/utils/ts/requests'
+import { apiFetch, orFailed } from '@services/utils/ts/requests'
 import { createAssignmentTask } from '@services/courses/assignments'
 import {
   generateAIAssignment,
@@ -217,7 +217,8 @@ function GenerateTasksAIModal({
   async function removeHistory(uuid: string, e: React.MouseEvent) {
     e.stopPropagation()
     try {
-      await deleteAIAssignmentHistory(uuid, access_token)
+      const res = await deleteAIAssignmentHistory(uuid, access_token)
+      if (!res.success) throw res
       setHistory((prev) => prev.filter((h) => h.ai_generation_uuid !== uuid))
     } catch (_e) {
       toast.error(t('dashboard.assignments.editor.generate_ai_modal.delete_history_failed'))
@@ -270,9 +271,8 @@ function GenerateTasksAIModal({
           contents: task.contents ?? {},
           max_grade_value: task.max_grade_value ?? 100,
         }
-        // createAssignmentTask returns { success: false } on non-200 (it does not throw).
-        const res = await createAssignmentTask(body, assignment_uuid, access_token)
-        if (res?.success === false) {
+        const res = await orFailed(createAssignmentTask(body, assignment_uuid, access_token))
+        if (!res.success) {
           failed += 1
           remaining.push(task)
         } else {

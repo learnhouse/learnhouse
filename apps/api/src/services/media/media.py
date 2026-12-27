@@ -1,3 +1,5 @@
+import asyncio
+import logging
 import secrets
 from datetime import datetime
 from typing import List, Optional
@@ -26,8 +28,12 @@ from src.security.auth import resolve_acting_user_id
 from src.security.file_validation import EXT_TO_CANONICAL_MIME
 from src.security.org_auth import is_org_member, require_org_role_permission
 from src.security.rbac import check_resource_access, AccessAction
+from src.services.courses.transfer.storage_utils import delete_storage_file
 from src.services.media.media_access import media_in_any_private_folder
+from src.services.media.media_serve import _resolve_storage_key
 from src.services.utils.upload_content import upload_file
+
+logger = logging.getLogger(__name__)
 
 
 # Validation categories (see src/security/file_validation.py). Office docs and
@@ -223,6 +229,24 @@ async def update_media(
     return MediaRead.model_validate(media)
 
 
+async def _file_to_delete(db_session: AsyncSession, media: Media) -> Optional[str]:
+    """Storage path of the file to delete along with ``media``: None when it
+    has no file (an embed) or when another Library item points at the same one.
+
+    Pages, blocks and share links name the media uuid, never the stored file,
+    so none of them can open the file once the row is gone."""
+    try:
+        key = await _resolve_storage_key(db_session, media)
+    except HTTPException:
+        return None
+    shared = (
+        await db_session.execute(
+            select(Media.id).where(Media.storage_key == key, Media.id != media.id).limit(1)
+        )
+    ).first()
+    return None if shared else f"content/{key}"
+
+
 async def delete_media(
     request: Request,
     media_uuid: str,
@@ -239,18 +263,20 @@ async def delete_media(
         request, db_session, current_user, media.media_uuid, AccessAction.DELETE
     )
 
-    from src.db.folders.folder_content import FolderContent
+    from src.services.folders.folders import remove_from_folders
 
-    placements = (
-        await db_session.execute(
-            select(FolderContent).where(FolderContent.resource_uuid == media_uuid)
-        )
-    ).scalars().all()
-    for placement in placements:
-        await db_session.delete(placement)
-
+    file_path = await _file_to_delete(db_session, media)
+    await remove_from_folders(db_session, [media_uuid])
     await db_session.delete(media)
     await db_session.commit()
+
+    # After the commit: a failed one must not leave an item without its file,
+    # and a storage error must not fail a delete that already happened.
+    if file_path:
+        try:
+            await asyncio.to_thread(delete_storage_file, file_path)
+        except Exception:
+            logger.exception("Could not delete the file of media %s", media_uuid)
     return {"detail": "Media deleted"}
 
 
@@ -336,6 +362,8 @@ async def get_media_list(
                 statement = statement.where(
                     or_(Media.media_uuid.in_(authored_media), visible)
                 )
+    # Newest first; the id keeps pages stable when dates are equal.
+    statement = statement.order_by(Media.creation_date.desc(), Media.id.desc())
     statement = statement.offset((page - 1) * limit).limit(limit)
     media_items = (await db_session.execute(statement)).scalars().all()
     return [MediaRead.model_validate(m) for m in media_items]

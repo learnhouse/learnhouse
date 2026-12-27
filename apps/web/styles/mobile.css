@@ -176,6 +176,7 @@ textarea {
     width: 36px;
     height: 5px;
     border-radius: 999px;
+    corner-shape: round;
     background: rgb(0 0 0 / 0.15);
   }
 }

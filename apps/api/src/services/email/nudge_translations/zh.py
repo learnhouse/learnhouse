@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "如果您的材料已经是文档、幻灯片，或从其他平台导出的文件，可以直接导入 {org_name}，不用重新录入。",
     "nudge.activation.import_existing_d5.cta": "导入您的材料",
 
-    "nudge.activation.setup_checklist_d7.subject": "十五分钟搭起一个可用的学院",
-    "nudge.activation.setup_checklist_d7.heading": "一份简短的清单",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} 仍在等待第一门课程。设置清单会用几个简短的步骤带您走完，多数人一刻钟左右就能完成。",
-    "nudge.activation.setup_checklist_d7.cta": "打开清单",
-
     "nudge.activation.whats_blocking_d14.subject": "是什么挡住了？",
     "nudge.activation.whats_blocking_d14.heading": "能问问是什么让您停下的吗？",
     "nudge.activation.whats_blocking_d14.body": "您两周前创建了 {org_name}，到现在还没添加课程。如果有让人困惑或缺失的地方，我们很想知道：直接回复这封邮件就好，会直接到我们手上。",

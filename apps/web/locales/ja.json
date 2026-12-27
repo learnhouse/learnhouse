@@ -688,6 +688,7 @@
       "link_invalid": "このリンクは無効になっています。",
       "google_not_configured": "Google OAuthが設定されていません",
       "profile_field_invalid": "{{fields}} にリンクやメールアドレスは使用できません",
+      "full_name_required": "姓と名を入力してください。",
       "field_no_links": "リンクやメールアドレスは使用できません",
       "rate_limited": "試行回数が多すぎます。しばらく待ってから再度お試しください。",
       "invite_required": "この組織に参加するには招待が必要です。",
@@ -7165,7 +7166,7 @@
             "subtitle": "分析データの保存期間と収集する内容を選択します"
           },
           "mcp": {
-            "subtitle": "Claude、ChatGPT、Cursor などの AI アプリを組織に接続します",
+            "subtitle": "Claude、ChatGPT、Grok Build などの AI アプリを組織に接続します",
             "title": "AI アプリ（MCP）"
           },
           "plan": {
@@ -9686,6 +9687,8 @@
         "saving": "サインアップフィールドを保存中…",
         "saved": "サインアップフィールドを更新しました。",
         "save_error": "サインアップフィールドを保存できませんでした。もう一度お試しください。",
+        "full_name_title": "氏名を必須にする",
+        "full_name_description": "新しいメンバーは姓と名の両方を入力し、証明書に両方が表示されます。氏名が未入力の既存メンバーには、次回アクセス時に入力をお願いします。",
         "title": "カスタムサインアップフィールド",
         "subtitle": "参加時に追加で尋ねる質問です。回答は各メンバーに保存されます。",
         "public_notice": "ラベル、ヘルプテキスト、選択肢は公開のサインアップページに表示され、誰でも読めます。機密情報は入力しないでください。",
@@ -11517,7 +11520,7 @@
             "title": "カスタムドメインを追加"
           },
           "mcp": {
-            "description": "Claude、ChatGPT、Cursor などの MCP クライアントから LearnHouse を使えます。",
+            "description": "Claude、ChatGPT、Grok Build などの MCP クライアントから LearnHouse を使えます。",
             "title": "MCP で AI アプリを接続"
           },
           "request": {
@@ -11984,8 +11987,8 @@
       "connections_title": "接続済みアプリ",
       "copied": "コピーしました",
       "copy": "コピー",
-      "description": "Claude、ChatGPT、Cursor など MCP 対応の AI アプリから、メンバーが LearnHouse を使えるようにします。メンバーは自分のアカウントでサインインし、この組織を選んで、読み取り専用または読み取りと編集のアクセスを選びます。アプリがメンバーのロールで許可された範囲を超えることはありません。",
-      "description_member": "Claude、ChatGPT、Cursor など MCP 対応の AI アプリから LearnHouse を使えます。このアカウントでサインインし、組織を選んで、読み取り専用または読み取りと編集のアクセスを選びます。アプリがあなたのロールで許可された範囲を超えることはありません。",
+      "description": "Claude、ChatGPT、Grok Build など MCP 対応の AI アプリから、メンバーが LearnHouse を使えるようにします。メンバーは自分のアカウントでサインインし、この組織を選んで、読み取り専用または読み取りと編集のアクセスを選びます。アプリがメンバーのロールで許可された範囲を超えることはありません。",
+      "description_member": "Claude、ChatGPT、Grok Build など MCP 対応の AI アプリから LearnHouse を使えます。このアカウントでサインインし、組織を選んで、読み取り専用または読み取りと編集のアクセスを選びます。アプリがあなたのロールで許可された範囲を超えることはありません。",
       "disconnect": "切断",
       "how_to": "接続方法",
       "last_used": "最終使用：{{date}}",
@@ -12019,9 +12022,9 @@
           "求められたらLearnHouseにサインインし、この組織を選択します。"
         ],
         "cursor": [
-          "Cursorの［設定］>［MCP］を開き、新しいサーバーを追加します。",
+          "Grok Build > Customize > MCPs を開き、新しいサーバーを追加します。",
           "URL {{url}} をストリーミング対応HTTPサーバーとして使用します。",
-          "CursorがLearnHouseを開いてサインインします。"
+          "Grok BuildがLearnHouseを開いてサインインします。"
         ],
         "vscode": [
           "コマンド MCP: Add Server を実行し、HTTPを選択します。",
@@ -21303,7 +21306,7 @@
       "step3_body": "すべての呼び出しにはレート制限があり、監査ログのMCPとして記録されます。",
       "endpoint": "エンドポイント",
       "claude_code": "Claude Code",
-      "json_config": "JSON設定(Claude Desktop、Cursorなど)",
+      "json_config": "JSON設定(Claude Desktop、Grok Buildなど)",
       "create_token": "MCPトークンを作成",
       "safety_title": "できることとできないこと",
       "safety_desc": "プラットフォームMCPは読み取り中心です。トークンのロールによって各ツールの権限も制限されます。",

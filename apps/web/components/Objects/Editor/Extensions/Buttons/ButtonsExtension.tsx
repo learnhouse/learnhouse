@@ -1,9 +1,9 @@
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
+import { EmojiPicker } from '@components/ui/emoji-picker'
 import { BlockPopover, BlockToolbarButton, CommitInput, Segmented, SettingsField } from '../../Blocks/ui/BlockChrome'
 import { safeHref } from '@services/security/url'
-import React, { lazy, Suspense } from 'react'
-const Picker = lazy(() => import('@emoji-mart/react'))
+import React from 'react'
 import { ArrowRight, Link, TextAlignLeft, TextAlignCenter, TextAlignRight, Palette, Smiley, Sliders } from '@phosphor-icons/react'
 import { twMerge } from 'tailwind-merge'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
@@ -55,12 +55,10 @@ const ButtonsExtension: React.FC = (props: any) => {
       <BlockPopover
         open={open === 'emoji'}
         onOpenChange={pop('emoji')}
-        width={360}
+        width={328}
         trigger={<BlockToolbarButton label={t('editor.blocks_v2.button.emoji', 'Emoji')}><Smiley size={14} /></BlockToolbarButton>}
       >
-        <Suspense fallback={<div className="p-4 text-sm text-neutral-400">{t('common.loading')}</div>}>
-          <Picker onEmojiSelect={(e: any) => { props.updateAttributes({ emoji: e.native }); setOpen(null) }} />
-        </Suspense>
+        <EmojiPicker onPick={(emoji) => { props.updateAttributes({ emoji }); setOpen(null) }} />
       </BlockPopover>
       <BlockPopover
         open={open === 'link'}

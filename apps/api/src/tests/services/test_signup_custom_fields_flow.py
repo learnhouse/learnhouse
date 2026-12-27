@@ -378,3 +378,72 @@ class TestCompletionEdgeCases:
                 org.id, 999_999, {"company": "Acme"}, db
             )
         assert exc.value.status_code == 404
+
+
+class TestRequireFullName:
+    async def _require(self, db, org):
+        await _set_signup_fields(db, org, [])
+        row = (
+            await db.execute(
+                select(OrganizationConfig).where(OrganizationConfig.org_id == org.id)
+            )
+        ).scalars().first()
+        row.config = {
+            **row.config,
+            "customization": {"signup_fields": {"fields": [], "require_full_name": True}},
+        }
+        db.add(row)
+        await db.commit()
+
+    def _user(self, first_name, last_name):
+        return UserCreate(
+            username="full_name",
+            first_name=first_name,
+            last_name=last_name,
+            email="full_name@test.com",
+            password="Password123!",
+        )
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("first_name,last_name", [("", ""), ("Ada", ""), ("Ada", "  "), ("", "Lovelace")])
+    async def test_signup_without_a_full_name_is_refused(
+        self, mock_request, db, admin_user, org, first_name, last_name
+    ):
+        await self._require(db, org)
+
+        with _signup_patches(), pytest.raises(HTTPException) as refused:
+            await create_user(mock_request, db, admin_user, self._user(first_name, last_name), org.id)
+
+        assert refused.value.status_code == 400
+        assert refused.value.detail["code"] == "FULL_NAME_REQUIRED"
+        assert (await db.execute(select(User).where(User.username == "full_name"))).scalars().first() is None
+
+    @pytest.mark.asyncio
+    async def test_a_full_name_signs_up(self, mock_request, db, admin_user, org):
+        await self._require(db, org)
+
+        with _signup_patches():
+            created = await create_user(mock_request, db, admin_user, self._user("Ada", "Lovelace"), org.id)
+
+        assert (created.first_name, created.last_name) == ("Ada", "Lovelace")
+
+    @pytest.mark.asyncio
+    async def test_google_signs_up_and_is_asked_afterwards(self, mock_request, db, admin_user, org):
+        await self._require(db, org)
+
+        with _signup_patches():
+            created = await create_user(
+                mock_request, db, admin_user, self._user("Ada", ""), org.id,
+                is_oauth=True, signup_provider="google",
+            )
+
+        assert created.id
+
+    @pytest.mark.asyncio
+    async def test_the_name_stays_optional_by_default(self, mock_request, db, admin_user, org):
+        await _set_signup_fields(db, org, [])
+
+        with _signup_patches():
+            created = await create_user(mock_request, db, admin_user, self._user("", ""), org.id)
+
+        assert created.id

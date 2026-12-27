@@ -311,7 +311,8 @@ export const SIGNUP_PEOPLE_FIELDS: { value: SignupPeopleField; types: SignupFiel
 
 export async function updateOrgSignupFieldsConfig(
   org_id: string,
-  signup_fields_config: { fields: SignupFieldItem[] },
+  // The fields, the full name switch, or both: what is left out stays as it is.
+  signup_fields_config: { fields?: SignupFieldItem[]; require_full_name?: boolean },
   access_token: string
 ) {
   const result: any = await fetch(
@@ -322,15 +323,24 @@ export async function updateOrgSignupFieldsConfig(
   return res
 }
 
-/** Read an org's signup fields from its config, handling both config shapes
- *  (v2 keeps customization under `customization`, v1 under `general`). */
-export function readSignupFields(orgConfig: any): SignupFieldItem[] {
+/** The signup section of an org's config, in both config shapes (v2 keeps
+ *  customization under `customization`, v1 under `general`). */
+function signupSection(orgConfig: any): any {
   const config = orgConfig?.config?.config ?? orgConfig?.config ?? orgConfig
   const isV2 = String(config?.config_version ?? '1.0').startsWith('2')
-  const section = isV2
+  return isV2
     ? config?.customization?.signup_fields
     : config?.general?.signup_fields
-  const fields = section?.fields
+}
+
+/** Whether the org asks every member for a first and a last name. */
+export function readRequireFullName(orgConfig: any): boolean {
+  return signupSection(orgConfig)?.require_full_name === true
+}
+
+/** Read an org's signup fields from its config. */
+export function readSignupFields(orgConfig: any): SignupFieldItem[] {
+  const fields = signupSection(orgConfig)?.fields
   if (!Array.isArray(fields)) return []
   return [...fields]
     .filter((f: any) => f && typeof f.key === 'string' && f.key.length > 0)

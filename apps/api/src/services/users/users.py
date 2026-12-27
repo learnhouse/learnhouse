@@ -136,14 +136,31 @@ async def _resolve_signup_custom_fields(
     ``extra_metadata`` blob is ignored entirely. Returns ``None`` when the org
     declares no fields, so users keep a null column instead of an empty dict.
 
+    Also refuses a signup without a first and last name when the org asks for
+    a full name.
+
     ``enforce_required`` is False for OAuth, which has no form to fill in.
     """
     from src.services.orgs.signup_fields import (
         get_signup_fields,
+        has_full_name,
+        requires_full_name,
         validate_signup_field_values,
     )
 
     org_config = await _get_org_config_for_signup(org_id, db_session)
+    if (
+        enforce_required
+        and requires_full_name(org_config)
+        and not has_full_name(user_object.first_name, user_object.last_name)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "FULL_NAME_REQUIRED",
+                "message": "Enter your first and last name.",
+            },
+        )
     fields = get_signup_fields(org_config)
     if not fields:
         return None

@@ -16,6 +16,7 @@ import {
 } from '@phosphor-icons/react'
 import { Skeleton } from '@/design'
 import { formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { parseApiDate } from '@/lib/format'
 import type { MemberEvent } from '@services/organizations/memberPanel'
 
 export const P = 'dashboard.users.panel'
@@ -198,6 +199,6 @@ export function QuietEmpty({ icon, title, hint, action }: { icon: React.ReactNod
 
 export function dateOnly(value: string | null | undefined, locale: string): string {
   if (!value) return '—'
-  const d = new Date(value)
+  const d = parseApiDate(value)
   return isNaN(d.getTime()) ? '—' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d)
 }

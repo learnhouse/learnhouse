@@ -36,7 +36,7 @@ import {
   validateRedisUrl,
   validateSlug,
 } from '../utils/validators.js'
-import { setupEnterprise, type EeSetupOptions } from './setup-ee.js'
+import { composeHasIpv6, setupEnterprise, type EeSetupOptions } from './setup-ee.js'
 
 const STEP_NAMES = [
   'Install Directory',
@@ -69,7 +69,6 @@ interface ExistingInstall {
   httpPort: number
   dbPassword?: string
   secrets: Partial<EnvSecrets>
-  running: boolean
   /** App image the install runs; a reconfigure keeps it (upgrades go through `update`). */
   image?: string
   /** Connection strings of an external database / Redis (no db / redis service in compose). */
@@ -79,6 +78,12 @@ interface ExistingInstall {
   autoSsl: boolean
   sslEmail?: string
   s3Enabled: boolean
+  domain?: string
+  orgName?: string
+  orgSlug?: string
+  adminEmail?: string
+  channel?: 'stable' | 'dev'
+  dockerIpv6?: boolean
 }
 
 function caddyEmail(dir: string): string | undefined {
@@ -96,6 +101,7 @@ function composeImage(dir: string): string | undefined {
 function readExistingInstall(dir: string): ExistingInstall | null {
   const config = readConfig(dir)
   if (!config?.deploymentId || !fs.existsSync(path.join(dir, '.env'))) return null
+  const image = composeImage(dir)
   return {
     edition: config.edition || 'community',
     deploymentId: config.deploymentId,
@@ -106,14 +112,21 @@ function readExistingInstall(dir: string): ExistingInstall | null {
       jwtSecret: readEnvVar(dir, 'LEARNHOUSE_AUTH_JWT_SECRET_KEY'),
       collabInternalKey: readEnvVar(dir, 'COLLAB_INTERNAL_KEY'),
     },
-    running: isDeploymentRunning(config.deploymentId),
-    image: composeImage(dir),
+    image,
     externalDb: hasComposeService(dir, 'db') ? undefined : readEnvVar(dir, 'LEARNHOUSE_SQL_CONNECTION_STRING'),
     externalRedis: hasComposeService(dir, 'redis') ? undefined : readEnvVar(dir, 'LEARNHOUSE_REDIS_CONNECTION_STRING'),
     useHttps: !!config.useHttps,
     autoSsl: !!config.autoSsl,
     sslEmail: caddyEmail(dir),
     s3Enabled: usesS3Content(dir),
+    domain: config.domain,
+    orgName: readEnvVar(dir, 'LEARNHOUSE_INITIAL_ORG_NAME'),
+    // .env first: it is what the site uses, and `learnhouse env` can change it.
+    orgSlug: readEnvVar(dir, 'NEXT_PUBLIC_LEARNHOUSE_DEFAULT_ORG') || config.orgSlug,
+    adminEmail: readEnvVar(dir, 'LEARNHOUSE_INITIAL_ADMIN_EMAIL'),
+    // Configs written before 1.6.0 have no channel; their compose image says it.
+    channel: config.channel ?? (image?.endsWith(':dev') ? 'dev' : undefined),
+    dockerIpv6: composeHasIpv6(dir),
   }
 }
 
@@ -344,26 +357,6 @@ export async function setupCommand(rawOptions: SetupOptions) {
       if (emailErr) ciFail(`--admin-email "${options.adminEmail}": ${emailErr}`)
     }
 
-    const domain = (options.domain || 'localhost').toLowerCase()
-    if (domain !== 'localhost') {
-      const domainErr = validateDomain(domain)
-      if (domainErr) ciFail(`--domain "${options.domain}": ${domainErr}`)
-    }
-
-    if (options.https !== undefined && !['auto', 'manual', 'off'].includes(options.https)) {
-      ciFail(`--https "${options.https}": expected auto, manual or off`)
-    }
-    if (options.https === 'auto' || options.https === 'manual') {
-      if (domain === 'localhost') ciFail('--https needs a real --domain, not localhost')
-    }
-    if (options.https === 'auto') {
-      if (isIpAddress(domain)) ciFail("--https auto needs a domain name: Let's Encrypt does not issue certificates for IP addresses")
-      const sslEmail = options.sslEmail ?? options.adminEmail
-      if (!sslEmail) ciFail("--https auto needs --ssl-email (the Let's Encrypt contact)")
-      const err = validateEmail(sslEmail)
-      if (err) ciFail(`--ssl-email "${sslEmail}": ${err}`)
-    }
-
     let requestedPort: number | undefined
     if (options.port !== undefined) {
       const portErr = validatePort(String(options.port))
@@ -375,13 +368,48 @@ export async function setupCommand(rawOptions: SetupOptions) {
     const nameErr = validateInstallName(installName)
     if (nameErr) ciFail(`--name "${installName}": ${nameErr}`)
 
+    const explicitDir = options.installDir ?? process.env.LEARNHOUSE_DIR
+    const resolvedDir = explicitDir
+      ? path.resolve(explicitDir)
+      : path.join(os.homedir(), '.learnhouse', installName)
+
+    // Re-running setup on an existing install reconfigures it in place: same
+    // deployment (compose project + volumes) and the secrets its database and
+    // sessions were created with. New ones would orphan the data. Whatever no
+    // flag names stays as the install has it.
+    const existing = readExistingInstall(resolvedDir)
+    if (existing?.edition === 'enterprise') {
+      ciFail(`${resolvedDir} holds an Enterprise installation; pass --edition enterprise or pick another --name`)
+    }
+
+    const domain = (options.domain || existing?.domain || 'localhost').toLowerCase()
+    if (domain !== 'localhost') {
+      const domainErr = validateDomain(domain)
+      if (domainErr) ciFail(`--domain "${options.domain || domain}": ${domainErr}`)
+    }
+
+    if (options.https !== undefined && !['auto', 'manual', 'off'].includes(options.https)) {
+      ciFail(`--https "${options.https}": expected auto, manual or off`)
+    }
+    const httpsMode = options.https ?? (existing?.autoSsl ? 'auto' : existing?.useHttps ? 'manual' : 'off')
+    const autoSsl = httpsMode === 'auto'
+    const sslEmail = options.sslEmail ?? existing?.sslEmail ?? options.adminEmail
+    if (httpsMode !== 'off' && domain === 'localhost') ciFail('HTTPS needs a real --domain, not localhost')
+    if (autoSsl) {
+      if (isIpAddress(domain)) ciFail("--https auto needs a domain name: Let's Encrypt does not issue certificates for IP addresses")
+      if (options.https && !sslEmail) ciFail("--https auto needs --ssl-email (the Let's Encrypt contact)")
+      const err = sslEmail && sslEmail !== existing?.sslEmail ? validateEmail(sslEmail) : undefined
+      if (err) ciFail(`--ssl-email "${sslEmail}": ${err}`)
+    }
+
     if (options.channel !== undefined && options.channel !== 'stable' && options.channel !== 'dev') {
       ciFail(`--channel "${options.channel}": expected stable or dev`)
     }
+    const channel = options.channel ?? existing?.channel ?? 'stable'
 
-    const orgSlug = (options.orgSlug || 'default').toLowerCase()
+    const orgSlug = (options.orgSlug || existing?.orgSlug || 'default').toLowerCase()
     const slugErr = validateSlug(orgSlug)
-    if (slugErr) ciFail(`--org-slug "${options.orgSlug}": ${slugErr}`)
+    if (slugErr) ciFail(`--org-slug "${options.orgSlug || orgSlug}": ${slugErr}`)
 
     if (options.externalDb) {
       const err = validatePostgresUrl(options.externalDb)
@@ -394,34 +422,17 @@ export async function setupCommand(rawOptions: SetupOptions) {
 
     await checkPrerequisites()
 
-    const explicitDir = options.installDir ?? process.env.LEARNHOUSE_DIR
-    const resolvedDir = explicitDir
-      ? path.resolve(explicitDir)
-      : path.join(os.homedir(), '.learnhouse', installName)
-
-    // Re-running setup on an existing install reconfigures it in place: same
-    // deployment (compose project + volumes) and the secrets its database and
-    // sessions were created with. New ones would orphan the data.
-    const existing = readExistingInstall(resolvedDir)
-    if (existing?.edition === 'enterprise') {
-      ciFail(`${resolvedDir} holds an Enterprise installation; pass --edition enterprise or pick another --name`)
-    }
     fs.mkdirSync(resolvedDir, { recursive: true, mode: 0o700 })
 
     const deploymentId = existing?.deploymentId ?? crypto.randomBytes(4).toString('hex')
-    const channel = (options.channel === 'dev' ? 'dev' : 'stable') as 'stable' | 'dev'
     const dbPassword = existing?.dbPassword || crypto.randomBytes(24).toString('base64url')
-
-    // HTTPS: from the flag, else what the install already uses.
-    const httpsMode = options.https ?? (existing?.autoSsl ? 'auto' : existing?.useHttps ? 'manual' : 'off')
-    const autoSsl = httpsMode === 'auto'
 
     // If the user didn't pin a port, prefer 80 (or the existing install's port)
     // but fall back automatically when it's taken; CI shouldn't fail just
     // because the runner has another service on port 80. A port held by this
     // very install's running stack is not "taken".
     let httpPort = requestedPort ?? existing?.httpPort ?? (autoSsl ? 443 : 80)
-    const ownPort = !!existing?.running && existing.httpPort === httpPort
+    const ownPort = !!existing && existing.httpPort === httpPort && isDeploymentRunning(existing.deploymentId)
     if (!ownPort) {
       if (requestedPort === undefined) {
         const available = await findAvailablePort(httpPort)
@@ -448,7 +459,7 @@ export async function setupCommand(rawOptions: SetupOptions) {
       useHttps: httpsMode !== 'off',
       httpPort,
       autoSsl,
-      sslEmail: autoSsl ? (options.sslEmail ?? existing?.sslEmail ?? options.adminEmail) : undefined,
+      sslEmail: autoSsl ? sslEmail : undefined,
       // External DB/Redis work for the Community stack too: when a connection
       // string is supplied, the in-container service is omitted from the compose.
       useExternalDb: !!(options.externalDb ?? existing?.externalDb),
@@ -458,10 +469,10 @@ export async function setupCommand(rawOptions: SetupOptions) {
       useExternalRedis: !!(options.externalRedis ?? existing?.externalRedis),
       externalRedisConnectionString: options.externalRedis ?? existing?.externalRedis,
       // Needed when the external DB is IPv6-only.
-      dockerIpv6: options.dockerIpv6,
-      orgName: options.orgName || 'Default Organization',
+      dockerIpv6: options.dockerIpv6 ?? existing?.dockerIpv6,
+      orgName: options.orgName || existing?.orgName || 'Default Organization',
       orgSlug,
-      adminEmail: options.adminEmail || 'admin@school.dev',
+      adminEmail: options.adminEmail || existing?.adminEmail || 'admin@school.dev',
       adminPassword: options.adminPassword!,
       // --ci has no feature prompts: a reconfigure keeps what the install has
       // (FEATURE_ENV_KEYS below), a new install starts with them off.

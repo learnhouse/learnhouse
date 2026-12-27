@@ -292,16 +292,6 @@ NUDGE_CATALOG: tuple[NudgeSpec, ...] = (
         cta=lambda s, base: links.course_migrate_url(base),
         priority=13,
     ),
-    NudgeSpec(
-        id="activation.setup_checklist_d7",
-        track=TRACK_ACTIVATION,
-        day_min=11,
-        day_max=13,
-        anchor=_anchor_org,
-        predicate=lambda s: s.course_count == 0,
-        cta=lambda s, base: links.onboarding_url(base),
-        priority=14,
-    ),
     # A real question with no button. A reply reaches a person.
     NudgeSpec(
         id="activation.whats_blocking_d14",

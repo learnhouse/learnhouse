@@ -24,7 +24,8 @@ import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
 type CreationStep = 'select' | 'scratch'
 export type CreationType = 'scratch' | 'ai' | 'migrate'
-type ImportStep = 'select' | 'scorm' | 'learnhouse' | 'lms'
+const IMPORT_STEPS = ['select', 'scorm', 'learnhouse', 'lms'] as const
+type ImportStep = (typeof IMPORT_STEPS)[number]
 
 // The header actions of the courses page: Import + New course, and every
 // modal those open (pick how to start, the blank form, the AI
@@ -39,11 +40,12 @@ export default function CourseCreationModals({
   onCreated,
   newCourseButton,
   startRequest,
+  initialImport,
 }: {
   orgslug: string
   orgId: number
   open: boolean
-  onOpenChange: (open: boolean) => void
+  onOpenChange: (_open: boolean) => void
   limitReached: boolean
   limit: number | string
   onCreated: () => void
@@ -51,6 +53,8 @@ export default function CourseCreationModals({
   /** A start option picked outside the chooser (the empty courses page);
    *  a new `id` starts that flow. */
   startRequest?: { type: CreationType; id: number } | null
+  /** An import flow to open on arrival, e.g. /dash/courses?import=lms. */
+  initialImport?: string | null
 }) {
   const { t } = useTranslation()
   const router = useRouter()
@@ -59,8 +63,9 @@ export default function CourseCreationModals({
   const ai = useAICourse(onCreated)
 
   const [creationStep, setCreationStep] = React.useState<CreationStep>('select')
-  const [importOpen, setImportOpen] = React.useState(false)
-  const [importStep, setImportStep] = React.useState<ImportStep>('select')
+  const firstImport = IMPORT_STEPS.find((step) => step === initialImport)
+  const [importOpen, setImportOpen] = React.useState(!!firstImport)
+  const [importStep, setImportStep] = React.useState<ImportStep>(firstImport ?? 'select')
 
   // Opening the chooser is the step between visiting /dash/courses and picking
   // a type; without it that drop can't be measured.
@@ -148,7 +153,7 @@ export default function CourseCreationModals({
       <Modal
         isDialogOpen={importOpen}
         onOpenChange={(value) => {
-          if (limitReached) return
+          if (limitReached && value) return
           setImportOpen(value)
           if (!value) setImportStep('select')
         }}

@@ -2,10 +2,6 @@
 import React from 'react'
 import Link from 'next/link'
 import { useTranslation } from 'react-i18next'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-
-dayjs.extend(relativeTime)
 import { MessageCircle, ArrowRight, ChevronUp } from 'lucide-react'
 import { getUriWithOrg } from '@services/config/config'
 import { Community, getCommunityByCourse } from '@services/communities/communities'
@@ -14,6 +10,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useQuery } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { threadPath } from '@/lib/seo/paths'
+import { formatRelative } from '@/lib/format'
 
 interface CourseCommunitySectionProps {
   courseUuid: string
@@ -21,7 +18,7 @@ interface CourseCommunitySectionProps {
 }
 
 export function CourseCommunitySection({ courseUuid, orgslug }: CourseCommunitySectionProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const session = useLHSession() as any
   const accessToken = session?.data?.tokens?.access_token
 
@@ -87,7 +84,7 @@ export function CourseCommunitySection({ courseUuid, orgslug }: CourseCommunityS
           ) : (
             discussions.map((discussion) => {
               const discussionId = discussion.discussion_uuid.replace('discussion_', '')
-              const timeAgo = dayjs(discussion.creation_date).fromNow()
+              const timeAgo = formatRelative(discussion.creation_date, i18n.language)
               const authorName = discussion.author
                 ? `${discussion.author.first_name} ${discussion.author.last_name}`.trim() || discussion.author.username
                 : t('common.unknown')

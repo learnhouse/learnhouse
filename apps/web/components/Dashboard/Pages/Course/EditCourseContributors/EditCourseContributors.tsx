@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/table"
 import UserAvatar from '@components/Objects/UserAvatar'
 import { useDebounce } from '@/hooks/useDebounce'
+import { formatDate } from '@/lib/format'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { Button, Chip, ConfirmDialog, SearchInput, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ChoiceTile, EditorPage, EditorSkeleton, ErrorNotice, SelectBox } from '../courseEditorUi'
@@ -79,18 +80,8 @@ interface BulkAddResponse {
     }[];
 }
 
-// Helper function for date formatting
-const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
-};
-
 function EditCourseContributors(_props: EditCourseContributorsProps) {
-    const { t } = useTranslation()
+    const { t, i18n } = useTranslation()
     const session = useLHSession() as any;
     const access_token = session?.data?.tokens?.access_token;
     const { syncChanges, isLoading, courseStructure } = useCourseFieldSync('editCourseContributors');
@@ -616,7 +607,7 @@ function EditCourseContributors(_props: EditCourseContributorsProps) {
                                         <StatusDropdown contributor={contributor} />
                                     </TableCell>
                                     <TableCell className="text-neutral-500 text-sm tabular-nums">
-                                        {formatDate(contributor.creation_date)}
+                                        {contributor.creation_date ? formatDate(contributor.creation_date, i18n.language) : '—'}
                                     </TableCell>
                                 </TableRow>
                             ))}

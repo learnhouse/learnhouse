@@ -263,8 +263,8 @@ export async function upvoteDiscussion(
     `${getAPIUrl()}discussions/${discussion_uuid}/vote`,
     RequestBodyWithAuthHeader('POST', null, null, access_token)
   )
-  const res = await getResponseMetadata(result)
-  return res.data
+  const res = await errorHandling(result)
+  return res
 }
 
 export async function removeUpvote(
@@ -412,8 +412,8 @@ export async function upvoteComment(
     `${getAPIUrl()}comments/${comment_uuid}/vote`,
     RequestBodyWithAuthHeader('POST', null, null, access_token)
   )
-  const res = await getResponseMetadata(result)
-  return res.data
+  const res = await errorHandling(result)
+  return res
 }
 
 export async function removeCommentUpvote(

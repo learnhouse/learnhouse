@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from sqlalchemy import event
+from sqlalchemy import delete, event
 from sqlmodel import select
 
 from src.db.folders.folder_content import FolderContent
@@ -21,6 +21,9 @@ from src.db.resource_authors import (
     ResourceAuthorshipEnum,
     ResourceAuthorshipStatusEnum,
 )
+from src.db.usergroup_resources import UserGroupResource
+from src.db.usergroup_user import UserGroupUser
+from src.db.usergroups import UserGroup
 from src.db.users import AnonymousUser
 from src.security.features_utils.plan_check import get_org_plan
 from src.security.rbac.resource_access import ResourceAccessChecker
@@ -128,6 +131,53 @@ async def test_prime_matches_the_per_item_authorship_rule(db, org, regular_user,
     fresh = ResourceAccessChecker(mock_request, db, regular_user)
     assert await fresh._is_resource_author("media_mine") is True
     assert await fresh._is_resource_author("media_other") is False
+
+
+@pytest.mark.asyncio
+async def test_a_listing_asks_for_the_viewers_groups_once(db, org, regular_user, mock_request):
+    for group_id in (1, 2, 3):
+        db.add(UserGroup(id=group_id, name="g", description="", org_id=org.id, usergroup_uuid=f"usergroup_{group_id}",
+                         creation_date=_now(), update_date=_now()))
+    await db.commit()
+    for group_id in (1, 2):
+        db.add(UserGroupUser(usergroup_id=group_id, user_id=regular_user.id, org_id=org.id, creation_date=_now(), update_date=_now()))
+    # media_<group><letter> is open to that group.
+    uuids = ["media_1a", "media_1b", "media_1c", "media_2a", "media_2b", "media_3a"]
+    for uuid in uuids:
+        db.add(UserGroupResource(usergroup_id=int(uuid[6]), resource_uuid=uuid, org_id=org.id, creation_date=_now(), update_date=_now()))
+    await db.commit()
+
+    def listed(*names):
+        return [SimpleNamespace(media_uuid=name, org_id=org.id) for name in names]
+
+    async def leave(group_id):
+        await db.execute(delete(UserGroupUser).where(UserGroupUser.usergroup_id == group_id))
+
+    checker = ResourceAccessChecker(mock_request, db, regular_user)
+    await checker.prime(listed("media_1a", "media_2a", "media_2b", "media_3a"), "media_uuid")
+    with _statements(db) as statements:
+        seen = {uuid: await checker._check_usergroup_membership(uuid) for uuid in ("media_1a", "media_2a", "media_3a")}
+    assert seen == {"media_1a": True, "media_2a": True, "media_3a": False}
+    assert len(_per_item(statements, "FROM usergroupuser")) == 1
+
+    # Another listing on the same session does not hide the groups of this one.
+    other = ResourceAccessChecker(mock_request, db, regular_user)
+    await other.prime(listed("media_3a", "media_3b"), "media_uuid")
+    assert await other._check_usergroup_membership("media_3a") is False
+    assert await checker._check_usergroup_membership("media_2b") is True
+
+    # Leaving a group counts at once, for the rest of the listing too.
+    checker._usergroup_cache.clear()
+    await leave(2)
+    assert await checker._check_usergroup_membership("media_2b") is False
+
+    # So does a change made elsewhere, from the next listing on.
+    assert await checker._check_usergroup_membership("media_1a") is True
+    async with db.bind.connect() as elsewhere:
+        await elsewhere.execute(delete(UserGroupUser))
+        await elsewhere.commit()
+    await checker.prime(listed("media_1b", "media_1c"), "media_uuid")
+    assert await checker._check_usergroup_membership("media_1b") is False
 
 
 @pytest.mark.asyncio

@@ -499,6 +499,7 @@ SPECS: list[ToolSpec] = [
         target_param="activity_uuid",
         target_kind="activity",
         approval_in_call=True,
+        publishes=lambda p: True,
         idempotent=True,
         summarize=lambda p: (
             f"{'Publish' if p.published else 'Unpublish'} page {p.activity_uuid}"

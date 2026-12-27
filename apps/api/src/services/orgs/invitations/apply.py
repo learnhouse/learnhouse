@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Iterable, Optional
 
 from fastapi import HTTPException, Request
-from sqlalchemy import func, update
+from sqlalchemy import update
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -634,13 +634,11 @@ async def apply_invite_code(
         logger.warning("Could not apply invite code for user %s in org %s", user.id, org.id, exc_info=True)
 
 
-async def has_pending_invitations(db_session: AsyncSession, org_id: int) -> bool:
-    count = (await db_session.execute(
-        select(func.count()).select_from(OrgInvitation).where(
-            OrgInvitation.org_id == org_id,
+async def orgs_with_pending_invitations(db_session: AsyncSession, org_ids: list[int]) -> set[int]:
+    return set((await db_session.execute(
+        select(OrgInvitation.org_id).distinct().where(
+            OrgInvitation.org_id.in_(org_ids),  # type: ignore[attr-defined]
             OrgInvitation.status == InvitationStatus.PENDING.value,
             OrgInvitation.expires_at > utcnow(),
         )
-    )).scalar_one()
-    return bool(count)
-
+    )).scalars().all())

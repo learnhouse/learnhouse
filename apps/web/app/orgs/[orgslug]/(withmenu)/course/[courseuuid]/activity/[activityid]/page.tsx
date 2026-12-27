@@ -43,6 +43,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   const access_token = session?.tokens?.access_token || null
   const isCourseEnd = params.activityid === 'end'
   let courseStatus: number | undefined
+  let activityStatus: number | undefined
 
   const [ctx, course, activity] = await Promise.all([
     getSeoContext(params.orgslug),
@@ -52,9 +53,10 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
     }),
     isCourseEnd
       ? Promise.resolve(null)
-      : getActivityWithAuthHeader(params.activityid, { revalidate: 120, tags: ['activities'] }, access_token, requestedLang ?? undefined).catch(
-          () => null,
-        ),
+      : getActivityWithAuthHeader(params.activityid, { revalidate: 120, tags: ['activities'] }, access_token, requestedLang ?? undefined).catch((e: any) => {
+          activityStatus = e?.status
+          return null
+        }),
   ])
 
   // A course/activity this visitor can't read (e.g. signed out on a members-only
@@ -66,7 +68,7 @@ export async function generateMetadata(props: MetadataProps): Promise<Metadata> 
   const key = course.slug || uuid
   if (isCourseEnd) return noindexMetadata(`${course.name} | ${ctx.org?.name || ''}`)
   if (!activity?.activity_uuid) {
-    if (/not found/i.test(String(activity?.detail ?? ''))) notFound()
+    if (activityStatus === 404) notFound()
     return noindexMetadata(`${course.name} | ${ctx.org?.name || ''}`)
   }
 

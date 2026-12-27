@@ -35,6 +35,7 @@ import { getCourseEndProgress } from './courseEndProgress';
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage';
 import { useMyPaths } from '@/hooks/queries/usePaths';
 import { coursePath } from '@/lib/seo/paths';
+import { formatDate, parseApiDate } from '@/lib/format';
 import { Panel, Skeleton, buttonClass } from '@/design';
 import CompanyContextChip from '@ee/components/Companies/CompanyContextChip'
 
@@ -46,13 +47,6 @@ interface CourseEndViewProps {
   course: any;
   trailData: any;
 }
-
-// The API stores "2026-11-04 22:54:15.878736"; Safari needs the "T".
-const parseApiDate = (value: unknown): Date | null => {
-  if (!value) return null;
-  const d = new Date(String(value).replace(' ', 'T'));
-  return isNaN(d.getTime()) ? null : d;
-};
 
 const CourseEndView: React.FC<CourseEndViewProps> = ({
   courseName,
@@ -222,17 +216,15 @@ const CourseEndView: React.FC<CourseEndViewProps> = ({
       certificateInstructor: config.certificate_instructor,
       certificateId: userCertificate.certificate_user.user_certification_uuid,
       learnerName,
-      awardedDate: new Date(userCertificate.certificate_user.created_at).toLocaleDateString(
-        i18n.language === 'fr' ? 'fr-FR' : 'en-US',
-        { year: 'numeric', month: 'long', day: 'numeric' },
-      ),
+      awardedDate: formatDate(userCertificate.certificate_user.created_at, i18n.language, { dateStyle: 'long' }),
       qrCodeLink,
     };
   }, [userCertificate, learnerName, qrCodeLink, i18n.language]);
 
   // "Completed on …": the certificate's award date, else the last finished activity.
   const completedOn = useMemo(() => {
-    const date = parseApiDate(userCertificate?.certificate_user?.created_at) || progress.completedAt;
+    const awardedAt = userCertificate?.certificate_user?.created_at;
+    const date = awardedAt ? parseApiDate(awardedAt) : progress.completedAt;
     if (!date) return null;
     try {
       return new Intl.DateTimeFormat(i18n.language || undefined, { dateStyle: 'long' }).format(date);

@@ -16,6 +16,7 @@ import { searchMetas as users } from '@/app/orgs/[orgslug]/dash/users/page.searc
 import { searchMetas as org } from '@/app/orgs/[orgslug]/dash/org/page.search'
 import { searchMetas as payments } from '@/app/orgs/[orgslug]/dash/payments/page.search'
 import { searchMetas as account } from '@/app/orgs/[orgslug]/(withmenu)/account/page.search'
+import { searchMeta as integrations } from '@/app/orgs/[orgslug]/dash/integrations/page.search'
 import { searchMetas as website } from '@/app/orgs/[orgslug]/dash/website/page.search'
 
 export const dashboardPages: SearchMeta[] = [
@@ -31,6 +32,7 @@ export const dashboardPages: SearchMeta[] = [
   boards,
   playgrounds,
   analytics,
+  integrations,
   ...users,
   ...org,
   ...payments,

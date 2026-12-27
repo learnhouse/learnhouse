@@ -250,6 +250,18 @@ async def test_update_path_asks_before_learners_see_a_change(registry, db, org, 
     ok(await call(registry, ctx, "update_path", path_uuid=path.path_uuid, members_only=True))
 
 
+async def test_completion_rules_of_a_live_path_need_a_yes(registry, db, org, admin_user, courses):
+    """Someone may finish under the new rule before it is put back, and keep the certificate."""
+    path = await _path(db, org, courses=courses[:1])
+    ctx = ctx_for(db, org, admin_user)
+    ok(await call(registry, ctx, "update_path", path_uuid=path.path_uuid, certificate_enabled=True, electives_required=0))
+    ok(await call(registry, ctx_for(db, org, admin_user, approved=True), "update_path", path_uuid=path.path_uuid, published=True))
+    for rule in ({"electives_required": 0}, {"certificate_enabled": False}, {"certificate_name": "x"}, {"certificate_description": "x"}):
+        denied(await call(registry, ctx, "update_path", path_uuid=path.path_uuid, **rule), "approval_required")
+    # Its texts and order do not decide who finishes.
+    ok(await call(registry, ctx, "update_path", path_uuid=path.path_uuid, about="Longer text", sequential=False))
+
+
 async def test_update_path_certificate_and_empty_patch(registry, db, org, admin_user):
     path = await _path(db, org)
     ctx = ctx_for(db, org, admin_user)

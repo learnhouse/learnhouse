@@ -106,8 +106,9 @@ it is about. For push on phones see [React Native](/developers/sdk/react-native#
 | `usergroups.listMine(orgId)` | `GET /api/v1/usergroups/org/{org_id}/mine` | `UserGroupMembership`: `member_of`, `manages` | Session |
 | `usergroups.join(code)` | `POST /api/v1/usergroups/join` | `{ status: 'joined' \| 'already_member', usergroup_uuid, name, expires_at }` | Session |
 
-Join codes are created by group managers in the dashboard. An unknown or expired code answers `404`, a code used up
-`409`, and a user who isn't a member of the organization yet `403`.
+Join codes are created in the dashboard by someone whose role can update user groups (Admin and Maintainer by default).
+Managing the group isn't enough. An unknown, revoked or expired code answers `404`, a code used up `409`, and a user who
+isn't a member of the organization yet `403`.
 Managing groups from a server is in the [Admin API](/developers/sdk/admin#user-groups).
 
 <Callout type="info">

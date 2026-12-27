@@ -154,14 +154,14 @@ export default function LibraryBrowser({
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-col xl:flex-row gap-3 xl:items-center">
+      <div className="@container flex flex-wrap items-center gap-3">
         <SearchInput
           value={query}
           onChange={setQuery}
           placeholder={t('library.dash.search_placeholder')}
-          className="xl:max-w-md"
+          className="basis-full @4xl:basis-52 @4xl:max-w-md"
         />
-        <div className="flex flex-wrap items-center gap-2 xl:ms-auto">
+        <div className="flex flex-wrap items-center gap-2 @4xl:ms-auto">
           <SegmentedControl<FilterKey>
             value={filter}
             onChange={setFilter}

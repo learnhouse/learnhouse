@@ -21,27 +21,30 @@ from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.security.features_utils.resolve import _get_plan_from_config
 from src.services.onboarding.invites import list_pending_invites
-from src.services.onboarding.state import _now, data_signals, visible_step_ids
+from src.services.onboarding.state import _now, data_signals_by_org, visible_step_ids
 from src.services.orgs.plan_overview import _ee_extras, _status
 from src.services.security.account_age import parse_creation_date
 
 ROLES = {1: "admin", 2: "maintainer", 3: "instructor", 4: "member"}
+MANAGING_ROLES = ("admin", "maintainer")
 MAX_ORGS = 100
 # Setup progress is shown for orgs the user runs that are this young (older
 # orgs are past onboarding; skipping them keeps the hub cheap).
 SETUP_WINDOW_DAYS = 60
 
 
-async def _setup(db_session: AsyncSession, org: Organization, row: Optional[OrgOnboarding], config: Optional[dict] = None) -> Optional[dict]:
+def _in_setup(org: Organization, row: Optional[OrgOnboarding]) -> bool:
     created = parse_creation_date(org.creation_date)
     if created is None or _now() - created > timedelta(days=SETUP_WINDOW_DAYS):
-        return None
+        return False
+    return not ((row.state if row else None) or {}).get("dismissed")
+
+
+def _setup(org: Organization, row: Optional[OrgOnboarding], config: dict, signals: set[str]) -> Optional[dict]:
     state = (row.state if row else None) or {}
-    if state.get("dismissed"):
-        return None
     goal = row.goal if row else None
-    steps = visible_step_ids(goal, config or {}, org.id)
-    done = (await data_signals(db_session, org)) | set(state.get("clicked") or []) | set(state.get("skipped") or [])
+    steps = visible_step_ids(goal, config, org.id)
+    done = signals | set(state.get("clicked") or []) | set(state.get("skipped") or [])
     finished = sum(1 for s in steps if s in done)
     if finished == len(steps):
         return None
@@ -71,10 +74,15 @@ async def hub_summary(db_session: AsyncSession, user_id: int) -> dict:
         )).scalars().all()
     ) if org_ids and mode == "saas" else set()
 
+    signals = await data_signals_by_org(db_session, [
+        org for org, role_id, _ in rows
+        if ROLES.get(role_id) in MANAGING_ROLES and _in_setup(org, onboarding.get(org.id))
+    ])
+
     orgs = []
     for org, role_id, cfg in rows:
         role = ROLES.get(role_id, "custom")
-        manages = role in ("admin", "maintainer")
+        manages = role in MANAGING_ROLES
         config = (cfg.config if cfg else None) or {}
         plan = _get_plan_from_config(config) if mode == "saas" else None
         entry = {
@@ -93,7 +101,8 @@ async def hub_summary(db_session: AsyncSession, user_id: int) -> dict:
                 poc = extras.get("poc")
                 if poc and poc.get("state") == "active":
                     entry["poc_ends_at"] = poc.get("ends_at")
-            entry["setup"] = await _setup(db_session, org, onboarding.get(org.id), config)
+            if org.id in signals:
+                entry["setup"] = _setup(org, onboarding.get(org.id), config, signals[org.id])
         orgs.append(entry)
     # Invitations are only shown to the verified owner of the address; the
     # flag lets the hub ask an unverified user to verify first.

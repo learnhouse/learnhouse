@@ -15,6 +15,7 @@ from fastapi import HTTPException
 from src.db.folders.folders import Folder
 from src.db.users import APITokenUser
 from src.db.courses.courses import Course
+from src.services.courses.courses import count_search_courses, search_courses
 from src.services.search.search import SearchResult, _escape_like_wildcards, search_across_org
 from src.services.search.normalization import (
     build_like_pattern,
@@ -394,3 +395,50 @@ class TestSearchUnicodeMatching:
 
         names = [f.name for f in result.folders]
         assert "café club" in names
+
+
+class TestSearchPaging:
+    """Totals cover every match, and paging neither repeats nor skips a row."""
+
+    @pytest.mark.asyncio
+    async def test_course_total_counts_every_match(self, db, org, anonymous_user, mock_request):
+        for i in range(5):
+            await _make_course(db, org, id=400 + i, name=f"Paging {i}")
+        await _make_course(db, org, id=410, name="Paging hidden", public=False)
+
+        seen, totals = [], []
+        for page in (1, 2, 3, 4):
+            result = await search_across_org(
+                mock_request, anonymous_user, org.slug, "Paging", db, page=page, limit=2
+            )
+            seen += [c.name for c in result.courses]
+            totals.append(result.total_courses)
+
+        assert sorted(seen) == [f"Paging {i}" for i in range(5)]
+        assert totals == [5, 5, 5, 5]
+
+    @pytest.mark.asyncio
+    async def test_unknown_org_has_no_courses(self, db, org, mock_request):
+        token = APITokenUser(org_id=org.id, rights=None, token_name="demo")
+        assert await search_courses(mock_request, token, "missing", "Paging", db) == []
+        assert await count_search_courses(token, "missing", "Paging", db) == 0
+
+    @pytest.mark.asyncio
+    async def test_every_result_type_has_a_stable_order(self, db, org, admin_user, mock_request):
+        statements = []
+        execute = db.execute
+
+        async def record(statement, *args, **kwargs):
+            statements.append(str(statement))
+            return await execute(statement, *args, **kwargs)
+
+        with patch.object(db, "execute", side_effect=record):
+            await search_across_org(mock_request, admin_user, org.slug, "a", db, page=2, limit=2)
+
+        paged = [s for s in statements if "OFFSET" in s.upper()]
+        assert len(paged) == 7
+        for statement in paged:
+            order_by = statement.upper().rsplit("ORDER BY", 1)
+            assert len(order_by) == 2, statement
+            # The id settles ties between rows with the same name or date.
+            assert ".ID" in order_by[1].split("LIMIT")[0], statement

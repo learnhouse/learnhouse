@@ -9,13 +9,15 @@ import { getAPIUrl } from '@services/config/config'
 import { apiFetch, RequestBodyWithAuthHeader } from '@services/utils/ts/requests'
 import { Dialog, DialogContent, DialogTitle } from '@components/ui/dialog'
 import type { SignupFieldItem } from '@services/settings/org'
+import { updateProfile } from '@services/settings/profile'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 
 const INPUT =
   'w-full bg-neutral-50 text-black rounded-lg px-3 py-2.5 border border-neutral-200 text-sm focus:outline-none focus:ring-2 focus:ring-black/5 focus:border-neutral-400 transition-all'
 
 /**
  * Asks a signed-in member for required custom signup fields they haven't
- * answered.
+ * answered, and for their first and last name when the org needs both.
  *
  * Needed because Google sign-in never renders the signup form, so those users
  * arrive with required fields unset. It also catches members who joined before
@@ -35,6 +37,8 @@ export default function CompleteSignupFields() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [done, setDone] = useState(false)
+  // What they typed; until then, the half of the name we already have.
+  const [typedName, setTypedName] = useState<{ first_name?: string; last_name?: string }>({})
   // The dialog ships with a close button, so let it actually close rather than
   // rendering a dead control. Unanswered fields are asked for again on the next
   // page load, so dismissing postpones rather than escapes.
@@ -50,10 +54,27 @@ export default function CompleteSignupFields() {
 
   const fields = useMemo<SignupFieldItem[]>(() => data?.fields ?? [], [data])
 
-  if (done || dismissed || fields.length === 0) return null
+  const needsName = data?.full_name === true
+  const user = session?.data?.user
+  const name = {
+    first_name: typedName.first_name ?? user?.first_name ?? '',
+    last_name: typedName.last_name ?? user?.last_name ?? '',
+  }
+
+  if (done || dismissed || (fields.length === 0 && !needsName)) return null
 
   function setValue(key: string, value: any) {
     setAnswers((prev) => ({ ...prev, [key]: value }))
+    clearError(key)
+  }
+
+  // Name errors sit under their own keys: an org may have a field "last_name".
+  function setName(key: 'first_name' | 'last_name', value: string) {
+    setTypedName((prev) => ({ ...prev, [key]: value }))
+    clearError(`name.${key}`)
+  }
+
+  function clearError(key: string) {
     setErrors((prev) => {
       if (!prev[key]) return prev
       const next = { ...prev }
@@ -64,6 +85,11 @@ export default function CompleteSignupFields() {
 
   async function submit() {
     const nextErrors: Record<string, string> = {}
+    if (needsName) {
+      for (const key of ['first_name', 'last_name'] as const) {
+        if (!name[key].trim()) nextErrors[`name.${key}`] = t('validation.required')
+      }
+    }
     for (const field of fields) {
       const value = answers[field.key]
       if (field.type === 'checkbox' ? !value : String(value ?? '').trim() === '') {
@@ -77,6 +103,23 @@ export default function CompleteSignupFields() {
 
     setSaving(true)
     try {
+      if (needsName) {
+        const saved = await updateProfile(
+          { username: user.username, email: user.email, first_name: name.first_name.trim(), last_name: name.last_name.trim() },
+          user.id,
+          access_token,
+        )
+        if (!saved.success) {
+          toast.error(getErrorMessage(saved.data?.detail, t('common.something_went_wrong'), t))
+          return
+        }
+        // The certificate and the header read the name from the session.
+        session.update?.(true)
+      }
+      if (fields.length === 0) {
+        setDone(true)
+        return
+      }
       const res = await fetch(
         `${getAPIUrl()}orgs/${orgId}/signup-fields/complete`,
         RequestBodyWithAuthHeader('POST', answers, null, access_token),
@@ -124,6 +167,28 @@ export default function CompleteSignupFields() {
           </DialogTitle>
 
           <div className="space-y-3.5">
+            {needsName && (
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-3">
+                {([
+                  ['first_name', t('user.first_name'), 'given-name'],
+                  ['last_name', t('user.last_name'), 'family-name'],
+                ] as const).map(([key, label, autoComplete]) => (
+                  <label key={key} className="block min-w-0">
+                    <span className="block text-[13px] font-semibold text-black/70 mb-1.5">{label}</span>
+                    <input
+                      type="text"
+                      value={name[key]}
+                      onChange={(e) => setName(key, e.target.value)}
+                      autoComplete={autoComplete}
+                      maxLength={100}
+                      aria-invalid={errors[`name.${key}`] ? true : undefined}
+                      className={INPUT}
+                    />
+                    {errors[`name.${key}`] && <span className="block mt-1 text-[11px] text-red-500">{errors[`name.${key}`]}</span>}
+                  </label>
+                ))}
+              </div>
+            )}
             {fields.map((field) => {
               const error = errors[field.key]
               const label = field.label || field.key

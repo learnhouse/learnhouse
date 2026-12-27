@@ -40,7 +40,8 @@ function getReadySelector(activityType: string, activitySubType?: string): strin
   }
 }
 
-function useContentReady(activityType: string, activitySubType?: string) {
+/** `shown`: the container is on the page (the activity and its course are in). */
+function useContentReady(activityType: string, activitySubType: string | undefined, shown: boolean) {
   const [ready, setReady] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -56,7 +57,7 @@ function useContentReady(activityType: string, activitySubType?: string) {
   }, [activityType])
 
   useEffect(() => {
-    if (ready) return
+    if (ready || !shown) return
 
     // Check immediately
     if (checkReady()) {
@@ -87,9 +88,19 @@ function useContentReady(activityType: string, activitySubType?: string) {
       observer.disconnect()
       clearTimeout(timeout)
     }
-  }, [ready, checkReady])
+  }, [ready, shown, checkReady])
 
   return { ready, containerRef }
+}
+
+/** True inside one of our own pages; another site's can't be read. */
+function framedByUs(): boolean {
+  if (typeof window === 'undefined' || window.parent === window) return false
+  try {
+    return window.parent.location.origin === window.location.origin
+  } catch {
+    return false
+  }
 }
 
 function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityClientProps) {
@@ -99,6 +110,8 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
   const showBranding = useShowLearnHouseBranding()
   const showLearnHouseLogo = showBranding && options.showLogo
   const endRef = useRef<HTMLDivElement>(null)
+  // The dashboard's side panel also shows drafts to who can edit them.
+  const preview = searchParams.get('preview') === '1' && framedByUs()
   // ?theme=light|dark forces the block theme; anything else follows bgcolor.
   const blockTheme = normalizeRequest(searchParams.get('theme'))
 
@@ -113,6 +126,7 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
   const { ready, containerRef } = useContentReady(
     activity?.activity_type ?? '',
     activity?.activity_sub_type,
+    !isLoading,
   )
   useEmbedBridge({ activityId, ready, containerRef, endRef })
 
@@ -122,7 +136,7 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
       activity.detail === 'Not Found' ||
       !course ||
       course.detail === 'Not Found' ||
-      !activity.published ||
+      (!activity.published && !preview) ||
       !RENDERABLE_ACTIVITY_TYPES.includes(activity.activity_type))
   useEmbedUnavailable(activityId, unavailable)
 
@@ -149,7 +163,7 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
     return null
   }
 
-  if (!activity.published) {
+  if (!activity.published && !preview) {
     return null
   }
 
@@ -205,10 +219,13 @@ function EmbedActivityClient({ activityId, courseuuid, orgslug }: EmbedActivityC
 
   return (
     <div className="min-h-screen relative" style={customStyles}>
+      {/* The side panel has no room to keep free for a scrollbar. */}
+      {preview && <style>{'html{scrollbar-gutter:auto;scrollbar-width:thin}'}</style>}
       <div
         ref={containerRef}
         {...(activity.locale ? contentLangProps(activity.locale) : {})}
         style={{
+          padding: preview && activity.activity_type === 'TYPE_DYNAMIC' ? '18px 26px 48px' : undefined,
           opacity: ready ? 1 : 0,
           transition: 'opacity 0.15s ease-in',
         }}

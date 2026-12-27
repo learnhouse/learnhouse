@@ -10,6 +10,7 @@ import { useCourseRights } from '@components/Hooks/useCourseRights'
 import { getUriWithOrg } from '@services/config/config'
 import { PlanLevel } from '@services/plans/plans'
 import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
+import { ForgetCourse, RecordCourseVisit } from '@components/Dashboard/Menus/CourseVisit'
 import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 import { EmptyState, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit'
 import {
@@ -142,6 +143,7 @@ export default function CourseEditorLayout(props: {
   // than "access denied" or an editor full of stale data.
   const notFound = (
     <div className="h-screen w-full bg-[#f8f8f8] flex items-center justify-center px-4" data-testid="course-not-found">
+      <ForgetCourse courseUuid={courseuuid} />
       <EmptyState
         icon={<Books size={22} />}
         title={t('dashboard.courses.editor.not_found.title')}
@@ -176,6 +178,7 @@ export default function CourseEditorLayout(props: {
       withUnpublishedActivities={true}
       notFoundFallback={notFound}
     >
+      <RecordCourseVisit />
       <CourseEditorSaveProvider>
         <div className="h-screen w-full bg-[#f8f8f8] grid grid-rows-[auto_1fr] grid-cols-1">
           <header className="px-4 sm:px-10 bg-white nice-shadow z-10 relative min-w-0">
@@ -207,8 +210,8 @@ function EditorTabs({
 }: {
   tabs: CourseEditorTab[]
   subpage: string
-  hasPermission: (permission: CourseRightsKey) => boolean
-  tabHref: (key: string) => string
+  hasPermission: (_permission: CourseRightsKey) => boolean
+  tabHref: (_key: string) => string
   guardPath: string
 }) {
   const { t } = useTranslation()

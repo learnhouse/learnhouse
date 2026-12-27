@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from '@phosphor-icons/react'
 import { useTranslation } from "react-i18next"
 
+import { useSizeMorph } from './useSizeMorph'
 import { cn } from "@/lib/utils"
 
 const Dialog = DialogPrimitive.Root
@@ -21,7 +22,7 @@ const DialogOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
-    className={cn("lh-modal-overlay fixed inset-0 bg-black/40", className)}
+    className={cn("lh-modal-overlay fixed inset-0 bg-black/30", className)}
     style={{ zIndex: 'var(--z-modal-backdrop)', willChange: 'opacity' }}
     {...props}
   />
@@ -32,10 +33,10 @@ const DialogCloseButton = () => {
   const { t } = useTranslation()
   return (
     <DialogPrimitive.Close
-      className="absolute end-4 top-4 w-8 h-8 inline-flex items-center justify-center rounded-lg max-md:rounded-full text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 disabled:pointer-events-none"
+      className="absolute end-5 top-5 w-8 h-8 inline-flex items-center justify-center rounded-full text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 disabled:pointer-events-none"
       aria-label={t('modal.close_dialog')}
     >
-      <X className="h-4 w-4" weight="bold" />
+      <X className="h-[17px] w-[17px]" />
       <span className="sr-only">{t('common.close')}</span>
     </DialogPrimitive.Close>
   )
@@ -107,14 +108,33 @@ const SheetHandle = ({ contentRef }: { contentRef: React.RefObject<HTMLDivElemen
   )
 }
 
+/**
+ * Opening a dialog puts the cursor in its first field. When it starts with a
+ * button instead, the dialog itself takes the focus: a ring on "Cancel" reads
+ * as a choice already made, and Enter must not press anything yet.
+ */
+const focusFieldOrDialog = (e: Event) => {
+  const dialog = e.currentTarget as HTMLElement | null
+  if (!dialog) return
+  const first = dialog.querySelector<HTMLElement>(
+    '[autofocus], input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable="true"], button:not([disabled]):not([data-dialog-close]), a[href]'
+  )
+  if (first && !/^(BUTTON|A)$/.test(first.tagName)) return
+  e.preventDefault()
+  dialog.focus({ preventScroll: true })
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { hideClose?: boolean }
 >(({ className, children, hideClose, ...props }, ref) => {
   const contentRef = React.useRef<HTMLDivElement | null>(null)
+  const [content, setContent] = React.useState<HTMLDivElement | null>(null)
+  useSizeMorph(content)
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
       contentRef.current = node
+      setContent(node)
       if (typeof ref === 'function') ref(node)
       else if (ref) ref.current = node
     },
@@ -141,6 +161,7 @@ const DialogContent = React.forwardRef<
         backfaceVisibility: 'hidden',
         WebkitBackfaceVisibility: 'hidden',
       }}
+      onOpenAutoFocus={focusFieldOrDialog}
       onKeyDown={(e) => {
         // Prevent Radix from swallowing keystrokes (e.g. "D") inside form inputs
         const target = e.target as HTMLElement
@@ -150,7 +171,7 @@ const DialogContent = React.forwardRef<
         }
       }}
       className={cn(
-        "lh-modal-content fixed left-[50%] top-[50%] grid w-full max-w-lg gap-0 bg-white rounded-2xl ring-1 ring-black/5 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.28),0_2px_6px_rgba(0,0,0,0.04)]",
+        "lh-modal-content outline-none fixed left-[50%] top-[50%] grid w-full max-w-lg gap-0 bg-white rounded-[26px] ring-1 ring-black/5 shadow-[0_40px_100px_-24px_rgba(0,0,0,0.35),0_8px_24px_-12px_rgba(0,0,0,0.12)]",
         className
       )}
       {...props}

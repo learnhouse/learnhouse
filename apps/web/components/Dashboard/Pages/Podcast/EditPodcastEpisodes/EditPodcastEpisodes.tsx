@@ -608,7 +608,8 @@ function EpisodeModal({
         if (coverFile) {
           const formData = new FormData()
           formData.append('thumbnail', coverFile)
-          await uploadEpisodeThumbnail(episode.episode_uuid, formData, accessToken)
+          const res = await uploadEpisodeThumbnail(episode.episode_uuid, formData, accessToken)
+          if (!res?.success) throw new Error(getErrorMessage(res?.data?.detail, t('podcasts.dashboard.episodes.update_error')))
         }
         toast.success(t('podcasts.dashboard.episodes.updated'), { id: toastId })
       } else {

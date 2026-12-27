@@ -12,6 +12,7 @@ applies its role, groups and courses (``orgs.invitations.apply``). Redis
 invitations sent before that are still listed and honoured until they expire.
 """
 
+import asyncio
 import json
 import logging
 import re
@@ -142,7 +143,7 @@ async def list_pending_invites(db_session: AsyncSession, user_id: int) -> list[d
     if not inbox_proven(user):
         return []
     db_invites = await _db_pending(db_session, user.email)
-    records = _pending_records(user.email)
+    records = await asyncio.to_thread(_pending_records, user.email)
     if not records and not db_invites:
         return []
     orgs = (await db_session.execute(

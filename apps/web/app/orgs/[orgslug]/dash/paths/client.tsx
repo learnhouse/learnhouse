@@ -166,14 +166,14 @@ const PathsDashClient = ({ org_id, orgslug }: PathsDashClientProps) => {
           </div>
 
           {/* Toolbar */}
-          <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+          <div className="@container flex flex-wrap items-center gap-3">
             <SearchInput
               value={search}
               onChange={setSearch}
               placeholder={t('paths.search_placeholder')}
-              className="lg:max-w-md"
+              className="basis-full @2xl:basis-52 @2xl:max-w-md"
             />
-            <div className="flex flex-wrap items-center gap-2 lg:ms-auto">
+            <div className="flex flex-wrap items-center gap-2 @2xl:ms-auto">
               <SegmentedControl<StatusFilter>
                 value={status}
                 onChange={setStatus}
@@ -204,7 +204,7 @@ const PathsDashClient = ({ org_id, orgslug }: PathsDashClientProps) => {
             (empty ? (
               <div className="bg-white rounded-2xl nice-shadow">{empty}</div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4">
+              <div className="grid lh-card-grid [--card-min:16.5rem] gap-4">
                 {loading
                   ? [1, 2, 3, 4].map((i) => <PathGridCardSkeleton key={i} />)
                   : visible.map((path) => <PathGridCard key={path.path_uuid} path={path} orgslug={orgslug} />)}
@@ -213,39 +213,41 @@ const PathsDashClient = ({ org_id, orgslug }: PathsDashClientProps) => {
 
           {/* List view */}
           {view === 'list' && (
-            <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${PATH_TABLE_GRID}`}>
-              <div className={`hidden ${PATH_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-                <span>{t('paths.dashboard.columns.path')}</span>
-                <span>{t('paths.dashboard.columns.journey')}</span>
-                <span>{t('paths.dashboard.columns.learners')}</span>
-                <span>{t('paths.dashboard.columns.updated')}</span>
-                <span>{t('common.status')}</span>
-                <span className="sr-only">{t('paths.actions')}</span>
+            <div className="@container">
+              <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${PATH_TABLE_GRID}`}>
+                <div className={`hidden ${PATH_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+                  <span>{t('paths.dashboard.columns.path')}</span>
+                  <span>{t('paths.dashboard.columns.journey')}</span>
+                  <span>{t('paths.dashboard.columns.learners')}</span>
+                  <span>{t('paths.dashboard.columns.updated')}</span>
+                  <span>{t('common.status')}</span>
+                  <span className="sr-only">{t('paths.actions')}</span>
+                </div>
+
+                {loading && (
+                  <div className="animate-pulse divide-y divide-neutral-100 @4xl:col-span-full">
+                    {[1, 2, 3, 4].map((i) => (
+                      <PathListRowSkeleton key={i} />
+                    ))}
+                  </div>
+                )}
+
+                {empty && <div className="@4xl:col-span-full">{empty}</div>}
+
+                {!loading && visible.length > 0 && (
+                  <ul className={`divide-y divide-neutral-100 ${PATH_ROW_GRID}`}>
+                    {visible.map((path) => (
+                      <PathListRow key={path.path_uuid} path={path} orgslug={orgslug} />
+                    ))}
+                  </ul>
+                )}
+
+                {!loading && visible.length > 0 && (
+                  <div className="px-5 py-3 border-t border-neutral-100 text-xs text-neutral-500 tabular-nums @4xl:col-span-full">
+                    {t('paths.dashboard.showing_count', { shown: visible.length, total: stats.total })}
+                  </div>
+                )}
               </div>
-
-              {loading && (
-                <div className="animate-pulse divide-y divide-neutral-100 xl:col-span-full">
-                  {[1, 2, 3, 4].map((i) => (
-                    <PathListRowSkeleton key={i} />
-                  ))}
-                </div>
-              )}
-
-              {empty && <div className="xl:col-span-full">{empty}</div>}
-
-              {!loading && visible.length > 0 && (
-                <ul className={`divide-y divide-neutral-100 ${PATH_ROW_GRID}`}>
-                  {visible.map((path) => (
-                    <PathListRow key={path.path_uuid} path={path} orgslug={orgslug} />
-                  ))}
-                </ul>
-              )}
-
-              {!loading && visible.length > 0 && (
-                <div className="px-5 py-3 border-t border-neutral-100 text-xs text-neutral-500 tabular-nums xl:col-span-full">
-                  {t('paths.dashboard.showing_count', { shown: visible.length, total: stats.total })}
-                </div>
-              )}
             </div>
           )}
         </div>

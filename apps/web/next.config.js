@@ -279,8 +279,6 @@ const nextConfig = {
       '@icons-pack/react-simple-icons',
       'framer-motion',
       'lucide-react',
-      '@emoji-mart/react',
-      '@emoji-mart/data',
       'dayjs',
       'highlight.js',
       'recharts',

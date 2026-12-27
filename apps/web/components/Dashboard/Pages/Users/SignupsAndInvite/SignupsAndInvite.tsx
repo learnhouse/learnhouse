@@ -40,6 +40,7 @@ import { changeSignupMechanism, deleteInviteCode } from '@services/organizations
 import type { InvitationStatus } from '@services/organizations/invitations'
 import { queryKeys } from '@/lib/query/keys'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
+import FullNameSetting from '../OrgAccess/FullNameSetting'
 import OrgSignupFields from '../OrgAccess/OrgSignupFields'
 import { RoleChip } from '../usersUi'
 import InviteDialog from '../OrgUsersAdd/InviteDialog'
@@ -143,7 +144,8 @@ export default function SignupsAndInvite() {
       {/* 3 + 4. How people can join, invite codes */}
       <JoinAndCodes />
 
-      {/* 5. Extra signup questions, folded away until needed */}
+      {/* 5. What signup asks: the full name, then extra questions, folded away until needed */}
+      <FullNameSetting />
       <div id="signup-fields">
         {fieldsOpen ? (
           <OrgSignupFields />

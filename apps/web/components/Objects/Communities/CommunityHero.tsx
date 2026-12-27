@@ -20,6 +20,7 @@ import {
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import { Breadcrumbs } from '@components/Objects/Breadcrumbs/Breadcrumbs'
 import { Button, Chip, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { parseApiDate } from '@/lib/format'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useCommunityRights } from '@components/Hooks/useCommunityRights'
@@ -170,7 +171,7 @@ export function CommunityAbout({ community, orgslug }: { community: Community; o
     course?.thumbnail_image && org?.org_uuid
       ? getCourseThumbnailMediaDirectory(org.org_uuid, course.course_uuid, course.thumbnail_image)
       : null
-  const createdAt = community.creation_date ? new Date(community.creation_date) : null
+  const createdAt = community.creation_date ? parseApiDate(community.creation_date) : null
   const created =
     createdAt && !isNaN(createdAt.getTime())
       ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(createdAt)

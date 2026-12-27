@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "자료가 이미 문서나 슬라이드, 다른 플랫폼에서 내보낸 파일로 있다면 다시 입력하는 대신 {org_name}으로 가져올 수 있습니다.",
     "nudge.activation.import_existing_d5.cta": "자료 가져오기",
 
-    "nudge.activation.setup_checklist_d7.subject": "15분이면 쓸 수 있는 아카데미가 됩니다",
-    "nudge.activation.setup_checklist_d7.heading": "짧은 체크리스트",
-    "nudge.activation.setup_checklist_d7.body": "{org_name}은 아직 첫 코스를 기다리고 있습니다. 설정 체크리스트가 몇 단계로 안내해 드리며, 대부분 15분 정도면 끝냅니다.",
-    "nudge.activation.setup_checklist_d7.cta": "체크리스트 열기",
-
     "nudge.activation.whats_blocking_d14.subject": "무엇이 걸리셨나요?",
     "nudge.activation.whats_blocking_d14.heading": "무엇 때문에 멈추셨는지 여쭤봐도 될까요?",
     "nudge.activation.whats_blocking_d14.body": "{org_name}을 만드신 지 2주가 되었는데 아직 코스가 없습니다. 헷갈리거나 부족한 부분이 있었다면 알고 싶습니다. 이 메일에 그대로 답장해 주시면 저희에게 바로 전달됩니다.",

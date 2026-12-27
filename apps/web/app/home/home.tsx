@@ -8,6 +8,8 @@ import { getAPIUrl, getUriWithOrg, getLEARNHOUSE_PLATFORM_URL_VAL } from '@servi
 import { apiFetch } from '@services/utils/ts/requests'
 import { signOut } from '@components/Contexts/AuthContext'
 import OrgSquareLogo from '@components/Objects/Org/OrgSquareLogo'
+import LoadError from '@components/Objects/StyledElements/Error/LoadError'
+import { Panel } from '@/design'
 import { deleteOrganization, leaveOrg } from '@services/organizations/orgs'
 import { ChevronRight, Languages, Check, LogOut, Settings, LogIn, Plus, MoreVertical, CreditCard, Trash2, AlertTriangle, LayoutDashboard, UserPlus } from 'lucide-react'
 import PendingInvites from '@components/Onboarding/PendingInvites'
@@ -41,6 +43,7 @@ import {
   DialogFooter,
 } from '@components/ui/dialog'
 import { AVAILABLE_LANGUAGES } from '@/lib/languages'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 
 const noSubscription = () => () => {}
 
@@ -56,7 +59,7 @@ function HomeClient() {
   // matches the server HTML, then the link appears.
   const platformUrl = useSyncExternalStore(noSubscription, getLEARNHOUSE_PLATFORM_URL_VAL, () => '')
 
-  const { data: orgs, isLoading: orgsLoading } = useQuery({
+  const { data: orgs, isLoading: orgsLoading, isLoadingError: orgsFailed, error: orgsError, refetch: refetchOrgs } = useQuery({
     queryKey: ['orgs', 'user'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/user/page/1/limit/50`, access_token),
     enabled: isAuthenticated,
@@ -234,6 +237,11 @@ function HomeClient() {
                 </Link>
               )}
 
+              {isAuthenticated && orgsFailed && (
+                <Panel>
+                  <LoadError error={orgsError} onRetry={() => refetchOrgs()} />
+                </Panel>
+              )}
 
               {isAuthenticated &&
                 orgs &&
@@ -291,7 +299,7 @@ function HomeClient() {
   )
 }
 
-/** Role, plan, status and setup progress. Kept off the card (it read as
+/** Role, plan and status. Kept off the card (it read as
  *  noise) and shown at the top of the org's menu instead. */
 function OrgDetails({ info }: { info?: HubOrg }) {
   const { t } = useTranslation()
@@ -304,7 +312,6 @@ function OrgDetails({ info }: { info?: HubOrg }) {
   } else if (info.status === 'trial') {
     parts.push(t('dashboard.organization.plan_usage.status.trial'))
   }
-  if (info.setup) parts.push(t('onb2.hub.setup', { done: info.setup.done, total: info.setup.total }))
   return (
     <>
       <DropdownMenuLabel className="text-xs font-normal text-neutral-500" data-testid="org-details">
@@ -359,15 +366,18 @@ function OrgRow({ org, access_token, info }: { org: any; access_token: string; i
     setLeaving(true)
     setError(null)
     try {
-      await leaveOrg(org.id, access_token)
+      const res = await leaveOrg(org.id, access_token)
+      if (!res.success) throw res
       await queryClient.invalidateQueries({ queryKey: ['orgs', 'user'] })
       setLeaveOpen(false)
     } catch (e: any) {
       setError(
-        e?.data?.detail ||
+        getErrorMessage(
+          e?.data?.detail,
           t('common.leave_organization_error', {
             defaultValue: 'Could not leave this organization. Please try again.',
           })
+        )
       )
     } finally {
       setLeaving(false)

@@ -9,6 +9,10 @@ export function generateNginxConf(config: { useHttps?: boolean } = {}): string {
   // and the app would issue non-Secure cookies. The public scheme is known from
   // setup, so pin it rather than trusting $scheme or a client-sent header.
   const forwardedProto = config.useHttps ? 'https' : '$scheme'
+  // Same reason for the visitor address: behind the operator's proxy
+  // $remote_addr is that proxy for every visitor, so append to the list it
+  // sends. As the edge proxy, overwrite whatever the client sent.
+  const forwardedFor = config.useHttps ? '$proxy_add_x_forwarded_for' : '$remote_addr'
   return `
 server {
     listen 80;
@@ -37,8 +41,7 @@ server {
         proxy_set_header Host $http_host;
         proxy_set_header X-Forwarded-Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
-        # Edge proxy: overwrite any client-supplied X-Forwarded-For.
-        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-For ${forwardedFor};
         proxy_set_header X-Forwarded-Proto ${forwardedProto};
 
         # WebSocket support (needed for /collab)

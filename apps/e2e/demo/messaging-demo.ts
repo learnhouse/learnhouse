@@ -412,10 +412,10 @@ async function main(): Promise<void> {
       await page.getByPlaceholder('What does it help with?').fill('Turns any lesson into flashcards.')
       await step('builder-emoji', async () => {
         await page.getByRole('button', { name: 'Pick an emoji' }).click()
-        const picker = page.locator('em-emoji-picker')
+        const picker = page.getByTestId('emoji-picker')
         await picker.locator('input').first().fill('fox')
         await page.waitForTimeout(700)
-        await picker.locator('.category button').first().click()
+        await picker.getByRole('option').first().click()
         await page.waitForTimeout(500)
       })
       await page.getByTitle('Mint').click()

@@ -9,6 +9,7 @@ export type Translate = {
 // API error codes the web phrases itself, mapped to their i18n keys.
 const ERROR_CODE_KEYS: Record<string, string> = {
   PROFILE_FIELD_INVALID: 'auth.errors.profile_field_invalid',
+  FULL_NAME_REQUIRED: 'auth.errors.full_name_required',
   RATE_LIMITED: 'auth.errors.rate_limited',
   WEAK_PASSWORD: 'auth.password_requirements_not_met',
   INVITE_REQUIRED: 'auth.errors.invite_required',

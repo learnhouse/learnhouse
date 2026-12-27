@@ -109,6 +109,8 @@ async function createBackup() {
   }
   fs.mkdirSync(stagingDir, { recursive: true, mode: 0o700 })
 
+  let content = false
+  let contentFailed = false
   try {
     const s = p.spinner()
     s.start('Creating database dump')
@@ -130,7 +132,6 @@ async function createBackup() {
 
     // Uploaded files (course media, avatars...) live in the app's content
     // directory unless S3 is used; a database-only backup would lose them.
-    let content = false
     if (!usesS3Content(installDir)) {
       const app = composeServiceContainer(installDir, layout.appService)
       if (!app) {
@@ -144,6 +145,7 @@ async function createBackup() {
           content = true
           s2.stop('Uploaded content archived')
         } catch (err) {
+          contentFailed = true
           s2.stop('Content archive failed')
           fs.rmSync(path.join(stagingDir, 'content.tar'), { force: true })
           p.log.warn(`Uploaded content is NOT in this backup: ${errorDetail(err)}`)
@@ -178,7 +180,7 @@ async function createBackup() {
   const stats = fs.statSync(archivePath)
   const sizeMb = (stats.size / (1024 * 1024)).toFixed(1)
 
-  p.log.success(pc.green(pc.bold('Backup complete!')))
+  if (!contentFailed) p.log.success(pc.green(pc.bold('Backup complete!')))
   p.log.message([
     '',
     `  ${pc.dim('File:')} ${archivePath}`,
@@ -187,6 +189,10 @@ async function createBackup() {
     `  ${pc.dim('Restore with:')} npx learnhouse restore ${archivePath}`,
     '',
   ].join('\n'))
+  // The archive is still worth keeping, but a scheduled job must notice.
+  if (contentFailed) {
+    fail('Backup incomplete: this archive has the database, but not the uploaded content. Fix the error above and run the backup again.')
+  }
 }
 
 /** Locate (or produce) the SQL dump inside an extracted archive or a bare `.sql[.gz]` dump. */
@@ -263,6 +269,7 @@ export async function restoreBackup(archivePath: string, options: RestoreOptions
   const workDir = fs.mkdtempSync(path.join(installDir, '.restore-'))
   // Services this run stopped, so they are started again whatever happens.
   const stopped: string[] = []
+  let contentMissing = false
   try {
     const s = p.spinner()
     s.start('Reading backup')
@@ -320,6 +327,7 @@ export async function restoreBackup(archivePath: string, options: RestoreOptions
     if (contentTar && fs.existsSync(contentTar)) {
       const app = composeServiceContainer(installDir, layout.appService)
       if (!app) {
+        contentMissing = true
         p.log.warn(`Could not restore uploaded content: ${layout.appService} is not running. Archive kept at ${archivePath}.`)
       } else {
         const s3 = p.spinner()
@@ -328,6 +336,7 @@ export async function restoreBackup(archivePath: string, options: RestoreOptions
           dockerExecFromFile(app, ['tar', '-C', layout.contentPath, '-xf', '-'], contentTar)
           s3.stop('Uploaded content restored')
         } catch (err) {
+          contentMissing = true
           s3.stop('Content restore failed')
           p.log.warn(`Uploaded content was not restored: ${errorDetail(err)}`)
         }
@@ -340,6 +349,9 @@ export async function restoreBackup(archivePath: string, options: RestoreOptions
     fs.rmSync(workDir, { recursive: true, force: true })
   }
 
+  if (contentMissing) {
+    fail('Restore incomplete: the database was restored, but the uploaded content was not. Fix the error above and run the restore again.')
+  }
   p.log.success(pc.green(pc.bold('Restore complete!')))
 }
 

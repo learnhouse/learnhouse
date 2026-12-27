@@ -314,14 +314,14 @@ class TestEngagementVsCreation:
 
 class TestCatalogComposition:
     def test_the_whole_catalog_ships(self):
-        assert len(NUDGE_CATALOG) == 34
+        assert len(NUDGE_CATALOG) == 33
 
     def test_track_sizes(self):
         from collections import Counter
 
         counts = Counter(spec.track for spec in NUDGE_CATALOG)
         assert counts == {
-            "activation": 7,
+            "activation": 6,
             "content": 7,
             "audience": 5,
             "monetization": 4,

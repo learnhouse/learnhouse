@@ -486,6 +486,10 @@ async def remove_members(request: Request, db: AsyncSession, user: Any, group_id
     await db.commit()
     if results["removed"]:
         await refresh_ancestors(db, group)
+        from src.services.webhooks.dispatch import dispatch_webhooks
+
+        await dispatch_webhooks(event_name="usergroup_users_removed", org_id=group.org_id, data={
+            "usergroup_id": group.id, "usergroup_uuid": group.usergroup_uuid, "user_ids": results["removed"]})
     return results
 
 

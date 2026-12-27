@@ -14,6 +14,8 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { queryKeys } from '@/lib/query/keys'
 import { moveTask, sortTasksByOrder } from '@/lib/assignments/taskOrder'
 import { reorderAssignmentTasks } from '@services/courses/assignments'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed } from '@services/utils/ts/requests'
 import { BTN_PRIMARY } from '../../_components/assignmentUi'
 
 // The API caps an assignment at this many tasks; past it the add actions hide.
@@ -110,14 +112,14 @@ function AssignmentTasks({ assignment_uuid }: any) {
         const reordered = moveTask(tasks, result.source.index, result.destination.index)
         // Show the new order right away; the API call below confirms it.
         queryClient.setQueryData(tasksKey, reordered)
-        const res = await reorderAssignmentTasks(
+        const res = await orFailed(reorderAssignmentTasks(
             reordered.map((task: any) => task.assignment_task_uuid),
             assignment_uuid,
             access_token
-        )
+        ))
         if (!res.success) {
             queryClient.setQueryData(tasksKey, previous)
-            toast.error(t('dashboard.assignments.editor.toasts.reorder_failed', 'Could not reorder tasks'))
+            toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.editor.toasts.reorder_failed', 'Could not reorder tasks')))
         }
         queryClient.invalidateQueries({ queryKey: tasksKey })
     }

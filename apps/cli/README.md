@@ -123,8 +123,8 @@ LEARNHOUSE_ADMIN_PASSWORD=secretpass123 npx learnhouse setup --ci \
   --https auto
 
 # Re-running setup --ci on the same --name reconfigures it in place
-# (same deployment, secrets, HTTPS mode, feature settings and any
-# variables added to .env by hand).
+# (same deployment, secrets, feature settings and any variables added to
+# .env by hand; settings without a flag keep their current value).
 
 # Update to a specific version (migrations run by default)
 npx learnhouse update --to 1.2.0

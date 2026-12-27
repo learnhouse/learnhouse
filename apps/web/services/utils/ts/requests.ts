@@ -63,7 +63,8 @@ export const RequestBodyWithAuthHeader = (
     redirect: 'follow',
     credentials: 'include',
     cache: 'no-store',
-    body: (method === 'POST' || method === 'PUT' || method === 'DELETE') && data !== null ? JSON.stringify(data) : null,
+    // Every method but these two may carry a body; fetch throws when they do.
+    body: method !== 'GET' && method !== 'HEAD' && data !== null ? JSON.stringify(data) : null,
   }
 }
 
@@ -302,6 +303,15 @@ export const getResponseMetadata = async (
     HTTPmessage: fetch_result.statusText,
   }
 }
+
+/**
+ * A dropped connection rejects instead of answering. Give it the same shape as
+ * a refused request, so a caller that checks `success` handles both.
+ */
+export const orFailed = (
+  request: Promise<CustomResponseTyping>
+): Promise<CustomResponseTyping> =>
+  request.catch(() => ({ success: false, data: null, status: 0, HTTPmessage: '' }))
 
 /**
  * Coerce an API result into an array before rendering it as a list.

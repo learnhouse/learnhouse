@@ -434,7 +434,7 @@ function PanelShell({
         aria-labelledby="user-panel-name"
         data-user-panel=""
         style={{ zIndex: PANEL_Z, ...(wide ? { width } : {}) }}
-        className={`fixed inset-0 bg-[#f8f8f8] flex flex-col outline-none @container ${
+        className={`lh-side-sheet fixed inset-0 bg-[#f8f8f8] flex flex-col outline-none @container ${
           wide
             ? 'start-auto shadow-[0_0_0_1px_rgba(0,0,0,0.06),-24px_0_48px_-24px_rgba(0,0,0,0.18)] rtl:shadow-[0_0_0_1px_rgba(0,0,0,0.06),24px_0_48px_-24px_rgba(0,0,0,0.18)]'
             : ''
@@ -452,7 +452,7 @@ function PanelShell({
             title={t(`${P}.resize_hint`)}
             {...handleProps}
             onKeyDown={onHandleKey}
-            className="group/resize absolute inset-y-0 -start-1.5 w-3 cursor-col-resize z-10 flex justify-center focus-visible:outline-none"
+            className="group/resize absolute inset-y-0 start-0 w-2 cursor-col-resize z-10 flex justify-start focus-visible:outline-none"
           >
             <span
               className={`w-0.5 h-full transition-colors ${
@@ -995,7 +995,7 @@ function EnrollDialog({
   const [justEnrolled, setJustEnrolled] = useState<Set<string>>(new Set())
 
   const { data: courses, isLoading } = useQuery({
-    queryKey: queryKeys.courses.dashAll(org?.slug),
+    queryKey: queryKeys.courses.pickable(org?.slug),
     queryFn: () => getAllOrgCourses(org.slug, token),
     enabled: open && !!org?.slug && !!token,
     staleTime: 60_000,

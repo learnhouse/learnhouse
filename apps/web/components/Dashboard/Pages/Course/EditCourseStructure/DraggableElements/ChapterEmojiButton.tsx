@@ -1,15 +1,16 @@
 'use client'
-import React, { useState } from 'react'
+import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Hexagon, Smiley, Trash } from '@phosphor-icons/react'
-import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
-import { EmojiPickerPanel } from '@components/Messaging/ui/EmojiPicker'
-import { Button } from '@components/Dashboard/Shared/DashKit/DashKit'
+import { Hexagon, Smiley } from '@phosphor-icons/react'
+import { EmojiPickerPopover } from '@components/ui/emoji-picker'
 
 const TILES = {
-  sm: 'w-7 h-7 rounded-lg text-[15px]',
-  md: 'w-9 h-9 rounded-xl text-lg',
-  lg: 'w-10 h-10 rounded-xl text-xl',
+  // Emoji draw a little larger than their font size: about half the tile keeps
+  // the same space around every one of them.
+  sm: 'w-7 h-7 rounded-lg text-[13px]',
+  row: 'w-[34px] h-[34px] rounded-[10px] text-[15px]',
+  md: 'w-10 h-10 rounded-xl text-[17px]',
+  lg: 'w-11 h-11 rounded-xl text-[19px]',
 }
 
 // The icon tile of a chapter or a lesson: shows its emoji, or `icon` (a neutral
@@ -29,12 +30,10 @@ export function ItemEmojiButton({
   icon?: React.ElementType
 }) {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
   const restingIcon = 'group-hover/emoji:hidden group-focus-visible/emoji:hidden'
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+    <EmojiPickerPopover onPick={onChange} onRemove={emoji ? () => onChange('') : undefined}>
         <button
           type="button"
           disabled={disabled}
@@ -44,7 +43,7 @@ export function ItemEmojiButton({
           onMouseDown={(e) => e.stopPropagation()}
           className={`group/emoji ${TILES[size]} shrink-0 flex items-center justify-center leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/20 ${
             emoji
-              ? 'bg-neutral-50 ring-1 ring-inset ring-neutral-200/70 hover:bg-neutral-100'
+              ? 'lh-key'
               : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200/70 hover:text-neutral-800'
           }`}
         >
@@ -57,36 +56,7 @@ export function ItemEmojiButton({
             </>
           )}
         </button>
-      </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={6} className="w-auto p-0 border-0 bg-transparent shadow-none">
-        <div className="rounded-xl overflow-hidden bg-white nice-shadow">
-          <EmojiPickerPanel
-            onPick={(value) => {
-              onChange(value)
-              setOpen(false)
-            }}
-          />
-          {emoji && (
-            <div className="flex items-center justify-between gap-3 border-t border-neutral-100 px-3 py-2">
-              <span className="text-xs text-neutral-500">
-                {t('dashboard.courses.editor.chapter_emoji.current')} <span aria-hidden="true">{emoji}</span>
-              </span>
-              <Button
-                size="sm"
-                variant="danger-ghost"
-                icon={<Trash size={12} />}
-                onClick={() => {
-                  onChange('')
-                  setOpen(false)
-                }}
-              >
-                {t('dashboard.courses.editor.chapter_emoji.remove')}
-              </Button>
-            </div>
-          )}
-        </div>
-      </PopoverContent>
-    </Popover>
+    </EmojiPickerPopover>
   )
 }
 

@@ -299,7 +299,13 @@ Response:
 }
 ```
 
-`content.file_id` is a compound identifier (a UUID, an underscore, then the block UUID). Treat it as opaque. The renderer uses it as-is to fetch the asset from `/api/v1/content/...`.
+Treat `content.file_id` as opaque: the renderer uses it as-is to fetch the file. Files are served from `/content` at the root of your instance, not under `/api/v1`:
+
+```
+/content/orgs/{org_uuid}/courses/{course_uuid}/activities/{activity_uuid}/dynamic/blocks/imageBlock/{block_uuid}/{file_id}.{file_format}
+```
+
+The other blocks use `videoBlock`, `pdfBlock` and `audioBlock` in that path.
 
 You can then reference this block from a TipTap `blockImage` node inside the activity's `content`. See [Activity Types Reference: Dynamic Page](/developers/migration/activity-types#dynamic-page-subtype_dynamic_page) for the exact node shape.
 
@@ -308,7 +314,7 @@ The four block endpoints are symmetric:
 | Endpoint | Allowed file extensions | Resulting `block_type` |
 | --- | --- | --- |
 | `POST /api/v1/blocks/image` | `jpg, jpeg, png, gif, webp` | `BLOCK_IMAGE` |
-| `POST /api/v1/blocks/video` | `mp4, webm, ogg` | `BLOCK_VIDEO` |
+| `POST /api/v1/blocks/video` | `mp4, webm` | `BLOCK_VIDEO` |
 | `POST /api/v1/blocks/pdf` | `pdf` | `BLOCK_DOCUMENT_PDF` |
 | `POST /api/v1/blocks/audio` | `mp3, wav, ogg, m4a` | `BLOCK_AUDIO` |
 
@@ -346,7 +352,7 @@ The full list of valid TipTap node types is in [Activity Types Reference](/devel
 | `details` | object | Replaces the details object |
 | `published` | boolean | Flip to `true` when ready to publish |
 | `lock_type` | enum | Access control |
-| `published_version` / `version` | int | Advanced versioning, usually left alone |
+| `extra_metadata` | object | Merged key by key. A `null` value removes a key |
 
 `activity_type` and `activity_sub_type` are technically updateable in the schema but should be treated as immutable in practice, because the persisted `content` shape will not match the new type.
 

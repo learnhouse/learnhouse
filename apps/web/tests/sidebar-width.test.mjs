@@ -60,7 +60,7 @@ describe('resolveDragWidth', () => {
 
   test('the direction flips in RTL', () => {
     expect(resolveDragWidth(240, -40, true)).toEqual({ width: 280, collapsed: false })
-    expect(resolveDragWidth(240, 40, true)).toEqual({ width: 200, collapsed: false })
+    expect(resolveDragWidth(280, 40, true)).toEqual({ width: 240, collapsed: false })
   })
 
   test('stops at the bounds', () => {

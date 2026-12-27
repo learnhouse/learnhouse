@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react'
 // the small store at the bottom shares one value between the sidebar and its
 // resize handle and keeps the server render on the defaults.
 
-export const SIDEBAR_DEFAULT_WIDTH = 240
-export const SIDEBAR_MIN_WIDTH = 200
+export const SIDEBAR_DEFAULT_WIDTH = 272
+export const SIDEBAR_MIN_WIDTH = 216
 export const SIDEBAR_MAX_WIDTH = 360
-export const SIDEBAR_COLLAPSED_WIDTH = 64
+export const SIDEBAR_COLLAPSED_WIDTH = 68
 /** A drag that ends narrower than this snaps to the icon-only rail. */
 export const SIDEBAR_SNAP_COLLAPSE_BELOW = 150
 export const SIDEBAR_KEY_STEP = 16

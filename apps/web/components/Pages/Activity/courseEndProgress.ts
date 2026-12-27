@@ -2,6 +2,8 @@
 // the course structure and the learner's trail the activity page already
 // loads. Pure, so it is unit-tested without rendering.
 
+import { parseApiDate } from '@/lib/format'
+
 export interface CourseEndChapter {
   id: number | string
   name: string
@@ -32,10 +34,9 @@ export interface CourseEndProgress {
 
 const stripCourse = (uuid: unknown) => String(uuid ?? '').replace('course_', '')
 
-// The API stores "2026-11-04 22:54:15.878736"; Safari needs the "T".
 function parseDate(value: unknown): Date | null {
   if (!value) return null
-  const d = new Date(String(value).replace(' ', 'T'))
+  const d = parseApiDate(String(value))
   return isNaN(d.getTime()) ? null : d
 }
 

@@ -583,8 +583,8 @@ def delete_storage_file(file_path: str) -> bool:
     if os.path.exists(file_path):
         try:
             os.remove(file_path)
-        except Exception:
-            pass
+        except Exception as e:
+            logger.error("Error deleting local file %s: %s", file_path, e)
 
     return True
 

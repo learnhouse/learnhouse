@@ -256,6 +256,20 @@ describe('generateNginxConf', () => {
     expect(generateNginxConf({ useHttps: true })).toContain('proxy_set_header X-Forwarded-Proto https;')
     expect(generateNginxConf({ useHttps: false })).toContain('proxy_set_header X-Forwarded-Proto $scheme;')
   })
+
+  // Behind the operator's own proxy, $remote_addr is that proxy for everyone,
+  // so the address it forwards has to survive this hop.
+  it('keeps the visitor address forwarded by the proxy in front for manual HTTPS', () => {
+    const manual = generateNginxConf({ useHttps: true })
+    expect(manual).toContain('proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;')
+    expect(manual).not.toContain('proxy_set_header X-Forwarded-For $remote_addr;')
+  })
+
+  it('overwrites X-Forwarded-For when it is the edge proxy', () => {
+    const edge = generateNginxConf({ useHttps: false })
+    expect(edge).toContain('proxy_set_header X-Forwarded-For $remote_addr;')
+    expect(edge).not.toContain('$proxy_add_x_forwarded_for')
+  })
 })
 
 // ─── Caddyfile template ─────────────────────────────────────

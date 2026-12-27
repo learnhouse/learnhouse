@@ -215,7 +215,7 @@ function ManagedCard({ g, messaging, onOpen }: { g: any; messaging: boolean; onO
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2 border-t border-neutral-100 -mx-5 px-5 pt-4">
+      <div className="flex flex-wrap gap-2 border-t border-neutral-100 -mx-6 px-6 pt-4">
         <Button size="sm" icon={<UsersThree size={13} className="text-sky-600" />} onClick={() => onOpen(g.id, 'members')}>
           {t('groups.tabs.members')}
         </Button>

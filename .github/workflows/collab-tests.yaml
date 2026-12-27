@@ -1,0 +1,54 @@
+name: Collab Tests
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - "apps/collab/**"
+      - ".bun-version"
+      - ".github/workflows/collab-tests.yaml"
+  pull_request:
+    paths:
+      - "apps/collab/**"
+      - ".bun-version"
+      - ".github/workflows/collab-tests.yaml"
+permissions:
+  contents: read
+
+# See api-lint.yaml — one live run per PR, dev runs always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: apps/collab
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    # The tests start real servers: a hung one should not hold the runner for hours.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      # setup-bun restores the toolchain, not the packages.
+      - name: Cache bun install cache
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-collab-${{ runner.os }}-${{ hashFiles('apps/collab/bun.lock') }}
+          restore-keys: bun-collab-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bunx tsc --noEmit
+
+      - name: Run unit tests
+        run: bun run test

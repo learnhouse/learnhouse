@@ -29,7 +29,7 @@ import { AssignmentProvider, useAssignments } from '@components/Contexts/Assignm
 import { AssignmentsTaskProvider } from '@components/Contexts/Assignments/AssignmentsTaskContext';
 import AssignmentSubmissionProvider from '@components/Contexts/Assignments/AssignmentSubmissionContext';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '@/lib/format';
+import { formatDate, parseApiDate } from '@/lib/format';
 import { Chip, type ChipTone } from '../../_components/assignmentUi';
 import { Button, EmptyState, SearchInput, SegmentedControl, StatCard, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit';
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics';
@@ -550,7 +550,7 @@ function SubmissionRow({
     const { t, i18n } = useTranslation();
 
     const status = submissionStatus(t, submission.submission_status);
-    const submittedDate = new Date(submission.creation_date);
+    const submittedDate = parseApiDate(submission.creation_date);
     // 'en-UK' was not a valid locale tag (the UK is en-GB), so this silently
     // fell back to the browser default regardless of the UI language.
     const dateStr = formatDate(submittedDate, i18n.language, {
@@ -694,7 +694,7 @@ export function EvaluateDialog({
     const total = submissions.length;
     const attempt = submission?.attempt_number || 1;
     const submitted = submission?.creation_date
-        ? formatDate(new Date(submission.creation_date), i18n.language, { dateStyle: undefined, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        ? formatDate(submission.creation_date, i18n.language, { dateStyle: undefined, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
         : null;
 
     const step = (delta: number) => {

@@ -194,6 +194,11 @@ async def api_export_org_users(
     sort_order: Optional[Literal["asc", "desc"]] = Query(default="desc"),
     role_id: Optional[int] = Query(default=None),
     status: Optional[Literal["verified", "unverified"]] = Query(default=None),
+    department: Optional[str] = Query(default=None, max_length=200, description="Filter by department (people data)"),
+    manager_id: Optional[int] = Query(default=None, description="Only this manager's direct and indirect reports"),
+    no_manager: bool = Query(default=False, description="Only members without a manager"),
+    my_reports: bool = Query(default=False, description="Only the caller's direct and indirect reports"),
+    attribute: list[str] = Query(default=[], max_length=5, description="Custom people attribute filters, as key=value"),
     current_user: PublicUser = Depends(get_authenticated_user),
     db_session: AsyncSession = Depends(get_db_session),
 ):
@@ -203,6 +208,8 @@ async def api_export_org_users(
     return await export_organization_users_csv(
         request, org_id, db_session, current_user, search,
         usergroup_id, usergroup_filter, sort_order or "desc", role_id, status,
+        department=department, manager_id=manager_id, no_manager=no_manager, my_reports=my_reports,
+        attributes=parse_attribute_filters(attribute),
     )
 
 
@@ -1136,7 +1143,9 @@ async def api_update_org_course_end_config(
         "Define the extra fields collected on the organization's signup form. "
         "Answers are stored on each user's `extra_metadata`, keyed by field key. "
         "These definitions are rendered on the public signup page, so labels and "
-        "options are publicly visible."
+        "options are publicly visible. Set `require_full_name` to ask every "
+        "member for a first and last name; sent without `fields`, it leaves the "
+        "fields as they are."
     ),
     responses={
         200: {"description": "Signup fields configuration updated."},
@@ -1169,7 +1178,9 @@ async def api_update_org_signup_fields_config(
         "yet. Google sign-in skips the signup form, so those users are asked to "
         "complete their profile afterwards. Returns an empty list when there is "
         "nothing outstanding, and for a caller who is not a member of the "
-        "organization (nothing to complete there)."
+        "organization (nothing to complete there). `full_name` is true when the "
+        "organization asks for a full name and the user's first or last name is "
+        "missing; they add it to their profile."
     ),
     responses={
         200: {"description": "Required fields still awaiting an answer."},
@@ -1183,28 +1194,43 @@ async def api_get_pending_signup_fields(
 ):
     from sqlmodel import select
 
+    from src.db.organization_config import OrganizationConfig
     from src.db.users import User
     from src.security.org_auth import is_org_member
     from src.services.orgs.signup_fields import (
-        get_org_signup_fields,
+        get_signup_fields,
+        has_full_name,
         missing_required_fields,
+        requires_full_name,
     )
 
     # The web app asks for every signed-in visitor of the org's pages; a
     # non-member simply has nothing to complete (and learns nothing about
     # the org's fields).
     if not await is_org_member(current_user.id, org_id, db_session):
-        return {"fields": []}
+        return {"fields": [], "full_name": False}
 
-    fields = await get_org_signup_fields(org_id, db_session)
-    if not fields:
-        return {"fields": []}
+    row = (
+        await db_session.execute(
+            select(OrganizationConfig).where(OrganizationConfig.org_id == org_id)
+        )
+    ).scalars().first()
+    config = row.config if row else None
+    fields = get_signup_fields(config)
+    full_name = requires_full_name(config)
+    if not fields and not full_name:
+        return {"fields": [], "full_name": False}
 
     user = (
         await db_session.execute(select(User).where(User.id == current_user.id))
     ).scalars().first()
     missing = missing_required_fields(fields, user.extra_metadata if user else None)
-    return {"fields": [f.model_dump() for f in missing]}
+    return {
+        "fields": [f.model_dump() for f in missing],
+        "full_name": bool(
+            full_name and user and not has_full_name(user.first_name, user.last_name)
+        ),
+    }
 
 
 @router.post(

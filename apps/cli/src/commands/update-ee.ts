@@ -422,6 +422,12 @@ export async function updateEnterprise(config: LearnHouseConfigJson, options: Ee
   // `pull` above may have moved the db image to a new OS base.
   refreshDatabaseCollation(dir, EE_LAYOUT, ui)
 
+  const rollback = pc.dim(`  Rollback: EE_IMAGE_TAG=${currentTag} in ${dir}/.env, restore ./backups/, docker compose up -d`)
+  if (ready !== 'ee') {
+    ui.warn(`The stack now runs ${targetTag}, but LearnHouse Enterprise did not become ready. Check \`learnhouse logs\`.`)
+    ui.log(rollback)
+    process.exit(1)
+  }
   ui.ok(`LearnHouse Enterprise upgraded to ${targetTag}.`)
-  ui.log(pc.dim(`  Rollback: EE_IMAGE_TAG=${currentTag} in ${dir}/.env, restore ./backups/, docker compose up -d`))
+  ui.log(rollback)
 }

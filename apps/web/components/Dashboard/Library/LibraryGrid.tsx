@@ -25,8 +25,8 @@ type Props = {
   contextFor?: (_entry: any) => React.ReactNode
 }
 
-const FOLDER_GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
-const ITEM_GRID = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start'
+const FOLDER_GRID = 'grid lh-card-grid gap-3'
+const ITEM_GRID = 'grid lh-card-grid gap-4 items-start'
 
 function reorder<T>(list: T[], from: number, to: number) {
   const next = Array.from(list)
@@ -81,22 +81,24 @@ export default function LibraryGrid({
 
   if (view === 'list') {
     return (
-      <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${LIB_TABLE_GRID}`}>
-        <div className={`hidden ${LIB_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-          <span>{t('library.dash.columns.name')}</span>
-          <span>{t('library.dash.columns.type')}</span>
-          <span>{t('library.visibility')}</span>
-          <span>{t('library.dash.columns.details')}</span>
-          <span className="sr-only">{t('library.item_actions')}</span>
+      <div className="@container">
+        <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${LIB_TABLE_GRID}`}>
+          <div className={`hidden ${LIB_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+            <span>{t('library.dash.columns.name')}</span>
+            <span>{t('library.dash.columns.type')}</span>
+            <span>{t('library.visibility')}</span>
+            <span>{t('library.dash.columns.details')}</span>
+            <span className="sr-only">{t('library.item_actions')}</span>
+          </div>
+          <ul className={`divide-y divide-neutral-100 ${LIB_ROW_GRID}`}>
+            {folders.map((folder) => (
+              <FolderRow key={folder.folder_uuid} {...folderProps(folder)} />
+            ))}
+            {items.map((item) => (
+              <ItemRow key={itemKey(item)} {...itemProps(item)} />
+            ))}
+          </ul>
         </div>
-        <ul className={`divide-y divide-neutral-100 ${LIB_ROW_GRID}`}>
-          {folders.map((folder) => (
-            <FolderRow key={folder.folder_uuid} {...folderProps(folder)} />
-          ))}
-          {items.map((item) => (
-            <ItemRow key={itemKey(item)} {...itemProps(item)} />
-          ))}
-        </ul>
       </div>
     )
   }

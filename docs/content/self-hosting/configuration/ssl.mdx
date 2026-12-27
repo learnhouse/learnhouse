@@ -23,7 +23,7 @@ Both ports must be free on the server and reachable from the internet.
 
 ## Option 2: Your own reverse proxy
 
-Choose **I'll handle SSL myself** in the wizard (or pass `--https manual` to `setup --ci`) when TLS ends in a proxy you run (or a service like Cloudflare). LearnHouse then serves plain HTTP on the port you picked, and the generated URLs use `https://`. Point your proxy at that port.
+Choose **I'll handle SSL myself** in the wizard (or pass `--https manual` to `setup --ci`) when TLS ends in a proxy you run (or a service like Cloudflare). LearnHouse then serves plain HTTP on the port you picked, and the generated URLs use `https://`. Point your proxy at that port, have it send the visitor's address in `X-Forwarded-For` (both examples below do), and make sure visitors cannot reach the port directly.
 
 If the proxy runs on the same server, it needs ports 80 and 443 itself, so give LearnHouse another port (for example 8080) and use that port below instead of 80.
 

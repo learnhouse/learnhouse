@@ -689,6 +689,7 @@
       "link_invalid": "Questo link non è più valido.",
       "google_not_configured": "Google OAuth non configurato",
       "profile_field_invalid": "Link e indirizzi email non sono consentiti in: {{fields}}",
+      "full_name_required": "Inserisci nome e cognome.",
       "field_no_links": "Niente link o indirizzi email",
       "rate_limited": "Troppi tentativi. Attendi un momento e riprova.",
       "invite_required": "Ti serve un invito per entrare in questa organizzazione.",
@@ -7291,7 +7292,7 @@
             "subtitle": "Scegli per quanto tempo conservare i dati di analitica e cosa raccogliere"
           },
           "mcp": {
-            "subtitle": "Collega Claude, ChatGPT, Cursor e altre app IA alla tua organizzazione",
+            "subtitle": "Collega Claude, ChatGPT, Grok Build e altre app IA alla tua organizzazione",
             "title": "App IA (MCP)"
           },
           "plan": {
@@ -9840,6 +9841,8 @@
         "saving": "Salvataggio dei campi di registrazione…",
         "saved": "Campi di registrazione aggiornati.",
         "save_error": "Impossibile salvare i campi di registrazione. Riprova.",
+        "full_name_title": "Richiedi il nome completo",
+        "full_name_description": "I nuovi membri indicano nome e cognome, così i certificati riportano entrambi. Ai membri attuali senza nome completo viene chiesto alla visita successiva.",
         "title": "Campi di registrazione personalizzati",
         "subtitle": "Domande aggiuntive poste quando qualcuno si unisce. Le risposte vengono salvate per ogni membro.",
         "public_notice": "Etichette, testi di aiuto e opzioni compaiono nella tua pagina di registrazione pubblica, dove chiunque può leggerli. Non inserire nulla di riservato qui.",
@@ -11741,7 +11744,7 @@
             "title": "Aggiungi un dominio personalizzato"
           },
           "mcp": {
-            "description": "Usa LearnHouse da Claude, ChatGPT, Cursor e altri client MCP.",
+            "description": "Usa LearnHouse da Claude, ChatGPT, Grok Build e altri client MCP.",
             "title": "Collega un'app IA tramite MCP"
           },
           "request": {
@@ -12208,8 +12211,8 @@
       "connections_title": "App collegate",
       "copied": "Copiato",
       "copy": "Copia",
-      "description": "Permetti ai membri di usare LearnHouse da Claude, ChatGPT, Cursor e altre app IA che supportano MCP. Ogni membro accede con il proprio account, sceglie questa organizzazione e imposta l'accesso in sola lettura oppure in lettura e modifica. Le app non possono mai fare più di quanto consente il ruolo del membro.",
-      "description_member": "Usa LearnHouse da Claude, ChatGPT, Cursor e altre app IA che supportano MCP. Accedi con questo account, scegli l'organizzazione e imposta l'accesso in sola lettura oppure in lettura e modifica. L'app non può mai fare più di quanto consente il tuo ruolo.",
+      "description": "Permetti ai membri di usare LearnHouse da Claude, ChatGPT, Grok Build e altre app IA che supportano MCP. Ogni membro accede con il proprio account, sceglie questa organizzazione e imposta l'accesso in sola lettura oppure in lettura e modifica. Le app non possono mai fare più di quanto consente il ruolo del membro.",
+      "description_member": "Usa LearnHouse da Claude, ChatGPT, Grok Build e altre app IA che supportano MCP. Accedi con questo account, scegli l'organizzazione e imposta l'accesso in sola lettura oppure in lettura e modifica. L'app non può mai fare più di quanto consente il tuo ruolo.",
       "disconnect": "Scollega",
       "how_to": "Come collegarsi",
       "last_used": "ultimo uso {{date}}",
@@ -12243,9 +12246,9 @@
           "Accedi a LearnHouse quando richiesto e scegli questa organizzazione."
         ],
         "cursor": [
-          "Apri Cursor Settings > MCP e aggiungi un nuovo server.",
+          "Apri Grok Build > Customize > MCPs e aggiungi un nuovo server.",
           "Usa l'URL {{url}} come server HTTP streamable.",
-          "Cursor apre LearnHouse per farti accedere."
+          "Grok Build apre LearnHouse per farti accedere."
         ],
         "vscode": [
           "Esegui il comando MCP: Add Server e scegli HTTP.",
@@ -21716,7 +21719,7 @@
       "step3_body": "Ogni chiamata ha un limite di frequenza ed è registrata nel registro di controllo sotto MCP.",
       "endpoint": "Endpoint",
       "claude_code": "Claude Code",
-      "json_config": "Configurazione JSON (Claude Desktop, Cursor, altri)",
+      "json_config": "Configurazione JSON (Claude Desktop, Grok Build, altri)",
       "create_token": "Crea un token MCP",
       "safety_title": "Cosa può e non può fare",
       "safety_desc": "Il MCP della piattaforma è quasi di sola lettura. Il ruolo del tuo token limita comunque ogni strumento.",

@@ -176,12 +176,12 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
         />
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-3 lg:items-center">
+      <div className="@container flex flex-wrap items-center gap-3">
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder={t('dashboard.users.usergroups.search_placeholder')}
-          className="lg:max-w-xs"
+          className="basis-full @2xl:basis-44 @2xl:max-w-xs"
         />
         <div className="overflow-x-auto -mx-1 px-1">
           <SegmentedControl<TypeFilter>
@@ -197,7 +197,7 @@ function GroupList({ onOpen }: { onOpen: (_id: number) => void }) {
           />
         </div>
         {canAdmin && (
-          <div className="flex items-center gap-2 lg:ms-auto">
+          <div className="flex items-center gap-2 @2xl:ms-auto">
             <Button icon={<FileArrowUp size={14} className="text-sky-600" />} onClick={() => setImportOpen(true)}>
               {t('groups.import.button')}
             </Button>

@@ -54,6 +54,8 @@ import {
     updateAssignment,
     updateAssignmentSolutionFile,
 } from '@services/courses/assignments'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed } from '@services/utils/ts/requests'
 import { queryKeys } from '@/lib/query/keys'
 import { AIMarkIcon, aiSurface } from '@components/Objects/AI/AIBrand'
 import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
@@ -183,21 +185,29 @@ export default function AssignmentGeneralSubPage() {
                 if (res.success) {
                     // The corrigé document lives behind its own endpoint, so it
                     // is applied after the field update and only when staged.
+                    let fileError: string | null = null
                     if (removeSolutionFile) {
-                        await deleteAssignmentSolutionFile(assignment.assignment_uuid, accessToken)
-                    } else if (solutionFile) {
-                        const fileRes = await updateAssignmentSolutionFile(solutionFile, assignment.assignment_uuid, accessToken)
+                        const fileRes = await orFailed(deleteAssignmentSolutionFile(assignment.assignment_uuid, accessToken))
                         if (!fileRes.success) {
-                            toast.error(t('dashboard.assignments.modals.edit.toasts.solution_file_error', { defaultValue: "The model answer document couldn't be uploaded." }))
+                            fileError = getErrorMessage(fileRes.data?.detail, t('dashboard.assignments.modals.edit.toasts.error'))
+                        }
+                    } else if (solutionFile) {
+                        const fileRes = await orFailed(updateAssignmentSolutionFile(solutionFile, assignment.assignment_uuid, accessToken))
+                        if (!fileRes.success) {
+                            fileError = getErrorMessage(fileRes.data?.detail, t('dashboard.assignments.modals.edit.toasts.solution_file_error', { defaultValue: "The model answer document couldn't be uploaded." }))
                         }
                     }
-                    setSolutionFile(null)
-                    setRemoveSolutionFile(false)
+                    // A file change that failed stays staged, ready for another save.
+                    if (!fileError) {
+                        setSolutionFile(null)
+                        setRemoveSolutionFile(false)
+                    }
                     await queryClient.invalidateQueries({ queryKey: queryKeys.assignments.detail(assignment.assignment_uuid) })
                     queryClient.invalidateQueries({ queryKey: ['assignments-all'] })
-                    toast.success(t('dashboard.assignments.modals.edit.toasts.success'))
+                    if (fileError) toast.error(fileError)
+                    else toast.success(t('dashboard.assignments.modals.edit.toasts.success'))
                 } else {
-                    toast.error(t('dashboard.assignments.modals.edit.toasts.error'))
+                    toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.modals.edit.toasts.error')))
                 }
             } catch {
                 toast.error(t('dashboard.assignments.modals.edit.toasts.error_detail'))

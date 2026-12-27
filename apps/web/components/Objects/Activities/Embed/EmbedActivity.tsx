@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { WarningCircle, Globe, FloppyDisk, SpinnerGap, ArrowSquareOut } from '@phosphor-icons/react'
 import { updateActivity } from '@services/courses/activities'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import toast from 'react-hot-toast'
 import { toEmbedUrl } from '@/lib/media/embedUrl'
 import { useUrlEmbedSandbox } from '@/lib/media/useUrlEmbedSandbox'
@@ -27,7 +28,8 @@ function EmbedActivity({ activity, editable = false, style }: EmbedActivityProps
 
   const [editUrl, setEditUrl] = useState(embedUrl)
   const [saving, setSaving] = useState(false)
-  const [, setError] = useState(!embedUrl)
+  // The activity prop keeps the URL the editor opened with.
+  const [savedUrl, setSavedUrl] = useState(embedUrl)
 
   const handleSaveUrl = async () => {
     const validatedUrl = safeExternalUrl(editUrl)
@@ -37,15 +39,16 @@ function EmbedActivity({ activity, editable = false, style }: EmbedActivityProps
     }
     setSaving(true)
     try {
-      await updateActivity(
+      const res = await updateActivity(
         { content: { embed_url: validatedUrl } },
         activity.activity_uuid,
         access_token
       )
+      if (!res.success) throw res
+      setSavedUrl(validatedUrl)
       toast.success(t('activities.embed_activity.updated'))
-      setError(false)
-    } catch {
-      toast.error(t('activities.embed_activity.update_failed'))
+    } catch (error: any) {
+      toast.error(getErrorMessage(error?.data?.detail, t('activities.embed_activity.update_failed')))
     } finally {
       setSaving(false)
     }
@@ -78,7 +81,7 @@ function EmbedActivity({ activity, editable = false, style }: EmbedActivityProps
           />
           <button
             onClick={handleSaveUrl}
-            disabled={saving || !safeExternalUrl(editUrl) || editUrl.trim() === embedUrl}
+            disabled={saving || !safeExternalUrl(editUrl) || editUrl.trim() === savedUrl}
             className="inline-flex items-center gap-2 h-9 px-4 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition-colors disabled:opacity-50 flex-shrink-0"
           >
             {saving ? (

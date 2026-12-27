@@ -10,6 +10,7 @@
   position: fixed;
   height: 3px;
   border-radius: 999px;
+  corner-shape: round;
   background: #0ea5e9;
   box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
   pointer-events: none;
@@ -28,6 +29,7 @@
   width: 9px;
   height: 9px;
   border-radius: 999px;
+  corner-shape: round;
   background: #0ea5e9;
 }
 .lh-file-drop-indicator::before { inset-inline-start: -4px; }
@@ -85,6 +87,7 @@ body.lh-file-dragging .prosemirror-dropcursor-inline {
   margin-top: 6px;
   height: 4px;
   border-radius: 999px;
+  corner-shape: round;
   background: #f0f0f0;
   overflow: hidden;
 }

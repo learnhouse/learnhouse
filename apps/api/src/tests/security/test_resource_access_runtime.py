@@ -560,13 +560,13 @@ class TestResourceAccessRuntime:
         assert await checker._check_usergroup_membership("course_3", False) is True
 
         checker = self._checker(mock_request, session, public_user)
-        session.execute.return_value.scalars.return_value.all.return_value = [SimpleNamespace(usergroup_id=1)]
-        session.execute.return_value.scalars.return_value.first.return_value = SimpleNamespace(usergroup_id=1)
+        # The links, then which of their groups the user is in.
+        session.execute.return_value.scalars.return_value.all.side_effect = [[SimpleNamespace(usergroup_id=1)], [1]]
         assert await checker._check_usergroup_membership("course_4") is True
 
         checker = self._checker(mock_request, session, public_user)
-        session.execute.return_value.scalars.return_value.all.return_value = [SimpleNamespace(usergroup_id=1)]
-        session.execute.return_value.scalars.return_value.first.return_value = None
+        # The links, then which of their groups the user is in.
+        session.execute.return_value.scalars.return_value.all.side_effect = [[SimpleNamespace(usergroup_id=1)], []]
         assert await checker._check_usergroup_membership("course_5") is False
 
     @pytest.mark.asyncio

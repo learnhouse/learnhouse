@@ -17,8 +17,12 @@
 //             replaces the room's content in one transaction,
 //   checkpoint – a named version on request of an editor.
 //
-// Every operation on a room runs on one promise chain, so persists, resets
-// and checkpoints never interleave.
+// Every operation on a room runs on one promise chain, so loads, persists,
+// resets and checkpoints never interleave.
+//
+// A room outlives its document when the last save failed: it keeps retrying
+// with nobody on the page until the edits are saved, the activity is gone or
+// a limit is reached, and reopening the page picks it up where it was.
 
 import * as Y from 'yjs'
 import {
@@ -156,6 +160,8 @@ interface Room {
   savedContent: string
   chain: Promise<unknown>
   retryTimer: ReturnType<typeof setTimeout> | null
+  /** Since when nobody has the room open; null while it is loaded. */
+  closedAt: number | null
 }
 
 export interface ActivityRoomsOptions {
@@ -164,6 +170,10 @@ export interface ActivityRoomsOptions {
   maxYdocBytes: number
   /** Delay before retrying a failed save (ms). */
   retryDelayMs?: number
+  /** How long a room nobody has open keeps retrying a failed save (ms). */
+  closedRetryMs?: number
+  /** Most rooms kept only to retry a failed save. */
+  maxClosedRooms?: number
   log?: Pick<Console, 'log' | 'warn' | 'error'>
 }
 
@@ -182,6 +192,8 @@ function fromB64(b64: string): Uint8Array {
 export function createActivityRooms(opts: ActivityRoomsOptions) {
   const { api, cache, maxYdocBytes } = opts
   const retryDelayMs = opts.retryDelayMs ?? 5000
+  const closedRetryMs = opts.closedRetryMs ?? 60 * 60_000
+  const maxClosedRooms = opts.maxClosedRooms ?? 100
   const log = opts.log ?? console
   const rooms = new Map<string, Room>()
 
@@ -198,6 +210,7 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
         savedContent: '',
         chain: Promise.resolve(),
         retryTimer: null,
+        closedAt: Date.now(),
       }
       rooms.set(uuid, room)
     }
@@ -207,8 +220,30 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
   /** Runs `fn` after everything already queued on the room. */
   function enqueue<T>(room: Room, fn: () => Promise<T>): Promise<T> {
     const next = room.chain.then(fn, fn)
-    room.chain = next.catch(() => undefined)
+    const settled = next
+      .catch(() => undefined)
+      .then(() => {
+        // Only when idle: a load queued behind takes the room over
+        if (room.chain === settled) release(room)
+      })
+    room.chain = settled
     return next
+  }
+
+  function hasUnsaved(room: Room): boolean {
+    return room.dirty || room.needsYdocSave
+  }
+
+  /** Forgets a room nobody has open, unless a failed save is still to be retried. */
+  function release(room: Room) {
+    if (room.closedAt === null) return
+    if (room.retryTimer && hasUnsaved(room)) {
+      const waiting = [...rooms.values()].filter((other) => other.closedAt !== null && other.retryTimer).length
+      if (Date.now() - room.closedAt < closedRetryMs && waiting <= maxClosedRooms) return
+      log.error(`[collab] Gave up saving ${room.uuid}; its last edits are only in the recovery cache`)
+    }
+    if (room.retryTimer) clearTimeout(room.retryTimer)
+    rooms.delete(room.uuid)
   }
 
   function broadcast(room: Room, message: RoomMessage) {
@@ -234,31 +269,43 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
    * load fails and no client edits an empty stand-in that would then be saved
    * over the real content.
    */
-  async function load(uuid: string): Promise<Uint8Array> {
+  function load(uuid: string): Promise<Uint8Array> {
+    const room = roomFor(uuid)
+    // Queued: a save of the previous session may still be in flight, and this
+    // one has to start from its result
+    return enqueue(room, () => startSession(room))
+  }
+
+  async function startSession(room: Room): Promise<Uint8Array> {
+    const { uuid } = room
     const state = await api.getState(uuid)
     if (!state) throw new Error(`Activity ${uuid} not found`)
-    const room = roomFor(uuid)
+
+    // Edits the previous session could not save yet, otherwise those the
+    // server held when it last stopped (cached before every save)
+    const unsaved = unsavedState(room)
+    let cached = unsaved
+    if (!cached) {
+      try {
+        cached = await cache.get(uuid)
+      } catch (err) {
+        log.error(`[collab] cache read failed for ${uuid}:`, err)
+      }
+    }
+
+    if (unsaved?.version !== state.current_version) room.contributors.clear()
     room.baseVersion = state.current_version
     room.dirty = false
-    room.contributors.clear()
     room.needsYdocSave = false
     const content = normalizeActivityContent(state.content)
     room.savedContent = canonicalJSON(content)
-
-    // Edits the server held when it last stopped (cached before every save)
-    let cached: { state: Uint8Array; version: number } | null = null
-    try {
-      cached = await cache.get(uuid)
-    } catch (err) {
-      log.error(`[collab] cache read failed for ${uuid}:`, err)
-    }
 
     const temp = new Y.Doc()
     if (cached && cached.version === state.current_version) {
       Y.applyUpdate(temp, cached.state)
       // Unsaved edits survive a restart: they differ from the stored content
       room.dirty = !sameDocument(yDocToProsemirrorJSON(temp), content)
-      room.needsYdocSave = state.ydoc_version !== state.current_version
+      room.needsYdocSave = unsaved !== null || state.ydoc_version !== state.current_version
     } else if (state.ydoc_b64 && state.ydoc_version === state.current_version) {
       Y.applyUpdate(temp, fromB64(state.ydoc_b64))
       room.dirty = !sameDocument(yDocToProsemirrorJSON(temp), content)
@@ -277,14 +324,26 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
     }
     const update = Y.encodeStateAsUpdate(temp)
     temp.destroy()
+    // The room is this session's from here; afterLoad saves what is pending
+    if (room.retryTimer) clearTimeout(room.retryTimer)
+    room.retryTimer = null
+    room.doc = null
+    room.closedAt = null
     return update
+  }
+
+  /** What a closed room still has to save, if it can be saved at all. */
+  function unsavedState(room: Room): { state: Uint8Array; version: number } | null {
+    if (!room.doc || !hasUnsaved(room)) return null
+    const state = Y.encodeStateAsUpdate(room.doc)
+    return state.byteLength > maxYdocBytes ? null : { state, version: room.baseVersion }
   }
 
   /** Called once Hocuspocus applied the loaded state to the live document. */
   function afterLoad(uuid: string, doc: RoomDocument) {
     const room = roomFor(uuid)
     room.doc = doc
-    if (room.needsYdocSave || room.dirty) {
+    if (hasUnsaved(room)) {
       void enqueue(room, () => save(room))
     }
   }
@@ -305,7 +364,7 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
     if (room.retryTimer) return
     room.retryTimer = setTimeout(() => {
       room.retryTimer = null
-      if (rooms.get(room.uuid) === room && (room.dirty || room.needsYdocSave)) {
+      if (rooms.get(room.uuid) === room && hasUnsaved(room)) {
         void enqueue(room, () => save(room))
       }
     }, retryDelayMs)
@@ -375,7 +434,9 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
 
     if (result.status === 409) {
       // Written outside the room since our base version: that write wins.
-      await resyncFromApi(room)
+      // With nobody on the page there is no document to update: the next load
+      // starts from the API.
+      if (room.closedAt === null) await resyncFromApi(room)
       return result
     }
 
@@ -453,6 +514,8 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
       return 'not-loaded'
     }
     return enqueue(room, async () => {
+      // Reopened meanwhile, and the new document isn't there yet
+      if (!room.doc) return 'not-loaded' as const
       // A late notification for a version the room already moved past
       if (payload.current_version <= room.baseVersion) return 'stale' as const
       await applyExternal(room, payload.content, payload.current_version, payload.by ?? null)
@@ -479,13 +542,25 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
     return enqueue(room, () => save(room))
   }
 
-  /** Forgets a room once Hocuspocus unloaded it (after its last store). */
-  async function unload(uuid: string) {
+  /**
+   * Hocuspocus unloaded the document (after its last store). The room is
+   * forgotten once its queue is empty, unless the page was reopened by then or
+   * a failed save is still to be retried. The destroyed Y doc keeps its
+   * content, so those retries can still read it.
+   */
+  function unload(uuid: string): Promise<unknown> {
     const room = rooms.get(uuid)
-    if (!room) return
-    await room.chain
-    if (room.retryTimer) clearTimeout(room.retryTimer)
-    rooms.delete(uuid)
+    if (!room) return Promise.resolve()
+    room.closedAt = Date.now()
+    void enqueue(room, async () => undefined)
+    return room.chain
+  }
+
+  /** Retries every failed save now instead of at its next turn (shutdown). */
+  function retryPending() {
+    for (const room of rooms.values()) {
+      if (room.retryTimer) void enqueue(room, () => save(room))
+    }
   }
 
   /** Waits for every queued operation (shutdown). */
@@ -506,7 +581,7 @@ export function createActivityRooms(opts: ActivityRoomsOptions) {
       : null
   }
 
-  return { load, afterLoad, recordChange, store, flush, reset, checkpoint, unload, drain, inspect }
+  return { load, afterLoad, recordChange, store, flush, reset, checkpoint, unload, retryPending, drain, inspect }
 }
 
 export type ActivityRooms = ReturnType<typeof createActivityRooms>

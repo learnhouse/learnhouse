@@ -9,7 +9,7 @@ import { Button, INPUT } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { messagingKeys, useMessaging } from '@components/Messaging/MessagingProvider'
 import { useDirectory } from '@components/Messaging/hooks'
 import { PersonAvatar, CourseThumb } from '@components/Messaging/ui/Avatars'
-import EmojiPickerPopover from '@components/Messaging/ui/EmojiPicker'
+import { EmojiPickerPopover } from '@components/ui/emoji-picker'
 import {
   Conversation,
   CourseCard,

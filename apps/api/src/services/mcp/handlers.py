@@ -20,7 +20,7 @@ from src.services.ai.tools import known_toolsets
 from src.services.ai.tools.registry import ToolRegistry, resolve_names, run_tool
 from src.services.ai.tools.progress import progress_reporter
 from src.services.ai.tools.results import untrusted
-from src.services.mcp import approvals, audit
+from src.services.mcp import approvals, audit, oauth
 from src.services.mcp import discovery as disc
 from src.services.mcp import server as srv
 from src.security.features_utils.resolve import resolve_feature
@@ -479,6 +479,15 @@ class Handlers:
             return False, None, True
         return False, None, False
 
+    async def _may_publish(
+        self, principal: MCPPrincipal, spec: ToolSpec, call: dict[str, Any], org_id: int, db_session
+    ) -> bool:
+        """Whether the member turned on "publish without asking" for this
+        connection here, and publishing is all this call would ask about."""
+        if principal.kind != "oauth" or not principal.grant_uuid or not spec.only_publishes(call):
+            return False
+        return await oauth.may_publish(principal.grant_uuid, principal.user.id, org_id, db_session)
+
     async def call_tool(
         self, ctx: Any, params: types.CallToolRequestParams
     ) -> types.CallToolResult | types.InputRequiredResult:
@@ -581,7 +590,10 @@ class Handlers:
                 audit.record(principal, org_id, spec, call, "refused", refusal.structured_content["error"]["code"])
                 return refusal
 
-            tool_ctx.approved = approved
+            standing = not approved and await self._may_publish(principal, spec, call, org_id, db_session)
+            tool_ctx.approved = approved or standing
+            # Not a yes to this exact call: what needs a person inside it still asks.
+            tool_ctx.policy_approved = standing
             try:
                 pump = _pump(ctx)
                 with progress_reporter(pump):
@@ -609,6 +621,8 @@ class Handlers:
             channel = None
             if approved:
                 channel = f"link {arguments.get('approval_id')}" if arguments.get("approval_id") else "form"
+            elif standing and (tool_ctx.policy_used or spec.approval_for(spec.params_model.model_validate(call))):
+                channel = "may publish"
             audit.record(principal, org_id, spec, call, outcome.status, outcome.denied_code, approval=channel)
         if outcome.status == "executed":
             if resolved and isinstance(outcome.result, dict):

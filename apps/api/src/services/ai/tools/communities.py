@@ -42,6 +42,7 @@ from src.services.communities.communities import (
     update_community,
 )
 from src.services.communities.discussions import (
+    HOT_WINDOW,
     _can_moderate,
     calculate_hot_score,
     create_discussion,
@@ -57,8 +58,6 @@ DiscussionLabel = Literal["general", "question", "idea", "announcement", "showca
 DISCUSSION_BODY_MAX = 20000
 COMMENT_BODY_MAX = 10000
 DISCUSSION_BODY_DETAIL = 4000
-# "hot" ranks in Python; bound how many recent threads it considers.
-HOT_WINDOW = 500
 
 
 # ─── helpers ─────────────────────────────────────────────────────────────────
@@ -522,7 +521,7 @@ async def _list_discussions(ctx: ToolContext, p: ListDiscussionsParams):
             await ctx.db_session.execute(
                 select(Discussion)
                 .where(*conditions)
-                .order_by(Discussion.creation_date.desc())
+                .order_by(Discussion.creation_date.desc(), Discussion.id.desc())
                 .limit(HOT_WINDOW)
             )
         ).scalars().all()

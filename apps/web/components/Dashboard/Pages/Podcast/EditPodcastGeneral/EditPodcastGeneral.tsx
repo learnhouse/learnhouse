@@ -6,7 +6,8 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { Podcast, updatePodcast, updatePodcastThumbnail } from '@services/podcasts/podcasts'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { getPodcastThumbnailMediaDirectory } from '@services/media/media'
-import { revalidateTags } from '@services/utils/ts/requests'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed, revalidateTags } from '@services/utils/ts/requests'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { useFormik } from 'formik'
@@ -100,13 +101,19 @@ function GeneralForm({ podcast, orgslug }: { podcast: Podcast; orgslug: string }
           is_published: podcast.published,
           thumbnail_changed: thumbnailChanged,
         })
+        let coverRes = null
         if (thumbnailFile) {
           const formData = new FormData()
           formData.append('thumbnail', thumbnailFile)
-          await updatePodcastThumbnail(podcast.podcast_uuid, formData, accessToken)
+          coverRes = await orFailed(updatePodcastThumbnail(podcast.podcast_uuid, formData, accessToken))
         }
         await refreshPodcast()
         await invalidate()
+        // The text is saved, the cover is not: keep it picked for another save.
+        if (coverRes && !coverRes.success) {
+          toast.error(getErrorMessage(coverRes.data?.detail, t('podcasts.dashboard.save_error')), { id: toastId })
+          return
+        }
         clearThumbnail()
         setSavedThumbnailFailed(false)
         toast.success(t('podcasts.dashboard.saved'), { id: toastId })

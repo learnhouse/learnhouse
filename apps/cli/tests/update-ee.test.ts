@@ -12,12 +12,15 @@ const ctl = vi.hoisted(() => ({
   composeExec: '' as string | (() => string),
   loginThrows: false, pullThrows: false, upThrows: false, upRetryCb: false,
   eeReady: 'ee' as string,
+  calls: [] as string[], // compose exec commands and the readiness wait, in order
 }))
 const cp = vi.hoisted(() => ({ cid: 'abc123', dumpBytes: 4096 }))
 import { expectMode } from './platform.js'
 vi.mock('../src/services/docker.js', () => ({
-  dockerComposeExec: (_cwd: string, _svc: string, _cmd: string) =>
-    typeof ctl.composeExec === 'function' ? ctl.composeExec() : ctl.composeExec,
+  dockerComposeExec: (_cwd: string, _svc: string, cmd: string) => {
+    ctl.calls.push(cmd)
+    return typeof ctl.composeExec === 'function' ? ctl.composeExec() : ctl.composeExec
+  },
   dockerComposeRun: (_cwd: string, _svc: string, _cmd: string) =>
     typeof ctl.composeExec === 'function' ? ctl.composeExec() : ctl.composeExec,
   composeServiceContainer: () => cp.cid,
@@ -32,7 +35,7 @@ vi.mock('../src/services/docker.js', () => ({
     if (ctl.upThrows) throw new Error('compose up failed')
   },
 }))
-vi.mock('../src/services/health.js', () => ({ waitForEeReady: async () => ctl.eeReady }))
+vi.mock('../src/services/health.js', () => ({ waitForEeReady: async () => { ctl.calls.push('ready?'); return ctl.eeReady } }))
 
 // External-DB dump: `docker run ... pg_dump` with stdout pointed at the output file
 vi.mock('node:child_process', () => ({
@@ -60,7 +63,7 @@ describe('update-ee shared upgrade helpers', () => {
   beforeEach(() => {
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lh-uee-'))
     ctl.composeExec = ''; ctl.loginThrows = false; ctl.pullThrows = false
-    ctl.upThrows = false; ctl.upRetryCb = false; ctl.eeReady = 'ee'
+    ctl.upThrows = false; ctl.upRetryCb = false; ctl.eeReady = 'ee'; ctl.calls = []
     cp.cid = 'abc123'; cp.dumpBytes = 4096
     vi.spyOn(console, 'log').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -249,7 +252,7 @@ describe('updateEnterprise command', () => {
     origHome = process.env.HOME
     process.env.HOME = home
     ctl.composeExec = 'abc12345 (head)\n' // alembic already at head → migrations no-op
-    ctl.loginThrows = false; ctl.pullThrows = false; ctl.upThrows = false; ctl.upRetryCb = false; ctl.eeReady = 'ee'
+    ctl.loginThrows = false; ctl.pullThrows = false; ctl.upThrows = false; ctl.upRetryCb = false; ctl.eeReady = 'ee'; ctl.calls = []
     cp.cid = 'abc123'; cp.dumpBytes = 4096
     vi.spyOn(console, 'log').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -266,14 +269,27 @@ describe('updateEnterprise command', () => {
     await expect(updateEnterprise(cfg(), { interactive: false, backup: true, migrate: true })).resolves.toBeUndefined()
   })
 
-  it('warns and continues when the API comes up in OSS mode', async () => {
-    ctl.eeReady = 'oss' // 236
-    await expect(updateEnterprise(cfg(), { interactive: false, backup: false, migrate: false })).resolves.toBeUndefined()
+  it.each([
+    ['comes up without its license active', 'oss', 'license not active'],
+    ['never becomes ready', 'timeout', 'Could not confirm EE mode'],
+  ])('exits 1 when the API %s, after the migrations and collation refresh', async (_label, state, reason) => {
+    ctl.eeReady = state
+    fs.writeFileSync(path.join(dir, 'docker-compose.yml'), IN_CONTAINER_COMPOSE)
+
+    await expect(updateEnterprise(cfg(), { interactive: false, backup: true, migrate: true })).rejects.toMatchObject({ code: 1 })
+
+    const afterReady = ctl.calls.slice(ctl.calls.indexOf('ready?') + 1)
+    expect(afterReady.some((c) => c.includes('alembic current'))).toBe(true)
+    expect(afterReady.some((c) => c.includes('pg_database'))).toBe(true)
+    const out = [...vi.mocked(console.log).mock.calls, ...vi.mocked(console.warn).mock.calls].map((c) => String(c[0])).join('\n')
+    expect(out).toContain(reason)
+    expect(out).toContain('Rollback: EE_IMAGE_TAG=prod')
+    expect(out).not.toContain('LearnHouse Enterprise upgraded')
   })
 
-  it('warns when EE readiness cannot be confirmed', async () => {
-    ctl.eeReady = 'timeout' // 237
-    await expect(updateEnterprise(cfg(), { interactive: false, backup: false, migrate: false })).resolves.toBeUndefined()
+  it('exits 1 on an API that is not ready with --no-migrate too', async () => {
+    ctl.eeReady = 'timeout'
+    await expect(updateEnterprise(cfg(), { interactive: false, backup: false, migrate: false })).rejects.toMatchObject({ code: 1 })
   })
 
   it('aborts when the registry login fails', async () => {

@@ -511,14 +511,14 @@ async def test_list_assignments_skips_courses_you_cannot_open(registry, db, org,
     await _create(registry, db, org, admin_user)
     ok(await call(registry, ctx_for(db, org, admin_user, approved=True), "update_assignment",
                   {"assignment_uuid": (await db.execute(select(Assignment.assignment_uuid).where(Assignment.title == "Homework 1"))).scalar_one(), "published": True}))
-    real = assignments.get_assignments_from_course
+    real = assignments.authorize_assignment_access
 
-    async def gate(request, course_uuid, user, db_session):
+    async def gate(request, db_session, user, course_uuid, action):
         if course_uuid == "course_b" and not isinstance(user, APITokenUser) and user.id == regular_user.id:
             raise HTTPException(status_code=403, detail="Not in your group")
-        return await real(request, course_uuid, user, db_session)
+        return await real(request, db_session, user, course_uuid, action)
 
-    with patch.object(assignments, "get_assignments_from_course", new=gate):
+    with patch.object(assignments, "authorize_assignment_access", new=gate):
         names = {i["name"] for i in ok(await call(registry, ctx_for(db, org, admin_user), "list_assignments", {}))["items"]}
         assert names == {"Homework 1", "B homework"}
         page = ok(await call(registry, ctx_for(db, org, regular_user), "list_assignments", {}))

@@ -34,11 +34,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "If your material already exists as documents, slides or an export from another platform, you can bring it into {org_name} instead of retyping it.",
     "nudge.activation.import_existing_d5.cta": "Import your material",
 
-    "nudge.activation.setup_checklist_d7.subject": "Fifteen minutes to a working academy",
-    "nudge.activation.setup_checklist_d7.heading": "A short checklist",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} is still waiting on its first course. The setup checklist walks through it in a few short steps; most people finish in about fifteen minutes.",
-    "nudge.activation.setup_checklist_d7.cta": "Open the checklist",
-
     "nudge.activation.whats_blocking_d14.subject": "What got in the way?",
     "nudge.activation.whats_blocking_d14.heading": "Can we ask what stopped you?",
     "nudge.activation.whats_blocking_d14.body": "You set up {org_name} a couple of weeks ago and haven't added a course yet. If something was confusing or missing, we'd like to know: reply to this email and it comes straight to us.",

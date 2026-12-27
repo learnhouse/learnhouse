@@ -498,10 +498,10 @@ async def test_serialize_without_a_role(world, db):
 
 async def test_lookups(world, mock_request, db):
     assert await apply.find_pending_invitation(db, "", world.org.id) is None
-    assert await apply.has_pending_invitations(db, world.org.id) is False
+    assert await apply.orgs_with_pending_invitations(db, [world.org.id]) == set()
     await _invite(world, mock_request, db, "a@test.com")
     assert (await apply.find_pending_invitation(db, " A@test.com", world.org.id)).email == "a@test.com"
-    assert await apply.has_pending_invitations(db, world.org.id) is True
+    assert await apply.orgs_with_pending_invitations(db, [world.org.id]) == {world.org.id}
     assert await apply.invitation_by_token(db, "nope") is None
 
 

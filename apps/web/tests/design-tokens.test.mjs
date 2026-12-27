@@ -53,9 +53,10 @@ describe('design tokens ↔ components', () => {
   const buttons = read('components/Dashboard/Shared/DashKit/buttons.ts')
   const dashKit = read('components/Dashboard/Shared/DashKit/DashKit.tsx')
 
-  test('button reliefs in buttons.ts are the shadow tokens', () => {
-    for (const key of ['btn-primary', 'btn-secondary', 'btn-danger']) {
-      expect(buttons).toContain(`shadow-[${arbitrary(shadow[key].value)}]`)
+  test('button shadows are the shadow tokens', () => {
+    for (const [key, utility] of [['btn-primary', 'lh-btn-shadow-solid'], ['btn-secondary', 'lh-btn-shadow'], ['btn-danger', 'lh-btn-shadow-danger']]) {
+      expect(css).toContain(`@utility ${utility} {\n  box-shadow: var(${shadow[key].cssVar});`)
+      expect(buttons).toContain(`${utility} `)
     }
   })
 

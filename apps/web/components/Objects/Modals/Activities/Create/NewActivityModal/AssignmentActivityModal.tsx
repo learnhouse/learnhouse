@@ -28,6 +28,7 @@ import { useTranslation } from 'react-i18next'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { orFailed } from '@services/utils/ts/requests'
 
 function NewAssignment({ submitActivity: _submitActivity, chapterId, course, closeModal }: any) {
   const { t } = useTranslation()
@@ -75,7 +76,7 @@ function NewAssignment({ submitActivity: _submitActivity, chapterId, course, clo
       org?.id,
       session.data?.tokens?.access_token
     )
-    const res = await createAssignment(
+    const res = await orFailed(createAssignment(
       {
         title: activityName,
         description: activityDescription,
@@ -97,7 +98,7 @@ function NewAssignment({ submitActivity: _submitActivity, chapterId, course, clo
         activity_id: activity_res?.id,
       },
       session.data?.tokens?.access_token
-    )
+    ))
     const toast_loading = toast.loading(
       t('dashboard.assignments.modals.create.toasts.creating')
     )
@@ -118,18 +119,21 @@ function NewAssignment({ submitActivity: _submitActivity, chapterId, course, clo
       if (!handlePlanLimit(res, { source: 'assignment_create', feature: 'assignments', requiredPlan: 'standard' })) {
         toast.error(getErrorMessage(res.data?.detail, t('dashboard.assignments.modals.create.toasts.error')))
       }
+      // The failure is already reported; if this cleanup fails too, the empty
+      // activity shows up in the course and can be deleted there.
       await deleteActivity(
         activity_res.activity_uuid,
         session.data?.tokens?.access_token
-      )
+      ).catch(() => {})
     }
 
     queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(course.courseStructure.course_uuid)) })
     queryClient.invalidateQueries({ queryKey: ['courses'] })
     queryClient.invalidateQueries({ queryKey: ['assignments'] })
-    closeModal()
-    } catch {
-      toast.error(t('dashboard.assignments.modals.create.toasts.error'))
+    // On a failure the form stays open with everything the teacher typed.
+    if (res.success) closeModal()
+    } catch (error: any) {
+      toast.error(getErrorMessage(error?.detail, t('dashboard.assignments.modals.create.toasts.error')))
     } finally {
       setIsSubmitting(false)
     }

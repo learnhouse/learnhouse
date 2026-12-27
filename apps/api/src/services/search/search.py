@@ -15,7 +15,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.communities.communities import Community, CommunityRead
 from src.db.communities.discussions import Discussion, DiscussionRead
 from src.db.podcasts.podcasts import Podcast, PodcastRead
-from src.services.courses.courses import accessible_courses_filter, search_courses
+from src.services.courses.courses import accessible_courses_filter, count_search_courses, search_courses
 from src.services.search.normalization import (
     LIKE_ESCAPE_CHAR,
     build_like_patterns,
@@ -261,11 +261,17 @@ async def search_across_org(
     ):
         # search_courses refuses such a token; leave courses out instead.
         courses = []
+        total_courses = 0
     else:
         courses = await search_courses(
             request, current_user, org_slug, search_query, db_session, page, limit
         )
-    total_courses = len(courses)
+        total_courses = (page - 1) * limit + len(courses)
+        # Only a partly filled page ends the list; any other needs the count.
+        if len(courses) >= limit or (page > 1 and not courses):
+            total_courses = await count_search_courses(
+                current_user, org_slug, search_query, db_session
+            )
 
     # ── Activities (lessons) ─────────────────────────────────────────────────
     # A lesson is only as visible as its course, so the course filter that
@@ -319,7 +325,7 @@ async def search_across_org(
                 ),
             )
         activities_q = activities_q.order_by(
-            Course.name, ChapterActivity.order, Activity.name
+            Course.name, ChapterActivity.order, Activity.name, Activity.id
         )
         activities, total_activities = await _paginate_and_count_rows(
             db_session, activities_q, page, limit
@@ -330,6 +336,7 @@ async def search_across_org(
         select(Folder)
         .where(Folder.org_id == org.id)
         .where(_ilike_terms([Folder.name, Folder.description], patterns))
+        .order_by(Folder.name, Folder.id)
     )
     if only_public or (
         is_token and not token_has_right(current_user, "folders", "action_read")
@@ -364,6 +371,7 @@ async def search_across_org(
                     patterns,
                 )
             )
+            .order_by(User.username, User.id)
         )
 
         users, total_users = await _paginate_and_count(db_session, users_q, page, limit)
@@ -373,6 +381,7 @@ async def search_across_org(
         select(Community)
         .where(Community.org_id == org.id)
         .where(_ilike_terms([Community.name, Community.description], patterns))
+        .order_by(Community.name, Community.id)
     )
     # Members get the same usergroup-aware visibility as the community
     # listing; only community managers / org admins see every community.
@@ -397,6 +406,7 @@ async def search_across_org(
         .join(Community, Community.id == Discussion.community_id)
         .where(Discussion.org_id == org.id)
         .where(_ilike_terms([Discussion.title, Discussion.content], patterns))
+        .order_by(Discussion.creation_date.desc(), Discussion.id.desc())
     )
     if community_filter is not None:
         discussions_q = discussions_q.where(community_filter)
@@ -413,6 +423,7 @@ async def search_across_org(
         .where(Podcast.org_id == org.id)
         .where(Podcast.published == sa_true())
         .where(_ilike_terms([Podcast.name, Podcast.description, Podcast.tags], patterns))
+        .order_by(Podcast.name, Podcast.id)
     )
     if only_public or (is_token and not _token_reads_content(current_user, "podcasts")):
         podcasts_q = podcasts_q.where(Podcast.public == sa_true())

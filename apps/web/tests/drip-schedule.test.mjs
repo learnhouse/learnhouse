@@ -7,11 +7,13 @@ import {
   everyInterval,
   fromLocalInput,
   normalizeRule,
-  previewHorizon,
+  paceStep,
+  planKind,
+  planRules,
   releaseDate,
-  stateOnDay,
   timeUntil,
   toLocalInput,
+  withoutEmptyDates,
 } from '../lib/drip.ts'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -96,28 +98,49 @@ describe('datetime-local round trip', () => {
   })
 })
 
-describe('stateOnDay', () => {
-  const rule = (extra) => ({ ...DEFAULT_DRIP_RULE, ...extra })
+describe('planKind', () => {
+  const r = (over = {}) => ({ ...DEFAULT_DRIP_RULE, ...over })
+  const three = [r(), r(), r()]
 
-  test('opens on its day and closes after its window', () => {
-    const r = rule({ mode: 'delay', delay_days: 7, available_days: 3 })
-    expect(stateOnDay(r, 6)).toBe('upcoming')
-    expect(stateOnDay(r, 7)).toBe('open')
-    expect(stateOnDay(r, 9)).toBe('open')
-    expect(stateOnDay(r, 10)).toBe('closed')
+  test('reads back every plan it writes', () => {
+    for (const kind of ['all', 'steady', 'finish']) {
+      expect(planKind(true, planRules(kind, three))).toBe(kind)
+    }
+    expect(planKind(true, planRules('steady', three, { every: 10, unit: 'days', wait: true }))).toBe('steady')
   })
 
-  test('immediate is open from day 0, fixed dates are off the day line', () => {
-    expect(stateOnDay(rule({}), 0)).toBe('open')
-    expect(stateOnDay(rule({ mode: 'date', release_at: '2026-12-01T00:00:00Z' }), 3)).toBe('dated')
+  test('is everything at once while the schedule is off', () => {
+    expect(planKind(false, planRules('steady', three))).toBe('all')
+  })
+
+  test('is chapter by chapter as soon as one chapter differs', () => {
+    expect(planKind(true, [r(), r({ mode: 'date', release_at: '2026-12-01T00:00:00Z' }), r()])).toBe('each')
+    expect(planKind(true, [r(), r({ require_previous: true }), r()])).toBe('each')
+    expect(planKind(true, [r(), r({ available_days: 7 }), r()])).toBe('each')
+    expect(planKind(true, [r(), r({ mode: 'delay', delay_days: 7 }), r({ mode: 'delay', delay_days: 9 })])).toBe('each')
+  })
+
+  test('never makes the first chapter wait for another', () => {
+    expect(planRules('finish', three).map((x) => x.require_previous)).toEqual([false, true, true])
+    expect(planRules('each', three)).toBe(three)
   })
 })
 
-describe('previewHorizon', () => {
-  test('covers the last opening or closing plus a week, at least three weeks', () => {
-    expect(previewHorizon([{ ...DEFAULT_DRIP_RULE }])).toBe(21)
-    expect(previewHorizon([{ ...DEFAULT_DRIP_RULE, mode: 'delay', delay_days: 28, available_days: 7 }])).toBe(42)
-    expect(previewHorizon([{ ...DEFAULT_DRIP_RULE, mode: 'delay', delay_days: MAX_DELAY_DAYS }])).toBe(MAX_DELAY_DAYS)
+describe('withoutEmptyDates', () => {
+  test('a date rule without its date opens right away, the rest is kept', () => {
+    const empty = { ...DEFAULT_DRIP_RULE, mode: 'date', require_previous: true }
+    const dated = { ...DEFAULT_DRIP_RULE, mode: 'date', release_at: '2027-01-04T09:00:00.000Z' }
+    const later = { ...DEFAULT_DRIP_RULE, mode: 'delay', delay_days: 3 }
+    expect(withoutEmptyDates([empty, dated, later])).toEqual([{ ...empty, mode: 'immediate' }, dated, later])
+  })
+})
+
+describe('paceStep', () => {
+  test('finds the gap between chapters', () => {
+    const rules = [DEFAULT_DRIP_RULE, DEFAULT_DRIP_RULE, DEFAULT_DRIP_RULE]
+    expect(paceStep(everyInterval(rules, 2, 'weeks'))).toBe(14)
+    expect(paceStep(rules)).toBe(0)
+    expect(paceStep([{ ...DEFAULT_DRIP_RULE, mode: 'delay', delay_days: 3 }])).toBe(null)
   })
 })
 

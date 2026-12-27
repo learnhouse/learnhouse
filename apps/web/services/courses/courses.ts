@@ -40,15 +40,22 @@ export async function getOrgCourses(
 const ORG_COURSES_PAGE_SIZE = 100
 const ORG_COURSES_MAX_PAGES = 50
 
+// `assignedOnly`: the dashboard's list. Unless the caller manages every course,
+// only the ones they author or that are shared with one of their user groups.
 export async function getAllOrgCourses(
   org_slug: string,
   access_token?: any,
-  include_unpublished: boolean = true
+  include_unpublished: boolean = true,
+  options?: { assignedOnly?: boolean }
 ) {
+  const qs = new URLSearchParams()
+  if (include_unpublished) qs.set('include_unpublished', 'true')
+  if (options?.assignedOnly) qs.set('assigned_only', 'true')
+  const query = qs.size ? `?${qs}` : ''
   const seen = new Set<string>()
   const all: any[] = []
   for (let page = 1; page <= ORG_COURSES_MAX_PAGES; page++) {
-    const url = `${getAPIUrl()}courses/org_slug/${org_slug}/page/${page}/limit/${ORG_COURSES_PAGE_SIZE}${include_unpublished ? '?include_unpublished=true' : ''}`
+    const url = `${getAPIUrl()}courses/org_slug/${org_slug}/page/${page}/limit/${ORG_COURSES_PAGE_SIZE}${query}`
     const res = await fetch(url, RequestBodyWithAuthHeader('GET', null, null, access_token))
     if (!res.ok) throw new Error('Failed to fetch courses')
     const batch = await res.json()

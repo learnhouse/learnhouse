@@ -53,6 +53,7 @@ from src.db.courses.courses import Course
 from src.db.users import APITokenUser
 from src.security.features_utils.usage import check_limits_with_usage
 from src.security.rbac import AccessAction, check_resource_access
+from src.security.rbac.resource_access import prime_resource_access
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, require_approval
 from src.services.ai.tools.learners import iso, member_refs
@@ -67,7 +68,6 @@ from src.services.courses.activities.assignments import (
     create_assignment_task,
     delete_assignment,
     delete_assignment_task,
-    get_assignments_from_course,
     grade_assignment_submission,
     handle_assignment_task_submission,
     read_assignment,
@@ -76,6 +76,7 @@ from src.services.courses.activities.assignments import (
     read_user_assignment_submissions,
     update_assignment,
     update_assignment_task,
+    visible_assignments,
 )
 from src.services.courses.activities.quiz_modes import (
     GRADING_MODE_ALL_OR_NOTHING,
@@ -88,6 +89,8 @@ from src.services.courses.activities.quiz_modes import (
 
 MAX_TASKS_PER_CREATE = 30
 CUSTOM_DATA_MAX_CHARS = 20_000
+# list_assignments reads this many courses at a time until its page is full.
+COURSES_PER_ROUND = 25
 
 # A group containing + or * (or {n,}) that is itself followed by a repeat.
 _NESTED_QUANTIFIER = re.compile(r"\((?:[^()\\]|\\.)*(?:[+*]|\{\d*,\d*\})(?:[^()\\]|\\.)*\)(?:[+*]|\{\d*,\d*\})")
@@ -890,19 +893,31 @@ async def _list_assignments(ctx: ToolContext, p: ListAssignmentsParams):
             )
         ).scalars().all()
 
-    # Walk courses until the page is full; every course goes through the
-    # service, which applies course RBAC and hides drafts from learners.
+    # Walk courses until the page is full, some at a time so that a round costs
+    # the same whatever its length. Course RBAC decides per course, then the
+    # service hides drafts and locked pages from learners.
     need = offset + p.limit + 1
     found: list[tuple[Course, Any, bool]] = []
-    for course in courses:
-        try:
-            rows = await get_assignments_from_course(ctx.request, course.course_uuid, ctx.user, ctx.db_session)
-        except HTTPException as e:
-            if p.course_uuid or e.status_code not in (401, 403, 404):
-                raise
-            continue
-        instructor = await _instructor(ctx, course) if rows else False
-        found.extend((course, row, instructor) for row in sorted(rows, key=lambda r: r.id))
+    for start in range(0, len(courses), COURSES_PER_ROUND):
+        readable: list[tuple[Course, bool]] = []
+        batch = courses[start : start + COURSES_PER_ROUND]
+        await prime_resource_access(ctx.request, ctx.db_session, ctx.user, batch, "course_uuid")
+        for course in batch:
+            try:
+                await authorize_assignment_access(
+                    ctx.request, ctx.db_session, ctx.user, course.course_uuid, AccessAction.READ
+                )
+            except HTTPException as e:
+                if p.course_uuid or e.status_code not in (401, 403, 404):
+                    raise
+                continue
+            readable.append((course, await _instructor(ctx, course)))
+        rows = await visible_assignments(ctx.request, readable, ctx.user, ctx.db_session) if readable else {}
+        found.extend(
+            (course, row, instructor)
+            for course, instructor in readable
+            for row in sorted(rows[course.id], key=lambda r: r.id)
+        )
         if len(found) >= need:
             break
 

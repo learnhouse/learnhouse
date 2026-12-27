@@ -39,6 +39,7 @@ import InvoiceHistory from './InvoiceHistory'
 import DowngradePreview from '@components/Billing/DowngradePreview'
 import type { DowngradePreview as DowngradePreviewData } from '@services/orgs/planOverview'
 import { trialProgress, type OrgTrial } from '@services/plans/trial'
+import { formatDate } from '@/lib/format'
 
 interface PlanUsageProps {
   org: any
@@ -89,7 +90,7 @@ export default function PlanUsage({
   onSwitch,
   onChanged,
 }: PlanUsageProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const rawPlan = findPlan(currentPlanId)
   const plan = rawPlan ? applyPlanLimits(rawPlan, planLimits) : undefined
 
@@ -138,11 +139,7 @@ export default function PlanUsage({
   })()
 
   const periodEnd = subscription?.currentPeriodEnd
-    ? new Date(subscription.currentPeriodEnd * 1000).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
+    ? formatDate(subscription.currentPeriodEnd * 1000, i18n.language)
     : null
 
   async function handleManageBilling() {

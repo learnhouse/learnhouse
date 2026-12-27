@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "Wenn Ihr Material bereits als Dokument, Präsentation oder Export einer anderen Plattform vorliegt, können Sie es nach {org_name} übernehmen, statt alles neu zu tippen.",
     "nudge.activation.import_existing_d5.cta": "Material importieren",
 
-    "nudge.activation.setup_checklist_d7.subject": "Fünfzehn Minuten bis zur fertigen Akademie",
-    "nudge.activation.setup_checklist_d7.heading": "Eine kurze Checkliste",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} wartet noch auf den ersten Kurs. Die Checkliste führt Sie in wenigen Schritten hindurch, die meisten sind in einer Viertelstunde fertig.",
-    "nudge.activation.setup_checklist_d7.cta": "Checkliste öffnen",
-
     "nudge.activation.whats_blocking_d14.subject": "Was ist dazwischengekommen?",
     "nudge.activation.whats_blocking_d14.heading": "Dürfen wir fragen, woran es lag?",
     "nudge.activation.whats_blocking_d14.body": "Sie haben {org_name} vor zwei Wochen eingerichtet und noch keinen Kurs angelegt. Wenn etwas unklar war oder gefehlt hat, würden wir das gern wissen. Antworten Sie einfach auf diese E-Mail, sie kommt direkt bei uns an.",

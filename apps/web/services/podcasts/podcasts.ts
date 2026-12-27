@@ -66,13 +66,19 @@ export interface PodcastEpisode {
   update_date: string
 }
 
+// `assignedOnly`: the dashboard's list. Unless the caller manages every podcast,
+// only the ones they author or that are shared with one of their user groups.
 export async function getOrgPodcasts(
   org_slug: string,
   next: any,
   access_token?: string,
-  include_unpublished: boolean = false
+  include_unpublished: boolean = false,
+  options?: { assignedOnly?: boolean }
 ) {
-  const url = `${getAPIUrl()}podcasts/org_slug/${org_slug}/page/1/limit/100${include_unpublished ? '?include_unpublished=true' : ''}`
+  const qs = new URLSearchParams()
+  if (include_unpublished) qs.set('include_unpublished', 'true')
+  if (options?.assignedOnly) qs.set('assigned_only', 'true')
+  const url = `${getAPIUrl()}podcasts/org_slug/${org_slug}/page/1/limit/100${qs.size ? `?${qs}` : ''}`
   const result: any = await fetch(
     url,
     RequestBodyWithAuthHeader('GET', null, next, access_token)

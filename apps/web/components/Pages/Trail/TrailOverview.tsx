@@ -30,7 +30,8 @@ function MiniStat({ icon, tone, label, value }: { icon: React.ReactNode; tone: s
 
 // The page's first band: greeting on one side, the headline numbers as a
 // single row of small tiles, so the courses start right below.
-export default function TrailOverview({ firstName, stats }: { firstName?: string; stats: TrailStats | null }) {
+// Without `stats` the numbers are still loading, or could not be (`failed`).
+export default function TrailOverview({ firstName, stats, failed = false }: { firstName?: string; stats: TrailStats | null; failed?: boolean }) {
   const { t } = useTranslation()
   const hour = new Date().getHours()
   const name = firstName ? `, ${firstName}` : ''
@@ -40,8 +41,8 @@ export default function TrailOverview({ firstName, stats }: { firstName?: string
       : hour < 18
         ? t('trail.greeting.afternoon', { defaultValue: 'Good afternoon{{name}}', name })
         : t('trail.greeting.evening', { defaultValue: 'Good evening{{name}}', name })
-  const skeleton = <span className="inline-block h-4 w-6 rounded bg-neutral-100 animate-pulse" />
-  const v = (n: number | null | undefined) => (stats ? (n ?? '–') : skeleton)
+  const placeholder = failed ? '–' : <span className="inline-block h-4 w-6 rounded bg-neutral-100 animate-pulse" />
+  const v = (n: number | null | undefined) => (stats ? (n ?? '–') : placeholder)
 
   return (
     <div className="flex flex-col gap-5">
@@ -62,7 +63,7 @@ export default function TrailOverview({ firstName, stats }: { firstName?: string
           icon={<Fire size={16} weight="fill" />}
           tone="bg-orange-50 text-orange-500"
           label={t('trail.stats.streak', 'Learning streak')}
-          value={stats ? t('trail.stats.days', { defaultValue_one: '{{count}} day', defaultValue_other: '{{count}} days', count: stats.streak }) : skeleton}
+          value={stats ? t('trail.stats.days', { defaultValue_one: '{{count}} day', defaultValue_other: '{{count}} days', count: stats.streak }) : placeholder}
         />
         {stats?.playBadges !== null && stats?.playBadges !== undefined ? (
           <MiniStat icon={<Medal size={16} />} tone="bg-rose-50 text-rose-600" label={t('trail.stats.play_badges', 'Play badges')} value={stats.playBadges} />

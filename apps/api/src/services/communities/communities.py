@@ -366,6 +366,9 @@ async def delete_community(
     # RBAC check
     await check_resource_access(request, db_session, current_user, community_uuid, AccessAction.DELETE)
 
+    from src.services.folders.folders import remove_from_folders
+
+    await remove_from_folders(db_session, [community.community_uuid])
     await db_session.delete(community)
     await db_session.commit()
 

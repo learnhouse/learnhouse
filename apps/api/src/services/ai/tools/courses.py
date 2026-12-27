@@ -866,6 +866,8 @@ SPECS: list[ToolSpec] = [
             v is not None
             for v in (p.published, p.public, p.publish_activities, p.open_to_contributors)
         ),
+        # Who may co-author is about people, not publishing.
+        publishes=lambda p: p.open_to_contributors is None,
         approval_in_call=True,
         open_world=True,
         idempotent=True,

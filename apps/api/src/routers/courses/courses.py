@@ -642,6 +642,13 @@ async def api_get_course_by_orgslug(
     include_unpublished: bool = False,
     lang: Optional[str] = Query(None, max_length=200, description="Preferred languages, most preferred first (e.g. fr,en). Serves published translations."),
     language: Optional[str] = Query(None, max_length=20, description="Only courses available in this language (default or published translation)."),
+    assigned_only: Annotated[bool, Query(
+        description=(
+            "For dashboards: only what the caller works on, meaning the courses they author and "
+            "published ones shared with a user group they are in. Roles that can edit every "
+            "course still get all of them. No effect for API tokens."
+        ),
+    )] = False,
     db_session: AsyncSession = Depends(get_db_session),
     current_user: PublicUser = Depends(get_current_user),
 ) -> List[CourseRead]:
@@ -649,7 +656,8 @@ async def api_get_course_by_orgslug(
     Get courses by page and limit
     """
     courses = await get_courses_orgslug(
-        request, current_user, org_slug, db_session, page, limit, include_unpublished, language=language
+        request, current_user, org_slug, db_session, page, limit, include_unpublished,
+        language=language, assigned_only=assigned_only,
     )
     return await localize_course_list(db_session, courses, lang)
 

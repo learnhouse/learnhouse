@@ -689,6 +689,7 @@
       "link_invalid": "Bu bağlantı artık geçerli değil.",
       "google_not_configured": "Google OAuth yapılandırılmamış",
       "profile_field_invalid": "{{fields}} alanlarında bağlantı ve e-posta adresi kullanılamaz",
+      "full_name_required": "Adınızı ve soyadınızı girin.",
       "field_no_links": "Bağlantı veya e-posta adresi kullanılamaz",
       "rate_limited": "Çok fazla deneme. Lütfen biraz bekleyip tekrar deneyin.",
       "invite_required": "Bu kuruluşa katılmak için bir davete ihtiyacınız var.",
@@ -7185,7 +7186,7 @@
             "subtitle": "Analitik verilerinin ne kadar süre saklanacağını ve nelerin toplanacağını seçin"
           },
           "mcp": {
-            "subtitle": "Claude, ChatGPT, Cursor ve diğer yapay zeka uygulamalarını kuruluşunuza bağlayın",
+            "subtitle": "Claude, ChatGPT, Grok Build ve diğer yapay zeka uygulamalarını kuruluşunuza bağlayın",
             "title": "Yapay zeka uygulamaları (MCP)"
           },
           "plan": {
@@ -9714,6 +9715,8 @@
         "saving": "Kayıt alanları kaydediliyor…",
         "saved": "Kayıt alanları güncellendi.",
         "save_error": "Kayıt alanları kaydedilemedi. Lütfen tekrar deneyin.",
+        "full_name_title": "Tam adı zorunlu kıl",
+        "full_name_description": "Yeni üyeler adını ve soyadını girer, böylece sertifikalarda ikisi de yer alır. Tam adı olmayan mevcut üyelerden bir sonraki ziyaretlerinde istenir.",
         "title": "Özel kayıt alanları",
         "subtitle": "Birisi katıldığında sorulan ek sorular. Cevaplar her üyenin üzerine kaydedilir.",
         "public_notice": "Etiketler, yardım metni ve seçenekler herkese açık kayıt sayfanızda görünür ve herkes okuyabilir. Buraya gizli hiçbir şey koymayın.",
@@ -11545,7 +11548,7 @@
             "title": "Özel alan adı ekle"
           },
           "mcp": {
-            "description": "LearnHouse'u Claude, ChatGPT, Cursor ve diğer MCP istemcilerinden kullanın.",
+            "description": "LearnHouse'u Claude, ChatGPT, Grok Build ve diğer MCP istemcilerinden kullanın.",
             "title": "Bir yapay zeka uygulamasını MCP ile bağla"
           },
           "request": {
@@ -12012,8 +12015,8 @@
       "connections_title": "Bağlı uygulamalar",
       "copied": "Kopyalandı",
       "copy": "Kopyala",
-      "description": "Üyelerin LearnHouse'u Claude, ChatGPT, Cursor ve MCP destekleyen diğer yapay zeka uygulamalarından kullanmasına izin verin. Her üye kendi hesabıyla oturum açar, bu kuruluşu seçer ve salt okunur veya okuma ve düzenleme erişimini belirler. Uygulamalar üyenin rolünün izin verdiğinden fazlasını asla yapamaz.",
-      "description_member": "LearnHouse'u Claude, ChatGPT, Cursor ve MCP destekleyen diğer yapay zeka uygulamalarından kullanın. Bu hesapla oturum açar, kuruluşu seçer ve salt okunur veya okuma ve düzenleme erişimini belirlersiniz. Uygulama rolünüzün izin verdiğinden fazlasını asla yapamaz.",
+      "description": "Üyelerin LearnHouse'u Claude, ChatGPT, Grok Build ve MCP destekleyen diğer yapay zeka uygulamalarından kullanmasına izin verin. Her üye kendi hesabıyla oturum açar, bu kuruluşu seçer ve salt okunur veya okuma ve düzenleme erişimini belirler. Uygulamalar üyenin rolünün izin verdiğinden fazlasını asla yapamaz.",
+      "description_member": "LearnHouse'u Claude, ChatGPT, Grok Build ve MCP destekleyen diğer yapay zeka uygulamalarından kullanın. Bu hesapla oturum açar, kuruluşu seçer ve salt okunur veya okuma ve düzenleme erişimini belirlersiniz. Uygulama rolünüzün izin verdiğinden fazlasını asla yapamaz.",
       "disconnect": "Bağlantıyı kes",
       "how_to": "Nasıl bağlanılır",
       "last_used": "son kullanım {{date}}",
@@ -12047,9 +12050,9 @@
           "İstendiğinde LearnHouse'ta oturum açın ve bu organizasyonu seçin."
         ],
         "cursor": [
-          "Cursor Settings > MCP bölümünü açın ve yeni bir sunucu ekleyin.",
+          "Grok Build > Customize > MCPs bölümünü açın ve yeni bir sunucu ekleyin.",
           "{{url}} adresini akışlı (streamable) HTTP sunucusu olarak kullanın.",
-          "Cursor, oturum açmanız için LearnHouse'u açar."
+          "Grok Build, oturum açmanız için LearnHouse'u açar."
         ],
         "vscode": [
           "MCP: Add Server komutunu çalıştırın ve HTTP'yi seçin.",
@@ -21342,7 +21345,7 @@
       "step3_body": "Her çağrı hız sınırına tabidir ve denetim günlüğünde MCP altında kaydedilir.",
       "endpoint": "Uç nokta",
       "claude_code": "Claude Code",
-      "json_config": "JSON yapılandırması (Claude Desktop, Cursor, diğerleri)",
+      "json_config": "JSON yapılandırması (Claude Desktop, Grok Build, diğerleri)",
       "create_token": "MCP belirteci oluştur",
       "safety_title": "Neler yapabilir, neler yapamaz",
       "safety_desc": "Platform MCP'si çoğunlukla salt okunurdur. Belirtecinizin rolü yine de her aracı sınırlar.",

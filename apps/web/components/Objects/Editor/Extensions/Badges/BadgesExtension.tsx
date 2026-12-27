@@ -1,17 +1,15 @@
 import { NodeViewContent, NodeViewWrapper } from '@tiptap/react'
 import EditorBlockFrame from '../../Blocks/ui/EditorBlockFrame'
-import React, { lazy, Suspense } from 'react'
-const Picker = lazy(() => import('@emoji-mart/react'))
+import React from 'react'
 import { Palette, Smiley, SquaresFour } from '@phosphor-icons/react'
+import { EmojiPicker } from '@components/ui/emoji-picker'
 import { BlockPopover, BlockToolbarButton } from '../../Blocks/ui/BlockChrome'
 import { twMerge } from 'tailwind-merge'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useTranslation } from 'react-i18next'
-import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 
 const BadgesExtension: React.FC = (props: any) => {
   const { t } = useTranslation()
-  const { colorScheme } = useColorScheme()
   const editorState = useEditorProvider() as any
   const isEditable = editorState.isEditable
   // Read from node attrs so undo and collaborators' changes show.
@@ -140,12 +138,10 @@ const BadgesExtension: React.FC = (props: any) => {
       <BlockPopover
         open={open === 'emoji'}
         onOpenChange={pop('emoji')}
-        width={360}
+        width={328}
         trigger={<BlockToolbarButton label={t('editor.blocks_v2.button.emoji', 'Emoji')}><Smiley size={14} /></BlockToolbarButton>}
       >
-        <Suspense fallback={<div className="p-4 text-gray-400 text-sm">{t('common.loading')}</div>}>
-          <Picker searchPosition="top" theme={colorScheme} previewPosition="none" maxFrequentRows={0} autoFocus={false} onEmojiSelect={(e: any) => { props.updateAttributes({ emoji: e.native }); setOpen(null) }} />
-        </Suspense>
+        <EmojiPicker onPick={(emoji) => { props.updateAttributes({ emoji }); setOpen(null) }} />
       </BlockPopover>
       <BlockPopover
         open={open === 'color'}

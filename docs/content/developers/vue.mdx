@@ -64,9 +64,10 @@ import { LearnHouseActivity } from '@learnhouse/vue'
 </Steps>
 
 <Callout type="info">
-  With `activity-id`, the browser fetches the activity, and LearnHouse only answers browsers on its own domain (and
-  `localhost`). On another domain, fetch on your server with the [SDK](/developers/sdk) and pass `:activity`, as
-  described in [Where to fetch](/developers/react/frameworks#where-to-fetch-browser-or-server).
+  With `activity-id`, the browser fetches the activity: anonymously for public courses, or with a
+  [learner session](/developers/react/learners). This works from any domain. You can also fetch on your server with the
+  [SDK](/developers/sdk) and pass `:activity`, as described in
+  [Where to fetch](/developers/react/frameworks#where-to-fetch-browser-or-server).
 </Callout>
 
 ## Four ways to say what to render
@@ -205,13 +206,14 @@ complete** button, the provider reloads it, so your progress UI follows.
 import { useCourseProgress } from '@learnhouse/vue'
 
 const props = defineProps<{ orgId: number; courseUuid: string }>()
-const { progress, loading, enroll } = useCourseProgress(() => props.orgId, () => props.courseUuid)
+const { progress, loading, error, enroll } = useCourseProgress(() => props.orgId, () => props.courseUuid)
 </script>
 
 <template>
-  <p v-if="loading || !progress">Loading…</p>
-  <button v-else-if="!progress.enrolled" @click="enroll">Start the course</button>
-  <p v-else>{{ progress.completed }} of {{ progress.total }} lessons ({{ progress.percent }}%)</p>
+  <p v-if="error">Progress unavailable</p>
+  <p v-else-if="loading">Loading…</p>
+  <button v-else-if="progress && !progress.enrolled" @click="enroll">Start the course</button>
+  <p v-else-if="progress">{{ progress.completed }} of {{ progress.total }} lessons ({{ progress.percent }}%)</p>
 </template>
 ```
 
@@ -288,7 +290,7 @@ export default defineNuxtConfig({
 })
 ```
 
-To keep the activity off the browser's network path (another domain, private courses), load it in a server route
+To fetch the activity on your server instead of in the browser (private courses, for example), load it in a server route
 with the [SDK](/developers/sdk) and your API token, which never reaches the browser:
 
 ```ts filename="server/api/lessons/[id].get.ts"

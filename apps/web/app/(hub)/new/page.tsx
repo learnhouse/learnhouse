@@ -484,7 +484,6 @@ function CreateNewOrgPage() {
 
   const enterOrg = async () => {
     if (!created) return
-    // The dashboard opens on the welcome tour, then the launch plan.
     try {
       await fetch('/api/auth/refresh', { credentials: 'include', cache: 'no-store' })
     } catch {

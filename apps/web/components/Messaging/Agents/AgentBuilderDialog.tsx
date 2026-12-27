@@ -1,6 +1,6 @@
 'use client'
 
-import React, { Suspense, lazy, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -17,7 +17,6 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@components/ui/dialog'
-import { Popover, PopoverContent, PopoverTrigger } from '@components/ui/popover'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
@@ -32,11 +31,9 @@ import {
   updateAgent,
 } from '@services/messaging/messaging'
 import AgentAvatar from './AgentAvatar'
+import { EmojiPickerPopover } from '@components/ui/emoji-picker'
 import { TONES } from './agentText'
-import { useColorScheme } from '@components/Contexts/ColorSchemeContext'
 
-const EmojiPicker = lazy(() => import('@emoji-mart/react'))
-const loadEmojiData = async () => (await import('@emoji-mart/data')).default
 
 export type AgentBuilderDialogProps = {
   open: boolean
@@ -189,7 +186,6 @@ function ChatPreview({ draft, isDefault = false }: { draft: Draft; isDefault?: b
 
 export default function AgentBuilderDialog({ open, onOpenChange, agent, orgslug, onSaved }: AgentBuilderDialogProps) {
   const { t } = useTranslation()
-  const { colorScheme } = useColorScheme()
   const org = useOrg() as any
   const session = useLHSession() as any
   const token: string | undefined = session?.data?.tokens?.access_token
@@ -200,7 +196,6 @@ export default function AgentBuilderDialog({ open, onOpenChange, agent, orgslug,
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [emojiOpen, setEmojiOpen] = useState(false)
   const [courseQuery, setCourseQuery] = useState('')
   const [starterInput, setStarterInput] = useState('')
 
@@ -305,30 +300,15 @@ export default function AgentBuilderDialog({ open, onOpenChange, agent, orgslug,
               {isDefault ? (
                 <AgentAvatar agent={{ ...draft, is_default: true }} size={56} />
               ) : (
-              <Popover open={emojiOpen} onOpenChange={setEmojiOpen}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      className="rounded-[16px] ring-1 ring-gray-200 hover:ring-gray-400 transition shrink-0"
-                      aria-label={t('messaging.agent_builder.pick_emoji')}
-                    >
-                      <AgentAvatar agent={{ ...draft, name: draft.name || t('messaging.agent'), is_default: isDefault }} size={56} />
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 border-none shadow-xl" align="start">
-                    <Suspense fallback={<div className="w-[352px] h-[435px] flex items-center justify-center"><SpinnerGap className="animate-spin" /></div>}>
-                      <EmojiPicker
-                        data={loadEmojiData}
-                        theme={colorScheme}
-                        previewPosition="none"
-                        onEmojiSelect={(e: any) => {
-                          set('emoji', e.native)
-                          setEmojiOpen(false)
-                        }}
-                      />
-                    </Suspense>
-                  </PopoverContent>
-                </Popover>
+                <EmojiPickerPopover onPick={(emoji) => set('emoji', emoji)}>
+                  <button
+                    type="button"
+                    className="rounded-[16px] ring-1 ring-gray-200 hover:ring-gray-400 transition shrink-0"
+                    aria-label={t('messaging.agent_builder.pick_emoji')}
+                  >
+                    <AgentAvatar agent={{ ...draft, name: draft.name || t('messaging.agent'), is_default: isDefault }} size={56} />
+                  </button>
+                </EmojiPickerPopover>
               )}
               <div className="flex-1 space-y-2">
                 {isDefault ? (

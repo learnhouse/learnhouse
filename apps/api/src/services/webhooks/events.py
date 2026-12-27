@@ -402,7 +402,7 @@ WEBHOOK_EVENTS: dict[str, dict] = {
     },
     "usergroup_users_removed": {
         "category": "Groups",
-        "description": "Triggered when users are removed from a user group through the Admin API",
+        "description": "Triggered when users are removed from a user group",
         "data_schema": {
             "usergroup_id": "integer",
             "usergroup_uuid": "string",
@@ -420,7 +420,7 @@ WEBHOOK_EVENTS: dict[str, dict] = {
     },
     "usergroup_resources_removed": {
         "category": "Groups",
-        "description": "Triggered when resources are unassigned from a user group through the Admin API",
+        "description": "Triggered when resources are unassigned from a user group",
         "data_schema": {
             "usergroup_id": "integer",
             "usergroup_uuid": "string",

@@ -123,6 +123,12 @@ Triggered when a previously issued certificate is revoked (e.g. a gating assignm
 }
 ```
 
+`reason` is `regraded_below_threshold`, `assignment_rejected` or `assignment_retried`. When the certificate is revoked through the Admin API, `data` is shorter:
+
+```json
+{ "user_id": "integer", "user_certification_uuid": "string", "course_uuid": "string" }
+```
+
 ### `path_enrolled`
 
 Triggered when a user starts a [learning path](/platform/paths).
@@ -187,17 +193,19 @@ Triggered when users are invited to the organization.
 {
   "org_id": "integer",
   "emails": "list[string]",
-  "invite_code_uuid": "string",
-  "invited_by": "string"
+  "invited_by": "string",
+  "role_uuid": "string",
+  "usergroup_ids": "list[integer]",
+  "course_uuids": "list[string]"
 }
 ```
 
 ### `user_removed_from_org`
 
-Triggered when a user is removed from the organization.
+Triggered when a user is removed from the organization, or leaves it. `left` is `true` when they left on their own, and missing otherwise.
 
 ```json
-{ "user_id": "integer", "org_id": "integer" }
+{ "user_id": "integer", "org_id": "integer", "left": "boolean" }
 ```
 
 ### `user_anonymized`
@@ -448,7 +456,7 @@ Triggered when a new user group is created.
 
 ### `usergroup_deleted`
 
-Triggered when a user group is deleted.
+Triggered when a user group is deleted. `name` is missing when the group is deleted through the Admin API.
 
 ```json
 { "usergroup_uuid": "string", "name": "string" }
@@ -468,7 +476,7 @@ Triggered when users are added to a user group.
 
 ### `usergroup_users_removed`
 
-Triggered when users are removed from a user group through the Admin API.
+Triggered when users are removed from a user group.
 
 ```json
 {
@@ -492,7 +500,7 @@ Triggered when resources are assigned to a user group.
 
 ### `usergroup_resources_removed`
 
-Triggered when resources are unassigned from a user group through the Admin API.
+Triggered when resources are unassigned from a user group.
 
 ```json
 {
@@ -578,5 +586,40 @@ Triggered when someone loses access to an offer: a cancelled subscription, a ref
   "user":   { "user_uuid": "string", "email": "string", "username": "string" },
   "offer":  { "offer_uuid": "string", "name": "string" },
   "access": { "access_uuid": "string", "status": "string", "source": "string" }
+}
+```
+
+## Newsletter
+
+### `newsletter_subscribed`
+
+Triggered when an address joins a [newsletter](/platform/newsletter): a confirmed signup, a member opting in, an import, or a purchase.
+
+```json
+{
+  "newsletter": { "newsletter_uuid": "string", "name": "string" },
+  "subscriber": { "subscriber_uuid": "string", "email": "string", "user_uuid": "string|null", "source": "string" }
+}
+```
+
+### `newsletter_unsubscribed`
+
+Triggered when a subscriber leaves a newsletter: an unsubscribe, a bounce, a spam complaint, or an ended purchase.
+
+```json
+{
+  "newsletter": { "newsletter_uuid": "string", "name": "string" },
+  "subscriber": { "subscriber_uuid": "string", "email": "string", "user_uuid": "string|null", "reason": "string" }
+}
+```
+
+### `newsletter_campaign_sent`
+
+Triggered when a campaign has finished sending to its whole audience.
+
+```json
+{
+  "newsletter": { "newsletter_uuid": "string", "name": "string" },
+  "campaign":   { "campaign_uuid": "string", "subject": "string", "recipients": "integer", "sent": "integer", "skipped": "integer" }
 }
 ```

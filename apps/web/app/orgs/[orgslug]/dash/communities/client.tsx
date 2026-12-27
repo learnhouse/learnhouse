@@ -216,14 +216,14 @@ const CommunitiesDashClient = ({ org_id, orgslug }: CommunitiesDashClientProps) 
         </div>
 
         {/* Toolbar */}
-        <div className="flex flex-col xl:flex-row gap-3 xl:items-center">
+        <div className="@container flex flex-wrap items-center gap-3">
           <SearchInput
             value={search}
             onChange={setSearch}
             placeholder={t('communities.dash.search_placeholder')}
-            className="xl:max-w-md"
+            className="basis-full @4xl:basis-52 @4xl:max-w-md"
           />
-          <div className="flex flex-wrap items-center gap-2 xl:ms-auto">
+          <div className="flex flex-wrap items-center gap-2 @4xl:ms-auto">
             <SegmentedControl<VisibilityFilter>
               value={visibility}
               onChange={setVisibility}
@@ -264,7 +264,7 @@ const CommunitiesDashClient = ({ org_id, orgslug }: CommunitiesDashClientProps) 
 
         {loading ? (
           view === 'grid' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid lh-card-grid gap-4">
               {Array.from({ length: 8 }).map((_, i) => (
                 <CommunityCardSkeleton key={i} />
               ))}
@@ -303,25 +303,27 @@ const CommunitiesDashClient = ({ org_id, orgslug }: CommunitiesDashClientProps) 
             )}
           </div>
         ) : view === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid lh-card-grid gap-4">
             {filtered.map((community) => (
               <CommunityCard key={community.community_uuid} {...itemProps(community)} />
             ))}
           </div>
         ) : (
-          <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${COMMUNITY_TABLE_GRID}`}>
-            <div className={`hidden ${COMMUNITY_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
-              <span>{t('communities.dash.columns.community')}</span>
-              <span>{t('communities.dash.columns.visibility')}</span>
-              <span>{t('communities.dash.columns.threads')}</span>
-              <span>{t('communities.dash.columns.activity')}</span>
-              <span className="sr-only">{t('communities.actions.community_actions')}</span>
+          <div className="@container">
+            <div className={`bg-white rounded-2xl nice-shadow overflow-hidden ${COMMUNITY_TABLE_GRID}`}>
+              <div className={`hidden ${COMMUNITY_ROW_GRID} px-5 py-3 border-b border-neutral-100 text-xs font-medium text-neutral-500`}>
+                <span>{t('communities.dash.columns.community')}</span>
+                <span>{t('communities.dash.columns.visibility')}</span>
+                <span>{t('communities.dash.columns.threads')}</span>
+                <span>{t('communities.dash.columns.activity')}</span>
+                <span className="sr-only">{t('communities.actions.community_actions')}</span>
+              </div>
+              <ul className={`divide-y divide-neutral-100 ${COMMUNITY_ROW_GRID}`}>
+                {filtered.map((community) => (
+                  <CommunityRow key={community.community_uuid} {...itemProps(community)} />
+                ))}
+              </ul>
             </div>
-            <ul className={`divide-y divide-neutral-100 ${COMMUNITY_ROW_GRID}`}>
-              {filtered.map((community) => (
-                <CommunityRow key={community.community_uuid} {...itemProps(community)} />
-              ))}
-            </ul>
           </div>
         )}
       </div>

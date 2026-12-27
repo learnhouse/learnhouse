@@ -23,7 +23,7 @@ refresh token, and works only for what the components do. Your API token never l
 
 ### Mint a session on your server
 
-Create an API token under **Developers → API Access** with the **Users: update** permission, then add a route that
+Create an API token under **Settings → Developers → API Access** with the **Users: update** permission, then add a route that
 returns a session for the signed-in user of *your* app:
 
 ```ts
@@ -112,8 +112,9 @@ import { useCourseProgress } from '@learnhouse/react'
 
 export function CourseHeader({ orgId, courseUuid }: { orgId: number; courseUuid: string }) {
   const { progress, loading, error } = useCourseProgress(orgId, courseUuid)
-  if (loading || !progress) return <p>Loading…</p>
   if (error) return <p>Progress unavailable</p>
+  if (loading) return <p>Loading…</p>
+  if (!progress) return null // signed out
   return (
     <p>
       {progress.completed} of {progress.total} lessons ({progress.percent}%)

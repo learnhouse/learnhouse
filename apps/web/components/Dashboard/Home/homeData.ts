@@ -5,7 +5,7 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getAPIUrl } from '@services/config/config'
 import { apiFetch } from '@services/utils/ts/requests'
-import { getAllOrgCourses } from '@services/courses/courses'
+import { dashCoursesQuery } from '@/lib/query/dashQueries'
 
 // The home page reads courses and members from more than one card. Each card
 // calls these hooks so they share one request (and, for courses, the same
@@ -17,10 +17,8 @@ export function useHomeCourses() {
   const token = session?.data?.tokens?.access_token
   const orgslug = org?.slug
   return useQuery<any[]>({
-    queryKey: queryKeys.courses.dashAll(orgslug),
-    queryFn: () => getAllOrgCourses(orgslug, token),
+    ...dashCoursesQuery(orgslug, token),
     enabled: !!token && !!orgslug,
-    staleTime: 60_000,
   })
 }
 

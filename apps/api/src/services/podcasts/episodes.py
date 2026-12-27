@@ -1,6 +1,6 @@
-from typing import List
+from typing import List, Sequence
 from uuid import uuid4
-from sqlmodel import select
+from sqlmodel import or_, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.ee_hooks import require_ee_resource_paid_access
 from src.db.organizations import Organization
@@ -9,7 +9,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.resource_authors import ResourceAuthor, ResourceAuthorshipStatusEnum
 from src.db.users import PublicUser, AnonymousUser, APITokenUser
 from src.security.auth import resolve_acting_user_id
-from src.db.podcasts.podcasts import Podcast
+from src.db.podcasts.podcasts import Podcast, PodcastRead
 from src.db.podcasts.episodes import (
     PodcastEpisode,
     PodcastEpisodeCreate,
@@ -130,6 +130,77 @@ async def get_episode(
     return PodcastEpisodeRead(**episode.model_dump())
 
 
+async def _podcasts_with_visible_drafts(
+    podcasts: Sequence[Podcast | PodcastRead],
+    current_user: PublicUser | AnonymousUser | APITokenUser,
+    db_session: AsyncSession,
+) -> set[int]:
+    """Ids of the podcasts whose unpublished episodes the user may list: the
+    ones they are an author of, and those of an organization they run."""
+    if isinstance(current_user, AnonymousUser):
+        return set()
+    # Resolve API-token callers to their creator (tokens have id=0) so the
+    # author / org-role checks run against a real user_id instead of 0.
+    acting_user_id = resolve_acting_user_id(current_user)
+
+    author_statement = select(ResourceAuthor.resource_uuid).where(
+        ResourceAuthor.resource_uuid.in_([p.podcast_uuid for p in podcasts]),
+        ResourceAuthor.user_id == acting_user_id,
+        ResourceAuthor.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
+    )
+    authored = set((await db_session.execute(author_statement)).scalars().all())
+    visible = {p.id for p in podcasts if p.podcast_uuid in authored}
+
+    org_ids = {p.org_id for p in podcasts if p.id not in visible}
+    if org_ids:
+        role_statement = (
+            select(UserOrganization.org_id)
+            .join(Role)
+            .where(
+                UserOrganization.org_id.in_(org_ids),
+                UserOrganization.user_id == acting_user_id,
+                Role.id.in_(ADMIN_OR_MAINTAINER_ROLE_IDS),
+            )
+        )
+        run_by_user = set((await db_session.execute(role_statement)).scalars().all())
+        visible |= {p.id for p in podcasts if p.org_id in run_by_user}
+    return visible
+
+
+async def get_episode_titles(
+    podcasts: Sequence[Podcast | PodcastRead],
+    db_session: AsyncSession,
+    current_user: PublicUser | AnonymousUser | APITokenUser,
+) -> dict[int, list]:
+    """What a list of podcasts shows of their episodes, in order, by podcast
+    id: title, number, length and whether it is published. Never the audio,
+    which a sold podcast holds back (see ``get_episodes_by_podcast``)."""
+    titles: dict[int, list] = {p.id: [] for p in podcasts}
+    for org_id in {p.org_id for p in podcasts}:
+        if not await _podcasts_enabled(org_id, db_session):
+            raise HTTPException(status_code=404, detail="Podcast not found")
+    if not titles:
+        return titles
+    with_drafts = await _podcasts_with_visible_drafts(podcasts, current_user, db_session)
+    rows = (await db_session.execute(
+        select(
+            PodcastEpisode.podcast_id,
+            PodcastEpisode.title,
+            PodcastEpisode.episode_number,
+            PodcastEpisode.duration_seconds,
+            PodcastEpisode.published,
+        )
+        .where(
+            PodcastEpisode.podcast_id.in_(list(titles)),
+            or_(PodcastEpisode.published == True, PodcastEpisode.podcast_id.in_(with_drafts)),
+        )
+        .order_by(PodcastEpisode.order.asc())
+    )).all()
+    for row in rows:
+        titles[row.podcast_id].append(row)
+    return titles
+
+
 async def get_episodes_by_podcast(
     request: Request,
     podcast_id: int,
@@ -151,33 +222,9 @@ async def get_episodes_by_podcast(
         raise HTTPException(status_code=404, detail="Podcast not found")
 
     # Check if user can view unpublished episodes
-    can_view_unpublished = False
-    if include_unpublished and not isinstance(current_user, AnonymousUser):
-        # Resolve API-token callers to their creator (tokens have id=0) so the
-        # author / org-role checks run against a real user_id instead of 0.
-        acting_user_id = resolve_acting_user_id(current_user)
-
-        author_statement = select(ResourceAuthor).where(
-            ResourceAuthor.resource_uuid == podcast.podcast_uuid,
-            ResourceAuthor.user_id == acting_user_id,
-            ResourceAuthor.authorship_status == ResourceAuthorshipStatusEnum.ACTIVE
-        )
-        is_author = (await db_session.execute(author_statement)).scalars().first()
-        if is_author:
-            can_view_unpublished = True
-
-        if not can_view_unpublished:
-            role_statement = (
-                select(Role)
-                .join(UserOrganization)
-                .where(UserOrganization.org_id == podcast.org_id)
-                .where(UserOrganization.user_id == acting_user_id)
-            )
-            user_roles = (await db_session.execute(role_statement)).scalars().all()
-            for role in user_roles:
-                if role.id in ADMIN_OR_MAINTAINER_ROLE_IDS:
-                    can_view_unpublished = True
-                    break
+    can_view_unpublished = include_unpublished and bool(
+        await _podcasts_with_visible_drafts([podcast], current_user, db_session)
+    )
 
     # Query episodes
     query = select(PodcastEpisode).where(PodcastEpisode.podcast_id == podcast_id)

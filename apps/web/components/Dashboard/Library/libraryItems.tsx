@@ -58,8 +58,8 @@ import { mediaKind } from '@/lib/media/mediaKind'
 // Desktop list layout: the same subgrid trick as the courses list, so the
 // columns line up across folder and item rows.
 export const LIB_TABLE_GRID =
-  'lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_auto] lg:gap-x-4'
-export const LIB_ROW_GRID = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
+  '@3xl:grid @3xl:grid-cols-[minmax(0,3fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_auto] @3xl:gap-x-4'
+export const LIB_ROW_GRID = '@3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid @3xl:items-center @3xl:gap-x-4'
 
 const ITEM = 'flex items-center gap-2 cursor-pointer'
 const MENU_TRIGGER =
@@ -297,13 +297,13 @@ export function FolderRow(props: FolderProps) {
           )}
         </span>
       </Link>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <Chip tone="neutral" icon={<FolderSimple size={12} />}>{t('library.folder')}</Chip>
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <VisibilityChip isPublic={folder.public} />
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 truncate tabular-nums">
+      <div className="hidden @3xl:block text-sm text-neutral-600 truncate tabular-nums">
         {t('library.dash.item_count', { count })}
         {updated && <span className="block text-xs text-neutral-400">{updated}</span>}
       </div>
@@ -621,21 +621,21 @@ export function ItemRow({ item, orgslug, org_id, onRemove, context }: ItemProps)
             {model.name}
           </span>
           {context ?? (
-            <span className="flex text-xs text-neutral-500 min-w-0 lg:hidden">
+            <span className="flex text-xs text-neutral-500 min-w-0 @3xl:hidden">
               <ItemMeta model={model} />
             </span>
           )}
         </span>
       </ItemOpener>
-      <div className="hidden lg:flex items-center gap-1.5 flex-wrap">
+      <div className="hidden @3xl:flex items-center gap-1.5 flex-wrap">
         {/* eslint-disable-next-line react-hooks/static-components */}
         <Chip tone="neutral" icon={<Icon size={12} />}>{t(`library.tabs.${model.type}`)}</Chip>
         {model.type === 'courses' && !model.resource.published && <CourseStatusChip published={false} />}
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <VisibilityChip isPublic={model.resource.public} />
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 truncate">{updated ?? '—'}</div>
+      <div className="hidden @3xl:block text-sm text-neutral-600 truncate">{updated ?? '—'}</div>
       <div className="flex items-center justify-end shrink-0">
         <AuthenticatedClientElement action="update" ressourceType={'folders' as any} checkMethod="roles" orgId={org_id}>
           <ItemActionsMenu model={model} item={item} orgslug={orgslug} onRemove={onRemove} onPreview={onPreview} />
@@ -653,7 +653,7 @@ export function ItemRow({ item, orgslug, org_id, onRemove, context }: ItemProps)
 export function LibraryGridSkeleton() {
   return (
     <div className="flex flex-col gap-6 animate-pulse">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+      <div className="grid lh-card-grid gap-3">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-center gap-3 bg-white nice-shadow rounded-2xl p-3">
             <div className="w-10 h-10 rounded-lg bg-neutral-100" />
@@ -664,7 +664,7 @@ export function LibraryGridSkeleton() {
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <div className="grid lh-card-grid gap-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="bg-white rounded-2xl nice-shadow overflow-hidden">
             <div className="aspect-video bg-neutral-100" />

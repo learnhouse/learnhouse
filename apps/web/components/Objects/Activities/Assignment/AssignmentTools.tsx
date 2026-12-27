@@ -27,7 +27,7 @@ import { navControlClass } from '@components/Pages/Activity/ActivityNavBar'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { ASSIGNMENT_SUBMIT_EVENT } from '@components/Objects/Activities/Assignment/assignmentUI'
-import { isAssignmentPastDue } from '@components/Objects/Activities/Assignment/AssignmentStudentActivity'
+import { isAssignmentPastDue } from '@/lib/assignments/dueDate'
 import { queryKeys } from '@/lib/query/keys'
 
 const ReactConfetti = dynamic(() => import('react-confetti'), { ssr: false })

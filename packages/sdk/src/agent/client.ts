@@ -30,7 +30,9 @@ export interface AgentStreamOptions extends BaseRequestOptions {
   /**
    * How many times to reconnect after the connection drops mid-turn, resuming
    * from the last event id (`GET /conversations/{id}/stream` with
-   * `Last-Event-ID`). Default 3; `false` disables.
+   * `Last-Event-ID`). A reconnect that gets no response or a 5xx counts as
+   * one; the count starts over once events arrive again. Default 3; `false`
+   * disables.
    */
   reconnect?: number | false
   /** Called before each reconnect attempt. */
@@ -115,6 +117,11 @@ function parseEvent(data: string, eventName: string, id: string | null): AgentEv
   }
   if (id && event.id === undefined) event.id = id
   return event as unknown as AgentEvent
+}
+
+/** No response, or a 5xx: worth another reconnect. A 4xx would be refused again. */
+function isOutage(error: unknown): boolean {
+  return error instanceof LearnHouseError && (error.status === 0 || error.status >= 500)
 }
 
 const sleep = (ms: number, signal: AbortSignal) =>
@@ -213,13 +220,23 @@ export class AgentStream implements AsyncIterable<AgentEvent> {
       }
       if (signal.aborted) throw abortReason(signal)
       // Ended (or failed) before message.done: pick the run up where it stopped.
-      if (attempt >= max || !this.resumeWith || !this.conversationId) {
-        throw failure instanceof LearnHouseError ? failure : interrupted(this.conversationId, failure)
+      let next: Response | null = null
+      while (!next) {
+        if (attempt >= max || !this.resumeWith || !this.conversationId) {
+          throw failure instanceof LearnHouseError ? failure : interrupted(this.conversationId, failure)
+        }
+        attempt += 1
+        this.options.onReconnect?.({ attempt, lastEventId: this.lastEventId, error: failure })
+        await sleep(Math.min(250 * 2 ** (attempt - 1), 4_000), signal)
+        try {
+          next = await this.resumeWith(this.conversationId, signal, this.lastEventId)
+        } catch (error) {
+          if (signal.aborted) throw abortReason(signal)
+          if (!isOutage(error)) throw error
+          failure = error
+        }
       }
-      attempt += 1
-      this.options.onReconnect?.({ attempt, lastEventId: this.lastEventId, error: failure })
-      await sleep(Math.min(250 * 2 ** (attempt - 1), 4_000), signal)
-      res = await this.resumeWith(this.conversationId, signal, this.lastEventId)
+      res = next
     }
   }
 }

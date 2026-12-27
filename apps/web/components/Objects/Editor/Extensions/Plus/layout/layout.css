@@ -169,6 +169,7 @@
   height: var(--lh-tl-size);
   margin-top: calc((1.75rem - var(--lh-tl-size)) / 2);
   border-radius: 999px;
+  corner-shape: round;
   font-size: 12px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;

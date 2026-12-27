@@ -49,13 +49,13 @@ export function useGroupResources(usergroupId: number | undefined) {
   })
 }
 
-// Same query (and key) as the Courses page, so the list is usually cached.
+// Every course the person can open, not only the ones they author.
 function useOrgCourses() {
   const org = useOrg() as any
   const session = useLHSession() as any
   const access_token = session?.data?.tokens?.access_token
   return useQuery({
-    queryKey: queryKeys.courses.dashAll(org?.slug),
+    queryKey: queryKeys.courses.pickable(org?.slug),
     queryFn: () => getAllOrgCourses(org.slug, access_token),
     enabled: !!org?.slug && !!access_token,
     staleTime: 60_000,

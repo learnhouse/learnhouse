@@ -1,14 +1,18 @@
 """People data on the members list: profile columns and filters
 (src/services/orgs/member_profiles.py, get_organization_users)."""
 
+import csv
+import io
 from datetime import datetime
 from unittest.mock import patch
+
+from sqlmodel import select
 
 from src.db.org_member_profile import OrgMemberProfile
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.services.orgs.member_profiles import profiles_for, report_user_ids
-from src.services.orgs.users import get_organization_users
+from src.services.orgs.users import export_organization_users_csv, get_organization_users
 
 
 async def _member(db, org, uid, name, role_id):
@@ -57,6 +61,36 @@ async def test_profile_columns_and_filters(db, org, admin_user, user_role, mock_
     assert items == {} and total == 0
 
 
+async def _export(db, org, admin_user, mock_request, **filters):
+    with patch("src.security.org_auth.is_org_admin", return_value=True), \
+            patch("src.services.orgs.users.audit_event") as audit:
+        response = await export_organization_users_csv(mock_request, org.id, db, admin_user, **filters)
+    body = "".join([chunk async for chunk in response.body_iterator])
+    rows = list(csv.DictReader(io.StringIO(body)))
+    return {row["Username"] for row in rows}, audit.call_args.kwargs["details"]["filters"]
+
+
+async def test_export_applies_the_same_people_filters(db, org, admin_user, user_role, mock_request):
+    await _team(db, org, admin_user, user_role)
+    profile = (await db.execute(select(OrgMemberProfile).where(OrgMemberProfile.user_id == 12))).scalars().one()
+    profile.attributes = {"site": "Lyon"}
+    db.add(profile)
+    await db.commit()
+
+    names, filters = await _export(db, org, admin_user, mock_request)
+    assert {"mgr", "dev", "intern", "ops"} < names and filters is None
+    names, filters = await _export(db, org, admin_user, mock_request, department="Engineering")
+    assert names == {"mgr", "dev"} and filters == {"department": "Engineering"}
+    names, filters = await _export(db, org, admin_user, mock_request, manager_id=10)
+    assert names == {"dev", "intern"} and filters == {"manager_id": 10}
+    names, filters = await _export(db, org, admin_user, mock_request, no_manager=True)
+    assert "ops" in names and names.isdisjoint({"mgr", "dev", "intern"}) and filters == {"no_manager": True}
+    names, filters = await _export(db, org, admin_user, mock_request, my_reports=True)
+    assert names == {"mgr", "dev", "intern"} and filters == {"my_reports": True}
+    names, filters = await _export(db, org, admin_user, mock_request, attributes={"site": "Lyon"})
+    assert names == {"intern"} and filters == {"attributes": {"site": "Lyon"}}
+
+
 async def test_helpers(db, org, admin_user, user_role):
     await _team(db, org, admin_user, user_role)
     assert await report_user_ids(db, org.id, 11) == {12}
@@ -81,3 +115,17 @@ async def test_router_passes_people_filters(db):
                                 attribute=[], current_user=None, db_session=db)
     assert fn.call_args.kwargs == {"department": "Sales", "manager_id": 4, "no_manager": True, "my_reports": True,
                                    "attributes": {}}
+
+
+async def test_export_router_passes_people_filters(db):
+    from unittest.mock import AsyncMock
+
+    from src.routers.orgs.orgs import api_export_org_users
+
+    with patch("src.routers.orgs.orgs.export_organization_users_csv", new_callable=AsyncMock) as fn:
+        await api_export_org_users(request=None, org_id=1, search="", usergroup_id=None, usergroup_filter=None,
+                                   sort_order="desc", role_id=None, status=None,
+                                   department="Sales", manager_id=4, no_manager=True, my_reports=True,
+                                   attribute=["site=Lyon"], current_user=None, db_session=db)
+    assert fn.call_args.kwargs == {"department": "Sales", "manager_id": 4, "no_manager": True, "my_reports": True,
+                                   "attributes": {"site": "Lyon"}}

@@ -22,6 +22,7 @@ import { CommentSection } from '@components/Objects/Communities/CommentSection'
 import { Button, Chip, buttonClass, formatRelative } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { queryKeys } from '@/lib/query/keys'
 import { AuthorAvatar, LabelChip, authorName } from './discussionUi'
+import PanelResizeHandle, { panelWidth } from '@components/Dashboard/Shared/PanelResizeHandle'
 
 // Below --z-dropdown (100) so the reused reply components' menus open above
 // the panel, and below --z-modal so confirm dialogs stack on top of it.
@@ -95,9 +96,15 @@ export default function DiscussionReader({
         />
         <DialogPrimitive.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 end-0 w-full sm:w-[min(720px,92vw)] bg-[#f8f8f8] shadow-2xl flex flex-col outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:slide-out-to-right rtl:data-[state=closed]:slide-out-to-left duration-200"
-          style={{ zIndex: DRAWER_Z }}
+          // The sheet itself, not the edge that resizes it.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault()
+            ;(e.currentTarget as HTMLElement | null)?.focus({ preventScroll: true })
+          }}
+          className="lh-resizable lh-side-sheet fixed inset-y-0 end-0 w-full sm:w-[min(720px,92vw)] bg-[#f8f8f8] shadow-2xl flex flex-col outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-right rtl:data-[state=open]:slide-in-from-left data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-right rtl:data-[state=closed]:slide-out-to-left duration-200"
+          style={{ ...panelWidth('discussion'),  zIndex: DRAWER_Z }}
         >
+          <PanelResizeHandle id="discussion" />
           {discussion && (
             <>
               <header className="shrink-0 bg-white nice-shadow px-5 pt-4 pb-3 flex flex-col gap-3">

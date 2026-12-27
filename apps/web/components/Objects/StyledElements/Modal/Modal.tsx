@@ -68,10 +68,66 @@ const SIZE: Record<ModalSize, string> = {
   full: 'md:w-[92vw] md:h-[90vh]',
 }
 
+/**
+ * No lines between header, body and footer while everything is in view; one
+ * shows on the side where content is scrolled out of sight. Marked on the
+ * dialog itself so scrolling doesn't render anything.
+ */
+function useScrollEdges() {
+  return React.useCallback((body: HTMLDivElement | null) => {
+    const dialog = body?.parentElement
+    if (!body || !dialog) return
+    const read = () => {
+      dialog.toggleAttribute('data-scrolled', body.scrollTop > 1)
+      dialog.toggleAttribute('data-more', body.scrollHeight - body.scrollTop - body.clientHeight > 1)
+    }
+    read()
+    const sizes = new ResizeObserver(read)
+    sizes.observe(body)
+    for (const child of body.children) sizes.observe(child)
+    body.addEventListener('scroll', read, { passive: true })
+    return () => {
+      sizes.disconnect()
+      body.removeEventListener('scroll', read)
+    }
+  }, [])
+}
+
+/**
+ * Going to another step of the same modal: the new content slides in from the
+ * side it is on (from the end going in, from the start going back) while the
+ * dialog glides to its new size.
+ */
+function useStepMotion(title: React.ReactNode, deep: boolean) {
+  const headRef = React.useRef<HTMLDivElement | null>(null)
+  const seen = React.useRef({ title, deep })
+  React.useLayoutEffect(() => {
+    const before = seen.current
+    seen.current = { title, deep }
+    const head = headRef.current
+    const body = head?.closest('.lh-modal-content')?.querySelector<HTMLElement>('.lh-modal-body')
+    if (!body || before.deep === deep || before.title === title) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const side = (deep ? 1 : -1) * (getComputedStyle(body).direction === 'rtl' ? -1 : 1)
+    for (const [el, distance] of [[head, 14], [body, 28]] as const) {
+      el?.animate?.(
+        [
+          { opacity: 0, transform: `translateX(${side * distance}px)` },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 340, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+      )
+    }
+  }, [title, deep])
+  return headRef
+}
+
 const Modal = (params: ModalParams) => {
   const { t } = useTranslation()
   const { preventClose, closeOnOutsideClick = true } = params
 
+  const bodyRef = useScrollEdges()
+  const headRef = useStepMotion(params.dialogTitle, !!params.onBack)
   const hasFooter = params.footer || params.dialogClose || params.addDefCloseButton
   const hasHeader = params.dialogTitle || params.onBack || params.icon
 
@@ -94,7 +150,7 @@ const Modal = (params: ModalParams) => {
         }}
         hideClose={preventClose}
         className={cn(
-          "flex flex-col",
+          "group/modal flex flex-col",
           "w-[95vw] max-w-[95vw] max-h-[90vh]",
           "p-0 overflow-hidden",
           "sm:w-[90vw] sm:max-w-[90vw]",
@@ -108,29 +164,29 @@ const Modal = (params: ModalParams) => {
         )}
       >
         {hasHeader ? (
-          <DialogHeader className="shrink-0 flex flex-row items-start gap-3 ps-5 pe-14 pt-5 pb-4 border-b border-neutral-100 text-start">
+          <DialogHeader className="shrink-0 flex flex-row items-start gap-3.5 ps-6 pe-16 pt-6 pb-4 border-b border-transparent text-start transition-colors group-data-[scrolled]/modal:border-neutral-200/70">
             {params.onBack ? (
               <button
                 type="button"
                 onClick={params.onBack}
                 aria-label={t('common.back')}
-                className="-ms-1 mt-px w-8 h-8 shrink-0 rounded-lg inline-flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+                className="-ms-2 -mt-0.5 w-9 h-9 shrink-0 rounded-full inline-flex items-center justify-center text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
               >
-                <ArrowLeft size={16} className="rtl:rotate-180" />
+                <ArrowLeft size={17} className="rtl:rotate-180" />
               </button>
             ) : (
               params.icon && (
-                <span className="mt-px w-8 h-8 shrink-0 rounded-lg bg-neutral-100 text-neutral-700 inline-flex items-center justify-center">
+                <span className="w-10 h-10 shrink-0 rounded-xl bg-neutral-100 text-neutral-700 inline-flex items-center justify-center">
                   {params.icon}
                 </span>
               )
             )}
-            <div className="min-w-0 flex-1">
-              <DialogTitle className="text-lg font-semibold tracking-tight text-neutral-900 leading-8">
+            <div ref={headRef} className="min-w-0 flex-1">
+              <DialogTitle className="text-[19px] font-semibold tracking-[-0.015em] text-neutral-900 leading-7">
                 {params.dialogTitle}
               </DialogTitle>
               {params.dialogDescription && (
-                <DialogDescription className="text-sm text-neutral-500 leading-snug">
+                <DialogDescription className="mt-0.5 text-sm text-neutral-500 leading-snug">
                   {params.dialogDescription}
                 </DialogDescription>
               )}
@@ -142,16 +198,17 @@ const Modal = (params: ModalParams) => {
         )}
 
         <div
+          ref={bodyRef}
           className={cn(
-            "flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent hover:scrollbar-thumb-gray-300",
-            !params.noPadding && "p-5"
+            "lh-modal-body flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent hover:scrollbar-thumb-gray-300",
+            !params.noPadding && (hasHeader ? "px-6 pt-1 pb-6" : "p-6")
           )}
         >
           {params.dialogContent}
         </div>
 
         {hasFooter && (
-          <DialogFooter className="shrink-0 px-5 py-3 border-t border-neutral-100 bg-neutral-50/60 flex flex-row items-center justify-end gap-2 sm:space-x-0">
+          <DialogFooter className="shrink-0 px-6 py-4 border-t border-transparent transition-colors group-data-[more]/modal:border-neutral-200/70 flex flex-row items-center justify-end gap-2 sm:space-x-0">
             {params.footer}
             {params.dialogClose}
             {params.addDefCloseButton && (

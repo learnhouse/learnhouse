@@ -32,8 +32,8 @@ import type { CommunityActivity } from './communityActivity'
 // Desktop table layout: the card is the grid and each row spans it through
 // subgrid, so the columns line up across rows (same trick as the courses list).
 export const COMMUNITY_TABLE_GRID =
-  'lg:grid lg:grid-cols-[minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] lg:gap-x-4'
-export const COMMUNITY_ROW_GRID = 'lg:col-span-full lg:grid lg:grid-cols-subgrid lg:items-center lg:gap-x-4'
+  '@3xl:grid @3xl:grid-cols-[minmax(0,2.8fr)_minmax(0,0.9fr)_minmax(0,1fr)_minmax(0,0.9fr)_auto] @3xl:gap-x-4'
+export const COMMUNITY_ROW_GRID = '@3xl:col-span-full @3xl:grid @3xl:grid-cols-subgrid @3xl:items-center @3xl:gap-x-4'
 
 export const cleanCommunityUuid = (uuid: string) => uuid.replace('community_', '')
 
@@ -269,14 +269,14 @@ export function CommunityRow({ community, activity, orgslug, orgId, orgUuid, onE
             >
               {community.name}
             </Link>
-            <span className="hidden lg:inline-flex shrink-0">
+            <span className="hidden @3xl:inline-flex shrink-0">
               <LinkedCourseChip linked={!!community.course_id} />
             </span>
           </div>
           <p className="text-xs text-neutral-500 truncate" dir="auto">
             {community.description || t('communities.dash.no_description')}
           </p>
-          <div className="lg:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
+          <div className="@3xl:hidden mt-1.5 flex flex-wrap items-center gap-1.5">
             <VisibilityChip isPublic={community.public} />
             <LinkedCourseChip linked={!!community.course_id} />
             <ThreadStats activity={activity} />
@@ -284,13 +284,13 @@ export function CommunityRow({ community, activity, orgslug, orgId, orgUuid, onE
         </div>
       </div>
 
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         <VisibilityChip isPublic={community.public} />
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden @3xl:block">
         {activity ? <ThreadStats activity={activity} /> : <span className="text-sm text-neutral-300">—</span>}
       </div>
-      <div className="hidden lg:block text-sm text-neutral-600 truncate" title={lastValue ?? undefined}>
+      <div className="hidden @3xl:block text-sm text-neutral-600 truncate" title={lastValue ?? undefined}>
         {last ?? '—'}
       </div>
 
@@ -323,7 +323,7 @@ export function CommunityCardSkeleton() {
 
 export function CommunityRowSkeleton() {
   return (
-    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse lg:col-span-full">
+    <div className="flex items-center gap-3 px-5 py-3.5 animate-pulse @3xl:col-span-full">
       <div className="w-20 aspect-video rounded-lg bg-neutral-100" />
       <div className="flex-1 space-y-2">
         <div className="h-3.5 bg-neutral-100 rounded w-1/3" />

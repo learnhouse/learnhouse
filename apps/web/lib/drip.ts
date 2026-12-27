@@ -74,6 +74,48 @@ export function everyInterval(
 }
 
 /**
+ * How a course hands out its chapters, in the words the editor uses:
+ * everything at once, one every few days, each after the one before, or
+ * chapter by chapter.
+ */
+export type PlanKind = 'all' | 'steady' | 'finish' | 'each'
+
+/** Days between one chapter and the next, 0 when they open together, null when irregular. */
+export function paceStep(rules: DripRule[]): number | null {
+  const opens = rules.map((r) => (r.mode === 'date' ? NaN : r.mode === 'delay' ? r.delay_days : 0))
+  const step = opens[1] ?? 0
+  return opens.every((day, index) => day === index * step) ? step : null
+}
+
+export function planKind(enabled: boolean, rules: DripRule[]): PlanKind {
+  if (!enabled) return 'all'
+  const rest = rules.slice(1)
+  const waiting = rest.filter((r) => r.require_previous).length
+  const step = paceStep(rules)
+  const special = rules.some((r) => r.require_chapters.length > 0 || r.available_days)
+  if (step === null || special || (waiting && waiting < rest.length)) return 'each'
+  if (step) return 'steady'
+  return waiting ? 'finish' : 'all'
+}
+
+/** Every chapter's rule for a kind of plan; 'each' keeps what is there. */
+export function planRules(
+  kind: PlanKind,
+  rules: DripRule[],
+  options: { every?: number; unit?: 'days' | 'weeks'; wait?: boolean } = {}
+): DripRule[] {
+  if (kind === 'each') return rules
+  const wait = kind === 'finish' || (kind === 'steady' && !!options.wait)
+  const plain = rules.map((_, index) => ({ ...DEFAULT_DRIP_RULE, require_previous: wait && index > 0 }))
+  return kind === 'steady' ? everyInterval(plain, options.every ?? 1, options.unit ?? 'weeks') : plain
+}
+
+/** A date rule still waiting for its date opens right away; the API refuses it even with the schedule off. */
+export function withoutEmptyDates(rules: DripRule[]): DripRule[] {
+  return rules.map((rule) => (rule.mode === 'date' && !rule.release_at ? { ...rule, mode: 'immediate' } : rule))
+}
+
+/**
  * When a chapter opens for a learner whose schedule started at `anchor`
  * (null when it depends on something other than time, e.g. a learner who
  * has not enrolled yet).
@@ -107,30 +149,6 @@ export function fromLocalInput(value: string): string | null {
   if (!value) return null
   const d = new Date(value)
   return Number.isNaN(d.getTime()) ? null : d.toISOString()
-}
-
-export type DayState = 'open' | 'upcoming' | 'closed' | 'dated'
-
-/**
- * What a learner sees on day `day` of their schedule (day 0 = enrollment),
- * assuming they keep up with the lessons. Chapters on a fixed date can't be
- * placed on a learner's day line, so they come back as 'dated'.
- */
-export function stateOnDay(rule: DripRule, day: number): DayState {
-  if (rule.mode === 'date') return 'dated'
-  const opens = rule.mode === 'delay' ? rule.delay_days : 0
-  if (day < opens) return 'upcoming'
-  if (rule.available_days && day >= opens + rule.available_days) return 'closed'
-  return 'open'
-}
-
-/** Last day worth previewing: the latest opening or closing, plus a week. */
-export function previewHorizon(rules: DripRule[]): number {
-  const ends = rules.map((r) => {
-    const opens = r.mode === 'delay' ? r.delay_days : 0
-    return opens + (r.available_days ?? 0)
-  })
-  return Math.min(MAX_DELAY_DAYS, Math.max(14, ...ends) + 7)
 }
 
 export interface CalendarEvent {

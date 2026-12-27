@@ -21,19 +21,20 @@ import CustomSignupFields, {
   initialCustomFieldValues,
   validateCustomFields,
 } from '@components/Auth/CustomSignupFields'
-import { readSignupFields, type SignupFieldItem } from '@services/settings/org'
-import { rememberPostAuthNext, splitFullName, usernameFromEmail } from '@/lib/auth/signup'
+import SignupNameFields, { validateSignupName } from '@components/Auth/SignupNameFields'
+import { readRequireFullName, readSignupFields, type SignupFieldItem } from '@services/settings/org'
+import { rememberPostAuthNext, signupName, usernameFromEmail } from '@/lib/auth/signup'
 import { readNextParam, useForwardedNextHref } from '@/lib/auth/nextParam'
 import { setOAuthContextCookies } from '@/lib/auth/oauthCookiesClient'
 
 export { usernameFromEmail }
 
 // One screen, as few fields as possible: email, password (with a show toggle
-// and the rules ticking inline), an optional name, and only the extra fields
-// the org itself requires. No username (made from the email) and no bio (the
+// and the rules ticking inline), an optional name (a first and last name when
+// the org asks for them), and only the extra fields the org itself requires. No username (made from the email) and no bio (the
 // profile can be filled in later).
-const validate = (values: any, t: any, customFields: SignupFieldItem[]) => {
-  const errors: any = {}
+const validate = (values: any, t: any, customFields: SignupFieldItem[], requireFullName: boolean) => {
+  const errors: any = validateSignupName(values, requireFullName, t)
 
   if (!values.email) {
     errors.email = t('validation.required')
@@ -95,6 +96,7 @@ function OpenSignUpComponent({ org: propOrg, inviteCode }: OpenSignUpComponentPr
     () => readSignupFields(org),
     [org],
   )
+  const requireFullName = readRequireFullName(org)
 
   const formik = useFormik({
     initialValues: {
@@ -103,24 +105,26 @@ function OpenSignUpComponent({ org: propOrg, inviteCode }: OpenSignUpComponentPr
       email: '',
       password: '',
       name: '',
+      first_name: '',
+      last_name: '',
       custom_fields: initialCustomFieldValues(customFields),
       turnstileToken: null as string | null,
     },
-    validate: (values) => validate(values, t, customFields),
+    validate: (values) => validate(values, t, customFields, requireFullName),
     enableReinitialize: true,
     onSubmit: async (values, { setFieldError, setFieldTouched }) => {
       setError('')
       setMessage(null)
       setIsSubmitting(true)
       track(AnalyticsEvent.SignupSubmitted, { invite_code_present: !!inviteCode, has_bio: false })
-      const { name, ...rest } = values
+      const { name: _name, ...rest } = values
       const email = values.email.trim()
       // Keep where they were headed (a course they tried to start) through the
       // verification email: sent with the signup (stored with the token) and
       // remembered on this host as a fallback.
       const next = readNextParam(window.location.search)
       rememberPostAuthNext(next)
-      const body = { ...rest, ...splitFullName(name), email, username: usernameFromEmail(email), next }
+      const body = { ...rest, ...signupName(values, requireFullName), email, username: usernameFromEmail(email), next }
       try {
         const res = inviteCode ? await signUpWithInviteCode(body, inviteCode) : await signup(body)
         const data = await res.json().catch(() => ({}))
@@ -290,20 +294,7 @@ function OpenSignUpComponent({ org: propOrg, inviteCode }: OpenSignUpComponentPr
               <PasswordStrengthIndicator password={formik.values.password} />
             </Form.Field>
 
-            <Form.Field name="name" className="grid min-w-0">
-              <AuthLabel>{`${t('auth.your_name', { defaultValue: 'Your name' })} (${t('common.optional')})`}</AuthLabel>
-              <Form.Control asChild>
-                <input
-                  onChange={formik.handleChange}
-                  onBlur={formik.handleBlur}
-                  value={formik.values.name}
-                  type="text"
-                  autoComplete="name"
-                  maxLength={100}
-                  className={AUTH_INPUT}
-                />
-              </Form.Control>
-            </Form.Field>
+            <SignupNameFields requireFullName={requireFullName} formik={formik} />
 
             <CustomSignupFields fields={customFields} formik={formik} />
 

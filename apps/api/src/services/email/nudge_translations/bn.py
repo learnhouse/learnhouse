@@ -33,11 +33,6 @@ STRINGS: dict[str, str] = {
     "nudge.activation.import_existing_d5.body": "আপনার উপকরণ যদি আগে থেকেই নথি, স্লাইড বা অন্য প্ল্যাটফর্মের এক্সপোর্ট হিসেবে থাকে, নতুন করে টাইপ না করে সেগুলো {org_name}-এ নিয়ে আসতে পারেন।",
     "nudge.activation.import_existing_d5.cta": "আপনার উপকরণ আমদানি করুন",
 
-    "nudge.activation.setup_checklist_d7.subject": "পনেরো মিনিটে চালু একটি অ্যাকাডেমি",
-    "nudge.activation.setup_checklist_d7.heading": "ছোট একটি তালিকা",
-    "nudge.activation.setup_checklist_d7.body": "{org_name} এখনও প্রথম কোর্সের অপেক্ষায়। সেটআপ তালিকা কয়েকটি ছোট ধাপে পথ দেখিয়ে দেয়। বেশিরভাগ মানুষ পনেরো মিনিটের মধ্যেই শেষ করেন।",
-    "nudge.activation.setup_checklist_d7.cta": "তালিকাটি খুলুন",
-
     "nudge.activation.whats_blocking_d14.subject": "মাঝখানে কী এসে দাঁড়াল?",
     "nudge.activation.whats_blocking_d14.heading": "জিজ্ঞেস করতে পারি, কী আপনাকে থামাল?",
     "nudge.activation.whats_blocking_d14.body": "সপ্তাহ দুয়েক আগে আপনি {org_name} তৈরি করেছিলেন, এখনও কোনো কোর্স যোগ করেননি। কিছু বিভ্রান্তিকর লেগে থাকলে বা কিছু কম পড়ে থাকলে আমরা জানতে চাই। এই ইমেলের উত্তর দিলেই সরাসরি আমাদের কাছে পৌঁছবে।",

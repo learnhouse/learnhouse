@@ -12,8 +12,6 @@ import { useOrg } from '@components/Contexts/OrgContext'
 import { createCourseUpdate, deleteCourseUpdate } from '@services/courses/updates'
 import toast from 'react-hot-toast'
 import ConfirmationModal from '@components/Objects/StyledElements/ConfirmationModal/ConfirmationModal'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
 import * as Form from '@radix-ui/react-form'
 import FormLayout, {
   FormField,
@@ -25,8 +23,7 @@ import { useFormik } from 'formik'
 import { motion } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import { useAbsoluteUrl } from '@/lib/seo/useAbsoluteUrl'
-
-dayjs.extend(relativeTime)
+import { formatDate, formatRelative } from '@/lib/format'
 
 interface Author {
   user: {
@@ -215,7 +212,7 @@ const NewUpdateForm = ({ setSelectedView }: { setSelectedView: (view: string) =>
 }
 
 const UpdatesListView = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const course = useCourse() as any
   const adminStatus = useAdminStatus()
   const session = useLHSession() as any
@@ -254,10 +251,10 @@ const UpdatesListView = () => {
               <div className="flex items-baseline space-x-2">
                 <h4 className="text-sm font-medium text-neutral-800 truncate">{update.title}</h4>
                 <span
-                  title={dayjs(update.creation_date).format('MMMM D, YYYY')}
+                  title={formatDate(update.creation_date, i18n.language, { dateStyle: 'long' })}
                   className="text-[11px] font-medium text-neutral-400 whitespace-nowrap"
                 >
-                  {dayjs(update.creation_date).fromNow()}
+                  {formatRelative(update.creation_date, i18n.language)}
                 </span>
               </div>
               <p className="text-sm text-neutral-600 line-clamp-3">{update.content}</p>

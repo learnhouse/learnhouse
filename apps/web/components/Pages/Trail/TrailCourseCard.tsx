@@ -40,7 +40,8 @@ function TrailCourseCard(props: TrailCourseCardProps) {
   const course = props.course
   const router = useRouter()
   const course_total_steps = props.run.course_total_steps
-  const course_completed_steps = props.run.steps.length
+  // An assignment sent back or retried keeps its step, with complete false.
+  const course_completed_steps = props.run.steps.filter((step: any) => step.complete !== false).length
   const orgID = org?.id
   const course_progress = course_total_steps > 0
     ? Math.round((course_completed_steps / course_total_steps) * 100)
