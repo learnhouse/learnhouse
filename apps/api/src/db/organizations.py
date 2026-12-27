@@ -73,7 +73,7 @@ class OrganizationRead(OrganizationBase):
 
 class OrganizationUser(BaseModel):
     # Org-scoped member view: never the full UserRead (no is_backoffice_staff, and
-    # extra_metadata limited to the viewing org's signup fields).
+    # extra_metadata holds the answers to the viewing org's signup fields).
     user: "OrgMemberUserRead"
     role: RoleRead
     usergroups: List[UserGroupRead] = []

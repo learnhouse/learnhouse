@@ -44,11 +44,11 @@ class UserCreate(UserBase):
     password: str
     # Answers to the org's admin-defined signup fields, keyed by field key.
     #
-    # SECURITY: this is the ONLY channel by which a public signup may influence
-    # ``extra_metadata``. The inherited ``extra_metadata`` field is stripped on
-    # the signup paths (see services/users/users.py); otherwise an anonymous
-    # request could write an arbitrary blob. Values here are validated against
-    # the org's declared fields before anything is stored.
+    # SECURITY: this is the ONLY free-form data a public signup may store. The
+    # inherited ``extra_metadata`` field is stripped on the signup paths (see
+    # services/users/users.py); otherwise an anonymous request could write an
+    # arbitrary blob. Values here are validated against the org's declared
+    # fields before anything is stored, as that org's answers.
     custom_fields: Optional[dict] = None
 
     _cap_profile_fields = field_validator("bio", "details", "profile")(
@@ -215,12 +215,11 @@ class OrgMemberUserRead(SQLModel):
     """A member as seen by an org admin (members list, admin-token user reads).
 
     SECURITY: ``User`` is a global account shared across every org it joins.
-    ``extra_metadata`` collects signup-field answers from *all* of those orgs,
-    and ``is_backoffice_staff`` is platform-level. An org admin must see neither, so
-    this view drops ``is_backoffice_staff`` and the caller filters ``extra_metadata``
-    down to the keys of the viewing org's own declared signup fields (see
-    ``for_org``). ``signup_method``/``last_login_at`` stay: the members table
-    renders them.
+    Its ``extra_metadata`` column is account data and ``is_backoffice_staff`` is
+    platform-level. An org admin must see neither, so this view drops
+    ``is_backoffice_staff``, and ``extra_metadata`` here is the person's answers
+    to the viewing org's own signup fields (see ``for_org``), never the column.
+    ``signup_method``/``last_login_at`` stay: the members table renders them.
     """
     id: int
     user_uuid: str
@@ -238,12 +237,11 @@ class OrgMemberUserRead(SQLModel):
     signup_method: Optional[str] = None
 
     @classmethod
-    def for_org(cls, user, allowed_keys) -> "OrgMemberUserRead":
-        """Build the view, keeping only ``allowed_keys`` of ``extra_metadata``."""
+    def for_org(cls, user, answers: Optional[dict]) -> "OrgMemberUserRead":
+        """Build the view with the member's signup answers to the viewing org
+        (``services/orgs/signup_answers.py``) as ``extra_metadata``."""
         read = cls.model_validate(user, from_attributes=True)
-        meta = read.extra_metadata or {}
-        keys = set(allowed_keys or ())
-        read.extra_metadata = {k: v for k, v in meta.items() if k in keys}
+        read.extra_metadata = dict(answers or {})
         return read
 
 

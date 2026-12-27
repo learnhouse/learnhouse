@@ -3376,7 +3376,7 @@
           "email"
         ],
         "title": "OrgMemberUserRead",
-        "description": "A member as seen by an org admin (members list, admin-token user reads).\n\nSECURITY: ``User`` is a global account shared across every org it joins.\n``extra_metadata`` collects signup-field answers from *all* of those orgs,\nand ``is_backoffice_staff`` is platform-level. An org admin must see neither, so\nthis view drops ``is_backoffice_staff`` and the caller filters ``extra_metadata``\ndown to the keys of the viewing org's own declared signup fields (see\n``for_org``). ``signup_method``/``last_login_at`` stay: the members table\nrenders them."
+        "description": "A member as seen by an org admin (members list, admin-token user reads).\n\nSECURITY: ``User`` is a global account shared across every org it joins.\nIts ``extra_metadata`` column is account data and ``is_backoffice_staff`` is\nplatform-level. An org admin must see neither, so this view drops\n``is_backoffice_staff``, and ``extra_metadata`` here is the person's answers\nto the viewing org's own signup fields (see ``for_org``), never the column.\n``signup_method``/``last_login_at`` stay: the members table renders them."
       },
       "ProgressResponse": {
         "properties": {
@@ -3526,7 +3526,7 @@
               }
             ],
             "title": "Extra Metadata",
-            "description": "Optional arbitrary JSON metadata attached to the user for headless integrations"
+            "description": "Optional arbitrary JSON metadata attached to the user for headless integrations. Keys that match the organization's signup fields are also saved as the user's answers to them"
           }
         },
         "type": "object",

@@ -81,8 +81,8 @@ class SearchResult(BaseModel):
     folders: List[FolderRead]
     # SECURITY: the stripped projection, never ``UserRead``. Search is open to
     # every org member, and ``UserRead`` carries email / signup_method /
-    # is_backoffice_staff / extra_metadata (the answers to the org's custom signup
-    # fields): PII the member directory deliberately restricts to admins.
+    # is_backoffice_staff / extra_metadata (free-form account data): PII the
+    # member directory deliberately restricts to admins.
     users: List[UserReadPublic]
     communities: List[CommunityRead]
     discussions: List[SearchDiscussionRead]
