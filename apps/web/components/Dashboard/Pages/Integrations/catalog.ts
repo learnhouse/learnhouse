@@ -1,9 +1,10 @@
 import {
-  ArrowsLeftRight, Browser, ChartLineUp, Code, GraduationCap, Key, Lock, Package, Plugs, UserSwitch, VideoCamera, WebhooksLogo,
+  ArrowsLeftRight, Browser, Certificate, ChartLineUp, Code, GraduationCap, Key, Lock, Package, Plugs, UserSwitch, VideoCamera, WebhooksLogo,
 } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { getDeploymentMode } from '@services/config/config'
 import { isFeatureAvailable } from '@services/plans/plans'
+import { areBadgesAvailable } from '@ee/components/Badges/availability'
 import { isCrmAvailable } from '@ee/components/Integrations/availability'
 import type { Brand } from './brandLogos'
 import type { IntegrationKey } from './types'
@@ -31,7 +32,7 @@ export interface IntegrationEntry {
   available?: () => boolean
 }
 
-export type IntegrationGroup = 'content' | 'sales' | 'live' | 'automation' | 'learning_systems' | 'sign_in'
+export type IntegrationGroup = 'content' | 'badges' | 'sales' | 'live' | 'automation' | 'learning_systems' | 'sign_in'
 
 export const INTEGRATIONS: { group: IntegrationGroup; entries: IntegrationEntry[] }[] = [
   {
@@ -63,6 +64,35 @@ export const INTEGRATIONS: { group: IntegrationGroup; entries: IntegrationEntry[
         forTeachers: true,
         action: 'import',
         available: () => isFeatureAvailable('scorm'),
+      },
+    ],
+  },
+  {
+    group: 'badges',
+    entries: [
+      {
+        key: 'credly',
+        href: '/dash/org/settings/badges',
+        logo: 'credly',
+        worksWith: ['linkedin'],
+        keywords: 'badges certificates acclaim pearson credentials share',
+        available: areBadgesAvailable,
+      },
+      {
+        key: 'accredible',
+        href: '/dash/org/settings/badges',
+        logo: Certificate,
+        worksWith: ['linkedin'],
+        keywords: 'badges certificates credential.net credentials share',
+        available: areBadgesAvailable,
+      },
+      {
+        key: 'openbadges',
+        href: '/dash/org/settings/badges',
+        logo: 'openbadges',
+        worksWith: ['linkedin'],
+        keywords: 'open badges ob 2.0 imsglobal 1edtech badgr canvas credentials backpack wallet certificates share',
+        available: areBadgesAvailable,
       },
     ],
   },

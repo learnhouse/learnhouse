@@ -488,6 +488,10 @@ async def revoke_user_certificate(
     await db_session.delete(cert_user)
     await db_session.commit()
 
+    from src.core.ee_hooks import notify_ee_certificate_revoked
+
+    notify_ee_certificate_revoked(revoked_uuid, reason)
+
     # Best-effort revocation event (mirrors the claimed-event payload shape).
     try:
         course = (await db_session.execute(

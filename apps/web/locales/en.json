@@ -13216,6 +13216,10 @@
         "sign_in": {
           "title": "Sign-in and people",
           "description": "Use the accounts your organization already has."
+        },
+        "badges": {
+          "title": "Badges and certificates",
+          "description": "Give learners proof of what they learned, to share on LinkedIn."
         }
       },
       "items": {
@@ -13286,6 +13290,18 @@
         "scim": {
           "name": "User provisioning (SCIM)",
           "description": "Add and remove members automatically from your company directory."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Give a Credly badge when someone earns a certificate."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Give an Accredible credential when someone earns a certificate."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Make your own badges, with no other account. Learners can share them or take them to another badge site."
         }
       }
     }

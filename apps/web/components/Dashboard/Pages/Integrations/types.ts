@@ -48,6 +48,9 @@ export type IntegrationKey =
   | 'atlas_tools'
   | 'lti'
   | 'xapi'
+  | 'credly'
+  | 'accredible'
+  | 'openbadges'
   | 'sso'
   | 'scim'
 

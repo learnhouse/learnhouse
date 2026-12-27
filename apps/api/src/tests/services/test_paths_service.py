@@ -476,7 +476,10 @@ class TestCompletion:
         await _complete(db, org, a, regular_user.id)
         read = await _path(db, org, admin_user, [(a, True)], certificate_enabled=True)
         cert = (await svc.enroll_in_path(None, read.path_uuid, regular_user, db)).progress.certificate_uuid
-        await svc.revoke_path_certificate(None, read.path_uuid, cert, admin_user, db)
+        with patch("src.core.ee_hooks.notify_ee_certificate_revoked") as revoked:
+            await svc.revoke_path_certificate(None, read.path_uuid, cert, admin_user, db)
+            await svc.revoke_path_certificate(None, read.path_uuid, cert, admin_user, db)
+        revoked.assert_called_once_with(cert, "revoked")
 
         # Leaving and starting again still completes the path, but issues nothing.
         await svc.leave_path(None, read.path_uuid, regular_user, db)
@@ -485,8 +488,10 @@ class TestCompletion:
         rows = (await db.execute(select(PathCertificate))).scalars().all()
         assert len(rows) == 1 and rows[0].revoked_at
 
-        await svc.reinstate_path_certificate(None, read.path_uuid, cert, admin_user, db)
-        await svc.reinstate_path_certificate(None, read.path_uuid, cert, admin_user, db)
+        with patch("src.core.ee_hooks.notify_ee_certificate_reinstated") as reinstated:
+            await svc.reinstate_path_certificate(None, read.path_uuid, cert, admin_user, db)
+            await svc.reinstate_path_certificate(None, read.path_uuid, cert, admin_user, db)
+        reinstated.assert_called_once_with(cert)
         assert (await svc.get_path_certificate(None, cert, db))["certificate"]["certificate_uuid"] == cert
         assert (await svc.get_path(None, read.path_uuid, regular_user, db)).progress.certificate_uuid == cert
 
