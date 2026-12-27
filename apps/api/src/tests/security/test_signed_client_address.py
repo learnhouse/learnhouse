@@ -113,6 +113,18 @@ class TestGetClientIp:
             _signed(VISITOR_A).split(".")[0],
             _signed(VISITOR_B).split(".")[0] + "." + _signed(VISITOR_A).split(".")[1],
         ],
+        # The values hold the current time: fixed names keep parallel runs in step.
+        ids=[
+            "bare address",
+            "empty",
+            "only a dot",
+            "not a signature",
+            "not ascii",
+            "another key",
+            "empty key",
+            "no signature",
+            "signature of another address",
+        ],
     )
     def test_faked_header_changes_nothing(self, faked):
         assert get_client_ip(_request(faked)) == get_client_ip(_request())
