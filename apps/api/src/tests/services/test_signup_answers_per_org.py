@@ -191,6 +191,11 @@ class TestWriting:
         pending = await http.get("/orgs/1/signup-fields/pending")
         assert [f["key"] for f in pending.json()["fields"]] == ["badge"]
         assert (await http.get("/orgs/2/signup-fields/pending")).json()["fields"] == []
+        # The form shows only the missing one: sending just that is enough.
+        assert (await http.post("/orgs/1/signup-fields/complete", json={})).status_code == 400
+        done = await http.post("/orgs/1/signup-fields/complete", json={"badge": "9"})
+        assert done.status_code == 200
+        assert await SA.get_member_answers(1, UID, db) == {**FIRST, "badge": "9"}
 
     async def test_removing_and_erasing(self, db, person):
         assert await SA.save_answers(2, UID, {"team": "Crew"}, db, remove=["badge", "nope"]) == {"team": "Crew"}
