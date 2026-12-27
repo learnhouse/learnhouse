@@ -390,6 +390,15 @@ def check_invite_rate_limit(
     return True, INVITE_RATE_LIMIT_WINDOW_SECONDS
 
 
+def release_invites(org_id: int, user_id: int, count: int = 1, trial_cap: Optional[int] = None) -> None:
+    """Give back ``count`` reserved invites that were refused before sending."""
+    r = get_redis_connection()
+    for rate_key, _ceiling in _invite_buckets(org_id, user_id, trial_cap):
+        # A window that just ended has nothing to give back.
+        if int(r.get(rate_key) or 0) >= count:
+            r.incrby(rate_key, -count)
+
+
 def _invites_left(org_id: int, user_id: int, trial_cap: Optional[int]) -> int:
     """How many more invites could be sent right now."""
     r = get_redis_connection()
@@ -404,7 +413,8 @@ def enforce_invite_rate_limit(
 ) -> None:
     """Raise HTTP 429 if sending ``count`` invites would exceed the per-org or
     per-user daily ceiling: ``TRIAL_INVITE_LIMIT`` for a new trial org
-    (``trial_cap``), which says how many are left, else ``RATE_LIMITED``."""
+    (``trial_cap``), which says how many are left, else ``RATE_LIMITED``. The
+    trial's answer offers a plan, so it is only given when a plan would help."""
     is_allowed, retry_after = check_invite_rate_limit(org_id, user_id, count, trial_cap)
     if is_allowed:
         return
@@ -413,7 +423,7 @@ def enforce_invite_rate_limit(
         "message": "Invite limit reached. Please try again later.",
         "retry_after": retry_after,
     }
-    if trial_cap is not None:
+    if trial_cap is not None and count <= _invites_left(org_id, user_id, None):
         from src.services.security.account_age import FREE_TIER_MIN_AGE_DAYS
 
         left = _invites_left(org_id, user_id, trial_cap)
