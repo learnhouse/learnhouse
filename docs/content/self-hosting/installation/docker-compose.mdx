@@ -310,31 +310,43 @@ After any other change to `.env`, run `docker compose up -d` again. It recreates
 
 ## Back up
 
-Run these from the installation directory. They save the database, the uploaded files and `.env`:
+Run this from the installation directory, with LearnHouse running. It saves the database, the uploaded files and `.env` in a new directory:
 
 ```bash
-mkdir -p backups
-docker compose exec -T db pg_dump -U learnhouse --clean --if-exists learnhouse > backups/db.sql
-docker compose exec -T learnhouse-app tar -C /app/api/content -cf - . > backups/content.tar
-cp .env backups/.env
+dir=backups/$(date +%Y-%m-%d-%H%M%S)
+mkdir -p "$dir" && chmod 700 backups "$dir" &&
+docker compose exec -T db pg_dump -U learnhouse --clean --if-exists learnhouse > "$dir/db.sql" &&
+docker compose exec -T learnhouse-app tar -C /app/api/content -cf - . > "$dir/content.tar" &&
+cp .env "$dir/.env" &&
+echo "Backup saved in $dir"
 ```
 
-Each run overwrites the last one, so copy the `backups` directory to another machine. If you use S3 storage, the uploaded files are in your bucket and `content.tar` does not contain them.
+The backup is only complete if you see `Backup saved in …`. Otherwise fix the error, delete that directory and run it again.
 
-To restore, use the `.env` from the backup, then:
+A backup contains your passwords and keys, so keep it private, and copy it to another machine. If you use S3 storage, the uploaded files are in your bucket and `content.tar` does not contain them.
+
+To restore, put the `.env` from the backup in the installation directory. Then set `dir` to the backup you want and restore the database:
+
+```bash
+dir=backups/2026-12-24-180000
+test -s "$dir/db.sql" &&
+docker compose stop learnhouse-app &&
+docker compose up -d --wait db &&
+docker compose exec -T db psql -q -U learnhouse -d learnhouse \
+  -v ON_ERROR_STOP=1 --single-transaction \
+  -c "DROP SCHEMA IF EXISTS public CASCADE" -c "CREATE SCHEMA public" -f - < "$dir/db.sql" &&
+echo "Database restored"
+```
+
+Once you see `Database restored`, start LearnHouse and put the uploaded files back:
 
 ```bash
 docker compose up -d
-docker compose stop learnhouse-app
-docker compose exec -T db psql -q -U learnhouse -d learnhouse \
-  -v ON_ERROR_STOP=1 --single-transaction \
-  -c "DROP SCHEMA IF EXISTS public CASCADE" -c "CREATE SCHEMA public" -f - < backups/db.sql
-docker compose up -d
-docker compose exec -T learnhouse-app tar -C /app/api/content -xf - < backups/content.tar
+docker compose exec -T learnhouse-app tar -C /app/api/content -xf - < "$dir/content.tar"
 ```
 
 <Callout type="warning">
-Restoring replaces everything in the database. If the restore stops with an error, the database is left as it was.
+Restoring replaces everything in the database. If `Database restored` doesn't appear, the database is left as it was.
 </Callout>
 
 ## Update
@@ -351,7 +363,7 @@ docker compose up -d
 
 The API migrates the database when it starts. If a long migration makes `docker compose up -d` report that the app is unhealthy, follow it with `docker compose logs -f learnhouse-app`, then run `docker compose up -d` again.
 
-To go back to an older version, set its tag and restore the backup you made before the update. An older version may not work with a newer database.
+To go back to an older version, set its tag, then [restore](#back-up) the backup you made before the update. An older version may not work with a newer database.
 
 ## Stop or remove
 
