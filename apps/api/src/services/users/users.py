@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import os
@@ -220,13 +221,14 @@ async def _get_welcome_cta_url(
         # Org-less signups often arrive without a trusted Origin/Referer, and the
         # generic request fallback would land on the org app rather than the
         # platform, so only use it after the explicit platform URL.
-        base_url = get_trusted_base_url_from_request(request)
+        # The origin check may look up DNS, which blocks: run it in a thread.
+        base_url = await asyncio.to_thread(get_trusted_base_url_from_request, request)
         if not base_url:
             platform_url = os.environ.get("LEARNHOUSE_PLATFORM_URL")
             base_url = (
                 platform_url.rstrip("/")
                 if platform_url
-                else get_base_url_from_request(request)
+                else await asyncio.to_thread(get_base_url_from_request, request)
             )
         return f"{base_url.rstrip('/')}/organizations"
     except Exception:

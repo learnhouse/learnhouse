@@ -5,6 +5,7 @@ Provides headless API operations using API token authentication.
 All functions require an APITokenUser and operate within the token's org scope.
 """
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from urllib.parse import quote
@@ -1659,7 +1660,7 @@ async def _magic_link_base_url(
 
     return await get_org_signup_base_url(
         org.slug, request, db_session=db_session, org_id=org.id
-    ) or get_base_url_from_request(request)
+    ) or await asyncio.to_thread(get_base_url_from_request, request)
 
 
 async def issue_magic_link(
