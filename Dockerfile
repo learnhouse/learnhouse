@@ -123,6 +123,7 @@ WORKDIR /app
 COPY ./docker/nginx.conf /etc/nginx/http.d/default.conf
 COPY ./apps/api/docker-entrypoint.sh /app/api/docker-entrypoint.sh
 COPY ./docker/start.sh /app/start.sh
+COPY ./LICENSE ./NOTICE /app/
 RUN chmod +x /app/api/docker-entrypoint.sh /app/start.sh /app/api/bin/learnhouse-lms-import \
     && ln -s /app/api/bin/learnhouse-lms-import /usr/local/bin/learnhouse-lms-import
 
@@ -130,6 +131,11 @@ RUN chmod +x /app/api/docker-entrypoint.sh /app/start.sh /app/api/bin/learnhouse
 # from writing .pyc files back into it. It also keeps __pycache__ out of the
 # enterprise tree, where stale bytecode could otherwise shadow a source file
 # that verifies clean against the signed manifest.
+LABEL org.opencontainers.image.vendor="LearnHouse, Inc." \
+      org.opencontainers.image.authors="LearnHouse, Inc." \
+      org.opencontainers.image.url="https://www.learnhouse.app" \
+      org.opencontainers.image.licenses="AGPL-3.0"
+
 ENV PORT=8000 LEARNHOUSE_PORT=9000 COLLAB_PORT=4000 HOSTNAME=0.0.0.0 LEARNHOUSE_OSS=true NEXT_PUBLIC_LEARNHOUSE_OSS=true PYTHONDONTWRITEBYTECODE=1
 
 EXPOSE 80 9000 4000
