@@ -146,15 +146,33 @@ async def test_signup_fields_list_answers(db, org, admin_user):
     await mkuser(db, 8, "x@x.com", meta={"langs": ["fr", "de"]})
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "de"}]}) == {8}
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "fr, de"}]}) == {8}
-    assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "x", "value": "y"}]}) == set()
+    assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "it"}]}) == set()
 
 
-async def test_signup_field_the_org_no_longer_asks_matches_nobody(db, people):
+async def test_signup_field_the_org_never_asked_is_invalid(db, people):
+    """A rule on a question this org doesn't ask is refused before any answer is read."""
     await declare_signup_fields(db, "langs")
     for value in ("North", ""):
-        assert await rules.evaluate(
-            db, 1, {"conditions": [{"type": "signup_field", "key": "campus", "value": value}]}
-        ) == set()
+        with patch.object(db, "execute", wraps=db.execute) as queries, pytest.raises(HTTPException) as exc:
+            await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "campus", "value": value}]})
+        assert exc.value.status_code == 422
+        assert all("org_signup_answers" not in str(call.args[0]) for call in queries.await_args_list)
+
+
+@pytest.mark.parametrize("negate", [False, True])
+async def test_retired_signup_field_freezes_rule_members(db, people, negate):
+    await declare_signup_fields(db, "campus")
+    rule = {"type": "signup_field", "key": "campus", "value": "north", "negate": negate}
+    await mkgroup(db, 10, "Campus", kind="smart", rules={"conditions": [rule]})
+    await sync.sync_org(db, 1)
+    before = await members(db, 10)
+    assert set(before) == ({1, 2, 4, 5, 6} if negate else {3})
+
+    config = (await db.execute(select(OrganizationConfig).where(OrganizationConfig.org_id == 1))).scalar_one()
+    config.config = {"config_version": "2.0"}
+    await db.commit()
+    await sync.sync_org(db, 1)
+    assert await members(db, 10) == before
 
 
 async def test_conditions_on_learning(db, people, course, activity):

@@ -167,6 +167,20 @@ class TestAccountEdits:
             await update_user_profile(token, member.id, {"email": "moved@example.com"}, db)
         revoke.assert_called_once_with(member.id)
 
+    async def test_other_capitals_are_not_a_new_address(self, db, org, token, user_role):
+        user_role.rights = {"courses": {"action_update": True}}
+        token.rights = {"users": FULL_ADMIN_API_RIGHTS["users"]}
+        member = await _member(db, 67, [org.id], email="Ada@example.com", email_verified_at="2026-01-01")
+        with patch("src.security.auth.revoke_user_sessions_before") as revoke:
+            await update_user_profile(token, member.id, {"email": "ada@example.com", "last_name": "New"}, db)
+            await db.refresh(member)
+            assert member.last_name == "New" and member.email == "ada@example.com"
+            assert member.email_verified and member.email_verified_at == "2026-01-01"
+            with pytest.raises(HTTPException) as exc:
+                await update_user_profile(token, member.id, {"email": "new@example.com"}, db)
+            assert exc.value.status_code == 403
+            revoke.assert_not_called()
+
     async def test_same_email_keeps_verification(self, db, org, token):
         member = await _member(db, 64, [org.id])
         await update_user_profile(token, member.id, {"email": member.email, "first_name": "Y"}, db)

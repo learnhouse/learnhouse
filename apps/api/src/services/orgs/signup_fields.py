@@ -284,13 +284,17 @@ async def complete_signup_fields_for_user(
     from sqlmodel import select
 
     from src.db.users import User
-    from src.services.orgs.signup_answers import save_answers
+    from src.services.orgs.signup_answers import get_member_answers, save_answers
 
     fields = await get_org_signup_fields(org_id, db_session)
     if not fields:
         return {}
 
-    values = validate_signup_field_values(fields, submitted)
+    # The form only shows what is missing, so only that and what was sent is
+    # checked: the other answers are already here and stay as they are.
+    known = await get_member_answers(org_id, user_id, db_session, fields)
+    asked = {f.key for f in missing_required_fields(fields, known)} | set(submitted or {})
+    values = validate_signup_field_values([f for f in fields if f.key in asked], submitted)
 
     user = (
         await db_session.execute(select(User).where(User.id == user_id))

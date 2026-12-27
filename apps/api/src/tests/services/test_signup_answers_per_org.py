@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
@@ -156,7 +156,8 @@ class TestReading:
         assert await match(2, "team", "pilots") == {UID}
         for org_id, value in ((1, "pilots"), (2, "nurses"), (1, "account"), (2, "account")):
             assert await match(org_id, "team", value) == set()
-        assert await match(1, "badge", "") == set()  # org 1 never asked
+        with pytest.raises(HTTPException):  # org 1 never asked
+            await match(1, "badge", "")
 
     async def test_a_field_switched_off_is_kept_but_not_shown(self, db, person):
         await declare(db, 2, "team")
@@ -190,6 +191,11 @@ class TestWriting:
         pending = await http.get("/orgs/1/signup-fields/pending")
         assert [f["key"] for f in pending.json()["fields"]] == ["badge"]
         assert (await http.get("/orgs/2/signup-fields/pending")).json()["fields"] == []
+        # The form shows only the missing one: sending just that is enough.
+        assert (await http.post("/orgs/1/signup-fields/complete", json={})).status_code == 400
+        done = await http.post("/orgs/1/signup-fields/complete", json={"badge": "9"})
+        assert done.status_code == 200
+        assert await SA.get_member_answers(1, UID, db) == {**FIRST, "badge": "9"}
 
     async def test_removing_and_erasing(self, db, person):
         assert await SA.save_answers(2, UID, {"team": "Crew"}, db, remove=["badge", "nope"]) == {"team": "Crew"}
