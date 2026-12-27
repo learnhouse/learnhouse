@@ -35,6 +35,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.user_organizations import UserOrganization
 from src.db.users import User
 from src.services.orgs.signup_answers import get_answers
+from src.services.orgs.signup_fields import get_org_signup_fields
 from src.services.usergroups.common import parse_when, utcnow
 from src.services.usergroups.membership import org_member_ids
 

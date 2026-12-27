@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
@@ -156,7 +156,8 @@ class TestReading:
         assert await match(2, "team", "pilots") == {UID}
         for org_id, value in ((1, "pilots"), (2, "nurses"), (1, "account"), (2, "account")):
             assert await match(org_id, "team", value) == set()
-        assert await match(1, "badge", "") == set()  # org 1 never asked
+        with pytest.raises(HTTPException):  # org 1 never asked
+            await match(1, "badge", "")
 
     async def test_a_field_switched_off_is_kept_but_not_shown(self, db, person):
         await declare(db, 2, "team")
