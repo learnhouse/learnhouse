@@ -433,3 +433,52 @@ async def test_recording_files_follow_the_session(router, anonymous_user, mock_r
         with pytest.raises(HTTPException) as exc:
             await module._check_content_access(other, anonymous_user, MagicMock(), mock_request)
         assert exc.value.status_code == 404
+
+
+@pytest.mark.parametrize("router", ["local_content", "content_files"])
+async def test_only_known_organization_folders_are_public(router, anonymous_user, regular_user, mock_request):
+    import importlib
+
+    check = importlib.import_module(f"src.routers.{router}")._check_content_access
+    public = [
+        *(f"{folder}/a.png" for folder in (
+            "ai_images", "auth_backgrounds", "companies", "favicons", "landing", "logos",
+            "newsletter_avatars", "og_images", "previews", "square_logos", "thumbnails",
+        )),
+        *(f"{owner}/x_1/thumbnails/a.png" for owner in (
+            "boards", "communities", "folders", "paths", "playgrounds", "podcasts", "courses",
+        )),
+        "boards/board_1/media/a.png",
+    ]
+    for path in public:
+        assert await check(f"orgs/org_x/{path}", anonymous_user, MagicMock(), mock_request) is True, path
+
+    # Anything else stays closed until someone decides it is public.
+    refused = [
+        "exports/members.csv",
+        "exports/export_1/thumbnails/a.png",
+        "boards/board_1/exports/a.png",
+        "boards/board_1/a.png",
+        "logos",
+        "logos/",
+        "a.png",
+        # A case-insensitive disk opens the same file under these names.
+        "Live_Sessions/livesession_1/recordings/talk.mp4",
+        "live_sessions/livesession_1/Recordings/talk.mp4",
+    ]
+    for path in refused:
+        for user, code in ((anonymous_user, 401), (regular_user, 403)):
+            with pytest.raises(HTTPException) as exc:
+                await check(f"orgs/org_x/{path}", user, MagicMock(), mock_request)
+            assert exc.value.status_code == code, path
+
+
+@pytest.mark.parametrize(
+    "header, expected",
+    [("bytes=0-3", (0, 3)), ("bytes=4-", (4, 9)), ("bytes=-3", (7, 9)), ("bytes=2-99", (2, 9)),
+     ("bytes=a-b", (0, 9)), ("bytes=0-1,4-5", (0, 9)), ("bytes=-", (0, 9)), ("items=1", (0, 9))],
+)
+def test_stored_files_accept_any_range_header(header, expected):
+    from src.services.media.media_serve import _parse_range
+
+    assert _parse_range(header, 10) == expected

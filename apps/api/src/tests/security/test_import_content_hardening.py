@@ -116,7 +116,7 @@ class TestContentFileMimeHardening:
         # Org logos and thumbnails are legitimately SVG, so this one keeps its
         # real type and stays inline; the CSP is what makes that safe.
         response = await anon_client.get(
-            f"/content/orgs/{org.org_uuid}/branding/logo.svg"
+            f"/content/orgs/{org.org_uuid}/landing/logo.svg"
         )
 
         assert response.status_code == 200
@@ -133,7 +133,7 @@ class TestContentFileMimeHardening:
         self, anon_client, s3_stub, org, filename
     ):
         response = await anon_client.get(
-            f"/content/orgs/{org.org_uuid}/branding/{filename}"
+            f"/content/orgs/{org.org_uuid}/landing/{filename}"
         )
 
         # Anonymous access to org-level content is intentional; what must not
@@ -156,7 +156,7 @@ class TestContentFileMimeHardening:
         self, anon_client, s3_stub, org, filename, expected_mime
     ):
         response = await anon_client.get(
-            f"/content/orgs/{org.org_uuid}/branding/{filename}"
+            f"/content/orgs/{org.org_uuid}/landing/{filename}"
         )
 
         assert response.status_code == 200
@@ -167,7 +167,7 @@ class TestContentFileMimeHardening:
         self, anon_client, s3_stub, org
     ):
         response = await anon_client.get(
-            f"/content/orgs/{org.org_uuid}/branding/clip.mp4",
+            f"/content/orgs/{org.org_uuid}/landing/clip.mp4",
             headers={"range": "bytes=0-3"},
         )
 
@@ -176,10 +176,10 @@ class TestContentFileMimeHardening:
 
     async def test_head_mirrors_get_disposition(self, anon_client, s3_stub, org):
         html_head = await anon_client.head(
-            f"/content/orgs/{org.org_uuid}/branding/evil.html"
+            f"/content/orgs/{org.org_uuid}/landing/evil.html"
         )
         png_head = await anon_client.head(
-            f"/content/orgs/{org.org_uuid}/branding/thumb.png"
+            f"/content/orgs/{org.org_uuid}/landing/thumb.png"
         )
 
         assert html_head.headers["content-type"] == "application/octet-stream"
