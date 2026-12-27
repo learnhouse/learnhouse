@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from sqlalchemy import update
+from sqlalchemy import func, update
 from sqlmodel import select
 
 from src.db.course_embeddings import CourseEmbedding
@@ -53,6 +53,18 @@ def _later() -> str:
     return str(datetime.now() + timedelta(seconds=5))
 
 
+async def _put_course_date_back(db, course) -> None:
+    """Editing an activity also moves its course's date. Set it back to when
+    the course's own text was indexed, so only the activity is out of date.
+    The activity's index time won't do: it is stamped later, sometimes in the
+    next second, and the course would then count as edited."""
+    indexed = select(func.max(CourseEmbedding.update_date)).where(
+        CourseEmbedding.course_id == course.id, CourseEmbedding.activity_id.is_(None)
+    ).scalar_subquery()
+    await db.execute(update(Course).where(Course.id == course.id).values(update_date=indexed))
+    await db.commit()
+
+
 def _queued(rag_dispatch) -> dict[ContentRef, float]:
     # The backfill never lets a run transcribe (spend credits).
     assert all(c.args[2] is False for c in rag_dispatch.call_args_list)
@@ -94,6 +106,7 @@ class TestSweep:
         activity.update_date = _later()
         session.add(activity)
         await session.commit()
+        await _put_course_date_back(session, course)
 
         result = await scheduler.sweep(session)
 
@@ -157,10 +170,7 @@ class TestSweep:
         activity.update_date = indexed.replace(" ", "T")
         session.add(activity)
         await session.commit()
-        # Stamping the activity also moves its course's date; put that back so
-        # only the activity's comparison is under test.
-        await session.execute(update(Course).where(Course.id == course.id).values(update_date=indexed))
-        await session.commit()
+        await _put_course_date_back(session, course)
         assert (await scheduler.sweep(session)).queued == 0
 
     async def test_orgs_without_ai_search_are_skipped(self, session, org, course, chapter, rag_dispatch):
