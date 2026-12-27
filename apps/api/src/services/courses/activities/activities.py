@@ -24,6 +24,7 @@ from typing import Optional
 
 import json
 import logging
+import re
 
 from src.services.courses.activities.access import (
     redact_activity_for_reader,
@@ -502,6 +503,55 @@ def keep_server_owned_metadata(incoming: dict | None, current: dict | None) -> d
         else:
             merged.pop(key, None)
     return merged
+
+
+_CAPTION_CODE_RE = re.compile(r"^[A-Za-z0-9-]{2,20}$")
+
+
+def imported_activity_metadata(meta) -> dict | None:
+    """The ``extra_metadata`` of an activity in an import package.
+
+    The package carries the files our pipelines made (thumbnail, captions,
+    chapters, HLS), so their state is kept, but anyone can edit a package:
+    only finished states and names that stay inside the activity's own folder
+    come through, and never what a removed lesson is put back with.
+    """
+    from src.services.utils.hls_jobs import TERMINAL_STATUSES
+    from src.services.utils.upload_content import is_safe_file_name
+
+    if not isinstance(meta, dict):
+        return None
+    out = keep_server_owned_metadata(meta, None)
+
+    thumbnail = meta.get("thumbnail")
+    if isinstance(thumbnail, dict) and is_safe_file_name(thumbnail.get("filename")):
+        out["thumbnail"] = {"filename": thumbnail["filename"]}
+
+    captions = meta.get("captions")
+    if (isinstance(captions, dict) and captions.get("status") in ("ready", "partial")
+            and isinstance(captions.get("languages"), list)):
+        languages = [
+            lang for lang in captions["languages"]
+            if isinstance(lang, dict) and lang.get("status") == "ready"
+            and isinstance(lang.get("code"), str)
+            and _CAPTION_CODE_RE.match(lang["code"])
+        ]
+        if languages:
+            # Only the successful tracks of a partial job travel with the files.
+            out["captions"] = {**captions, "status": "ready", "languages": languages}
+
+    chapters = meta.get("chapters")
+    if isinstance(chapters, dict) and chapters.get("status") == "ready":
+        out["chapters"] = chapters
+
+    hls = meta.get("hls")
+    if isinstance(hls, dict) and hls.get("status") in TERMINAL_STATUSES:
+        out["hls"] = dict(hls)
+        storyboard = hls.get("thumbnails")
+        url = storyboard.get("url") if isinstance(storyboard, dict) else None
+        if not isinstance(url, str) or not all(is_safe_file_name(part) for part in url.split("/")):
+            out["hls"].pop("thumbnails", None)
+    return out
 
 
 async def update_activity(

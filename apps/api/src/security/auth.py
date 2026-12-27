@@ -670,6 +670,26 @@ async def get_current_user(
     return user
 
 
+# The platform console's routes. The second is its name before the rename,
+# still mounted for older builds (see the console's own router).
+_CONSOLE_PREFIXES = ("/api/v1/ee/backoffice", "/api/v1/ee/superadmin")
+
+
+def _refuse_outside_console(request: Request) -> None:
+    """403 for a staff token used anywhere but the platform console.
+
+    A staff token carries a role and scopes, and only the console's own
+    permission checks read them. On any other route it would count as the
+    staff member who made it, whatever the token was limited to.
+    """
+    path = request.url.path.rstrip("/")
+    if not any(path == prefix or path.startswith(f"{prefix}/") for prefix in _CONSOLE_PREFIXES):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff API tokens only work on the platform console's API",
+        )
+
+
 async def _resolve_current_user(
     request: Request,
     db_session: AsyncSession,
@@ -698,6 +718,7 @@ async def _resolve_current_user(
         from src.security.backoffice import ensure_ee_backoffice_surface
 
         ensure_ee_backoffice_surface()
+        _refuse_outside_console(request)
         token = auth_header[7:].strip()  # strip "Bearer "
         sa_user = await validate_backoffice_api_token(token, db_session)
         if sa_user:

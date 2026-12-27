@@ -201,12 +201,12 @@ def _clean_settings(raw: Optional[dict], current: dict) -> dict:
     return out
 
 
-def _clean_rules(raw: dict) -> dict:
+async def _clean_rules(db: AsyncSession, org_id: int, raw: dict) -> dict:
     """The rule set, normalized. Without smart groups it is passed on as it
     came: ``_gates_for`` refuses any that has conditions."""
     advanced = advanced_groups()
     if advanced is not None:
-        return advanced.validate_rules(raw)
+        return await advanced.validate_for_save(db, org_id, raw)
     return {"match": "all", "conditions": raw.get("conditions") or []}
 
 
@@ -223,7 +223,7 @@ async def _gates_for(db: AsyncSession, org_id: int, *, kind: Optional[str], rule
 async def create_group(request: Request, db: AsyncSession, user: Any, org_id: int, body: GroupCreateBody) -> dict:
     from src.services.users.usergroups import create_usergroup
 
-    clean_rules = _clean_rules(body.rules) if body.rules else None
+    clean_rules = await _clean_rules(db, org_id, body.rules) if body.rules else None
     await _gates_for(db, org_id, kind=body.kind, rules=clean_rules and clean_rules["conditions"],
                      parent=bool(body.parent_uuid), settings=None)
     parent = await load_group_by_uuid(db, org_id, body.parent_uuid) if body.parent_uuid else None
@@ -279,7 +279,7 @@ async def detail(request: Request, db: AsyncSession, user: Any, group_id: int) -
 async def update_settings(request: Request, db: AsyncSession, user: Any, group_id: int, body: GroupSettingsBody) -> dict:
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
-    clean_rules = _clean_rules(body.rules) if body.rules is not None else None
+    clean_rules = await _clean_rules(db, group.org_id, body.rules) if body.rules is not None else None
     settings = _clean_settings(body.settings, group_settings(group)) if body.settings is not None else None
     await _gates_for(db, group.org_id, kind=body.kind if body.kind != group.kind else None,
                      rules=clean_rules and clean_rules["conditions"], parent=bool(body.parent_uuid),

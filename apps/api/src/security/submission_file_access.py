@@ -201,6 +201,35 @@ def is_activity_thumbnail_file(parts: list[str]) -> bool:
     )
 
 
+# What anyone may open under an organization: its branding, and the pictures
+# shown on listings, sign-in pages, public pages and emails. A folder that isn't
+# listed is refused, so a new kind of upload stays private until it's added here.
+_PUBLIC_ORG_FOLDERS = frozenset({
+    "ai_images", "auth_backgrounds", "companies", "favicons", "landing", "logos",
+    "newsletter_avatars", "og_images", "previews", "square_logos", "thumbnails",
+})
+_PUBLIC_THUMBNAIL_OWNERS = frozenset({
+    "boards", "communities", "folders", "paths", "playgrounds", "podcasts",
+})
+
+
+def is_public_org_file(parts: list[str]) -> bool:
+    """True when the split path points at a file an organization shows to
+    everyone: ``orgs/{org}/{folder}/{file}``,
+    ``orgs/{org}/{resource}/{uuid}/thumbnails/{file}`` or a picture placed on a
+    board (``orgs/{org}/boards/{uuid}/media/{file}``). Course files have their
+    own rules and are not covered here."""
+    if not parts or parts[0] != "orgs" or not parts[-1]:
+        return False
+    if len(parts) == 4:
+        return parts[2] in _PUBLIC_ORG_FOLDERS
+    if len(parts) == 6:
+        if parts[4] == "thumbnails":
+            return parts[2] in _PUBLIC_THUMBNAIL_OWNERS
+        return parts[2] == "boards" and parts[4] == "media"
+    return False
+
+
 def is_solution_file(parts: list[str]) -> bool:
     """True when the split path points at an assignment model-answer file
     (``.../activities/{act}/assignments/{asgn}/solution/{file}``)."""

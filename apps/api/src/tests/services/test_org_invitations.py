@@ -107,7 +107,7 @@ async def test_send_with_role_groups_courses_note_and_expiry(world, mock_request
     assert audit.call_args.kwargs["details"]["role"] == "Instructor"
     assert quiet.hooks.await_args.kwargs["event_name"] == "user_invited_to_org"
     assert any(e["event_name"] == "user_invited" and e["properties"]["count"] == 2 for e in analytics_queue)
-    quiet.rate.assert_called_once_with(world.org.id, world.admin.id, 2)
+    quiet.rate.assert_called_once_with(world.org.id, world.admin.id, 2, trial_cap=None)
 
 
 async def test_inviting_again_refreshes_the_pending_invitation(world, mock_request, db, quiet):
@@ -341,7 +341,7 @@ async def test_bulk_resend_and_revoke(world, mock_request, db, quiet):
         world.admin,
     )
     assert [r["status"] for r in out["results"]] == ["resent", "email_failed", "skipped", "not_found"]
-    quiet.rate.assert_called_with(world.org.id, world.admin.id, 2)
+    quiet.rate.assert_called_with(world.org.id, world.admin.id, 2, trial_cap=None)
 
     with patch("src.services.orgs.invitations.service._revoke", AsyncMock(side_effect=HTTPException(status_code=403, detail="no"))):
         failed = await service.bulk_invitations(

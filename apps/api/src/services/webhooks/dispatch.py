@@ -344,7 +344,8 @@ async def _deliver_to_endpoint(
                 # SSRF guard: resolve DNS, verify all returned IPs are public,
                 # then after the request verify the peer we actually connected
                 # to was one of the approved IPs (defeats DNS rebinding).
-                validated_ips = resolve_and_validate_url(ep.url)
+                # The lookup blocks, so it runs in a thread.
+                validated_ips = await asyncio.to_thread(resolve_and_validate_url, ep.url)
 
                 # Streamed so the response body is capped as it arrives instead of
                 # being buffered whole before we truncate it to 500 bytes.

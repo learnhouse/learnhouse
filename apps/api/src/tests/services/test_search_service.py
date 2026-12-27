@@ -446,7 +446,8 @@ class TestSearchPaging:
 
 class TestFoldersWhereThereIsALibrary:
     """Folder results follow the folder listing: everyone sees public ones,
-    members those opened to them, admins and allowed tokens all of them."""
+    members those opened to them, admins and allowed tokens all of them. A
+    public folder kept out by one above it stays out."""
 
     async def test_folder_visibility(self, db, org, admin_user, regular_user, anonymous_user, mock_request):
         from sqlmodel import select
@@ -454,12 +455,19 @@ class TestFoldersWhereThereIsALibrary:
         from src.db.folders.folders import Folder
 
         now = str(datetime.now())
-        for uuid, public in (("folder_open", True), ("folder_mine", False), ("folder_closed", False)):
+        for uuid, public in (("folder_open", True), ("folder_mine", False), ("folder_closed", False), ("folder_below", True)):
             db.add(Folder(name=f"Notes {uuid}", folder_uuid=uuid, org_id=org.id, public=public, creation_date=now, update_date=now))
         await db.commit()
         library = SimpleNamespace(
             accessible_folder_ids_select=lambda org_id, user_id: select(Folder.id).where(Folder.folder_uuid != "folder_closed")
         )
+
+        below = (await db.execute(select(Folder.id).where(Folder.folder_uuid == "folder_below"))).scalars().one()
+        tree = SimpleNamespace(private_ids=lambda: {below}, blocked_ids=lambda groups, authored: {below})
+        media_access = SimpleNamespace(
+            load_folder_tree=AsyncMock(return_value=tree), viewer_folder_grants=AsyncMock(return_value=(set(), set()))
+        )
+        installed = {"ee.services.folders.folders": library, "ee.services.media.media_access": media_access}
 
         def token(**rights):
             return APITokenUser(id=9, org_id=org.id, token_name="t", created_by_user_id=1, rights=rights)
@@ -470,10 +478,10 @@ class TestFoldersWhereThereIsALibrary:
             results = await search_across_org(mock_request, user, org.slug, "Notes", db)
             return {f.folder_uuid.removeprefix("folder_") for f in results.folders}
 
-        with patch("src.core.ee_hooks.get_ee_module", new={"ee.services.folders.folders": library}.get):
+        with patch("src.core.ee_hooks.get_ee_module", new=installed.get):
             assert await found(anonymous_user) == {"open"}
             assert await found(regular_user) == {"open", "mine"}
-            assert await found(admin_user) == {"open", "mine", "closed"}
+            assert await found(admin_user) == {"open", "mine", "closed", "below"}
             assert await found(token(search=read)) == {"open"}
-            assert await found(token(search=read, folders=read, communities=read)) == {"open", "mine", "closed"}
+            assert await found(token(search=read, folders=read, communities=read)) == {"open", "mine", "closed", "below"}
         assert await found(admin_user) == set()

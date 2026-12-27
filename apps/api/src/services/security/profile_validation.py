@@ -25,8 +25,9 @@ _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 
 # URL / link-like patterns. We match generously; the goal is to deny links in
 # a display name, not to perfectly parse URLs. Any of these signals a link:
-#   - a scheme (http://, https://, ftp://, etc.)
-#   - a bare "www." host
+#   - a scheme (http://, https://, ftp://, etc.), with what follows it: taking
+#     out the scheme alone left a host mail apps turn back into a link
+#   - a bare "www." host, whole for the same reason
 #   - any dotted token immediately followed by a path ("evil.dev/x"); this is
 #     TLD-agnostic so new/obscure TLDs (.dev .ai .ly .to …) can't slip through
 #   - a "word.tld" with a plausible TLD (schemeless, pathless)
@@ -38,8 +39,8 @@ _CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f]")
 # signup answer cost about a second of CPU. A match that starts mid-run always
 # extends back to the run's start, so this finds exactly the same links.
 _URL_PATTERNS = [
-    re.compile(r"(?<![a-z0-9+.-])[0-9+.-]*+[a-z][a-z0-9+.-]*+://", re.IGNORECASE),
-    re.compile(r"\bwww\.", re.IGNORECASE),
+    re.compile(r"(?<![a-z0-9+.-])[0-9+.-]*+[a-z][a-z0-9+.-]*+://\S*", re.IGNORECASE),
+    re.compile(r"\bwww\.\S*", re.IGNORECASE),
     re.compile(r"(?<![a-z0-9-])[a-z0-9-]+\.[a-z]{2,24}/\S", re.IGNORECASE),
     re.compile(r"(?<![a-z0-9-])[a-z0-9-]+\.(?:com|net|org|io|ru|online|site|click|xyz|top|shop|app|link|info|biz|co|me|tv|cc|pro|store|live|dev|ai|ly|to|sh|gg|us|uk|de|fr|es|it|nl|pl|in|cn|jp|br|za|ua|by|kz)\b", re.IGNORECASE),
     # Obfuscated dot forms only: "evil[.]com", "evil(dot)com", "evil dot com".

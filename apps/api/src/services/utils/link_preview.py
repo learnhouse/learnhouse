@@ -97,9 +97,12 @@ async def _fetch_html(url: str) -> Optional[str]:
             # Resolve and check the exact value about to be requested, on every
             # hop including the first. Validating the initial URL further up and
             # only re-checking redirects here left the guard a loop iteration
-            # away from the request it protects.
+            # away from the request it protects. The lookup blocks, so it runs
+            # in a thread: a slow DNS server must not stop the event loop.
             try:
-                validated_ips = resolve_and_validate_url(current_url)
+                validated_ips = await asyncio.to_thread(
+                    resolve_and_validate_url, current_url
+                )
             except SSRFBlockedError:
                 # The guard's message names the resolved address; echoing it
                 # would turn this endpoint into an internal DNS oracle.

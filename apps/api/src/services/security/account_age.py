@@ -10,6 +10,9 @@ be at least ``FREE_TIER_MIN_AGE_DAYS`` old before the action is allowed.
 Design notes:
 - Paid orgs are exempt: the age gate only applies to the ``free`` plan, where
   signup is free and disposable. Upgrading lifts the gate immediately.
+- An org on the free trial carries a paid plan's name without paying. It skips
+  the wait, so a school can try the product from day one, but it can only email
+  ``TRIAL_INVITES_PER_DAY`` invitations a day at first (``trial_invite_cap``).
 - Non-SaaS deployments (self-hosted EE/OSS) skip the gate entirely; there is
   no free-tier abuse economics to defend against.
 - ``creation_date`` is persisted as ``str(datetime.now())`` (a naive,
@@ -19,7 +22,7 @@ Design notes:
   creation_date, so only genuinely new accounts are ever gated. Legacy rows
   with an empty/odd date are treated as old enough.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import HTTPException
@@ -37,6 +40,10 @@ from src.security.features_utils.usage import (
 # Minimum age (in days) for a free-tier account AND its org before gated
 # actions are allowed. Kept as a module constant so tests can monkeypatch it.
 FREE_TIER_MIN_AGE_DAYS = 7
+
+# Invitation emails a day for an org in the first ``FREE_TIER_MIN_AGE_DAYS``
+# days of its free trial, per org and per person across their trial orgs.
+TRIAL_INVITES_PER_DAY = 10
 
 
 def parse_creation_date(raw: Optional[str]) -> Optional[datetime]:
@@ -85,14 +92,15 @@ async def is_free_tier_age_gated(
     are younger than ``min_age_days`` and would block a gated free-tier action.
 
     Returns an empty list when the action should be allowed, i.e. the org is
-    on a paid plan, the deployment is non-SaaS, or both the org and account are
-    old enough (or have unparseable/legacy dates that fail open).
+    on a paid plan or its trial, the deployment is non-SaaS, or both the org
+    and account are old enough (or have unparseable/legacy dates that fail
+    open).
     """
     # Self-hosted EE/OSS: no free-tier abuse economics, skip the gate.
     if _is_non_saas():
         return []
 
-    # Paid orgs are exempt.
+    # Paid orgs are exempt, and so are trials: ``trial_invite_cap`` limits those.
     org_config = await _get_org_config(org_id, db_session)
     if org_config is not None and _get_org_plan(org_config) not in ("free",):
         return []
@@ -116,6 +124,32 @@ async def is_free_tier_age_gated(
     if user_age is not None and user_age < min_age_days:
         too_new.append("account")
     return too_new
+
+
+async def trial_invite_cap(org_id: int, db_session: AsyncSession) -> Optional[int]:
+    """How many invitations a day an org may email while its free trial is new,
+    or ``None`` when only the normal limits apply: the org pays, its trial is
+    past the first ``FREE_TIER_MIN_AGE_DAYS`` days or over, or the deployment is
+    non-SaaS. Buying any plan settles the trial, which lifts the cap at once."""
+    if _is_non_saas():
+        return None
+
+    from src.services.plans.trial import get_active_trial
+
+    trial = await get_active_trial(db_session, org_id)
+    if trial is None:
+        return None
+    # A plan other than the trial's was set without settling the trial.
+    org_config = await _get_org_config(org_id, db_session)
+    if org_config is not None and _get_org_plan(org_config) != trial.plan:
+        return None
+
+    started = trial.started_at
+    if started.tzinfo is None:
+        started = started.replace(tzinfo=timezone.utc)
+    if datetime.now(timezone.utc) - started >= timedelta(days=FREE_TIER_MIN_AGE_DAYS):
+        return None
+    return TRIAL_INVITES_PER_DAY
 
 
 async def enforce_free_tier_age_gate(

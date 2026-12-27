@@ -564,6 +564,18 @@ def no_legacy_link_markers():
 
 
 @pytest.fixture(autouse=True)
+def no_session_revocation_redis():
+    """Keep the sign-out list off any real Redis.
+
+    The in-memory test database reuses user ids, so a local Redis would sign
+    out another test's user, and the developer's own local account. Tests of
+    the list patch the client themselves.
+    """
+    with patch("src.security.auth._get_revocation_redis_client", return_value=None):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def no_org_config_redis():
     """Keep the cross-request org config cache off any real Redis.
 

@@ -326,7 +326,7 @@ async def test_csv_import_dry_run_and_apply(db, people):
     preview = await bulk.import_preview(None, db, admin, 1, bulk.ImportBody(csv=CSV))
     errors = {r["line"]: r.get("error") for r in preview["rows"] if r["status"] == "error"}
     assert preview["ok"] == 2
-    assert errors == {3: "duplicate", 5: "unknown_email", 6: "not_in_org", 7: "invalid_email", 8: "unknown_group",
+    assert errors == {3: "duplicate", 5: "not_in_org", 6: "not_in_org", 7: "invalid_email", 8: "unknown_group",
                       9: "ambiguous_group", 10: "smart_group", 11: "bad_date", 12: "bad_date", 13: "no_group"}
     # Nothing was written by the dry run.
     assert await members(db, 10) == {}

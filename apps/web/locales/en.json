@@ -449,6 +449,7 @@
     "about": "About",
     "present": "Present",
     "made_with": "Made with",
+    "modified_build": "modified",
     "something_went_wrong": "Something went wrong",
     "something_wrong_happened": "Something wrong happened",
     "error_request": "An error occurred while processing your request",
@@ -697,7 +698,8 @@
       "invite_required": "You need an invite to join this organization.",
       "invite_email_mismatch": "This invitation was sent to a different email address. Sign in with that address to accept it.",
       "invite_email_mismatch_hint": "This invitation was sent to {{email}}. Sign in with that Google account to accept it.",
-      "invite_verify_email": "Verify your email address first, then open this invitation again."
+      "invite_verify_email": "Verify your email address first, then open this invitation again.",
+      "invite_set_password": "This account's password was chosen by an organization. Choose your own with \"Forgot password\", then open this invitation again."
     },
     "sso_errors": {
       "access_denied": "Access was denied. You may have declined the login request or don't have permission to access this application.",
@@ -7284,6 +7286,7 @@
         "watermark_label": "\"Made with LearnHouse\" watermark",
         "watermark_desc": "Show the LearnHouse branding watermark on your organization pages",
         "watermark_free_plan": "Watermark is always shown on the free plan",
+        "watermark_community": "Watermark is always shown on the community edition",
         "watermark_opt_in": "Hidden on your plan. Turn it on to show the badge on your organization pages."
       },
       "images": {
@@ -33088,6 +33091,11 @@
       "voided": "Voided",
       "load_more": "Load more"
     }
+  },
+  "rich_text": {
+    "code": "Code",
+    "link": "Link",
+    "math": "Math (LaTeX)"
   },
   "emoji_picker": {
     "title": "Emojis",

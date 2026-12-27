@@ -33,6 +33,11 @@
    skips them. Scan them explicitly. */
 @source '../ee';
 
+/* Unused by any rule: comments don't survive the build, this does. */
+:root {
+  --learnhouse-copyright: '© 2022–present LearnHouse, Inc.';
+}
+
 
 /* `dark:` follows the user's manual choice, never prefers-color-scheme. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));

@@ -36,6 +36,18 @@ def _safe_content_path(*parts: str) -> str:
     return full_real
 
 
+def is_safe_file_name(name) -> bool:
+    """A single path component: no separators, traversal or NUL."""
+    return (
+        isinstance(name, str)
+        and bool(name)
+        and "/" not in name
+        and "\\" not in name
+        and "\x00" not in name
+        and name not in (".", "..")
+    )
+
+
 def _write_body(dest: BinaryIO, body: Union[bytes, BinaryIO]) -> None:
     if isinstance(body, (bytes, bytearray)):
         dest.write(body)

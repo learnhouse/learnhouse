@@ -100,7 +100,7 @@ function QuizBlockComponent(props: any) {
             onGenerate={() => setAiOpen(aiKey, true)}
           />
         ) : (
-          <QuizPlayer questions={questions} settings={settings} />
+          <QuizPlayer questions={questions} settings={settings} quizId={props.node.attrs.quizId} activityUuid={activityUuid} />
         )}
         {isEditable && showAI && (
           <AIQuizGeneratorModal

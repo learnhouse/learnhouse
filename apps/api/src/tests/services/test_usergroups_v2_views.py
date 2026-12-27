@@ -456,7 +456,7 @@ def advanced():
         return user.id == 3 and group.id == 10 and capability != "post"
 
     module = SimpleNamespace(
-        validate_rules=lambda raw: {"match": "any", "conditions": raw["conditions"]},
+        validate_for_save=AsyncMock(side_effect=lambda _db, _org_id, raw: {"match": "any", "conditions": raw["conditions"]}),
         set_parent=AsyncMock(side_effect=set_parent), manager_can=manager_can,
         managed_group_ids=AsyncMock(return_value={10}), rule_members=AsyncMock(return_value=None),
         sync_nesting=AsyncMock(), refresh_ancestors=AsyncMock(), recompute_inherited=AsyncMock(return_value=(set(), set())),

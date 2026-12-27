@@ -1,3 +1,4 @@
+// LearnHouse, © 2022–present LearnHouse, Inc. AGPL-3.0.
 import 'dotenv/config'
 import Redis from 'ioredis'
 import { createActivityKind } from './activityKind.js'

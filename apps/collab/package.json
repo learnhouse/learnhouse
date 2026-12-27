@@ -2,6 +2,7 @@
   "name": "@learnhouse/collab",
   "version": "2.0.1",
   "private": true,
+  "license": "AGPL-3.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",

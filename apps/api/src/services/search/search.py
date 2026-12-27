@@ -334,24 +334,34 @@ async def search_across_org(
 
     # ── Folders ──────────────────────────────────────────────────────────────
     library = get_ee_module("ee.services.folders.folders")  # The library is EE-only
+    media_access = get_ee_module("ee.services.media.media_access")
     folders_q = (
         select(Folder)
         .where(Folder.org_id == org.id)
         .where(_ilike_terms([Folder.name, Folder.description], patterns))
         .order_by(Folder.name, Folder.id)
     )
-    if library is None:
+    if library is None or media_access is None:
         folders_q = folders_q.where(sa_false())
     elif only_public or (
         is_token and not token_has_right(current_user, "folders", "action_read")
     ):
         folders_q = folders_q.where(Folder.public == sa_true())
+        # A folder's rules reach everything below it: a public folder inside a
+        # private one is private.
+        hidden_folders = (await media_access.load_folder_tree(db_session, org.id)).private_ids()
+        if hidden_folders:
+            folders_q = folders_q.where(Folder.id.not_in(hidden_folders))  # type: ignore[union-attr]
     elif not is_token and not await is_org_admin(acting_user_id, org.id, db_session):
         # Same visibility as the folder listing: UserGroup-restricted folders
         # only for members of a linked group (or active authors).
         folders_q = folders_q.where(
             Folder.id.in_(library.accessible_folder_ids_select(org.id, acting_user_id))  # type: ignore[union-attr]
         )
+        groups, authored_folders = await media_access.viewer_folder_grants(db_session, acting_user_id)
+        hidden_folders = (await media_access.load_folder_tree(db_session, org.id)).blocked_ids(groups, authored_folders)
+        if hidden_folders:
+            folders_q = folders_q.where(Folder.id.not_in(hidden_folders))  # type: ignore[union-attr]
     folders, total_folders = await _paginate_and_count(
         db_session, folders_q, page, limit
     )
