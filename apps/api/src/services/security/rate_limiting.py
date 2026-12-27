@@ -344,32 +344,45 @@ INVITE_USER_MAX_PER_DAY = 100
 INVITE_RATE_LIMIT_WINDOW_SECONDS = 24 * 60 * 60
 
 
-def check_invite_rate_limit(org_id: int, user_id: int, count: int = 1) -> Tuple[bool, int]:
+def _invite_buckets(org_id: int, user_id: int, trial_cap: Optional[int]) -> list[Tuple[str, int]]:
+    """The ``(redis key, ceiling)`` pairs an invite send counts against. A new
+    trial org gets the lower ceiling, plus a bucket for the person across all
+    their trial orgs, so opening more trials doesn't raise it."""
+    org_ceiling = INVITE_ORG_MAX_PER_DAY if trial_cap is None else min(trial_cap, INVITE_ORG_MAX_PER_DAY)
+    buckets = [
+        (f"rate_limit:invite_send:org:{org_id}", org_ceiling),
+        (f"rate_limit:invite_send:user:{user_id}", INVITE_USER_MAX_PER_DAY),
+    ]
+    if trial_cap is not None:
+        buckets.append((f"rate_limit:invite_send:trial_user:{user_id}", trial_cap))
+    return buckets
+
+
+def check_invite_rate_limit(
+    org_id: int, user_id: int, count: int = 1, trial_cap: Optional[int] = None
+) -> Tuple[bool, int]:
     """Per-org AND per-user daily rate limit for outbound invite emails.
 
     Invites relay attacker-controlled content to arbitrary addresses through
     the shared email sender, so an unbounded batch endpoint is a spam/phishing
     amplifier (and can exhaust the provider's daily quota, taking down all
     platform email). ``count`` reserves the given number of invites atomically
-    so a single large batch cannot overshoot the window ceiling.
+    so a single large batch cannot overshoot the window ceiling. ``trial_cap``
+    is the lower daily ceiling of a new trial org (``trial_invite_cap``).
 
     Returns ``(is_allowed, retry_after_seconds)``; ``retry_after`` reflects
     whichever bucket denied the request.
     """
     r = get_redis_connection()
-    for key, ceiling in (
-        (f"invite_send:org:{org_id}", INVITE_ORG_MAX_PER_DAY),
-        (f"invite_send:user:{user_id}", INVITE_USER_MAX_PER_DAY),
-    ):
-        rate_key = f"rate_limit:{key}"
+    buckets = _invite_buckets(org_id, user_id, trial_cap)
+    for rate_key, ceiling in buckets:
         current = r.get(rate_key)
         current = int(current) if current is not None else 0
         if current + count > ceiling:
             ttl = r.ttl(rate_key)
             return False, ttl if ttl and ttl > 0 else INVITE_RATE_LIMIT_WINDOW_SECONDS
-    # Reserve capacity in both buckets, asserting the window TTL on creation.
-    for key in (f"invite_send:org:{org_id}", f"invite_send:user:{user_id}"):
-        rate_key = f"rate_limit:{key}"
+    # Reserve capacity in every bucket, asserting the window TTL on creation.
+    for rate_key, _ceiling in buckets:
         new_val = r.incrby(rate_key, count)
         ttl = r.ttl(rate_key)
         if new_val == count or ttl is None or ttl < 0:
@@ -377,20 +390,55 @@ def check_invite_rate_limit(org_id: int, user_id: int, count: int = 1) -> Tuple[
     return True, INVITE_RATE_LIMIT_WINDOW_SECONDS
 
 
-def enforce_invite_rate_limit(org_id: int, user_id: int, count: int = 1) -> None:
-    """Raise HTTP 429 (``RATE_LIMITED``) if sending ``count`` invites would
-    exceed the per-org or per-user daily ceiling."""
-    is_allowed, retry_after = check_invite_rate_limit(org_id, user_id, count)
-    if not is_allowed:
-        raise HTTPException(
-            status_code=429,
-            detail={
-                "code": "RATE_LIMITED",
-                "message": "Invite limit reached. Please try again later.",
-                "retry_after": retry_after,
-            },
-            headers={"Retry-After": str(retry_after)},
-        )
+def release_invites(org_id: int, user_id: int, count: int = 1, trial_cap: Optional[int] = None) -> None:
+    """Give back ``count`` reserved invites that were refused before sending."""
+    r = get_redis_connection()
+    for rate_key, _ceiling in _invite_buckets(org_id, user_id, trial_cap):
+        # A window that just ended has nothing to give back.
+        if int(r.get(rate_key) or 0) >= count:
+            r.incrby(rate_key, -count)
+
+
+def _invites_left(org_id: int, user_id: int, trial_cap: Optional[int]) -> int:
+    """How many more invites could be sent right now."""
+    r = get_redis_connection()
+    return max(0, min(
+        ceiling - int(r.get(rate_key) or 0)
+        for rate_key, ceiling in _invite_buckets(org_id, user_id, trial_cap)
+    ))
+
+
+def enforce_invite_rate_limit(
+    org_id: int, user_id: int, count: int = 1, trial_cap: Optional[int] = None
+) -> None:
+    """Raise HTTP 429 if sending ``count`` invites would exceed the per-org or
+    per-user daily ceiling: ``TRIAL_INVITE_LIMIT`` for a new trial org
+    (``trial_cap``), which says how many are left, else ``RATE_LIMITED``. The
+    trial's answer offers a plan, so it is only given when a plan would help."""
+    is_allowed, retry_after = check_invite_rate_limit(org_id, user_id, count, trial_cap)
+    if is_allowed:
+        return
+    detail = {
+        "code": "RATE_LIMITED",
+        "message": "Invite limit reached. Please try again later.",
+        "retry_after": retry_after,
+    }
+    if trial_cap is not None and count <= _invites_left(org_id, user_id, None):
+        from src.services.security.account_age import FREE_TIER_MIN_AGE_DAYS
+
+        left = _invites_left(org_id, user_id, trial_cap)
+        detail = {
+            "code": "TRIAL_INVITE_LIMIT",
+            "message": (
+                f"You can send {trial_cap} invitations a day during the first "
+                f"{FREE_TIER_MIN_AGE_DAYS} days of a free trial, and you have {left} left "
+                f"for now. Choose a plan to lift this limit."
+            ),
+            "retry_after": retry_after,
+            "max_per_day": trial_cap,
+            "remaining": left,
+        }
+    raise HTTPException(status_code=429, detail=detail, headers={"Retry-After": str(retry_after)})
 
 
 def check_search_rate_limit(user_id: int) -> Tuple[bool, int]:

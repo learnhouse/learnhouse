@@ -183,6 +183,12 @@ async def send_invite_email(
     db_session=None,
     invite_link_token: str | None = None,
 ):
+    """Email an invitation outside ``services/orgs/invitations``. It counts
+    against the same daily limits (429 when over)."""
+    from src.services.orgs.invitations.service import reserve_sends
+
+    await reserve_sends(db_session, org.id, user.id, 1)
+
     invite_code = None
 
     # Look up the invite code from Redis if a UUID was provided
