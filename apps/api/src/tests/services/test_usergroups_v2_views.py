@@ -148,6 +148,21 @@ async def test_group_email_flag_needs_the_enterprise_newsletter(db):
         assert (await groups.features(db, 1))["email"] is False
 
 
+async def test_unknown_signup_field_refused_before_preview_or_save(db, world):
+    admin = world["admin"]
+    rules = {"conditions": [{"type": "signup_field", "key": "campus", "value": "north"}]}
+    with pytest.raises(HTTPException) as preview:
+        await groups.preview_rules(None, db, admin, 1, rules)
+    with pytest.raises(HTTPException) as create:
+        await groups.create_group(None, db, admin, 1, groups.GroupCreateBody(name="New", kind="smart", rules=rules))
+    with pytest.raises(HTTPException) as update:
+        await groups.update_settings(None, db, admin, 10, groups.GroupSettingsBody(name="Changed", rules=rules))
+    for exc in (preview, create, update):
+        assert exc.value.status_code == 422 and "campus" in exc.value.detail
+    assert (await db.execute(select(UserGroup).where(UserGroup.name == "New"))).first() is None
+    assert world["a"].name == "Group A"
+
+
 async def test_rule_preview_and_options(db, world):
     admin = world["admin"]
     out = await groups.preview_rules(None, db, admin, 1, {"conditions": [{"type": "email_domain", "values": ["school.edu"]}]}, 10)

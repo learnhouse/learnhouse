@@ -11,6 +11,9 @@ export function generateDockerCompose(config: SetupConfig, appImage?: string): s
   const useLocalDb = !config.useExternalDb
   const useLocalRedis = !config.useExternalRedis
 
+  // No process in the container can gain privileges its parent did not have
+  const securityOpt = '    security_opt:\n      - no-new-privileges:true'
+
   const deps: string[] = []
   if (useLocalDb) deps.push('      db:\n        condition: service_healthy')
   if (useLocalRedis) deps.push('      redis:\n        condition: service_healthy')
@@ -25,6 +28,7 @@ export function generateDockerCompose(config: SetupConfig, appImage?: string): s
     image: ${CADDY_IMAGE}
     container_name: learnhouse-caddy-${id}
     restart: unless-stopped
+${securityOpt}
     ports:
       - "80:80"
       - "\${HTTP_PORT:-443}:443"
@@ -49,6 +53,7 @@ export function generateDockerCompose(config: SetupConfig, appImage?: string): s
     image: ${NGINX_IMAGE}
     container_name: learnhouse-nginx-${id}
     restart: unless-stopped
+${securityOpt}
     ports:
       - "\${HTTP_PORT:-80}:80"
     volumes:
@@ -75,6 +80,7 @@ export function generateDockerCompose(config: SetupConfig, appImage?: string): s
     image: ${SOCAT_IMAGE}
     container_name: learnhouse-ssr-fwd-${id}
     restart: unless-stopped
+${securityOpt}
     network_mode: "service:learnhouse-app"
     command: TCP-LISTEN:${config.httpPort},fork,reuseaddr TCP:localhost:80
     depends_on:
@@ -90,11 +96,11 @@ export function generateDockerCompose(config: SetupConfig, appImage?: string): s
     image: ${dbImage}
     container_name: learnhouse-db-${id}
     restart: unless-stopped
-    env_file:
-      - .env
+${securityOpt}
+    # Only what the database needs. The app's other secrets in .env stay out.
     environment:
       - POSTGRES_USER=\${POSTGRES_USER:-learnhouse}
-      - POSTGRES_PASSWORD=\${POSTGRES_PASSWORD:-learnhouse}
+      - POSTGRES_PASSWORD=\${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is missing from .env}
       - POSTGRES_DB=\${POSTGRES_DB:-learnhouse}
     volumes:
       - learnhouse_db_data_${id}:/var/lib/postgresql/data
@@ -114,6 +120,7 @@ export function generateDockerCompose(config: SetupConfig, appImage?: string): s
     image: ${REDIS_IMAGE}
     container_name: learnhouse-redis-${id}
     restart: unless-stopped
+${securityOpt}
     command: redis-server --appendonly yes
     volumes:
       - learnhouse_redis_data_${id}:/data
@@ -152,6 +159,7 @@ services:
     image: ${image}
     container_name: learnhouse-app-${id}
     restart: unless-stopped
+${securityOpt}
     env_file:
       - .env
     environment:

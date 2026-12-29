@@ -84,6 +84,11 @@ def test_strip_urls_removes_links_and_control_chars():
     assert "\r" not in scrubbed and "\n" not in scrubbed
 
 
+@pytest.mark.parametrize("value", ["Coach https://evil.example/login", "Coach www.evil.example", "Coach HTTPS://evil.zone"])
+def test_strip_urls_takes_the_host_with_the_scheme(value):
+    assert strip_urls(value) == "Coach"
+
+
 def test_sanitize_display_name_falls_back_when_empty_after_scrub():
     assert sanitize_display_name("platf-yndx.online") == "A LearnHouse user"
     assert sanitize_display_name("platf-yndx.online", fallback="Someone") == "Someone"

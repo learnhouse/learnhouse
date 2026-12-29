@@ -462,6 +462,29 @@ async def _index_backfill(org_slug: str, course_uuid: str, inline: bool, transcr
 
 
 @cli.command()
+def backfill_signup_answers():
+    """Copy signup answers given while an upgrade was rolling out.
+
+    Answers are kept per organization since the upgrade that added
+    ``org_signup_answers``; its migration copied the ones that existed. Run
+    this once when every server is on the new version, to pick up people who
+    signed up on the old one in between. People already handled are skipped.
+    """
+    from alembic.script import ScriptDirectory
+
+    from src.core.migrations import alembic_config
+
+    migration = ScriptDirectory.from_config(alembic_config()).get_revision("s1g4n7a2w5r8").module
+    engine = create_engine(sync_database_url())
+    try:
+        with engine.begin() as connection:
+            result = migration.copy_answers(connection)
+    finally:
+        engine.dispose()
+    print(f"Signup answers backfill done. people={result['people']} copied={result['copied']}")
+
+
+@cli.command()
 def compute_active_user_overage(
     year: Annotated[int, typer.Option(help="Calendar year (UTC), e.g. 2026")] = 0,
     month: Annotated[int, typer.Option(help="Calendar month 1-12 (UTC)")] = 0,

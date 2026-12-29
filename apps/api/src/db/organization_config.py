@@ -434,7 +434,7 @@ SIGNUP_PEOPLE_FIELD_TYPES: dict[str, tuple[str, ...]] = {
 class SignupFieldItem(BaseModel):
     """One admin-defined field shown on the org's signup form.
 
-    Answers are stored on the user's ``extra_metadata`` JSON under ``key``.
+    Answers are stored per organization (``org_signup_answers``) under ``key``.
 
     ``key`` is the JSON key and must stay stable: renaming it orphans every
     answer already collected, so the admin UI locks it after creation.

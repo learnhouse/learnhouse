@@ -7,7 +7,7 @@ Replaces the StaticFiles mount for S3 deployments.
 SECURITY:
 - Activity content (videos, PDFs, blocks) for non-public courses requires auth
 - Course-level metadata (thumbnails) is always public (shown in listings)
-- Org-level content (logos, branding) is always public
+- Org-level content (logos, branding) is public for the listed folders only
 - Podcast episode content for non-public podcasts requires auth
 """
 
@@ -34,6 +34,7 @@ from src.security.submission_file_access import (
     enforce_solution_file_access,
     enforce_submission_file_access,
     is_activity_thumbnail_file,
+    is_public_org_file,
     is_solution_file,
     is_submission_file,
     split_content_path,
@@ -249,7 +250,10 @@ async def _check_content_access(
     - orgs/{uuid}/courses/{uuid}/{file}                → course metadata (public)
     - orgs/{uuid}/courses/{uuid}/{other}/...           → denied (e.g. SCORM)
     - orgs/{uuid}/podcasts/{uuid}/episodes/{uuid}/...  → check podcast access
-    - orgs/{uuid}/...                                  → org-level (public)
+    - orgs/{uuid}/live_sessions/{uuid}/recordings/...  → check session access
+    - orgs/{uuid}/{logos, landing, ...}/{file}         → org-level (public)
+    - orgs/{uuid}/{boards, paths, ...}/{uuid}/thumbnails/{file} → public
+    - anything else                                    → denied
     """
     parts = split_content_path(file_path)
 
@@ -307,6 +311,16 @@ async def _check_content_access(
         )
         return False
 
+    # Live session recordings: for whoever may open the session, or the lesson
+    # that replays it.
+    if len(parts) >= 5 and parts[0] == 'orgs' and parts[2] == 'live_sessions' and parts[4] == 'recordings':
+        if len(parts) != 6:
+            raise HTTPException(status_code=404, detail="File not found")
+        from src.core.ee_hooks import require_ee_live_recording_access
+
+        await require_ee_live_recording_access(request, db_session, current_user, parts[3], parts[5])
+        return False
+
     # Library media content: enforce the media's (folder-aware) access. Closes
     # the legacy hole where orgs/{}/media/... fell through to the public branch.
     if len(parts) >= 4 and parts[0] == 'orgs' and parts[2] == 'media':
@@ -330,8 +344,8 @@ async def _check_content_access(
             raise HTTPException(status_code=403, detail="Access denied")
         return True
 
-    # Course metadata (thumbnails, etc.) and org-level content: always public
-    if len(parts) >= 2 and parts[0] == 'orgs':
+    # Org-level content shown to everyone. Any other folder is refused below.
+    if is_public_org_file(parts):
         return True
 
     # User content (avatars, profile images): always public

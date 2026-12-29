@@ -1,8 +1,8 @@
 """Org-defined custom signup fields.
 
 An organization can declare extra fields to collect on its signup form. The
-answers are stored on the user's ``extra_metadata`` JSON, keyed by each field's
-``key``.
+answers are kept per organization (``signup_answers.py``), keyed by each field's
+``key``: two organizations asking under the same key each get their own answer.
 
 SECURITY (why the server builds the stored dict itself):
 
@@ -10,7 +10,7 @@ SECURITY (why the server builds the stored dict itself):
 endpoints are public. If the submitted blob were written straight through, an
 anonymous caller could persist arbitrary JSON of arbitrary size on a user row.
 So the signup path never trusts ``extra_metadata``: it is stripped, and this
-module rebuilds the dict from the org's declared fields alone. A key the org did
+module builds the answers from the org's declared fields alone. A key the org did
 not declare is dropped rather than rejected, so a stale cached form does not
 break signup for a real user.
 
@@ -186,7 +186,7 @@ def validate_signup_field_values(
     submitted: Optional[dict],
     enforce_required: bool = True,
 ) -> dict:
-    """Build the ``extra_metadata`` dict for a signup from declared fields only.
+    """Build the answers to store for a signup from declared fields only.
 
     Raises HTTP 400 when a required field is missing or a value fails its type's
     rules. Keys the org did not declare are ignored.
@@ -278,18 +278,23 @@ async def complete_signup_fields_for_user(
 
     Values go through the same validation as signup, so this endpoint is not a
     way around it. Existing answers are merged, not replaced, so a partial
-    submission cannot wipe what is already stored.
+    submission cannot wipe what is already stored. Only this org's answers are
+    read, written and returned.
     """
-    from sqlalchemy.orm.attributes import flag_modified
     from sqlmodel import select
 
     from src.db.users import User
+    from src.services.orgs.signup_answers import get_member_answers, save_answers
 
     fields = await get_org_signup_fields(org_id, db_session)
     if not fields:
         return {}
 
-    values = validate_signup_field_values(fields, submitted)
+    # The form only shows what is missing, so only that and what was sent is
+    # checked: the other answers are already here and stay as they are.
+    known = await get_member_answers(org_id, user_id, db_session, fields)
+    asked = {f.key for f in missing_required_fields(fields, known)} | set(submitted or {})
+    values = validate_signup_field_values([f for f in fields if f.key in asked], submitted)
 
     user = (
         await db_session.execute(select(User).where(User.id == user_id))
@@ -297,20 +302,12 @@ async def complete_signup_fields_for_user(
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
 
-    merged = dict(user.extra_metadata or {})
-    merged.update(values)
-    user.extra_metadata = merged
-    # extra_metadata is a JSON column reassigned in place; without this the ORM
-    # can miss the change (same reason the video service flags it).
-    flag_modified(user, "extra_metadata")
-
-    db_session.add(user)
+    stored = await save_answers(org_id, user_id, values, db_session)
     await db_session.commit()
-    await db_session.refresh(user)
 
     # Mapped answers also go to the member's people data (EE).
     from src.core.ee_hooks import sync_ee_signup_answers
 
     await sync_ee_signup_answers(org_id, user_id, db_session, actor=user)
 
-    return merged
+    return stored

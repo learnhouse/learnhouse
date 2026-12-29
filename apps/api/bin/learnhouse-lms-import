@@ -5,4 +5,18 @@ set -e
 here="$(dirname "$(readlink -f "$0")")"
 api_dir="$(dirname "$here")"
 export PYTHONPATH="$api_dir${PYTHONPATH:+:$PYTHONPATH}"
-exec "$api_dir/.venv/bin/python" -m src.services.courses.lms_import "$@"
+
+# In the all-in-one image `docker exec` is root. An export is a file someone
+# else made, so read it as the app's user. The API image already runs as it.
+as_app=""
+if [ "$(id -u)" = 0 ] && command -v run-as-learnhouse > /dev/null; then
+    as_app=run-as-learnhouse
+    for arg in "$@"; do
+        if [ -e "$arg" ] && ! $as_app test -r "$arg"; then
+            echo "learnhouse-lms-import: cannot read $arg. In the container, run: chmod -R a+rX '$arg'" >&2
+            exit 1
+        fi
+    done
+fi
+
+exec $as_app "$api_dir/.venv/bin/python" -m src.services.courses.lms_import "$@"

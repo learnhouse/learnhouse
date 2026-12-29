@@ -101,6 +101,12 @@ Set `LEARNHOUSE_AUTO_MIGRATE=false` in your `.env` if you prefer to run migratio
 
 Early LearnHouse installs created their schema with SQLAlchemy's `create_all`, without Alembic tracking. `learnhouse update` stamps them at the version they were running before applying any migration, so only the new changes run. An install updated another way gets its missing tables and columns added by the API on its first start, as described above.
 
+That start adds tables without copying data into them. If you use custom signup fields, copy the answers members already gave to their organization. The command only adds what is missing, so running it twice is safe:
+
+```bash
+docker compose exec learnhouse-app sh -c "cd /app/api && uv run python cli.py backfill-signup-answers"
+```
+
 ## When an Update Fails
 
 `update` never leaves the site down on purpose:

@@ -27,6 +27,13 @@ const PSQL_RESTORE =
   'PGOPTIONS=--client-min-messages=warning psql -q -U "${POSTGRES_USER:-learnhouse}" -d "${POSTGRES_DB:-learnhouse}" ' +
   '-v ON_ERROR_STOP=1 --single-transaction ' +
   '-c "DROP SCHEMA IF EXISTS public CASCADE" -c "CREATE SCHEMA public" -f -'
+// `docker exec` is root in the Community image, but the app runs as another
+// user there: unpack as that user, or it could not change the restored files.
+// Images without the helper run the app as the user `docker exec` gives.
+export const CONTENT_RESTORE =
+  'set -- tar -C "$1" -xf -; ' +
+  'if command -v run-as-learnhouse > /dev/null; then set -- run-as-learnhouse "$@"; fi; ' +
+  'exec "$@"'
 
 interface BackupMeta {
   cliVersion: string
@@ -333,7 +340,7 @@ export async function restoreBackup(archivePath: string, options: RestoreOptions
         const s3 = p.spinner()
         s3.start('Restoring uploaded content')
         try {
-          dockerExecFromFile(app, ['tar', '-C', layout.contentPath, '-xf', '-'], contentTar)
+          dockerExecFromFile(app, ['sh', '-c', CONTENT_RESTORE, 'sh', layout.contentPath], contentTar)
           s3.stop('Uploaded content restored')
         } catch (err) {
           contentMissing = true

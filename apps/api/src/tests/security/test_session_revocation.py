@@ -26,6 +26,10 @@ class _FakeRedis:
         return self.store.get(key)
 
 
+# The suite keeps the real one off (see conftest); these tests are about it.
+_real_client = auth_module._get_revocation_redis_client
+
+
 def _patch_redis(fake):
     return patch.object(auth_module, "_get_revocation_redis_client", return_value=fake)
 
@@ -37,14 +41,14 @@ def _patch_redis(fake):
 def test_get_revocation_redis_client_returns_none_when_no_url():
     import src.core.redis as core_redis
     with patch.object(core_redis, "get_redis_client", return_value=None):
-        assert auth_module._get_revocation_redis_client() is None
+        assert _real_client() is None
 
 
 def test_get_revocation_redis_client_returns_client_when_configured():
     fake_client = MagicMock()
     import src.core.redis as core_redis
     with patch.object(core_redis, "get_redis_client", return_value=fake_client):
-        client = auth_module._get_revocation_redis_client()
+        client = _real_client()
         # We don't actually want to connect, just confirm the code path returns
         # the configured client.
         assert client is not None
@@ -53,7 +57,7 @@ def test_get_revocation_redis_client_returns_client_when_configured():
 def test_get_revocation_redis_client_swallows_exceptions():
     import src.core.redis as core_redis
     with patch.object(core_redis, "get_redis_client", side_effect=RuntimeError("boom")):
-        assert auth_module._get_revocation_redis_client() is None
+        assert _real_client() is None
 
 
 # ----------------------------------------------------------------------------

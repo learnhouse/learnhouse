@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 import re
@@ -211,7 +212,7 @@ async def get_org_signup_base_url(
 
     if config.hosting_config.tenancy == "single":
         if request is not None:
-            return get_base_url_from_request(request)
+            return await asyncio.to_thread(get_base_url_from_request, request)
         return _configured_frontend_base_url() or ""
 
     scheme = "https" if config.hosting_config.ssl else "http"
@@ -229,7 +230,7 @@ async def get_org_signup_base_url(
     base_domain = (config.hosting_config.domain or "").strip().rstrip("/")
     if not base_domain or "localhost" in base_domain:
         if request is not None:
-            return get_base_url_from_request(request)
+            return await asyncio.to_thread(get_base_url_from_request, request)
         return _configured_frontend_base_url() or ""
 
     # The slug becomes a hostname label; anything that is not a plain DNS label
@@ -277,7 +278,7 @@ async def get_member_link_base_url(
     config = get_learnhouse_config()
     if request is None:
         return get_platform_base_url(request)
-    trusted = get_trusted_base_url_from_request(request)
+    trusted = await asyncio.to_thread(get_trusted_base_url_from_request, request)
     if config.hosting_config.tenancy == "single":
         # One org per instance: an allowlisted origin is the instance itself.
         return trusted or get_platform_base_url(request)

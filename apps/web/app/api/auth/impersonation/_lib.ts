@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerBackendUrl } from '@services/config/config'
 import { IMPERSONATION_COOKIE, getCookieOptions, getDomainFromRequest } from '@services/auth/cookies'
 import { isLocalhost } from '@services/utils/ts/hostUtils'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 import { impersonationCookieMaxAge } from '@/lib/auth/impersonationToken'
 
 // Shared by the impersonation route handlers (files prefixed with `_` are
@@ -31,7 +32,10 @@ export function isCrossSite(request: NextRequest): boolean {
 }
 
 export function forwardHeaders(request: NextRequest, token: string): Record<string, string> {
-  const headers: Record<string, string> = { Authorization: `Bearer ${token}` }
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${token}`,
+    ...signedClientAddress(request.headers),
+  }
   for (const name of ['x-forwarded-for', 'x-real-ip', 'user-agent']) {
     const value = request.headers.get(name)
     if (value) headers[name] = value

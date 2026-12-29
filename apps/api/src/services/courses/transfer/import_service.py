@@ -22,7 +22,9 @@ from sqlmodel import func, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.courses.activities import Activity, ActivityTypeEnum, ActivitySubTypeEnum
+from src.services.courses.activities.activities import imported_activity_metadata
 from src.services.courses.activities.comment_marks import strip_comment_marks
+from src.services.courses.activities.play_link import is_play_type, play_activity_content
 from src.db.courses.assignments import (
     Assignment,
     AssignmentTask,
@@ -655,6 +657,7 @@ async def import_courses(
                     db_session=db_session,
                     new_course_uuid=new_course_uuid,
                     library_dirs=library_dirs,
+                    request=request,
                 )
                 new_course_id = new_course.id
                 await nested.commit()
@@ -733,6 +736,7 @@ async def _import_single_course(
     db_session: AsyncSession,
     new_course_uuid: str,
     library_dirs: Optional[list[str]] = None,
+    request: Optional[Request] = None,
 ) -> Course:
     """
     Import a single course from the extracted package.
@@ -868,6 +872,8 @@ async def _import_single_course(
                 db_session=db_session,
                 media_map=media_map,
                 uuid_map=uuid_map,
+                request=request,
+                current_user=current_user,
             )
             uuid_map[str(chapter_data.get("chapter_uuid") or original_chapter_uuid)] = new_chapter
 
@@ -996,6 +1002,8 @@ async def _import_chapter(
     db_session: AsyncSession,
     media_map: Optional[dict[str, tuple[str, dict]]] = None,
     uuid_map: Optional[dict] = None,
+    request: Optional[Request] = None,
+    current_user: PublicUser | AnonymousUser | APITokenUser | None = None,
 ) -> Chapter:
     """
     Import a chapter and its activities.
@@ -1054,11 +1062,31 @@ async def _import_chapter(
                 organization=organization,
                 db_session=db_session,
                 media_map=media_map,
+                request=request,
+                current_user=current_user,
             )
             if uuid_map is not None and new_activity is not None:
                 uuid_map[str(activity_data.get("activity_uuid") or original_activity_uuid)] = new_activity
 
     return new_chapter
+
+
+async def _imported_play_link(
+    content: dict,
+    organization: Organization,
+    request: Optional[Request],
+    current_user: PublicUser | AnonymousUser | APITokenUser | None,
+    db_session: AsyncSession,
+) -> dict:
+    """A play activity's content, linking its play only when the importer could
+    link it by hand (same check as creating the activity). Otherwise the
+    activity comes in unlinked and its author picks a play."""
+    if request is None or current_user is None:
+        return {}
+    try:
+        return await play_activity_content(request, content, organization.id, current_user, db_session)
+    except HTTPException:
+        return {}
 
 
 async def _import_activity(
@@ -1070,6 +1098,8 @@ async def _import_activity(
     organization: Organization,
     db_session: AsyncSession,
     media_map: Optional[dict[str, tuple[str, dict]]] = None,
+    request: Optional[Request] = None,
+    current_user: PublicUser | AnonymousUser | APITokenUser | None = None,
 ) -> Activity:
     """
     Import an activity and its blocks/files.
@@ -1107,6 +1137,8 @@ async def _import_activity(
         new_content["activity_uuid"] = new_activity_uuid
     # Library blocks point at the items created from the package's library/
     rewrite_library_refs(new_content, media_map or {})
+    if is_play_type(activity_type):
+        new_content = await _imported_play_link(new_content, organization, request, current_user, db_session)
     new_details = dict(activity_data.get("details", {})) if activity_data.get("details") else {}
 
     new_activity = Activity(
@@ -1121,7 +1153,7 @@ async def _import_activity(
         activity_uuid=new_activity_uuid,
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
-        extra_metadata=activity_data.get("extra_metadata"),
+        extra_metadata=imported_activity_metadata(activity_data.get("extra_metadata")),
     )
 
     db_session.add(new_activity)

@@ -2,6 +2,7 @@
 CRUD operations for webhook endpoints.
 """
 
+import asyncio
 import ipaddress
 import secrets
 import socket
@@ -43,7 +44,10 @@ def _generate_signing_secret() -> str:
 
 
 def _validate_webhook_url(url: str) -> None:
-    """Block SSRF: reject private/reserved IPs and non-HTTPS schemes."""
+    """Block SSRF: reject private/reserved IPs and non-HTTPS schemes.
+
+    Resolves the hostname, which blocks: async callers run it in a thread.
+    """
     parsed = urlparse(url)
 
     if parsed.scheme not in ("https", "http"):
@@ -156,7 +160,7 @@ async def create_webhook_endpoint(
         throttle()
 
     _validate_events(webhook_object.events)
-    _validate_webhook_url(webhook_object.url)
+    await asyncio.to_thread(_validate_webhook_url, webhook_object.url)
 
     await enforce_webhook_endpoint_cap(db_session, org_id)
 
@@ -257,7 +261,7 @@ async def update_webhook_endpoint(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Zapier-managed webhooks cannot have their URL edited. Edit the Zap in Zapier.",
             )
-        _validate_webhook_url(webhook_object.url)
+        await asyncio.to_thread(_validate_webhook_url, webhook_object.url)
         endpoint.url = webhook_object.url
     if webhook_object.description is not None:
         endpoint.description = webhook_object.description

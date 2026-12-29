@@ -64,4 +64,8 @@ EXPOSE 3000
 
 ENV PORT=3000
 
+# The server listens on HOSTNAME, which Docker sets to the container's own name
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+  CMD curl -fsS -o /dev/null "http://$(hostname):$PORT/api/health" || exit 1
+
 ENTRYPOINT ["./docker-entrypoint.sh"]

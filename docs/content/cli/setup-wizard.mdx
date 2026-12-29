@@ -113,6 +113,8 @@ Each deployment gets a unique 8-character ID used in the compose project name (`
 
 Named volumes, declared in `docker-compose.yml`, hold the database (`learnhouse_db_data_<id>`), Redis data (`learnhouse_redis_data_<id>`), uploaded content (`learnhouse_content_<id>`, not created when S3 is enabled) and Caddy certificates. Docker prefixes them with the project name, so `docker volume ls` shows names like `learnhouse-<id>_learnhouse_db_data_<id>`.
 
+The database container receives only the three `POSTGRES_*` variables from `.env`, not the app's other secrets. Every container runs with `no-new-privileges`.
+
 Third-party images are pinned to a minor version, so patch releases arrive when images are pulled and new minor versions arrive with a CLI release.
 
 <Callout type="info">

@@ -3,6 +3,14 @@
   "info": {
     "title": "LearnHouse",
     "description": "LearnHouse is an open-source platform tailored for learning experiences.",
+    "contact": {
+      "name": "LearnHouse, Inc.",
+      "url": "https://www.learnhouse.app/"
+    },
+    "license": {
+      "name": "AGPL-3.0",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+    },
     "version": "2.0.1"
   },
   "paths": {
@@ -6899,7 +6907,7 @@
           "orgs"
         ],
         "summary": "Update custom signup fields",
-        "description": "Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.",
+        "description": "Define the extra fields collected on the organization's signup form. Answers belong to the organization that asked and are returned as `extra_metadata` on its members, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.",
         "operationId": "api_update_org_signup_fields_config_api_v1_orgs__org_id__config_signup_fields_put",
         "parameters": [
           {
@@ -7008,7 +7016,7 @@
           "orgs"
         ],
         "summary": "Submit answers to the org's signup fields",
-        "description": "Store the authenticated user's answers to the organization's custom signup fields. Answers are validated against the declared fields and merged with anything already stored.",
+        "description": "Store the authenticated user's answers to the organization's custom signup fields. Answers are validated against the declared fields and merged with what they already told this organization, which is returned as `extra_metadata`.",
         "operationId": "api_complete_signup_fields_api_v1_orgs__org_id__signup_fields_complete_post",
         "parameters": [
           {
@@ -56748,7 +56756,7 @@
               }
             ],
             "title": "Watermark",
-            "description": "Show the LearnHouse watermark (required on the free plan)."
+            "description": "Show the LearnHouse watermark (required on the free plan and the community edition)."
           },
           "email_sender_name": {
             "anyOf": [

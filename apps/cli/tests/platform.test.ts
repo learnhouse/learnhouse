@@ -170,7 +170,7 @@ describe('backup → restore end to end (real tar on this OS, fake docker)', () 
       const fed = fs.readFileSync(sink, 'utf-8')
       // the dump went to psql in one transaction, the content to tar -x in the app
       expect(fed).toMatch(/--- cid sh -c .*ON_ERROR_STOP=1.*--single-transaction[^\n]*\nDUMP-OR-CONTENT-BYTES\n/)
-      expect(fed).toMatch(/--- cid tar -C \/app\/api\/content -xf -\nDUMP-OR-CONTENT-BYTES\n/)
+      expect(fed).toMatch(/--- cid sh -c set -- tar -C "\$1" -xf -[^\n]* sh \/app\/api\/content\nDUMP-OR-CONTENT-BYTES\n/)
       expect(fs.readdirSync(installDir).some((e) => e.startsWith('.restore-'))).toBe(false)
     } finally {
       Object.defineProperty(process.stdin, 'isTTY', { value: tty.in, configurable: true })
