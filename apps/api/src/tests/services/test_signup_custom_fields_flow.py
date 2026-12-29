@@ -2,7 +2,7 @@
 
 The signup endpoints are public, so these tests pin the security boundary: a
 caller may not write `extra_metadata` directly, and only keys the org declared
-end up stored.
+end up stored, as that org's answers.
 """
 
 from contextlib import ExitStack
@@ -12,6 +12,7 @@ import pytest
 from fastapi import HTTPException
 from sqlmodel import select
 
+from src.db.org_signup_answers import OrgSignupAnswers
 from src.db.organization_config import OrganizationConfig
 from src.db.users import User, UserCreate
 from src.services.users.users import create_user, create_user_without_org
@@ -68,9 +69,15 @@ async def _fetch(db, user_id):
     return (await db.execute(select(User).where(User.id == user_id))).scalars().first()
 
 
+async def _answers(db, user_id):
+    """Everything stored for the user: {org id: answers}."""
+    rows = (await db.execute(select(OrgSignupAnswers).where(OrgSignupAnswers.user_id == user_id))).scalars().all()
+    return {row.org_id: row.answers for row in rows}
+
+
 class TestSignupCustomFields:
     @pytest.mark.asyncio
-    async def test_declared_fields_are_stored_on_extra_metadata(
+    async def test_declared_fields_are_stored_for_the_org(
         self, mock_request, db, admin_user, org
     ):
         await _set_signup_fields(
@@ -98,8 +105,9 @@ class TestSignupCustomFields:
                 org.id,
             )
 
-        row = await _fetch(db, created.id)
-        assert row.extra_metadata == {"company": "Acme", "cohort": "B"}
+        assert await _answers(db, created.id) == {org.id: {"company": "Acme", "cohort": "B"}}
+        # The account, which every org of theirs shares, holds none of it.
+        assert (await _fetch(db, created.id)).extra_metadata is None
 
     @pytest.mark.asyncio
     async def test_submitted_extra_metadata_blob_is_ignored(
@@ -129,8 +137,9 @@ class TestSignupCustomFields:
             )
 
         row = await _fetch(db, created.id)
-        assert row.extra_metadata == {"company": "Acme"}
+        assert row.extra_metadata is None
         assert row.is_backoffice_staff is False
+        assert await _answers(db, created.id) == {org.id: {"company": "Acme"}}
 
     @pytest.mark.asyncio
     async def test_undeclared_custom_field_keys_are_dropped(
@@ -156,8 +165,7 @@ class TestSignupCustomFields:
                 org.id,
             )
 
-        row = await _fetch(db, created.id)
-        assert row.extra_metadata == {"company": "Acme"}
+        assert await _answers(db, created.id) == {org.id: {"company": "Acme"}}
 
     @pytest.mark.asyncio
     async def test_missing_required_field_blocks_signup(
@@ -212,6 +220,7 @@ class TestSignupCustomFields:
 
         row = await _fetch(db, created.id)
         assert row.extra_metadata is None
+        assert await _answers(db, created.id) == {}
 
     @pytest.mark.asyncio
     async def test_oauth_signup_is_not_blocked_by_required_fields(
@@ -247,13 +256,14 @@ class TestSignupCustomFields:
         assert row is not None
 
         # ...and the completion step then reports exactly what is outstanding.
+        from src.services.orgs.signup_answers import get_member_answers
         from src.services.orgs.signup_fields import (
             get_org_signup_fields,
             missing_required_fields,
         )
 
         fields = await get_org_signup_fields(org.id, db)
-        missing = missing_required_fields(fields, row.extra_metadata)
+        missing = missing_required_fields(fields, await get_member_answers(org.id, created.id, db))
         assert [f.key for f in missing] == ["company"]
 
     @pytest.mark.asyncio
@@ -292,8 +302,7 @@ class TestSignupCustomFields:
         )
         assert merged == {"company": "Acme", "cohort": "A"}
 
-        row = await _fetch(db, created.id)
-        assert row.extra_metadata == {"company": "Acme", "cohort": "A"}
+        assert await _answers(db, created.id) == {org.id: {"company": "Acme", "cohort": "A"}}
 
     @pytest.mark.asyncio
     async def test_completion_endpoint_still_validates(
@@ -352,6 +361,7 @@ class TestSignupCustomFields:
 
         row = await _fetch(db, created.id)
         assert row.extra_metadata is None
+        assert await _answers(db, created.id) == {}
 
 
 class TestCompletionEdgeCases:

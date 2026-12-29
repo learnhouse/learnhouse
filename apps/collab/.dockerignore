@@ -1,0 +1,24 @@
+# For builds with apps/collab as the context; the root image uses the
+# .dockerignore at the root of the repo. Patterns name exact paths: builds can
+# add folders here, and nothing inside those may be dropped.
+
+# Dependencies and build output: made inside the image
+node_modules
+dist
+
+# Secrets and local config
+.env*
+*.pem
+*.key
+
+# Tests
+tests
+
+# VCS, editor and logs
+.git
+.DS_Store
+*.log
+
+# Docker
+Dockerfile
+.dockerignore

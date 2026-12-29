@@ -1,6 +1,6 @@
 version = 1
-revision = 3
-requires-python = ">=3.14.7, <3.14.8"
+revision = 5
+requires-python = ">=3.14.11, <3.14.12"
 
 [[package]]
 name = "aiosqlite"
@@ -819,8 +819,6 @@ dependencies = [
     { name = "cryptography" },
     { name = "defusedxml" },
     { name = "dnspython" },
-    { name = "faker" },
-    { name = "fakeredis" },
     { name = "fastapi" },
     { name = "google-genai" },
     { name = "httpx" },
@@ -838,10 +836,6 @@ dependencies = [
     { name = "pyjwt", extra = ["crypto"] },
     { name = "pyotp" },
     { name = "pypdf" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "pytest-cov" },
-    { name = "pytest-xdist" },
     { name = "python-dotenv" },
     { name = "python-multipart" },
     { name = "pyyaml" },
@@ -859,6 +853,16 @@ dependencies = [
     { name = "workos" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "faker" },
+    { name = "fakeredis" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "pytest-cov" },
+    { name = "pytest-xdist" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "aiosqlite", specifier = "==0.22.1" },
@@ -870,8 +874,6 @@ requires-dist = [
     { name = "cryptography", specifier = "==51.0.1" },
     { name = "defusedxml", specifier = "==0.7.1" },
     { name = "dnspython", specifier = "==2.9.2" },
-    { name = "faker", specifier = "==40.83.0" },
-    { name = "fakeredis", specifier = "==2.42.0" },
     { name = "fastapi", specifier = "==0.168.4" },
     { name = "google-genai", specifier = "==2.34.0" },
     { name = "httpx", specifier = "==0.29.0" },
@@ -889,10 +891,6 @@ requires-dist = [
     { name = "pyjwt", extras = ["crypto"], specifier = "==2.15.1" },
     { name = "pyotp", specifier = "==2.12.5" },
     { name = "pypdf", specifier = "==7.4.2" },
-    { name = "pytest", specifier = "==9.2.0" },
-    { name = "pytest-asyncio", specifier = "==1.5.0" },
-    { name = "pytest-cov", specifier = "==7.1.0" },
-    { name = "pytest-xdist", specifier = "==3.9.0" },
     { name = "python-dotenv", specifier = "==1.2.4" },
     { name = "python-multipart", specifier = "==0.0.37" },
     { name = "pyyaml", specifier = "==6.0.5" },
@@ -908,6 +906,16 @@ requires-dist = [
     { name = "typer", specifier = "==0.29.5" },
     { name = "uvicorn", specifier = "==0.58.0" },
     { name = "workos", specifier = "==11.1.1" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "faker", specifier = "==40.83.0" },
+    { name = "fakeredis", specifier = "==2.42.0" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "pytest-asyncio", specifier = "==1.5.0" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-xdist", specifier = "==3.9.0" },
 ]
 
 [[package]]

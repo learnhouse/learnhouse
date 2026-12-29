@@ -31,6 +31,10 @@ on:
       - 'apps/e2e/**'
       - '.github/ISSUE_TEMPLATE/**'
       - 'LICENSE'
+  # Rebuild the dev image without the cache, so it picks up the fixes Alpine
+  # published since the last push. Runs on the default branch (dev).
+  schedule:
+    - cron: '0 4 * * 1' # Mondays at 04:00 UTC
 
 permissions:
   contents: read
@@ -89,19 +93,21 @@ jobs:
           build-args: |
             LEARNHOUSE_PUBLIC=true
             BUILD_ID=${{ github.sha }}
+          no-cache: ${{ github.event_name == 'schedule' }}
+          sbom: ${{ github.event_name != 'pull_request' }}
           cache-from: type=gha,scope=${{ steps.prep.outputs.platform_pair }}
           cache-to: type=gha,mode=max,scope=${{ steps.prep.outputs.platform_pair }}
-          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=${{ github.event_name == 'push' }}
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=${{ github.event_name != 'pull_request' }}
 
       - name: Export digest
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p ${{ runner.temp }}/digests
           digest="${{ steps.build.outputs.digest }}"
           touch "${{ runner.temp }}/digests/${digest#sha256:}"
 
       - name: Upload digest
-        if: github.event_name == 'push'
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v7.0.2
         with:
           name: digests-${{ steps.prep.outputs.platform_pair }}
@@ -112,6 +118,7 @@ jobs:
   service-images:
     name: Service image (${{ matrix.service }})
     runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
     # The Dockerfiles under apps/ build the per-service
     # images. Nothing in this repo built them: the job above only builds the
     # root Dockerfile, so a change that broke a service image passed every
@@ -144,7 +151,7 @@ jobs:
       packages: write
     name: Create multi-platform manifest
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    if: github.event_name != 'pull_request'
     needs: build
     steps:
       - name: Download digests
@@ -169,8 +176,12 @@ jobs:
         run: |
           SHA_SHORT=$(echo "${{ github.sha }}" | cut -c1-7)
 
-          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${BRANCH}-${SHA_SHORT}"
-          TAGS="${TAGS},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${BRANCH}"
+          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${BRANCH}"
+          # The weekly rebuild only moves the branch tag: a commit's own tag
+          # keeps pointing at the image built when it was pushed.
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            TAGS="${TAGS},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${BRANCH}-${SHA_SHORT}"
+          fi
 
           echo "tags=${TAGS}" >> $GITHUB_OUTPUT
 

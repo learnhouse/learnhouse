@@ -254,9 +254,9 @@ async def get_member_summary(
     user = await db_session.get(User, user_id)
     role = await db_session.get(Role, membership.role_id)
 
-    from src.services.orgs.signup_fields import get_org_signup_fields
+    from src.services.orgs.signup_answers import get_member_answers
 
-    meta_keys = {f.key for f in await get_org_signup_fields(org_id, db_session)}
+    answers = await get_member_answers(org_id, user_id, db_session)
 
     groups = (await db_session.execute(
         select(UserGroup)
@@ -382,7 +382,7 @@ async def get_member_summary(
     )
 
     return {
-        "user": OrgMemberUserRead.for_org(user, meta_keys).model_dump(),
+        "user": OrgMemberUserRead.for_org(user, answers).model_dump(),
         "role": RoleRead.model_validate(role).model_dump() if role else None,
         "joined_at": membership.creation_date,
         "usergroups": [UserGroupRead.model_validate(g).model_dump() for g in groups],

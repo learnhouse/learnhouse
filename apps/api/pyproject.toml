@@ -2,13 +2,12 @@
 description = "Learnhouse Backend"
 name = "learnhouse-api"
 version = "2.0.1"
-requires-python = ">=3.14.7,<3.14.8"
+requires-python = ">=3.14.11,<3.14.12"
 authors = [
     {name = "Badr B. (swve)"}
 ]
 dependencies = [
     "boto3==1.45.8",
-    "faker==40.83.0",
     "fastapi==0.168.4",
     "httpx==0.29.0",
     "google-genai==2.34.0",
@@ -19,8 +18,6 @@ dependencies = [
     "psycopg[binary]==3.3.11",
     "aiosqlite==0.22.1",
     "pydantic[email]==2.14.4",
-    "pytest==9.2.0",
-    "pytest-cov==7.1.0",
     "python-dotenv==1.2.4",
     "python-multipart==0.0.37",
     "pyyaml==6.0.5",
@@ -40,8 +37,6 @@ dependencies = [
     "pyotp==2.12.5",
     "beautifulsoup4==4.15.0",
     "pillow==13.0.0",
-    "pytest-asyncio==1.5.0",
-    "pytest-xdist==3.9.0",
     "sentry-sdk[fastapi]==2.78.0",
     "protobuf==7.37.1",
     "workos==11.1.1",
@@ -51,9 +46,19 @@ dependencies = [
     "pypdf==7.4.2",
     "regex==2026.12.23",
     "mcp==2.4.1",
-    "fakeredis==2.42.0",
     "mailchecker==6.0.21",
     "pycrdt==0.14.13",
+]
+
+# Only for tests. The Docker images install with --no-dev.
+[dependency-groups]
+dev = [
+    "faker==40.83.0",
+    "fakeredis==2.42.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "pytest-xdist==3.9.0",
+    "pytest==9.2.0",
 ]
 
 [tool.ruff]

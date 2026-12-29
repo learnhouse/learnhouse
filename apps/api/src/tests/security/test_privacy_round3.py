@@ -31,6 +31,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.db.users import APITokenUser, AnonymousUser, PublicUser, User
+from src.services.orgs.signup_answers import save_answers
 
 
 # Admin API endpoints enforce the token's rights buckets; these fixtures exercise
@@ -90,7 +91,7 @@ async def _declare_signup_field(db, org_id, key):
     await db.commit()
 
 
-LEAKY_META = {"company": "Acme", "other_org_secret": "diagnosis: x"}
+LEAKY_META = {"company": "Elsewhere", "other_org_secret": "diagnosis: x"}
 
 
 # -- 1. org-scoped member view -------------------------------------------------
@@ -98,7 +99,7 @@ LEAKY_META = {"company": "Acme", "other_org_secret": "diagnosis: x"}
 
 @pytest.mark.asyncio
 class TestOrgMemberView:
-    async def test_members_list_filters_metadata_and_drops_backoffice(
+    async def test_members_list_shows_own_answers_and_drops_backoffice(
         self, db, org, admin_user, user_role, mock_request
     ):
         from src.services.orgs.users import get_organization_users
@@ -108,6 +109,7 @@ class TestOrgMemberView:
             db, 90, [org.id], extra_metadata=dict(LEAKY_META),
             is_backoffice_staff=True, signup_method="google",
         )
+        await save_answers(org.id, 90, {"company": "Acme", "retired": "x"}, db)
 
         with patch("src.services.orgs.users.is_org_member", return_value=True), \
                 patch("src.security.backoffice.is_user_backoffice_staff", return_value=False), \
@@ -127,6 +129,7 @@ class TestOrgMemberView:
 
         await _declare_signup_field(db, org.id, "company")
         member = await _make_user(db, 91, [org.id], extra_metadata=dict(LEAKY_META), is_backoffice_staff=True)
+        await save_answers(org.id, member.id, {"company": "Acme"}, db)
         group = UserGroup(name="g", description="", org_id=org.id, usergroup_uuid="ug_r3")
         db.add(group)
         await db.commit()
@@ -139,11 +142,12 @@ class TestOrgMemberView:
         assert rows[0]["user"]["extra_metadata"] == {"company": "Acme"}
         assert "is_backoffice_staff" not in rows[0]["user"]
 
-    async def test_no_declared_fields_means_no_metadata(self, db, org):
+    async def test_account_metadata_never_shows(self, db, org):
         from src.db.users import OrgMemberUserRead
 
         u = await _make_user(db, 92, [org.id], extra_metadata=dict(LEAKY_META))
-        assert OrgMemberUserRead.for_org(u, set()).extra_metadata == {}
+        assert OrgMemberUserRead.for_org(u, None).extra_metadata == {}
+        assert OrgMemberUserRead.for_org(u, {"company": "Acme"}).extra_metadata == {"company": "Acme"}
 
 
 # -- 3. user lookups -----------------------------------------------------------

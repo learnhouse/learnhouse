@@ -14,6 +14,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlmodel import select
 
 from src.core.events.database import get_db_session
+from src.db.org_signup_answers import OrgSignupAnswers
 from src.db.organization_config import OrganizationConfig
 from src.db.users import User
 from src.routers.orgs.orgs import router as orgs_router
@@ -238,9 +239,9 @@ class TestPendingAndComplete:
             assert pending.json()["fields"] == []
 
         row = (
-            await db.execute(select(User).where(User.id == admin_user.id))
-        ).scalars().first()
-        assert row.extra_metadata == {"company": "Acme"}
+            await db.execute(select(OrgSignupAnswers).where(OrgSignupAnswers.user_id == admin_user.id))
+        ).scalars().one()
+        assert (row.org_id, row.answers) == (org.id, {"company": "Acme"})
 
     @pytest.mark.asyncio
     async def test_complete_rejects_an_invalid_value(self, client, db, org):

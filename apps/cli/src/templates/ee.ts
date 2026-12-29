@@ -76,6 +76,9 @@ export function generateEeDockerCompose(config: SetupConfig): string {
   const cfDns = isCloudflareDns(config)
   const ipv6 = !!config.dockerIpv6
 
+  // No process in the container can gain privileges its parent did not have
+  const securityOpt = '    security_opt: ["no-new-privileges:true"]'
+
   // SQL connection string: external DB reads from .env; in-container builds from db.
   const sqlConn = external
     ? '${LEARNHOUSE_SQL_CONNECTION_STRING:?LEARNHOUSE_SQL_CONNECTION_STRING is required}'
@@ -94,6 +97,7 @@ export function generateEeDockerCompose(config: SetupConfig): string {
       - db_data:/var/lib/postgresql/data
       - ./pgvector-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
     restart: unless-stopped
+${securityOpt}
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "\${DB_USER:-learnhouse}"]
       interval: 5s
@@ -171,6 +175,7 @@ services:
 ${dbService}  redis:
     image: redis:7.4
     restart: unless-stopped
+${securityOpt}
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -180,6 +185,7 @@ ${dbService}  redis:
   caddy:
 ${caddyImage}
     restart: unless-stopped
+${securityOpt}
     ports:
       - "80:80"
       - "443:443"
@@ -196,6 +202,7 @@ ${caddyImage}
   api:
     image: ${EE_BACKEND_IMAGE}:\${EE_IMAGE_TAG:-${tag}}
     restart: unless-stopped
+${securityOpt}
 ${apiDepends}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://$(hostname):9000/api/v1/instance/info"]
@@ -235,6 +242,7 @@ ${adminEmailEnv}
   web:
     image: ${EE_FRONTEND_IMAGE}:\${EE_IMAGE_TAG:-${tag}}
     restart: unless-stopped
+${securityOpt}
     depends_on: [api]
     environment:
 ${webEnv}
@@ -244,6 +252,7 @@ ${webEnv}
   collab:
     image: ${EE_COLLAB_IMAGE}:\${EE_IMAGE_TAG:-${tag}}
     restart: unless-stopped
+${securityOpt}
 ${collabDepends}    environment:
       COLLAB_INTERNAL_KEY: \${COLLAB_INTERNAL_KEY}
       LEARNHOUSE_AUTH_JWT_SECRET_KEY: \${LEARNHOUSE_AUTH_JWT_SECRET_KEY}

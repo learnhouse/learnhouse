@@ -517,8 +517,9 @@ async def get_organization_users(
         except Exception:
             logging.debug("visit_days enrichment unavailable", exc_info=True)
 
-        from src.services.orgs.signup_fields import get_org_signup_fields
-        member_meta_keys: set[str] | None = None  # loaded on first listed row
+        from src.services.orgs.signup_answers import get_answers
+
+        answers_map = await get_answers(org_id, db_session, user_ids)
         # People data columns: display-only, like visit days above.
         profile_map: dict[int, dict] = {}
         try:
@@ -538,14 +539,8 @@ async def get_organization_users(
                 continue
 
             # SECURITY: org admins get the org-scoped member view: no
-            # is_backoffice_staff, and extra_metadata limited to THIS org's declared
-            # signup fields (the column holds answers from every org the
-            # account joined).
-            if member_meta_keys is None:
-                member_meta_keys = {
-                    f.key for f in await get_org_signup_fields(org_id, db_session)
-                }
-            user_read = OrgMemberUserRead.for_org(user, member_meta_keys)
+            # is_backoffice_staff, and only the answers to THIS org's fields.
+            user_read = OrgMemberUserRead.for_org(user, answers_map.get(user.id))
             role_read = RoleRead.model_validate(role)
             usergroups = user_usergroups_map.get(user.id, [])
 
@@ -692,8 +687,9 @@ async def export_organization_users_csv(
 
     # The org's custom signup fields become extra columns, so admins can export
     # what they collected. Read from the org config rather than from whatever
-    # keys happen to exist on user rows, so retired fields drop out and the
-    # column set is stable across the export.
+    # keys happen to be answered, so retired fields drop out and the column set
+    # is stable across the export.
+    from src.services.orgs.signup_answers import get_answers
     from src.services.orgs.signup_fields import get_signup_fields
 
     org_config_row = (await db_session.execute(
@@ -741,6 +737,9 @@ async def export_organization_users_csv(
         for ugu, ug in usergroup_results:
             user_usergroups_map.setdefault(ugu.user_id, []).append(ug.name)
 
+        # All of the org's members: an export has no page to limit it to.
+        answers_map = await get_answers(org_id, db_session, fields=custom_fields)
+
         def fmt_date(d):
             if not d:
                 return ""
@@ -759,10 +758,10 @@ async def export_organization_users_csv(
 
             # Custom field answers are member-supplied text, exactly the
             # untrusted input _csv_safe's formula-injection guard exists for.
-            metadata = user.extra_metadata or {}
+            answers = answers_map.get(user.id, {})
             custom_values = []
             for field in custom_fields:
-                value = metadata.get(field.key)
+                value = answers.get(field.key)
                 if value is None:
                     custom_values.append("")
                 elif isinstance(value, bool):

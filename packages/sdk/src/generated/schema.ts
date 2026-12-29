@@ -2074,7 +2074,7 @@ export interface paths {
         get?: never;
         /**
          * Update custom signup fields
-         * @description Define the extra fields collected on the organization's signup form. Answers are stored on each user's `extra_metadata`, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.
+         * @description Define the extra fields collected on the organization's signup form. Answers belong to the organization that asked and are returned as `extra_metadata` on its members, keyed by field key. These definitions are rendered on the public signup page, so labels and options are publicly visible. Set `require_full_name` to ask every member for a first and last name; sent without `fields`, it leaves the fields as they are.
          */
         put: operations["api_update_org_signup_fields_config_api_v1_orgs__org_id__config_signup_fields_put"];
         post?: never;
@@ -2115,7 +2115,7 @@ export interface paths {
         put?: never;
         /**
          * Submit answers to the org's signup fields
-         * @description Store the authenticated user's answers to the organization's custom signup fields. Answers are validated against the declared fields and merged with anything already stored.
+         * @description Store the authenticated user's answers to the organization's custom signup fields. Answers are validated against the declared fields and merged with what they already told this organization, which is returned as `extra_metadata`.
          */
         post: operations["api_complete_signup_fields_api_v1_orgs__org_id__signup_fields_complete_post"];
         delete?: never;

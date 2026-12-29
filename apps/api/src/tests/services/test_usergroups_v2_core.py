@@ -20,6 +20,7 @@ from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.db.users import User
+from src.services.orgs.signup_answers import save_answers
 from src.services.usergroups import access, bulk, codes, membership, sync
 from src.services.usergroups.common import utcnow
 
@@ -35,9 +36,10 @@ def quiet():
 
 async def mkuser(db, uid: int, email: str, org_id: int = 1, role_id: int = 4, joined: str | None = None, meta=None):
     db.add(User(id=uid, username=f"u{uid}", first_name=f"F{uid}", last_name="L", email=email, password="x",
-                user_uuid=f"user_{uid}", creation_date=NOW, update_date=NOW, extra_metadata=meta or {},
-                email_verified=True))
+                user_uuid=f"user_{uid}", creation_date=NOW, update_date=NOW, email_verified=True))
     db.add(UserOrganization(user_id=uid, org_id=org_id, role_id=role_id, creation_date=joined or NOW, update_date=NOW))
+    if meta:
+        await save_answers(org_id, uid, meta, db)
     await db.commit()
     return await db.get(User, uid)
 

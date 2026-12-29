@@ -29,7 +29,9 @@ RUN bun install --frozen-lockfile --production
 # Measured on bun 1.4.0: the process dies at `new Server()` before it listens.
 # Revisit when @hocuspocus/server picks its adapter at runtime.
 FROM node:26.15.1-alpine3.24 AS runner
-RUN apk upgrade --no-cache
+# Nothing here uses npm, and its own dependencies trail security fixes
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /app
 
@@ -50,5 +52,8 @@ ENV COLLAB_PORT=4000
 EXPOSE 4000
 
 USER collab
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:$COLLAB_PORT/health" || exit 1
 
 CMD ["node", "dist/index.js"]

@@ -2154,8 +2154,8 @@ async def update_org_signup_fields_config(
 
     fields_data = json.loads(SignupFieldsConfig(**payload).model_dump_json())
 
-    # A field's key is the extra_metadata JSON key already used by everyone who
-    # signed up. Duplicates would make one silently shadow the other, so reject
+    # A field's key is the one the stored answers of everyone who signed up
+    # already use. Duplicates would make one silently shadow the other, so reject
     # them here rather than letting the last one win.
     keys = [f["key"] for f in fields_data["fields"]]
     if len(keys) != len(set(keys)):
