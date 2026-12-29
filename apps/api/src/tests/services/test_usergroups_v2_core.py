@@ -24,6 +24,7 @@ from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.db.users import User
+from src.services.orgs.signup_answers import save_answers
 from src.services.usergroups import access, bulk, codes, membership, rules, sync
 from src.services.usergroups.common import utcnow
 
@@ -39,9 +40,10 @@ def quiet():
 
 async def mkuser(db, uid: int, email: str, org_id: int = 1, role_id: int = 4, joined: str | None = None, meta=None):
     db.add(User(id=uid, username=f"u{uid}", first_name=f"F{uid}", last_name="L", email=email, password="x",
-                user_uuid=f"user_{uid}", creation_date=NOW, update_date=NOW, extra_metadata=meta or {},
-                email_verified=True))
+                user_uuid=f"user_{uid}", creation_date=NOW, update_date=NOW, email_verified=True))
     db.add(UserOrganization(user_id=uid, org_id=org_id, role_id=role_id, creation_date=joined or NOW, update_date=NOW))
+    if meta:
+        await save_answers(org_id, uid, meta, db)
     await db.commit()
     return await db.get(User, uid)
 
@@ -139,23 +141,22 @@ async def test_conditions_on_people_fields(db, people):
     assert 5 in await ev({"type": "joined_within_days", "days": 3650})
 
 
-async def test_signup_fields_nested_and_list_answers(db, org, admin_user):
+async def test_signup_fields_list_answers(db, org, admin_user):
     await declare_signup_fields(db, "langs")
-    await mkuser(db, 8, "x@x.com", meta={"signup_fields": {"langs": ["fr", "de"]}})
+    await mkuser(db, 8, "x@x.com", meta={"langs": ["fr", "de"]})
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "de"}]}) == {8}
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "fr, de"}]}) == {8}
     assert await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "langs", "value": "it"}]}) == set()
 
 
 async def test_signup_field_the_org_never_asked_is_invalid(db, people):
-    """Answers sit on the global account: one given to another org is that
-    org's, and a rule here must not reveal it."""
+    """A rule on a question this org doesn't ask is refused before any answer is read."""
     await declare_signup_fields(db, "langs")
     for value in ("North", ""):
         with patch.object(db, "execute", wraps=db.execute) as queries, pytest.raises(HTTPException) as exc:
             await rules.evaluate(db, 1, {"conditions": [{"type": "signup_field", "key": "campus", "value": value}]})
         assert exc.value.status_code == 422
-        assert all("extra_metadata" not in str(call.args[0]) for call in queries.await_args_list)
+        assert all("org_signup_answers" not in str(call.args[0]) for call in queries.await_args_list)
 
 
 @pytest.mark.parametrize("negate", [False, True])

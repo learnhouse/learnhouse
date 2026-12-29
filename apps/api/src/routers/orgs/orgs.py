@@ -1141,7 +1141,8 @@ async def api_update_org_course_end_config(
     summary="Update custom signup fields",
     description=(
         "Define the extra fields collected on the organization's signup form. "
-        "Answers are stored on each user's `extra_metadata`, keyed by field key. "
+        "Answers belong to the organization that asked and are returned as "
+        "`extra_metadata` on its members, keyed by field key. "
         "These definitions are rendered on the public signup page, so labels and "
         "options are publicly visible. Set `require_full_name` to ask every "
         "member for a first and last name; sent without `fields`, it leaves the "
@@ -1197,6 +1198,7 @@ async def api_get_pending_signup_fields(
     from src.db.organization_config import OrganizationConfig
     from src.db.users import User
     from src.security.org_auth import is_org_member
+    from src.services.orgs.signup_answers import get_member_answers
     from src.services.orgs.signup_fields import (
         get_signup_fields,
         has_full_name,
@@ -1224,7 +1226,8 @@ async def api_get_pending_signup_fields(
     user = (
         await db_session.execute(select(User).where(User.id == current_user.id))
     ).scalars().first()
-    missing = missing_required_fields(fields, user.extra_metadata if user else None)
+    answers = await get_member_answers(org_id, current_user.id, db_session, fields)
+    missing = missing_required_fields(fields, answers)
     return {
         "fields": [f.model_dump() for f in missing],
         "full_name": bool(
@@ -1239,7 +1242,8 @@ async def api_get_pending_signup_fields(
     description=(
         "Store the authenticated user's answers to the organization's custom "
         "signup fields. Answers are validated against the declared fields and "
-        "merged with anything already stored."
+        "merged with what they already told this organization, which is returned "
+        "as `extra_metadata`."
     ),
     responses={
         200: {"description": "Answers stored."},

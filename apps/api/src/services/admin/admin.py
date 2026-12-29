@@ -52,6 +52,13 @@ from src.services.courses.certifications import (
 )
 from src.services.email.utils import get_base_url_from_request, get_org_signup_base_url
 from src.services.orgs.join_notifications import notify_user_joined_org
+from src.services.orgs.signup_answers import (
+    answers_in_metadata,
+    delete_answers,
+    get_answers,
+    get_member_answers,
+    save_answers,
+)
 from src.services.orgs.users import _drop_accepted_invites, _revoke_org_grants, _rights_within
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
@@ -1420,6 +1427,12 @@ async def provision_user(
         update_date=str(now),
     )
     db_session.add(membership)
+    if extra_metadata:
+        # The account keeps the JSON as given; the org reads its signup
+        # answers from its own copy.
+        await save_answers(
+            token_user.org_id, membership.user_id, answers_in_metadata(extra_metadata), db_session
+        )
     await db_session.commit()
     # Added with a role chosen here: invitations left for the address close.
     from src.services.orgs.invitations.apply import close_pending_invitations
@@ -1552,8 +1565,9 @@ async def get_user_by_email(
     if not row:
         raise HTTPException(status_code=404, detail="User not found in this organization")
     # The account is global: show only what this org may see of it.
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
-    return OrgMemberUserRead.for_org(row, meta_keys)
+    return OrgMemberUserRead.for_org(
+        row, await get_member_answers(token_user.org_id, row.id, db_session)
+    )
 
 
 # -- Magic link ---------------------------------------------------------------
@@ -1996,13 +2010,6 @@ async def bulk_enroll_users(
     }
 
 
-async def _org_signup_field_keys(org_id: int, db_session: AsyncSession) -> set[str]:
-    """Keys of the org's declared signup fields (what its admins may read)."""
-    from src.services.orgs.signup_fields import get_org_signup_fields
-
-    return {f.key for f in await get_org_signup_fields(org_id, db_session)}
-
-
 async def list_course_enrollments(
     token_user: APITokenUser,
     course_uuid: str,
@@ -2035,12 +2042,13 @@ async def list_course_enrollments(
         .limit(limit)
     )).all()
 
-    # SECURITY: org-scoped member view (no is_backoffice_staff, extra_metadata cut
-    # down to this org's signup fields), not the global UserRead.
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
+    # SECURITY: org-scoped member view (no is_backoffice_staff, extra_metadata
+    # holding only the answers to this org's signup fields), not the global
+    # UserRead. Someone who left stays enrolled here, without their answers.
+    answers = await get_answers(token_user.org_id, db_session, [user.id for user, _ in rows])
     return [
         {
-            "user": OrgMemberUserRead.for_org(user, meta_keys).model_dump(),
+            "user": OrgMemberUserRead.for_org(user, answers.get(user.id)).model_dump(),
             "enrolled_at": trail_run.creation_date,
             "status": trail_run.status.value if hasattr(trail_run.status, "value") else str(trail_run.status),
         }
@@ -2495,8 +2503,9 @@ async def update_user_profile(
     except Exception:
         pass
 
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
-    return OrgMemberUserRead.for_org(user, meta_keys)
+    return OrgMemberUserRead.for_org(
+        user, await get_member_answers(token_user.org_id, user_id, db_session)
+    )
 
 
 async def change_user_role(
@@ -2680,10 +2689,10 @@ async def list_usergroup_members(
     )).all()
 
     # SECURITY: org-scoped member view, see list_course_enrollments.
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
+    answers = await get_answers(token_user.org_id, db_session, [user.id for user, _ in rows])
     return [
         {
-            "user": OrgMemberUserRead.for_org(user, meta_keys).model_dump(),
+            "user": OrgMemberUserRead.for_org(user, answers.get(user.id)).model_dump(),
             "added_at": membership.creation_date,
         }
         for user, membership in rows
@@ -2952,7 +2961,7 @@ async def export_user_data(
 
     return {
         "profile": OrgMemberUserRead.for_org(
-            user, await _org_signup_field_keys(token_user.org_id, db_session)
+            user, await get_member_answers(token_user.org_id, user_id, db_session)
         ).model_dump(),
         "memberships": [m.model_dump() for m in memberships],
         "trails": [t.model_dump() for t in trails],
@@ -3059,9 +3068,11 @@ async def anonymize_user(
     user.password = ""
     user.email_verified = False
     user.email_verified_at = None
-    # Signup answers (from any org) and login/lockout traces are personal data
-    # too; leaving them behind made the erasure partial.
+    # Signup answers (to any org, including ones they left) and login/lockout
+    # traces are personal data too; leaving them behind made the erasure
+    # partial.
     user.extra_metadata = {}
+    await delete_answers(user_id, db_session)
     user.last_login_at = None
     user.last_login_ip = None
     user.failed_login_attempts = 0

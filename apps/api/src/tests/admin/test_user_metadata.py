@@ -6,9 +6,9 @@ Covers:
   path is authenticated and headless, so it may write the blob directly.
 - provision_user does NOT overwrite extra_metadata when attaching an
   existing user (documents current behavior).
-- update_user (user service) does NOT persist extra_metadata - it holds the
-  answers to the org's custom signup fields, so it is in `_PROTECTED_FIELDS`
-  and a member cannot rewrite it through their own profile.
+- update_user (user service) does NOT persist extra_metadata - integrations
+  store their own data there, so it is in `_PROTECTED_FIELDS` and a member
+  cannot rewrite it through their own profile.
 """
 
 from datetime import datetime
@@ -21,6 +21,7 @@ from sqlmodel import select
 from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, User, UserUpdate
 from src.services.admin.admin import provision_user
+from src.services.orgs.signup_answers import get_stored_answers
 from src.services.users.users import update_user
 
 
@@ -109,6 +110,8 @@ class TestProvisionUserExtraMetadata:
         row = (await db.execute(select(User).where(User.id == result.id))).scalars().first()
         assert row is not None
         assert row.extra_metadata == {"external_id": "abc-123", "team": "ops"}
+        # The org keeps its own copy, which answers its signup fields.
+        assert (await get_stored_answers(token_user.org_id, db))[result.id] == metadata
 
         # Membership row was created.
         membership = (await db.execute(
@@ -182,10 +185,9 @@ class TestProvisionUserExtraMetadata:
     ):
         """A profile update may not rewrite extra_metadata.
 
-        It holds the answers to the org's signup fields, so letting a member
-        set it through their own profile would let them forge data the
-        organization collected about them. extra_metadata is therefore in
-        update_user's _PROTECTED_FIELDS.
+        Integrations store their own data in it, so letting a member set it
+        through their own profile would let them forge that. extra_metadata is
+        therefore in update_user's _PROTECTED_FIELDS.
         """
         # regular_user is a PublicUser; update_user looks up the DB row by id.
         update_payload = UserUpdate(

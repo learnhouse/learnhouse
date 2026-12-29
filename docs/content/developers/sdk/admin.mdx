@@ -48,6 +48,8 @@ The **Right** column is the API token permission the method needs (Dashboard →
 | `users.anonymize(org, userId)` | `POST /admin/{org_slug}/users/{user_id}/anonymize` | `{ detail, user_id, anonymized_email, api_tokens_revoked }` | `users: delete` |
 
 `provision` input: `email`, `username` (required), `first_name`, `last_name`, `password`, `role_id`, `extra_metadata`.
+Keys of `extra_metadata` that match your organization's custom signup fields are also saved as the person's answers.
+On the members you read back, `extra_metadata` holds those answers and nothing else.
 It creates the account and adds it to the org in one call, with no email verification step (built for SSO / JIT
 provisioning). An email that already has an account answers `409` (invite that person instead); a taken username
 `400`. Without `password`, the user signs in with a [magic link](#sign-in-links-and-tokens) or SSO.

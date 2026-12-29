@@ -48,7 +48,7 @@ The API prefix for all endpoints is `/api/v1/`. See the [environment variable re
 
 ## Command-line tasks
 
-`apps/api/cli.py` holds maintenance commands that run against the configured database, for example `migrate` (bring the schema up to date; the API also does this on startup unless `LEARNHOUSE_AUTO_MIGRATE=false`), `install` (create the first organization and admin), `lms-import` (convert exports from another LMS), `backfill`, `index-backfill`, `transcode-backfill` and `chapters-backfill`. Run them with `uv run python cli.py <command>` from `apps/api`, or inside the app container from `/app/api`.
+`apps/api/cli.py` holds maintenance commands that run against the configured database, for example `migrate` (bring the schema up to date; the API also does this on startup unless `LEARNHOUSE_AUTO_MIGRATE=false`), `install` (create the first organization and admin), `lms-import` (convert exports from another LMS), `backfill`, `index-backfill`, `transcode-backfill`, `chapters-backfill` and `backfill-signup-answers`. Run them with `uv run python cli.py <command>` from `apps/api`, or inside the app container from `/app/api`.
 
 ## Responsibilities
 

@@ -748,6 +748,8 @@ class TestOrgUsersService:
             "src.security.backoffice.is_user_backoffice_staff", return_value=False
         ), patch(
             "src.security.org_auth.is_org_admin", return_value=True
+        ), patch(
+            "src.services.orgs.signup_answers.get_answers", return_value={}
         ):
             missing_user_org = await get_organization_users(
                 mock_request,
@@ -764,6 +766,8 @@ class TestOrgUsersService:
             "src.security.backoffice.is_user_backoffice_staff", return_value=False
         ), patch(
             "src.security.org_auth.is_org_admin", return_value=True
+        ), patch(
+            "src.services.orgs.signup_answers.get_answers", return_value={}
         ):
             missing_role = await get_organization_users(
                 mock_request,
@@ -942,6 +946,7 @@ class TestOrgUsersService:
         """The org's declared signup fields become extra export columns, with
         booleans rendered Yes/No and unanswered fields left blank."""
         from src.db.organization_config import OrganizationConfig
+        from src.services.orgs.signup_answers import save_answers
 
         member_role = await _make_role(
             db, org, id=11, name="Member", role_uuid="role_member_cf"
@@ -955,8 +960,7 @@ class TestOrgUsersService:
             email="member21@test.com",
             user_uuid="user_21",
         )
-        member.extra_metadata = {"company": "Acme", "news": True}
-        db.add(member)
+        await save_answers(org.id, member.id, {"company": "Acme", "news": True}, db)
         await _link_user(db, member.id, org.id, member_role.id)
 
         db.add(
