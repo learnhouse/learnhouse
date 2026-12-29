@@ -4,6 +4,7 @@ Authenticated serving of Library media file bytes.
 The client never receives a direct storage URL; media bytes are streamed
 through the API after an access check (see the /media/{uuid}/file endpoint).
 Handles both filesystem and s3/R2 delivery, with HTTP Range support.
+`serve_stored_file` does the same for any other stored file.
 """
 
 import asyncio
@@ -121,20 +122,48 @@ def _headers(mime: str, is_public: bool, filename: str, download: bool) -> dict:
 
 
 def _parse_range(range_header: str, file_size: int):
+    """The (start, end) byte offsets to serve, clamped to the file. A header
+    that doesn't parse serves the whole file."""
     spec = range_header.replace('bytes=', '')
-    if spec.startswith('-'):
-        start = max(0, file_size - int(spec[1:]))
-        end = file_size - 1
-    elif spec.endswith('-'):
-        start = int(spec[:-1])
-        end = file_size - 1
-    else:
-        a, _, b = spec.partition('-')
-        start = int(a)
-        end = int(b) if b else file_size - 1
+    try:
+        if spec.startswith('-'):
+            start = max(0, file_size - int(spec[1:]))
+            end = file_size - 1
+        elif spec.endswith('-'):
+            start = int(spec[:-1])
+            end = file_size - 1
+        else:
+            a, _, b = spec.partition('-')
+            start = int(a)
+            end = int(b) if b else file_size - 1
+    except ValueError:
+        return 0, file_size - 1
     start = max(0, min(start, file_size - 1))
     end = max(start, min(end, file_size - 1))
     return start, end
+
+
+async def serve_stored_file(
+    request: Request,
+    rel_key: str,
+    *,
+    filename: str,
+    is_public: bool,
+    mime: str | None = None,
+    head: bool = False,
+    download: bool = False,
+) -> Response:
+    """Stream (or HEAD) a stored file after the caller has already authorized
+    access. `rel_key` is relative to `content/` and must come from the server,
+    never from the request. `is_public` only controls caching headers."""
+    mime = mime or _mime_for(rel_key)
+    headers = _headers(mime, is_public, filename, download)
+    range_header = request.headers.get("range")
+
+    if get_content_delivery_type() == "s3api":
+        # _serve_s3 makes a blocking boto3 call; keep it off the event loop.
+        return await asyncio.to_thread(_serve_s3, rel_key, mime, headers, range_header, head)
+    return _serve_fs(rel_key, mime, headers, range_header, head)
 
 
 async def serve_media_file(
@@ -155,14 +184,10 @@ async def serve_media_file(
         raise HTTPException(status_code=404, detail="This media has no file")
 
     rel_key = await _resolve_storage_key(db_session, media)
-    mime = _serve_mime(media, rel_key)
-    headers = _headers(mime, is_public, _download_filename(media, rel_key), download)
-    range_header = request.headers.get("range")
-
-    if get_content_delivery_type() == "s3api":
-        # _serve_s3 makes a blocking boto3 call; keep it off the event loop.
-        return await asyncio.to_thread(_serve_s3, rel_key, mime, headers, range_header, head)
-    return _serve_fs(rel_key, mime, headers, range_header, head)
+    return await serve_stored_file(
+        request, rel_key, filename=_download_filename(media, rel_key), is_public=is_public,
+        mime=_serve_mime(media, rel_key), head=head, download=download,
+    )
 
 
 def _serve_fs(rel_key, mime, headers, range_header, head):

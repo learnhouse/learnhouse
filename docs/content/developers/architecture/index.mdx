@@ -25,7 +25,7 @@ learnhouse/
 │   ├── react/    # @learnhouse/react, built from apps/web's activity renderer
 │   └── vue/      # @learnhouse/vue, wraps the React renderer for Vue apps
 ├── docs/         # This documentation site
-├── docker/       # Helpers for the app image (internal nginx config, start.sh)
+├── docker/       # Helpers for the app image (internal nginx config, start scripts)
 ├── scripts/      # Repository scripts (for example lockfile regeneration)
 └── Dockerfile    # Single image (ghcr.io/learnhouse/app) used by CLI deployments
 ```
@@ -62,5 +62,7 @@ The root `Dockerfile` builds one image that contains all three runtime services.
 | `/mcp`, `/.well-known/oauth-*`, `/oauth/*` | API (9000), for the MCP server and its OAuth flow |
 | `/collab` | Collaboration server (4000) |
 | `/api/auth`, `/api/revalidate`, everything else | Web app (8000) |
+
+The web app, API and collaboration server run as an unprivileged user, `learnhouse` (uid and gid 1001). They can write only to `content`, `logs` and `data` in `/app/api`, and to the web app's page cache, public files and generated runtime config. Only `start.sh` and the nginx master process run as root, which nginx needs to listen on port 80. `uv run` and `learnhouse-lms-import` switch to the same user when you call them with `docker exec`. See [File ownership](/self-hosting/configuration/storage#file-ownership) for mounted folders.
 
 The CLI's Caddy or nginx container sits in front of this and forwards to the app container's port 80. Building with `LEARNHOUSE_PUBLIC=true` removes the Enterprise folders and produces the community build.

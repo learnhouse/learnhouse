@@ -23,6 +23,15 @@ LEARNHOUSE_CONTENT_DELIVERY_TYPE=filesystem
 
 Content is persisted in a named Docker volume (`learnhouse_content_<id>` in `docker-compose.yml`, mounted at `/app/api/content` in the app container), so it survives container restarts and recreation. The `learnhouse backup` command includes filesystem content in its backups.
 
+#### File ownership
+
+LearnHouse runs as an unprivileged user with uid and gid `1001` inside the app container. Releases up to 2.0.1 ran as root, so their volumes hold files that belong to root. The first start on a newer release gives those files to `1001` for you. With many uploads, that start takes a little longer.
+
+Some storage does not let the container change owners, such as an NFS share with `root_squash`. The app log then shows a warning that names the folder. Fix it in one of two ways:
+
+- Change the owner where the files are stored: `chown -R 1001:1001 <folder>`.
+- Keep the old behavior: set `LEARNHOUSE_RUN_AS_ROOT=true` in `.env`, then run `npx learnhouse start`. LearnHouse then runs as root inside the container, so prefer the first way.
+
 ### S3-Compatible Storage
 
 For production deployments or when you need scalable storage, you can use any S3-compatible storage service:

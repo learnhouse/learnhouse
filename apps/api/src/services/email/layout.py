@@ -269,6 +269,13 @@ def footer_html(email: Email, brand: Brand, lang: str = "en") -> str:
     return "".join(parts)
 
 
+def _copyright_meta(brand: Brand) -> str:
+    """The notice in the source of LearnHouse's own mail; an org's mail is the org's."""
+    if brand.org_scoped:
+        return ""
+    return '<meta name="copyright" content="&copy; 2022&ndash;present LearnHouse, Inc.">\n'
+
+
 def render_html(email: Email, brand: Brand, category_name: str, lang: str) -> str:
     from src.services.email.translations import normalize_language
 
@@ -294,7 +301,7 @@ def render_html(email: Email, brand: Brand, category_name: str, lang: str) -> st
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="color-scheme" content="light">
 <meta name="supported-color-schemes" content="light">
-<title>{html.escape(' '.join(title.split()))}</title>
+{_copyright_meta(brand)}<title>{html.escape(' '.join(title.split()))}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
 {HEAD_CSS}
 </head>

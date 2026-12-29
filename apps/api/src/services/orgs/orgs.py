@@ -1943,11 +1943,15 @@ async def update_org_watermark_config(
 
     updated_config = _deep_copy_config(org_config)
 
-    # Free plan in SaaS always shows watermark; OSS/EE self-hosters can disable it
+    # The SaaS free plan and the community edition always show the watermark
+    # (isBrandingRequired in the web app); paid plans and EE can turn it off.
     from src.core.deployment_mode import get_deployment_mode
+    mode = get_deployment_mode()
     plan = updated_config.get("plan", updated_config.get("cloud", {}).get("plan", "free"))
-    if get_deployment_mode() == "saas" and plan == "free" and not watermark_enabled:
+    if mode == "saas" and plan == "free" and not watermark_enabled:
         raise HTTPException(status_code=403, detail="Watermark cannot be disabled on the free plan")
+    if mode == "oss" and not watermark_enabled:
+        raise HTTPException(status_code=403, detail="Watermark cannot be disabled on the community edition")
 
     if _is_v2_config(updated_config):
         updated_config.setdefault("customization", {}).setdefault("general", {})

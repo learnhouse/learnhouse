@@ -17778,7 +17778,7 @@ export interface components {
             default_language?: string | null;
             /**
              * Watermark
-             * @description Show the LearnHouse watermark (required on the free plan).
+             * @description Show the LearnHouse watermark (required on the free plan and the community edition).
              */
             watermark?: boolean | null;
             /**

@@ -1,6 +1,7 @@
 """The anonymous instance check-in: what it sends, when it stays off, and that it never raises."""
 
 import asyncio
+import re
 from types import SimpleNamespace
 from urllib.parse import parse_qs, urlsplit
 
@@ -129,6 +130,54 @@ async def test_collect_reports_version_mode_domain_and_totals(
     assert fields["cpu"] >= 1 and fields["arch"]
     assert fields["f"] == "mcp" or fields["f"] == ""
     assert "aip" not in fields
+
+
+def _install(tmp_path, report=None):
+    """A small API folder and the web app's report next to it."""
+    api = tmp_path / "api"
+    for name in ("app.py", "config/config.py", "src/a.py", "src/tests/test_a.py"):
+        (api / name).parent.mkdir(parents=True, exist_ok=True)
+        (api / name).write_bytes(b"x = 1\n")
+    web = tmp_path / "attribution.json"
+    if report is not None:
+        web.write_text(report)
+    return api, web
+
+
+def test_code_state_tells_an_edited_install_apart(tmp_path):
+    api, web = _install(tmp_path, '{"changed": 0, "source": "0123abcd"}')
+    shipped = checkin._code_state(api, web)
+    assert shipped["mod"] == 0
+    assert re.fullmatch(r"[0-9a-f]{8}-0123abcd", shipped["fp"])
+
+    # Tests and line endings are not an edit; any source file is.
+    (api / "src/tests/test_a.py").write_text("x = 2\n")
+    (api / "src/a.py").write_bytes(b"x = 1\r\n")
+    assert checkin._code_state(api, web) == shipped
+    (api / "src/a.py").write_text("x = 2\n")
+    assert checkin._code_state(api, web)["fp"] != shipped["fp"]
+
+    web.write_text('{"changed": 2, "source": "ffffffff"}')
+    changed = checkin._code_state(api, web)
+    assert changed["mod"] == 2 and changed["fp"].endswith("-ffffffff")
+
+
+@pytest.mark.parametrize("report", [None, "not json", "[]", '{"source": "0123abcd"}', '{"changed": "x", "source": "1"}'])
+def test_code_state_without_a_usable_web_report(tmp_path, report):
+    state = checkin._code_state(*_install(tmp_path, report))
+    assert "mod" not in state and re.fullmatch(r"[0-9a-f]{8}-", state["fp"])
+
+
+def test_code_state_drops_a_bad_checksum_and_an_unreadable_api(tmp_path):
+    _, web = _install(tmp_path, '{"changed": 1, "source": "<script>"}')
+    assert checkin._code_state(tmp_path / "missing", web) == {"mod": 1}
+
+
+async def test_collect_reports_the_code_state(session_factory, monkeypatch, org):
+    _self_hosted(monkeypatch, mode="oss")
+    monkeypatch.setattr(checkin, "_code_state", lambda: {"mod": 1, "fp": "0123abcd-ffffffff"})
+    fields = await checkin.collect()
+    assert (fields["mod"], fields["fp"]) == (1, "0123abcd-ffffffff")
 
 
 async def test_collect_names_the_ai_provider_when_ai_is_on(session_factory, monkeypatch, org):
