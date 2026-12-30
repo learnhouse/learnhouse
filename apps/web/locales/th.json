@@ -31304,6 +31304,7 @@
       "suggestion_rejected": "ปฏิเสธการแก้ไขแล้ว",
       "suggestion_changes_requested": "ขอให้แก้ไข",
       "feedback_reply": "ตอบกลับข้อเสนอแนะของคุณ",
+      "community_burst": "บัญชีหนึ่งโพสต์จำนวนมาก",
       "content_reported": "มีการรายงานเนื้อหา",
       "course_reminder": "การแจ้งเตือนคอร์ส"
     },
@@ -31380,6 +31381,7 @@
       "suggestion_changes_requested": "{{actor}} ขอให้แก้ไขการแก้ไข {{activity}} ของคุณ",
       "feedback_reply": "{{actor}} ตอบกลับข้อเสนอแนะของคุณใน {{activity}}",
       "feedback_reply_many": "มีการตอบกลับใหม่ {{count}} รายการต่อข้อเสนอแนะของคุณใน {{activity}}",
+      "community_burst": "{{actor}} กำลังโพสต์จำนวนมากใน {{community}}",
       "content_reported": "{{actor}} รายงานบางอย่างเพื่อให้ตรวจสอบ",
       "content_reported_many": "รายงานใหม่ที่ต้องตรวจสอบ: {{count}}",
       "course_reminder": "การแจ้งเตือนให้เรียน {{course}} ต่อ"

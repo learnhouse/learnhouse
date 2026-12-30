@@ -83,7 +83,7 @@ routing), A = org admins (by routing), O = the person who owns the thing.
 | Learning paths | Path completed → `path_completed` → L | Assigned: learners enrol themselves; no one else adds them |
 | Required training (EE) | Assigned → `training_assigned`, two days before due → `training_due`, overdue → `training_overdue` → L; weekly → `training_overdue_report` → A | |
 | Library / collections, podcasts | | Nothing is addressed to a person; browsing content needs no inbox |
-| Communities | Comment on my discussion → `discussion_reply` → O (collapsed per discussion); @mention in a discussion or comment → `discussion_mention` → mentioned members who can see the community | Votes: low signal, would be noise |
+| Communities | Comment on my discussion → `discussion_reply` → O (collapsed per discussion); @mention in a discussion or comment → `discussion_mention` → mentioned members who can see the community; one account posts 5 discussions in 3 days or 40 replies in 24 hours → `community_burst` → A and maintainers (once a day per community, moderators don't count) | Votes: low signal, would be noise |
 | Editor comments / mentions | New thread → `editor_comment` → course authors; reply → thread participants; @mention → `editor_mention` → mentioned editors | AI editor: run by the person, result shown inline |
 | Lesson notes | | Notes are private |
 | Messaging | DM, agent chat, broadcast, reply to you, @mention → `message` → recipients (muted conversations skipped; no push while the person is online). In the merged inbox a DM counts once, as an unread conversation | Plain group chatter: shows as unread in Messages only |

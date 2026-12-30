@@ -12,6 +12,7 @@ class DiscussionComment(DiscussionCommentBase, table=True):
     __tablename__ = "discussioncomment"
     __table_args__ = (
         Index("ix_discussioncomment_discussion_id", "discussion_id"),
+        Index("ix_discussioncomment_author_id", "author_id"),
     )
 
     id: Optional[int] = Field(default=None, primary_key=True)
