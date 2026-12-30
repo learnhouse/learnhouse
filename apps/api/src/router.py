@@ -117,6 +117,10 @@ v1_router.include_router(
 v1_router.include_router(auth.router, prefix="/auth", tags=["auth"])
 # Two-factor: enrollment/management plus the /auth/login/mfa challenge.
 v1_router.include_router(mfa_router_module.router, prefix="/auth", tags=["auth"])
+# Signing a television in from a phone.
+from src.routers import device_link as device_link_router_module  # noqa: E402
+
+v1_router.include_router(device_link_router_module.router, prefix="/auth/devices", tags=["auth"])
 # The open impersonation's own controls (status / end).
 from src.routers import impersonation as impersonation_router_module  # noqa: E402
 

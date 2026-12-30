@@ -1666,6 +1666,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/devices/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a sign-in code on a device
+         * @description For a device that is hard to type on, such as a television. Returns a short code to show on its screen and a secret for asking whether a phone has answered.
+         */
+        post: operations["api_device_start_api_v1_auth_devices_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Look up a device by the code on its screen */
+        get: operations["api_device_look_up_api_v1_auth_devices__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Let a device sign in as you
+         * @description Returns a pass for the one device that made `challenge`. It works once, for a few minutes, and only together with the verifier that device keeps to itself.
+         */
+        post: operations["api_device_approve_api_v1_auth_devices_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn a pass into a session
+         * @description Called by the device itself, on the server that made the pass. Sets no cookies.
+         */
+        post: operations["api_device_token_api_v1_auth_devices_token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/{code}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hand a device its pass
+         * @description Leaves the pass, and the server it is for, where the device will find it.
+         */
+        post: operations["api_device_answer_api_v1_auth_devices__code__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/devices/{code}/poll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask whether a phone has answered */
+        post: operations["api_device_poll_api_v1_auth_devices__code__poll_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/impersonation/status": {
         parameters: {
             query?: never;
@@ -20088,6 +20202,60 @@ export interface components {
              */
             type?: string | null;
         };
+        /** DeviceAnswer */
+        DeviceAnswer: {
+            /**
+             * Server
+             * @description Address of the server that made the grant
+             */
+            server: string;
+            /** Grant */
+            grant: string;
+            /**
+             * Org
+             * @description Slug of the organization to open
+             */
+            org?: string | null;
+        };
+        /** DeviceApprove */
+        DeviceApprove: {
+            /** Challenge */
+            challenge: string;
+        };
+        /** DeviceGrant */
+        DeviceGrant: {
+            /**
+             * Grant
+             * @description Single use, and only together with the device's verifier
+             */
+            grant: string;
+        };
+        /** DevicePoll */
+        DevicePoll: {
+            /** Secret */
+            secret: string;
+        };
+        /** DevicePolled */
+        DevicePolled: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "ready";
+            /** Server */
+            server?: string | null;
+            /** Grant */
+            grant?: string | null;
+            /** Org */
+            org?: string | null;
+        };
+        /** DeviceRedeem */
+        DeviceRedeem: {
+            /** Grant */
+            grant: string;
+            /** Verifier */
+            verifier: string;
+        };
         /** DeviceRegister */
         DeviceRegister: {
             /**
@@ -20116,10 +20284,76 @@ export interface components {
              */
             app_version?: string;
         };
+        /** DeviceSession */
+        DeviceSession: {
+            user: components["schemas"]["UserRead"];
+            tokens: components["schemas"]["DeviceSessionTokens"];
+        };
+        /** DeviceSessionTokens */
+        DeviceSessionTokens: {
+            /** Access Token */
+            access_token: string;
+            /** Refresh Token */
+            refresh_token: string;
+            /** Expiry */
+            expiry?: number | null;
+        };
+        /** DeviceStart */
+        DeviceStart: {
+            /**
+             * Challenge
+             * @description Base64url SHA-256 of the verifier the device keeps to itself
+             */
+            challenge: string;
+            /**
+             * Name
+             * @description What the device calls itself, shown on the phone
+             * @default
+             */
+            name?: string;
+            /**
+             * Kind
+             * @default other
+             * @enum {string}
+             */
+            kind?: "apple_tv" | "android_tv" | "other";
+        };
+        /** DeviceStarted */
+        DeviceStarted: {
+            /**
+             * Code
+             * @description Show this on the screen, alone and inside the QR code
+             */
+            code: string;
+            /**
+             * Secret
+             * @description Lets this device, and no other, ask for the answer
+             */
+            secret: string;
+            /** Expires In */
+            expires_in: number;
+            /**
+             * Interval
+             * @description Seconds to wait between two questions
+             */
+            interval: number;
+        };
         /** DeviceUnregister */
         DeviceUnregister: {
             /** Token */
             token: string;
+        };
+        /**
+         * DeviceWaiting
+         * @description What a phone needs to know about the device it is about to let in.
+         */
+        DeviceWaiting: {
+            /** Challenge */
+            challenge: string;
+            /** Name */
+            name: string;
+            /** Kind */
+            kind: string;
         };
         /** DiscussionActivity */
         DiscussionActivity: {
@@ -33194,6 +33428,260 @@ export interface operations {
                 content?: never;
             };
             /** @description Target user is not a member of this org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_device_start_api_v1_auth_devices_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too many codes asked for from this address */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    api_device_look_up_api_v1_auth_devices__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceWaiting"];
+                };
+            };
+            /** @description No device is showing this code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_device_approve_api_v1_auth_devices_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceApprove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceGrant"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not with an API token or a delegated session */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_device_token_api_v1_auth_devices_token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRedeem"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceSession"];
+                };
+            };
+            /** @description The pass is invalid, expired or already used */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_device_answer_api_v1_auth_devices__code__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No device is showing this code */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already answered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    api_device_poll_api_v1_auth_devices__code__poll_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevicePoll"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DevicePolled"];
+                };
+            };
+            /** @description The code has expired: start again */
             404: {
                 headers: {
                     [name: string]: unknown;
