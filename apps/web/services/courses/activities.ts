@@ -229,7 +229,7 @@ export async function getActivityWithAuthHeader(
     `${getAPIUrl()}activities/activity_${activity_uuid}${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`,
     RequestBodyWithAuthHeader('GET', null, next, access_token || undefined)
   )
-  const res = await result.json()
+  const res = await errorHandling(result)
   return res
 }
 

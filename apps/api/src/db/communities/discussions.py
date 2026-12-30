@@ -24,6 +24,7 @@ class DiscussionBase(SQLModel):
 class Discussion(DiscussionBase, table=True):
     __table_args__ = (
         Index("ix_discussion_community_id", "community_id"),
+        Index("ix_discussion_author_id", "author_id"),
     )
     id: Optional[int] = Field(default=None, primary_key=True)
     community_id: int = Field(

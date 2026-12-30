@@ -43,7 +43,7 @@
     "groupName": null,
     "rangeStrategy": "bump"
   },
-  "ignoreDeps": ["@icons-pack/react-simple-icons", "prosemirror-transform", "python"],
+  "ignoreDeps": ["@icons-pack/react-simple-icons", "prosemirror-transform"],
   "packageRules": [
     {
       "matchPackageNames": ["next", "@next/*", "eslint-config-next"],
@@ -115,9 +115,9 @@
       "groupSlug": "workos-cryptography"
     },
     {
-      "description": "workos requires cryptography ~=50.0 (10.9.0 and 11.0.0 both), so a cryptography 51 bump can't be locked and its PR goes red. Lift this cap once workos allows cryptography 51.",
+      "description": "workos requires cryptography ~=51.0 (11.1.1), so a cryptography 52 bump can't be locked and its PR goes red. Raise this cap once workos allows cryptography 52.",
       "matchPackageNames": ["cryptography"],
-      "allowedVersions": "<51"
+      "allowedVersions": "<52"
     },
     {
       "description": "TypeScript 7 is the native compiler; @typescript-eslint 8.x still crashes on it (ts.ModuleKind.Cjs is undefined), which takes next-lint down with ESLint exit 2. Lift this cap once typescript-eslint ships TypeScript 7 support.",
@@ -162,6 +162,14 @@
       "matchFileNames": ["apps/api/pyproject.toml"],
       "matchPackageNames": ["sentry-sdk"],
       "allowedVersions": "<3"
+    },
+    {
+      "description": "The Python base images and requires-python in apps/api must name the same version, or the image build fails, so one PR moves them all. Patch releases only: the Dockerfiles also name the python3.14 folder, and a new minor needs wheels for every dependency.",
+      "matchPackageNames": ["python"],
+      "matchFileNames": ["Dockerfile", "apps/api/**"],
+      "allowedVersions": "/^3\\.14\\./",
+      "groupName": "Python",
+      "groupSlug": "python"
     }
   ]
 }

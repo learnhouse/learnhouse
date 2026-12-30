@@ -42,9 +42,9 @@ The site will be available at `http://localhost:4321`.
 ## How it is built
 
 The docs are a static [Astro](https://astro.build) site served by Cloudflare Pages
-(project `learnhouse-docs`, root directory `docs/`). Pages are still written the
-way they were for Next.js: MDX in `content/` (compiled by fumadocs-mdx, navigation
-from the `_meta.json` files) and React route components in `app/`.
+(project `learnhouse-docs`, root directory `docs/`). Pages are MDX files in `content/`
+(compiled by fumadocs-mdx, navigation from the `_meta.json` files) and React route
+components in `app/`.
 
 - `src/pages/` maps each route to its `app/` page and renders it with React
   (`src/lh/render.tsx`). `'use client'` components hydrate as islands
@@ -70,16 +70,22 @@ content/          # MDX documentation pages
   developers/
   enterprise/
   cli/
-app/              # Next.js App Router
+  guides/
+app/              # React route components, one folder per route
+src/              # Astro pages, layouts and islands that render app/
 components/       # React components
+lib/              # Content loading, navigation and SEO helpers
+functions/        # Cloudflare Pages Functions
 public/           # Static assets
 scripts/          # Build scripts
+tests/            # Browser tests
 ```
 
 ## Built With
 
-- [Next.js](https://nextjs.org)
-- [Nextra](https://nextra.site)
+- [Astro](https://astro.build)
+- [Fumadocs](https://fumadocs.dev) (MDX compilation)
+- [React](https://react.dev)
 - [Tailwind CSS](https://tailwindcss.com)
 
 ## License

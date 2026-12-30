@@ -7,6 +7,7 @@ import {
   REFRESH_TOKEN_MAX_AGE,
   getCookieOptions,
 } from '@services/auth/cookies'
+import { signedClientAddress } from '@/lib/auth/clientAddress'
 
 const BACKEND_URL = getServerBackendUrl('http://localhost:1338')
 // Dormant cross-domain handoff safety valve. Post learnhouse.app deprecation the
@@ -51,7 +52,7 @@ function getClientIp(request: NextRequest): string {
 }
 
 function backendHeaders(request: NextRequest, extra: Record<string, string> = {}): Record<string, string> {
-  const headers: Record<string, string> = { ...extra }
+  const headers: Record<string, string> = { ...extra, ...signedClientAddress(request.headers) }
   const ip = getClientIp(request)
   if (ip) {
     headers['X-Forwarded-For'] = ip

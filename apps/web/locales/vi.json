@@ -31304,6 +31304,7 @@
       "suggestion_rejected": "Chỉnh sửa đã bị từ chối",
       "suggestion_changes_requested": "Cần thay đổi",
       "feedback_reply": "Trả lời phản hồi của bạn",
+      "community_burst": "Một tài khoản đăng quá nhiều",
       "content_reported": "Nội dung bị báo cáo",
       "course_reminder": "Nhắc nhở khóa học"
     },
@@ -31380,6 +31381,7 @@
       "suggestion_changes_requested": "{{actor}} đã yêu cầu thay đổi chỉnh sửa của bạn cho {{activity}}",
       "feedback_reply": "{{actor}} đã trả lời phản hồi của bạn về {{activity}}",
       "feedback_reply_many": "{{count}} câu trả lời mới cho phản hồi của bạn về {{activity}}",
+      "community_burst": "{{actor}} đang đăng rất nhiều bài trong {{community}}",
       "content_reported": "{{actor}} đã báo cáo một nội dung cần xem xét",
       "content_reported_many": "Báo cáo mới cần xem xét: {{count}}",
       "course_reminder": "Lời nhắc tiếp tục học {{course}}"

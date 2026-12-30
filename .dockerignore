@@ -14,13 +14,23 @@ dist
 build
 
 # Environment files
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-**/.env
-**/.env.*
+**/.env*
+
+# Keys and certificates
+**/*.pem
+**/*.key
+
+# Uploads and logs of a local API
+apps/api/content
+apps/api/logs
+
+# This image is always the community build
+apps/*/ee
+
+# Tests and demos
+apps/e2e
+apps/*/tests
+apps/api/src/tests
 
 # IDE files
 .vscode

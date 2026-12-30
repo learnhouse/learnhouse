@@ -174,6 +174,35 @@ def test_files_without_modules(tmp_path):
     assert reader._sections_by_type() == []  # a second pass places nothing twice
 
 
+def test_content_outside_the_modules_is_kept(tmp_path):
+    """Published work that no module shows was dropped, and the report said nothing was skipped."""
+    root = str(tmp_path)
+    for ident, title in (("a1", "In a module"), ("a2", "Check-in")):
+        write(root, f"{ident}/{ident}.html", f"<html><body><p>{title}</p></body></html>")
+        write(root, f"{ident}/assignment_settings.xml", assignment_settings(ident, title, submission="online_upload"))
+    write(root, "a3/a3.html", "<html><body></body></html>")
+    write(root, "a3/assignment_settings.xml", assignment_settings("a3", "Quiz shell", submission="online_quiz"))
+    _quiz(root, "q1", "<available>true</available>", TF)
+    for ident, kind in (("t1", "topic"), ("t2", "announcement")):
+        write(root, f"{ident}.xml", f'<topic><title>{kind}</title><text texttype="text/html">Hello</text></topic>')
+        write(root, f"{ident}m.xml", f'<topicMeta identifier="{ident}m" xmlns="{CANVAS_NS}"><topic_id>{ident}</topic_id>'
+                                     f'<title>{kind}</title><type>{kind}</type></topicMeta>')
+    write(root, "web_resources/unused.pdf", b"%PDF-1.4")
+    assignments = "".join(f"""<resource identifier="{a}" type="{LAR}" href="{a}/{a}.html"><file href="{a}/{a}.html"/>
+      <file href="{a}/assignment_settings.xml"/></resource>""" for a in ("a1", "a2", "a3"))
+    topics = "".join(f"""<resource identifier="{d}" type="imsdt_xmlv1p1"><file href="{d}.xml"/>
+      <dependency identifierref="{d}m"/></resource><resource identifier="{d}m" type="{LAR}" href="{d}m.xml">
+      <file href="{d}m.xml"/></resource>""" for d in ("t1", "t2"))
+    _export(root, f"""{assignments}{topics}<resource identifier="q1" type="{QUIZ_TYPE}"/>
+      <resource identifier="f1" type="webcontent" href="web_resources/unused.pdf">
+      <file href="web_resources/unused.pdf"/></resource>""",
+            _module(module_item("i1", "Assignment", "In a module", "a1")))
+    c = canvas.read(root)
+    assert {s.title: [i.title for i in s.items] for s in c.sections} == {
+        "Week 1": ["In a module"], "Other assignments": ["Check-in"], "Other quizzes": ["q1"], "Other discussions": ["topic"]}
+    assert [entry[:2] for entry in c.skipped] == [("announcement", "announcement"), ("unused.pdf", "file")]
+
+
 def test_missing_course_card_image_is_skipped(tmp_path):
     """course_settings.xml names a card image whose file left the export."""
     root = str(tmp_path)

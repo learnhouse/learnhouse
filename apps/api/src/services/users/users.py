@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 import os
@@ -21,6 +22,7 @@ from src.services.users.emails import (
     send_account_creation_email,
 )
 from src.services.orgs.invites import get_invite_code
+from src.services.orgs.signup_answers import save_answers
 from src.services.users.avatars import upload_avatar
 from src.db.roles import Role, RoleRead
 from src.security.rbac.rbac import (
@@ -130,11 +132,11 @@ async def _resolve_signup_custom_fields(
     db_session: AsyncSession,
     enforce_required: bool = True,
 ) -> dict | None:
-    """Build the ``extra_metadata`` value for a public signup.
+    """The answers to store for a public signup to this org.
 
     Only keys the org declared as signup fields survive; the submitted
-    ``extra_metadata`` blob is ignored entirely. Returns ``None`` when the org
-    declares no fields, so users keep a null column instead of an empty dict.
+    ``extra_metadata`` blob is ignored entirely. Returns ``None`` when there is
+    nothing to store.
 
     Also refuses a signup without a first and last name when the org asks for
     a full name.
@@ -220,13 +222,14 @@ async def _get_welcome_cta_url(
         # Org-less signups often arrive without a trusted Origin/Referer, and the
         # generic request fallback would land on the org app rather than the
         # platform, so only use it after the explicit platform URL.
-        base_url = get_trusted_base_url_from_request(request)
+        # The origin check may look up DNS, which blocks: run it in a thread.
+        base_url = await asyncio.to_thread(get_trusted_base_url_from_request, request)
         if not base_url:
             platform_url = os.environ.get("LEARNHOUSE_PLATFORM_URL")
             base_url = (
                 platform_url.rstrip("/")
                 if platform_url
-                else get_base_url_from_request(request)
+                else await asyncio.to_thread(get_base_url_from_request, request)
             )
         return f"{base_url.rstrip('/')}/organizations"
     except Exception:
@@ -328,14 +331,16 @@ async def create_user(
         )
 
     # SECURITY: signup is public, so the submitted extra_metadata blob is never
-    # trusted. Discard it and rebuild the dict from the org's declared signup
-    # fields alone. Raises 400 when a required field is missing or invalid.
+    # trusted: discard it. The answers to store come from the org's declared
+    # signup fields alone. Raises 400 when a required field is missing or
+    # invalid.
     #
     # OAuth never sees the signup form, so required fields cannot be enforced
     # here; that would make an org with a required field unable to use Google
     # sign-in at all. Those users are asked to complete their profile after
     # landing instead (see the signup-fields completion endpoint).
-    user.extra_metadata = await _resolve_signup_custom_fields(
+    user.extra_metadata = None
+    signup_answers = await _resolve_signup_custom_fields(
         user_object, org_id, db_session, enforce_required=not is_oauth
     )
 
@@ -359,9 +364,9 @@ async def create_user(
         )
 
     # Exclude unset values; strip protected fields to prevent privilege escalation.
-    # `extra_metadata` is protected here because it was just rebuilt from the
-    # org's declared signup fields; re-applying the submitted value would undo
-    # that and let a public caller store arbitrary JSON.
+    # `extra_metadata` is protected here because it was just discarded;
+    # re-applying the submitted value would let a public caller store arbitrary
+    # JSON.
     _PROTECTED_FIELDS = {"is_backoffice_staff", "id", "user_uuid", "extra_metadata"}
     user_data = user.model_dump(exclude_unset=True)
     for key, value in user_data.items():
@@ -383,6 +388,8 @@ async def create_user(
     )
 
     db_session.add(user_organization)
+    if signup_answers:
+        await save_answers(org_id, user_organization.user_id, signup_answers, db_session)
     await db_session.commit()
     await db_session.refresh(user_organization)
 
@@ -456,7 +463,7 @@ async def create_user(
     # Answers the org maps to people data (department, manager...) land on
     # the member's profile too (EE; never fails the signup). Last, so nothing
     # after it reads the user row.
-    if user_read.extra_metadata:
+    if signup_answers:
         from src.core.ee_hooks import sync_ee_signup_answers
 
         await sync_ee_signup_answers(org_id, user_read.id, db_session, actor=user_read, request=request)
@@ -613,8 +620,10 @@ async def create_user_without_org(
     # SECURITY: this endpoint is public and has no org, so there are no declared
     # signup fields to validate against, so nothing may be stored. Dropping the
     # submitted blob stops an anonymous caller writing arbitrary JSON. Joining
-    # an org through an invitation: only that org's declared fields are kept.
-    user.extra_metadata = (
+    # an org through an invitation: only the answers to that org's declared
+    # fields are kept, for it to read once the invitation is accepted.
+    user.extra_metadata = None
+    signup_answers = (
         await _resolve_signup_custom_fields(user_object, invited_org_id, db_session)
         if invited_org_id is not None
         else None
@@ -648,6 +657,9 @@ async def create_user_without_org(
 
     # Add user to database
     db_session.add(user)
+    if invited_org_id is not None and signup_answers:
+        await db_session.flush()  # the answers need the account's id
+        await save_answers(invited_org_id, user.id or 0, signup_answers, db_session)
     await db_session.commit()
     await db_session.refresh(user)
 

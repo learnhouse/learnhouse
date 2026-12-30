@@ -201,11 +201,11 @@ class TestCheckContentAccess:
 
     @pytest.mark.asyncio
     async def test_org_logo_always_public(self):
-        """Org-level content is always public."""
+        """Org branding is always public."""
         from src.routers.local_content import _check_content_access
         db = self._make_db_session()
         await _check_content_access(
-            "orgs/org1/logo.png",
+            "orgs/org1/logos/logo.png",
             self._make_anon_user(), db
         )
 
@@ -324,7 +324,7 @@ class TestS3ContentAccess:
         from src.routers.content_files import _check_content_access
         db = self._make_db_session()
         await _check_content_access(
-            "orgs/org1/logo.png",
+            "orgs/org1/logos/logo.png",
             self._make_anon_user(), db
         )
 

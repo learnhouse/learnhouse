@@ -196,9 +196,9 @@ async def claim_account_on_inbox_proof(
     Pre-hijack guard: a password set by someone who never proved control of
     this inbox (an unverified or self-hosted signup, or one an org admin chose
     through the admin API and the owner never changed) must not survive the
-    real owner signing in. Drop it and end any session it opened; the owner can
-    set a password via reset. SSO links made while the account was unclaimed
-    go too. ``drop_admin_set_password`` also drops a password an org admin
+    real owner signing in. Drop it and end every session opened before the
+    proof, whether or not there was a password; the owner can set a password
+    via reset. SSO links made while the account was unclaimed go too. ``drop_admin_set_password`` also drops a password an org admin
     chose through the admin API that the owner never changed.
     ``pending_changes`` commits the caller's own edits to ``user`` in the same
     write.
@@ -221,11 +221,13 @@ async def claim_account_on_inbox_proof(
 
     if untrusted_password:
         user.password = ""
-        # Whole seconds: the session minted right after this carries an
-        # integer ``iat`` and must not count as issued before the change.
-        user.password_changed_at = datetime.now(timezone.utc).replace(
-            tzinfo=None, microsecond=0
-        )
+    # Stamped without a password too: an org that provisioned the account
+    # passwordless may still hold a session it opened before the owner showed up.
+    # Whole seconds: the session minted right after this carries an
+    # integer ``iat`` and must not count as issued before the change.
+    user.password_changed_at = datetime.now(timezone.utc).replace(
+        tzinfo=None, microsecond=0
+    )
     if untrusted_account:
         user.email_verified = True
         user.email_verified_at = datetime.now(timezone.utc).isoformat()
@@ -236,10 +238,9 @@ async def claim_account_on_inbox_proof(
 
     if user.id is None:
         return
-    if untrusted_password:
-        from src.security.auth import revoke_user_sessions_before
+    from src.security.auth import revoke_user_sessions_before
 
-        revoke_user_sessions_before(user.id)
+    revoke_user_sessions_before(user.id)
     await _drop_unverified_sso_links(user.id, db_session)
 
 

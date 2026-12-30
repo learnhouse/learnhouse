@@ -98,6 +98,21 @@ function composeImage(dir: string): string | undefined {
   return fs.readFileSync(composePath, 'utf-8').match(/image:\s*(\S*learnhouse\/app:\S+)/)?.[1]
 }
 
+/**
+ * The password the install's database was created with. `docker-compose.yml`
+ * used to fall back to `learnhouse` when .env had none, so a database can exist
+ * without the variable. The connection string the app uses comes first.
+ */
+function existingDbPassword(dir: string): string | undefined {
+  const password = readEnvVar(dir, 'POSTGRES_PASSWORD')
+  if (password || !hasComposeService(dir, 'db')) return password
+  try {
+    const url = new URL(readEnvVar(dir, 'LEARNHOUSE_SQL_CONNECTION_STRING') ?? '')
+    if (url.hostname === 'db' && url.password) return decodeURIComponent(url.password)
+  } catch { /* no usable connection string */ }
+  return 'learnhouse'
+}
+
 function readExistingInstall(dir: string): ExistingInstall | null {
   const config = readConfig(dir)
   if (!config?.deploymentId || !fs.existsSync(path.join(dir, '.env'))) return null
@@ -106,7 +121,7 @@ function readExistingInstall(dir: string): ExistingInstall | null {
     edition: config.edition || 'community',
     deploymentId: config.deploymentId,
     httpPort: config.httpPort,
-    dbPassword: readEnvVar(dir, 'POSTGRES_PASSWORD'),
+    dbPassword: existingDbPassword(dir),
     secrets: {
       nextAuthSecret: readEnvVar(dir, 'NEXTAUTH_SECRET'),
       jwtSecret: readEnvVar(dir, 'LEARNHOUSE_AUTH_JWT_SECRET_KEY'),

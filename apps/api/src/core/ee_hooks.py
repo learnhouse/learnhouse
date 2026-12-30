@@ -175,6 +175,19 @@ async def require_ee_resource_paid_access(request, db_session, current_user, res
         await hooks.require_resource_paid_access(request, resource_uuid, current_user, db_session)
 
 
+async def require_ee_live_recording_access(
+    request, db_session, current_user, session_uuid: str, file_name: str
+) -> None:
+    """Gate an uploaded live session recording like the session's own page (or
+    the lesson that replays it). 404 without EE: there are no recordings."""
+    from fastapi import HTTPException
+
+    module = get_ee_module("ee.services.live_sessions.recordings")
+    if module is None or not hasattr(module, "require_recording_file_access"):
+        raise HTTPException(status_code=404, detail="File not found")
+    await module.require_recording_file_access(request, session_uuid, file_name, current_user, db_session)
+
+
 async def is_ee_resource_locked(request, db_session, current_user, resource_uuid: str) -> bool:
     """Whether the caller would get a 402 reading this resource's content."""
     from fastapi import HTTPException
@@ -367,6 +380,34 @@ def notify_ee_event(event_name: str, org_id: int, data: dict) -> None:
         hook(event_name, org_id, data)
     except Exception:
         logger.exception("EE event hook failed for %s", event_name)
+
+
+def notify_ee_certificate_revoked(certificate_uuid: str, reason: str) -> None:
+    """Tell EE a course or path certificate stopped being valid, so what was
+    issued from it (badges) is withdrawn too. Unlike ``notify_ee_event`` this
+    also runs for an impersonation: the certificate is gone either way.
+    Fire-and-forget: never raises, a no-op without EE."""
+    hooks = get_ee_hooks()
+    hook = getattr(hooks, "on_certificate_revoked", None) if hooks else None
+    if hook is None:
+        return
+    try:
+        hook(certificate_uuid, reason)
+    except Exception:
+        logger.exception("EE certificate-revoked hook failed")
+
+
+def notify_ee_certificate_reinstated(certificate_uuid: str) -> None:
+    """Tell EE a revoked certificate is valid again. Fire-and-forget: never
+    raises, a no-op without EE."""
+    hooks = get_ee_hooks()
+    hook = getattr(hooks, "on_certificate_reinstated", None) if hooks else None
+    if hook is None:
+        return
+    try:
+        hook(certificate_uuid)
+    except Exception:
+        logger.exception("EE certificate-reinstated hook failed")
 
 
 def notify_ee_user_changed(user_id: int) -> None:

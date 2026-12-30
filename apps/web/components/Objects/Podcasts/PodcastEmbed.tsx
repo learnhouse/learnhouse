@@ -6,11 +6,16 @@
 // other pages of the site.
 
 import React, { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Headphones } from '@phosphor-icons/react'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { useOrg } from '@components/Contexts/OrgContext'
+import { usePlan } from '@components/Hooks/usePlan'
+import { brandsEmbeddedPages } from '@/lib/branding'
+import { COPYRIGHT } from '@/lib/copyright'
+import lrnTextLogo from '@public/lrn-text.svg'
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage'
 import InlineAudioPlayer from '@components/Objects/Media/InlineAudioPlayer'
 import { getPodcastMeta, type PodcastEpisode } from '@services/podcasts/podcasts'
@@ -28,6 +33,7 @@ export default function PodcastEmbed({ podcastUuid, onUnavailable }: { podcastUu
   const { t } = useTranslation()
   const session = useLHSession() as any
   const org = useOrg() as any
+  const plan = usePlan()
   const token: string | undefined = session?.data?.tokens?.access_token
   const [picked, setPicked] = useState<{ uuid: string; play: boolean } | null>(null)
 
@@ -70,6 +76,19 @@ export default function PodcastEmbed({ podcastUuid, onUnavailable }: { podcastUu
           <h2 className="truncate text-lg font-bold leading-tight text-neutral-900" dir="auto">{podcast.name}</h2>
           <p className="mt-0.5 text-xs text-neutral-500">{t('podcasts.listen.episode_count', { count: episodes.length })}</p>
         </div>
+        {brandsEmbeddedPages(plan) && (
+          <a
+            data-lh-badge=""
+            href="https://www.learnhouse.app/?source=in-app"
+            target="_blank"
+            rel="noopener noreferrer"
+            title={COPYRIGHT}
+            className="ms-auto flex shrink-0 items-center gap-1.5 self-start rounded-lg bg-neutral-50 px-2.5 py-1.5 text-[11px] font-semibold text-neutral-500 transition-colors hover:bg-neutral-100"
+          >
+            <span className="max-sm:hidden">{t('common.made_with')}</span>
+            <Image unoptimized src={lrnTextLogo} alt="LearnHouse" width={74} />
+          </a>
+        )}
       </div>
 
       {current && src && (

@@ -12,7 +12,7 @@ The [build guide](/guides/build-learning-platform) showed how to *read* the API 
 
 ## Authenticate with an API token
 
-For everything in this guide, use an **API token** (`lh_…`). Create one in the dashboard under **Developers** → **API Access**, give it only the rights your script needs, and send it as a bearer token on every request:
+For everything in this guide, use an **API token** (`lh_…`). Create one in the dashboard under **Settings** → **Developers** → **API Access**, give it only the rights your script needs, and send it as a bearer token on every request:
 
 ```bash
 curl "http://localhost:1338/api/v1/courses/org_slug/{org_slug}/page/1/limit/10" \

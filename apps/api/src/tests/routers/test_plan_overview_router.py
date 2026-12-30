@@ -279,7 +279,8 @@ class TestSelfHosted:
         assert f["sso"]["state"] == "edition" and f["sso"]["upgrade_plan"] is None
         assert f["boards"]["state"] == "edition"
         assert f["podcasts"]["state"] == "included" and f["podcasts"]["limit"] == 0
-        assert f["custom_domain"]["state"] == "included" and f["remove_watermark"]["state"] == "included"
+        assert f["custom_domain"]["state"] == "included"
+        assert f["remove_watermark"]["state"] == "edition" and f["remove_watermark"]["enabled"] is False
         assert f["courses"]["limit"] == 0
 
     async def test_enterprise_edition_with_license(self, db, org):

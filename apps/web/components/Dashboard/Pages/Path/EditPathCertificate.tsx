@@ -7,6 +7,7 @@ import toast from 'react-hot-toast'
 import CertificateDesigner, { CertificateDesignValues } from '@components/Objects/Certificates/CertificateDesigner'
 import { Switch } from '@components/ui/switch'
 import { BTN_PRIMARY, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
+import CertificateBadgePicker from '@ee/components/Badges/CertificateBadgePicker'
 import { Path, updatePath } from '@services/paths/paths'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { usePathCache } from './usePathSave'
@@ -111,6 +112,9 @@ function EditPathCertificate({ path }: { path: Path }) {
           </div>
         )}
       </SectionCard>
+      {path.certificate_enabled && (
+        <CertificateBadgePicker targetType="path" targetUuid={path.path_uuid} name={formik.values.certification_name} />
+      )}
     </div>
   )
 }

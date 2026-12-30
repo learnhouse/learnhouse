@@ -85,6 +85,11 @@ describe('EE helpers', () => {
 })
 
 describe('generateEeDockerCompose (single)', () => {
+  it('sets no-new-privileges on every service', () => {
+    const yml = generateEeDockerCompose(baseEe({ eeTenancy: 'single' }))
+    expect(yml.match(/^    security_opt: \["no-new-privileges:true"\]$/gm)).toHaveLength(yml.match(/^    image:/gm)!.length)
+  })
+
   const yml = generateEeDockerCompose(baseEe())
   it('uses the EE registry images', () => {
     expect(yml).toContain('container-images.learnhouse.app/enterprise-backend:${EE_IMAGE_TAG:-prod}')

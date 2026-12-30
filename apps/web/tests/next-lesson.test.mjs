@@ -6,6 +6,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { getNextLesson } from "../lib/courses/nextLesson.ts";
+import { runProgress } from "../lib/courses/completion.ts";
 
 const lesson = (id, extra = {}) => ({ id, activity_uuid: `activity_a${id}`, name: `Lesson ${id}`, ...extra });
 const locked = (id) => lesson(id, { is_locked: true });
@@ -110,6 +111,8 @@ describe("call sites", () => {
   test("the progress card doesn't count a reopened assignment as done either", () => {
     const card = read("../components/Pages/Trail/TrailCourseCard.tsx");
     expect(card).not.toContain("props.run.steps.length");
-    expect(card).toContain("step.complete !== false");
+    expect(card).toContain("runProgress(props.run)");
+    const steps = [{ complete: true }, { complete: false }];
+    expect(runProgress({ course_total_steps: 2, steps })).toMatchObject({ done: 1, percent: 50, completed: false });
   });
 });

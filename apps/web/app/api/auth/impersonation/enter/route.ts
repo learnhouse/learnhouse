@@ -87,7 +87,9 @@ function redirect(path: string): NextResponse {
 function back(request: NextRequest, next: string, code: string, slug: string | null): NextResponse {
   const url = new URL(next, 'http://same.invalid')
   url.searchParams.set('impersonation_error', code.replace(/[^a-z0-9_]/g, '').slice(0, 40) || 'failed')
-  const response = redirect(`${url.pathname}${url.search}`)
+  // Dot segments are resolved by now ("/.//host" is "//host"): one leading
+  // slash, or the browser would read it as another site.
+  const response = redirect(`${url.pathname.replace(/^\/+/, '/')}${url.search}`)
   if (slug) {
     response.cookies.set(ENTER_SKIP_COOKIE, slug, {
       path: '/',

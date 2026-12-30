@@ -7,6 +7,7 @@ import { LinkedinLogo } from '@phosphor-icons/react'
 import toast from 'react-hot-toast'
 import CertificatePreview from '@components/Dashboard/Pages/Course/EditCourseCertification/CertificatePreview'
 import { CertificateArtworkProps } from '@components/Objects/Certificates/CertificateArtwork'
+import CertificateBadges from '@ee/components/Badges/CertificateBadges'
 import GeneralWrapperStyled from '@components/Objects/StyledElements/Wrappers/GeneralWrapper'
 import {
   CERTIFICATE_CAPTURE_WIDTH,
@@ -130,6 +131,14 @@ export function CertificateShowcase({
                 {t('certificate.page.copy_link')}
               </button>
             </div>
+
+            <CertificateBadges
+              certificateUuid={certificate.certificateId}
+              issuerName={issuerName}
+              issuedAt={issuedAt}
+              certificateUrl={verifyLink}
+              isOwner={isOwner}
+            />
 
             <dl className="bg-white rounded-xl nice-shadow p-5 divide-y divide-gray-100 text-sm">
               {[

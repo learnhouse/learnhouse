@@ -13,6 +13,7 @@ from src.db.courses.courses import Course
 from src.security.org_auth import require_org_create_permission, require_org_role_permission
 from src.security.backoffice import is_user_backoffice_staff
 from src.db.communities.communities import (
+    PUBLIC_POSTING_DEFAULTS,
     Community,
     CommunityCreate,
     CommunityRead,
@@ -83,6 +84,7 @@ async def create_community(
         name=community_object.name,
         description=community_object.description,
         public=community_object.public,
+        moderation_settings=PUBLIC_POSTING_DEFAULTS.copy() if community_object.public else None,
         org_id=org_id,
         course_id=community_object.course_id,
         community_uuid=f"community_{uuid4()}",

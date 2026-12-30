@@ -449,6 +449,7 @@
     "about": "About",
     "present": "Present",
     "made_with": "Made with",
+    "modified_build": "modified",
     "something_went_wrong": "Something went wrong",
     "something_wrong_happened": "Something wrong happened",
     "error_request": "An error occurred while processing your request",
@@ -697,7 +698,8 @@
       "invite_required": "You need an invite to join this organization.",
       "invite_email_mismatch": "This invitation was sent to a different email address. Sign in with that address to accept it.",
       "invite_email_mismatch_hint": "This invitation was sent to {{email}}. Sign in with that Google account to accept it.",
-      "invite_verify_email": "Verify your email address first, then open this invitation again."
+      "invite_verify_email": "Verify your email address first, then open this invitation again.",
+      "invite_set_password": "This account's password was chosen by an organization. Choose your own with \"Forgot password\", then open this invitation again."
     },
     "sso_errors": {
       "access_denied": "Access was denied. You may have declined the login request or don't have permission to access this application.",
@@ -1638,7 +1640,7 @@
       "form": {
         "visibility": "Visibility",
         "description_hint": "Shown on the community page so people know what to post here.",
-        "public_hint": "Anyone who can see your organization can read and join.",
+        "public_hint": "Anyone who can see your organization can read and join. You can adjust the default posting limits in settings.",
         "private_hint": "Only members of linked user groups get in."
       },
       "thumbnail": {
@@ -1664,7 +1666,8 @@
         "restrictions_description": "Choose what members are allowed to post.",
         "length_description": "Keep posts and replies within a sensible size.",
         "rate_limits_description": "Slow down floods and close old threads automatically.",
-        "account_description": "Decide who is trusted enough to post.",
+        "public_limits_hint": "For a public community, consider setting a minimum account age and daily posting limits.",
+        "account_description": "Posting limits and account requirements do not apply to admins, maintainers, moderators or the linked course’s instructors.",
         "blocked_words_description": "Posts containing these words are rejected.",
         "remove_word": "Remove {{word}}"
       },
@@ -6176,14 +6179,15 @@
           "max_comment_length_label": "Maximum reply length",
           "zero_disables": "Leave at 0 to disable.",
           "slow_mode_label": "Slow mode (seconds)",
-          "slow_mode_hint": "Minimum wait between posts from the same user. 0 to disable.",
-          "max_posts_per_day_label": "Max posts per user per day",
+          "slow_mode_hint": "Minimum wait between new discussions from the same person. 0 to disable.",
+          "max_posts_per_day_label": "Max new discussions per person in 24 hours",
+          "max_replies_per_day_label": "Max replies per person in 24 hours",
           "auto_lock_days_label": "Auto-lock stale threads (days)",
           "auto_lock_days_hint": "Lock discussions after this many days of inactivity. 0 to disable.",
           "min_account_age_label": "Minimum account age (days)",
-          "min_account_age_hint": "Users whose accounts are newer cannot post. 0 to disable.",
+          "min_account_age_hint": "Newer accounts can't post yet. People you invited personally, or who take a restricted course through a group, can post right away. If a course is linked, only that course counts. 0 to disable.",
           "require_email_verified_label": "Require verified email",
-          "require_email_verified_description": "Only users with a verified email address can post in this community.",
+          "require_email_verified_description": "Ask members to verify their email before starting a discussion or replying.",
           "add_word_label": "Add blocked word",
           "add_word_placeholder": "Enter a word or phrase...",
           "add_button": "Add",
@@ -7284,6 +7288,7 @@
         "watermark_label": "\"Made with LearnHouse\" watermark",
         "watermark_desc": "Show the LearnHouse branding watermark on your organization pages",
         "watermark_free_plan": "Watermark is always shown on the free plan",
+        "watermark_community": "Watermark is always shown on the community edition",
         "watermark_opt_in": "Hidden on your plan. Turn it on to show the badge on your organization pages."
       },
       "images": {
@@ -13216,6 +13221,10 @@
         "sign_in": {
           "title": "Sign-in and people",
           "description": "Use the accounts your organization already has."
+        },
+        "badges": {
+          "title": "Badges and certificates",
+          "description": "Give learners proof of what they learned, to share on LinkedIn."
         }
       },
       "items": {
@@ -13286,6 +13295,18 @@
         "scim": {
           "name": "User provisioning (SCIM)",
           "description": "Add and remove members automatically from your company directory."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Give a Credly badge when someone earns a certificate."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Give an Accredible credential when someone earns a certificate."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Make your own badges, with no other account. Learners can share them or take them to another badge site."
         }
       }
     }
@@ -31881,6 +31902,7 @@
       "suggestion_rejected": "Edit declined",
       "suggestion_changes_requested": "Changes requested",
       "feedback_reply": "Reply to your feedback",
+      "community_burst": "One account posting a lot",
       "content_reported": "Content reported",
       "course_reminder": "Course reminder"
     },
@@ -31957,6 +31979,7 @@
       "suggestion_changes_requested": "{{actor}} asked for changes to your edit to {{activity}}",
       "feedback_reply": "{{actor}} replied to your feedback on {{activity}}",
       "feedback_reply_many": "{{count}} new replies to your feedback on {{activity}}",
+      "community_burst": "{{actor}} is posting a lot in {{community}}",
       "content_reported": "{{actor}} reported something for review",
       "content_reported_many": "{{count}} new reports to review",
       "course_reminder": "Reminder about {{course}}"
@@ -33083,6 +33106,11 @@
       "voided": "Voided",
       "load_more": "Load more"
     }
+  },
+  "rich_text": {
+    "code": "Code",
+    "link": "Link",
+    "math": "Math (LaTeX)"
   },
   "emoji_picker": {
     "title": "Emojis",

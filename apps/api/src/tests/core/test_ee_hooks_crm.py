@@ -33,6 +33,23 @@ def test_notify_ee_user_changed_forwards_and_never_raises():
         ee_hooks.notify_ee_user_changed(7)
 
 
+def test_certificate_hooks_forward_and_never_raise():
+    calls = []
+    hooks = SimpleNamespace(
+        on_certificate_revoked=lambda *a: calls.append(a), on_certificate_reinstated=lambda *a: calls.append(a),
+    )
+    with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
+        ee_hooks.notify_ee_certificate_revoked("CERT-1", "retake")
+        ee_hooks.notify_ee_certificate_reinstated("CERT-1")
+    assert calls == [("CERT-1", "retake"), ("CERT-1",)]
+    broken = SimpleNamespace(on_certificate_revoked=_boom, on_certificate_reinstated=_boom)
+    # Broken, older than these hooks, or not there at all.
+    for hooks in (broken, SimpleNamespace(), None):
+        with patch("src.core.ee_hooks.get_ee_hooks", return_value=hooks):
+            ee_hooks.notify_ee_certificate_revoked("CERT-1", "retake")
+            ee_hooks.notify_ee_certificate_reinstated("CERT-1")
+
+
 async def test_notify_ee_user_deleting_awaits_and_never_raises():
     hook = AsyncMock()
     with patch("src.core.ee_hooks.get_ee_hooks", return_value=SimpleNamespace(on_user_deleting=hook)):

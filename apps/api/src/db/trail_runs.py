@@ -78,6 +78,7 @@ class TrailRunRead(BaseModel):
     # timestamps
     creation_date: Optional[str] = None
     update_date: Optional[str] = None
-    # number of activities in course
+    # published activities in the course, and how many of them are completed
     course_total_steps: int = 0
+    course_completed_steps: int = 0
     steps: list[TrailStep] = Field(default_factory=list)

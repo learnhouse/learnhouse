@@ -22,11 +22,31 @@ The LearnHouse CLI handles:
 - **Updates** to pull the latest LearnHouse images and apply them
 
 <Callout type="info">
-You do not need to manually create or edit Docker Compose files. The CLI generates and manages them for you based on your configuration choices.
+You do not need to manually create or edit Docker Compose files. The CLI generates and manages them for you based on your configuration choices. If you would rather write them yourself, see [Docker Compose without the CLI](/self-hosting/installation/docker-compose).
 </Callout>
+
+## Official container images
+
+The Community image is published on the GitHub Container Registry, for `linux/amd64` and `linux/arm64`:
+
+```bash
+docker pull ghcr.io/learnhouse/app:latest
+```
+
+It contains the web app, the API and the collaboration server. PostgreSQL (with the `pgvector` extension) and Redis run next to it.
+
+| Tag | Contents |
+|---|---|
+| `latest` | The newest release |
+| `2.0.1` | One release. Version tags have no leading `v`. |
+| `dev` | The newest build of the development branch. It can contain unfinished work, so don't use it for an academy people rely on. |
+| `dev-<commit>` | One development build, named after the first 7 characters of its commit |
+
+All releases are listed on [GitHub](https://github.com/learnhouse/learnhouse/releases). The CLI picks the tag for you: the `stable` channel uses the newest release, and the `dev` channel uses `dev`.
 
 ## Next Steps
 
 - [Requirements](/self-hosting/installation/requirements): Verify your server meets the minimum system requirements.
 - [Quick Install](/self-hosting/installation/quick-install): Install the CLI and set up LearnHouse in minutes.
+- [Docker Compose](/self-hosting/installation/docker-compose): Write and run the Compose stack yourself, without the CLI.
 - [CLI Commands](/cli/commands): Full reference of all available CLI commands and flags.

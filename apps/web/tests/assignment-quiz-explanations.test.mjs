@@ -65,7 +65,7 @@ test.each([
 
 test('a teacher can edit one explanation without changing another question', async () => {
   await mount('teacher')
-  const fields = document.querySelectorAll('textarea')
+  const fields = document.querySelectorAll('textarea[placeholder$="explanation_placeholder"]')
   expect(fields[1].value).toBe('Second reason')
   await act(async () => {
     Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, 'value').set.call(fields[1], 'Updated')

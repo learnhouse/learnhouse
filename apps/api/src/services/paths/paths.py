@@ -1169,6 +1169,9 @@ async def revoke_path_certificate(
         certificate.revoked_at = str(datetime.now())
         db_session.add(certificate)
         await db_session.commit()
+        from src.core.ee_hooks import notify_ee_certificate_revoked
+
+        notify_ee_certificate_revoked(certificate_uuid, "revoked")
     return {"detail": "Certificate revoked"}
 
 
@@ -1188,4 +1191,7 @@ async def reinstate_path_certificate(
         certificate.revoked_at = None
         db_session.add(certificate)
         await db_session.commit()
+        from src.core.ee_hooks import notify_ee_certificate_reinstated
+
+        notify_ee_certificate_reinstated(certificate_uuid)
     return {"detail": "Certificate reinstated"}

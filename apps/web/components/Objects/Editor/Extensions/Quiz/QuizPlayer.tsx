@@ -3,7 +3,8 @@
  Learner view of the Quiz block, in the block's original look (grey panel,
  lettered chips, blue selection, green/red results, small Submit button).
 
- A self-check: nothing is sent anywhere, answers live in component state.
+ A self-check: answers live in component state and are never sent anywhere;
+ submitting only reports the score to analytics.
  Each row wraps a real (visually hidden) radio button or checkbox, so the
  keyboard works as in any form: Tab between questions, arrow keys inside a
  pick-one group, Space to toggle. On top of the original it shows the
@@ -14,8 +15,10 @@ import React from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowCounterClockwise, Check, CheckCircle, Lightbulb, Question as QuestionIcon, X } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import RichText from '@components/Objects/RichText/RichText'
 import { cn } from '@/lib/utils'
 import { QUIZ_RESPONSE_SINGLE } from '@/lib/quiz/modes'
+import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { useReportResult } from '../Experiences/shared/result'
 import { trueFalseLabels } from './QuizTypedEditors'
 import {
@@ -55,10 +58,14 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31)
 interface Props {
   questions: QuizQuestion[]
   settings: QuizSettings
+  quizId?: string
+  /** Unset where the block plays outside a lesson. */
+  activityUuid?: string
 }
 
-export function QuizPlayer({ questions, settings }: Props) {
+export function QuizPlayer({ questions, settings, quizId, activityUuid }: Props) {
   const { t } = useTranslation()
+  const { track } = useLHAnalytics('learner')
   const groupId = React.useId()
   const reducedMotion = usePrefersReducedMotion()
   const [seed, setSeed] = React.useState(newSeed)
@@ -83,6 +90,14 @@ export function QuizPlayer({ questions, settings }: Props) {
   const submit = () => {
     setSubmitted(true)
     setAttempts((n) => n + 1)
+    track(AnalyticsEvent.QuizBlockSubmitted, {
+      quiz_id: quizId,
+      activity_uuid: activityUuid,
+      question_count: total,
+      correct_count: grade.correct,
+      score: grade.graded > 0 ? grade.correct / grade.graded : null,
+      passed: grade.passed,
+    })
     requestAnimationFrame(() => resultRef.current?.focus({ preventScroll: true }))
   }
 
@@ -117,30 +132,6 @@ export function QuizPlayer({ questions, settings }: Props) {
             </span>
           )}
         </div>
-        {/* Phones get these as a full-width bar under the questions instead. */}
-        <div className="flex items-center gap-1 max-md:hidden">
-          <button
-            type="button"
-            onClick={reset}
-            disabled={resetDisabled}
-            className="p-1 rounded-md text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200 transition-colors disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-neutral-400 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-            title={resetLabel}
-            aria-label={resetLabel}
-          >
-            <ArrowCounterClockwise weight="duotone" size={13} />
-          </button>
-          <button
-            type="button"
-            onClick={submit}
-            disabled={submitDisabled}
-            className={cn(
-              'text-xs font-medium px-2.5 py-1 rounded-md transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
-              submitDisabled ? 'bg-neutral-200/60 text-neutral-400 cursor-not-allowed' : 'bg-neutral-700 hover:bg-neutral-800 text-white',
-            )}
-          >
-            {t('editor.blocks.quiz_block.submit')}
-          </button>
-        </div>
       </div>
 
       {total === 0 && (
@@ -169,7 +160,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                     {t('editor.blocks.quiz_block.question_label', { defaultValue: 'Question' })} {qi + 1}
                   </span>
                   <span className="block px-1 mb-1.5 text-neutral-800 text-sm max-md:text-[15px] font-semibold break-words leading-snug">
-                    {q.question || (
+                    {q.question ? <RichText text={q.question} /> : (
                       <span className="text-neutral-300 italic font-normal">{t('editor.blocks.quiz_block.question_placeholder')}</span>
                     )}
                   </span>
@@ -259,7 +250,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                               ? ai === 0
                                 ? tf.true
                                 : tf.false
-                              : a.answer || <span className="text-neutral-300 italic">{t('editor.blocks.quiz_block.answer_placeholder')}</span>}
+                              : a.answer ? <RichText text={a.answer} bareUrls={false} /> : <span className="text-neutral-300 italic">{t('editor.blocks.quiz_block.answer_placeholder')}</span>}
                           </span>
                           {isCorrectReveal && (
                             <>
@@ -275,7 +266,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                           )}
                         </label>
                         {showFeedback && (
-                          <p className={cn('mt-0.5 ps-10 text-[11px] leading-snug', a.correct ? 'text-emerald-700' : 'text-red-700')}>{a.feedback}</p>
+                          <p className={cn('mt-0.5 ps-10 text-[11px] leading-snug', a.correct ? 'text-emerald-700' : 'text-red-700')}><RichText text={a.feedback} /></p>
                         )}
                       </div>
                     )
@@ -288,7 +279,7 @@ export function QuizPlayer({ questions, settings }: Props) {
                     <Lightbulb weight="duotone" size={13} className="mt-px shrink-0 text-amber-500" aria-hidden />
                     <span>
                       <span className="sr-only">{t('editor.blocks_v2.quiz.explanation', 'Explanation')}: </span>
-                      {q.explanation}
+                      <RichText text={q.explanation} />
                     </span>
                   </div>
                 )}
@@ -298,26 +289,33 @@ export function QuizPlayer({ questions, settings }: Props) {
         </div>
       )}
 
-      {/* Take-mode actions on phones: thumb-sized reset and submit. */}
+      {/* Under the questions on every screen, so Submit is the next thing a
+          learner reaches: thumb-sized on phones, a compact pair from md up. */}
       {total > 0 && (
-        <div className="md:hidden mt-3 flex items-center gap-2">
+        <div className="mt-3 flex items-center gap-2 md:justify-end">
           <button
             type="button"
             onClick={reset}
             disabled={resetDisabled}
-            className="lh-press shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-white nice-shadow text-neutral-500 disabled:opacity-40 outline-none"
+            className={cn(
+              'lh-press shrink-0 flex items-center justify-center bg-white nice-shadow text-neutral-500 disabled:opacity-40 disabled:cursor-not-allowed outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
+              'w-11 h-11 rounded-xl md:w-8 md:h-8 md:rounded-lg',
+            )}
             title={resetLabel}
             aria-label={resetLabel}
           >
-            <ArrowCounterClockwise weight="bold" size={18} />
+            <ArrowCounterClockwise weight="bold" className="size-[18px] md:size-3.5" />
           </button>
           <button
             type="button"
             onClick={submit}
             disabled={submitDisabled}
             className={cn(
-              'lh-press flex-1 h-11 rounded-xl text-[15px] font-semibold transition-colors outline-none',
-              submitDisabled ? 'bg-neutral-200/70 text-neutral-400' : 'bg-neutral-900 text-white',
+              'lh-press flex-1 h-11 rounded-xl text-[15px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-blue-400',
+              'md:flex-none md:h-8 md:px-3.5 md:rounded-lg md:text-xs',
+              submitDisabled
+                ? 'bg-neutral-200/70 text-neutral-400 cursor-not-allowed'
+                : 'bg-neutral-900 text-white hover:bg-neutral-800',
             )}
           >
             {t('editor.blocks.quiz_block.submit')}
