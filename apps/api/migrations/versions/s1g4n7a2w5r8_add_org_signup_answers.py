@@ -76,7 +76,8 @@ def _rows_to_copy(bind, has_table: bool) -> list[dict]:
         return []
     declared = {row.org_id: _declared_keys(row.config) for row in bind.execute(sa.select(configs))}
     orgs_of = defaultdict(set)
-    for row in bind.execute(sa.select(memberships)):
+    # Old databases can hold memberships without an organization.
+    for row in bind.execute(sa.select(memberships).where(memberships.c.org_id.is_not(None))):
         if row.user_id in people:
             orgs_of[row.user_id].add(row.org_id)
 
