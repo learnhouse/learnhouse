@@ -8,38 +8,12 @@ import React from 'react'
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { Sigma, Trash } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
+import { useKatex } from '@/hooks/useKatex'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { BlockPopover, CommitInput, SettingsField } from '../../../../Blocks/ui/BlockChrome'
 import { deleteBlock } from '../../../../Blocks/nodeViewUtils'
 
-type Katex = { renderToString: (_tex: string, _opts: Record<string, unknown>) => string }
-
-let katexModule: Katex | null = null
-let katexLoading: Promise<Katex | null> | null = null
-
-function loadKatex(): Promise<Katex | null> {
-  if (katexModule) return Promise.resolve(katexModule)
-  katexLoading ??= Promise.all([import('katex'), import('katex/dist/katex.min.css').catch(() => null)])
-    .then(([m]) => {
-      katexModule = ((m as any).default ?? m) as Katex
-      return katexModule
-    })
-    .catch(() => null)
-  return katexLoading
-}
-
-function useKatex(): Katex | null {
-  const [mod, setMod] = React.useState<Katex | null>(katexModule)
-  React.useEffect(() => {
-    if (mod) return
-    let alive = true
-    loadKatex().then((m) => alive && setMod(m))
-    return () => {
-      alive = false
-    }
-  }, [mod])
-  return mod
-}
+type Katex = NonNullable<ReturnType<typeof useKatex>>
 
 function renderLatex(katex: Katex | null, latex: string): string | null {
   if (!katex || !latex.trim()) return null

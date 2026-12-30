@@ -6,7 +6,8 @@ import ImageFallbackGuard from '@components/Utils/ImageFallbackGuard'
 import { Wix_Madefor_Text, Tajawal } from 'next/font/google'
 import { getInstanceMode } from '@lib/saas'
 import { setServerDeploymentMode } from '@services/config/config'
-import { dirInitScript, embedBgScript, runtimeConfigScript, themeInitScript, translateGuardScript } from '@/lib/headScripts'
+import { attributionScript, dirInitScript, embedBgScript, runtimeConfigScript, themeInitScript, translateGuardScript } from '@/lib/headScripts'
+import { softwareNotice } from '@/lib/copyright'
 
 // A blocking head script, inline when its source could be read, else the
 // original synchronous tag.
@@ -85,13 +86,15 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <meta name="copyright" content={softwareNotice(deploymentMode)} />
         {/* Run before the body paints and before hydration, in this order:
             dir-init sets <html lang/dir> so an RTL locale never flashes LTR;
             theme-init sets <html data-theme="dark"> for a user who picked
             dark (manual only, never the OS), so dark never flashes white;
             runtime-config must define window.__RUNTIME_CONFIG__ before any
             app JS; embed-bg paints embed routes dark before first paint;
-            translate-guard keeps browser page translation from crashing React.
+            translate-guard keeps browser page translation from crashing React;
+            attribution keeps the community edition's badge on public pages.
             Inlined (see lib/headScripts.ts): as separate <script src> they were
             blocking round trips each before the first paint. A file that can't be
             read falls back to the old synchronous tag, same order. */}
@@ -100,6 +103,7 @@ export default async function RootLayout({
         <HeadScript file="/runtime-config.js" text={runtimeConfigScript()} />
         <HeadScript file="/embed-bg.js" text={embedBgScript()} />
         <HeadScript file="/translate-guard.js" text={translateGuardScript()} />
+        <HeadScript file="/attribution.js" text={attributionScript()} />
       </head>
       <body suppressHydrationWarning>
         <Providers>

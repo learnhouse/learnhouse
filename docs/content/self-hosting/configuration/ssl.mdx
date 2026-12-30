@@ -85,11 +85,50 @@ The setup wizard writes all of these for you. If you configure SSL by hand, chec
 | `NEXT_PUBLIC_COLLAB_URL` | `wss://learn.example.com/collab` |
 | `LEARNHOUSE_SSL` | `true`. The API uses it for links it builds outside a request, for example in background emails. |
 | `LEARNHOUSE_FRONTEND_DOMAIN`, `LEARNHOUSE_MEDIA_URL` | Your domain, and `https://learn.example.com`. Links and logos in emails are built from them. |
-| `LEARNHOUSE_ALLOWED_REGEXP` | A pattern for your own domain, for example `^https://(?:[a-z0-9-]+\.)*example\.com$`. The default matches any origin. |
 
 <Callout type="warning">
 To switch an existing installation from HTTP to HTTPS, or to another domain, re-run `npx learnhouse setup` on the same installation instead of editing the URLs one by one. The wizard regenerates every URL and the proxy configuration, and keeps your data, your secrets and any variables you added to `.env` yourself.
 </Callout>
+
+A Community install does not need `LEARNHOUSE_ALLOWED_REGEXP`. It accepts signed-in browser requests from its own domain, with or without `www.`, and from `localhost`.
+
+## www and other hostnames
+
+A Community install has one address: the hostname you gave `setup`. Decide between `example.com` and `www.example.com` first, then run `setup` with exactly that name.
+
+The other name needs two things: a DNS record that points at the server, and a redirect to the main name in your proxy. Without the redirect, people who open the other name can't use the site properly. With automatic SSL, Caddy only has a certificate for the name you gave `setup`. With your own proxy, the page may load, but links and API calls still go to the main name, and a session on one name does not exist on the other.
+
+These examples send `www.example.com` to `example.com`. Swap the names if you ran `setup` with `www.example.com`.
+
+With automatic SSL, add a second block to `extra/Caddyfile` in the installation directory (`~/.learnhouse/<name>`):
+
+```text title="extra/Caddyfile"
+www.example.com {
+    redir https://example.com{uri} permanent
+}
+```
+
+Then recreate Caddy from the same directory. It gets a certificate for the second name by itself:
+
+```bash
+docker compose up -d --force-recreate caddy
+```
+
+Re-running `setup` writes `extra/Caddyfile` again, so add the block back afterwards.
+
+With your own nginx, add a server block. The certificate has to cover `www.example.com` too:
+
+```nginx
+server {
+    listen 443 ssl;
+    server_name www.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/www.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/www.example.com/privkey.pem;
+
+    return 301 https://example.com$request_uri;
+}
+```
 
 ## Cookie Domain
 

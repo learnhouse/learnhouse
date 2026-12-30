@@ -231,6 +231,7 @@ const iconMap = {
   // Self Hosting > Installation
   '/self-hosting/installation/requirements': ListChecks,
   '/self-hosting/installation/quick-install': Lightning,
+  '/self-hosting/installation/docker-compose': Cube,
 
   // Self Hosting > Configuration
   '/self-hosting/configuration/environment-variables': Code,

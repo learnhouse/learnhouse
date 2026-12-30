@@ -31348,6 +31348,7 @@
       "suggestion_rejected": "Änderung abgelehnt",
       "suggestion_changes_requested": "Änderungen angefragt",
       "feedback_reply": "Antwort auf dein Feedback",
+      "community_burst": "Ein Konto postet sehr viel",
       "content_reported": "Inhalt gemeldet",
       "course_reminder": "Kurserinnerung"
     },
@@ -31424,6 +31425,7 @@
       "suggestion_changes_requested": "{{actor}} hat Änderungen an deiner Änderung an {{activity}} angefragt",
       "feedback_reply": "{{actor}} hat auf dein Feedback zu {{activity}} geantwortet",
       "feedback_reply_many": "{{count}} neue Antworten auf dein Feedback zu {{activity}}",
+      "community_burst": "{{actor}} postet sehr viel in {{community}}",
       "content_reported": "{{actor}} hat etwas zur Prüfung gemeldet",
       "content_reported_many": "{{count}} neue Meldungen zu prüfen",
       "course_reminder": "Eine Erinnerung, mit {{course}} weiterzumachen"

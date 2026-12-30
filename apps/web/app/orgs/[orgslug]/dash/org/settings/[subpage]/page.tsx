@@ -16,6 +16,7 @@ const OrgEditOther = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEd
 const OrgEditAI = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditAI/OrgEditAI'), { loading })
 const OrgEditAnalytics = dynamic(() => import('@ee/components/Analytics/Settings/OrgEditAnalytics'), { loading })
 const OrgEditIntegrations = dynamic(() => import('@ee/components/Integrations/OrgEditIntegrations'), { loading })
+const OrgEditBadges = dynamic(() => import('@ee/components/Badges/OrgEditBadges'), { loading })
 const OrgOverview = dynamic(() => import('@components/Dashboard/Pages/Org/OrgOverview/OrgOverview'), { loading })
 const OrgEditMenu = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditMenu/OrgEditMenu'), { loading })
 const OrgEditDangerZone = dynamic(() => import('@components/Dashboard/Pages/Org/OrgEditDangerZone/OrgEditDangerZone'), { loading })
@@ -44,6 +45,7 @@ const PAGES: Record<string, React.ComponentType> = {
   ai: OrgEditAI,
   analytics: OrgEditAnalytics,
   integrations: OrgEditIntegrations,
+  badges: OrgEditBadges,
   other: OrgEditOther,
   danger: OrgEditDangerZone,
 }

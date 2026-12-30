@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
-import { mergeOutline, outlineOrder } from '../lib/courseOutline.ts'
+import { mapActivities, mergeOutline, outlineOrder } from '../lib/courseOutline.ts'
 
 const lesson = (id, extra = {}) => ({ id, activity_uuid: `activity_${id}`, name: `Lesson ${id}`, ...extra })
 const chapter = (id, ...activities) => ({ id, chapter_uuid: `chapter_${id}`, name: `Chapter ${id}`, activities })
@@ -27,12 +27,15 @@ describe('mergeOutline', () => {
     expect(shape(mergeOutline(here, server, base))).toEqual([[2, []], [1, [11, 10, 20]]])
   })
 
-  test('a lesson moved on both sides goes where it was put here', () => {
+  test('a lesson moved on both sides is only where it was put here', () => {
     const three = [...base, chapter(3)]
     const here = [chapter(1, lesson(11)), chapter(2, lesson(20)), chapter(3, lesson(10))]
     const server = [chapter(1, lesson(11)), chapter(2, lesson(20), lesson(10)), chapter(3)]
-    const out = mergeOutline(here, server, three)
-    expect(out.find((c) => c.id === 3).activities.map((a) => a.id)).toEqual([10])
+    expect(shape(mergeOutline(here, server, three))).toEqual([[1, [11]], [2, [20]], [3, [10]]])
+    // Also out of a chapter this page had never seen.
+    expect(shape(mergeOutline(here, [chapter(1, lesson(11)), chapter(2, lesson(20)), chapter(3), chapter(4, lesson(10))], three))).toEqual(
+      [[1, [11]], [2, [20]], [3, [10]], [4, []]]
+    )
   })
 
   test('drops what was deleted meanwhile, and only that', () => {
@@ -56,6 +59,15 @@ describe('mergeOutline', () => {
     first.activities.push(lesson(99))
     expect(JSON.stringify(server)).toBe(before)
   })
+})
+
+test('mapActivities changes one activity where it is now, or takes it out', () => {
+  const dragged = [chapter(1, lesson(11)), chapter(2, lesson(20), lesson(10)), { id: 3, chapter_uuid: 'chapter_3' }]
+  const only = (id, change) => (a) => (a.id === id ? change(a) : a)
+  const published = mapActivities(dragged, only(10, (a) => ({ ...a, published: true })))
+  expect(shape(published)).toEqual([[1, [11]], [2, [20, 10]], [3, []]])
+  expect(published[1].activities.map((a) => a.published)).toEqual([undefined, true])
+  expect(shape(mapActivities(dragged, only(10, () => null)))).toEqual([[1, [11]], [2, [20]], [3, []]])
 })
 
 test('outlineOrder sends the outline and the one it was made from', () => {

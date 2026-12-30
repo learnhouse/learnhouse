@@ -47,10 +47,6 @@ jobs:
   lockfiles:
     name: Lockfiles in sync
     runs-on: ubuntu-latest
-    permissions:
-      # Needed only by the push-back step, which is restricted to same-repo
-      # bot PRs below.
-      contents: write
     env:
       # Auto-fix applies to dependency-bot PRs raised on a branch in this repo.
       # Fork PRs get a read-only token, and human PRs should see the failure
@@ -59,6 +55,8 @@ jobs:
         ${{ github.event_name == 'pull_request'
             && github.event.pull_request.head.repo.full_name == github.repository
             && endsWith(github.event.pull_request.user.login, '[bot]') }}
+    outputs:
+      regenerated: ${{ steps.pack.outcome == 'success' }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -66,11 +64,9 @@ jobs:
           # lockfiles apply to the branch. A SHA rather than the branch name:
           # a ref taken from the event payload is attacker-controlled.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # A commit pushed with GITHUB_TOKEN does not start a new CI run, so
-          # the rest of the PR's checks would stay red on the stale SHA. Set
-          # LOCKFILE_SYNC_TOKEN (a PAT or app token with `contents: write`) to
-          # have the fix re-trigger them.
-          token: ${{ secrets.LOCKFILE_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          # The install below runs what the PR's dependencies ship, so this
+          # job holds no token that can write: the `push` job has it.
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@v2.2.0
         with:
@@ -80,7 +76,7 @@ jobs:
       # never needs an interpreter.
       - uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: "0.13.17"
+          version: "0.14.0"
           enable-cache: true
           cache-dependency-glob: "apps/api/uv.lock"
 
@@ -100,24 +96,82 @@ jobs:
         if: steps.check.outcome == 'failure'
         run: scripts/lockfiles.sh
 
-      - name: Commit the regenerated lockfiles
-        id: push
+      - name: Pack the regenerated lockfiles
+        id: pack
         if: steps.check.outcome == 'failure' && env.AUTOFIX == 'true'
-        env:
-          # Never interpolated into the script body, since a branch name is
-          # attacker-controlled text.
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          HAS_PAT: ${{ secrets.LOCKFILE_SYNC_TOKEN != '' }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- '*package.json' '*bun.lock' apps/api/uv.lock
+          git add -A -- '*bun.lock' apps/api/uv.lock
           if git diff --cached --quiet; then
             echo "Nothing to commit: the drift is outside the lockfiles."
             exit 1
           fi
+          mkdir -p "$RUNNER_TEMP/lockfiles"
+          git diff --cached --binary > "$RUNNER_TEMP/lockfiles/lockfiles.patch"
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: steps.pack.outcome == 'success'
+        with:
+          name: lockfiles
+          path: ${{ runner.temp }}/lockfiles/lockfiles.patch
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Report
+        if: steps.check.outcome == 'failure' && steps.pack.outcome != 'success'
+        run: |
+          echo "::error::Lockfiles are out of date. Run scripts/lockfiles.sh and commit the result."
+          exit 1
+
+  # A separate machine: nothing the PR's dependencies ran can reach the token.
+  # It installs nothing and runs no script from the branch.
+  push:
+    name: Push regenerated lockfiles
+    needs: lockfiles
+    if: needs.lockfiles.outputs.regenerated == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: lockfiles
+          path: ${{ runner.temp }}/lockfiles
+
+      - name: Commit the regenerated lockfiles
+        env:
+          PATCH: ${{ runner.temp }}/lockfiles/lockfiles.patch
+          # Never interpolated into the script body, since a branch name is
+          # attacker-controlled text.
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HAS_PAT: ${{ secrets.LOCKFILE_SYNC_TOKEN != '' }}
+          # A commit pushed with GITHUB_TOKEN does not start a new CI run, so
+          # the rest of the PR's checks would stay red on the stale SHA. Set
+          # LOCKFILE_SYNC_TOKEN (a PAT or app token with `contents: write`) to
+          # have the fix re-trigger them.
+          PUSH_TOKEN: ${{ secrets.LOCKFILE_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          git apply --index "$PATCH"
+          # The patch comes from the job that ran the dependencies' code: only
+          # changes to existing lockfiles are taken from it.
+          bad="$(git diff --cached --raw --no-renames | awk -F'\t' '
+            { split($1, m, " ") }
+            m[1] != ":100644" || m[2] != "100644" || m[5] != "M" ||
+            $2 !~ /(^|\/)bun\.lock$/ && $2 != "apps/api/uv.lock" { print }')"
+          if [ -n "$bad" ]; then
+            echo "::error::Unexpected changes, not pushed:"
+            echo "$bad"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(deps): regenerate lockfiles"
-          git push origin "HEAD:refs/heads/${HEAD_REF}"
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/${HEAD_REF}"
           {
             echo "### Lockfiles regenerated"
             echo
@@ -129,9 +183,3 @@ jobs:
               echo "re-run on their own; re-run them to see the new commit."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Report
-        if: steps.check.outcome == 'failure' && steps.push.outcome != 'success'
-        run: |
-          echo "::error::Lockfiles are out of date. Run scripts/lockfiles.sh and commit the result."
-          exit 1

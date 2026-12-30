@@ -16,6 +16,11 @@ describe('describeVersion', () => {
   test('custom build id is kept as is and a v prefix is dropped', () => {
     expect(describeVersion('v2.0.0', 'nightly-7').label).toBe('v2.0.0 · nightly-7')
   })
+  test('a build with a changed badge is marked as modified', () => {
+    expect(describeVersion('1.4.3', '', '1').modified).toBe(true)
+    expect(describeVersion('1.4.3', '', '').modified).toBe(false)
+    expect(describeVersion('1.4.3', '').modified).toBe(false)
+  })
   test('missing version falls back to the releases list', () => {
     const v = describeVersion(undefined, null)
     expect(v.version).toBe('0.0.0')

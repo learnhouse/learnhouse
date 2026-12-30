@@ -100,7 +100,9 @@ def quiet():
     send = AsyncMock(return_value=True)
     with patch("src.services.orgs.invitations.service._send_email", send), patch(
         "src.services.security.rate_limiting.enforce_invite_rate_limit"
-    ) as rate, patch("src.services.webhooks.dispatch.dispatch_webhooks", new_callable=AsyncMock) as hooks, patch(
+    ) as rate, patch("src.services.security.rate_limiting.release_invites") as release, patch(
+        "src.services.webhooks.dispatch.dispatch_webhooks", new_callable=AsyncMock
+    ) as hooks, patch(
         "src.core.redis.get_redis_client", return_value=None
     ), patch("src.services.orgs.cache.get_redis_client", return_value=None), patch(
         "src.routers.users._invalidate_session_cache"
@@ -109,7 +111,7 @@ def quiet():
     ) as joined, patch("src.services.users.usergroups.dispatch_webhooks", new_callable=AsyncMock), patch(
         "src.services.orgs.users.dispatch_webhooks", new_callable=AsyncMock
     ):
-        yield SimpleNamespace(send=send, rate=rate, hooks=hooks, joined=joined)
+        yield SimpleNamespace(send=send, rate=rate, release=release, hooks=hooks, joined=joined)
 
 
 @contextmanager

@@ -16,7 +16,7 @@ export default function Footer() {
     <footer className="lh-footer" data-pagefind-ignore="all">
       <div className="lh-footer-container">
         <p className="lh-footer-copyright">
-          &copy; {new Date().getFullYear()} LearnHouse
+          &copy; 2022–{new Date().getFullYear()} LearnHouse, Inc.
         </p>
         <nav className="lh-footer-nav">
           {links.map((link) => {

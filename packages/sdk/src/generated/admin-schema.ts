@@ -1060,12 +1060,11 @@ export interface components {
          * @description A member as seen by an org admin (members list, admin-token user reads).
          *
          *     SECURITY: ``User`` is a global account shared across every org it joins.
-         *     ``extra_metadata`` collects signup-field answers from *all* of those orgs,
-         *     and ``is_backoffice_staff`` is platform-level. An org admin must see neither, so
-         *     this view drops ``is_backoffice_staff`` and the caller filters ``extra_metadata``
-         *     down to the keys of the viewing org's own declared signup fields (see
-         *     ``for_org``). ``signup_method``/``last_login_at`` stay: the members table
-         *     renders them.
+         *     Its ``extra_metadata`` column is account data and ``is_backoffice_staff`` is
+         *     platform-level. An org admin must see neither, so this view drops
+         *     ``is_backoffice_staff``, and ``extra_metadata`` here is the person's answers
+         *     to the viewing org's own signup fields (see ``for_org``), never the column.
+         *     ``signup_method``/``last_login_at`` stay: the members table renders them.
          */
         OrgMemberUserRead: {
             /** Id */
@@ -1200,7 +1199,7 @@ export interface components {
             role_id?: number;
             /**
              * Extra Metadata
-             * @description Optional arbitrary JSON metadata attached to the user for headless integrations
+             * @description Optional arbitrary JSON metadata attached to the user for headless integrations. Keys that match the organization's signup fields are also saved as the user's answers to them
              */
             extra_metadata?: {
                 [key: string]: unknown;
@@ -1399,6 +1398,11 @@ export interface components {
              * @default 0
              */
             course_total_steps?: number;
+            /**
+             * Course Completed Steps
+             * @default 0
+             */
+            course_completed_steps?: number;
             /** Steps */
             steps?: components["schemas"]["TrailStep"][];
         };

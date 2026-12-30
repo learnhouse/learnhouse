@@ -1,4 +1,4 @@
-FROM python:3.14.7-alpine3.24
+FROM python:3.14.11-alpine3.24
 
 # Install curl and netcat for health checks and service waiting, plus ffmpeg
 # for video faststart remuxing (moves the MP4 moov atom to the front so long
@@ -12,12 +12,15 @@ RUN apk upgrade --no-cache \
 RUN python -m pip uninstall --yes pip \
     && rm -rf /usr/local/lib/python3.14/ensurepip
 
-COPY --from=ghcr.io/astral-sh/uv:0.10.7 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /uvx /bin/
 
 # UV_COMPILE_BYTECODE bakes .pyc into the image. Without it every container start
 # recompiles ~2200 modules from source, which measured at 17s of the API's cold start.
+# UV_PYTHON_DOWNLOADS: if requires-python in pyproject.toml does not match this
+# image's Python, fail the build. By default uv would download a second Python.
 ENV UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
 
 WORKDIR /app
 
@@ -41,6 +44,10 @@ RUN uv sync --frozen --no-dev --no-cache
 COPY docker-entrypoint.sh ./
 RUN chmod +x docker-entrypoint.sh
 
+# `uv run` (migrations and maintenance commands) uses the environment built above
+# as it is: it never installs development packages or needs the network.
+ENV UV_NO_SYNC=1
+
 # LMS course converter CLI (`learnhouse-lms-import --help`)
 RUN chmod +x /app/bin/learnhouse-lms-import \
     && ln -s /app/bin/learnhouse-lms-import /usr/local/bin/learnhouse-lms-import
@@ -59,9 +66,10 @@ USER 1001:1001
 # Expose port
 EXPOSE 9000
 
-# Health check endpoint
+# Health check endpoint. The API listens on HOSTNAME, which Docker sets to the
+# container's own name, so localhost only answers when HOSTNAME is overridden.
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:9000/api/v1/health || exit 1
+  CMD curl -fsS -o /dev/null "http://$(hostname):${LEARNHOUSE_PORT:-9000}/api/v1/health" || exit 1
 
 # Use entrypoint script
 ENTRYPOINT ["./docker-entrypoint.sh"]

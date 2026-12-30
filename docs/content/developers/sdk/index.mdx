@@ -36,7 +36,7 @@ npm install @learnhouse/sdk
     ```ts
     import { createClient } from '@learnhouse/sdk'
 
-    // Dashboard → Developers → API Access → Create Token. It starts with lh_.
+    // Dashboard → Settings → Developers → API Access → Create Token. It starts with lh_.
     const lh = createClient({
       baseUrl: process.env.LEARNHOUSE_URL!,   // your instance, without /api/v1
       token: process.env.LEARNHOUSE_TOKEN!,

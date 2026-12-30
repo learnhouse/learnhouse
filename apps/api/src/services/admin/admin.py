@@ -5,6 +5,7 @@ Provides headless API operations using API token authentication.
 All functions require an APITokenUser and operate within the token's org scope.
 """
 
+import asyncio
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from urllib.parse import quote
@@ -51,6 +52,13 @@ from src.services.courses.certifications import (
 )
 from src.services.email.utils import get_base_url_from_request, get_org_signup_base_url
 from src.services.orgs.join_notifications import notify_user_joined_org
+from src.services.orgs.signup_answers import (
+    answers_in_metadata,
+    delete_answers,
+    get_answers,
+    get_member_answers,
+    save_answers,
+)
 from src.services.orgs.users import _drop_accepted_invites, _revoke_org_grants, _rights_within
 from src.services.analytics.analytics import track
 from src.services.analytics import events as analytics_events
@@ -1405,6 +1413,11 @@ async def provision_user(
     db_session.add(user)
     await db_session.commit()
     await db_session.refresh(user)
+    # Sessions name the account by its address: one left from a deleted account
+    # with the same address must not open this one.
+    from src.security.auth import revoke_user_sessions_before
+
+    revoke_user_sessions_before(user.id)
 
     membership = UserOrganization(
         user_id=user.id if user.id else 0,
@@ -1414,6 +1427,12 @@ async def provision_user(
         update_date=str(now),
     )
     db_session.add(membership)
+    if extra_metadata:
+        # The account keeps the JSON as given; the org reads its signup
+        # answers from its own copy.
+        await save_answers(
+            token_user.org_id, membership.user_id, answers_in_metadata(extra_metadata), db_session
+        )
     await db_session.commit()
     # Added with a role chosen here: invitations left for the address close.
     from src.services.orgs.invitations.apply import close_pending_invitations
@@ -1546,8 +1565,9 @@ async def get_user_by_email(
     if not row:
         raise HTTPException(status_code=404, detail="User not found in this organization")
     # The account is global: show only what this org may see of it.
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
-    return OrgMemberUserRead.for_org(row, meta_keys)
+    return OrgMemberUserRead.for_org(
+        row, await get_member_answers(token_user.org_id, row.id, db_session)
+    )
 
 
 # -- Magic link ---------------------------------------------------------------
@@ -1654,7 +1674,7 @@ async def _magic_link_base_url(
 
     return await get_org_signup_base_url(
         org.slug, request, db_session=db_session, org_id=org.id
-    ) or get_base_url_from_request(request)
+    ) or await asyncio.to_thread(get_base_url_from_request, request)
 
 
 async def issue_magic_link(
@@ -1990,13 +2010,6 @@ async def bulk_enroll_users(
     }
 
 
-async def _org_signup_field_keys(org_id: int, db_session: AsyncSession) -> set[str]:
-    """Keys of the org's declared signup fields (what its admins may read)."""
-    from src.services.orgs.signup_fields import get_org_signup_fields
-
-    return {f.key for f in await get_org_signup_fields(org_id, db_session)}
-
-
 async def list_course_enrollments(
     token_user: APITokenUser,
     course_uuid: str,
@@ -2029,12 +2042,13 @@ async def list_course_enrollments(
         .limit(limit)
     )).all()
 
-    # SECURITY: org-scoped member view (no is_backoffice_staff, extra_metadata cut
-    # down to this org's signup fields), not the global UserRead.
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
+    # SECURITY: org-scoped member view (no is_backoffice_staff, extra_metadata
+    # holding only the answers to this org's signup fields), not the global
+    # UserRead. Someone who left stays enrolled here, without their answers.
+    answers = await get_answers(token_user.org_id, db_session, [user.id for user, _ in rows])
     return [
         {
-            "user": OrgMemberUserRead.for_org(user, meta_keys).model_dump(),
+            "user": OrgMemberUserRead.for_org(user, answers.get(user.id)).model_dump(),
             "enrolled_at": trail_run.creation_date,
             "status": trail_run.status.value if hasattr(trail_run.status, "value") else str(trail_run.status),
         }
@@ -2419,12 +2433,18 @@ async def update_user_profile(
     user = await _get_user_in_org(user_id, token_user.org_id, db_session)
     await _check_token_can_edit_account(user, token_user.org_id, db_session)
 
-    if "email" in updates and updates["email"] is not None and updates["email"] != user.email:
+    # Another spelling of the same address is not a change, as in self-service.
+    new_email = updates.get("email")
+    email_changed = new_email is not None and new_email.strip().lower() != (user.email or "").strip().lower()
+    if email_changed:
+        # Whoever receives the account's mail can reset its password, so a new
+        # address is worth a session: same limits as minting one.
+        await _check_token_can_impersonate(user, token_user, db_session)
         # Case-insensitive, like signup and provisioning: otherwise a token
         # could give this account another user's address in different case.
         existing = (await db_session.execute(
             select(User).where(
-                func.lower(User.email) == str(updates["email"]).strip().lower(),
+                func.lower(User.email) == new_email.strip().lower(),
                 User.id != user_id,
             )
         )).scalars().first()
@@ -2457,8 +2477,7 @@ async def update_user_profile(
         )
 
     # A new address must be re-verified, same as the self-service path.
-    new_email = updates.get("email")
-    if new_email is not None and new_email != user.email:
+    if email_changed:
         user.email_verified = False
         user.email_verified_at = None
 
@@ -2471,14 +2490,22 @@ async def update_user_profile(
     await db_session.commit()
     await db_session.refresh(user)
 
+    if email_changed:
+        # Sessions name the account by its address: one left from whoever held
+        # the new address before must not open this account.
+        from src.security.auth import revoke_user_sessions_before
+
+        revoke_user_sessions_before(user.id)
+
     try:
         from src.routers.users import _invalidate_session_cache
         _invalidate_session_cache(user_id)
     except Exception:
         pass
 
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
-    return OrgMemberUserRead.for_org(user, meta_keys)
+    return OrgMemberUserRead.for_org(
+        user, await get_member_answers(token_user.org_id, user_id, db_session)
+    )
 
 
 async def change_user_role(
@@ -2662,10 +2689,10 @@ async def list_usergroup_members(
     )).all()
 
     # SECURITY: org-scoped member view, see list_course_enrollments.
-    meta_keys = await _org_signup_field_keys(token_user.org_id, db_session)
+    answers = await get_answers(token_user.org_id, db_session, [user.id for user, _ in rows])
     return [
         {
-            "user": OrgMemberUserRead.for_org(user, meta_keys).model_dump(),
+            "user": OrgMemberUserRead.for_org(user, answers.get(user.id)).model_dump(),
             "added_at": membership.creation_date,
         }
         for user, membership in rows
@@ -2934,7 +2961,7 @@ async def export_user_data(
 
     return {
         "profile": OrgMemberUserRead.for_org(
-            user, await _org_signup_field_keys(token_user.org_id, db_session)
+            user, await get_member_answers(token_user.org_id, user_id, db_session)
         ).model_dump(),
         "memberships": [m.model_dump() for m in memberships],
         "trails": [t.model_dump() for t in trails],
@@ -2999,6 +3026,19 @@ async def anonymize_user(
 
     user = await _get_user_in_org(user_id, token_user.org_id, db_session)
     await _check_token_can_edit_account(user, token_user.org_id, db_session)
+    # Erasing an account cannot be undone: as with signing in as it, the
+    # account may hold no write authority the token was not granted itself.
+    membership = (await db_session.execute(
+        select(UserOrganization).where(
+            UserOrganization.user_id == user.id, UserOrganization.org_id == token_user.org_id
+        )
+    )).scalars().first()
+    role = await db_session.get(Role, membership.role_id) if membership is not None else None
+    if role is not None and not _role_within_token_rights(role.rights, token_user.rights):
+        raise HTTPException(
+            status_code=403,
+            detail="API tokens cannot erase accounts with rights beyond the token's own",
+        )
 
     # example.com is reserved by RFC 2606 and has no MX record, so the address
     # is undeliverable while still being a well-formed one. The previous
@@ -3028,9 +3068,11 @@ async def anonymize_user(
     user.password = ""
     user.email_verified = False
     user.email_verified_at = None
-    # Signup answers (from any org) and login/lockout traces are personal data
-    # too; leaving them behind made the erasure partial.
+    # Signup answers (to any org, including ones they left) and login/lockout
+    # traces are personal data too; leaving them behind made the erasure
+    # partial.
     user.extra_metadata = {}
+    await delete_answers(user_id, db_session)
     user.last_login_at = None
     user.last_login_ip = None
     user.failed_login_attempts = 0

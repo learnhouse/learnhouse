@@ -31348,6 +31348,7 @@
       "suggestion_rejected": "Düzenleme reddedildi",
       "suggestion_changes_requested": "Değişiklik istendi",
       "feedback_reply": "Geri bildiriminize yanıt",
+      "community_burst": "Bir hesap çok paylaşım yapıyor",
       "content_reported": "İçerik şikâyet edildi",
       "course_reminder": "Kurs hatırlatıcısı"
     },
@@ -31424,6 +31425,7 @@
       "suggestion_changes_requested": "{{actor}}, {{activity}} için düzenlemenizde değişiklik istedi",
       "feedback_reply": "{{actor}}, {{activity}} için geri bildiriminize yanıt verdi",
       "feedback_reply_many": "{{activity}} için geri bildiriminize {{count}} yeni yanıt",
+      "community_burst": "{{actor}}, {{community}} topluluğunda çok paylaşım yapıyor",
       "content_reported": "{{actor}} incelenmek üzere bir şikâyette bulundu",
       "content_reported_many": "İncelenecek {{count}} yeni şikâyet",
       "course_reminder": "{{course}} kursuna devam etmen için bir hatırlatma"

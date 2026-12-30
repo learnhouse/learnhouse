@@ -2,6 +2,9 @@
 
 from unittest.mock import patch
 
+import pytest
+
+from src.services.email.layout import Brand, _copyright_meta
 from src.services.users.emails import send_unread_messages_email
 
 
@@ -114,3 +117,15 @@ class TestButtonColors:
         for color in ("#000000", "#ffffff", "#808080", "#c9a85c", "#00ff00", "#0f172a"):
             bg, fg = self._colors(color)
             assert bg != fg, color
+
+
+class TestCopyrightNotice:
+    @pytest.mark.parametrize(
+        ("brand", "shown"),
+        [
+            (Brand(), True),
+            (Brand(name="Acme", org_scoped=True, powered_by=True), False),
+        ],
+    )
+    def test_is_only_in_learnhouse_mail(self, brand, shown):
+        assert ("LearnHouse, Inc." in _copyright_meta(brand)) is shown

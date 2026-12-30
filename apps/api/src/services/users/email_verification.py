@@ -4,6 +4,7 @@ Email verification service for verifying user email addresses.
 Uses Redis to store verification tokens with 1-hour TTL.
 Supports both org-based and org-less (platform) signups.
 """
+import asyncio
 from datetime import datetime, timezone
 import json
 import os
@@ -208,13 +209,14 @@ async def send_verification_email(
     # only fires when the env var is set, so self-hosted deployments that don't
     # set it keep their current behavior.
     if org_id is None:
-        base_url = get_trusted_base_url_from_request(request)
+        # The origin check may look up DNS, which blocks: run it in a thread.
+        base_url = await asyncio.to_thread(get_trusted_base_url_from_request, request)
         if not base_url:
             platform_url = os.environ.get("LEARNHOUSE_PLATFORM_URL")
             base_url = (
                 platform_url.rstrip("/")
                 if platform_url
-                else get_base_url_from_request(request)
+                else await asyncio.to_thread(get_base_url_from_request, request)
             )
     else:
         # Org signup: use the org-aware base URL so the verification link points at

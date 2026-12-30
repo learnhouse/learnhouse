@@ -31348,6 +31348,7 @@
       "suggestion_rejected": "Wijziging afgewezen",
       "suggestion_changes_requested": "Wijzigingen gevraagd",
       "feedback_reply": "Antwoord op je feedback",
+      "community_burst": "Eén account plaatst veel",
       "content_reported": "Inhoud gemeld",
       "course_reminder": "Cursusherinnering"
     },
@@ -31424,6 +31425,7 @@
       "suggestion_changes_requested": "{{actor}} vroeg om aanpassingen aan je wijziging in {{activity}}",
       "feedback_reply": "{{actor}} antwoordde op je feedback bij {{activity}}",
       "feedback_reply_many": "{{count}} nieuwe antwoorden op je feedback bij {{activity}}",
+      "community_burst": "{{actor}} plaatst veel berichten in {{community}}",
       "content_reported": "{{actor}} heeft iets gemeld om te bekijken",
       "content_reported_many": "{{count}} nieuwe meldingen om te bekijken",
       "course_reminder": "Een herinnering om verder te gaan met {{course}}"

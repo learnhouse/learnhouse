@@ -89,6 +89,9 @@ export type CourseAction =
   // Server-confirmed change (publish toggle, rename already saved): update the
   // structure without marking anything unsaved.
   | { type: 'patchStructure'; payload: Partial<any> }
+  // The same for chapters and activities. A function, so it changes the outline
+  // as it is when the server answers, with what was dragged in the meantime.
+  | { type: 'patchOutline'; payload: (_chapters: any[]) => any[] }
   // The server's chapters, while something here waits for Save.
   | { type: 'mergeOutline'; payload: any[] }
   | { type: 'mergePendingChanges'; payload: Partial<any> } // New: merge pending changes
@@ -344,6 +347,15 @@ function courseReducer(state: CourseState, action: CourseAction): CourseState {
       return {
         ...state,
         courseStructure: { ...state.courseStructure, ...action.payload },
+      }
+
+    case 'patchOutline':
+      return {
+        ...state,
+        courseStructure: {
+          ...state.courseStructure,
+          chapters: action.payload(state.courseStructure.chapters ?? []),
+        },
       }
 
     case 'mergeOutline':

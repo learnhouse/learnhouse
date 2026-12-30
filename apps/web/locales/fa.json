@@ -31348,6 +31348,7 @@
       "suggestion_rejected": "ویرایش رد شد",
       "suggestion_changes_requested": "تغییرات درخواست شد",
       "feedback_reply": "پاسخ به بازخورد شما",
+      "community_burst": "یک حساب زیاد پست می‌گذارد",
       "content_reported": "گزارش محتوا",
       "course_reminder": "یادآوری دوره"
     },
@@ -31424,6 +31425,7 @@
       "suggestion_changes_requested": "{{actor}} برای ویرایش شما در {{activity}} درخواست تغییر داد",
       "feedback_reply": "{{actor}} به بازخورد شما در {{activity}} پاسخ داد",
       "feedback_reply_many": "{{count}} پاسخ جدید به بازخورد شما در {{activity}}",
+      "community_burst": "{{actor}} در {{community}} زیاد پست می‌گذارد",
       "content_reported": "{{actor}} موردی را برای بررسی گزارش کرد",
       "content_reported_many": "گزارش‌های جدید برای بررسی: {{count}}",
       "course_reminder": "یادآوری برای ادامه دادن {{course}}"

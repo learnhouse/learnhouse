@@ -189,7 +189,11 @@ async def test_invited_signup_keeps_the_orgs_signup_fields(world, mock_request, 
             UserCreate(email="f@test.com", username="fieldy", password="Blue river 42!", custom_fields={"school": "Lycée", "x": "y"}),
             invited_org_id=world.org.id,
         )
-    assert user.extra_metadata == {"school": "Lycée"}
+    from src.db.org_signup_answers import OrgSignupAnswers
+
+    row = (await db.execute(select(OrgSignupAnswers).where(OrgSignupAnswers.user_id == user.id))).scalars().one()
+    assert (row.org_id, row.answers) == (world.org.id, {"school": "Lycée"})
+    assert user.extra_metadata is None
 
 
 # ---------------------------------------------------------------------------

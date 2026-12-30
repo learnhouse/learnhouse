@@ -105,13 +105,11 @@ function ChapterElement(props: ChapterElementProps) {
   async function changeChapterLockType(next: LockType) {
     try {
       await updateChapter(props.chapter.id, { lock_type: next }, access_token)
-      const updatedStructure = {
-        ...course.courseStructure,
-        chapters: course.courseStructure.chapters.map((ch: any) =>
-          ch.chapter_uuid === props.chapter.chapter_uuid ? { ...ch, lock_type: next } : ch
-        ),
-      }
-      dispatchCourse({ type: 'patchStructure', payload: { chapters: updatedStructure.chapters } })
+      dispatchCourse({
+        type: 'patchOutline',
+        payload: (chapters: any[]) =>
+          chapters.map((ch) => (ch.chapter_uuid === props.chapter.chapter_uuid ? { ...ch, lock_type: next } : ch)),
+      })
       toast.success(t('dashboard.courses.structure.activity.toasts.update_success'))
       await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
       revalidateTags(['courses'], props.orgslug)

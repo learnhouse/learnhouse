@@ -57,6 +57,13 @@ VERIFY_FIRST = {
     "code": "INVITE_VERIFY_EMAIL",
     "message": "Verify your email address first, then open this invitation again.",
 }
+SET_PASSWORD_FIRST = {
+    "code": "INVITE_SET_PASSWORD",
+    "message": (
+        "This account's password was chosen by an organization. Choose your own with "
+        "\"Forgot password\", then open this invitation again."
+    ),
+}
 IN_USE = {"code": "INVITE_LINK_IN_USE", "message": "This invitation is being accepted already. Please try again in a moment."}
 
 
@@ -361,6 +368,11 @@ async def _prove_inbox(db_session: AsyncSession, user: User) -> None:
 
     if inbox_proven(user):
         return
+    if user.signup_method == "admin_api" and user.password and user.password_changed_at is None:
+        # An org chose this password and still knows it. Accepting would let it
+        # follow the person into the new org; a reset proves the inbox, replaces
+        # the password and ends the sessions opened with it.
+        raise HTTPException(status_code=403, detail=SET_PASSWORD_FIRST)
     from src.services.auth.utils import _drop_unverified_sso_links
 
     user.email_verified = True

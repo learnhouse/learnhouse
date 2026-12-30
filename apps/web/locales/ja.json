@@ -31307,6 +31307,7 @@
       "suggestion_rejected": "編集が却下されました",
       "suggestion_changes_requested": "変更の依頼",
       "feedback_reply": "フィードバックへの返信",
+      "community_burst": "1つのアカウントが大量に投稿",
       "content_reported": "コンテンツが通報されました",
       "course_reminder": "コースのリマインダー"
     },
@@ -31383,6 +31384,7 @@
       "suggestion_changes_requested": "{{actor}}さんが{{activity}}へのあなたの編集に変更を依頼しました",
       "feedback_reply": "{{actor}}さんが{{activity}}でのあなたのフィードバックに返信しました",
       "feedback_reply_many": "{{activity}}でのあなたのフィードバックに新しい返信が{{count}}件あります",
+      "community_burst": "{{actor}}さんが{{community}}に大量に投稿しています",
       "content_reported": "{{actor}}さんが確認待ちの通報をしました",
       "content_reported_many": "確認待ちの新しい通報が{{count}}件あります",
       "course_reminder": "{{course}} の学習を続けるためのリマインダー"
