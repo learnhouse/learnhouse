@@ -30,6 +30,7 @@ import {
   releaseDate,
   rulesFor,
   toLocalInput,
+  withWaiting,
   withoutEmptyDates,
 } from '@/lib/drip'
 import { SectionCard, SettingRow } from '@components/Dashboard/Shared/DashKit/DashKit'
@@ -320,9 +321,9 @@ function ScheduleEditor(props: {
     else update({ enabled: true, anchor }, planRules(next, rules, { every: 1, unit: 'weeks' }), picked)
   }
 
-  const setPace = (amount: number, nextUnit: 'days' | 'weeks', wait: boolean = waiting) => {
+  const setPace = (amount: number, nextUnit: 'days' | 'weeks') => {
     setPickedUnit(nextUnit)
-    update({}, planRules('steady', rules, { every: Math.min(amount, maxPace(rules.length, nextUnit)), unit: nextUnit, wait }), { plan: 'steady' })
+    update({}, planRules('steady', rules, { every: Math.min(amount, maxPace(rules.length, nextUnit)), unit: nextUnit, wait: waiting }), { plan: 'steady' })
   }
 
   const setAnchor = (next: DripAnchor) => {
@@ -413,7 +414,7 @@ function ScheduleEditor(props: {
           </div>
           {kind === 'steady' && chapters.length > 1 && (
             <label className="flex w-fit cursor-pointer items-center gap-2.5">
-              <Switch checked={waiting} onCheckedChange={(on) => setPace(every, unit, on)} />
+              <Switch checked={waiting} onCheckedChange={(on) => update({}, withWaiting(rules, on), { plan: 'steady' })} />
               <span>{t(`${P}.also_wait`, 'Also wait until they finish the chapter before')}</span>
             </label>
           )}

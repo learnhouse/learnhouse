@@ -15,6 +15,7 @@ import {
   rulesFor,
   timeUntil,
   toLocalInput,
+  withWaiting,
   withoutEmptyDates,
 } from '../lib/drip.ts'
 
@@ -192,6 +193,14 @@ describe('planKind', () => {
   test('never makes the first chapter wait for another', () => {
     expect(planRules('finish', three).map((x) => x.require_previous)).toEqual([false, true, true])
     expect(planRules('each', three)).toBe(three)
+  })
+})
+
+describe('withWaiting', () => {
+  test('changes the waiting only, also with a gap longer than the pace field allows', () => {
+    const rules = everyInterval(Array.from({ length: 3 }, () => ({ ...DEFAULT_DRIP_RULE })), 400, 'days')
+    expect(withWaiting(rules, true).map((r) => [r.delay_days, r.require_previous])).toEqual([[0, false], [400, true], [800, true]])
+    expect(withWaiting(withWaiting(rules, true), false)).toEqual(rules)
   })
 })
 

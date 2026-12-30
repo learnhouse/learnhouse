@@ -110,6 +110,11 @@ export function planRules(
   return kind === 'steady' ? everyInterval(plain, options.every ?? 1, options.unit ?? 'weeks') : plain
 }
 
+/** The same openings, with every chapter also waiting for the one before it, or none. */
+export function withWaiting(rules: DripRule[], wait: boolean): DripRule[] {
+  return rules.map((rule, index) => ({ ...rule, require_previous: wait && index > 0 }))
+}
+
 /** The longest pace that still gives every chapter a day of its own. */
 export function maxPace(chapters: number, unit: 'days' | 'weeks'): number {
   const days = Math.floor(MAX_DELAY_DAYS / Math.max(1, chapters - 1))
