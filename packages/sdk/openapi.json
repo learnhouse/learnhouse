@@ -4932,6 +4932,296 @@
         }
       }
     },
+    "/api/v1/auth/devices/start": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Show a sign-in code on a device",
+        "description": "For a device that is hard to type on, such as a television. Returns a short code to show on its screen and a secret for asking whether a phone has answered.",
+        "operationId": "api_device_start_api_v1_auth_devices_start_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceStart"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceStarted"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many codes asked for from this address"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices/{code}": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Look up a device by the code on its screen",
+        "operationId": "api_device_look_up_api_v1_auth_devices__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceWaiting"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No device is showing this code"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices/approve": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Let a device sign in as you",
+        "description": "Returns a pass for the one device that made `challenge`. It works once, for a few minutes, and only together with the verifier that device keeps to itself.",
+        "operationId": "api_device_approve_api_v1_auth_devices_approve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceApprove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceGrant"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not with an API token or a delegated session"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices/token": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Turn a pass into a session",
+        "description": "Called by the device itself, on the server that made the pass. Sets no cookies.",
+        "operationId": "api_device_token_api_v1_auth_devices_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRedeem"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceSession"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The pass is invalid, expired or already used"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices/{code}/answer": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Hand a device its pass",
+        "description": "Leaves the pass, and the server it is for, where the device will find it.",
+        "operationId": "api_device_answer_api_v1_auth_devices__code__answer_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No device is showing this code"
+          },
+          "409": {
+            "description": "Already answered"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/devices/{code}/poll": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Ask whether a phone has answered",
+        "operationId": "api_device_poll_api_v1_auth_devices__code__poll_post",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevicePoll"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePolled"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The code has expired: start again"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/impersonation/status": {
       "get": {
         "tags": [
@@ -62295,6 +62585,157 @@
         "type": "object",
         "title": "DescribeBlocksParams"
       },
+      "DeviceAnswer": {
+        "properties": {
+          "server": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Server",
+            "description": "Address of the server that made the grant"
+          },
+          "grant": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Grant"
+          },
+          "org": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org",
+            "description": "Slug of the organization to open"
+          }
+        },
+        "type": "object",
+        "required": [
+          "server",
+          "grant"
+        ],
+        "title": "DeviceAnswer"
+      },
+      "DeviceApprove": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "title": "Challenge"
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge"
+        ],
+        "title": "DeviceApprove"
+      },
+      "DeviceGrant": {
+        "properties": {
+          "grant": {
+            "type": "string",
+            "title": "Grant",
+            "description": "Single use, and only together with the device's verifier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grant"
+        ],
+        "title": "DeviceGrant"
+      },
+      "DevicePoll": {
+        "properties": {
+          "secret": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Secret"
+          }
+        },
+        "type": "object",
+        "required": [
+          "secret"
+        ],
+        "title": "DevicePoll"
+      },
+      "DevicePolled": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "ready"
+            ],
+            "title": "Status"
+          },
+          "server": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Server"
+          },
+          "grant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant"
+          },
+          "org": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "DevicePolled"
+      },
+      "DeviceRedeem": {
+        "properties": {
+          "grant": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Grant"
+          },
+          "verifier": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 43,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Verifier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "grant",
+          "verifier"
+        ],
+        "title": "DeviceRedeem"
+      },
       "DeviceRegister": {
         "properties": {
           "token": {
@@ -62343,6 +62784,114 @@
         ],
         "title": "DeviceRegister"
       },
+      "DeviceSession": {
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserRead"
+          },
+          "tokens": {
+            "$ref": "#/components/schemas/DeviceSessionTokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user",
+          "tokens"
+        ],
+        "title": "DeviceSession"
+      },
+      "DeviceSessionTokens": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "expiry": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token"
+        ],
+        "title": "DeviceSessionTokens"
+      },
+      "DeviceStart": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{43}$",
+            "title": "Challenge",
+            "description": "Base64url SHA-256 of the verifier the device keeps to itself"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "title": "Name",
+            "description": "What the device calls itself, shown on the phone",
+            "default": ""
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "apple_tv",
+              "android_tv",
+              "other"
+            ],
+            "title": "Kind",
+            "default": "other"
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge"
+        ],
+        "title": "DeviceStart"
+      },
+      "DeviceStarted": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Show this on the screen, alone and inside the QR code"
+          },
+          "secret": {
+            "type": "string",
+            "title": "Secret",
+            "description": "Lets this device, and no other, ask for the answer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "interval": {
+            "type": "integer",
+            "title": "Interval",
+            "description": "Seconds to wait between two questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "secret",
+          "expires_in",
+          "interval"
+        ],
+        "title": "DeviceStarted"
+      },
       "DeviceUnregister": {
         "properties": {
           "token": {
@@ -62356,6 +62905,30 @@
           "token"
         ],
         "title": "DeviceUnregister"
+      },
+      "DeviceWaiting": {
+        "properties": {
+          "challenge": {
+            "type": "string",
+            "title": "Challenge"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          }
+        },
+        "type": "object",
+        "required": [
+          "challenge",
+          "name",
+          "kind"
+        ],
+        "title": "DeviceWaiting",
+        "description": "What a phone needs to know about the device it is about to let in."
       },
       "DiscussionActivity": {
         "properties": {
