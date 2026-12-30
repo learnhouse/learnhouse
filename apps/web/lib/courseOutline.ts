@@ -19,6 +19,10 @@ export function outlineOrder(chapters: Chapter[], base: Chapter[]) {
 
 const ids = (activities: Activity[] | undefined) => (activities ?? []).map((a) => a.activity_uuid)
 
+/** The outline with each activity changed; one that becomes null goes. */
+export const mapActivities = (chapters: any[], change: (_activity: any) => any | null): any[] =>
+  chapters.map((chapter) => ({ ...chapter, activities: (chapter.activities ?? []).map(change).filter(Boolean) }))
+
 /** What is there `now`, in my order when I changed it, in its own order when I did not. */
 function arrange(mine: string[], was: string[], now: string[]): string[] {
   if (mine.join() === was.join()) return now
@@ -30,7 +34,7 @@ function arrange(mine: string[], was: string[], now: string[]): string[] {
  * `base` is the outline those moves started from: what differs from it was
  * moved on purpose, everything else is as the server has it. So what a
  * colleague or an AI app added, moved or deleted meanwhile shows up, and saving
- * does not undo it.
+ * does not undo it. A lesson moved on both sides is only where it was put here.
  */
 export function mergeOutline<C extends Chapter>(here: C[], server: C[], base: C[]): C[] {
   const chapters = new Map(server.map((c) => [c.chapter_uuid, c]))
@@ -54,7 +58,7 @@ export function mergeOutline<C extends Chapter>(here: C[], server: C[], base: C[
     const chapter = chapters.get(uuid)!
     const mineHere = mine.get(uuid) ?? []
     const wasHere = was.get(uuid) ?? []
-    const left = (id: string) => moved.has(id) && wasHere.includes(id) && !mineHere.includes(id)
+    const left = (id: string) => moved.has(id) && !mineHere.includes(id)
     const stays = ids(chapter.activities).filter((id) => !left(id))
     const now = [...stays, ...movedIn.get(uuid)!.filter((id) => !stays.includes(id))]
     return { ...chapter, activities: arrange(mineHere, wasHere, now).map((id) => activities.get(id)!) }

@@ -567,6 +567,12 @@ class TestReorderChaptersAndActivities:
         # ... and a move it did make does.
         assert await save([listed(second, new, newer, moved), listed(chapter_id, known)]) == {chapter_id}
 
+        # Two people moved it to different chapters: it is only where this one put it.
+        colleague = ChapterUpdateOrder.model_validate({"chapter_order_by_ids": [listed(new_chapter, moved)]})
+        with patch("src.services.courses.chapters.check_resource_access", new_callable=AsyncMock):
+            await reorder_chapters_and_activities(mock_request, course_uuid, colleague, admin_user, db)
+        assert await save([listed(second, new, newer, moved), listed(chapter_id, known)]) == {chapter_id}
+
     @pytest.mark.asyncio
     async def test_reorder_creates_missing_links(
         self, db, org, course, chapter, activity, admin_user, mock_request
