@@ -258,7 +258,7 @@ export default function CommunitySettings() {
         </SubTabPanel>
 
         <SubTabPanel tab="moderation">
-          <ModerationSections part="rules" value={draft.moderation} onChange={(moderation) => set('moderation', moderation)} />
+          <ModerationSections part="rules" isPublic={draft.public} value={draft.moderation} onChange={(moderation) => set('moderation', moderation)} />
         </SubTabPanel>
 
         <SubTabPanel tab="words">

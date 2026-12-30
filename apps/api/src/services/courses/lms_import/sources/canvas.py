@@ -172,6 +172,7 @@ class CanvasReader(CartridgeReader):
         modules = sorted(children(modules_el, "module"), key=lambda el: to_int(text(el, "position"), 0))
         if modules:
             course.sections = [s for module in modules for s in self._module_sections(module)]
+            course.sections.extend(self._sections_by_type(outside_modules=True))
         elif m.items:
             course.sections = self.sections(title)
         else:
@@ -275,8 +276,10 @@ class CanvasReader(CartridgeReader):
         self.used.add(res.identifier)
         return self._safe_items(res, title, ident, visible)
 
-    def _sections_by_type(self) -> list[ir.Section]:
-        """No modules: group the course content by type, as Canvas lists it."""
+    def _sections_by_type(self, outside_modules: bool = False) -> list[ir.Section]:
+        """Group the course content by type, as Canvas lists it: all of it when there
+        are no modules, otherwise what no module shows (students still find it under
+        Pages, Assignments...). Course files nothing uses are then only reported."""
         groups: dict[str, list[tuple[int, Resource]]] = {"Pages": [], "Assignments": [], "Quizzes": [],
                                                         "Discussions": [], "Files": []}
         referenced = self._referenced_files()
@@ -293,15 +296,26 @@ class CanvasReader(CartridgeReader):
                 if "online_quiz" in _split(text(settings, "submission_types")):
                     continue
                 groups["Assignments"].append((to_int(text(settings, "position"), 0), res))
-            elif res.kind == "discussion" and not self._is_announcement(res):
-                groups["Discussions"].append((0, res))
+            elif res.kind == "discussion":
+                if self._is_announcement(res):
+                    self.skip(text(self._topic_meta(res), "title") or "Announcement", "announcement",
+                              "announcements are not migrated")
+                else:
+                    groups["Discussions"].append((0, res))
             elif (res.kind == "webcontent" and res.main_file.lower().startswith(f"{WEB_RESOURCES}/")
                   and res.main_file.lower() not in referenced and res.identifier != self._image_ref):
                 # Course files nothing links to: without modules they are content of their own
                 groups["Files"].append((0, res))
+        if outside_modules:
+            unused = groups.pop("Files")
+            if unused:
+                names = ", ".join(posixpath.basename(res.main_file) for _pos, res in unused[:3])
+                more = f" and {len(unused) - 3} more" if len(unused) > 3 else ""
+                self.skip(f"{names}{more}", "file", "no module, page, assignment or quiz uses it")
         sections = []
         for name, entries in groups.items():
-            section = ir.Section(title=name, id=f"type:{name.lower()}")
+            title = f"Other {name.lower()}" if outside_modules else name
+            section = ir.Section(title=title, id=f"type:{name.lower()}")
             for _pos, res in sorted(entries, key=lambda e: (e[0], e[1].main_file.lower() if name == "Files" else "")):
                 self.used.add(res.identifier)
                 section.items.extend(self._safe_items(res, "", res.identifier, True))

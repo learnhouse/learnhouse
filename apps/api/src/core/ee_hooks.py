@@ -388,6 +388,34 @@ def notify_ee_event(event_name: str, org_id: int, data: dict) -> None:
         logger.exception("EE event hook failed for %s", event_name)
 
 
+def notify_ee_certificate_revoked(certificate_uuid: str, reason: str) -> None:
+    """Tell EE a course or path certificate stopped being valid, so what was
+    issued from it (badges) is withdrawn too. Unlike ``notify_ee_event`` this
+    also runs for an impersonation: the certificate is gone either way.
+    Fire-and-forget: never raises, a no-op without EE."""
+    hooks = get_ee_hooks()
+    hook = getattr(hooks, "on_certificate_revoked", None) if hooks else None
+    if hook is None:
+        return
+    try:
+        hook(certificate_uuid, reason)
+    except Exception:
+        logger.exception("EE certificate-revoked hook failed")
+
+
+def notify_ee_certificate_reinstated(certificate_uuid: str) -> None:
+    """Tell EE a revoked certificate is valid again. Fire-and-forget: never
+    raises, a no-op without EE."""
+    hooks = get_ee_hooks()
+    hook = getattr(hooks, "on_certificate_reinstated", None) if hooks else None
+    if hook is None:
+        return
+    try:
+        hook(certificate_uuid)
+    except Exception:
+        logger.exception("EE certificate-reinstated hook failed")
+
+
 def notify_ee_user_changed(user_id: int) -> None:
     """Tell EE a member's account fields changed (name, email, username), so
     connected CRMs update the contact. Fire-and-forget, a no-op without EE."""

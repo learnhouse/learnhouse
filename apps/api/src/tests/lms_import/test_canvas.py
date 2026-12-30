@@ -626,7 +626,9 @@ def test_overview_section(course):
 def test_modules_order_and_subheaders(course):
     titles = [s.title for s in course.sections]
     assert titles == ["Course overview", "Week 1: Cells", "Week 1: Cells › Readings", "Week 2: Genetics", "Drafts",
-                      "Question banks"]
+                      "Other pages", "Other quizzes", "Other discussions", "Question banks"]
+    # What no module shows is kept after them
+    assert [[i.title for i in s.items] for s in course.sections[-4:-1]] == [["Orphan"], ["Practice quiz"], ["Open forum"]]
     # The bank no quiz draws from is kept as a hidden quiz
     banks = course.sections[-1]
     assert not banks.visible and all(isinstance(i, ir.Assessment) and not i.visible for i in banks.items)

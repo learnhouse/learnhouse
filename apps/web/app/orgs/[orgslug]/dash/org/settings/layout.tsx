@@ -10,6 +10,7 @@ import {
   List,
   Palette,
   Plugs,
+  SealCheck,
   SquaresFour,
   TextAlignLeft,
   Warning,
@@ -20,6 +21,7 @@ import { DashTabBar, DashTabItem } from '@components/Dashboard/Shared/DashTabBar
 import type { PlanLevel } from '@services/plans/plans'
 import { DEFAULT_SETTINGS_TAB, isMovedSubpage } from './settingsTabs'
 import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
+import { areBadgesAvailable } from '@ee/components/Badges/availability'
 import { isCrmAvailable } from '@ee/components/Integrations/availability'
 import { isFeatureAvailable } from '@services/plans/plans'
 
@@ -49,6 +51,7 @@ const TAB_COPY: Record<string, { title: string; subtitle: string; titleFallback?
   },
   analytics: { title: `${P}.analytics.title`, subtitle: `${P}.analytics.subtitle` },
   integrations: { title: 'crm.page.title', subtitle: 'crm.page.subtitle' },
+  badges: { title: 'badges.page.title', subtitle: 'badges.page.subtitle' },
   other: { title: `${P}.other.title`, subtitle: `${P}.other.subtitle` },
   danger: {
     title: `${P}.danger.title`,
@@ -106,6 +109,8 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
     ...(isOrgAnalyticsAvailable() ? [tab('analytics', t(`${T}.analytics`), <ChartLine size={16} />)] : []),
     // CRM integrations (HubSpot on Pro, Salesforce on Enterprise) ship with EE.
     ...(isCrmAvailable() ? [tab('integrations', t('crm.page.tab'), <Plugs size={16} />, 'pro', 'crm')] : []),
+    // Badges given with certificates, on the certificates' plan.
+    ...(areBadgesAvailable() ? [tab('badges', t('badges.page.tab'), <SealCheck size={16} />, 'pro', 'certifications')] : []),
     tab('other', t(`${T}.other`), <Code size={16} />),
     tab('danger', t(`${T}.danger`, { defaultValue: 'Danger Zone' }), <Warning size={16} />),
   ]

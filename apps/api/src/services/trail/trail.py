@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import List, Optional
 from uuid import uuid4
-from sqlalchemy import text
+from sqlalchemy import and_, text
 from sqlmodel import select, func, delete as sql_delete
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.courses.chapter_activities import ChapterActivity
@@ -52,15 +52,28 @@ async def _build_trail_read(
         )).scalars().all()
         course_map = {c.id: c for c in courses}
 
-    # Batch fetch chapter activity counts per course (for total_steps)
-    course_total_steps_map: dict[int, int] = {}
-    if with_course_info and course_ids:
-        step_counts = (await db_session.execute(
-            select(ChapterActivity.course_id, func.count(ChapterActivity.id))  # type: ignore
-            .where(ChapterActivity.course_id.in_(course_ids))  # type: ignore
-            .group_by(ChapterActivity.course_id)
+    # Batch count the activities of each run's course and the completed ones.
+    # Only published activities count, as in is_course_fully_completed: a draft
+    # is never shown to the learner, so it can't hold their progress back.
+    step_counts: dict[int, tuple[int, int]] = {}
+    if with_course_info:
+        rows = (await db_session.execute(
+            select(
+                TrailRun.id,
+                func.count(func.distinct(ChapterActivity.activity_id)),
+                func.count(func.distinct(TrailStep.activity_id)),
+            )
+            .join(ChapterActivity, ChapterActivity.course_id == TrailRun.course_id)  # type: ignore[arg-type]
+            .join(Activity, Activity.id == ChapterActivity.activity_id)  # type: ignore[arg-type]
+            .outerjoin(TrailStep, and_(
+                TrailStep.trailrun_id == TrailRun.id,  # type: ignore[arg-type]
+                TrailStep.activity_id == ChapterActivity.activity_id,  # type: ignore[arg-type]
+                TrailStep.complete == True,  # type: ignore[arg-type]  # noqa: E712
+            ))
+            .where(TrailRun.id.in_(trail_run_ids), Activity.published == True)  # type: ignore[union-attr]  # noqa: E712
+            .group_by(TrailRun.id)  # type: ignore[arg-type]
         )).all()
-        course_total_steps_map = {row[0]: row[1] for row in step_counts}
+        step_counts = {run_id: (total, done) for run_id, total, done in rows}
 
     # Batch fetch all trail steps for these trail runs
     steps_statement = select(TrailStep).where(
@@ -88,11 +101,13 @@ async def _build_trail_read(
     trail_runs = []
     for tr in trail_runs_raw:
         course = course_map.get(tr.course_id)
+        total_steps, completed_steps = step_counts.get(tr.id, (0, 0))  # type: ignore[arg-type]
         run = TrailRunRead(
             **tr.model_dump(),
             course=course.model_dump() if course else {},
             steps=[],
-            course_total_steps=course_total_steps_map.get(tr.course_id, 0) if with_course_info else 0,
+            course_total_steps=total_steps,
+            course_completed_steps=completed_steps,
         )
 
         # Attach steps with course data (expunge to avoid dirty-tracking the data override)
