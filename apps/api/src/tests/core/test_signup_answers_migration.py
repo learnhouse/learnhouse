@@ -88,6 +88,14 @@ def test_only_clear_answers_are_copied(conn, migration):
     assert [i["name"] for i in inspect(conn).get_indexes("org_signup_answers")] == ["ix_org_signup_answers_user"]
 
 
+def test_memberships_without_an_organization_are_skipped(conn, migration):
+    add(conn, 1, SHARED, [1, None])
+    add(conn, 2, SHARED, [None])
+    migration.upgrade()
+    assert stored(conn) == {(1, 1): SHARED}
+    assert migration.copy_answers(conn) == {"people": 0, "copied": 0}
+
+
 def test_running_the_copy_again_only_adds_new_people(conn, migration):
     add(conn, 1, SHARED, [1])
     add(conn, 2, SHARED, [1, 2])
