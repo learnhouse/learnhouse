@@ -7,8 +7,11 @@ connection pool is shared across all cache layers, preventing connection
 exhaustion under load.
 """
 
+import asyncio
+import contextvars
 import logging
-from typing import Optional
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable, Optional
 
 import redis
 
@@ -62,6 +65,19 @@ def get_redis_client() -> Optional[redis.Redis]:
     except Exception:
         logger.debug("Failed to get Redis client from pool", exc_info=True)
         return None
+
+
+# The shared client blocks, so a request handler that uses it directly holds up
+# every other request of the process for the round trip. These threads are for
+# those calls only: the default ones also run name lookups, storage reads and
+# file work, and a request must not wait behind a slow one of those.
+_request_threads = ThreadPoolExecutor(max_workers=8, thread_name_prefix="redis")
+
+
+async def off_loop(call: Callable[..., Any], *args: Any) -> Any:
+    """Run a short blocking Redis call without blocking the event loop."""
+    context = contextvars.copy_context()
+    return await asyncio.get_running_loop().run_in_executor(_request_threads, lambda: context.run(call, *args))
 
 
 def reset_pool() -> None:

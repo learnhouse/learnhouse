@@ -32,6 +32,7 @@ from sqlalchemy.orm import Session
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.redis import off_loop
 from src.db.organization_config import OrganizationConfig
 
 logger = logging.getLogger(__name__)
@@ -134,7 +135,8 @@ async def get_session_org_config(
             return copy
         cached_rows.pop(org_id, None)
 
-    copy = _from_redis(org_id)
+    # Off the event loop: this runs on most requests, and the client is blocking.
+    copy = await off_loop(_from_redis, org_id)
     if copy is not None:
         live = _session_row(db_session, copy.id)
         if live is not None:
@@ -149,7 +151,7 @@ async def get_session_org_config(
         pinned.pop(org_id, None)
     else:
         pinned[org_id] = row
-        _to_redis(org_id, row)
+        await off_loop(_to_redis, org_id, row)
     return row
 
 

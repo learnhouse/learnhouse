@@ -30,6 +30,9 @@ export function useIntegrationStates(): IntegrationStates {
   const isOrgStaff = useIsOrgStaff()
   const { canManageOrg } = useAdminStatus()
   const ready = !!(orgId && token)
+  // The API refuses webhooks and API tokens while impersonating, for everyone:
+  // don't ask.
+  const canReadKeys = isOrgStaff && !session?.data?.impersonation
 
   const scorm = useResolvedFeature('scorm')
   const webhooks = useResolvedFeature('webhooks')
@@ -39,14 +42,14 @@ export function useIntegrationStates(): IntegrationStates {
   const webhooksQ = useQuery<WebhookEndpoint[]>({
     queryKey: orgId ? queryKeys.org.automations(orgId) : ['automations-disabled'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/webhooks`, token),
-    enabled: ready && isOrgStaff && !webhooks.reason && !webhooks.loading,
+    enabled: ready && canReadKeys && !webhooks.reason && !webhooks.loading,
     staleTime: 60_000,
     retry: false,
   })
   const tokensQ = useQuery<APIToken[]>({
     queryKey: orgId ? ['org', orgId, 'api-tokens'] : ['api-tokens-disabled'],
     queryFn: () => listAPITokens(orgId as number, token as string),
-    enabled: ready && isOrgStaff && !api.reason && !api.loading,
+    enabled: ready && canReadKeys && !api.reason && !api.loading,
     staleTime: 60_000,
     retry: false,
   })
@@ -68,8 +71,8 @@ export function useIntegrationStates(): IntegrationStates {
     lms_import: ALWAYS,
     scorm: blockedState(scorm, true, noQuery, 'business') ?? ALWAYS,
     website_tags: countState(list(org?.scripts?.scripts).length),
-    webhooks: blockedState(webhooks, isOrgStaff, webhooksQ, 'pro') ?? countState(list(webhooksQ.data).filter((w) => w.is_active).length),
-    api: blockedState(api, isOrgStaff, tokensQ, 'pro') ?? countState(list(tokensQ.data).filter((tk) => isLiveToken(tk)).length),
+    webhooks: blockedState(webhooks, canReadKeys, webhooksQ, 'pro') ?? countState(list(webhooksQ.data).filter((w) => w.is_active).length),
+    api: blockedState(api, canReadKeys, tokensQ, 'pro') ?? countState(list(tokensQ.data).filter((tk) => isLiveToken(tk)).length),
     sso: blockedState(sso, canManageOrg, ssoQ, 'business') ?? { status: ssoQ.data?.enabled ? 'on' : 'off' },
   }
 }

@@ -6,6 +6,7 @@ from uuid import uuid4
 from pydantic import ValidationError
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
+from src.core.redis import off_loop
 from src.security.org_auth import (
     enforce_org_mfa,
     require_org_destroy_right,
@@ -46,7 +47,8 @@ async def _get_org_config_cached(org_id: int, db_session: AsyncSession) -> Optio
     """Fetch OrganizationConfig with a Redis read-aside cache."""
     from src.services.orgs.cache import get_cached_org_config, set_cached_org_config
 
-    raw = get_cached_org_config(org_id)
+    # Off the event loop: this runs on most requests, and the client is blocking.
+    raw = await off_loop(get_cached_org_config, org_id)
     if raw is not None:
         try:
             return OrganizationConfig(**raw)
@@ -58,7 +60,7 @@ async def _get_org_config_cached(org_id: int, db_session: AsyncSession) -> Optio
 
     if org_config is not None:
         try:
-            set_cached_org_config(org_id, org_config.model_dump(mode="json"))
+            await off_loop(set_cached_org_config, org_id, org_config.model_dump(mode="json"))
         except Exception:
             pass
 

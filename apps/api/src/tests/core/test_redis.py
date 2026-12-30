@@ -5,6 +5,9 @@ All tests manipulate the module-level _pool via reset_pool() so they are
 fully independent and leave no global state behind.
 """
 
+import asyncio
+import contextvars
+import threading
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -137,3 +140,23 @@ class TestSharedClient:
         redis_module._client_pool = MagicMock()
         reset_pool()
         assert redis_module._client is None and redis_module._client_pool is None
+
+
+class TestOffLoop:
+    async def test_does_not_wait_for_the_shared_threads(self):
+        """Name lookups and storage reads fill those; a cache read must not queue behind them."""
+        release = threading.Event()
+        loop = asyncio.get_running_loop()
+        busy = [loop.run_in_executor(None, release.wait, 10) for _ in range(64)]
+        try:
+            assert await asyncio.wait_for(redis_module.off_loop(lambda a, b: a + b, 1, 2), 5) == 3
+        finally:
+            release.set()
+            await asyncio.gather(*busy)
+
+    async def test_keeps_the_request_context_and_passes_errors_on(self):
+        who = contextvars.ContextVar("who", default="nobody")
+        who.set("the caller")
+        assert await redis_module.off_loop(who.get) == "the caller"
+        with pytest.raises(ZeroDivisionError):
+            await redis_module.off_loop(lambda: 1 / 0)

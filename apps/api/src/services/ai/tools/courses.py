@@ -387,6 +387,8 @@ async def _list_courses(ctx: ToolContext, p: ListCoursesParams):
             await ctx.db_session.execute(select(func.count()).select_from(stmt.subquery()))
         ).scalar_one()
         rows = (await ctx.db_session.execute(stmt.offset(offset).limit(p.limit))).scalars().all()
+        if ctx.names_only:
+            return page([await course_ref(ctx, c) for c in rows], offset=offset, limit=p.limit, total=total)
         status = await thumbnail_statuses(org_uuid, rows)
     ids = [c.id for c in rows]
     chapters = await _counts(ctx, CourseChapter.id, CourseChapter.course_id, ids)

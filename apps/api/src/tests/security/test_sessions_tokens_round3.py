@@ -352,7 +352,7 @@ async def test_token_rejected_after_downgrade_in_saas():
     with _saas(), \
          patch("src.security.features_utils.plan_check.get_org_plan",
                new=AsyncMock(return_value="free")), \
-         patch.object(api_tokens_service, "security_verify_token", return_value=True):
+         patch.object(api_tokens_service, "security_verify_token_async", return_value=True):
         with pytest.raises(HTTPException) as exc:
             await api_tokens_service.validate_api_token_for_auth(
                 "lh_abcdefghijklmnop", _token_db(_token_row())
@@ -366,7 +366,7 @@ async def test_token_accepted_on_pro_in_saas():
     with _saas(), \
          patch("src.security.features_utils.plan_check.get_org_plan",
                new=AsyncMock(return_value="pro")), \
-         patch.object(api_tokens_service, "security_verify_token", return_value=True), \
+         patch.object(api_tokens_service, "security_verify_token_async", return_value=True), \
          patch.object(api_tokens_service, "security_token_needs_rehash", return_value=False), \
          patch.object(api_tokens_service, "is_org_member", new=AsyncMock(return_value=True)):
         result = await api_tokens_service.validate_api_token_for_auth(
@@ -379,7 +379,7 @@ async def test_token_rejected_when_org_has_no_plan_record():
     missing = AsyncMock(side_effect=HTTPException(status_code=404, detail="no config"))
     with _saas(), \
          patch("src.security.features_utils.plan_check.get_org_plan", new=missing), \
-         patch.object(api_tokens_service, "security_verify_token", return_value=True):
+         patch.object(api_tokens_service, "security_verify_token_async", return_value=True):
         with pytest.raises(HTTPException) as exc:
             await api_tokens_service.validate_api_token_for_auth(
                 "lh_abcdefghijklmnop", _token_db(_token_row())
@@ -390,7 +390,7 @@ async def test_token_rejected_when_org_has_no_plan_record():
 async def test_token_plan_check_bypassed_self_hosted():
     row = _token_row()
     with patch("src.security.features_utils.plan_check.get_deployment_mode", return_value="oss"), \
-         patch.object(api_tokens_service, "security_verify_token", return_value=True), \
+         patch.object(api_tokens_service, "security_verify_token_async", return_value=True), \
          patch.object(api_tokens_service, "security_token_needs_rehash", return_value=False), \
          patch.object(api_tokens_service, "is_org_member", new=AsyncMock(return_value=True)):
         result = await api_tokens_service.validate_api_token_for_auth(

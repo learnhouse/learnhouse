@@ -1,5 +1,10 @@
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from typing import Tuple
+import asyncio
 import hashlib
+import hmac
 import base64
 import secrets
 from pwdlib import PasswordHash
@@ -175,6 +180,62 @@ def security_verify_token(provided_token: str, stored_hash: str) -> bool:
         return _token_hasher.verify(_token_input(provided_token), stored_hash)
     except Exception:
         return False
+
+
+# Checking an Argon2 hash is slow on purpose (tens of milliseconds, 64 MB). A
+# token is checked on every request, so a script making a hundred requests at
+# once used to hold up everything else the process was serving. The slow check
+# therefore runs off the event loop, and only the first time a process sees a
+# token together with its stored hash.
+#
+# Only matches are remembered, as a keyed digest that means nothing outside
+# this process. Callers still read the token's row on every request, so a
+# revoked, expired or regenerated token stops working at once.
+_VERIFIED_TOKENS_MAX = 2048
+_verified_tokens: OrderedDict[bytes, None] = OrderedDict()
+_verified_tokens_lock = Lock()
+_verified_tokens_key = secrets.token_bytes(32)
+# Two at a time: each check needs 64 MB while it runs.
+_token_check_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="token-check")
+
+
+def _verified_token_key(provided_token: str, stored_hash: str) -> bytes:
+    message = f"{len(stored_hash)}:{stored_hash}{provided_token}"
+    return hmac.new(_verified_tokens_key, message.encode(), hashlib.sha256).digest()
+
+
+def _was_verified(key: bytes) -> bool:
+    with _verified_tokens_lock:
+        if key not in _verified_tokens:
+            return False
+        _verified_tokens.move_to_end(key)
+        return True
+
+
+def _verify_token_and_remember(provided_token: str, stored_hash: str, key: bytes) -> bool:
+    # Requests that arrived together queue up here: the first one checks, the
+    # others find its answer.
+    if _was_verified(key):
+        return True
+    if not security_verify_token(provided_token, stored_hash):
+        return False
+    with _verified_tokens_lock:
+        _verified_tokens[key] = None
+        while len(_verified_tokens) > _VERIFIED_TOKENS_MAX:
+            _verified_tokens.popitem(last=False)
+    return True
+
+
+async def security_verify_token_async(provided_token: str, stored_hash: str) -> bool:
+    """``security_verify_token`` for request handlers: never blocks the event loop."""
+    if _is_legacy_sha256_hash(stored_hash):
+        return security_verify_token(provided_token, stored_hash)
+    key = _verified_token_key(provided_token, stored_hash)
+    if _was_verified(key):
+        return True
+    return await asyncio.get_running_loop().run_in_executor(
+        _token_check_pool, _verify_token_and_remember, provided_token, stored_hash, key
+    )
 
 
 def security_token_needs_rehash(stored_hash: str) -> bool:

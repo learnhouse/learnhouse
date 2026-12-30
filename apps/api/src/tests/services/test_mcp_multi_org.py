@@ -15,14 +15,17 @@ from mcp.shared.exceptions import MCPError
 from sqlalchemy import text
 from sqlmodel import select
 
+from src.db.courses.courses import Course
 from src.db.mcp_oauth import MCPOAuthGrant, MCPOAuthGrantOrg
 from src.db.organization_config import OrganizationConfig
 from src.db.organizations import Organization
+from src.db.paths import Path
 from src.db.user_organizations import UserOrganization
 from src.db.users import APITokenUser, PublicUser, User
 from src.security.mcp_auth import MCPPrincipal
 from src.security.session_context import SessionProvenance, get_session_provenance, set_session_provenance
 from src.services.ai.tools import ActionTier, get_mcp_registry
+from src.services.ai.tools.registry import ToolRegistry
 from src.services.mcp import handlers as h
 from src.services.mcp import oauth
 from src.services.mcp import server as srv
@@ -637,6 +640,51 @@ async def test_resources_and_prompts_load_each_org_once(db, org, other_org, thir
     assert resources and prompts
     sql = [" ".join(str(call.args[0]).split()) for call in execute.await_args_list]
     assert _per_org_lookups(sql) == []
+
+
+async def test_listing_resources_checks_each_org_once_and_skips_what_it_never_shows(
+    db, org, other_org, third_org, both, user_role, sessions
+):
+    """Links and thumbnails are looked up per course and per organization, and
+    a listing shows neither."""
+    await join(db, both, third_org, user_role.id)
+    await _with_configs(db, org, other_org, third_org)
+    now = str(datetime.now())
+    for o in (org, other_org, third_org):
+        shared = dict(org_id=o.id, public=True, published=True, creation_date=now, update_date=now)
+        db.add(Course(name=f"Course {o.id}", course_uuid=f"course_{o.id}", description="", about="", learnings="",
+                      tags="", thumbnail_image="cover.png", open_to_contributors=False, **shared))
+        db.add(Path(name=f"Path {o.id}", path_uuid=f"path_{o.id}", **shared))
+    await db.commit()
+    who = principal(both, org, other_org, third_org)
+    ids = sorted((org.id, other_org.id, third_org.id))
+    with patch.object(h, "_apply_org_policy", AsyncMock(return_value=None)) as policy, \
+         patch.object(h, "_rate_limited", return_value=False) as limited, \
+         patch("src.services.ai.tools.courses.thumbnail_statuses", AsyncMock()) as thumbnails, \
+         patch("src.services.email.utils.get_org_signup_base_url", AsyncMock()) as address:
+        listed = (await h.Handlers(get_mcp_registry()).list_resources(ctx_for(who), None)).resources
+    titles = {r.title for r in listed if r.name.startswith(("course_", "path_"))}
+    assert titles == {f"{kind} {i} ({name})" for kind in ("Course", "Path")
+                      for i, name in ((org.id, "Test Org"), (other_org.id, "Other Org"), (third_org.id, "Third Org"))}
+    assert sorted(c.args[1] for c in policy.await_args_list) == ids
+    assert limited.call_count == len(ids)
+    thumbnails.assert_not_awaited()
+    address.assert_not_awaited()
+
+
+async def test_a_refused_listing_does_not_hide_the_next(db, org, both, sessions):
+    async def refused(_ctx, _params):
+        raise HTTPException(status_code=403, detail="no")
+
+    async def paths(ctx, _params):
+        return {"items": [{"uuid": "path_1", "name": f"Path of {ctx.org.slug}"}]}
+
+    registry = ToolRegistry()
+    registry.register_all([
+        _spec("list_courses", execute=refused, toolset="courses"), _spec("list_paths", execute=paths, toolset="courses"),
+    ])
+    listed = (await h.Handlers(registry).list_resources(ctx_for(principal(both, org)), None)).resources
+    assert [r.title for r in listed if r.name.startswith(("course_", "path_"))] == ["Path of test-org"]
 
 
 async def test_preloaded_rows_follow_the_org_config(db, org, other_org, both, sessions):
