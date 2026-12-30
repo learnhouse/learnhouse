@@ -4,7 +4,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { isCourseComplete, willCompleteCourse } from "../lib/courses/completion.ts";
+import { courseProgress, isCourseComplete, willCompleteCourse } from "../lib/courses/completion.ts";
 
 const course = {
   course_uuid: "course_abc",
@@ -52,6 +52,38 @@ describe("isCourseComplete", () => {
     expect(isCourseComplete(trail([1, 2]), course)).toBe(false);
     expect(isCourseComplete(trail([1, 2, 3]), { course_uuid: "x", chapters: [] })).toBe(false);
     expect(isCourseComplete(null, course)).toBe(false);
+  });
+});
+
+describe("courseProgress", () => {
+  const run = (done, total, uuid = "course_abc") => ({
+    runs: [{ course: { course_uuid: uuid }, course_total_steps: total, course_completed_steps: done, steps: [] }],
+  });
+
+  test("null until the learner starts the course", () => {
+    expect(courseProgress(undefined, "course_abc")).toBe(null);
+    expect(courseProgress({ runs: [] }, "course_abc")).toBe(null);
+    expect(courseProgress(run(1, 5, "course_other"), "course_abc")).toBe(null);
+  });
+
+  test("counts a started course, with or without the course_ prefix", () => {
+    expect(courseProgress(run(2, 5), "course_abc")).toEqual({ done: 2, total: 5, percent: 40, completed: false });
+    expect(courseProgress(run(2, 5), "abc")?.percent).toBe(40);
+    expect(courseProgress(run(0, 5), "course_abc")).toEqual({ done: 0, total: 5, percent: 0, completed: false });
+  });
+
+  test("100% only once everything is done", () => {
+    expect(courseProgress(run(199, 200), "course_abc")).toMatchObject({ percent: 99, completed: false });
+    expect(courseProgress(run(5, 5), "course_abc")).toMatchObject({ percent: 100, completed: true });
+  });
+
+  test("a course with nothing published is not completed", () => {
+    expect(courseProgress(run(0, 0), "course_abc")).toEqual({ done: 0, total: 0, percent: 0, completed: false });
+  });
+
+  test("reads the steps when the API sends no count", () => {
+    const t = { runs: [{ course: { course_uuid: "course_abc" }, course_total_steps: 2, steps: [{ activity_id: 1, complete: true }, { activity_id: 2, complete: false }] }] };
+    expect(courseProgress(t, "course_abc")).toMatchObject({ done: 1, percent: 50 });
   });
 });
 

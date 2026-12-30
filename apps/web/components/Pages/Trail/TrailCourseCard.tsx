@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
+import { runProgress } from '@/lib/courses/completion'
 import { ArrowRight, ArrowSquareOut, CheckCircle, CircleNotch, DotsThree, Medal, Trash } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import CourseCard from '@components/Objects/Thumbnails/CourseCard'
@@ -39,13 +40,8 @@ function TrailCourseCard(props: TrailCourseCardProps) {
   const courseid = props.course.course_uuid.replace('course_', '')
   const course = props.course
   const router = useRouter()
-  const course_total_steps = props.run.course_total_steps
-  // An assignment sent back or retried keeps its step, with complete false.
-  const course_completed_steps = props.run.steps.filter((step: any) => step.complete !== false).length
+  const { done: course_completed_steps, total: course_total_steps, percent: course_progress } = runProgress(props.run)
   const orgID = org?.id
-  const course_progress = course_total_steps > 0
-    ? Math.round((course_completed_steps / course_total_steps) * 100)
-    : 0
 
   const [courseCertificate, setCourseCertificate] = useState<any>(null)
   const [isLoadingCertificate, setIsLoadingCertificate] = useState(false)

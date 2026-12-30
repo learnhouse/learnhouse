@@ -9,6 +9,8 @@ from fastapi import HTTPException
 from sqlmodel import select
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
+from src.db.courses.chapter_activities import ChapterActivity
+from src.db.courses.chapters import Chapter
 from src.db.courses.courses import Course
 from src.db.trail_runs import TrailRun
 from src.db.trail_steps import TrailStep
@@ -154,6 +156,47 @@ class TestTrailService:
         assert populated.runs[0].course["course_uuid"] == course.course_uuid
         assert populated.runs[0].course_total_steps == 0
         assert populated.runs[0].steps[0].data["course"]["course_uuid"] == extra_course.course_uuid
+
+    @pytest.mark.asyncio
+    async def test_progress_counts_only_published_activities(self, db, org, course, admin_user):
+        chapter = Chapter(
+            name="Chapter", org_id=org.id, course_id=course.id, chapter_uuid="chapter_progress",
+            creation_date=str(datetime.now()), update_date=str(datetime.now()),
+        )
+        db.add(chapter)
+        await db.commit()
+        await db.refresh(chapter)
+
+        trail = await _make_trail(db, org, admin_user)
+        trail_run = await _make_trail_run(db, trail, course, admin_user)
+        # (published, step): done, done, started but not complete, a draft, and
+        # one that was completed before it was unpublished.
+        for i, (published, step) in enumerate(
+            [(True, True), (True, True), (True, False), (False, None), (False, True)], start=501
+        ):
+            lesson = Activity(
+                id=i, name=f"Lesson {i}", activity_type=ActivityTypeEnum.TYPE_DYNAMIC,
+                activity_sub_type=ActivitySubTypeEnum.SUBTYPE_DYNAMIC_PAGE, content={},
+                published=published, org_id=org.id, course_id=course.id, activity_uuid=f"activity_{i}",
+                creation_date=str(datetime.now()), update_date=str(datetime.now()),
+            )
+            db.add(lesson)
+            await db.commit()
+            db.add(ChapterActivity(
+                order=i, chapter_id=chapter.id, activity_id=i, course_id=course.id, org_id=org.id,
+                creation_date=str(datetime.now()), update_date=str(datetime.now()),
+            ))
+            await db.commit()
+            if step is not None:
+                trail_step = await _make_trail_step(db, trail, trail_run, lesson, course, admin_user)
+                if not step:
+                    trail_step.complete = False
+                    db.add(trail_step)
+                    await db.commit()
+
+        run = (await _build_trail_read(trail, [trail_run], db)).runs[0]
+
+        assert (run.course_completed_steps, run.course_total_steps) == (2, 3)
 
     @pytest.mark.asyncio
     async def test_check_trail_presence_creates_trail_and_gets_existing_trail(

@@ -33,6 +33,27 @@ function completedIds(run: any): Set<number> {
   return done
 }
 
+export type CourseProgress = { done: number; total: number; percent: number; completed: boolean }
+
+/**
+ * Progress of one trail run, from the counts the API makes (published
+ * activities only). 100% is kept for a finished course: 199 of 200 is 99%.
+ */
+export function runProgress(run: any): CourseProgress {
+  const total = Number(run?.course_total_steps) || 0
+  const steps: any[] = Array.isArray(run?.steps) ? run.steps : []
+  const done = Math.min(total, Number(run?.course_completed_steps ?? steps.filter((s) => s?.complete !== false).length) || 0)
+  const completed = total > 0 && done >= total
+  const percent = completed ? 100 : total > 0 ? Math.min(99, Math.round((done / total) * 100)) : 0
+  return { done, total, percent, completed }
+}
+
+/** The learner's progress in a course, or null when they haven't started it. */
+export function courseProgress(trail: any, courseUuid: string): CourseProgress | null {
+  const run = findRun(trail, courseUuid)
+  return run ? runProgress(run) : null
+}
+
 /** True when every activity in the course is complete in this trail. */
 export function isCourseComplete(trail: any, course: any): boolean {
   const ids = courseActivityIds(course)
