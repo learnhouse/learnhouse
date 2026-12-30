@@ -1,10 +1,11 @@
 import React from 'react'
 import {
-  SiBigbluebutton, SiCanvas, SiCanvasHex, SiClaude, SiClaudeHex, SiClaudecode, SiClaudecodeHex, SiCursor, SiGoogleanalytics,
+  SiBigbluebutton, SiCanvas, SiCanvasHex, SiClaude, SiClaudeHex, SiClaudecode, SiClaudecodeHex, SiCredly, SiCredlyHex, SiCursor, SiGoogleanalytics,
   SiGoogleanalyticsHex, SiGoogletagmanager, SiGoogletagmanagerHex, SiHubspot, SiHubspotHex, SiMake, SiMakeHex, SiMeta, SiMetaHex,
-  SiMoodle, SiMoodleHex, SiN8n, SiN8nHex, SiOkta, SiOktaHex, SiSpotify, SiSpotifyHex, SiStripe, SiStripeHex, SiVimeo, SiVimeoHex,
+  SiMoodle, SiMoodleHex, SiN8n, SiN8nHex, SiOpenbadges, SiOpenbadgesHex, SiOkta, SiOktaHex, SiSpotify, SiSpotifyHex, SiStripe, SiStripeHex, SiVimeo, SiVimeoHex,
   SiWebex, SiYoutube, SiYoutubeHex, SiZapier, SiZapierHex, SiZoom, SiZoomHex,
 } from '@icons-pack/react-simple-icons'
+import { LinkedinLogo } from '@phosphor-icons/react'
 
 // The services' own marks, shown small next to their names the way an
 // integration directory does. Marks that are black follow the text color, so
@@ -83,6 +84,10 @@ function VSCodeMark({ size = 20 }: { size?: number }) {
   return <img src="/vscode_logo.svg" width={size} height={size} alt="" />
 }
 
+function LinkedInMark({ size = 20 }: { size?: number }) {
+  return <LinkedinLogo size={size} weight="fill" color="#0A66C2" aria-hidden="true" />
+}
+
 const BRANDS = {
   claude: { name: 'Claude', Mark: simple(SiClaude, SiClaudeHex) },
   claude_code: { name: 'Claude Code', Mark: simple(SiClaudecode, SiClaudecodeHex) },
@@ -111,6 +116,10 @@ const BRANDS = {
   google_analytics: { name: 'Google Analytics', Mark: simple(SiGoogleanalytics, SiGoogleanalyticsHex) },
   google_tag_manager: { name: 'Google Tag Manager', Mark: simple(SiGoogletagmanager, SiGoogletagmanagerHex) },
   meta: { name: 'Meta', Mark: simple(SiMeta, SiMetaHex) },
+  // A wordmark, like Zoom's.
+  credly: { name: 'Credly', Mark: simple(SiCredly, SiCredlyHex, 1.5) },
+  openbadges: { name: 'Open Badges', Mark: simple(SiOpenbadges, SiOpenbadgesHex) },
+  linkedin: { name: 'LinkedIn', Mark: LinkedInMark },
   okta: { name: 'Okta', Mark: simple(SiOkta, SiOktaHex) },
   microsoft: { name: 'Microsoft', Mark: MicrosoftMark },
   google: { name: 'Google', Mark: GoogleMark },

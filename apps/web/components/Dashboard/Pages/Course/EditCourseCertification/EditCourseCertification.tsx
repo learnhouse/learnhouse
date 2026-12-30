@@ -19,6 +19,7 @@ import { Button, ConfirmDialog, EmptyState, SectionCard } from '@components/Dash
 import { EditorPage, EditorSkeleton, ErrorNotice } from '../courseEditorUi';
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate';
 import CourseCompletionSettings from './CourseCompletionSettings';
+import CertificateBadgePicker from '@ee/components/Badges/CertificateBadgePicker';
 import { useDraftDirty, useSectionDraft } from '../courseEditorSave';
 import { SubTabPanel, SubTabs, useSubTab } from '@components/Dashboard/Shared/DashKit/SubTabs';
 
@@ -243,6 +244,10 @@ function CertificateSettings() {
           />
         )}
       </SectionCard>
+
+      {hasExistingCertification && (
+        <CertificateBadgePicker targetType="course" targetUuid={courseStructure.course_uuid} name={values.certification_name} />
+      )}
 
       <ConfirmDialog
         open={confirmRemove}

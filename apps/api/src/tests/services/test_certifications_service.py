@@ -1911,12 +1911,15 @@ class TestRevokeUserCertificate:
         ) as mock_track, patch(
             "src.services.courses.certifications.dispatch_webhooks",
             new_callable=AsyncMock,
-        ) as mock_webhooks:
+        ) as mock_webhooks, patch(
+            "src.core.ee_hooks.notify_ee_certificate_revoked"
+        ) as notify_revoked:
             revoked = await revoke_user_certificate(
                 regular_user.id, course.id, db, reason="regraded_below_threshold"
             )
 
         assert revoked is True
+        notify_revoked.assert_called_once_with("REV-1", "regraded_below_threshold")
         # Row is gone.
         remaining = (
             await db.execute(
