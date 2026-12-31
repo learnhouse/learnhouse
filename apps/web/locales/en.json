@@ -14582,6 +14582,7 @@
         "empty": "This file is empty.",
         "http": "Couldn’t download that link ({{error}}).",
         "server": "Upload failed. Try again.",
+        "short_video_link": "That short link doesn’t say which video it is. Open it, then copy the full address from the address bar.",
         "size": "This file is {{size}}. The limit for a {{kind}} is {{max}}.",
         "type": "That file type isn’t supported here. Use {{formats}}.",
         "type_any": "That file type can’t be added to a lesson.",

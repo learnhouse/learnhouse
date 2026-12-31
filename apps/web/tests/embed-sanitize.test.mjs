@@ -9,12 +9,15 @@ describe("iframeSandboxFor", () => {
   test("known embed providers keep their own origin", () => {
     expect(iframeSandboxFor("https://www.youtube.com/embed/abc")).toBe(TRUSTED);
     expect(iframeSandboxFor("https://player.vimeo.com/video/1")).toBe(TRUSTED);
+    expect(iframeSandboxFor("https://www.tiktok.com/player/v1/1")).toBe(TRUSTED);
+    expect(iframeSandboxFor("https://www.facebook.com/plugins/video.php?href=x")).toBe(TRUSTED);
   });
 
   test("unknown, look-alike and non-https hosts get the base sandbox", () => {
     expect(iframeSandboxFor("https://evil.example/x")).not.toContain("allow-popups-to-escape-sandbox");
     expect(iframeSandboxFor("https://evil.example/x")).toBe(BASE);
     expect(iframeSandboxFor("https://youtube.com.evil.example/x")).toBe(BASE);
+    expect(iframeSandboxFor("https://notfacebook.com/plugins/video.php")).toBe(BASE);
     expect(iframeSandboxFor("http://www.youtube.com/embed/abc")).toBe(BASE);
   });
 
