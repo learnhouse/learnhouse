@@ -117,12 +117,16 @@ With **Custom**, you choose **Create**, **Read**, **Update** and **Delete** for 
 | **Certifications** | Certificates |
 | **User groups** | User groups and their members |
 | **Payments** | Payment data |
+| **Plays** | [Plays](/platform/playgrounds): reading, writing and publishing them |
+| **Newsletter** | [Newsletter](/platform/newsletter) lists, audiences and campaigns |
+| **CRM integrations** | Read and Update only. Status, history and field mapping of [CRM integrations](/enterprise/crm), and starting a sync. |
+| **AI agents (Agent API)** | Conversations with the organization's AI agents. **Update** lets the token approve an agent's risky actions itself. See the [Agent API](/developers/agent-api). |
 | **Required training** | Assigning courses with a due date, rules, exemptions and status. See [Required Training](/developers/api/required-training). |
 | **Users (Admin API)** | Users, through the headless Admin API, and people data such as each member's manager |
 | **Roles (Admin API)** | Roles, through the headless Admin API |
 | **Search** | Read only. Lets the token call [search](/platform/search). |
 
-A token can never do more than the user who created it. Its rights are capped by its creator's current role on every request.
+A token can never do more than the user who created it. Its rights are capped by its creator's current role on every request. **Newsletter**, **CRM integrations**, **AI agents** and **Required training** follow the creator's rights on the organization.
 
 ### Managing tokens
 
@@ -144,4 +148,4 @@ Creating and regenerating tokens is limited to 10 per hour per IP address.
 
 ### What tokens cannot do
 
-Tokens only work on the content and admin endpoints listed above, plus the [Zapier endpoints](/platform/automations/zapier) and the [MCP server](/platform/ai/connect-ai-apps) for AI apps. They are refused by organization settings, user accounts, roles, API token management, webhooks, analytics, AI, boards, playgrounds, audit logs, SCORM and code execution endpoints. Use a user session for those.
+Tokens only work on the content and admin endpoints listed above, plus the [Zapier endpoints](/platform/automations/zapier) and the [MCP server](/platform/ai/connect-ai-apps) for AI apps. They are refused by organization settings, user accounts, roles, API token management, webhooks, analytics, AI (except the [Agent API](/developers/agent-api)), boards, audit logs, SCORM and code execution endpoints. Use a user session for those.
