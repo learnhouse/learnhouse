@@ -43,6 +43,7 @@ from src.services.ai.tools import markdown as md
 from src.services.ai.tools import results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, jsonable, require_approval
 from src.services.ai.tools.content_edit import Path, load_editable, save
+from src.services.ai.tools.embeds import parse_embed
 from src.services.blocks.block_types.audioBlock.audioBlock import create_audio_block
 from src.services.blocks.block_types.imageBlock.imageBlock import create_image_block
 from src.services.blocks.block_types.pdfBlock.pdfBlock import create_pdf_block
@@ -92,7 +93,14 @@ def _embed_hint(url: str, host: str) -> str | None:
     base = host.removeprefix("www.").removeprefix("m.").removeprefix("player.")
     provider = _EMBED_HOSTS.get(base)
     if provider is None:
-        return None
+        # Only their videos: other TikTok and Facebook pages can be read.
+        video = parse_embed(url)
+        if video is None or video.provider not in ("tiktok", "facebook"):
+            return None
+        return (
+            f"That is a {video.label} video page, not a video file. Put it in a lesson page with an ```embed fence "
+            "holding this link: it plays there."
+        )
     embed = None
     if provider == "youtube":
         parts = urlsplit(url)

@@ -16,6 +16,7 @@ import {
   aspectPresetFor,
   embedAttrsFor,
   normalizeUserUrl,
+  isShortVideoLink,
   parseEmbedUrl,
   parseYouTubeTime,
 } from "../components/Objects/Editor/Blocks/embeds/embedProviders.ts";
@@ -117,6 +118,10 @@ describe("image downscale plan", () => {
   });
 });
 
+// The same cases as apps/api/src/tests/services/ai_tools/test_block_specs.py: the two must agree.
+const TIKTOK_PLAYER = "https://www.tiktok.com/player/v1/7175950499034762538?rel=0";
+const facebookPlayer = (video) => `https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2F${video}&show_text=false&${video.startsWith("reel") ? "width=720&height=1280" : "width=1280&height=720"}`;
+
 describe("URL → embed parsing", () => {
   const cases = [
     ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "youtube", "https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0", 16 / 9],
@@ -124,6 +129,18 @@ describe("URL → embed parsing", () => {
     ["https://www.youtube.com/shorts/dQw4w9WgXcQ", "youtube", "https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0", 9 / 16],
     ["https://vimeo.com/76979871", "vimeo", "https://player.vimeo.com/video/76979871", 16 / 9],
     ["https://www.loom.com/share/abc123def", "loom", "https://www.loom.com/embed/abc123def", 16 / 9],
+    ["https://www.tiktok.com/@heynow_science/video/7175950499034762538?is_from_webapp=1&sender_device=pc", "tiktok", TIKTOK_PLAYER, 9 / 16],
+    ["tiktok.com/@heynow_science/video/7175950499034762538", "tiktok", TIKTOK_PLAYER, 9 / 16],
+    ["https://www.tiktok.com/player/v1/7175950499034762538", "tiktok", TIKTOK_PLAYER, 9 / 16],
+    ["https://www.tiktok.com/embed/v2/7175950499034762538", "tiktok", TIKTOK_PLAYER, 9 / 16],
+    ["https://m.tiktok.com/v/7175950499034762538.html", "tiktok", TIKTOK_PLAYER, 9 / 16],
+    ["https://www.facebook.com/food52/videos/309467839710501/", "facebook", facebookPlayer("watch%2F%3Fv%3D309467839710501"), 16 / 9],
+    ["https://www.facebook.com/food52/videos/how-to-make-sourdough-starter/309467839710501/", "facebook", facebookPlayer("watch%2F%3Fv%3D309467839710501"), 16 / 9],
+    ["https://m.facebook.com/watch/?v=309467839710501&ref=sharing", "facebook", facebookPlayer("watch%2F%3Fv%3D309467839710501"), 16 / 9],
+    ["https://web.facebook.com/watch/live/?ref=x&v=309467839710501", "facebook", facebookPlayer("watch%2F%3Fv%3D309467839710501"), 16 / 9],
+    ["https://www.facebook.com/video.php?v=309467839710501", "facebook", facebookPlayer("watch%2F%3Fv%3D309467839710501"), 16 / 9],
+    ["https://www.facebook.com/plugins/video.php?height=314&href=https%3A%2F%2Fwww.facebook.com%2Ffood52%2Fvideos%2F309467839710501%2F&show_text=true", "facebook", facebookPlayer("watch%2F%3Fv%3D309467839710501"), 16 / 9],
+    ["https://www.facebook.com/reel/1234567890123456/?s=ifu", "facebook", facebookPlayer("reel%2F1234567890123456"), 9 / 16],
     ["https://docs.google.com/presentation/d/1AbC_d-9/edit#slide=id.p", "google-slides", "https://docs.google.com/presentation/d/1AbC_d-9/preview", 16 / 9],
     ["https://docs.google.com/document/d/1AbC/edit", "google-docs", "https://docs.google.com/document/d/1AbC/preview", null],
     ["https://docs.google.com/forms/d/e/1FAIpQ/viewform", "google-forms", "https://docs.google.com/forms/d/e/1FAIpQ/viewform?embedded=true", null],
@@ -161,6 +178,40 @@ describe("URL → embed parsing", () => {
     expect(parseEmbedUrl("javascript:alert(1)")).toBeNull();
     expect(parseEmbedUrl("not a link")).toBeNull();
     expect(parseEmbedUrl("")).toBeNull();
+  });
+
+  test("other TikTok, Facebook and Instagram pages are not players", () => {
+    for (const url of [
+      "https://www.tiktok.com/@heynow_science",
+      "https://www.tiktok.com/@heynow_science/video/abc",
+      "https://tiktok.com.evil.example/@a/video/7175950499034762538",
+      "https://www.facebook.com/food52",
+      "https://www.facebook.com/food52/posts/309467839710501",
+      "https://www.facebook.com/watch/?v=abc",
+      "https://notfacebook.com/watch/?v=309467839710501",
+      "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fevil.example%2Fwatch%2F%3Fv%3D1",
+      "https://www.facebook.com/plugins/video.php",
+      "https://www.instagram.com/reel/C0abc/",
+    ]) expect(parseEmbedUrl(url)).toBeNull();
+  });
+
+  test("portrait players start narrower than the page", () => {
+    expect(embedAttrsFor(parseEmbedUrl("https://www.tiktok.com/@a/video/7175950499034762538")).embedWidth).toBe("45%");
+    expect(embedAttrsFor(parseEmbedUrl("https://www.facebook.com/reel/1234567890123456")).embedWidth).toBe("45%");
+    expect(embedAttrsFor(parseEmbedUrl("https://www.facebook.com/watch/?v=309467839710501"))).not.toHaveProperty("embedWidth");
+  });
+
+  test("short share links are told apart from full ones", () => {
+    for (const url of [
+      "https://vm.tiktok.com/ZMabc123/", "vt.tiktok.com/ZSabc", "https://www.tiktok.com/t/ZTabc/",
+      "https://fb.watch/abc123/", "https://www.facebook.com/share/v/1AbC/", "https://www.facebook.com/share/r/1AbC/",
+    ]) {
+      expect(isShortVideoLink(url)).toBe(true);
+      expect(parseEmbedUrl(url)).toBeNull();
+    }
+    expect(isShortVideoLink("https://www.tiktok.com/@a/video/7175950499034762538")).toBe(false);
+    expect(isShortVideoLink("https://www.facebook.com/share/p/1AbC/")).toBe(false);
+    expect(isShortVideoLink("nope")).toBe(false);
   });
 
   test("normalizeUserUrl adds https and refuses other schemes", () => {

@@ -27,7 +27,7 @@ import MediaSourcePicker from '../../Blocks/ui/MediaSourcePicker'
 import { useBlockUpload } from '../../Blocks/media/useBlockUpload'
 import { acceptFor } from '../../Blocks/media/mediaKinds'
 import { fetchRemoteFile, looksLikeFileUrl, UrlImportError } from '../../Blocks/media/urlImport'
-import { embedAttrsFor, normalizeUserUrl, parseEmbedUrl } from '../../Blocks/embeds/embedProviders'
+import { embedAttrsFor, isShortVideoLink, normalizeUserUrl, parseEmbedUrl } from '../../Blocks/embeds/embedProviders'
 import { libraryMediaNodeAttrs } from '../../Blocks/media/librarySnapshot'
 import { uploadErrorText } from '../../Blocks/media/uploadMessages'
 import { deleteBlock, pickFile, replaceBlock } from '../../Blocks/nodeViewUtils'
@@ -236,9 +236,10 @@ function VideoBlockComponent(props: ExtendedNodeViewProps) {
   const importFromUrl = async (input: string): Promise<string | void> => {
     const url = normalizeUserUrl(input)
     if (!url) return uploadErrorText(t, { code: 'url' })
+    if (isShortVideoLink(url)) return t('editor.blocks_v2.errors.short_video_link', 'That short link doesn’t say which video it is. Open it, then copy the full address from the address bar.')
     const parsed = parseEmbedUrl(url)
     if (parsed) {
-      // A video service link (YouTube, Vimeo, Loom, registered providers)
+      // A video service link (YouTube, Vimeo, TikTok, registered providers…)
       // plays from its own service.
       replaceBlock(props as any, { type: 'blockEmbed', attrs: { ...embedAttrsFor(parsed), caption } })
       return

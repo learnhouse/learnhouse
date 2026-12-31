@@ -94,7 +94,7 @@ import uuid
 from typing import Any, Callable
 
 from src.services.ai.tools import doc_ops as d
-from src.services.ai.tools.embeds import parse_embed
+from src.services.ai.tools.embeds import parse_embed, short_link_problem
 
 # fence language -> kind
 KINDS = {
@@ -443,12 +443,14 @@ def _embed(body: str) -> dict:
         )
     if url is None:
         raise FenceError("an embed needs an http(s) URL on its own line")
+    if problem := short_link_problem(url):
+        raise FenceError(problem)
     return embed_node(url, height=height if height_set else None, alignment=alignment)
 
 
 def embed_node(url: str, *, height: int | None = None, alignment: str = "center", caption: str | None = None) -> dict:
     """A blockEmbed for a link, framed like the editor frames a pasted link:
-    known services (YouTube, Vimeo, Loom, Figma, Google Docs/Slides/Sheets/
+    known services (YouTube, Vimeo, Loom, TikTok, Facebook videos, Figma, Google Docs/Slides/Sheets/
     Forms/Drive/Maps, CodePen, CodeSandbox, Spotify, SoundCloud, Miro, Canva,
     Desmos, GeoGebra) get their player URL and shape; others are framed as given."""
     attrs: dict[str, Any] = {

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from urllib.parse import parse_qs, quote, urlsplit
 
 PROVIDERS = (
-    "youtube", "vimeo", "loom", "figma", "google-docs", "google-sheets", "google-slides",
+    "youtube", "vimeo", "loom", "tiktok", "facebook", "figma", "google-docs", "google-sheets", "google-slides",
     "google-forms", "google-drive", "google-maps", "codepen", "codesandbox", "spotify",
     "soundcloud", "miro", "canva", "desmos", "geogebra",
 )
@@ -24,6 +24,8 @@ EXAMPLES = {
     "youtube": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
     "vimeo": "https://vimeo.com/76979871",
     "loom": "https://www.loom.com/share/0281766fa2d04bb788eaf19e65135184",
+    "tiktok": "https://www.tiktok.com/@heynow_science/video/7175950499034762538",
+    "facebook": "https://www.facebook.com/food52/videos/309467839710501/",
     "figma": "https://www.figma.com/design/abc123/Wireframes",
     "google-docs": "https://docs.google.com/document/d/1AbC/edit",
     "google-sheets": "https://docs.google.com/spreadsheets/d/1AbC/edit",
@@ -46,6 +48,7 @@ _YT = re.compile(
     r"([A-Za-z0-9_-]{11})"
 )
 _VIMEO = re.compile(r"^https?://(?:www\.|player\.)?vimeo\.com/(?:video/)?(\d{6,12})")
+_TIKTOK = re.compile(r"^/(?:@[^/]*/video|player/v1|embed(?:/v2)?|v)/([0-9]{8,25})(?:\.html|/|$)")
 _YT_TIME = re.compile(r"^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$")
 
 
@@ -58,6 +61,8 @@ class ParsedEmbed:
     aspect: float | None
     height: int | None
     source_url: str
+    # Share of the page's width to start with; None is the full width.
+    width: str | None = None
 
     def attrs(self) -> dict:
         """blockEmbed attrs, as the editor's embedAttrsFor() stores them."""
@@ -68,6 +73,7 @@ class ParsedEmbed:
             "embedProvider": self.provider,
             "embedAspectRatio": self.aspect,
             "embedHeight": self.height or 300,
+            **({"embedWidth": self.width} if self.width else {}),
         }
 
 
@@ -99,6 +105,55 @@ def youtube_seconds(value: str | None) -> int | None:
     return h * 3600 + mi * 60 + s
 
 
+# A portrait player as wide as the page would be taller than the screen.
+PORTRAIT_WIDTH = "45%"
+
+
+def _facebook_video(url: str) -> tuple[str, bool] | None:
+    """(the one address of a public Facebook video, whether it is a reel), from
+    any of the links that lead to it. Its player takes no posts or profiles."""
+    try:
+        u = urlsplit(url)
+        host = (u.hostname or "").lower()
+    except ValueError:
+        return None
+    if u.scheme not in ("http", "https") or (host != "facebook.com" and not host.endswith(".facebook.com")):
+        return None
+    query = parse_qs(u.query)
+    if u.path == "/plugins/video.php":
+        inner = (query.get("href") or [""])[0]
+        return None if "/plugins/video.php" in inner else _facebook_video(inner)
+    if reel := re.match(r"^/reel/([0-9]+)/?$", u.path):
+        return f"https://www.facebook.com/reel/{reel.group(1)}", True
+    if re.match(r"^/(?:watch(?:/live)?|video\.php)/?$", u.path):
+        ident = (query.get("v") or [""])[0]
+    else:
+        page = re.match(r"^/[^/]+/videos/(?:[^/]+/)?([0-9]+)/?$", u.path)
+        ident = page.group(1) if page else ""
+    return (f"https://www.facebook.com/watch/?v={ident}", False) if re.fullmatch(r"[0-9]+", ident) else None
+
+
+def short_link_problem(url: str) -> str | None:
+    """Why a share link from a phone (vm.tiktok.com, fb.watch) cannot be embedded:
+    it does not say which video it is, and the page behind it refuses to be framed."""
+    source = normalize_url(url)
+    if source is None:
+        return None
+    u = urlsplit(source)
+    host = (u.hostname or "").lower().removeprefix("www.")
+    short = (
+        host in ("vm.tiktok.com", "vt.tiktok.com", "fb.watch")
+        or (host == "tiktok.com" and u.path.startswith("/t/"))
+        or ((host == "facebook.com" or host.endswith(".facebook.com")) and re.match(r"^/share/[vr]/", u.path) is not None)
+    )
+    if not short:
+        return None
+    return (
+        f"'{source[:80]}' is a short share link and cannot be played in a page; use the video's full address, "
+        "like https://www.tiktok.com/@name/video/123 or https://www.facebook.com/watch/?v=123"
+    )
+
+
 def parse_embed(url: str) -> ParsedEmbed | None:
     source = normalize_url(url)
     if source is None:
@@ -108,8 +163,10 @@ def parse_embed(url: str) -> ParsedEmbed | None:
     path = u.path or "/"
     query = parse_qs(u.query)
 
-    def make(provider: str, label: str, embed: str, aspect: float | None, height: int | None = None) -> ParsedEmbed:
-        return ParsedEmbed(provider, label, embed, aspect, height, source)
+    def make(
+        provider: str, label: str, embed: str, aspect: float | None, height: int | None = None, width: str | None = None
+    ) -> ParsedEmbed:
+        return ParsedEmbed(provider, label, embed, aspect, height, source, width)
 
     yt = _YT.match(source)
     if yt:
@@ -130,6 +187,15 @@ def parse_embed(url: str) -> ParsedEmbed | None:
         parts = path.split("/")
         if len(parts) > 2 and parts[2]:
             return make("loom", "Loom", f"https://www.loom.com/embed/{parts[2]}", 16 / 9)
+    if host in ("tiktok.com", "m.tiktok.com") and (m := _TIKTOK.match(path)):
+        # rel=0: more from the same author at the end, not recommendations.
+        return make("tiktok", "TikTok", f"https://www.tiktok.com/player/v1/{m.group(1)}?rel=0", 9 / 16, None, PORTRAIT_WIDTH)
+    if facebook := _facebook_video(source):
+        href, reel = facebook
+        # Told the frame's shape, the player shows a square or tall video whole; without it, it crops it.
+        shape = "width=720&height=1280" if reel else "width=1280&height=720"
+        player = f"https://www.facebook.com/plugins/video.php?href={quote(href, safe='')}&show_text=false&{shape}"
+        return make("facebook", "Facebook", player, 9 / 16 if reel else 16 / 9, None, PORTRAIT_WIDTH if reel else None)
     if host == "figma.com" and re.match(r"^/(file|design|proto|board|slides)/", path):
         target = source.replace("http://", "https://", 1)
         return make("figma", "Figma", f"https://www.figma.com/embed?embed_host=learnhouse&url={quote(target, safe='')}", 16 / 9)

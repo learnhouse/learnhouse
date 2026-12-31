@@ -15,6 +15,8 @@ export type EmbedProviderId =
   | 'youtube'
   | 'vimeo'
   | 'loom'
+  | 'tiktok'
+  | 'facebook'
   | 'figma'
   | 'google-docs'
   | 'google-sheets'
@@ -42,6 +44,8 @@ export interface ParsedEmbed {
   /** width / height; null means a fixed pixel height (see `height`). */
   aspect: number | null
   height: number | null
+  /** Share of the page's width to start with; the full width when left out. */
+  width?: string
   /** The link as the author pasted it (normalized). */
   sourceUrl: string
 }
@@ -89,6 +93,46 @@ export function parseYouTubeTime(value: string | null): number | null {
 
 const hostOf = (u: URL) => u.hostname.toLowerCase().replace(/^www\./, '')
 
+// A portrait player as wide as the page would be taller than the screen.
+const PORTRAIT_WIDTH = '45%'
+
+/**
+ * The one address of a public Facebook video, from any of the links that lead
+ * to it, or null. Its player only takes these, not posts or profiles.
+ */
+function facebookVideo(u: URL): { href: string; reel: boolean } | null {
+  const host = u.hostname.toLowerCase()
+  if (host !== 'facebook.com' && !host.endsWith('.facebook.com')) return null
+  if (u.pathname === '/plugins/video.php') {
+    try {
+      const inner = new URL(u.searchParams.get('href') || '')
+      return inner.pathname === u.pathname ? null : facebookVideo(inner)
+    } catch {
+      return null
+    }
+  }
+  const reel = u.pathname.match(/^\/reel\/(\d+)\/?$/)
+  if (reel) return { href: `https://www.facebook.com/reel/${reel[1]}`, reel: true }
+  const id = /^\/(?:watch(?:\/live)?|video\.php)\/?$/.test(u.pathname)
+    ? u.searchParams.get('v')
+    : u.pathname.match(/^\/[^/]+\/videos\/(?:[^/]+\/)?(\d+)\/?$/)?.[1]
+  return id && /^\d+$/.test(id) ? { href: `https://www.facebook.com/watch/?v=${id}`, reel: false } : null
+}
+
+/**
+ * Whether this is a share link from a phone (vm.tiktok.com/…, fb.watch/…). It
+ * does not say which video it is, and the page behind it refuses to be framed.
+ */
+export function isShortVideoLink(input: string): boolean {
+  const url = normalizeUserUrl(input)
+  if (!url) return false
+  const u = new URL(url)
+  const host = hostOf(u)
+  return host === 'vm.tiktok.com' || host === 'vt.tiktok.com' || host === 'fb.watch'
+    || (host === 'tiktok.com' && u.pathname.startsWith('/t/'))
+    || (/(^|\.)facebook\.com$/.test(host) && /^\/share\/[vr]\//.test(u.pathname))
+}
+
 export function parseEmbedUrl(input: string): ParsedEmbed | null {
   const sourceUrl = normalizeUserUrl(input)
   if (!sourceUrl) return null
@@ -106,7 +150,8 @@ export function parseEmbedUrl(input: string): ParsedEmbed | null {
     embedUrl: string,
     aspect: number | null,
     height: number | null = null,
-  ): ParsedEmbed => ({ provider, label, embedUrl, aspect, height, sourceUrl })
+    width?: string,
+  ): ParsedEmbed => ({ provider, label, embedUrl, aspect, height, sourceUrl, ...(width ? { width } : {}) })
 
   // YouTube (watch, youtu.be, shorts, embed, live), keeping a start time.
   const yt = youTubeId(sourceUrl)
@@ -123,6 +168,22 @@ export function parseEmbedUrl(input: string): ParsedEmbed | null {
   if (host === 'loom.com' && /^\/(share|embed)\//.test(path)) {
     const id = path.split('/')[2]
     if (id) return make('loom', 'Loom', `https://www.loom.com/embed/${id}`, 16 / 9)
+  }
+
+  // TikTok's own player. rel=0: more from the same author at the end, not recommendations.
+  if (host === 'tiktok.com' || host === 'm.tiktok.com') {
+    const m = path.match(/^\/(?:@[^/]*\/video|player\/v1|embed(?:\/v2)?|v)\/(\d{8,25})(?:\.html|\/|$)/)
+    if (m) return make('tiktok', 'TikTok', `https://www.tiktok.com/player/v1/${m[1]}?rel=0`, 9 / 16, null, PORTRAIT_WIDTH)
+  }
+
+  const facebook = facebookVideo(u)
+  if (facebook) {
+    // Told the frame's shape, the player shows a square or tall video whole; without it, it crops it.
+    const shape = facebook.reel ? 'width=720&height=1280' : 'width=1280&height=720'
+    const player = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(facebook.href)}&show_text=false&${shape}`
+    return facebook.reel
+      ? make('facebook', 'Facebook', player, 9 / 16, null, PORTRAIT_WIDTH)
+      : make('facebook', 'Facebook', player, 16 / 9)
   }
 
   // Video services from the provider registry (none in the open-source build).
@@ -226,5 +287,6 @@ export function embedAttrsFor(parsed: ParsedEmbed) {
     embedProvider: parsed.provider,
     embedAspectRatio: parsed.aspect,
     embedHeight: parsed.height ?? 300,
+    ...(parsed.width ? { embedWidth: parsed.width } : {}),
   }
 }

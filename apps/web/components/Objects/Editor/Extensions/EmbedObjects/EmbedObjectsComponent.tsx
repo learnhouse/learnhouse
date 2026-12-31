@@ -23,7 +23,7 @@ import BlockCaption from '../../Blocks/ui/BlockCaption'
 import BlockPosterSettings from '../../Blocks/ui/BlockPosterSettings'
 import VideoCover from '@components/Objects/Activities/Video/VideoCover'
 import {
-  ASPECT_PRESETS, aspectPresetFor, embedAttrsFor, normalizeUserUrl, parseEmbedUrl,
+  ASPECT_PRESETS, aspectPresetFor, embedAttrsFor, isShortVideoLink, normalizeUserUrl, parseEmbedUrl,
 } from '../../Blocks/embeds/embedProviders'
 import { deleteBlock } from '../../Blocks/nodeViewUtils'
 import { resolveEmbedSrc, withEmbedAutoplay } from '../../Blocks/embeds/embedRender'
@@ -40,7 +40,7 @@ const SCRIPT_BASED_EMBEDS = {
   tiktok: { src: 'https://www.tiktok.com/embed.js', identifier: 'tiktok-embed' },
 }
 
-const PROVIDER_HINTS = ['YouTube', 'Vimeo', 'Loom', 'Figma', 'Google Docs', 'Slides', 'Sheets', 'Forms', 'CodePen', 'CodeSandbox', 'Spotify', 'Miro', 'Canva', 'Desmos', 'GeoGebra']
+const PROVIDER_HINTS = ['YouTube', 'Vimeo', 'Loom', 'TikTok', 'Facebook', 'Figma', 'Google Docs', 'Slides', 'Sheets', 'Forms', 'CodePen', 'CodeSandbox', 'Spotify', 'Miro', 'Canva', 'Desmos', 'GeoGebra']
 
 const MemoizedEmbed = React.memo(({ embedUrl, sanitizedEmbedCode, embedType, provider, title, autoplay = false }: {
   embedUrl: string
@@ -347,12 +347,16 @@ function EmbedObjectsComponent(props: NodeViewProps) {
         setDraftError(t('editor.blocks_v2.errors.url', 'That doesn’t look like a web link.'))
         return
       }
+      if (isShortVideoLink(url)) {
+        setDraftError(t('editor.blocks_v2.errors.short_video_link', 'That short link doesn’t say which video it is. Open it, then copy the full address from the address bar.'))
+        return
+      }
       const parsed = parseEmbedUrl(url)
       // One attr write with the final values; known services get their player
       // URL and frame shape, any other page is framed as-is.
       props.updateAttributes(
         parsed
-          ? { ...embedAttrsFor(parsed), embedCode: null, embedWidth: '100%', startTime: null, endTime: null }
+          ? { embedWidth: '100%', ...embedAttrsFor(parsed), embedCode: null, startTime: null, endTime: null }
           : { embedType: 'url', embedUrl: url, embedSourceUrl: url, embedProvider: null, embedCode: null, embedAspectRatio: 16 / 9, startTime: null, endTime: null }
       )
     } else if (editing === 'code') {
