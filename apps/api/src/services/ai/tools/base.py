@@ -103,6 +103,9 @@ class ToolContext:
     # Tiers this caller may run at all (e.g. a scheduled Atlas agent limited
     # to reading). None allows every tier; the pipeline refuses the rest.
     allowed_tiers: frozenset[str] | None = None
+    # Only names and ids of the result are used (an MCP resource listing):
+    # lists leave out links, counts and anything read from storage.
+    names_only: bool = False
 
     def with_mode(self, mode: ToolMode) -> "ToolContext":
         return replace(self, mode=mode)

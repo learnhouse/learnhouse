@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 from typing import AsyncGenerator, Iterable, Optional
 
 import redis.asyncio as aioredis
+from redis.exceptions import RedisError
 
 from config.config import get_learnhouse_config
 from src.core.redis import get_redis_client
@@ -171,6 +172,17 @@ def _sse(event: dict) -> str:
 _offline_tasks: set[asyncio.Task] = set()
 
 
+async def subscribed(pubsub, *channels: str) -> bool:
+    """Whether the stream can start. When not, it ends and the browser retries."""
+    try:
+        await pubsub.subscribe(*channels)
+        return True
+    except RedisError:
+        logger.warning("Could not subscribe a live stream", exc_info=True)
+        await _await_detached(_spawn(_close_pubsub(pubsub)))
+        return False
+
+
 async def _close_pubsub(pubsub) -> None:
     try:
         await pubsub.unsubscribe()
@@ -228,7 +240,8 @@ async def event_stream(
         return
 
     pubsub = r.pubsub()
-    await pubsub.subscribe(_user_channel(org_id, user_id), _org_channel(org_id))
+    if not await subscribed(pubsub, _user_channel(org_id, user_id), _org_channel(org_id)):
+        return
     came_online = False
     try:
         came_online = await _connect(r, org_id, user_id)
@@ -260,11 +273,19 @@ async def event_stream(
             now = loop.time()
             if now - last_beat >= HEARTBEAT_SECONDS:
                 last_beat = now
-                await _heartbeat(r, org_id, user_id)
+                try:
+                    await _heartbeat(r, org_id, user_id)
+                except RedisError:
+                    # The keys outlive a missed beat; the next one renews them.
+                    logger.info("Missed a presence heartbeat", exc_info=True)
                 # SSE comment: keeps proxies from closing an idle stream.
                 yield ": ping\n\n"
     except asyncio.CancelledError:
         pass
+    except RedisError:
+        # The response has started, so there is no error to answer with. Ending
+        # the stream makes the browser open a new one.
+        logger.warning("Live message stream lost Redis", exc_info=True)
     finally:
         # A closed tab cancels this generator, and the request's cancel scope
         # keeps cancelling every await in here. So nothing is awaited directly:

@@ -6,6 +6,9 @@ import json
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+from redis.exceptions import TimeoutError as RedisTimeout
+
 from src.services.messaging import realtime
 from src.tests.services.test_messaging_realtime import FakeAsyncRedis, FakeSyncRedis
 
@@ -213,3 +216,53 @@ async def test_teardown_survives_a_cancelled_unsubscribe():
     assert len(chunks) == 1
     offline.assert_called_once()
     assert fake.counters == {}
+
+
+def _timing_out(times=None):
+    """Fails like a Redis that does not answer, always or the first ``times``."""
+    left = {"n": times}
+
+    async def call(*args, **kwargs):
+        if left["n"] is None or left["n"] > 0:
+            left["n"] = None if left["n"] is None else left["n"] - 1
+            raise RedisTimeout("Timeout reading from redis")
+
+    return call
+
+
+async def test_a_missed_heartbeat_keeps_the_stream_open():
+    fake = FakeAsyncRedis([])
+    with patch("src.services.messaging.realtime.get_async_redis", return_value=fake), \
+         patch("src.services.messaging.realtime.online_user_ids", return_value=set()), \
+         patch.object(realtime, "_heartbeat", _timing_out(times=1)), \
+         patch.object(realtime, "HEARTBEAT_SECONDS", 0):
+        chunks = await _collect(realtime.event_stream(
+            2, 5, {"type": "hello"}, _no_presence, _noop, _disconnect_after(2)
+        ))
+    assert chunks[1:] == [": ping\n\n", ": ping\n\n"]
+
+
+@pytest.mark.parametrize("broken", ["subscribe", "connect", "read"])
+async def test_losing_redis_ends_the_stream_quietly(broken):
+    """An error here reaches nobody: the response has started. The browser
+    opens a new stream when this one ends."""
+    fake = FakeAsyncRedis([])
+    closed = MagicMock()
+
+    async def aclose():
+        closed()
+
+    fake._pubsub.aclose = aclose
+    if broken == "subscribe":
+        fake._pubsub.subscribe = _timing_out()
+    elif broken == "connect":
+        fake.incr = _timing_out()
+    else:
+        fake._pubsub.get_message = _timing_out()
+    with patch("src.services.messaging.realtime.get_async_redis", return_value=fake), \
+         patch("src.services.messaging.realtime.online_user_ids", return_value=set()):
+        chunks = await _collect(realtime.event_stream(
+            2, 5, {"type": "hello"}, _no_presence, _noop, _disconnect_after(5)
+        ))
+    assert len(chunks) == (1 if broken == "read" else 0)
+    closed.assert_called_once()

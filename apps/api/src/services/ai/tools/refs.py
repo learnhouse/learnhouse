@@ -259,6 +259,8 @@ async def web_base(ctx: ToolContext) -> str:
     cached = getattr(ctx, "_web_base", None)
     if cached is not None:
         return cached
+    if ctx.names_only:
+        return ""
     base = ""
     try:
         from src.services.email.utils import get_org_signup_base_url

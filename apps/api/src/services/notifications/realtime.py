@@ -25,6 +25,8 @@ import json
 import logging
 from typing import AsyncGenerator, Awaitable, Callable, Iterable, Optional
 
+from redis.exceptions import RedisError
+
 logger = logging.getLogger(__name__)
 
 HEARTBEAT_SECONDS = 20
@@ -95,6 +97,7 @@ async def event_stream(
         _close_pubsub,
         _spawn,
         get_async_redis,
+        subscribed,
     )
 
     r = get_async_redis()
@@ -102,7 +105,8 @@ async def event_stream(
         yield _sse({"type": "error", "message": "Realtime is unavailable"})
         return
     pubsub = r.pubsub()
-    await pubsub.subscribe(user_channel(user_id))
+    if not await subscribed(pubsub, user_channel(user_id)):
+        return
     try:
         yield _sse(hello)
         loop = asyncio.get_event_loop()
@@ -124,6 +128,9 @@ async def event_stream(
                 yield ": ping\n\n"
     except asyncio.CancelledError:
         pass
+    except RedisError:
+        # Ending the stream makes the browser open a new one.
+        logger.warning("Notification stream lost Redis", exc_info=True)
     finally:
         # Cancelled on disconnect, and re-cancelled on every await here: tear
         # the pubsub down in its own task so the connection is always released.

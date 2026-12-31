@@ -409,6 +409,20 @@ async def test_event_stream_filters_by_org_and_beats():
     assert len(frames) == 1
 
 
+@pytest.mark.parametrize("broken", ["subscribe", "get_message"])
+async def test_event_stream_ends_quietly_when_redis_is_lost(broken):
+    from redis.exceptions import TimeoutError as RedisTimeout
+
+    pubsub = _PubSub([])
+    setattr(pubsub, broken, AsyncMock(side_effect=RedisTimeout("Timeout reading from redis")))
+    redis = MagicMock()
+    redis.pubsub.return_value = pubsub
+    with patch("src.services.messaging.realtime.get_async_redis", return_value=redis):
+        frames = [f async for f in realtime.event_stream(7, 1, {"type": "hello"}, AsyncMock(return_value=False))]
+    assert len(frames) == (0 if broken == "subscribe" else 1)
+    assert pubsub.closed
+
+
 # ---------------------------------------------------------------------------
 # Digest
 # ---------------------------------------------------------------------------

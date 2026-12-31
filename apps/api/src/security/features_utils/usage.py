@@ -11,7 +11,7 @@ from src.db.podcasts.podcasts import Podcast
 from src.db.courses.assignments import Assignment
 from sqlalchemy import or_
 from src.core.deployment_mode import get_deployment_mode
-from src.core.redis import get_redis_client as _get_redis_pool_client
+from src.core.redis import get_redis_client as _get_redis_pool_client, off_loop
 from typing import Literal, Optional, TypeAlias
 from fastapi import HTTPException
 from sqlmodel import select, func
@@ -239,7 +239,8 @@ async def _get_org_config(org_id: int, db_session: AsyncSession) -> Optional[Org
     """Return OrganizationConfig with a Redis read-aside cache."""
     from src.services.orgs.cache import get_cached_org_config, set_cached_org_config
 
-    raw = get_cached_org_config(org_id)
+    # Off the event loop: this runs on most requests, and the client is blocking.
+    raw = await off_loop(get_cached_org_config, org_id)
     if raw is not None:
         try:
             return OrganizationConfig(**raw)
@@ -251,7 +252,7 @@ async def _get_org_config(org_id: int, db_session: AsyncSession) -> Optional[Org
 
     if org_config is not None:
         try:
-            set_cached_org_config(org_id, org_config.model_dump(mode="json"))
+            await off_loop(set_cached_org_config, org_id, org_config.model_dump(mode="json"))
         except Exception:
             pass
 

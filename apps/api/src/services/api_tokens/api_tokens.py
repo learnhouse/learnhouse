@@ -1,5 +1,6 @@
 import secrets
-from typing import List, Optional
+from contextlib import contextmanager
+from typing import Iterator, List, Optional
 from uuid import uuid4
 from datetime import datetime
 from sqlmodel import select
@@ -30,6 +31,7 @@ from src.security.security import (
     security_hash_token,
     security_token_needs_rehash,
     security_verify_token,
+    security_verify_token_async,
 )
 
 
@@ -676,6 +678,26 @@ def last_used_is_stale(last_used_at: Optional[str], now: Optional[datetime] = No
     return (now - last).total_seconds() >= LAST_USED_WRITE_INTERVAL_SECONDS
 
 
+# Tokens whose last_used_at this process is writing right now. When a script
+# makes many requests at once they all find it out of date together, and would
+# all update the same row: each waits for the one before it, holding a database
+# connection, until none are left for anyone else.
+_last_used_writes: set[str] = set()
+
+
+@contextmanager
+def last_used_write(token_uuid: str) -> Iterator[bool]:
+    """Yields True to one caller at a time per token; the others skip the write."""
+    if token_uuid in _last_used_writes:
+        yield False
+        return
+    _last_used_writes.add(token_uuid)
+    try:
+        yield True
+    finally:
+        _last_used_writes.discard(token_uuid)
+
+
 async def validate_api_token_for_auth(
     token: str,
     db_session: AsyncSession,
@@ -699,10 +721,11 @@ async def validate_api_token_for_auth(
         APIToken.is_active == True,  # noqa: E712
     )
     candidates = (await db_session.execute(statement)).scalars().all()
-    api_token = next(
-        (t for t in candidates if security_verify_token(token, t.token_hash)),
-        None,
-    )
+    api_token = None
+    for candidate in candidates:
+        if await security_verify_token_async(token, candidate.token_hash):
+            api_token = candidate
+            break
 
     if not api_token:
         return None
@@ -715,12 +738,14 @@ async def validate_api_token_for_auth(
     try:
         rehash = security_token_needs_rehash(api_token.token_hash)
         if rehash or last_used_is_stale(api_token.last_used_at):
-            api_token.last_used_at = str(datetime.now())
-            if rehash:
-                api_token.token_hash = security_hash_token(token)
-            db_session.add(api_token)
-            await db_session.commit()
-            await db_session.refresh(api_token)
+            with last_used_write(api_token.token_uuid) as mine:
+                if mine:
+                    api_token.last_used_at = str(datetime.now())
+                    if rehash:
+                        api_token.token_hash = security_hash_token(token)
+                    db_session.add(api_token)
+                    await db_session.commit()
+                    await db_session.refresh(api_token)
     except Exception:
         # Don't fail validation just because we couldn't update last_used_at
         pass

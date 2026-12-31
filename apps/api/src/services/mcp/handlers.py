@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from dataclasses import replace
 from typing import Any
 
 import mcp_types as types
@@ -11,6 +13,7 @@ from mcp.shared.exceptions import MCPError
 from pydantic import ValidationError
 
 from src.core.events.database import _async_session_factory
+from src.core.redis import off_loop
 from src.security.backoffice import block_backoffice_org_bypass
 from src.security.mcp_auth import MCPPrincipal, principal_from_request
 from src.security.org_auth import prime_user_org_rows
@@ -182,8 +185,6 @@ class _ProgressPump:
         self.tasks: list[Any] = []
 
     def __call__(self, done: int, total: int, label: str | None) -> None:
-        import asyncio
-
         try:
             self.tasks.append(asyncio.get_running_loop().create_task(self.session.report_progress(done, total, label)))
         except Exception:  # pragma: no cover - no loop means nothing to report to
@@ -203,8 +204,6 @@ def _progress_token(ctx: Any) -> Any:
 
 
 async def _flush_progress(pump: _ProgressPump | None) -> None:
-    import asyncio
-
     if pump is None or not pump.tasks:
         return
     await asyncio.gather(*pump.tasks, return_exceptions=True)
@@ -290,7 +289,7 @@ class Handlers:
     ) -> MCPPrincipal | list[tuple[MCPPrincipal, srv.OrgRows | None]] | types.CallToolResult:
         """Where a call acts: one organization, several for a search or fetch
         that names none, or the answer to return instead."""
-        if _rate_limited(principal):
+        if await off_loop(_rate_limited, principal):
             return srv.error_result("rate_limited", "Too many calls in the last minute")
         async with _async_session_factory() as db_session:
             orgs = await srv.connected_orgs(principal, db_session)
@@ -403,7 +402,7 @@ class Handlers:
 
     async def list_tools(self, ctx: Any, params: Any) -> types.ListToolsResult:
         principal = _principal(ctx)
-        if principal is None or _rate_limited(principal):
+        if principal is None or await off_loop(_rate_limited, principal):
             return types.ListToolsResult(tools=[])
         found = await self._callable_specs(principal)
         if found is None:
@@ -497,7 +496,7 @@ class Handlers:
         if params.name in disc.META_TOOLS and not srv.meta_tools_enabled(getattr(ctx, "request", None)):
             return srv.error_result("unknown_tool", f"{params.name} is not available to this connection")
         if params.name == disc.SEARCH_TOOLS:
-            if _rate_limited(principal):
+            if await off_loop(_rate_limited, principal):
                 return srv.error_result("rate_limited", "Too many calls in the last minute")
             return await self._search_tools(ctx, principal, dict(params.arguments or {}))
         via = params.name if params.name in disc.INVOKE_TOOLS else None
@@ -546,7 +545,7 @@ class Handlers:
         """One call in the organization the principal acts in."""
         call = approvals.call_args(arguments)
 
-        if _rate_limited(principal):
+        if await off_loop(_rate_limited, principal):
             audit.record(principal, principal.org_id, spec, call, "refused", "rate_limited")
             return srv.error_result("rate_limited", "Too many calls in the last minute")
 
@@ -698,26 +697,52 @@ class Handlers:
     ) -> Any:
         """A resource read is the matching read tool, with the same gates as
         calling it: rate limit, org policy and whether this member may use it."""
-        if _rate_limited(principal):
+        (result,) = await self._read_tools(principal, [(name, args)], rows)
+        if isinstance(result, MCPError):
+            raise result
+        return result
+
+    async def _read_tools(
+        self,
+        principal: MCPPrincipal,
+        calls: list[tuple[str, dict]],
+        rows: srv.OrgRows | None = None,
+        names_only: bool = False,
+    ) -> list[Any]:
+        """Several reads in one organization behind one gate: each call's
+        result, or the MCPError it ended in. Raises when the gate refuses."""
+        if await off_loop(_rate_limited, principal):
             raise MCPError(_RESOURCE_NOT_FOUND, "Too many calls in the last minute")
-        spec = self.registry.get(name)
+        results: list[Any] = []
         async with _async_session_factory() as db_session:
             org, config = await srv.open_org(db_session, principal.org_id, rows)
-            if org is None or spec is None or not srv.mcp_allowed(config):
+            if org is None or not srv.mcp_allowed(config):
                 raise MCPError(_RESOURCE_NOT_FOUND, "Resource not available")
-            blocked = await _apply_org_policy(principal, org.id, db_session)
+            org_id = org.id
+            blocked = await _apply_org_policy(principal, org_id, db_session)
             if blocked:
                 raise MCPError(_RESOURCE_NOT_FOUND, blocked)
-            role_rights = await srv.member_role_rights(principal, org.id, db_session)
-            if not srv.spec_visible(spec, principal, config, org.id, None, role_rights):
-                raise MCPError(_RESOURCE_NOT_FOUND, "Resource not available")
-            outcome = await run_tool(
-                self.registry, name, args, srv.tool_context(principal, org, db_session)
-            )
+            role_rights = await srv.member_role_rights(principal, org_id, db_session)
+            for at, (name, args) in enumerate(calls):
+                spec = self.registry.get(name)
+                if spec is None or not srv.spec_visible(spec, principal, config, org_id, None, role_rights):
+                    results.append(MCPError(_RESOURCE_NOT_FOUND, "Resource not available"))
+                    continue
+                context = replace(srv.tool_context(principal, org, db_session), names_only=names_only)
+                outcome = await run_tool(self.registry, name, args, context)
+                if outcome.status == "executed":
+                    results.append(outcome.result)
+                    continue
+                results.append(MCPError(_RESOURCE_NOT_FOUND, outcome.reason or "Resource not available"))
+                if at + 1 < len(calls):
+                    # A failed read can leave the transaction unusable, and
+                    # the rollback expires the organization.
+                    await db_session.rollback()
+                    org, config = await srv.open_org(db_session, org_id, rows)
+                    if org is None:
+                        raise MCPError(_RESOURCE_NOT_FOUND, "Resource not available")
             await db_session.rollback()
-        if outcome.status != "executed":
-            raise MCPError(_RESOURCE_NOT_FOUND, outcome.reason or "Resource not available")
-        return outcome.result
+        return results
 
     async def _read_anywhere(self, principal: MCPPrincipal, name: str, args: dict, wanted: str | None = None) -> Any:
         """_read_tool in the first organization that has what is asked for."""
@@ -754,6 +779,19 @@ class Handlers:
         if principal.multi_org:
             async with _async_session_factory() as db_session:
                 slugs = {o.id: o.slug for o in await srv.connected_orgs(principal, db_session)}
+        listings = [r for r in RESOURCES.values() if r.arg is not None and not r.values and r.listed_by]
+        found: dict[tuple[str, int], Any] = {}
+        for here, _name, rows in places:
+            try:
+                results = await self._read_tools(
+                    here, [(r.listed_by[0], dict(r.listed_by[1])) for r in listings], rows, names_only=True
+                )
+            except MCPError:
+                continue
+            found.update(
+                ((r.kind, here.org_id), result)
+                for r, result in zip(listings, results) if not isinstance(result, MCPError)
+            )
         listed: list[types.Resource] = []
         for resource in RESOURCES.values():
             if resource.arg is None:
@@ -783,14 +821,9 @@ class Handlers:
                 continue
             if resource.listed_by is None:
                 continue
-            tool, args = resource.listed_by
-            for here, org_name, rows in places:
+            for here, org_name, _rows in places:
                 slug = slugs.get(here.org_id) if org_name else None
-                try:
-                    found = await self._read_tool(here, tool, dict(args), rows)
-                except MCPError:
-                    continue
-                for item in (found or {}).get("items") or []:
+                for item in (found.get((resource.kind, here.org_id)) or {}).get("items") or []:
                     uuid = item.get("uuid") if isinstance(item, dict) else None
                     if uuid:
                         title = item.get("name") or uuid
@@ -872,7 +905,7 @@ class Handlers:
     async def _branding(self, principal: MCPPrincipal) -> dict:
         from src.services.orgs.theme import read_org_theme, resolve_org_theme_summary
 
-        if _rate_limited(principal):
+        if await off_loop(_rate_limited, principal):
             raise MCPError(_RESOURCE_NOT_FOUND, "Too many calls in the last minute")
         async with _async_session_factory() as db_session:
             org, config = await srv.load_org_and_config(db_session, principal.org_id)
