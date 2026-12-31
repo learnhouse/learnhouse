@@ -687,6 +687,29 @@ async def test_a_refused_listing_does_not_hide_the_next(db, org, both, sessions)
     assert [r.title for r in listed if r.name.startswith(("course_", "path_"))] == ["Path of test-org"]
 
 
+async def test_an_org_deleted_during_a_listing_ends_it_quietly(db, org, both, sessions):
+    open_org, deleted = h.srv.open_org, []
+
+    async def deleted_meanwhile(_ctx, _params):
+        deleted.append(True)
+        raise HTTPException(status_code=404, detail="no")
+
+    async def reopen(db_session, org_id, rows=None):
+        return (None, {}) if deleted else await open_org(db_session, org_id, rows)
+
+    paths = AsyncMock(return_value={"items": [{"uuid": "path_1", "name": "Path"}]})
+    registry = ToolRegistry()
+    registry.register_all([
+        _spec("list_courses", execute=deleted_meanwhile, toolset="courses"),
+        _spec("list_paths", execute=paths, toolset="courses"),
+    ])
+    with patch.object(h.srv, "open_org", reopen):
+        listed = (await h.Handlers(registry).list_resources(ctx_for(principal(both, org)), None)).resources
+    assert deleted and listed
+    assert not [r for r in listed if r.name.startswith(("course_", "path_"))]
+    paths.assert_not_awaited()
+
+
 async def test_preloaded_rows_follow_the_org_config(db, org, other_org, both, sessions):
     await _with_configs(db, org)
     who = principal(both, org, other_org)
