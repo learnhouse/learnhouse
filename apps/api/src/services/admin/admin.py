@@ -43,7 +43,7 @@ from src.db.users import (
     UserRead,
 )
 from src.services.trail.trail import _build_trail_read, get_or_create_trail
-from src.core.ee_hooks import notify_ee_learner_progress
+from src.core.ee_hooks import notify_ee_certificate_revoked, notify_ee_learner_progress
 from src.services.courses.certifications import (
     check_course_completion_and_create_certificate,
     is_course_fully_completed,
@@ -2171,7 +2171,7 @@ async def revoke_certificate(
     """Delete a user's certificate. Verifies cross-org boundary."""
     _require_token_right(token_user, "certifications", "delete")
 
-    await _get_user_in_org(user_id, token_user.org_id, db_session)
+    user = await _get_user_in_org(user_id, token_user.org_id, db_session)
 
     cert_user = (await db_session.execute(
         select(CertificateUser).where(
@@ -2194,22 +2194,32 @@ async def revoke_certificate(
     if not course or course.org_id != token_user.org_id:
         raise HTTPException(status_code=404, detail="Certificate not found")
 
+    # Read before the commit, which expires what was loaded.
+    course_uuid, course_name = course.course_uuid, course.name
+    holder = {"user_uuid": user.user_uuid, "email": user.email, "username": user.username}
+
     await db_session.delete(cert_user)
     await db_session.commit()
+    notify_ee_certificate_revoked(user_certification_uuid, "revoked")
 
     await track(
         event_name=analytics_events.CERTIFICATE_REVOKED,
         org_id=token_user.org_id,
         user_id=user_id,
-        properties={"course_uuid": course.course_uuid},
+        properties={"course_uuid": course_uuid},
     )
     await dispatch_webhooks(
         event_name=analytics_events.CERTIFICATE_REVOKED,
         org_id=token_user.org_id,
+        # The documented payload, plus the flat fields this endpoint always sent.
         data={
+            "user": holder,
+            "course": {"course_uuid": course_uuid, "name": course_name},
+            "certificate": {"user_certification_uuid": user_certification_uuid},
+            "reason": "revoked",
             "user_id": user_id,
             "user_certification_uuid": user_certification_uuid,
-            "course_uuid": course.course_uuid,
+            "course_uuid": course_uuid,
         },
     )
 

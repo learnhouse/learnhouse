@@ -2284,6 +2284,35 @@ class TestRevokeCertificate:
         )).scalars().first()
         assert remaining is None
 
+    @patch("src.services.courses.certifications.dispatch_webhooks", new_callable=AsyncMock)
+    @patch("src.services.courses.certifications.track", new_callable=AsyncMock)
+    async def test_revoking_announces_it_like_everywhere_else(
+        self, mock_track, mock_hooks, token_user, user, course, certification, mock_request, db, mock_admin_side_effects
+    ):
+        awarded = await award_certificate(
+            token_user=token_user, user_id=user.id,
+            course_uuid=course.course_uuid,
+            request=mock_request, db_session=db,
+        )
+        certificate_uuid = awarded["user_certification_uuid"]
+        with patch("src.services.admin.admin.notify_ee_certificate_revoked") as withdrawn:
+            await revoke_certificate(
+                token_user=token_user, user_id=user.id,
+                user_certification_uuid=certificate_uuid, db_session=db,
+            )
+        withdrawn.assert_called_once_with(certificate_uuid, "revoked")
+
+        data = mock_admin_side_effects["dispatch_webhooks"].await_args.kwargs["data"]
+        # The documented payload...
+        assert data["user"] == {"user_uuid": user.user_uuid, "email": user.email, "username": user.username}
+        assert data["course"] == {"course_uuid": course.course_uuid, "name": course.name}
+        assert data["certificate"] == {"user_certification_uuid": certificate_uuid}
+        assert data["reason"] == "revoked"
+        # ...and the fields this endpoint has always sent.
+        assert data["user_id"] == user.id
+        assert data["user_certification_uuid"] == certificate_uuid
+        assert data["course_uuid"] == course.course_uuid
+
     async def test_not_found(self, token_user, user, db, mock_admin_side_effects):
         with pytest.raises(HTTPException) as exc:
             await revoke_certificate(
