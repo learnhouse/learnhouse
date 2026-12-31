@@ -70,19 +70,23 @@ export function createLiveNotesRoom(deps: LiveNotesDeps): RoomKind {
       }
     },
 
+    // Throws when the stored notes can't be read, so the load fails and nobody
+    // writes in an empty stand-in that would then be saved over them. Notes
+    // nobody has written yet are an empty 200.
     async fetch(uuid) {
+      let response: Response
       try {
-        const response = await fetchWithTimeout(`${base(uuid)}/ydoc`, { headers: { 'X-Internal-Key': internalKey } })
-        if (!response.ok) {
-          console.error(`[collab] Failed to fetch notes for ${uuid}: ${response.status}`)
-          return null
-        }
-        const buffer = await response.arrayBuffer()
-        return buffer.byteLength ? new Uint8Array(buffer) : null
+        response = await fetchWithTimeout(`${base(uuid)}/ydoc`, { headers: { 'X-Internal-Key': internalKey } })
       } catch (err) {
         console.error(`[collab] Error fetching notes for ${uuid}:`, err)
-        return null
+        throw new Error('Notes could not be loaded')
       }
+      if (!response.ok) {
+        console.error(`[collab] Failed to fetch notes for ${uuid}: ${response.status}`)
+        throw new Error('Notes could not be loaded')
+      }
+      const buffer = await response.arrayBuffer()
+      return buffer.byteLength ? new Uint8Array(buffer) : null
     },
 
     async store(uuid, state) {
