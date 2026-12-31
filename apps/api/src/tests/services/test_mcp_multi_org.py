@@ -687,6 +687,26 @@ async def test_a_refused_listing_does_not_hide_the_next(db, org, both, sessions)
     assert [r.title for r in listed if r.name.startswith(("course_", "path_"))] == ["Path of test-org"]
 
 
+async def test_an_org_deleted_between_two_reads_ends_its_listing(db, org, both, sessions):
+    """A refused read opens the organization again, and by then it may be gone."""
+    gone, paths, open_org = [], AsyncMock(), srv.open_org
+
+    async def refused(_ctx, _params):
+        gone.append(True)
+        raise HTTPException(status_code=403, detail="no")
+
+    async def reopened(*args):
+        return (None, {}) if gone else await open_org(*args)
+
+    registry = ToolRegistry()
+    registry.register_all([
+        _spec("list_courses", execute=refused, toolset="courses"), _spec("list_paths", execute=paths, toolset="courses"),
+    ])
+    with patch.object(srv, "open_org", reopened):
+        listed = (await h.Handlers(registry).list_resources(ctx_for(principal(both, org)), None)).resources
+    assert gone and not [r for r in listed if r.name.startswith(("course_", "path_"))]
+    paths.assert_not_awaited()
+
 async def test_preloaded_rows_follow_the_org_config(db, org, other_org, both, sessions):
     await _with_configs(db, org)
     who = principal(both, org, other_org)
