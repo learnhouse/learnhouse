@@ -15,6 +15,7 @@ import {
   getDiscussionsActivity,
 } from '@services/communities/discussions'
 import { threadHref } from './communityUi'
+import { PAGE_SIZE, nextFeedPage, removeFromFeed } from './discussionFeed'
 
 // The editor (tiptap) behind it only loads when someone edits inline.
 const EditDiscussionModal = dynamic(
@@ -43,7 +44,6 @@ interface DiscussionListProps {
 export type FeedSort = 'latest' | 'top' | 'hot' | 'unanswered'
 export const FEED_SORTS: FeedSort[] = ['latest', 'top', 'hot', 'unanswered']
 const API_SORT: Record<FeedSort, DiscussionSortBy> = { latest: 'recent', top: 'upvotes', hot: 'hot', unanswered: 'recent' }
-export const PAGE_SIZE = 20
 
 /** `?sort=&label=&page=` for a feed view; defaults are left out (canonical URLs). */
 export function feedQuery(sort: FeedSort, label: string | null, page = 1): string {
@@ -103,7 +103,7 @@ export function DiscussionList({
     queryFn: ({ pageParam }) =>
       getDiscussions(communityUuid, API_SORT[sort], pageParam, PAGE_SIZE, null, accessToken, label ?? undefined),
     initialPageParam: startPage,
-    getNextPageParam: (last, pages) => (Array.isArray(last) && last.length >= PAGE_SIZE ? startPage + pages.length : undefined),
+    getNextPageParam: nextFeedPage(startPage),
     enabled: !!communityUuid && session?.status !== 'loading',
     staleTime: 30_000,
     refetchOnWindowFocus: false,
@@ -163,8 +163,7 @@ export function DiscussionList({
     queryClient.invalidateQueries({ queryKey: ['community', communityUuid, 'discussions'], refetchType: 'none' })
   }
   const handleDelete = (uuid: string) => {
-    patchFeed((list) => list.filter((d) => d.discussion_uuid !== uuid))
-    queryClient.invalidateQueries({ queryKey: discussionActivityKey(communityUuid) })
+    removeFromFeed(queryClient, feedKey, communityUuid, uuid)
   }
 
   const handleCreateClick = (source: 'header' | 'empty_state') => {
