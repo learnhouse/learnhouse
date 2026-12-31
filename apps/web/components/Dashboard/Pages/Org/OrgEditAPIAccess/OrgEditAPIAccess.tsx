@@ -19,7 +19,6 @@ import {
 } from '@phosphor-icons/react'
 import {
   APIToken,
-  APITokenCreateRequest,
   APITokenRights,
   createAPIToken,
   getFullRights,
@@ -48,6 +47,7 @@ import {
 import { buildSnippets } from '@components/Dashboard/Pages/Org/Developers/snippets'
 import { CodeBlock, SecretOnce, absoluteApiBase } from '@components/Dashboard/Pages/Org/Developers/devKit'
 import APIDocumentation from './APIDocumentation'
+import { tokenRequest } from './tokenRequest'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 
@@ -179,12 +179,12 @@ const OrgEditAPIAccess: React.FC = () => {
     setCreating(true)
     const loadingToast = toast.loading(t('dashboard.organization.api_access.toasts.creating'))
     try {
-      const body: APITokenCreateRequest = {
-        name: tokenName.trim(),
-        description: tokenDescription.trim() || null,
+      const body = tokenRequest({
+        name: tokenName,
+        description: tokenDescription,
+        expiry: tokenExpiry,
         rights: tokenRights,
-        expires_at: tokenExpiry || null,
-      }
+      })
 
       const response = await createAPIToken(org.id, body, access_token)
 
