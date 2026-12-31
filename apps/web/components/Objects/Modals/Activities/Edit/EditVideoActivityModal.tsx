@@ -1,15 +1,16 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import { CreditsIcon } from '@components/Objects/AI/CreditCost'
-import { useAICreditPrices } from '@components/Hooks/useAICredits'
+import { CreditsIcon } from '@ee/components/Objects/AI/CreditCost'
+import { useAICreditPrices } from '@ee/components/Hooks/useAICredits'
 import BarLoader from 'react-spinners/BarLoader'
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import { constructAcceptValue } from '@/lib/constants'
+import { isFeatureAvailable } from '@services/plans/plans'
 import CaptionsSettings, {
   type CaptionsValue,
   EMPTY_CAPTIONS,
-} from '@components/Objects/Activities/Video/CaptionsSettings'
-import ChaptersSettings, { type ChaptersMeta } from '@components/Objects/Activities/Video/ChaptersSettings'
+} from '@ee/components/Objects/Activities/Video/CaptionsSettings'
+import ChaptersSettings, { type ChaptersMeta } from '@ee/components/Objects/Activities/Video/ChaptersSettings'
 import VideoThumbnailField from '@components/Objects/Activities/Video/VideoThumbnailField'
 import { resolveActivityThumbnail, resolveVideoCardImage } from '@components/Objects/Activities/Video/videoSource'
 import {
@@ -290,7 +291,7 @@ function EditVideoActivityModal({ activity, courseUuid, onClose }: EditVideoActi
         </div>
       </div>
 
-      {!isYouTube && (
+      {!isYouTube && isFeatureAvailable('ai') && (
         <div className="space-y-2">
           <CaptionsSettings value={captions} onChange={setCaptions} status={capStatus} />
           <div className="flex items-center justify-end gap-3">

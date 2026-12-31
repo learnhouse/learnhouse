@@ -26,6 +26,7 @@ import RichTextField from '@components/Objects/RichText/RichTextField'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
 import { applyManualGrade } from './applyManualGrade'
+import { isFeatureAvailable } from '@services/plans/plans'
 
 // 'manual' is a written answer: nothing to match, the AI grader or a teacher reads it.
 type MatchMode = 'exact' | 'case_insensitive' | 'contains' | 'regex' | 'manual'
@@ -398,7 +399,7 @@ function TaskShortAnswerObject({
                   {t('dashboard.assignments.editor.task_editor.short_answer.match_modes.regex')}
                 </option>
                 <option value="manual">
-                  {t('dashboard.assignments.editor.task_editor.short_answer.match_modes.manual')}
+                  {t(isFeatureAvailable('ai') ? 'dashboard.assignments.editor.task_editor.short_answer.match_modes.manual' : 'dashboard.assignments.editor.task_editor.short_answer.match_modes.manual_basic')}
                 </option>
               </select>
             </div>
@@ -452,7 +453,9 @@ function TaskShortAnswerObject({
                   }
                   placeholder={t(
                     written
-                      ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_placeholder'
+                      ? isFeatureAvailable('ai')
+                        ? 'dashboard.assignments.editor.task_editor.short_answer.model_answer_placeholder'
+                        : 'dashboard.assignments.editor.task_editor.short_answer.model_answer_placeholder_basic'
                       : 'dashboard.assignments.editor.task_editor.short_answer.explanation_placeholder'
                   )}
                   rows={written ? 5 : 2}

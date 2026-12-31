@@ -2,7 +2,6 @@ import {
   ArrowsLeftRight, Browser, Certificate, ChartLineUp, Code, GraduationCap, Key, Lock, Package, Plugs, UserSwitch, VideoCamera, WebhooksLogo,
 } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
-import { getDeploymentMode } from '@services/config/config'
 import { isFeatureAvailable } from '@services/plans/plans'
 import { areBadgesAvailable } from '@ee/components/Badges/availability'
 import { isCrmAvailable } from '@ee/components/Integrations/availability'
@@ -131,7 +130,7 @@ export const INTEGRATIONS: { group: IntegrationGroup; entries: IntegrationEntry[
     entries: [
       { key: 'webhooks', href: '/dash/developers/automations', logo: WebhooksLogo, worksWith: ['zapier', 'make', 'n8n'], keywords: 'automation events slack' },
       { key: 'api', href: '/dash/developers/api', logo: Key, keywords: 'rest token developer sdk' },
-      { key: 'atlas_tools', href: '/dash/org/settings/ai', logo: Plugs, keywords: 'mcp server ai tools data', available: () => getDeploymentMode() !== 'oss' },
+      { key: 'atlas_tools', href: '/dash/org/settings/ai', logo: Plugs, keywords: 'mcp server ai tools data', available: () => isFeatureAvailable('ai') },
     ],
   },
   {

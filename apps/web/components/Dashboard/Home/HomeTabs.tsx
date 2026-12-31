@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
 import { Globe, House } from '@phosphor-icons/react'
 import { useIsOrgStaff } from '@components/Hooks/useIsOrgStaff'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 
 /** Home has two sides: the school at a glance, and its public website. The
@@ -11,7 +12,8 @@ import { DashTabBar } from '@components/Dashboard/Shared/DashTabBar/DashTabBar'
 export default function HomeTabs() {
   const { t } = useTranslation()
   const pathname = usePathname() || ''
-  if (!useIsOrgStaff()) return null
+  const staff = useIsOrgStaff()
+  if (!staff || !isFeatureAvailable('landing')) return null
   const onWebsite = pathname.startsWith('/dash/website')
   return (
     <DashTabBar

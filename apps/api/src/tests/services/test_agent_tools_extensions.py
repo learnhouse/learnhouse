@@ -52,10 +52,10 @@ def clean_extensions():
 def test_built_in_modules_are_declared_once():
     names = [m.name for m in tools_pkg.TOOL_MODULES]
     assert len(names) == len(set(names))
-    assert tools_pkg.TOOLSET_OF_MODULE["paths"] == "paths"
-    assert "paths" in tools_pkg.TOOLSETS
+    assert tools_pkg.TOOLSET_OF_MODULE["communities"] == "communities"
+    assert "communities" in tools_pkg.TOOLSETS
     specs = {s.name: s for s in tools_pkg.build_registry().specs()}
-    assert specs["create_path"].feature == "paths" and specs["create_path"].toolset == "paths"
+    assert specs["create_community"].feature == "communities" and specs["create_community"].toolset == "communities"
     # A module's own spec fields win over the module defaults.
     assert specs["get_course"].toolset == "core"
 
@@ -75,7 +75,7 @@ def test_registered_module_joins_the_registry_and_its_toolset():
     with pytest.raises(ValueError):
         tools_pkg.register_tool_module(ToolModule("acme.tools", "acme", specs=()))
     with pytest.raises(ValueError):
-        tools_pkg.register_tool_module(ToolModule("paths", "paths"))
+        tools_pkg.register_tool_module(ToolModule("communities", "communities"))
 
 
 def test_toolset_filter_knows_extension_toolsets():

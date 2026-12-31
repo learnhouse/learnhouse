@@ -17,7 +17,6 @@ from src.db.courses.activities import (
     ActivityUpdate,
 )
 from src.db.trail_steps import TrailStep
-from src.services.ai.tools.chapters import activity_type
 from src.services.courses.activities import play_link
 from src.services.courses.activities.activities import create_activity, get_activity, update_activity
 from src.services.courses.activities.play_link import is_play_type, play_activity_content, play_is_available
@@ -243,11 +242,6 @@ class TestTrail:
         ):
             trail = await add_activity_to_trail(mock_request, regular_user, act.activity_uuid, db, completed_by_play=True)
         assert [s.activity_id for s in trail.runs[0].steps] == [act.id]
-
-
-class TestAgentTools:
-    def test_type_name(self):
-        assert activity_type(ActivityTypeEnum.TYPE_PLAY, ActivitySubTypeEnum.SUBTYPE_PLAY) == "play"
 
 
 class TestCopiesKeepTheLink:

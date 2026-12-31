@@ -575,14 +575,16 @@ def test_exercise_file_errors():
         assert error in e.value.detail, body
 
 
-def test_experience_fence_holds_typed_blocks():
-    block = '{"type": "myth_fact", "title": "Myth?", "statements": [{"text": "Yes", "is_true": true}, {"text": "No", "is_true": false}]}'
-    alone = markdown_to_doc(f"Before\n\n```experience\n{block}\n```\n\nAfter")
+def test_blocks_fence_holds_typed_blocks():
+    block = '{"type": "stat_highlights", "stats": [{"value": "70", "suffix": "%", "label": "of Earth\'s oxygen"}]}'
+    alone = markdown_to_doc(f"Before\n\n```blocks\n{block}\n```\n\nAfter")
     d.check_loadable(alone)
-    assert [n["type"] for n in alone["content"]][0] == "paragraph" and len(alone["content"]) == 3
+    assert [n["type"] for n in alone["content"]] == ["paragraph", "statHighlights", "paragraph"]
     many = markdown_to_doc(f'```blocks\n{{"blocks": [{block}, {{"type": "markdown", "markdown": "Text"}}]}}\n```')
     d.check_loadable(many)
-    assert many["content"][0]["type"] == alone["content"][1]["type"] and many["content"][1]["type"] == "paragraph"
+    assert [n["type"] for n in many["content"]] == ["statHighlights", "paragraph"]
+    # The fence's earlier name still works.
+    assert markdown_to_doc(f"```experience\n{block}\n```")["content"][0]["type"] == "statHighlights"
 
 
 @pytest.mark.parametrize("markdown,problem", [

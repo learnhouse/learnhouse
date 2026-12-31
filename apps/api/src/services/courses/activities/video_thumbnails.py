@@ -26,8 +26,7 @@ from src.db.courses.courses import Course
 from src.db.organizations import Organization
 from src.db.users import AnonymousUser, PublicUser
 from src.security.rbac import AccessAction, check_resource_access
-from src.services.ai.rag.formats import is_safe_file_name
-from src.services.utils.upload_content import upload_file
+from src.services.utils.upload_content import is_safe_file_name, upload_file
 
 # Posters are shown at player size; anything bigger is wasted bandwidth.
 THUMBNAIL_MAX_BYTES = 10 * 1024 * 1024

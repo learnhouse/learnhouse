@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlmodel import select
 
+from src.core.ee_hooks import get_ee_module, is_ee_available
 from src.db.organization_config import OrganizationConfig
 from src.db.users import APITokenUser
 from src.security.auth import resolve_acting_user_id
@@ -178,8 +179,9 @@ async def _get_context(ctx: ToolContext, _p: GetContextParams):
         "model": (
             "An organization holds courses. A course has ordered chapters; a chapter has "
             "ordered activities: pages (made of blocks: text, quizzes, callouts, media), "
-            "videos, documents, assignments, SCORM packages. The library files resources "
-            "in folders. Communities hold discussions. Usergroups gate who can see linked "
+            "videos, documents, assignments. "
+            + ("The library files resources in folders. " if "folder" in _ALL_KINDS else "")
+            + "Communities hold discussions. Usergroups gate who can see linked "
             "resources; roles grant rights. Every id is a prefixed uuid (course_..., "
             "chapter_..., activity_..., user_...): pass it back exactly as you received it."
         ),
@@ -188,28 +190,18 @@ async def _get_context(ctx: ToolContext, _p: GetContextParams):
 
 # ─── search ───────────────────────────────────────────────────────────────────
 
-SearchKind = Literal[
-    "course",
-    "chapter",
-    "activity",
-    "assignment",
-    "community",
-    "discussion",
-    "folder",
-    "playground",
-    "member",
-    "usergroup",
-    "role",
-    "path",
-]
-_ALL_KINDS = SearchKind.__args__  # type: ignore[attr-defined]
+# Kinds that only exist with the Enterprise Edition.
+_EE_KINDS = {"folder": "folders", "playground": "playgrounds", "path": "learning paths"} if is_ee_available() else {}
+_ALL_KINDS = (
+    "course", "chapter", "activity", "assignment", "community", "discussion", "member", "usergroup", "role",
+    *_EE_KINDS,
+)
+SearchKind = Literal[_ALL_KINDS]  # type: ignore[valid-type]
 
 # Verdict thresholds.
 _RESOLVE_SCORE = 0.75
 _RESOLVE_MARGIN = 0.15
 _CANDIDATE_FLOOR = 0.3
-# Characters of each content passage handed back (about one paragraph).
-PASSAGE_CHARS = 600
 
 
 class SearchParams(BaseModel):
@@ -472,13 +464,15 @@ async def _path_items(ctx: ToolContext, p: SearchParams, wanted: set[str]) -> li
         return []
     if not resolve_feature("paths", await _org_config(ctx), ctx.org.id)["enabled"]:
         return []
+    paths = get_ee_module("ee.services.paths.paths")
+    if paths is None:
+        return []
     from src.db.paths import Path
-    from src.services.paths.paths import _can_manage, _is_member
 
     stmt = select(Path).where(Path.org_id == ctx.org.id, Path.name.ilike(_like(p.query)))
-    if not await _can_manage(ctx.user, ctx.org.id, ctx.db_session):
+    if not await paths._can_manage(ctx.user, ctx.org.id, ctx.db_session):
         stmt = stmt.where(Path.published == True)  # noqa: E712
-        if not await _is_member(ctx.user, ctx.org.id, ctx.db_session):
+        if not await paths._is_member(ctx.user, ctx.org.id, ctx.db_session):
             stmt = stmt.where(Path.public == True)  # noqa: E712
     rows = (await ctx.db_session.execute(stmt.limit(p.limit))).scalars().all()
     return [
@@ -493,30 +487,10 @@ async def _path_items(ctx: ToolContext, p: SearchParams, wanted: set[str]) -> li
 
 async def _passages(ctx: ToolContext, p: SearchParams) -> tuple[list[dict] | None, str | None]:
     """Ranked content passages, or (None, why) when there is no usable index."""
-    from src.routers.ai.rag import _open_rag  # noqa: PLC0415 (heavy import, lazy)
-    from src.services.ai import metering
-    from src.services.ai.rag.query_service import search_course_content, source_from_row
-
-    try:
-        org_id, scope = await _open_rag(ctx.request, ctx.user, p.course_uuid, ctx.org.slug, ctx.db_session)
-    except HTTPException as e:
-        if e.status_code in (402, 403, 429):
-            return None, str(e.detail)
-        raise
-    if not scope.course_ids:
-        return [], None
-    # One embedding call for the query, charged like the copilot search
-    # (refunded if the search fails).
-    async with metering.charge("mcp_tools", org_id=org_id, db=ctx.db_session):
-        rows = await search_course_content(p.query, org_id, ctx.db_session, scope, top_k=min(p.limit, 8))
-    passages = []
-    for row in rows:
-        src = source_from_row(row).to_dict()
-        # The passage itself, longer than the 280-char snippet. The snippet
-        # stays for clients that already read it.
-        src["text"] = clip(row.chunk_text or "", PASSAGE_CHARS)
-        passages.append(src)
-    return passages, None
+    search = get_ee_module("ee.services.ai.rag.passages")
+    if search is None:
+        return None, "this installation has no AI search."
+    return await search.passages(ctx, p.query, p.course_uuid, p.limit)
 
 
 def _verdict(query: str, matches: list[dict]) -> dict:
@@ -689,7 +663,7 @@ SPECS: list[ToolSpec] = [
         title="Search",
         description=(
             "Find anything by name: courses, chapters, activities, assignments, communities, "
-            "discussions, folders, playgrounds, learning paths, members, groups and roles. Returns ranked "
+            "discussions, " + "".join(f"{x}, " for x in _EE_KINDS.values()) + "members, groups and roles. Returns ranked "
             "matches with ids and links, and a verdict: resolved (use match), ambiguous (ask "
             "the user to pick) or not_found. Set in_content to also find passages inside "
             "lessons, documents and transcripts. Open any result with fetch."

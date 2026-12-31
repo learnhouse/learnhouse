@@ -8,7 +8,7 @@ import useAIFeature from '@components/Hooks/useAIFeature'
 import { getUriWithOrg } from '@services/config/config'
 import { COURSE_START_PATH, useCourseStartEnabled } from '@ee/components/Courses/courseStart'
 
-const AICourseCreationModal = dynamic(() => import('./AICourse/AICourseCreationModal'), { ssr: false })
+const AICourseCreationModal = dynamic(() => import('@ee/components/Objects/Modals/Course/Create/AICourse/AICourseCreationModal'), { ssr: false })
 
 /** Whether the org may create courses with AI, and whether it turned that off. */
 export function useAICourseAccess(): { canUse: boolean; turnedOff: boolean } {

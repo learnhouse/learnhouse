@@ -6,6 +6,7 @@ from uuid import uuid4
 from pydantic import ValidationError
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
+from src.core.ee_hooks import get_ee_module
 from src.security.org_auth import (
     enforce_org_mfa,
     require_org_destroy_right,
@@ -963,7 +964,7 @@ async def wipe_org_content(
     """
     from src.db.courses.courses import Course
     from src.services.courses.transfer.storage_utils import delete_storage_directory
-    from src.services.folders.folders import remove_from_folders
+    from src.core.ee_hooks import remove_from_ee_folders
     from src.security.features_utils.usage import decrease_feature_usage
 
     statement = select(Organization).where(Organization.id == org_id)
@@ -997,7 +998,7 @@ async def wipe_org_content(
         await db_session.delete(course)
         deleted_count += 1
 
-    await remove_from_folders(db_session, [course.course_uuid for course in courses])
+    await remove_from_ee_folders(db_session, [course.course_uuid for course in courses])
     await db_session.commit()
 
     # Decrement usage AFTER the rows are gone, mirroring delete_course().
@@ -2342,7 +2343,9 @@ async def update_org_landing(
     # The classic landing editor is gone: landings are builder pages. Old
     # clients that still send a classic config get it converted and published
     # as the home page, and receive that page back.
-    from src.services.landing import service as landing_service
+    landing_service = get_ee_module("ee.services.landing.service")
+    if landing_service is None:
+        raise HTTPException(status_code=404, detail="The website builder is not available on this install")
 
     page = await landing_service.import_legacy(request, db_session, current_user, org.id, landing_object)
     _audit_config_change(request, "org.landing.updated", org.id, current_user, None, {"landing_page": page["page_uuid"], "published_version": page["published_version"]})

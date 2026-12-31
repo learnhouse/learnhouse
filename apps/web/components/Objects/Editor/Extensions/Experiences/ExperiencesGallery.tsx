@@ -10,7 +10,7 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { BLOCK_TONE } from '../../Blocks/ui/BlockChrome'
+import { BLOCK_TONE } from '@components/Objects/Editor/Blocks/ui/BlockChrome'
 import { experienceRegistry, insertExperience, type ExperienceEntry } from './registry'
 
 interface Props {

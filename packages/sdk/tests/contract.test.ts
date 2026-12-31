@@ -16,6 +16,9 @@ const load = (f: string): Spec => JSON.parse(fs.readFileSync(new URL(f, import.m
 const main = load('../openapi.json')
 const admin = load('../openapi.admin.json')
 
+// Enterprise routes: not in the open edition's schema, typed by hand.
+const ENTERPRISE = /^\/api\/v1\/paths\//
+
 function lookup(template: string, method: string) {
   const spec = template.startsWith('/api/v1/admin/') ? admin : main
   return spec.paths[template]?.[method.toLowerCase()]
@@ -50,6 +53,10 @@ describe('SDK endpoints exist in the API schema', () => {
   it.each(CALLS)('$name → $method $template', async (c) => {
     const seen = await templateOf(c.run, c.response)
     expect(seen).toEqual([{ method: c.method, path: c.template }])
+    if (ENTERPRISE.test(c.template)) {
+      expect(lookup(c.template, c.method), `${c.template} is in the schema: use its generated types`).toBeUndefined()
+      return
+    }
     const op = lookup(c.template, c.method)
     expect(op, `${c.method} ${c.template} is not in the API schema`).toBeDefined()
 
@@ -64,7 +71,7 @@ describe('SDK endpoints exist in the API schema', () => {
   })
 
   it('the snapshots are non-trivial and the Admin API is kept apart', () => {
-    expect(Object.keys(main.paths).length).toBeGreaterThan(500)
+    expect(Object.keys(main.paths).length).toBeGreaterThan(400)
     expect(Object.keys(main.paths).some((p) => p.startsWith('/api/v1/admin/'))).toBe(false)
     expect(Object.keys(admin.paths).every((p) => p.startsWith('/api/v1/admin/'))).toBe(true)
     expect(Object.keys(admin.paths).length).toBeGreaterThan(20)

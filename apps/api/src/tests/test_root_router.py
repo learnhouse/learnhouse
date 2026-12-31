@@ -61,11 +61,6 @@ def _preload_unstubbed_routers() -> None:
             importlib.import_module(name)
         except ImportError:
             pass  # a symbol, not a module (e.g. `from src.routers.x import router`)
-    # Route registration builds the AI tool registry; build it before the
-    # stubs replace the modules its tools import.
-    from src.services.ai.tools import get_registry
-
-    get_registry()
 
 
 def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -83,13 +78,8 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         return module
 
     install_package("src.routers")
-    install_package("src.routers.ai")
     install_package("src.routers.orgs")
     install_package("src.routers.courses")
-    install_package("src.routers.folders")
-    install_package("src.routers.media")
-    install_package("src.routers.paths")
-    install_package("src.routers.messaging")
     install_package("src.routers.courses.activities")
     install_package("src.routers.communities")
     install_package("src.routers.podcasts")
@@ -133,34 +123,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         "src.routers.integrations.zapier"
     ]
 
-    install_router_module("src.routers.ai.ai", "src.routers.ai.ai")
-    install_router_module("src.routers.ai.magicblocks", "src.routers.ai.magicblocks")
-    install_router_module(
-        "src.routers.ai.courseplanning", "src.routers.ai.courseplanning"
-    )
-    install_router_module("src.routers.ai.rag", "src.routers.ai.rag")
-    install_router_module("src.routers.ai.images", "src.routers.ai.images")
-    install_router_module("src.routers.ai.quiz", "src.routers.ai.quiz")
-    install_router_module(
-        "src.routers.ai.assignment_gen", "src.routers.ai.assignment_gen"
-    )
-    install_router_module("src.routers.ai.scenario", "src.routers.ai.scenario")
-    sys.modules["src.routers.ai"].ai = sys.modules["src.routers.ai.ai"]
-    sys.modules["src.routers.ai"].magicblocks = sys.modules[
-        "src.routers.ai.magicblocks"
-    ]
-    sys.modules["src.routers.ai"].courseplanning = sys.modules[
-        "src.routers.ai.courseplanning"
-    ]
-    sys.modules["src.routers.ai"].rag = sys.modules["src.routers.ai.rag"]
-    sys.modules["src.routers.ai"].images = sys.modules["src.routers.ai.images"]
-    sys.modules["src.routers.ai"].quiz = sys.modules["src.routers.ai.quiz"]
-    sys.modules["src.routers.ai"].assignment_gen = sys.modules[
-        "src.routers.ai.assignment_gen"
-    ]
-    sys.modules["src.routers.ai"].scenario = sys.modules["src.routers.ai.scenario"]
-
-    install_router_module("src.routers.orgs.ai_credits", "src.routers.orgs.ai_credits")
     install_router_module(
         "src.routers.orgs.custom_domains",
         "src.routers.orgs.custom_domains",
@@ -177,9 +139,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         "src.routers.orgs.org_plan",
         internal_router=_named_router("src.routers.orgs.org_plan.internal_router"),
     )
-    sys.modules["src.routers.orgs"].ai_credits = sys.modules[
-        "src.routers.orgs.ai_credits"
-    ]
     sys.modules["src.routers.orgs"].custom_domains = sys.modules[
         "src.routers.orgs.custom_domains"
     ]
@@ -187,20 +146,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     sys.modules["src.routers.orgs"].org_plan = sys.modules["src.routers.orgs.org_plan"]
 
     install_router_module("src.routers.courses.chapters", "src.routers.courses.chapters")
-    install_router_module(
-        "src.routers.folders.folders", "src.routers.folders.folders"
-    )
-    install_router_module(
-        "src.routers.media.media", "src.routers.media.media"
-    )
-    install_router_module(
-        "src.routers.paths.paths",
-        "src.routers.paths.paths",
-        certificates_router=_named_router("src.routers.paths.paths.certificates"),
-    )
-    install_router_module(
-        "src.routers.messaging.messaging", "src.routers.messaging.messaging"
-    )
     install_router_module("src.routers.courses.courses", "src.routers.courses.courses")
     install_router_module(
         "src.routers.courses.assignments", "src.routers.courses.assignments"
@@ -219,18 +164,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     sys.modules["src.routers.courses"].chapters = sys.modules[
         "src.routers.courses.chapters"
-    ]
-    sys.modules["src.routers.folders"].folders = sys.modules[
-        "src.routers.folders.folders"
-    ]
-    sys.modules["src.routers.media"].media = sys.modules[
-        "src.routers.media.media"
-    ]
-    sys.modules["src.routers.paths"].paths = sys.modules[
-        "src.routers.paths.paths"
-    ]
-    sys.modules["src.routers.messaging"].messaging = sys.modules[
-        "src.routers.messaging.messaging"
     ]
     sys.modules["src.routers.courses"].courses = sys.modules["src.routers.courses.courses"]
     sys.modules["src.routers.courses"].assignments = sys.modules[
@@ -274,8 +207,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
     install(
         "src.core.ee_hooks",
         register_ee_routers=lambda _router: None,
-        # The AI tool registry asks for EE hooks while routes register.
-        get_ee_hooks=lambda: None,
     )
     install(
         "src.services.dev.dev",
@@ -305,7 +236,6 @@ def _install_stub_modules(monkeypatch: pytest.MonkeyPatch) -> None:
         require_plan_for_certifications=_plan_factory("require_plan_for_certifications"),
         require_plan_for_community=_plan_factory("require_plan_for_community"),
         require_plan_for_usergroups=_plan_factory("require_plan_for_usergroups"),
-        require_plan_for_paths=_plan_factory("require_plan_for_paths"),
     )
     monkeypatch.setitem(sys.modules, "src.security.features_utils.plan_check", plan_module)
 
@@ -413,12 +343,6 @@ class TestRootRouter:
             "isDevModeEnabledOrRaise",
             "get_non_api_token_user",
         ]
-
-        messaging = next(
-            call for call in calls if call["router_name"] == "src.routers.messaging.messaging"
-        )
-        assert messaging["prefix"] == "/messaging"
-        assert messaging["tags"] == ["messaging"]
 
         health = next(call for call in calls if call["router_name"] == "src.routers.health")
         assert health["prefix"] == "/health"

@@ -6,7 +6,6 @@ linkage on chapter/activity locks.
 """
 
 from datetime import datetime, timezone
-from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -14,8 +13,6 @@ from fastapi import HTTPException
 
 from src.db.courses.activity_versions import ActivityVersion
 from src.db.usergroups import UserGroup
-from src.routers.ai import scenario as sc
-from src.services.ai.schemas.scenario import GenerateScenarioRequest
 from src.services.courses.activities.activities import get_activityby_id
 from src.services.courses.activities.versioning import (
     get_activity_version,
@@ -119,42 +116,6 @@ class TestVersionHistoryRequiresUpdate:
 # ---------------------------------------------------------------------------
 
 
-class TestScenarioGroundingRequiresUpdate:
-    async def test_regular_member_denied_before_credit(
-        self, mock_request, db, org, activity, regular_user
-    ):
-        body = GenerateScenarioRequest(
-            org_id=org.id, prompt="p", activity_uuid=activity.activity_uuid
-        )
-        reserve = AsyncMock()
-        with patch.object(sc, "enforce_org_mfa", new=AsyncMock()), \
-             patch("src.security.features_utils.usage.reserve_ai_credit", new=reserve), \
-             patch.object(sc, "enforce_ai_rate_limit"):
-            with pytest.raises(HTTPException) as exc:
-                await sc.api_generate_scenario(mock_request, body, regular_user, db)
-        assert exc.value.status_code == 403
-        reserve.assert_not_awaited()
-
-    async def test_admin_allowed(self, mock_request, db, org, activity, admin_user):
-        body = GenerateScenarioRequest(
-            org_id=org.id, prompt="p", activity_uuid=activity.activity_uuid
-        )
-        block = {"title": "T", "currentScenarioId": "1", "scenarios": [{"id": "1"}]}
-        gen = AsyncMock(return_value=(block, "s1"))
-        with patch.object(sc, "enforce_org_mfa", new=AsyncMock()), \
-             patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
-             patch.object(sc, "enforce_ai_rate_limit"), \
-             patch.object(sc, "resolve_model_for_org", new=AsyncMock(return_value="m")), \
-             patch.object(sc, "generate_scenario", new=gen), \
-             patch.object(
-                 sc, "record_generation",
-                 new=AsyncMock(return_value=SimpleNamespace(ai_generation_uuid="g")),
-             ):
-            resp = await sc.api_generate_scenario(mock_request, body, admin_user, db)
-        assert resp.ai_generation_uuid == "g"
-        assert gen.await_args.kwargs["activity_content"] == activity.content
-
-
 # ---------------------------------------------------------------------------
 # get_activityby_id gating
 # ---------------------------------------------------------------------------
@@ -231,9 +192,3 @@ class TestLockUsergroupOrgScope:
                 mock_request, activity.activity_uuid, foreign_group.usergroup_uuid, admin_user, db
             )
         assert exc.value.status_code == 404
-
-
-@pytest.fixture(autouse=True)
-def _ai_credit_store(ai_credit_spy):
-    """Fake credit store + usage ledger for metered AI charges (conftest)."""
-    yield ai_credit_spy

@@ -561,18 +561,9 @@ def test_the_tools_that_may_publish():
     with patch("src.services.ai.tools._ee_modules", return_value=[]):
         marked = {s.name for s in build_registry().specs() if s.publishes is not None}
     assert marked == {
-        "update_course", "update_activity", "replace_in_course", "update_path",
+        "update_course", "update_activity", "replace_in_course",
         "update_podcast", "update_podcast_episode", "set_language_status",
     }
-
-
-def test_certificate_rules_are_not_publishing():
-    """Loosening them on the way to publishing would hand out certificates
-    that putting them back does not take away."""
-    spec = build_registry().get("update_path")
-    assert spec.only_publishes({"path_uuid": "path_1", "published": True, "members_only": False, "name": "New"})
-    for rule in ({"electives_required": 0}, {"certificate_enabled": True}, {"certificate_name": "x"}, {"sequential": False}):
-        assert not spec.only_publishes({"path_uuid": "path_1", "published": True, **rule}), rule
 
 
 async def test_the_log_says_so_only_when_it_mattered(db, connected, sessions):

@@ -5,41 +5,11 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
-from pydantic import ValidationError
 
 from src.services.security import rate_limiting
 
 
 # --- Editor AI current_content cap ------------------------------------------
-
-
-def test_editor_ai_content_within_cap_accepted():
-    from src.services.ai.schemas.editor import StartEditorAIChatSession
-
-    body = StartEditorAIChatSession(
-        activity_uuid="a", message="m", current_content={"type": "doc", "content": []}
-    )
-    assert body.current_content["type"] == "doc"
-
-
-@pytest.mark.parametrize("schema", ["StartEditorAIChatSession", "SendEditorAIChatMessage"])
-def test_editor_ai_content_over_cap_rejected(schema):
-    from src.services.ai.schemas import editor
-    from src.services.ai.schemas.limits import AI_EDITOR_CONTENT_MAX_CHARS
-
-    cls = getattr(editor, schema)
-    huge = {"type": "text", "text": "x" * AI_EDITOR_CONTENT_MAX_CHARS}
-    with pytest.raises(ValidationError):
-        cls(aichat_uuid="c", activity_uuid="a", message="m", current_content=huge)
-
-
-def test_editor_ai_content_none_allowed():
-    from src.services.ai.schemas.editor import StartEditorAIChatSession
-
-    assert StartEditorAIChatSession(
-        activity_uuid="a", message="m", current_content=None
-    ).current_content is None
 
 
 # --- Org member view ----------------------------------------------------------

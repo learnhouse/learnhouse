@@ -726,7 +726,7 @@ async def test_get_org_settings(registry, db, org, admin_user, regular_user, set
     assert out["profile"]["name"] == "Test Org" and out["profile"]["email"] == "test@org.com"
     assert out["signup"]["mode"] == "open" and out["plan"] == "enterprise"
     assert out["branding"]["color"] == "#111111"
-    assert out["landing"] == {"home_published": False, "home_sections": 0, "extra_pages": [], "edit_with": "get_landing_page and the other landing page tools"}
+    assert "landing" not in out  # no landing pages in this edition
     assert "scripts" not in json.dumps(out["profile"])
     assert set(out["features"]) == set(org_tools._TOGGLES)
     denied(await call(registry, "get_org_settings", {}, _ctx(db, org, regular_user, can_admin=False)), "insufficient_scope")

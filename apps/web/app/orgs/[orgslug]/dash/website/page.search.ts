@@ -11,6 +11,7 @@ export const searchMetas: SearchMeta[] = [
     href: '/dash/website',
     group: 'navigation',
     requiresOrgAdmin: true,
+    featureKey: 'landing',
   },
   {
     id: 'dash.website.builder',
@@ -21,5 +22,6 @@ export const searchMetas: SearchMeta[] = [
     href: '/dash/org/landing-builder',
     group: 'navigation',
     requiresOrgAdmin: true,
+    featureKey: 'landing',
   },
 ]

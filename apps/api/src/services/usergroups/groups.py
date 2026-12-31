@@ -8,11 +8,10 @@ from typing import Any, Literal, Optional
 
 from fastapi import HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.db.user_organizations import UserOrganization
 from src.db.usergroup_extras import UserGroupEvent, UserGroupJoinCode, UserGroupManager, UserGroupSchedule
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
@@ -23,6 +22,7 @@ from src.services.usergroups.common import (
     DEFAULT_SETTINGS,
     actor_id,
     advanced_enabled,
+    advanced_groups,
     aware,
     capabilities_for,
     group_settings,
@@ -52,7 +52,7 @@ from src.services.usergroups.membership import (
     rows_for,
     sources_of,
 )
-from src.services.usergroups import rules as rules_mod
+from src.services.usergroups.learning import last_active
 from src.services.usergroups import sync as sync_mod
 
 MAX_MANAGED_CARDS = 20
@@ -201,6 +201,15 @@ def _clean_settings(raw: Optional[dict], current: dict) -> dict:
     return out
 
 
+async def _clean_rules(db: AsyncSession, org_id: int, raw: dict) -> dict:
+    """The rule set, normalized. Without smart groups it is passed on as it
+    came: ``_gates_for`` refuses any that has conditions."""
+    advanced = advanced_groups()
+    if advanced is not None:
+        return await advanced.validate_for_save(db, org_id, raw)
+    return {"match": "all", "conditions": raw.get("conditions") or []}
+
+
 async def _gates_for(db: AsyncSession, org_id: int, *, kind: Optional[str], rules: Any, parent: bool,
                      settings: Optional[dict]) -> None:
     if kind in ("smart", "hybrid") or rules:
@@ -214,7 +223,7 @@ async def _gates_for(db: AsyncSession, org_id: int, *, kind: Optional[str], rule
 async def create_group(request: Request, db: AsyncSession, user: Any, org_id: int, body: GroupCreateBody) -> dict:
     from src.services.users.usergroups import create_usergroup
 
-    clean_rules = await rules_mod.validate_for_save(db, org_id, body.rules) if body.rules else None
+    clean_rules = await _clean_rules(db, org_id, body.rules) if body.rules else None
     await _gates_for(db, org_id, kind=body.kind, rules=clean_rules and clean_rules["conditions"],
                      parent=bool(body.parent_uuid), settings=None)
     parent = await load_group_by_uuid(db, org_id, body.parent_uuid) if body.parent_uuid else None
@@ -226,7 +235,7 @@ async def create_group(request: Request, db: AsyncSession, user: Any, org_id: in
     group.rules = clean_rules
     group.color = body.color if body.color in COLORS else None
     if parent is not None:
-        await sync_mod.set_parent(db, group, parent)
+        await advanced_groups().set_parent(db, group, parent)
     db.add(group)
     record(db, request, group, "settings_updated", user, details={"kind": group.kind, "parent_id": group.parent_id})
     await db.commit()
@@ -270,7 +279,7 @@ async def detail(request: Request, db: AsyncSession, user: Any, group_id: int) -
 async def update_settings(request: Request, db: AsyncSession, user: Any, group_id: int, body: GroupSettingsBody) -> dict:
     group = await load_group(db, group_id)
     await require_org_admin(request, db, user, group.org_id)
-    clean_rules = await rules_mod.validate_for_save(db, group.org_id, body.rules) if body.rules is not None else None
+    clean_rules = await _clean_rules(db, group.org_id, body.rules) if body.rules is not None else None
     settings = _clean_settings(body.settings, group_settings(group)) if body.settings is not None else None
     await _gates_for(db, group.org_id, kind=body.kind if body.kind != group.kind else None,
                      rules=clean_rules and clean_rules["conditions"], parent=bool(body.parent_uuid),
@@ -292,7 +301,10 @@ async def update_settings(request: Request, db: AsyncSession, user: Any, group_i
         group.settings = settings
     if body.parent_uuid is not None:
         parent = await load_group_by_uuid(db, group.org_id, body.parent_uuid) if body.parent_uuid else None
-        await sync_mod.set_parent(db, group, parent)
+        if parent is None:
+            group.parent_id = None
+        else:
+            await advanced_groups().set_parent(db, group, parent)
     group.update_date = str(datetime.now())
     db.add(group)
     after = {"name": group.name, "description": group.description, "kind": group.kind,
@@ -313,63 +325,6 @@ async def update_settings(request: Request, db: AsyncSession, user: Any, group_i
     return await detail(request, db, user, group.id)
 
 
-async def preview_rules(request: Request, db: AsyncSession, user: Any, org_id: int, rules: Any,
-                        group_id: Optional[int] = None) -> dict:
-    await require_org_admin(request, db, user, org_id, "read")
-    await require_advanced(db, org_id, "Smart groups")
-    if group_id is not None:
-        group = await load_group(db, group_id)
-        if group.org_id != org_id:
-            raise HTTPException(status_code=404, detail="UserGroup not found")
-    return await rules_mod.preview(db, org_id, rules, self_group_id=group_id)
-
-
-async def rule_options(request: Request, db: AsyncSession, user: Any, org_id: int) -> dict:
-    """What the rule builder offers: courses, paths, roles, companies, SCIM
-    groups, people fields with their values, signup fields, other groups."""
-    from src.core.ee_hooks import get_ee_module
-    from src.db.courses.courses import Course
-    from src.db.org_member_profile import OrgMemberProfile
-    from src.db.paths import Path
-    from src.db.roles import Role
-
-    await require_org_admin(request, db, user, org_id, "read")
-    courses = (await db.execute(select(Course.course_uuid, Course.name).where(Course.org_id == org_id).order_by(Course.name))).all()
-    paths = (await db.execute(select(Path.path_uuid, Path.name).where(Path.org_id == org_id).order_by(Path.name))).all()
-    roles = (await db.execute(select(Role.id, Role.name).where(or_(Role.org_id == org_id, Role.org_id.is_(None))).order_by(Role.id))).all()  # type: ignore[union-attr]
-    groups = await org_groups(db, org_id)
-    people: dict[str, list[str]] = {}
-    for field in rules_mod.PEOPLE_FIELDS:
-        col = getattr(OrgMemberProfile, field)
-        vals = (await db.execute(select(col).where(OrgMemberProfile.org_id == org_id, col.is_not(None)).distinct().limit(100))).scalars().all()
-        people[field] = sorted({str(v) for v in vals if v})
-    companies, scim_groups = [], []
-    seats = get_ee_module("ee.db.payments.payments_company_seats")
-    if seats is not None:
-        companies = [{"uuid": u, "name": n} for u, n in (await db.execute(
-            select(seats.CompanyAccount.company_uuid, seats.CompanyAccount.name).where(seats.CompanyAccount.org_id == org_id)
-        )).all()]
-    scim = get_ee_module("ee.db.scim")
-    if scim is not None:
-        names = {g.id: g.name for g in groups}
-        scim_groups = [{"scim_id": s, "name": names.get(local, s)} for s, local in (await db.execute(
-            select(scim.ScimResource.scim_id, scim.ScimResource.local_id).where(
-                scim.ScimResource.org_id == org_id, scim.ScimResource.resource_type == "Group")
-        )).all()]
-    from src.services.orgs.signup_fields import get_org_signup_fields
-
-    signup_keys = [{"key": f.key, "label": getattr(f, "label", None) or f.key}
-                   for f in await get_org_signup_fields(org_id, db) if f.key]
-    return {
-        "condition_types": list(rules_mod.CONDITION_TYPES),
-        "courses": [{"uuid": u, "name": n} for u, n in courses],
-        "paths": [{"uuid": u, "name": n} for u, n in paths],
-        "roles": [{"id": i, "name": n} for i, n in roles],
-        "groups": [{"uuid": g.usergroup_uuid, "name": g.name} for g in groups],
-        "people_fields": people, "companies": companies, "scim_groups": scim_groups, "signup_fields": signup_keys,
-    }
-
-
 # ── members ─────────────────────────────────────────────────────────────
 
 
@@ -379,7 +334,7 @@ async def list_members(request: Request, db: AsyncSession, user: Any, group_id: 
     role = await require_group_access(request, db, user, group, "view")
     rows = await rows_for(db, group.id)
     people = await users_by_id(db, rows.keys())
-    last = await rules_mod.last_active(db, group.org_id)
+    last = await last_active(db, group.org_id)
     items = []
     needle = q.strip().lower()
     for uid, row in rows.items():
@@ -524,56 +479,6 @@ async def cancel_schedule(request: Request, db: AsyncSession, user: Any, group_i
     s.status = "cancelled"
     db.add(s)
     record(db, request, group, "schedule_cancelled", user, details={"user_id": s.user_id})
-    await db.commit()
-    return {"ok": True}
-
-
-# ── managers ────────────────────────────────────────────────────────────
-
-
-class ManagerBody(BaseModel):
-    user_id: int
-    can_manage_members: bool = True
-    can_view_progress: bool = True
-    can_post: bool = True
-    digest: bool = False
-
-
-async def set_manager(request: Request, db: AsyncSession, user: Any, group_id: int, body: ManagerBody) -> dict:
-    group = await load_group(db, group_id)
-    await require_org_admin(request, db, user, group.org_id)
-    await require_advanced(db, group.org_id, "Group managers")
-    member = (await db.execute(select(UserOrganization.id).where(
-        UserOrganization.user_id == body.user_id, UserOrganization.org_id == group.org_id
-    ))).first()
-    if member is None:
-        raise HTTPException(status_code=404, detail="That person is not a member of this organization")
-    row = (await db.execute(select(UserGroupManager).where(
-        UserGroupManager.usergroup_id == group.id, UserGroupManager.user_id == body.user_id
-    ))).scalars().first()
-    created = row is None
-    if row is None:
-        row = UserGroupManager(usergroup_id=group.id, user_id=body.user_id, org_id=group.org_id, created_by_id=actor_id(user))
-    row.can_manage_members = body.can_manage_members
-    row.can_view_progress = body.can_view_progress
-    row.can_post = body.can_post
-    row.digest = body.digest
-    db.add(row)
-    record(db, request, group, "manager_added" if created else "manager_updated", user, details={"user_id": body.user_id})
-    await db.commit()
-    return {"ok": True, "created": created}
-
-
-async def remove_manager(request: Request, db: AsyncSession, user: Any, group_id: int, user_id: int) -> dict:
-    group = await load_group(db, group_id)
-    await require_org_admin(request, db, user, group.org_id)
-    row = (await db.execute(select(UserGroupManager).where(
-        UserGroupManager.usergroup_id == group.id, UserGroupManager.user_id == user_id
-    ))).scalars().first()
-    if row is None:
-        raise HTTPException(status_code=404, detail="Not a manager of this group")
-    await db.delete(row)
-    record(db, request, group, "manager_removed", user, details={"user_id": user_id})
     await db.commit()
     return {"ok": True}
 

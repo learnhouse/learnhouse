@@ -24,7 +24,6 @@ from src.db.users import AnonymousUser, APITokenUser
 from src.routers import seo as seo_router
 from src.services.seo import seo as seo_service
 from src.services.seo import slugs
-from src.services.seo.ai import SeoSuggestion, build_prompt, suggest_snippet
 from src.services.seo.slugify import (
     SLUG_MAX_LENGTH,
     base_slug,
@@ -300,18 +299,6 @@ async def test_resolve_public_and_private(db, org, mock_request, anonymous_user)
     assert exc.value.status_code == 404
 
 
-async def test_can_read_branches(db, org, mock_request, anonymous_user):
-    path = await _add(db, Path(name="P", org_id=org.id, path_uuid="path_1", public=False, published=True))
-    with patch("src.services.paths.paths._require_view", new=AsyncMock(side_effect=HTTPException(404))):
-        assert await seo_service._can_read(mock_request, db, anonymous_user, "path", path) is False
-    with patch("src.services.paths.paths._require_view", new=AsyncMock(return_value=False)):
-        assert await seo_service._can_read(mock_request, db, anonymous_user, "path", path) is True
-    course = await _add(db, _course())
-    with patch.object(seo_service, "check_resource_access", new=AsyncMock(return_value=SimpleNamespace(allowed=True))) as check:
-        assert await seo_service._can_read(mock_request, db, anonymous_user, "course", course) is True
-    assert check.await_args.kwargs["raise_on_deny"] is False
-
-
 def test_openly_public():
     assert seo_service._is_openly_public("course", SimpleNamespace(public=True, published=False)) is False
     assert seo_service._is_openly_public("community", SimpleNamespace(public=True)) is True
@@ -333,16 +320,6 @@ async def test_settings_roundtrip(db, org, mock_request, admin_user):
     with pytest.raises(HTTPException) as exc:
         await seo_service.get_seo_settings(mock_request, db, admin_user, "course", "missing")
     assert exc.value.status_code == 404
-
-
-async def test_settings_for_a_path_use_path_rights(db, org, mock_request, admin_user):
-    await _add(db, Path(name="Data path", org_id=org.id, path_uuid="path_1"))
-    with patch("src.services.paths.paths._require_manage", new=AsyncMock()) as manage:
-        saved = await seo_service.update_seo_settings(
-            mock_request, db, admin_user, "path", "1", SeoSettingsUpdate(seo=ResourceSEO(description="D"))
-        )
-    manage.assert_awaited_once()
-    assert saved["slug"] == "data-path" and saved["seo"] == {"description": "D"}
 
 
 async def test_upload_seo_image(db, org, mock_request, admin_user):
@@ -419,11 +396,11 @@ async def test_sitemap_lists_only_indexable_public_content(db, org):
     assert data["courses"][0]["image"] == "t.png"
     assert data["activities"] == [{"course_key": "intro-to-python", "key": "a1", "lastmod": NOW,
                                   "default_locale": None, "available_locales": []}]
-    assert [p["key"] for p in data["paths"]] == ["path"]
+    assert data["paths"] == []  # paths and the library are EE-only
     assert [p["key"] for p in data["podcasts"]] == ["pod"]
     assert [c["key"] for c in data["communities"]] == ["club"]
     assert data["discussions"][0]["community_key"] == "club" and data["discussions"][0]["key"].endswith("-hello")
-    assert [f["key"] for f in data["folders"]] == ["shelf"]
+    assert data["folders"] == []
 
 
 async def test_sitemap_respects_org_switches(db, org):
@@ -449,7 +426,7 @@ async def test_org_seo_config_shapes(db, org):
 async def test_seo_health_requires_org_update_for_every_caller(db, org, mock_request, admin_user, regular_user):
     await _add(db, _course(), Path(name="P", org_id=org.id, path_uuid="path_1"))
     report = await seo_service.seo_health(mock_request, db, admin_user, org.id)
-    assert {i["resource_type"] for i in report["items"]} == {"course", "path"}
+    assert {i["resource_type"] for i in report["items"]} == {"course"}
     assert report["items"][0]["key"] == "intro-to-python"
 
     # Non-admin member, scoped token without org rights: 403. Never fail open.
@@ -459,7 +436,7 @@ async def test_seo_health_requires_org_update_for_every_caller(db, org, mock_req
         assert exc.value.status_code == 403
     # A token holding the organizations update right may read it.
     token = _token(org.id, {"organizations": {"action_update": True}})
-    assert len((await seo_service.seo_health(mock_request, db, token, org.id))["items"]) == 2
+    assert len((await seo_service.seo_health(mock_request, db, token, org.id))["items"]) == 1
 
     with pytest.raises(HTTPException) as exc:
         await seo_service.seo_health(mock_request, db, admin_user, 999)
@@ -531,49 +508,6 @@ async def test_router_endpoints(db, org, mock_request, admin_user, anonymous_use
         assert await seo_router.api_upload_seo_image(mock_request, "course", "c1", None, db, admin_user) == {"filename": "f"}
 
 
-async def test_ai_suggest(db, org, mock_request, admin_user):
-    from src.services.ai.llm import AINotConfiguredError
-
-    await _add(db, _course(description="Learn it"))
-    body = seo_router.SeoSuggestRequest(org_id=org.id, resource_type="course", resource_uuid="c1")
-    suggestion = SeoSuggestion(title="Python for beginners", description="D")
-    with patch.object(seo_service, "check_resource_access", new=AsyncMock()), \
-         patch.object(seo_router, "enforce_ai_rate_limit"), \
-         patch("src.security.features_utils.usage.reserve_ai_credit", new=AsyncMock()), \
-         patch("src.security.features_utils.usage.refund_ai_credit") as refund, \
-         patch("src.services.ai.llm.resolve_model_for_org", new=AsyncMock(return_value="m")):
-        with patch("src.services.seo.ai.suggest_snippet", new=AsyncMock(return_value=suggestion)) as suggest:
-            assert await seo_router.api_ai_suggest(body, mock_request, db, admin_user) == suggestion.model_dump()
-        assert suggest.await_args.kwargs["org_name"] == org.name
-        with patch("src.services.seo.ai.suggest_snippet", new=AsyncMock(side_effect=AINotConfiguredError("off"))):
-            with pytest.raises(HTTPException) as exc:
-                await seo_router.api_ai_suggest(body, mock_request, db, admin_user)
-        assert exc.value.status_code == 403
-        with patch("src.services.seo.ai.suggest_snippet", new=AsyncMock(side_effect=RuntimeError)):
-            with pytest.raises(HTTPException) as exc:
-                await seo_router.api_ai_suggest(body, mock_request, db, admin_user)
-        assert exc.value.status_code == 502
-        assert refund.call_count == 2
-        with pytest.raises(HTTPException) as exc:
-            await seo_router.api_ai_suggest(
-                seo_router.SeoSuggestRequest(org_id=999, resource_type="course", resource_uuid="c1"), mock_request, db, admin_user
-            )
-        assert exc.value.status_code == 404
-    # AI spends credits: API tokens are refused outright.
-    with pytest.raises(HTTPException) as exc:
-        await seo_router.api_ai_suggest(body, mock_request, db, _token(org.id, {"courses": {"action_update": True}}))
-    assert exc.value.status_code == 403
-
-
-async def test_ai_snippet_helpers():
-    prompt = build_prompt("course", " Py ", "Desc", "more", "Org")
-    assert "Name: Py" in prompt and "Description: Desc" in prompt and "More context: more" in prompt
-    assert "Description" not in build_prompt("course", "Py", "", "", "Org")
-    with patch("src.services.seo.ai.generate", new=AsyncMock(return_value=SeoSuggestion(title=" T ", description=" D "))):
-        result = await suggest_snippet(resource_type="course", name="n", description="", extra="", org_name="o", model_name=None)
-    assert result == SeoSuggestion(title="T", description="D")
-
-
 def test_anonymous_user_fixture_type(anonymous_user):
     assert isinstance(anonymous_user, AnonymousUser)
 
@@ -624,9 +558,3 @@ def test_org_seo_config_validation():
     ):
         with pytest.raises(ValidationError):
             SeoOrgConfig(**bad)
-
-
-@pytest.fixture(autouse=True)
-def _ai_credit_store(ai_credit_spy):
-    """Fake credit store + usage ledger for metered AI charges (conftest)."""
-    yield ai_credit_spy

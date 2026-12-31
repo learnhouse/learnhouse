@@ -15,11 +15,11 @@ import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import RecentCourses from './RecentCourses'
 import RecentMembers from './RecentMembers'
 import HomeTabs from './HomeTabs'
-import WebsiteCard from './WebsiteCard'
+import WebsiteCard from '@ee/components/Dashboard/Home/WebsiteCard'
 import ContentOverview from './ContentOverview'
 import UsageOverview, { FeaturesCard } from './UsageOverview'
 import { PlanChip } from './homeKit'
-import { AICreditsBalanceNotice } from '@components/Objects/AI/CreditCost'
+import { AICreditsBalanceNotice } from '@ee/components/Objects/AI/CreditCost'
 
 export default function DashboardHome() {
   const { t } = useTranslation()

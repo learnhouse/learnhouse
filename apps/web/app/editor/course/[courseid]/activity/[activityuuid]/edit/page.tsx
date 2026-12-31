@@ -2,7 +2,7 @@
 import { default as React } from 'react'
 import { Metadata } from 'next'
 import EditorOptionsProvider from '@components/Contexts/Editor/EditorContext'
-import AIEditorProvider from '@components/Contexts/AI/AIEditorContext'
+import AIEditorProvider from '@ee/components/Contexts/AI/AIEditorContext'
 import EditorLoader from '@components/Objects/Editor/EditorLoader'
 import { AtlasMiniProvider } from '@ee/components/Atlas/AtlasMiniContext'
 

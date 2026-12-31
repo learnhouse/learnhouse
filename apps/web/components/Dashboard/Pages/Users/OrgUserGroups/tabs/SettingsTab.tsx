@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { Bell, Browser, PencilSimple, ShieldCheck, TreeStructure, UserPlus, X } from '@phosphor-icons/react'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import {
@@ -31,6 +32,8 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
   const [settings, setSettings] = useState(group.settings)
   const [saving, setSaving] = useState(false)
   const f = group.features
+  // Nesting, group spaces and managers.
+  const advanced = isFeatureAvailable('advanced_groups')
 
   const dirty =
     name !== group.name ||
@@ -91,48 +94,52 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
           </div>
         </SectionCard>
 
-        <SectionCard
-          icon={<TreeStructure size={18} className="text-amber-600" />}
-          title={t('groups.settings.nesting')}
-          description={t('groups.settings.nesting_desc')}
-          actions={!f.nesting ? <ProChip /> : undefined}
-        >
-          <select className={`${INPUT} cursor-pointer`} value={parent} disabled={!f.nesting} onChange={(e) => setParent(e.target.value)} aria-label={t('groups.fields.parent')}>
-            <option value="">{t('groups.settings.no_parent')}</option>
-            {parents.map((g) => (
-              <option key={g.id} value={g.usergroup_uuid}>
-                {g.name}
-              </option>
-            ))}
-          </select>
-          {group.children.length > 0 && (
-            <p className="mt-3 text-xs text-neutral-500">
-              {t('groups.settings.children', { names: group.children.map((c) => c.name).join(', ') })}
-            </p>
-          )}
-        </SectionCard>
+        {advanced && (
+          <SectionCard
+            icon={<TreeStructure size={18} className="text-amber-600" />}
+            title={t('groups.settings.nesting')}
+            description={t('groups.settings.nesting_desc')}
+            actions={!f.nesting ? <ProChip /> : undefined}
+          >
+            <select className={`${INPUT} cursor-pointer`} value={parent} disabled={!f.nesting} onChange={(e) => setParent(e.target.value)} aria-label={t('groups.fields.parent')}>
+              <option value="">{t('groups.settings.no_parent')}</option>
+              {parents.map((g) => (
+                <option key={g.id} value={g.usergroup_uuid}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+            {group.children.length > 0 && (
+              <p className="mt-3 text-xs text-neutral-500">
+                {t('groups.settings.children', { names: group.children.map((c) => c.name).join(', ') })}
+              </p>
+            )}
+          </SectionCard>
+        )}
       </div>
 
       <div className="flex flex-col gap-5 min-w-0">
-        <SectionCard
-          icon={<Browser size={18} className="text-violet-600" />}
-          title={t('groups.settings.space')}
-          description={t('groups.settings.space_desc')}
-          actions={!f.space ? <ProChip /> : undefined}
-        >
-          <div className="divide-y divide-neutral-100">
-            <SettingRow
-              title={t('groups.settings.space_enabled')}
-              description={t('groups.settings.space_enabled_desc')}
-              control={<Toggle checked={settings.space_enabled} disabled={!f.space} onChange={(v) => set('space_enabled', v)} label={t('groups.settings.space_enabled')} />}
-            />
-            <SettingRow
-              title={t('groups.settings.show_members')}
-              description={t('groups.settings.show_members_desc')}
-              control={<Toggle checked={settings.space_show_members} disabled={!f.space} onChange={(v) => set('space_show_members', v)} label={t('groups.settings.show_members')} />}
-            />
-          </div>
-        </SectionCard>
+        {advanced && (
+          <SectionCard
+            icon={<Browser size={18} className="text-violet-600" />}
+            title={t('groups.settings.space')}
+            description={t('groups.settings.space_desc')}
+            actions={!f.space ? <ProChip /> : undefined}
+          >
+            <div className="divide-y divide-neutral-100">
+              <SettingRow
+                title={t('groups.settings.space_enabled')}
+                description={t('groups.settings.space_enabled_desc')}
+                control={<Toggle checked={settings.space_enabled} disabled={!f.space} onChange={(v) => set('space_enabled', v)} label={t('groups.settings.space_enabled')} />}
+              />
+              <SettingRow
+                title={t('groups.settings.show_members')}
+                description={t('groups.settings.show_members_desc')}
+                control={<Toggle checked={settings.space_show_members} disabled={!f.space} onChange={(v) => set('space_show_members', v)} label={t('groups.settings.show_members')} />}
+              />
+            </div>
+          </SectionCard>
+        )}
 
         <SectionCard icon={<Bell size={18} className="text-amber-600" />} title={t('groups.settings.notifications')} description={t('groups.settings.notifications_desc')}>
           <div className="divide-y divide-neutral-100">
@@ -147,7 +154,7 @@ export default function SettingsTab({ group }: { group: GroupDetail }) {
           </div>
         </SectionCard>
 
-        <ManagersCard group={group} />
+        {advanced && <ManagersCard group={group} />}
       </div>
 
       <StickySaveBar

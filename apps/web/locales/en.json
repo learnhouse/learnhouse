@@ -10724,12 +10724,14 @@
               "case_insensitive": "Case insensitive (recommended)",
               "contains": "Contains the answer anywhere",
               "regex": "Regular expression",
-              "manual": "Written answer, graded by AI or a teacher"
+              "manual": "Written answer, graded by AI or a teacher",
+              "manual_basic": "Written answer, graded by a teacher"
             },
             "explanation_label": "Explanation (shown on correct answer)",
             "explanation_placeholder": "Optional: explain why the answer is correct",
             "model_answer_label": "Model answer (what a good answer covers)",
             "model_answer_placeholder": "Write what a full-marks answer says. AI grading compares with it.",
+            "model_answer_placeholder_basic": "Write what a full-marks answer says.",
             "model_answer": "Model answer",
             "your_answer_placeholder": "Type your answer...",
             "student_answer_label": "Student's answer",
@@ -11334,6 +11336,7 @@
           "step1_text": "Assignments live in a chapter, next to the lessons they test.",
           "step2_title": "Add tasks",
           "step2_text": "Mix quizzes, short answers, numbers, forms, code and file uploads, or generate them with AI.",
+          "step2_text_basic": "Mix quizzes, short answers, numbers, forms, code and file uploads.",
           "step3_title": "Grade submissions",
           "step3_text": "See who handed in, what needs grading and give feedback, all from this page."
         },
@@ -30778,6 +30781,7 @@
       "all": "All",
       "new": "New group",
       "empty": "Group people to give them courses and spaces together, follow their progress and let a manager run the group.",
+      "empty_basic": "Group people to give them courses and spaces together and follow their progress.",
       "col_unlocks": "Unlocks",
       "col_managers": "Managers",
       "via_subgroups_one": "{{count}} via a sub-group",
@@ -30923,6 +30927,7 @@
       "remove": "Remove",
       "empty": "This group doesn't unlock anything yet",
       "empty_hint": "Add courses, paths, communities, podcasts, live sessions, boards or library items.",
+      "empty_hint_basic": "Add courses, communities or podcasts.",
       "path_hint": "Adds the path's courses",
       "footnote": "Before its start date and after its end date, the content stays reserved for its groups but this group's members can't open it.",
       "status": {

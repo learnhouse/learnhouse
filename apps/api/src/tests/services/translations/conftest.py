@@ -6,6 +6,8 @@ import json
 from datetime import datetime
 from pathlib import Path
 
+from unittest.mock import patch
+
 import pytest
 
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
@@ -86,3 +88,11 @@ async def other_admin(db, other_org):
     await db.commit()
     return PublicUser(id=60, username="otheradmin", first_name="O", last_name="A", email="o@a.com",
                       user_uuid="user_other_admin")
+
+
+@pytest.fixture(autouse=True)
+def no_course_cache():
+    """Course reads are cached in Redis by course uuid, and every test uses the
+    same one: a parallel worker's copy must not answer for ours."""
+    with patch("src.services.courses.cache.get_redis_client", return_value=None):
+        yield

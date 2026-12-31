@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import datetime
-from typing import Annotated, Any, Literal, Union
+from typing import Annotated, Any, ClassVar, Literal, Union
 from uuid import uuid4
 
 from fastapi import HTTPException
@@ -30,6 +30,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func
 from sqlmodel import select
 
+from src.core.ee_hooks import is_ee_available
 from src.db.courses.activities import Activity, ActivityCreate, ActivitySubTypeEnum, ActivityTypeEnum
 from src.db.courses.assignment_ai_grades import AssignmentAIGrade
 from src.db.courses.assignments import (
@@ -97,6 +98,8 @@ _NESTED_QUANTIFIER = re.compile(r"\((?:[^()\\]|\\.)*(?:[+*]|\{\d*,\d*\})(?:[^()\
 
 GradingType = Literal["alphabet", "numeric", "percentage", "pass_fail", "gpa_scale"]
 AIGradingMode = Literal["off", "suggest", "auto"]
+# AI grading comes with the Enterprise Edition.
+AI_GRADING = is_ee_available()
 _AI_FIELDS = {"ai_grading_mode": "AI grading mode", "ai_grading_instructions": "AI grading rubric"}
 # What list_submissions says about each learner's latest AI grading run.
 _AI_GRADE_STATE = {"DRAFT": "draft", "APPLIED": "applied", "FAILED": "failed"}
@@ -696,20 +699,7 @@ class GetAssignmentParams(BaseModel):
         return self
 
 
-class CreateAssignmentParams(BaseModel):
-    chapter_uuid: str = Field(..., max_length=100, description="The chapter to add the assignment to.")
-    title: str = Field(..., min_length=1, max_length=200, description="Assignment title.")
-    description: str = Field("", max_length=4000, description="Instructions shown to learners.")
-    due_date: str | None = Field(
-        None, max_length=40, description="ISO date (2026-12-31) or date-time; omit for no deadline."
-    )
-    grading_type: GradingType = Field("percentage", description="How the final grade is shown.")
-    auto_grading: bool = Field(
-        False, description="Grade on submit when every task can be graded automatically (no files, no custom)."
-    )
-    allow_retries: bool = Field(False, description="Let learners try again after grading.")
-    max_retries: int = Field(0, ge=0, le=100, description="Maximum attempts when retries are allowed; 0 means unlimited.")
-    show_correct_answers: bool = Field(False, description="Reveal answer keys to learners once graded.")
+class _NewAIGrading(BaseModel):
     ai_grading_mode: AIGradingMode | None = Field(
         None,
         description=(
@@ -725,35 +715,9 @@ class CreateAssignmentParams(BaseModel):
             "partial and no credit. Only teachers see it."
         ),
     )
-    emoji: NewEmoji = None
-
-    @field_validator("due_date")
-    @classmethod
-    def _due(cls, value: str | None) -> str | None:
-        return _check_due_date(value) or None
 
 
-class UpdateAssignmentParams(BaseModel):
-    assignment_uuid: str = Field(..., max_length=100, description="The assignment to change.")
-    title: str | None = Field(None, min_length=1, max_length=200, description="New title.")
-    description: str | None = Field(None, max_length=4000, description="New instructions.")
-    due_date: str | None = Field(
-        None, max_length=40, description="New ISO date or date-time; an empty string removes the deadline."
-    )
-    grading_type: GradingType | None = Field(None, description="How the final grade is shown.")
-    auto_grading: bool | None = Field(
-        None,
-        description=(
-            "Answer-key grading (quiz and choice tasks) on submit when every task has an answer key. "
-            "Not AI grading: that is ai_grading_mode."
-        ),
-    )
-    allow_retries: bool | None = Field(None, description="Let learners try again after grading.")
-    max_retries: int | None = Field(None, ge=0, le=100, description="Maximum attempts; 0 means unlimited.")
-    show_correct_answers: bool | None = Field(None, description="Reveal answer keys to learners once graded.")
-    published: bool | None = Field(
-        None, description="Publish (true) or unpublish (false) the assignment and its activity for learners."
-    )
+class _AIGradingChange(BaseModel):
     ai_grading_mode: AIGradingMode | None = Field(
         None,
         description=(
@@ -769,6 +733,58 @@ class UpdateAssignmentParams(BaseModel):
             "teachers see it; never put a rubric in description, which learners read. An empty "
             "string removes it."
         ),
+    )
+
+
+class _NoAIGrading(BaseModel):
+    """An install without AI grading: the fields are not offered."""
+
+    ai_grading_mode: ClassVar[None] = None
+    ai_grading_instructions: ClassVar[None] = None
+
+
+class CreateAssignmentParams(_NewAIGrading if AI_GRADING else _NoAIGrading):
+    chapter_uuid: str = Field(..., max_length=100, description="The chapter to add the assignment to.")
+    title: str = Field(..., min_length=1, max_length=200, description="Assignment title.")
+    description: str = Field("", max_length=4000, description="Instructions shown to learners.")
+    due_date: str | None = Field(
+        None, max_length=40, description="ISO date (2026-12-31) or date-time; omit for no deadline."
+    )
+    grading_type: GradingType = Field("percentage", description="How the final grade is shown.")
+    auto_grading: bool = Field(
+        False, description="Grade on submit when every task can be graded automatically (no files, no custom)."
+    )
+    allow_retries: bool = Field(False, description="Let learners try again after grading.")
+    max_retries: int = Field(0, ge=0, le=100, description="Maximum attempts when retries are allowed; 0 means unlimited.")
+    show_correct_answers: bool = Field(False, description="Reveal answer keys to learners once graded.")
+    emoji: NewEmoji = None
+
+    @field_validator("due_date")
+    @classmethod
+    def _due(cls, value: str | None) -> str | None:
+        return _check_due_date(value) or None
+
+
+class UpdateAssignmentParams(_AIGradingChange if AI_GRADING else _NoAIGrading):
+    assignment_uuid: str = Field(..., max_length=100, description="The assignment to change.")
+    title: str | None = Field(None, min_length=1, max_length=200, description="New title.")
+    description: str | None = Field(None, max_length=4000, description="New instructions.")
+    due_date: str | None = Field(
+        None, max_length=40, description="New ISO date or date-time; an empty string removes the deadline."
+    )
+    grading_type: GradingType | None = Field(None, description="How the final grade is shown.")
+    auto_grading: bool | None = Field(
+        None,
+        description=(
+            "Answer-key grading (quiz and choice tasks) on submit when every task has an answer key."
+            + (" Not AI grading: that is ai_grading_mode." if AI_GRADING else "")
+        ),
+    )
+    allow_retries: bool | None = Field(None, description="Let learners try again after grading.")
+    max_retries: int | None = Field(None, ge=0, le=100, description="Maximum attempts; 0 means unlimited.")
+    show_correct_answers: bool | None = Field(None, description="Reveal answer keys to learners once graded.")
+    published: bool | None = Field(
+        None, description="Publish (true) or unpublish (false) the assignment and its activity for learners."
     )
 
     @field_validator("due_date")
@@ -994,7 +1010,7 @@ async def _get_assignment(ctx: ToolContext, p: GetAssignmentParams):
             "total_points": sum(int(t.max_grade_value or 0) for t in tasks),
         }
     )
-    if instructor:
+    if instructor and AI_GRADING:
         # Teacher-only: the private rubric is never shown to learners.
         out["ai_grading"] = {
             "mode": _low(assignment.ai_grading_mode) or "suggest",
@@ -1267,7 +1283,7 @@ async def _list_submissions(ctx: ToolContext, p: ListSubmissionsParams):
         ).scalars().all():
             by_user_task.setdefault(ts.user_id, {})[ts.assignment_task_id] = ts
     ai_grades: dict[int, str] = {}
-    if instructor and user_ids:
+    if instructor and user_ids and AI_GRADING:
         for grade in (
             await ctx.db_session.execute(
                 select(AssignmentAIGrade).where(
@@ -1305,7 +1321,7 @@ async def _list_submissions(ctx: ToolContext, p: ListSubmissionsParams):
             )
         if row.overall_feedback:
             item["feedback"] = results.clip(row.overall_feedback)
-        if instructor:
+        if instructor and AI_GRADING:
             item["ai_grade"] = ai_grades.get(row.user_id, "none")
         items.append(item)
 
@@ -1547,7 +1563,8 @@ async def _grade_submission(ctx: ToolContext, p: GradeSubmissionParams):
 
 
 def _fields(p: Any) -> str:
-    return ", ".join(_AI_FIELDS.get(k, k) for k in p.changes()) or "nothing"
+    names = sorted(p.changes(), key=lambda k: k in _AI_FIELDS)
+    return ", ".join(_AI_FIELDS.get(k, k) for k in names) or "nothing"
 
 
 def _update_summary(p: UpdateAssignmentParams) -> str:
@@ -1617,10 +1634,15 @@ SPECS: list[ToolSpec] = [
         name="update_assignment",
         description=(
             "Change an assignment's title, instructions, due date, grading, retries or answer "
-            "reveal, publish or unpublish it, or set AI grading: ai_grading_mode (off, suggest, "
-            "auto) and ai_grading_instructions, the private rubric learners never see. Put a "
-            "rubric only there, never in description. auto_grading is quiz auto-checking, not AI "
-            "grading. Send only fields to change; an empty due_date removes the deadline."
+            "reveal, publish or unpublish it"
+            + (
+                ", or set AI grading: ai_grading_mode (off, suggest, "
+                "auto) and ai_grading_instructions, the private rubric learners never see. Put a "
+                "rubric only there, never in description. auto_grading is quiz auto-checking, not AI "
+                "grading"
+                if AI_GRADING else ""
+            )
+            + ". Send only fields to change; an empty due_date removes the deadline."
         ),
         params_model=UpdateAssignmentParams,
         tier=ActionTier.EDIT,
@@ -1701,8 +1723,13 @@ SPECS: list[ToolSpec] = [
         name="list_submissions",
         description=(
             "List learners' submissions to an assignment: learner, status, attempt, dates, final "
-            "grade, per-task scores and, for instructors, ai_grade (none; draft: an AI suggestion "
-            "to review on grading_url; applied; failed). Filter with status (needs_grading for "
+            "grade"
+            + (
+                ", per-task scores and, for instructors, ai_grade (none; draft: an AI suggestion "
+                "to review on grading_url; applied; failed)"
+                if AI_GRADING else " and per-task scores"
+            )
+            + ". Filter with status (needs_grading for "
             "work waiting on a grade). Instructors see everyone; learners only themselves."
         ),
         params_model=ListSubmissionsParams,

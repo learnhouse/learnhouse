@@ -1,3 +1,4 @@
+import { isFeatureAvailable } from '@services/plans/plans'
 import type { TFunction } from 'i18next'
 import { useLHSession } from '@components/Contexts/LHSessionContext';
 import UserAvatar from '@components/Objects/UserAvatar';
@@ -33,7 +34,7 @@ import { formatDate, parseApiDate } from '@/lib/format';
 import { Chip, type ChipTone } from '../../_components/assignmentUi';
 import { Button, EmptyState, SearchInput, SegmentedControl, StatCard, buttonClass } from '@components/Dashboard/Shared/DashKit/DashKit';
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics';
-import { BulkAIGradeButton } from '../_components/AIGrading';
+import { BulkAIGradeButton } from '@ee/app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/AIGrading';
 import { AIChip } from '@components/Objects/AI/AIBrand';
 
 type SortField =
@@ -272,7 +273,7 @@ function AssignmentSubmissionsSubPage({ assignment_uuid }: { assignment_uuid: st
                     </div>
                 </div>
 
-                {toGrade > 0 && (
+                {toGrade > 0 && isFeatureAvailable('ai') && (
                     <div className="flex flex-wrap items-center justify-end gap-2 -mt-1">
                         <BulkAIGradeButton
                             assignment={assignmentCtx?.assignment_object}

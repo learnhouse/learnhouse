@@ -10,7 +10,7 @@ import {
   getPathThumbnailMediaDirectory,
   getPodcastThumbnailMediaDirectory,
 } from '@services/media/media'
-import type { Path } from '@services/paths/paths'
+import type { Path } from '@ee/services/paths/paths'
 import { queryKeys } from '@/lib/query/keys'
 import { ResourceSeoEditor } from './ResourceSeoEditor'
 

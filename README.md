@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>The complete learning platform, built for how people learn now.</b><br />
-  A beautiful editor, real assessments, an AI tutor in every lesson, communities, podcasts and your own academy site.<br />
+  A beautiful editor, real assessments, communities, podcasts and an academy of your own.<br />
   All in one place, open source, and yours to run.
 </p>
 
@@ -59,7 +59,7 @@ Drop quizzes into any lesson. Build assignments from quizzes, file uploads, form
 
 ### 🤖 AI that knows the course
 
-Describe a course and get a full outline with chapters and lessons to edit. Learners get a tutor that answers from your content, not from the open web.
+Describe a course and get a full outline with chapters and lessons to edit. Learners get a tutor that answers from your content, not from the open web. Part of LearnHouse Cloud and the Enterprise Edition.
 
 <p align="center">
   <img src=".github/images/demo/ai.webp" alt="Planning a course with AI, then asking the course tutor a question" width="880" />
@@ -67,7 +67,7 @@ Describe a course and get a full outline with chapters and lessons to edit. Lear
 
 ### 🎓 Everything around the course
 
-Podcasts, certificates on completion, learning paths, communities, collections, custom landing pages, and an interface available in 22 languages.
+Podcasts, certificates on completion, communities, imports from other platforms, and an interface available in 22 languages. Learning paths come with LearnHouse Cloud and the Enterprise Edition.
 
 <p align="center">
   <img src=".github/images/demo/more.webp" alt="A learning path, its certificate, then the podcasts page" width="880" />
@@ -78,22 +78,22 @@ Podcasts, certificates on completion, learning paths, communities, collections, 
 | Area | What you get |
 | --- | --- |
 | 📝 **Editor** | Block editor with live collaboration, templates and version history |
-| 📚 **Courses** | Chapters, collections, a shared library, learning paths and certificates |
-| 🧪 **Assessments** | Quizzes, assignments, code exercises graded in 30+ languages |
-| 🤖 **AI** | Course planner, lesson tutor and grading help, with Gemini or a local model through Ollama |
+| 📚 **Courses** | Chapters, scheduled content, translations, imports from other platforms and certificates |
+| 🧪 **Assessments** | Quizzes, assignments, peer review, code exercises graded in 30+ languages |
 | 🎙️ **Media** | Video, PDFs and podcasts with an RSS feed |
 | 💬 **Communities** | Discussion boards for your learners |
 | 👥 **People** | Invites, user groups, roles and permissions |
-| 🎨 **Your brand** | Your logo and colors, a landing page builder and SEO |
+| 🎨 **Your brand** | Your logo, colors and fonts, and SEO |
 | 🌍 **Languages** | Interface in 22 languages |
-| 🔌 **Integrations** | REST API, API tokens, webhooks and an MCP server |
+| 🔌 **Integrations** | REST API, API tokens, webhooks and an MCP server for Claude, ChatGPT and other AI apps |
 
 ## 🏢 Enterprise
 
-Everything above is open source and free forever. Teams that sell courses, train staff or plug into a school's systems can add the Enterprise features on top:
+The table above is the open source edition, free to run yourself. Teams that sell courses, train staff or plug into a school's systems can add the Enterprise features on top:
 
 | Area | What you get |
 | --- | --- |
+| 🤖 **AI** | Course planner, lesson tutor, AI editor, magic blocks, quiz and media generation and grading help, with Gemini or a local model through Ollama |
 | ✨ **Atlas** | An AI agent that builds whole courses, edits lessons, translates content and runs scheduled jobs |
 | 💳 **Payments** | Sell courses, offer team seats to companies and run an affiliate program |
 | 📊 **Analytics** | Learner progress, engagement signals and course health across your academy |
@@ -101,7 +101,10 @@ Everything above is open source and free forever. Teams that sell courses, train
 | 🔐 **SSO and SCIM** | Sign in with your identity provider and sync users automatically |
 | 🏫 **LTI 1.3 and SCORM** | Plug courses into Canvas, Moodle and other LMSs, and import SCORM packages |
 | 📨 **Newsletter and CRM** | Email your learners and keep track of every contact |
-| 🧠 **Boards and Plays** | Collaborative whiteboards and interactive, AI-generated activities |
+| 🌐 **Page builder** | Design your home page and landing pages from sections and templates |
+| 🗂️ **Library and learning paths** | Shared folders and files, and ordered sets of courses with their own certificate |
+| 🧠 **Interactive exercises, Boards and Plays** | Sorting, matching, hotspots and more in any lesson, collaborative whiteboards and AI-generated activities |
+| 💬 **Messages and smart groups** | Direct messages and course announcements, and groups that fill themselves |
 | 🏢 **Multiple organizations** | Run several academies from one install, with audit logs |
 
 See [plans and pricing](https://learnhouse.app/pricing) or [talk to us](https://learnhouse.app/contact). Still comparing platforms? [LMS Arena](https://lmsarena.net), made by our team, puts LearnHouse next to the others with a source for every claim.

@@ -73,11 +73,6 @@ const SCREENS = [
     data: [{ course_uuid: 'course_1', name: 'Knots for beginners' }], shows: 'Knots for beginners',
   },
   {
-    name: 'library folder', url: '/folders/folder_f1', empty: 'library.empty_folder',
-    el: h(await load(`${W}/library/folder/[folderid]/FolderClient.tsx`), { orgslug: 'school', folderid: 'f1' }),
-    data: { name: 'Handouts', subfolders: [{ folder_uuid: 'folder_f2', name: 'Week one' }], items: [] }, shows: 'Week one',
-  },
-  {
     name: 'progress page', url: '/trail/org/1/trail', empty: 'user.no_courses_in_progress',
     el: h(await load(`${W}/trail/trail.tsx`), { orgslug: 'school' }),
     data: { runs: [{ course: { course_uuid: 'course_1', name: 'Knots for beginners' }, steps: [], course_total_steps: 3 }] },
@@ -163,7 +158,7 @@ for (const { name, url, el, data, shows, empty } of SCREENS) {
 
 test('no access says so, without a pointless Try again', async () => {
   answer = () => json(403, { detail: 'You do not have access' })
-  await render(SCREENS[5].el)
+  await render(SCREENS[4].el)
   expect(text()).toContain("You don't have access to this")
   // Nor a count of zero next to the tab's name.
   expect(text()).not.toContain('api_tokens0')
@@ -196,7 +191,7 @@ test('a language filter that did not load is not "no results"', async () => {
 
 test('DNS records that did not load can be asked for again', async () => {
   answer = (u) => (u.includes('/verification-info') ? json(500, { detail: 'Internal Server Error' }) : json(200, [domain]))
-  await render(SCREENS[4].el)
+  await render(SCREENS[3].el)
   await click(button('dashboard.organization.domains.verify'))
   expect(has('[role=alert]')).toBe(true)
   answer = () => json(200, { txt_record_host: '_check.learn', txt_record_value: 'abc', cname_record_host: 'learn', cname_record_value: 'edge.test' })

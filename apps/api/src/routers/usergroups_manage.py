@@ -1,13 +1,11 @@
-"""User groups v2: smart rules, nesting, managers, access windows, join
-codes, schedules, progress, bulk tools, the group space, messaging and
-history. Mounted on ``/usergroups`` next to the original CRUD routes, with
+"""User groups v2: access windows, join codes, schedules, progress, bulk
+tools and history. Mounted on ``/usergroups`` next to the original CRUD routes, with
 the same dependencies (signed-in user or API token with the ``usergroups``
 scope, Standard plan). Pro-only parts are checked in the services.
 """
 
-from typing import Optional
 
-from fastapi import APIRouter, Body, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -15,17 +13,12 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.events.database import get_db_session
 from src.db.users import PublicUser
 from src.security.auth import get_current_user
-from src.services.usergroups import access, bulk, codes, groups, progress, space
+from src.services.usergroups import access, bulk, codes, groups, progress
 from src.services.usergroups.common import load_group, require_org_admin
 from src.services.usergroups.sync import sync_org
 
 router = APIRouter()
 T = ["usergroups"]
-
-
-class RulesBody(BaseModel):
-    rules: dict = Field(default_factory=dict)
-    usergroup_id: Optional[int] = None
 
 
 class UserIdsBody(BaseModel):
@@ -53,18 +46,6 @@ async def api_overview(request: Request, org_id: int, db: AsyncSession = Depends
 async def api_create(request: Request, org_id: int, body: groups.GroupCreateBody, db: AsyncSession = Depends(get_db_session),
                      current_user: PublicUser = Depends(get_current_user)) -> dict:
     return await groups.create_group(request, db, current_user, org_id, body)
-
-
-@router.post("/org/{org_id}/rules/preview", tags=T, summary="Count the members a rule set would match")
-async def api_preview_rules(request: Request, org_id: int, body: RulesBody, db: AsyncSession = Depends(get_db_session),
-                            current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await groups.preview_rules(request, db, current_user, org_id, body.rules, body.usergroup_id)
-
-
-@router.get("/org/{org_id}/rules/options", tags=T, summary="Choices for the rule builder")
-async def api_rule_options(request: Request, org_id: int, db: AsyncSession = Depends(get_db_session),
-                           current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await groups.rule_options(request, db, current_user, org_id)
 
 
 @router.post("/org/{org_id}/import/preview", tags=T, summary="Dry-run a CSV of members")
@@ -102,12 +83,6 @@ async def api_member_groups(request: Request, org_id: int, user_id: int, db: Asy
 async def api_mine(request: Request, org_id: int, db: AsyncSession = Depends(get_db_session),
                    current_user: PublicUser = Depends(get_current_user)) -> dict:
     return await groups.my_groups(request, db, current_user, org_id)
-
-
-@router.get("/org/{org_id}/space/{short_uuid}", tags=T, summary="A group's space (members only)")
-async def api_space(request: Request, org_id: int, short_uuid: str, db: AsyncSession = Depends(get_db_session),
-                    current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await space.space(request, db, current_user, org_id, short_uuid)
 
 
 @router.post("/org/{org_id}/sync", tags=T, summary="Re-run rules, nesting, schedules and expiries now")
@@ -201,18 +176,6 @@ async def api_remove_access(request: Request, usergroup_id: int, body: UuidsBody
     return await access.remove_access(request, db, current_user, usergroup_id, body.resource_uuids)
 
 
-@router.post("/{usergroup_id}/managers", tags=T, summary="Make a member a group manager (or change their rights)")
-async def api_set_manager(request: Request, usergroup_id: int, body: groups.ManagerBody, db: AsyncSession = Depends(get_db_session),
-                          current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await groups.set_manager(request, db, current_user, usergroup_id, body)
-
-
-@router.delete("/{usergroup_id}/managers/{user_id}", tags=T, summary="Remove a group manager")
-async def api_remove_manager(request: Request, usergroup_id: int, user_id: int, db: AsyncSession = Depends(get_db_session),
-                             current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await groups.remove_manager(request, db, current_user, usergroup_id, user_id)
-
-
 @router.get("/{usergroup_id}/codes", tags=T, summary="Join codes of a group")
 async def api_codes(request: Request, usergroup_id: int, db: AsyncSession = Depends(get_db_session),
                     current_user: PublicUser = Depends(get_current_user)) -> dict:
@@ -244,37 +207,7 @@ async def api_progress_csv(request: Request, usergroup_id: int, db: AsyncSession
     return Response(content=text, media_type="text/csv", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 
-@router.post("/{usergroup_id}/digest", tags=T, summary="Email the progress digest to the group's managers now")
-async def api_digest(request: Request, usergroup_id: int, db: AsyncSession = Depends(get_db_session),
-                     current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await space.send_digest(request, db, current_user, usergroup_id)
-
-
 @router.get("/{usergroup_id}/history", tags=T, summary="The group's history")
 async def api_history(request: Request, usergroup_id: int, page: int = Query(1, ge=1), db: AsyncSession = Depends(get_db_session),
                       current_user: PublicUser = Depends(get_current_user)) -> dict:
     return await groups.history(request, db, current_user, usergroup_id, page)
-
-
-@router.get("/{usergroup_id}/announcements", tags=T, summary="Announcements posted to the group")
-async def api_announcements(request: Request, usergroup_id: int, db: AsyncSession = Depends(get_db_session),
-                            current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await space.list_announcements(request, db, current_user, usergroup_id)
-
-
-@router.post("/{usergroup_id}/announcements", tags=T, summary="Post an announcement (optionally emailed)")
-async def api_post_announcement(request: Request, usergroup_id: int, body: space.AnnouncementBody,
-                                db: AsyncSession = Depends(get_db_session), current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await space.post_announcement(request, db, current_user, usergroup_id, body)
-
-
-@router.delete("/{usergroup_id}/announcements/{announcement_uuid}", tags=T, summary="Delete an announcement")
-async def api_delete_announcement(request: Request, usergroup_id: int, announcement_uuid: str,
-                                  db: AsyncSession = Depends(get_db_session), current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await space.delete_announcement(request, db, current_user, usergroup_id, announcement_uuid)
-
-
-@router.post("/{usergroup_id}/message", tags=T, summary="Email every member (newsletter rules apply)")
-async def api_message(request: Request, usergroup_id: int, body: space.MessageBody = Body(...),
-                      db: AsyncSession = Depends(get_db_session), current_user: PublicUser = Depends(get_current_user)) -> dict:
-    return await space.message_group(request, db, current_user, usergroup_id, body)

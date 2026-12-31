@@ -27,9 +27,6 @@ from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter, LockType
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
-from src.db.folders.folder_content import FolderContent
-from src.db.folders.folders import Folder
-from src.db.media.media import Media
 from src.db.organization_config import OrganizationConfig
 from src.db.podcasts.podcasts import Podcast
 from src.db.roles import Role, RoleTypeEnum
@@ -37,7 +34,7 @@ from src.db.user_organizations import UserOrganization
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
-from src.db.users import AnonymousUser, APITokenUser, PublicUser, User
+from src.db.users import AnonymousUser, APITokenUser, User
 from src.services.ai.tools import (
     ToolContext,
     ToolRegistry,
@@ -49,7 +46,6 @@ from src.services.ai.tools import chapters as chapter_tools
 from src.services.ai.tools import communities as community_tools
 from src.services.ai.tools import content_assets
 from src.services.ai.tools import courses as course_tools
-from src.services.ai.tools import library as library_tools
 from src.services.ai.tools import org as org_tools
 from src.services.ai.tools import roles as role_tools
 from src.services.ai.tools import usergroups as group_tools
@@ -99,7 +95,6 @@ def environment(fake_redis):
         "src.services.communities.discussions.dispatch_webhooks": AsyncMock(),
         "src.services.communities.discussions.track": AsyncMock(),
         "src.services.communities.comments.dispatch_webhooks": AsyncMock(),
-        "src.services.folders.folders.dispatch_webhooks": AsyncMock(),
     }
     patches = [patch(target, new) for target, new in targets.items()]
     for p in patches:
@@ -114,7 +109,7 @@ def registry():
     r = ToolRegistry()
     for module in (
         course_tools, chapter_tools, activity_tools, group_tools, role_tools, org_tools, user_tools,
-        library_tools, community_tools, content_assets,
+        community_tools, content_assets,
     ):
         r.register_all(module.SPECS)
     return r
@@ -633,7 +628,6 @@ async def test_org_settings_v1_layout(registry, db, org, admin_user, people):
     assert out["branding"]["color"] == "#222222"
     assert out["seo"] == {"twitter_handle": "@acme"}
     assert out["menu"]["items"][0]["type"] == "courses"
-    assert out["landing"]["home_published"] is False and out["landing"]["home_sections"] == 0
     assert out["course_end"]["message"] == "Done"
     assert out["features"]["courses"]["switched_on"] is True and out["features"]["boards"]["switched_on"] is False
 
@@ -734,119 +728,6 @@ async def test_ai_connection_helpers_without_the_mcp_modules(db, org, admin_user
     monkeypatch.setitem(sys.modules, "src.services.mcp.oauth", None)
     assert await user_tools._active_ai_connections(ctx, admin_user.id) is None
     assert await user_tools._revoke_mcp_grants(ctx, admin_user.id) is None
-
-
-# ─── library ─────────────────────────────────────────────────────────────────
-
-
-@pytest.fixture
-async def shelf(db, org, other_org, folder):
-    """A second folder, a private folder, media and podcasts on both sides."""
-    two = await add(db, Folder(id=2, name="Two", public=True, org_id=org.id, folder_uuid="folder_two",
-                               creation_date=NOW, update_date=NOW))
-    await add(db, Folder(id=3, name="Staff", public=False, org_id=org.id, folder_uuid="folder_staff",
-                         creation_date=NOW, update_date=NOW))
-    await add(db, Folder(id=4, name="Theirs", public=True, org_id=other_org.id, folder_uuid="folder_theirs",
-                         creation_date=NOW, update_date=NOW))
-    db.add_all([
-        _course(2, "course_second", org.id),
-        _course(3, "course_foreign", other_org.id),
-        Media(id=1, name="Clip", org_id=org.id, media_uuid="media_clip", media_type="UPLOAD",
-              creation_date=NOW, update_date=NOW),
-        Media(id=2, name="Their clip", org_id=other_org.id, media_uuid="media_theirs",
-              creation_date=NOW, update_date=NOW),
-        Podcast(id=1, name="Our show", public=True, org_id=org.id, podcast_uuid="podcast_ours",
-                creation_date=NOW, update_date=NOW),
-        Podcast(id=2, name="Their show", public=True, org_id=other_org.id, podcast_uuid="podcast_theirs",
-                creation_date=NOW, update_date=NOW),
-        Community(id=9, name="Their community", public=True, org_id=other_org.id,
-                  community_uuid="community_theirs", creation_date=NOW, update_date=NOW),
-    ])
-    await db.commit()
-    return two
-
-
-async def _placements(db):
-    rows = (await db.execute(select(FolderContent))).scalars().all()
-    return sorted((r.resource_uuid, str(r.folder_id), r.org_id) for r in rows)
-
-
-async def test_place_in_library_refuses_foreign_resources_and_folders(registry, db, org, admin_user, shelf):
-    ctx = _ctx(db, org, admin_user)
-    before = await _placements(db)
-    for args in (
-        {"resource_uuid": "course_foreign"},
-        {"resource_uuid": "podcast_theirs"},
-        {"resource_uuid": "media_theirs"},
-        {"resource_uuid": "community_theirs"},
-        {"resource_uuid": "course_second", "folder_uuid": "folder_theirs"},
-        {"resource_uuid": "course_test", "folder_uuid": "folder_two", "from_folder_uuid": "folder_theirs"},
-        {"resource_uuid": "course_test", "folder_uuid": "folder_theirs", "remove": True},
-    ):
-        denied(await call(registry, "place_in_library", args, ctx), "http_404")
-    assert await _placements(db) == before
-
-
-async def test_place_in_library_paths(registry, db, org, admin_user, shelf, folder):
-    ctx = _ctx(db, org, admin_user)
-
-    async def place(**args):
-        return await call(registry, "place_in_library", args, ctx)
-
-    assert "not both" in denied(await place(resource_uuid="course_test", remove=True, from_folder_uuid="root"), "http_400")
-    ok(await place(resource_uuid="course_second", folder_uuid="folder_test"))
-    out = ok(await place(resource_uuid="podcast_ours"))
-    assert out["resource"] == {"kind": "podcast", "uuid": "podcast_ours", "name": "Our show"}
-    assert "same place" in denied(await place(resource_uuid="course_test", folder_uuid="folder_test", from_folder_uuid="folder_test"), "http_400")
-    assert "same place" in denied(await place(resource_uuid="podcast_ours", from_folder_uuid="root"), "http_400")
-    assert "is not in folder \"Two\"" in denied(await place(resource_uuid="course_second", folder_uuid="folder_test", from_folder_uuid="folder_two"), "http_404")
-    assert "is not in the library root" in denied(await place(resource_uuid="course_test", folder_uuid="folder_two", from_folder_uuid="root"), "http_404")
-    moved = ok(await place(resource_uuid="course_test", folder_uuid="folder_two", from_folder_uuid="folder_test"))
-    assert moved["from_folder"]["uuid"] == "folder_test" and moved["folder"]["uuid"] == "folder_two"
-    out = ok(await place(resource_uuid="course_second", folder_uuid="folder_test", remove=True))
-    assert "unchanged" in out["summary"]
-    assert await _placements(db) == [("course_test", "2", org.id), ("podcast_ours", "None", org.id)]
-
-
-async def test_browse_library_media_and_visibility(
-    registry, db, org, other_org, admin_user, regular_user, user_role, shelf, folder
-):
-    await add(db, FolderContent(folder_id=folder.id, resource_uuid="media_clip", org_id=org.id, creation_date=NOW, update_date=NOW))
-    inside = ok(await call(registry, "browse_library", {"folder_uuid": "folder_test"}, _ctx(db, org, admin_user)))
-    media = next(e for e in inside["items"] if e["kind"] == "media")
-    assert media["uuid"] == "media_clip" and "url" not in media
-    # Members see members-only folders; someone from another org does not.
-    member = ok(await call(registry, "browse_library", {}, _ctx(db, org, regular_user)))
-    assert "folder_staff" in {e["uuid"] for e in member["items"]}
-    await add(db, User(id=4, username="outsider", first_name="", last_name="", email="out@other.com", password="x",
-                       user_uuid="user_outsider", creation_date=NOW, update_date=NOW))
-    await add(db, UserOrganization(user_id=4, org_id=other_org.id, role_id=4, creation_date=NOW, update_date=NOW))
-    outsider = PublicUser(id=4, username="outsider", first_name="", last_name="", email="out@other.com", user_uuid="user_outsider")
-    folders = await library_tools._root_folders(_ctx(db, org, outsider))
-    assert [f.folder_uuid for f in folders] == ["folder_test", "folder_two"]
-    # A row whose course no longer exists is not an item of the folder.
-    before = {e["uuid"]: e.get("items") for e in member["items"]}
-    await add(db, FolderContent(folder_id=folder.id, resource_uuid="course_gone", org_id=org.id, creation_date=NOW, update_date=NOW))
-    member = ok(await call(registry, "browse_library", {}, _ctx(db, org, regular_user)))
-    assert before["folder_test"] == 2
-    assert {e["uuid"]: e.get("items") for e in member["items"]} == before
-
-
-async def test_update_folder_moves_and_needs_a_change(registry, db, org, admin_user, shelf, folder):
-    ctx = _ctx(db, org, admin_user)
-    ok(await call(registry, "update_folder", {"folder_uuid": "folder_two", "parent_folder_uuid": "folder_test"}, ctx))
-    await db.refresh(shelf)
-    assert shelf.parent_folder_id == folder.id
-    denied(await call(registry, "update_folder", {"folder_uuid": "folder_two"}, ctx), "http_400")
-    denied(await call(registry, "update_folder", {"folder_uuid": "folder_two", "parent_folder_uuid": "folder_theirs"}, ctx), "http_404")
-
-
-async def test_list_media_pages_through_the_service(registry, db, org, admin_user, monkeypatch):
-    for i in range(5):
-        await add(db, Media(name=f"m{i}", org_id=org.id, media_uuid=f"media_{i}", creation_date=NOW, update_date=NOW))
-    monkeypatch.setattr(library_tools, "_MEDIA_PAGE", 2)
-    out = ok(await call(registry, "list_media", {"limit": 3, "cursor": None}, _ctx(db, org, admin_user)))
-    assert len(out["items"]) == 3 and out["has_more"]
 
 
 # ─── communities ─────────────────────────────────────────────────────────────

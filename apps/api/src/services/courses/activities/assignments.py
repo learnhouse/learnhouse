@@ -63,7 +63,7 @@ from src.security.rbac import (
     check_resource_access,
     AccessAction,
 )
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.services.courses.activities.access import load_lock_access, verify_activity_reader_access
 from src.services.courses.activities.uploads.sub_file import upload_submission_file
 from src.services.courses.activities.uploads.tasks_ref_files import (
@@ -90,7 +90,7 @@ from src.services.analytics import events as analytics_events
 from src.services.audit.audit import record_audit_event
 from src.db.user_audit_events import UserAuditEventType
 from src.services.webhooks.dispatch import dispatch_webhooks
-from src.core.ee_hooks import notify_ee_course_content_changed, notify_ee_learner_progress
+from src.core.ee_hooks import get_ee_module, notify_ee_course_content_changed, notify_ee_learner_progress
 
 # Hard caps for regex answer-matching (defense-in-depth alongside the timeout).
 _REGEX_MAX_LEN = 1000
@@ -3337,14 +3337,14 @@ async def create_assignment_submission(
     # reserves the org's AI credits itself and leaves the submission SUBMITTED
     # for a teacher when it cannot run. Skipped when the deterministic
     # auto-grader above already finalized it.
+    ai_grading = get_ee_module("ee.services.ai.assignment_ai_grading")
     if (
-        not assignment.ungraded
+        ai_grading is not None
+        and not assignment.ungraded
         and assignment.ai_grading_mode == AIGradingModeEnum.AUTO
         and assignment_user_submission.submission_status != AssignmentUserSubmissionStatus.GRADED
     ):
-        from src.services.courses.activities.assignment_ai_grading import schedule_auto_ai_grading
-
-        schedule_auto_ai_grading(int(assignment.id), int(submitter.id))  # type: ignore[arg-type]
+        ai_grading.schedule_auto_ai_grading(int(assignment.id), int(submitter.id))  # type: ignore[arg-type]
     elif (
         not assignment.ungraded
         and assignment_user_submission.submission_status != AssignmentUserSubmissionStatus.GRADED
@@ -3589,12 +3589,15 @@ async def read_user_assignment_submissions(
         AssignmentUserSubmission.user_id == user_id,
     )
 
-    from src.services.courses.activities.assignment_ai_grading import auto_grading_under_way
-
+    ai_grading = get_ee_module("ee.services.ai.assignment_ai_grading")
     submissions = list((await db_session.execute(statement)).scalars().all())
     return [
         AssignmentUserSubmissionRead.model_validate(
-            submission, update={"ai_grading": await auto_grading_under_way(db_session, assignment, submission)}
+            submission,
+            update={
+                "ai_grading": ai_grading is not None
+                and await ai_grading.auto_grading_under_way(db_session, assignment, submission)
+            },
         )
         for submission in submissions
     ]
@@ -4460,7 +4463,7 @@ async def get_grade_assignment_submission(
     )
     # Whether this grade came from AI grading (auto-applied or accepted by a
     # teacher), so both the teacher and the learner see it marked as such.
-    from src.services.courses.activities.assignment_ai_grading import applied_ai_grade
+    from src.services.courses.activities.ai_grades import applied_ai_grade
 
     applied = await applied_ai_grade(db_session, assignment.id, user_id, assignment_user_submission)
     grade_obj["ai_graded"] = applied is not None

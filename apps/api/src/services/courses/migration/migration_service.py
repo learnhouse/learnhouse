@@ -1,6 +1,6 @@
 """
 Service for migrating content from other LMS platforms.
-Handles: bulk file upload to temp storage, AI structure suggestion, course creation from tree.
+Handles: bulk file upload to temp storage, structure suggestion, course creation from tree.
 """
 
 import os
@@ -35,7 +35,8 @@ from src.db.resource_authors import (
 from src.security.auth import resolve_acting_user_id
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track
-from src.services.ai.rag.queue import index_activity
+from src.core.ee_hooks import get_ee_module
+from src.services.content_index import index_activity
 from src.services.blocks.schemas.files import BlockFile
 from src.services.courses.transfer.import_service import file_content_matches_extension
 from src.services.courses.transfer.storage_utils import (
@@ -280,7 +281,7 @@ async def suggest_structure(
     course_name: str,
     description: str | None = None,
 ) -> MigrationTreeStructure:
-    """Use AI to propose a course structure from uploaded files."""
+    """Propose a course structure from uploaded files."""
     _require_uuid(temp_id, "temp_id")
     temp_real = os.path.realpath(os.path.join(_TEMP_BASE_REAL, temp_id))
     if not temp_real.startswith(_TEMP_BASE_REAL + os.sep):
@@ -298,69 +299,12 @@ async def suggest_structure(
 
     files = manifest["files"]
 
-    # Build file list description for AI
-    file_descriptions = []
-    for fi in files:
-        file_descriptions.append(
-            f"- {fi['filename']} ({fi['extension']}, {fi['size']} bytes)"
-        )
-    file_list = "\n".join(file_descriptions)
-
-    # Build file ID mapping
-    file_id_mapping = "\n".join(
-        f"{fi['filename']} -> {fi['file_id']}" for fi in files
-    )
-
-    prompt = (
-        "You are organizing files into an online course structure.\n\n"
-        f"Course name: {course_name}\n"
-        + (f"Description: {description}\n" if description else "")
-        + f"\nFiles available:\n{file_list}\n\n"
-        "Create a JSON course structure. Group related files into chapters, "
-        "and assign each file to an activity within a chapter. Use the original "
-        "filenames to infer topic/order. Each activity should have a descriptive "
-        "name (not the filename).\n\n"
-        "Rules:\n"
-        "- Every file must be assigned to exactly one activity\n"
-        "- A video or PDF activity holds exactly one file; images and audio "
-        "can share one activity\n"
-        "- Each chapter should have a clear theme\n"
-        "- Activity types based on extension: mp4/webm/mov = TYPE_VIDEO, "
-        "pdf = TYPE_DOCUMENT, png/jpg/jpeg/webp = TYPE_DYNAMIC, mp3/wav = TYPE_DYNAMIC\n"
-        "- Sub-types: video = SUBTYPE_VIDEO_HOSTED, pdf = SUBTYPE_DOCUMENT_PDF, "
-        "images/audio = SUBTYPE_DYNAMIC_PAGE\n"
-        "- Use the file_id values (not filenames) in file_ids arrays\n\n"
-        'Return ONLY valid JSON, no markdown, no explanation:\n'
-        '{"course_name": "...", "course_description": "...", '
-        '"chapters": [{"name": "...", "activities": [{"name": "...", '
-        '"activity_type": "TYPE_VIDEO", "activity_sub_type": "SUBTYPE_VIDEO_HOSTED", '
-        '"file_ids": ["file-id-here"]}]}]}\n\n'
-        f"File ID mapping:\n{file_id_mapping}"
-    )
-
-    try:
-        from src.services.ai.llm import generate, model_for_tier
-
-        raw = await generate(
-            model_name=model_for_tier("fast"),
-            user_prompt=prompt,
-            temperature=0.3,
-            max_tokens=4096,
-        )
-        raw = raw.strip()
-        # Strip markdown code fences if present
-        if raw.startswith("```"):
-            raw = raw.split("\n", 1)[1]
-            if raw.endswith("```"):
-                raw = raw[:-3]
-            raw = raw.strip()
-
-        structure = MigrationTreeStructure.model_validate_json(raw)
-        return structure
-
-    except Exception as e:
-        logger.error("AI structure suggestion failed: %s", e, exc_info=True)
-        return _fallback_structure(course_name, description, files)
+    assistant = get_ee_module("ee.services.ai.course_import")
+    if assistant is not None:
+        suggested = await assistant.suggest(course_name, description, files)
+        if suggested is not None:
+            return suggested
+    return _fallback_structure(course_name, description, files)
 
 
 def _fallback_structure(
@@ -368,7 +312,7 @@ def _fallback_structure(
     description: str | None,
     files: list[dict],
 ) -> MigrationTreeStructure:
-    """Create a simple flat structure as fallback when AI is unavailable."""
+    """A simple flat structure: one activity per file."""
     activities = []
     for fi in files:
         ext = fi["extension"]

@@ -9,7 +9,7 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { constructAcceptValue } from '@/lib/constants'
 import { uploadOrgAuthBackground } from '@services/settings/org'
 import { queryKeys } from '@/lib/query/keys'
-import AIImageButton from '@components/Objects/AI/AIImageButton'
+import AIImageButton from '@ee/components/Objects/AI/AIImageButton'
 import { usePlan } from '@components/Hooks/usePlan'
 import { isWhiteLabelPlan } from '@components/Hooks/useLearnHouseBranding'
 import {

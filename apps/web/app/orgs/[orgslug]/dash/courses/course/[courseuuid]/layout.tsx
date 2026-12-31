@@ -1,4 +1,5 @@
 'use client'
+import { isFeatureAvailable } from '@services/plans/plans'
 import React, { use, useEffect } from 'react'
 import { useRouter, useSearchParams, useSelectedLayoutSegment } from 'next/navigation'
 import { useTranslation } from 'react-i18next'
@@ -78,15 +79,19 @@ export default function CourseEditorLayout(props: {
       icon: UserGear,
       requiredPermission: 'manage_contributors',
     },
-    {
-      // Community contributions: suggested edits, feedback, credit.
-      key: 'contributions',
-      label: t('dashboard.courses.settings.tabs.contributions'),
-      icon: HandHeart,
-      requiredPermission: 'update',
-      requiresPlan: 'standard',
-      feature: 'contributions',
-    },
+    ...(isFeatureAvailable('contributions')
+      ? ([
+          {
+            // Community contributions: suggested edits, feedback, credit.
+            key: 'contributions',
+            label: t('dashboard.courses.settings.tabs.contributions'),
+            icon: HandHeart,
+            requiredPermission: 'update',
+            requiresPlan: 'standard',
+            feature: 'contributions',
+          },
+        ] satisfies CourseEditorTab[])
+      : []),
     {
       key: 'seo',
       label: t('dashboard.courses.settings.tabs.seo'),

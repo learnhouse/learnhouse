@@ -1,7 +1,7 @@
-"""Agent tools for communities and the library (Plays and boards: ee/tests).
+"""Agent tools for communities.
 
-Every call goes through `run_tool` with a registry holding just these
-modules' SPECS, so argument validation, the token gate, the RBAC pre-flight,
+Every call goes through `run_tool` with a registry holding just that
+module's SPECS, so argument validation, the token gate, the RBAC pre-flight,
 the approval gate and the org boundary all run as they do in production.
 """
 
@@ -17,16 +17,14 @@ from src.db.communities.discussions import Discussion
 from src.db.courses.courses import Course
 from src.db.folders.folder_content import FolderContent
 from src.db.folders.folders import Folder
-from src.db.media.media import Media
 from src.db.usergroups import UserGroup
-from src.db.users import APITokenUser
 from src.services.ai.tools import (
     ToolContext,
     ToolRegistry,
     make_synthetic_request,
     run_tool,
 )
-from src.services.ai.tools import communities, library
+from src.services.ai.tools import communities
 from src.services.ai.tools.results import UNTRUSTED_NOTE
 
 NOW = str(datetime(2026, 1, 1, 12, 0, 0))
@@ -39,7 +37,6 @@ def quiet_side_effects():
         "src.services.communities.discussions.dispatch_webhooks",
         "src.services.communities.discussions.track",
         "src.services.communities.comments.dispatch_webhooks",
-        "src.services.folders.folders.dispatch_webhooks",
     ]
     patches = [patch(t, new_callable=AsyncMock) for t in targets]
     for p in patches:
@@ -52,8 +49,7 @@ def quiet_side_effects():
 @pytest.fixture
 def registry():
     r = ToolRegistry()
-    for module in (communities, library):
-        r.register_all(module.SPECS)
+    r.register_all(communities.SPECS)
     return r
 
 
@@ -92,18 +88,6 @@ async def add(db, row):
     await db.commit()
     await db.refresh(row)
     return row
-
-
-def _token(org_id):
-    full = {"action_create": True, "action_read": True, "action_update": True, "action_delete": True}
-    return APITokenUser(
-        id=7,
-        user_uuid="apitoken_x",
-        username="token",
-        org_id=org_id,
-        rights={"boards": full, "playgrounds": full},
-        created_by_user_id=1,
-    )
 
 
 # ─── fixtures ────────────────────────────────────────────────────────────────
@@ -164,15 +148,6 @@ async def learner_discussion(db, org, community, regular_user):
 
 
 @pytest.fixture
-async def other_course(db, org):
-    return await add(db, Course(
-        id=2, name="Second Course", description="", public=True, published=True,
-        open_to_contributors=False, org_id=org.id, course_uuid="course_second",
-        creation_date=NOW, update_date=NOW,
-    ))
-
-
-@pytest.fixture
 async def foreign_course(db, other_org):
     return await add(db, Course(
         id=3, name="Foreign Course", description="", public=True, published=True,
@@ -185,14 +160,6 @@ async def foreign_course(db, other_org):
 async def usergroup(db, org):
     return await add(db, UserGroup(
         id=1, name="Cohort A", description="", org_id=org.id, usergroup_uuid="usergroup_a",
-        creation_date=NOW, update_date=NOW,
-    ))
-
-
-@pytest.fixture
-async def foreign_usergroup(db, other_org):
-    return await add(db, UserGroup(
-        id=2, name="Theirs", description="", org_id=other_org.id, usergroup_uuid="usergroup_theirs",
         creation_date=NOW, update_date=NOW,
     ))
 
@@ -386,66 +353,9 @@ async def test_delete_community_destructive(db, org, admin_user, regular_user, r
 # ─── library ─────────────────────────────────────────────────────────────────
 
 
-async def test_browse_root_and_folder(db, org, admin_user, registry, folder, other_course):
-    await add(db, FolderContent(folder_id=None, resource_uuid="course_second", org_id=org.id, creation_date=NOW, update_date=NOW))
-    root = ok(await call(registry, db, org, admin_user, "browse_library", {}))
-    kinds = [(e["kind"], e["uuid"]) for e in root["items"]]
-    assert kinds == [("folder", "folder_test"), ("course", "course_second")]
-    assert root["items"][0]["items"] == 1 and root["items"][1]["url"].endswith("/course/second")
-    inside = ok(await call(registry, db, org, admin_user, "browse_library", {"folder_uuid": "folder_test"}))
-    assert inside["folder"]["uuid"] == "folder_test"
-    assert [(e["kind"], e["uuid"]) for e in inside["items"]] == [("course", "course_test")]
-    paged = ok(await call(registry, db, org, admin_user, "browse_library", {"limit": 1}))
-    assert paged["has_more"] and paged["total"] == 2
-
-
 async def test_browse_other_org_folder_refused(db, org, other_org, admin_user, registry):
     await add(db, Folder(name="Theirs", org_id=other_org.id, folder_uuid="folder_theirs", creation_date=NOW, update_date=NOW))
     denied(await call(registry, db, org, admin_user, "browse_library", {"folder_uuid": "folder_theirs"}))
-
-
-async def test_create_and_update_folder(db, org, admin_user, regular_user, registry, folder):
-    out = ok(await call(registry, db, org, admin_user, "create_folder", {"name": "Sub", "parent_folder_uuid": "folder_test", "color": "rose"}))
-    row = (await db.execute(select(Folder).where(Folder.folder_uuid == out["folder"]["uuid"]))).scalars().one()
-    assert row.parent_folder_id == folder.id and row.public is False and row.color == "rose"
-    denied(await call(registry, db, org, admin_user, "create_folder", {"name": "Open", "public": True}), "approval_required")
-    denied(await call(registry, db, org, admin_user, "create_folder", {"name": "Bad", "color": "red;}"}), "invalid_args")
-    denied(await call(registry, db, org, regular_user, "create_folder", {"name": "Mine"}))
-    denied(await call(registry, db, org, admin_user, "update_folder", {"folder_uuid": row.folder_uuid, "public": True}), "approval_required")
-    ok(await call(registry, db, org, admin_user, "update_folder", {"folder_uuid": row.folder_uuid, "parent_folder_uuid": "root", "name": "Top"}))
-    await db.refresh(row)
-    assert row.parent_folder_id is None and row.name == "Top"
-
-
-async def test_delete_folder_keeps_resources(db, org, admin_user, registry, folder, course):
-    out = ok(await call(registry, db, org, admin_user, "delete_folder", {"folder_uuid": "folder_test"}, approved=True))
-    assert "not deleted" in out["summary"]
-    assert await db.get(Course, course.id) is not None
-
-
-async def test_place_in_library_garbage_id(db, org, admin_user, registry, folder):
-    reason = denied(await call(registry, db, org, admin_user, "place_in_library", {"resource_uuid": "garbage"}), "http_400")
-    assert "not a valid library resource id" in reason
-
-
-async def test_place_add_move_remove(db, org, admin_user, registry, folder, other_course):
-    async def where():
-        rows = (await db.execute(select(FolderContent).where(FolderContent.resource_uuid == "course_second"))).scalars().all()
-        return sorted(str(r.folder_id) for r in rows)
-
-    ok(await call(registry, db, org, admin_user, "place_in_library", {"resource_uuid": "course_second"}))
-    assert await where() == ["None"]
-    out = ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_second", "folder_uuid": "folder_test", "from_folder_uuid": "root",
-    }))
-    assert out["folder"]["uuid"] == "folder_test" and out["from_folder"] == "root"
-    assert await where() == [str(folder.id)]
-    ok(await call(registry, db, org, admin_user, "place_in_library", {"resource_uuid": "course_second", "from_folder_uuid": "folder_test"}))
-    assert await where() == ["None"]
-    out = ok(await call(registry, db, org, admin_user, "place_in_library", {"resource_uuid": "course_second", "remove": True}))
-    assert await where() == [] and "unchanged" in out["summary"]
-    out = ok(await call(registry, db, org, admin_user, "place_in_library", {"resource_uuid": "course_second", "remove": True}))
-    assert "nothing changed" in out["summary"]
 
 
 async def test_denied_move_keeps_item(db, org, regular_user, registry, folder):
@@ -454,26 +364,6 @@ async def test_denied_move_keeps_item(db, org, regular_user, registry, folder):
     }))
     rows = (await db.execute(select(FolderContent).where(FolderContent.resource_uuid == "course_test"))).scalars().all()
     assert [r.folder_id for r in rows] == [folder.id]
-
-
-async def test_place_refuses_other_org_resource(db, org, admin_user, registry, folder, foreign_course):
-    denied(await call(registry, db, org, admin_user, "place_in_library", {"resource_uuid": "course_foreign", "folder_uuid": "folder_test"}), "http_404")
-
-
-async def test_list_media(db, org, other_org, admin_user, registry):
-    for i, name in enumerate(["Intro video", "Syllabus", "Intro slides"]):
-        await add(db, Media(name=name, org_id=org.id, media_uuid=f"media_{i}", file_size=10 + i, storage_key="secret", creation_date=NOW, update_date=NOW))
-    await add(db, Media(name="Intro other", org_id=other_org.id, media_uuid="media_foreign", creation_date=NOW, update_date=NOW))
-    page = ok(await call(registry, db, org, admin_user, "list_media", {"limit": 2}))
-    assert len(page["items"]) == 2 and page["has_more"] and page["items"][0]["kind"] == "media"
-    assert "secret" not in str(page)
-    rest = ok(await call(registry, db, org, admin_user, "list_media", {"limit": 2, "cursor": page["next_cursor"]}))
-    assert len(rest["items"]) == 1 and not rest["has_more"]
-    found = ok(await call(registry, db, org, admin_user, "list_media", {"query": "intro"}))
-    assert sorted(m["uuid"] for m in found["items"]) == ["media_0", "media_2"]
-    one = ok(await call(registry, db, org, admin_user, "list_media", {"media_uuid": "media_1"}))
-    assert one["items"][0]["name"] == "Syllabus" and one["items"][0]["type"] == "upload"
-    denied(await call(registry, db, org, admin_user, "list_media", {"media_uuid": "media_foreign"}))
 
 
 async def test_moderator_editing_someone_elses_post_needs_approval(db, org, admin_user):

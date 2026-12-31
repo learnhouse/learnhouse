@@ -16,7 +16,6 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
 
-from fastapi import HTTPException
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -24,8 +23,8 @@ from src.db.usergroup_extras import UserGroupSchedule
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
 from src.services.usergroups.common import (
-    MAX_DEPTH,
     advanced_enabled,
+    advanced_groups,
     aware,
     group_settings,
     org_groups,
@@ -37,12 +36,11 @@ from src.services.usergroups.membership import (
     add_source,
     notify_members,
     org_member_ids,
-    recompute_inherited,
     remove_sources,
     rows_for,
     sources_of,
 )
-from src.services.usergroups import rules as rules_mod
+from src.services.usergroups.learning import on_email_domains
 
 logger = logging.getLogger(__name__)
 
@@ -67,65 +65,10 @@ class SyncStats:
         return {k: v for k, v in self.__dict__.items() if k != "by_group"}
 
 
-# ── nesting ─────────────────────────────────────────────────────────────
-
-
-def depth_map(groups: list[UserGroup]) -> dict[int, int]:
-    by_id = {g.id: g for g in groups}
-    out: dict[int, int] = {}
-    for g in groups:
-        d, seen, cur = 0, set(), g
-        while cur.parent_id and cur.parent_id in by_id and cur.id not in seen and d <= MAX_DEPTH * 2:
-            seen.add(cur.id)
-            cur = by_id[cur.parent_id]
-            d += 1
-        out[g.id] = d  # type: ignore[index]
-    return out
-
-
-async def set_parent(db: AsyncSession, group: UserGroup, parent: Optional[UserGroup]) -> None:
-    """Nest ``group`` under ``parent`` (or un-nest it). Refuses another
-    org's group, itself, a descendant (a loop) and chains deeper than
-    MAX_DEPTH. Does not commit."""
-    if parent is None:
-        group.parent_id = None
-        return
-    if parent.org_id != group.org_id:
-        raise HTTPException(status_code=404, detail="Parent group not found")
-    if parent.id == group.id:
-        raise HTTPException(status_code=409, detail="A group can't be its own parent")
-    groups = await org_groups(db, group.org_id)
-    by_id = {g.id: g for g in groups}
-    cur, hops = parent, 0
-    while cur is not None:
-        if cur.id == group.id:
-            raise HTTPException(status_code=409, detail="That would put the group inside one of its own sub-groups")
-        hops += 1
-        if hops > MAX_DEPTH * 2:  # a loop already stored in the data
-            break
-        cur = by_id.get(cur.parent_id) if cur.parent_id else None
-    # Depth of the new chain: parent's depth + 1 + the group's own subtree height.
-    depths = depth_map(groups)
-    children: dict[int, list[int]] = {}
-    for g in groups:
-        if g.parent_id:
-            children.setdefault(g.parent_id, []).append(g.id)  # type: ignore[arg-type]
-
-    def height(gid: int, guard: int = 0) -> int:
-        if guard > MAX_DEPTH * 2:
-            return guard
-        kids = children.get(gid, [])
-        return 0 if not kids else 1 + max(height(k, guard + 1) for k in kids)
-
-    if depths.get(parent.id, 0) + 1 + height(group.id) >= MAX_DEPTH:  # type: ignore[arg-type]
-        raise HTTPException(status_code=409, detail=f"Groups can be nested at most {MAX_DEPTH} levels deep")
-    group.parent_id = parent.id
-
-
 # ── per-group steps ─────────────────────────────────────────────────────
 
 
-async def _sync_rule_sources(db: AsyncSession, group: UserGroup, members: set[int], advanced: bool) -> tuple[set[int], set[int]]:
+async def _sync_rule_sources(db: AsyncSession, group: UserGroup, members: set[int], advanced) -> tuple[set[int], set[int]]:
     """Make the ``rule`` and ``domain`` reasons match the group's rules and
     auto-join domains."""
     rows = await rows_for(db, group.id)
@@ -138,25 +81,19 @@ async def _sync_rule_sources(db: AsyncSession, group: UserGroup, members: set[in
     # being unproven either (a self-hosted member until they verify).
     addable: dict[str, set[int]] = {}
     if group.kind in ("smart", "hybrid") and group.rules:
-        if not advanced:
-            # Below the plan the rules stop running; their members stay
-            # frozen until the plan comes back or the group turns manual.
+        found = await advanced.rule_members(db, group, members) if advanced is not None else None
+        if found is None:
+            # Below the plan, or with invalid rules, nothing runs; members
+            # stay frozen until that changes or the group turns manual.
             wanted.pop("rule")
         else:
-            try:
-                wanted["rule"] = await rules_mod.evaluate(db, group.org_id, group.rules, self_group_id=group.id, members=members)
-                if rules_mod.uses_email_domain(group.rules):
-                    addable["rule"] = await rules_mod.evaluate(
-                        db, group.org_id, group.rules, self_group_id=group.id, members=members, proven_only=True
-                    )
-            except HTTPException:
-                logger.warning("Group %s has invalid rules; leaving rule members as they are", group.id)
-                wanted.pop("rule")
+            wanted["rule"], proven = found
+            if proven is not None:
+                addable["rule"] = proven
     domains = set(group_settings(group)["auto_join_domains"])
     if domains:
-        condition = {"type": "email_domain", "values": sorted(domains)}
-        wanted["domain"] = await rules_mod.condition_set(db, group.org_id, condition, members) & members
-        addable["domain"] = await rules_mod.condition_set(db, group.org_id, condition, members, proven_only=True)
+        wanted["domain"] = await on_email_domains(db, members, domains)
+        addable["domain"] = await on_email_domains(db, members, domains, proven_only=True)
 
     for source, desired in wanted.items():
         to_add = desired & addable[source] if source in addable else desired
@@ -250,7 +187,7 @@ async def sync_org(db: AsyncSession, org_id: int, now: Optional[datetime] = None
     groups = await org_groups(db, org_id)
     if not groups:
         return stats
-    advanced = await advanced_enabled(db, org_id)
+    advanced = advanced_groups() if await advanced_enabled(db, org_id) else None
     await apply_schedules(db, org_id, now, stats, request)
     await apply_expiry(db, org_id, now, stats, request)
     members = await org_member_ids(db, org_id)
@@ -273,18 +210,16 @@ async def sync_org(db: AsyncSession, org_id: int, now: Optional[datetime] = None
         stats.groups += 1
     await db.flush()
 
-    # Nesting, deepest groups first so a grandchild reaches the grandparent
-    # in one pass. Nesting is a Pro feature: on a lower plan the inherited
-    # reasons are cleared (and come back when the plan does).
-    depths = depth_map(groups)
-    for group in sorted(groups, key=lambda g: -depths.get(g.id, 0)):  # type: ignore[arg-type]
-        if advanced:
-            await recompute_inherited(db, group)
-        else:
+    # On a lower plan the inherited reasons are cleared (and come back when the
+    # plan does).
+    if advanced is not None:
+        await advanced.sync_nesting(db, groups)
+    else:
+        for group in groups:
             for uid, row in (await rows_for(db, group.id)).items():
                 if "inherited" in sources_of(row):
                     await remove_sources(db, group, uid, ["inherited"], row=row, lookup=False)
-        await db.flush()
+            await db.flush()
     await db.commit()
     return stats
 
@@ -359,33 +294,3 @@ def on_member_event(org_id: Optional[int], user_id: Optional[int] = None) -> Non
     """Hook for events that can change rule matches (joined the org,
     enrolled, progressed, profile changed)."""
     queue_org_sync(org_id)
-
-
-async def _org_of_course_then_sync(course_id: int) -> None:
-    try:
-        from src.core.events.database import _async_session_factory
-        from src.db.courses.courses import Course
-
-        async with _async_session_factory() as db:
-            course = await db.get(Course, course_id)
-            org_id = course.org_id if course else None
-            smart = org_id is not None and (await db.execute(select(UserGroup.id).where(
-                UserGroup.org_id == org_id, UserGroup.kind != "manual"
-            ).limit(1))).first() is not None
-        if smart:
-            queue_org_sync(org_id)
-    except Exception:  # pragma: no cover - logged, retried by the scheduler
-        logger.debug("Group sync lookup failed for course %s", course_id, exc_info=True)
-
-
-def on_course_progress(course_id: Optional[int]) -> None:
-    """Hook for learner progress (enrolled, completed an activity or a
-    course): orgs with smart groups re-sync, debounced. Never raises."""
-    import os
-
-    if not course_id or os.environ.get("TESTING") == "true":
-        return
-    try:
-        asyncio.get_running_loop().create_task(_org_of_course_then_sync(course_id))
-    except Exception:  # pragma: no cover - no running loop
-        logger.debug("Group sync not queued for course %s", course_id)

@@ -17,6 +17,7 @@ import RichTextField from '@components/Objects/RichText/RichTextField'
 import { cn } from '@/lib/utils'
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import { useAISettings } from '@components/Hooks/useAIFeature'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { DraftText, type DraftTextHandle } from '../../Blocks/ui/DraftText'
 import { dropEdge, usePointerReorder } from '../../Blocks/ui/usePointerReorder'
 import { QUIZ_RESPONSE_MULTIPLE, QUIZ_RESPONSE_SINGLE, type QuizResponseType } from '@/lib/quiz/modes'
@@ -79,7 +80,7 @@ export function QuizEditor({ questions, settings, commit, commitSettings, onGene
   const { t } = useTranslation()
   // Settings > AI (unknown org: shown, the API decides).
   const ai = useAISettings()
-  const quizAI = !ai || ai.features.quiz_generation
+  const quizAI = isFeatureAvailable('ai') && (!ai || ai.features.quiz_generation)
   const listRef = React.useRef<HTMLDivElement>(null)
   const { focus, register } = useFieldFocus()
   const { drag, gripProps } = usePointerReorder({

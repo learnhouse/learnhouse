@@ -4,7 +4,7 @@ references, approval targets and the pipeline refuse."""
 
 from datetime import datetime
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastapi import HTTPException
@@ -280,7 +280,8 @@ GARDEN_FOREIGN = {"community_garden_f", "discussion_garden_f", "folder_garden_f"
 async def test_search_maps_every_org_search_kind(db, org, admin_user, registry, gardening):
     out = await search(registry, ctx_for(db, org, admin_user), query="Gardening", limit=25)
     by_uuid = {m["uuid"]: m for m in out["matches"]}
-    assert {"community_garden", "discussion_garden", "folder_garden", "user_gardener"} <= set(by_uuid)
+    assert {"community_garden", "discussion_garden", "user_gardener"} <= set(by_uuid)
+    assert "folder_garden" not in by_uuid  # no library in this edition
     assert not set(by_uuid) & GARDEN_FOREIGN
     member = by_uuid["user_gardener"]
     assert member["kind"] == "member" and member["name"] == "Gardening Fan" and member["username"] == "gardener"
@@ -302,89 +303,6 @@ async def test_groups_and_roles_stay_in_the_org(db, org, other_org, admin_user, 
     out = await search(registry, ctx_for(db, org, admin_user), query="Staff", kinds=["usergroup", "role"])
     found = {m["uuid"] for m in out["matches"]}
     assert found == {"usergroup_mine", "role_global_staff"}
-
-
-# ─── search: passages ────────────────────────────────────────────────────────
-
-
-def _rag_row(**kw):
-    row = dict(
-        source_type="activity", course_uuid="course_test", course_name="Test Course", chapter_name="Ch",
-        activity_uuid="activity_test", activity_name="Lesson", block_uuid=None, locator=None,
-        chunk_text="Mitochondria are the powerhouse.", distance=0.2,
-    )
-    row.update(kw)
-    return SimpleNamespace(**row)
-
-
-@pytest.fixture
-def rag():
-    with patch("src.routers.ai.rag._open_rag", new_callable=AsyncMock) as open_rag, \
-         patch("src.security.features_utils.usage.reserve_ai_credit", new_callable=AsyncMock) as reserve, \
-         patch("src.security.features_utils.usage.refund_ai_credit", new_callable=MagicMock) as refund, \
-         patch("src.services.ai.rag.query_service.search_course_content", new_callable=AsyncMock) as find:
-        yield SimpleNamespace(open=open_rag, reserve=reserve, refund=refund, find=find)
-
-
-async def test_passages_are_charged_and_returned(db, org, admin_user, registry, rag):
-    rag.open.return_value = (org.id, SimpleNamespace(course_ids=[1]))
-    rag.find.return_value = [_rag_row()]
-    out = await search(registry, ctx_for(db, org, admin_user), query="mitochondria", in_content=True, limit=20)
-    passage = out["passages"][0]
-    # The passage text itself, and the snippet kept for existing clients.
-    assert passage["text"] == "Mitochondria are the powerhouse."
-    assert passage["snippet"].startswith("Mitochondria")
-    assert passage["activity_name"] == "Lesson" and passage["similarity"] == 0.8
-    assert "note" not in out
-    rag.reserve.assert_awaited_once()
-    assert rag.find.await_args.kwargs["top_k"] == 8
-    assert rag.open.await_args.args[3] == org.slug
-
-
-async def test_long_passages_are_clipped(db, org, admin_user, registry, rag):
-    rag.open.return_value = (org.id, SimpleNamespace(course_ids=[1]))
-    rag.find.return_value = [_rag_row(chunk_text="word " * 400)]
-    out = await search(registry, ctx_for(db, org, admin_user), query="mitochondria", in_content=True)
-    text = out["passages"][0]["text"]
-    assert len(text) == 600 and text.endswith("…")
-
-
-async def test_no_readable_courses_means_no_charge(db, org, regular_user, registry, rag):
-    rag.open.return_value = (org.id, SimpleNamespace(course_ids=[]))
-    out = await search(registry, ctx_for(db, org, regular_user), query="mitochondria", in_content=True)
-    assert out["passages"] == [] and "note" not in out
-    rag.reserve.assert_not_awaited()
-    rag.find.assert_not_awaited()
-
-
-@pytest.mark.parametrize("status", [402, 403, 429])
-async def test_unavailable_content_search_becomes_a_note(db, org, admin_user, registry, rag, status):
-    rag.open.side_effect = HTTPException(status_code=status, detail="AI is off")
-    out = await search(registry, ctx_for(db, org, admin_user), query="mitochondria", in_content=True)
-    assert out["passages"] == [] and out["note"] == "Content search is not available: AI is off"
-    rag.reserve.assert_not_awaited()
-
-
-async def test_other_content_search_errors_are_refusals(db, org, admin_user, registry, rag):
-    rag.open.side_effect = HTTPException(status_code=404, detail="Course not found")
-    out = await run_tool(registry, "search", {"query": "mitochondria", "in_content": True}, ctx_for(db, org, admin_user))
-    assert out.denied_code == "http_404"
-
-
-async def test_failed_content_search_refunds_the_credit(db, org, admin_user, registry, rag):
-    rag.open.return_value = (org.id, SimpleNamespace(course_ids=[1]))
-    rag.find.side_effect = RuntimeError("embedding provider down")
-    with pytest.raises(RuntimeError):
-        await run_tool(registry, "search", {"query": "mitochondria", "in_content": True}, ctx_for(db, org, admin_user))
-    rag.refund.assert_called_once_with(org.id, 1)
-
-
-async def test_foreign_course_never_reaches_content_search(db, org, other_org, admin_user, admin_role, registry, rag):
-    await add(db, UserOrganization(user_id=admin_user.id, org_id=other_org.id, role_id=admin_role.id, creation_date=NOW, update_date=NOW))
-    await _course(db, other_org, "course_far", "Far away")
-    out = await run_tool(registry, "search", {"query": "mitochondria", "course_uuid": "course_far", "in_content": True}, ctx_for(db, org, admin_user))
-    assert out.denied_code == "http_404"
-    rag.open.assert_not_awaited()
 
 
 # ─── fetch ───────────────────────────────────────────────────────────────────
@@ -660,7 +578,6 @@ def test_negative_cursor_is_refused():
     assert e.value.status_code == 400
 
 
-@pytest.fixture(autouse=True)
-def _ai_credit_store(ai_credit_spy):
-    """Fake credit store + usage ledger for metered AI charges (conftest)."""
-    yield ai_credit_spy
+async def test_searching_inside_content_says_when_there_is_no_ai_search(db, org, admin_user, registry):
+    out = await search(registry, ctx_for(db, org, admin_user), query="mitochondria", in_content=True)
+    assert out["passages"] == [] and "no AI search" in out["note"]

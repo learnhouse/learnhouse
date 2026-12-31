@@ -6,33 +6,19 @@ import threading
 from datetime import datetime, timedelta, timezone
 
 import fakeredis
-import pytest
-from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import async_sessionmaker
-from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.db.communities.communities import Community
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
-from src.db.courses.assignments import (
-    Assignment,
-    AssignmentTask,
-    AssignmentTaskTypeEnum,
-    AssignmentUserSubmission,
-    AssignmentUserSubmissionStatus as Status,
-    GradingTypeEnum,
-)
 from src.db.courses.courses import Course
 from src.db.landing_pages import LandingPage
 from src.db.org_invitations import OrgInvitation
 from src.db.organizations import Organization
-from src.db.paths import Path, PathEnrollment
 from src.db.usergroups import UserGroup
 from src.services.onboarding import hub, state
-from src.services.paths import paths
-from src.tests.services.test_library_query_batching import _statements
+from src.tests.fixtures.queries import _statements
 from src.tests.services.test_onboarding_service import _now_str, add_member, add_user, redis
-from src.tests.services.test_paths_service import _complete, _course, _path
 
 
 def _fresh_session(db) -> AsyncSession:
@@ -180,105 +166,3 @@ async def test_each_organization_keeps_its_own_signals(db, user_role):
 # ─── the learners of a path ──────────────────────────────────────────────────
 
 
-async def _exam(db, org, course, *, ungraded: bool = False) -> int:
-    """A 100 point assignment on the course's page, passed from 60 points."""
-    assignment = Assignment(
-        title="Exam", description="", due_date="", published=True, ungraded=ungraded, grading_type=GradingTypeEnum.PERCENTAGE,
-        pass_threshold_percentage=60, org_id=org.id, course_id=course.id, chapter_id=1, activity_id=course.id,
-        assignment_uuid=f"assignment_{course.id}", **_dates(),
-    )
-    db.add(assignment)
-    await db.commit()
-    db.add(AssignmentTask(
-        title="Q1", description="", hint="", assignment_type=AssignmentTaskTypeEnum.QUIZ, contents={}, max_grade_value=100,
-        assignment_id=assignment.id, org_id=org.id, course_id=course.id, chapter_id=1, activity_id=course.id,
-        assignment_task_uuid=f"assignmenttask_{course.id}", **_dates(),
-    ))
-    await db.commit()
-    return assignment.id
-
-
-async def _hand_in(db, assignment_id: int, user_id: int, status: Status, grade: int = 0) -> None:
-    db.add(AssignmentUserSubmission(
-        submission_status=status, grade=grade, user_id=user_id, assignment_id=assignment_id,
-        assignmentusersubmission_uuid=f"submission_{assignment_id}_{user_id}", **_dates(),
-    ))
-    await db.commit()
-
-
-async def _learners(db, path_uuid: str, user):
-    async with _fresh_session(db) as session:
-        with _statements(db) as seen:
-            learners = await paths.get_path_learners(None, path_uuid, user, session)
-        return {learner.user["id"]: learner for learner in learners}, len(seen)
-
-
-@pytest.fixture
-async def path_with_exams(db, org, admin_user):
-    """A path of two courses: one with a graded exam, one with an ungraded."""
-    first, second = await _course(db, org, 1), await _course(db, org, 2)
-    graded, handed_in = await _exam(db, org, first), await _exam(db, org, second, ungraded=True)
-    path = await _path(db, org, admin_user, [(first, True), (second, True)])
-    return path, (first, second), (graded, handed_in)
-
-
-async def _enroll(db, org, path, uid: int, courses=()):
-    await add_user(db, uid, f"u{uid}@x.com")
-    path_id = (await db.execute(select(Path.id).where(Path.path_uuid == path.path_uuid))).scalar_one()
-    db.add(PathEnrollment(path_id=path_id, user_id=uid, enrolled_at=_now_str()))
-    await db.commit()
-    for course in courses:
-        await _complete(db, org, course, uid)
-
-
-async def test_path_learners_queries_do_not_grow_with_learners(db, org, admin_user, path_with_exams):
-    path, courses, (graded, handed_in) = path_with_exams
-
-    async def learners(ids):
-        for uid in ids:
-            await _enroll(db, org, path, uid, courses)
-            await _hand_in(db, graded, uid, Status.GRADED, 80)
-            await _hand_in(db, handed_in, uid, Status.SUBMITTED)
-
-    await learners((50, 51))
-    two, two_queries = await _learners(db, path.path_uuid, admin_user)
-    await learners(range(52, 60))
-    ten, ten_queries = await _learners(db, path.path_uuid, admin_user)
-
-    assert (len(two), len(ten)) == (2, 10)
-    assert {learner.percent for learner in ten.values()} == {100}
-    assert ten_queries == two_queries
-
-
-async def test_each_learner_keeps_their_own_progress(db, org, admin_user, path_with_exams):
-    path, (first, second), (graded, handed_in) = path_with_exams
-    both = (first, second)
-    for uid, courses in ((50, ()), (51, both), (52, both), (53, both), (54, both), (55, (second,)), (56, ())):
-        await _enroll(db, org, path, uid, courses)
-    await _hand_in(db, graded, 52, Status.GRADED, 59)
-    await _hand_in(db, handed_in, 52, Status.PENDING)
-    await _hand_in(db, graded, 53, Status.SUBMITTED, 100)
-    await _hand_in(db, handed_in, 53, Status.SUBMITTED)
-    await _hand_in(db, graded, 54, Status.GRADED, 60)
-    await _hand_in(db, handed_in, 54, Status.LATE)
-    await _hand_in(db, handed_in, 55, Status.GRADED)
-    # Passed the exam, but never went through the course.
-    await _hand_in(db, graded, 56, Status.GRADED, 100)
-
-    learners, _ = await _learners(db, path.path_uuid, admin_user)
-
-    # Nothing done; done but nothing handed in; failed and not handed in; waiting
-    # for a grade; passed; only the second course; an exam without its course.
-    assert {uid: learner.courses_done for uid, learner in learners.items()} == {
-        50: 0, 51: 0, 52: 0, 53: 1, 54: 2, 55: 1, 56: 0,
-    }
-
-
-async def test_only_managers_list_the_learners(db, org, other_org, regular_user, path_with_exams):
-    path, _, _ = path_with_exams
-    chief = await add_user(db, 60, "chief@x.com")
-    await add_member(db, other_org.id, chief.id, 1)
-    for user in (regular_user, chief):
-        with pytest.raises(HTTPException) as refused:
-            await _learners(db, path.path_uuid, user)
-        assert refused.value.status_code == 403

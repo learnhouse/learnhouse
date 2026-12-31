@@ -16,7 +16,6 @@ from src.routers import monitoring
 from src.routers import nudges as nudges_router_module
 from src.routers import stream
 from src.routers import seo as seo_router_module
-from src.routers import landing as landing_router_module
 from src.routers import api_tokens
 from src.routers import mcp_oauth
 from src.routers import calendar as calendar_router_module
@@ -24,8 +23,6 @@ from src.routers import notifications as notifications_router_module
 from src.routers import moderation as moderation_router_module
 from src.routers import webhooks
 from src.routers.integrations import zapier as zapier_integration
-from src.routers.ai import ai, magicblocks, courseplanning, rag, images, quiz, assignment_gen, scenario, audio
-from src.routers.orgs import ai_credits
 from src.routers.orgs import custom_domains
 from src.routers.orgs import packs
 from src.routers.orgs import org_plan
@@ -33,10 +30,6 @@ from src.routers.orgs import member_panel as member_panel_router
 from src.routers.orgs import invitations as invitations_router
 from src.routers.orgs import plan_overview as plan_overview_router
 from src.routers.courses import chapters, courses, assignments, certifications
-from src.routers.folders import folders as folders_router_module
-from src.routers.paths import paths as paths_router_module
-from src.routers.messaging import messaging as messaging_router_module
-from src.routers.media import media as media_router_module
 from src.routers.courses import migration as migration_router_module
 from src.routers.courses import peer_review as peer_review_router_module
 from src.routers.communities import communities as communities_router_module
@@ -44,7 +37,6 @@ from src.routers.communities import discussions as discussions_router_module
 from src.routers.courses.activities import activities, blocks
 from src.routers.courses.activities import collab as activity_collab_router_module
 from src.routers.courses.activities import comments as activity_comments_router_module
-from src.routers.courses import contributions as contributions_router_module
 from src.routers import learner_notes as learner_notes_router_module
 from src.routers.courses import translations as course_translations_router_module
 from src.routers.podcasts import podcasts as podcasts_router_module
@@ -59,7 +51,7 @@ from src.security.api_token_utils import (
     require_authenticated_user_or_api_token,
     require_non_api_token_user,
 )
-from src.security.features_utils.plan_check import require_plan, require_plan_for_certifications, require_plan_for_community, require_plan_for_usergroups, require_plan_for_paths
+from src.security.features_utils.plan_check import require_plan, require_plan_for_certifications, require_plan_for_community, require_plan_for_usergroups
 
 
 v1_router = APIRouter(prefix="/api/v1")
@@ -144,12 +136,6 @@ v1_router.include_router(
     prefix="/orgs",
     tags=["orgs"],
     dependencies=[Depends(get_non_api_token_user)]
-)
-v1_router.include_router(
-    ai_credits.router,
-    prefix="/orgs",
-    tags=["ai-credits"],
-    dependencies=[Depends(require_authenticated_user)]
 )
 # Settings → Plan & usage (admins and maintainers, session users only).
 v1_router.include_router(
@@ -264,7 +250,6 @@ v1_router.include_router(
 )
 v1_router.include_router(search.router, prefix="/search", tags=["search"])
 v1_router.include_router(seo_router_module.router, prefix="/seo", tags=["seo"])
-v1_router.include_router(landing_router_module.router, prefix="/landing", tags=["landing"])
 # Peer review: registered before the assignments router. Its paths all carry a
 # literal "peer-review" segment and never match the /{assignment_uuid} routes,
 # but going first keeps it that way if a catch-all is ever added there.
@@ -304,7 +289,6 @@ v1_router.include_router(
     dependencies=[Depends(get_non_api_token_user)],
 )
 v1_router.include_router(activity_comments_router_module.router, prefix="/activities", tags=["activity-comments"])
-v1_router.include_router(contributions_router_module.router, prefix="/contributions", tags=["contributions"])
 # Private learner notes: session users only, every handler scoped to the caller.
 v1_router.include_router(
     learner_notes_router_module.router,
@@ -325,28 +309,6 @@ v1_router.include_router(
     prefix="/editor-variables",
     tags=["editor-variables"],
     dependencies=[Depends(require_authenticated_user)],
-)
-v1_router.include_router(
-    folders_router_module.router, prefix="/folders", tags=["folders"]
-)
-v1_router.include_router(
-    media_router_module.router, prefix="/media", tags=["media"]
-)
-# Certificate verification first, so /paths/certificates/... never reads as
-# a path uuid, and outside the plan gate (see the router module).
-v1_router.include_router(
-    paths_router_module.certificates_router, prefix="/paths", tags=["paths"]
-)
-v1_router.include_router(
-    paths_router_module.router,
-    prefix="/paths",
-    tags=["paths"],
-    dependencies=[Depends(require_plan_for_paths("pro", "Paths", feature="paths"))],
-)
-# Messaging gates itself per org (feature + membership) inside the service,
-# since most routes only name a conversation, message or agent.
-v1_router.include_router(
-    messaging_router_module.router, prefix="/messaging", tags=["messaging"]
 )
 # The signed-in user's notification inbox, push devices and push preferences.
 # Personal data only: every route needs a real session.
@@ -397,60 +359,6 @@ v1_router.include_router(
     trail.router,
     prefix="/trail",
     tags=["trail"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    ai.router,
-    prefix="/ai",
-    tags=["ai"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    magicblocks.router,
-    prefix="/ai",
-    tags=["ai", "magicblocks"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    courseplanning.router,
-    prefix="/ai",
-    tags=["ai", "courseplanning"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    rag.router,
-    prefix="/ai",
-    tags=["ai", "rag"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    images.router,
-    prefix="/ai",
-    tags=["ai", "images"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    audio.router,
-    prefix="/ai",
-    tags=["ai", "audio"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    quiz.router,
-    prefix="/ai",
-    tags=["ai", "quiz"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    assignment_gen.router,
-    prefix="/ai",
-    tags=["ai", "assignment-gen"],
-    dependencies=[Depends(require_authenticated_user)]
-)
-v1_router.include_router(
-    scenario.router,
-    prefix="/ai",
-    tags=["ai", "scenario"],
     dependencies=[Depends(require_authenticated_user)]
 )
 # Org analytics (dashboards, the browser beacon, settings, the per-student

@@ -7,6 +7,7 @@ matrix (tier × mode) including the admin-only autonomous downgrade.
 """
 
 from datetime import datetime
+from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException
@@ -54,6 +55,14 @@ def _spec(name, tier, *, bucket="courses", action=AccessAction.READ, execute=_ec
         execute=execute,
         **kw,
     )
+
+
+@pytest.fixture(autouse=True)
+def assistant_included():
+    """These calls come from the in-app assistant, which spends AI credits: AI
+    is off in this edition, and an MCP client never asks for it."""
+    with patch("src.security.features_utils.resolve.get_deployment_mode", return_value="ee"):
+        yield
 
 
 @pytest.fixture

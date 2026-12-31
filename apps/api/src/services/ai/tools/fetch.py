@@ -18,6 +18,7 @@ from typing import Any
 from fastapi import HTTPException
 from pydantic import BaseModel, Field
 
+from src.core.ee_hooks import is_ee_available
 from src.security.rbac import AccessAction
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolDenied, ToolSpec
@@ -96,13 +97,13 @@ async def _fetch(ctx: ToolContext, p: FetchParams):
     if kind in _VIA_PARENT:
         target = await _parent_uuid(ctx, kind, p.id)
         kind = _VIA_PARENT[kind]
-    if kind not in _READERS:
+    if kind not in _READERS or get_registry().get(_READERS[kind][0]) is None:
         raise HTTPException(
             status_code=400,
             detail=(
                 f"fetch cannot open '{p.id}'. It opens course_, chapter_, activity_, assignment_, "
-                "community_, discussion_, comment_, folder_, board_, playground, usergroup_, role_, "
-                "path_ and user_ ids; find one with search."
+                "community_, discussion_, comment_, usergroup_, role_ and user_ ids, and those of "
+                "other features this installation has; find one with search."
             ),
         )
     tool, arg, extra = _READERS[kind]
@@ -152,7 +153,8 @@ SPECS: list[ToolSpec] = [
         description=(
             "Open anything by its id (from search or any result) and get its readable text: a "
             "course or chapter outline, a page as Markdown, an assignment with its tasks, a "
-            "discussion with replies, a learning path with its courses, a member's profile. Returns {id, title, url, text, metadata}."
+            "discussion with replies, " + ("a learning path with its courses, " if is_ee_available() else "")
+            + "a member's profile. Returns {id, title, url, text, metadata}."
         ),
         params_model=FetchParams,
         tier=ActionTier.READ,

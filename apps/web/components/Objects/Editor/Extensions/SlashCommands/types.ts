@@ -16,6 +16,8 @@ export interface SlashCommandItem {
   requiredPlan?: PlanLevel
   /** Hidden when this AI switch is off in Settings > AI. */
   aiFeature?: AIFeatureKey
+  /** Listed right after this item id ('' = first); without it, last in its category. */
+  after?: string
 }
 
 export type SlashCommandCategory =

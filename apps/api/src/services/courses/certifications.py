@@ -875,8 +875,8 @@ async def check_course_completion_and_create_certificate(
     if is_complete:
         # A finished course can finish a learning path the learner follows.
         # Best-effort: it never fails the course completion itself.
-        from src.services.paths.paths import check_paths_for_completed_course
-        await check_paths_for_completed_course(request, user_id, course_id, db_session)
+        from src.core.ee_hooks import notify_ee_course_completed
+        await notify_ee_course_completed(request, user_id, course_id, db_session)
 
         # All activities completed, check if certification exists for this course
         statement = select(Certifications).where(Certifications.course_id == course_id)

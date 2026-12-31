@@ -21,7 +21,6 @@ from src.services.orgs.orgs import (
     get_org_join_mechanism,
     update_org,
     update_org_ai_config,
-    update_org_landing,
     update_org_seo_config,
     update_org_signup_mechanism,
     update_org_with_config_no_auth,
@@ -316,7 +315,7 @@ class TestUpdateOrg:
 
 class TestOrgConfigUpdates:
     @pytest.mark.asyncio
-    async def test_signup_mechanism_ai_landing_seo_and_join_mechanism_v2(
+    async def test_signup_mechanism_ai_seo_and_join_mechanism_v2(
         self, mock_request, db, org, admin_user
     ):
         await _make_org_config(
@@ -343,9 +342,6 @@ class TestOrgConfigUpdates:
             ai = await update_org_ai_config(
                 mock_request, True, org.id, admin_user, db, copilot_enabled=False
             )
-            landing = await update_org_landing(
-                mock_request, {"hero": "Hello"}, org.id, admin_user, db
-            )
             seo = await update_org_seo_config(
                 mock_request,
                 SeoOrgConfig(default_meta_description="SEO desc"),
@@ -362,11 +358,8 @@ class TestOrgConfigUpdates:
         )).scalars().first()
         assert signup == {"detail": "Signup mechanism updated"}
         assert ai == {"detail": "AI configuration updated"}
-        assert landing["detail"] == "Landing object updated" and landing["page"]["published"]
         assert seo == {"detail": "SEO configuration updated"}
         assert join_mechanism == "inviteOnly"
-        # Classic landing objects become the published builder home page.
-        assert "landing" not in stored.config["customization"]
         assert (
             stored.config["customization"]["seo"]["default_meta_description"]
             == "SEO desc"

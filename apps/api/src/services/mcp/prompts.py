@@ -13,6 +13,9 @@ from dataclasses import dataclass
 
 import mcp_types as types
 
+from src.core.ee_hooks import get_ee_module
+from src.services.courses.activities import content_nodes
+
 
 @dataclass(frozen=True)
 class PromptArg:
@@ -61,8 +64,9 @@ PROMPTS: dict[str, PromptDef] = {
                 "approval. Once I approve, write the whole course as one build_course spec: rich "
                 "pages (Markdown plus typed blocks: embeds, images with alt text, callouts, "
                 "flashcards, a quiz on every page, toggles for worked answers, and where they help "
-                "timelines, tabs, columns, charts, checklists, key takeaways and now and then an "
-                "interactive block such as sort, sequence, fill_gaps or myth_fact) and a graded "
+                "timelines, tabs, columns, charts, checklists and key takeaways"
+                + content_nodes.mention(", and now and then an interactive block: {names}")
+                + ") and a graded "
                 "assignment per chapter. Run it with dry_run=true, fix any problem, then build it "
                 "with an idempotency_key. Run score_course and fix the top issues. Keep it as a "
                 "draft and finish with the editor link, so I can review and publish it."
@@ -123,8 +127,9 @@ PROMPTS: dict[str, PromptDef] = {
                 "Run score_course (check_links=true) and read the outline with get_course. Show me the "
                 "score, the weakest areas and a short plan of fixes, and wait for my go-ahead. Then fix "
                 "them with the smallest changes: edit_activity_content for text, add_blocks for quizzes, "
-                "flashcards, interactive blocks (sort, sequence, fill_gaps, myth_fact, ...), callouts or "
-                "images with alt text, move_course_items for order. Never delete "
+                "flashcards, "
+                + content_nodes.mention("interactive blocks ({names}), ")
+                + "callouts or images with alt text, move_course_items for order. Never delete "
                 "content without asking. Score again and report the before and after."
             ),
         ),
@@ -141,9 +146,9 @@ PROMPTS: dict[str, PromptDef] = {
             template=(
                 "Add assessments to the LearnHouse course '{course}' ({style}).\n\n"
                 "Read learnhouse://guide/assessments, the outline (get_course) and each page as Markdown. "
-                "Propose for each page one quiz, flashcard set or interactive block (sort, sequence, "
-                "match_pairs, fill_gaps, myth_fact, speed_round, estimate, spot_mistake, venn, word_guess, "
-                "confidence_check, property_grid, reflection) that checks its "
+                "Propose for each page one quiz or flashcard set"
+                + content_nodes.mention(", or an interactive block ({names}),")
+                + " that checks its "
                 "key ideas, and for each "
                 "chapter one graded assignment (tasks with answer keys, points, auto_grading when possible). "
                 "After I agree, add the page checks with add_blocks and the assignments with build_course "
@@ -259,27 +264,6 @@ PROMPTS: dict[str, PromptDef] = {
             ),
         ),
         PromptDef(
-            name="build_learning_path",
-            title="Build a learning path",
-            description="Pick and order existing courses into a learning path with a certificate.",
-            needs=("courses", "create"),
-            writes=True,
-            feature="paths",
-            args=(
-                PromptArg("goal", "What learners should be able to do at the end", required=True),
-                PromptArg("audience", "Who the path is for, and their level"),
-            ),
-            template=(
-                "Build a LearnHouse learning path. Goal: {goal}. Audience: {audience}.\n\n"
-                "Call get_context, then look at the courses with list_courses and search, and at "
-                "existing paths with list_paths so you do not duplicate one. Propose a path name, "
-                "a one-line description, the courses in order (marking which are required and "
-                "which are electives) and whether it should award a certificate; say which "
-                "topics no course covers yet. Wait for my approval, then create it with one "
-                "create_path call. Keep it as a draft and finish with its editor link."
-            ),
-        ),
-        PromptDef(
             name="community_digest",
             title="Community digest",
             description="Summarize what is happening in a community: active topics, open questions and who needs an answer.",
@@ -296,6 +280,10 @@ PROMPTS: dict[str, PromptDef] = {
         ),
     )
 }
+
+# Prompts of features outside core.
+_extra = get_ee_module("ee.services.mcp_extension")
+PROMPTS.update({p.name: p for p in (_extra.prompts() if _extra else ())})
 
 
 # Argument kinds completed from fixed lists rather than the org's content.

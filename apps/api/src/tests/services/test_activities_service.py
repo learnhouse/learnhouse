@@ -458,21 +458,6 @@ class TestIndexing:
             )
         mock_index.assert_called_once_with(activity.id)
 
-    @pytest.mark.asyncio
-    async def test_scheduling_failure_does_not_fail_the_save(
-        self, mock_request, db, org, course, chapter, activity, admin_user, rag_dispatch
-    ):
-        rag_dispatch.side_effect = RuntimeError("redis down")
-        with patch(
-            "src.services.courses.activities.activities.check_resource_access",
-            new_callable=AsyncMock,
-        ):
-            result = await update_activity(
-                mock_request, ActivityUpdate(name="Still saved"), activity.activity_uuid, admin_user, db
-            )
-        assert result.name == "Still saved"
-        rag_dispatch.assert_called_once()
-
 
 # ---------------------------------------------------------------------------
 # get_activities

@@ -5,8 +5,8 @@
  that added it is gone, or the page came from another install. The editor
  throws away a document holding a node type its schema lacks, so each such
  type gets a stand-in: it keeps every attribute exactly as stored, shows
- nothing, and is never offered for new content. Mirrors KEPT in
- apps/api/src/services/courses/activities/content_nodes.py.
+ nothing, and is never offered for new content. The API keeps the
+ same content: apps/api/src/services/courses/activities/content_nodes.py.
 */
 import { Node } from '@tiptap/core'
 import type { AnyExtension } from '@tiptap/core'
@@ -14,6 +14,23 @@ import type { AnyExtension } from '@tiptap/core'
 export const KEPT_NODES: Record<string, readonly string[]> = {
   diagram: ['title', 'data'],
   scene3d: ['title', 'data'],
+  blockLibrary: ['resourceUuid', 'resourceType', 'snapshot', 'display'],
+  expCodeLock: ['blockId', 'title', 'story', 'clues', 'reward'],
+  expConfidence: ['blockId', 'title', 'questions'],
+  expEstimate: ['blockId', 'question', 'min', 'max', 'step', 'answer', 'unit', 'tolerancePct', 'explanation'],
+  expGaps: ['blockId', 'title', 'text', 'mode', 'caseSensitive'],
+  expHotspot: ['blockId', 'title', 'instructions', 'imageUrl', 'spots', 'mode'],
+  expLabel: ['blockId', 'title', 'instructions', 'imageUrl', 'pins', 'distractors'],
+  expMatch: ['blockId', 'title', 'instructions', 'pairs', 'mode'],
+  expMatrix: ['blockId', 'title', 'instructions', 'rows', 'columns', 'cells', 'mode'],
+  expMythFact: ['blockId', 'title', 'statements', 'labels'],
+  expReflect: ['blockId', 'title', 'prompt', 'guidingQuestions', 'minWords', 'modelAnswer', 'checklist'],
+  expSequence: ['blockId', 'title', 'instructions', 'items', 'variant'],
+  expSort: ['blockId', 'title', 'instructions', 'categories', 'items', 'shuffle'],
+  expSpeedRound: ['blockId', 'title', 'questions', 'secondsPerQuestion', 'lives'],
+  expSpotMistake: ['blockId', 'title', 'instructions', 'segments', 'kind'],
+  expVenn: ['blockId', 'title', 'instructions', 'sets', 'items', 'showNeither'],
+  expWordGuess: ['blockId', 'title', 'words', 'maxGuesses'],
 }
 
 const readAttrs = (el: HTMLElement): Record<string, unknown> => {

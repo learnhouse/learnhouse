@@ -11,7 +11,7 @@ import { badgeText } from '@/lib/notifications/format'
 import { useNotificationCounts, useNotificationsLive } from '@/lib/notifications/store'
 import { useNotificationSession } from './useNotificationSession'
 import { useNotificationToasts } from './NotificationToasts'
-import { useMessaging, useMessagingEnabled } from '@components/Messaging/MessagingProvider'
+import { useMessaging, useMessagingEnabled } from '@ee/components/Messaging/MessagingProvider'
 
 // The dropdown (list, rows, menus) loads on first open.
 const NotificationPopover = dynamic(() => import('./NotificationPopover'), {

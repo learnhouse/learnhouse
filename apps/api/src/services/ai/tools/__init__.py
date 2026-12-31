@@ -90,7 +90,8 @@ class ToolModule:
 
 # Built-in tools, in listing order. "core" (orientation, lookup and reading
 # what you found) is always on, so any narrowed set can still find its way.
-# Courses, assignments, learners, users and the library are on every plan.
+# Courses, assignments, learners and users are on every plan. The Enterprise
+# Edition adds more (library, learning paths, landing pages, boards...).
 TOOL_MODULES: tuple[ToolModule, ...] = (
     ToolModule("discovery", "core"),
     ToolModule("fetch", "core"),
@@ -111,9 +112,6 @@ TOOL_MODULES: tuple[ToolModule, ...] = (
     ToolModule("learners", "teaching"),
     ToolModule("course_stats", "teaching"),
     ToolModule("enrollments", "teaching"),
-    ToolModule("contributions", "teaching"),
-    ToolModule("paths", "paths", "paths"),
-    ToolModule("library", "library"),
     ToolModule("podcasts", "library", "podcasts"),
     ToolModule("communities", "communities", "communities"),
     ToolModule("users", "people"),
@@ -122,18 +120,13 @@ TOOL_MODULES: tuple[ToolModule, ...] = (
     ToolModule("roles", "people", "roles"),
     ToolModule("org", "org"),
     ToolModule("seo", "org"),
-    # The landing page builder: read, design and publish org pages.
-    ToolModule("landing", "landing"),
     # Course building for outside assistants (MCP only): one-call builds,
     # typed blocks, imports and the quality loop.
     ToolModule("course_build", "build", mcp_only=True),
     ToolModule("course_import", "build", mcp_only=True),
     ToolModule("course_quality", "build", mcp_only=True),
-    # Feature coverage (opt-in toolsets, see OPT_IN_TOOLSETS): podcasts are
-    # in "library" above, webhooks/integrations, AI credits and signup
-    # fields. Boards (and their drawing tools) come from EE.
+    # Feature coverage (opt-in toolsets, see OPT_IN_TOOLSETS).
     ToolModule("webhooks", "integrations", "webhooks"),
-    ToolModule("ai_credits", "org"),
     ToolModule("signup_fields", "people"),
     # The caller's own notifications (signed-in only) and the org's routing
     # of admin notifications.

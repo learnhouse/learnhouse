@@ -1,6 +1,6 @@
 from typing import Any, List, Optional, Sequence
 from fastapi import Request
-from sqlalchemy import ColumnElement, func, true as sa_true
+from sqlalchemy import ColumnElement, false as sa_false, func, true as sa_true
 from sqlmodel import select, or_, and_
 from sqlmodel.ext.asyncio.session import AsyncSession
 from pydantic import BaseModel, ConfigDict
@@ -32,8 +32,6 @@ from src.services.communities.communities import (
     can_read_all_communities,
     community_read,
 )
-from src.services.folders.folders import accessible_folder_ids_select
-from src.services.media.media_access import load_folder_tree, viewer_folder_grants
 from src.services.podcasts.podcasts import accessible_podcast_ids_query
 from src.services.courses.activities.video_thumbnails import thumbnail_filename
 
@@ -332,30 +330,36 @@ async def search_across_org(
             db_session, activities_q, page, limit
         )
 
+    from src.core.ee_hooks import get_ee_module
+
     # ── Folders ──────────────────────────────────────────────────────────────
+    library = get_ee_module("ee.services.folders.folders")  # The library is EE-only
+    media_access = get_ee_module("ee.services.media.media_access")
     folders_q = (
         select(Folder)
         .where(Folder.org_id == org.id)
         .where(_ilike_terms([Folder.name, Folder.description], patterns))
         .order_by(Folder.name, Folder.id)
     )
-    if only_public or (
+    if library is None or media_access is None:
+        folders_q = folders_q.where(sa_false())
+    elif only_public or (
         is_token and not token_has_right(current_user, "folders", "action_read")
     ):
         folders_q = folders_q.where(Folder.public == sa_true())
         # A folder's rules reach everything below it: a public folder inside a
         # private one is private.
-        hidden_folders = (await load_folder_tree(db_session, org.id)).private_ids()
+        hidden_folders = (await media_access.load_folder_tree(db_session, org.id)).private_ids()
         if hidden_folders:
             folders_q = folders_q.where(Folder.id.not_in(hidden_folders))  # type: ignore[union-attr]
     elif not is_token and not await is_org_admin(acting_user_id, org.id, db_session):
         # Same visibility as the folder listing: UserGroup-restricted folders
         # only for members of a linked group (or active authors).
         folders_q = folders_q.where(
-            Folder.id.in_(accessible_folder_ids_select(org.id, acting_user_id))  # type: ignore[union-attr]
+            Folder.id.in_(library.accessible_folder_ids_select(org.id, acting_user_id))  # type: ignore[union-attr]
         )
-        groups, authored_folders = await viewer_folder_grants(db_session, acting_user_id)
-        hidden_folders = (await load_folder_tree(db_session, org.id)).blocked_ids(groups, authored_folders)
+        groups, authored_folders = await media_access.viewer_folder_grants(db_session, acting_user_id)
+        hidden_folders = (await media_access.load_folder_tree(db_session, org.id)).blocked_ids(groups, authored_folders)
         if hidden_folders:
             folders_q = folders_q.where(Folder.id.not_in(hidden_folders))  # type: ignore[union-attr]
     folders, total_folders = await _paginate_and_count(
@@ -490,7 +494,6 @@ async def search_across_org(
     ]
 
     # Plays are an EE feature; without EE there are none to search.
-    from src.core.ee_hooks import get_ee_module
 
     playground_search = get_ee_module("ee.services.playgrounds.search")
     playground_reads: list = []

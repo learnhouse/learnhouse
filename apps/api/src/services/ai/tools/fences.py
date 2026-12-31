@@ -340,7 +340,7 @@ def _flipcards(body: str, inline: Callable[[str], list[dict]]) -> dict:
     for line in _lines(body):
         setting = _SETTING.match(line)
         key = setting.group(1).lower() if setting else None
-        # Deck settings (Experiences flashcards). A "Front :: Back" line
+        # Deck settings (a study deck). A "Front :: Back" line
         # stays a card, so a card named "Title :: ..." reads as before.
         if key in DECK_SETTINGS and "::" not in line:
             value = setting.group(2).strip()

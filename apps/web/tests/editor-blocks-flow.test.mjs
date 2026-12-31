@@ -25,7 +25,7 @@ import {
 } from "../components/Objects/Editor/Extensions/Scenarios/scenarioModel.ts";
 import { branchRole, sameRules } from "../components/Objects/Editor/Extensions/Dynamic/conditionalBranch.ts";
 import { describeRules, negateRules, parseRules, stringifyRules } from "../components/Objects/Editor/Extensions/Dynamic/dynamicRules.ts";
-import { buildMagicDocument, classifyMagicError, MAGIC_CREDIT_COST } from "../components/Objects/Editor/Extensions/MagicBlocks/magicModel.ts";
+import { buildMagicDocument } from "../components/Objects/Editor/Extensions/MagicBlocks/magicDocument.ts";
 
 const fixtures = JSON.parse(readFileSync(new URL("./fixtures/editor-blocks/db-flow-blocks.json", import.meta.url), "utf8"));
 const realNodes = (type) => fixtures.flatMap((f) => f.nodes.filter((n) => n.type === type));
@@ -262,22 +262,5 @@ describe("magic block", () => {
     expect(doc).toContain("<div>Hi</div>");
     expect(doc).toContain("Content-Security-Policy");
     expect(doc).not.toContain("```");
-  });
-
-  test("API errors map to the explanations the block shows", () => {
-    expect(classifyMagicError("AI credit limit reached. You have used all 500 credits.").kind).toBe("credits");
-    expect(classifyMagicError("Too many AI requests. Please slow down.").kind).toBe("rate");
-    expect(classifyMagicError("Maximum iterations (6) reached").kind).toBe("limit");
-    expect(classifyMagicError("AI is not enabled for this organization").kind).toBe("disabled");
-    expect(classifyMagicError("AI credit store temporarily unavailable. Please retry.").kind).toBe("other");
-    expect(classifyMagicError("stopped: the generation ended before it finished").kind).toBe("stopped");
-    expect(classifyMagicError("HTTP error 500").kind).toBe("other");
-  });
-
-  test("the fallback credit cost mirrors the published price", () => {
-    // The UI reads the price from GET /ai-credits/prices; MAGIC_CREDIT_COST is
-    // only the fallback before that loads, so it must match pricing.FEATURES.
-    const pricing = readFileSync(new URL("../../api/src/services/ai/pricing.py", import.meta.url), "utf8");
-    expect(pricing).toMatch(new RegExp(`_f\\("magic_block", "[^"]+", ${MAGIC_CREDIT_COST},`));
   });
 });

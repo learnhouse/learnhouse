@@ -2,60 +2,11 @@
 
 import copy
 
-from src.services.ai.rag.sources import dynamic
 from src.services.courses.translations import content as c
 from src.tests.services.editor_plus_fixtures import plus_page
 
 
 # ─── RAG ─────────────────────────────────────────────────────────────────────
-
-
-def test_rag_text_of_every_new_block():
-    text = dynamic.extract_text_from_prosemirror(plus_page())
-    for expected in (
-        "## Photosynthesis",
-        "Energy is $E=mc^2$ here.",
-        "Team progress\nTask | Status | Progress\nWrite | Done | 75",
-        "Remember\nLight is energy.",
-        "Light\nLight reactions.\nDark\nCalvin cycle.",
-        "Plants\nAnimals",
-        "Why green?\nReflection.",
-        "Step 1 Absorb\nLight hits.",
-        "Remember this\n- Plants make sugar.",
-        "- Read\n- Practice Twice",
-        "A leaf. Green leaf\nChloroplast",
-        "Image comparison: Summer: Green tree / Autumn",
-        "Chart: Growth\nHeight: Low 4, High 15.5\nWidth: Low 1, High 2",
-        "92% Completion: of learners\n~4.8 Rating",
-        "File: Worksheet. Print it.",
-        "> It clicked.\n— Sam, Designer",
-        "Explanation: Chlorophyll reflects green light.",
-        "Quiz question: Name the green pigment.\nExplanation: It absorbs red and blue.",
-        "Quiz question: How many CO2 per glucose?",
-    ):
-        assert expected in text, expected
-    # Never the answer key of typed questions, nor the table of contents.
-    assert not any("- chlorophyll" in line or line.strip() == "chlorophyll" for line in text.splitlines())
-    assert "42" not in text and "On this page" not in text
-    assert "6" not in text.split("How many CO2 per glucose?")[1]
-
-
-def test_rag_edge_cases_of_new_blocks():
-    text = dynamic.extract_text_from_prosemirror({"type": "doc", "content": [
-        {"type": "paragraph", "content": [{"type": "inlineMath", "attrs": {}}]},
-        {"type": "toggleBlock", "attrs": {}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "body"}]}]},
-        {"type": "callout", "attrs": {"type": "info"}, "content": [{"type": "paragraph", "content": [{"type": "text", "text": "plain"}]}]},
-        {"type": "tabItem", "attrs": {}, "content": []},
-        {"type": "quoteBlock", "attrs": {}, "content": []},
-        {"type": "gallery", "attrs": {"images": ["x", {}]}},
-        {"type": "imageCompare", "attrs": {"before": "x"}},
-        {"type": "chart", "attrs": {"data": {"labels": ["a", "b"], "series": ["x", {"values": "bad"}]}}},
-        {"type": "chart", "attrs": {"title": "Only names", "data": {"series": [{"name": "s", "values": []}]}}},
-        {"type": "statHighlights", "attrs": {"items": ["x", {"value": 3, "label": "Things"}, {"label": "No value"}]}},
-        {"type": "fileCard", "attrs": {}},
-        {"type": "taskItem", "content": [{"type": "paragraph"}]},
-    ]})
-    assert text.splitlines() == ["body", "plain", "a, b", "Chart: Only names", "s", "3 Things", "No value"]
 
 
 # ─── translations ────────────────────────────────────────────────────────────

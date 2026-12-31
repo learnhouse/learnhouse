@@ -57,7 +57,7 @@ export interface LearnHouseClient extends HttpCore {
   readonly assignments: ReturnType<typeof createAssignmentsResource>
   /** Course completion certificates: the learner's own, and verification. */
   readonly certificates: ReturnType<typeof createCertificatesResource>
-  /** Learning paths: browse, enroll, leave, path certificates. */
+  /** Learning paths: browse, enroll, leave, path certificates (Enterprise). */
   readonly paths: ReturnType<typeof createPathsResource>
   /** Community forums. */
   readonly communities: ReturnType<typeof createCommunitiesResource>

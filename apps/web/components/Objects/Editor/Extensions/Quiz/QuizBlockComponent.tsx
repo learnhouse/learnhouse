@@ -7,7 +7,7 @@ import { compactSettings, normalizeQuestions, normalizeSettings, type QuizQuesti
 import { QuizEditor } from './QuizEditor'
 import { QuizPlayer } from './QuizPlayer'
 
-const AIQuizGeneratorModal = dynamic(() => import('@components/Objects/AI/AIQuizGeneratorModal'), { ssr: false })
+const AIQuizGeneratorModal = dynamic(() => import('@ee/components/Objects/AI/AIQuizGeneratorModal'), { ssr: false })
 
 /*
  Quiz block (blockQuiz). Authors get the inline editor (QuizEditor), learners

@@ -23,7 +23,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from config.config import LearnHouseConfig, get_learnhouse_config
 from src.core.version import get_learnhouse_version
-from src.core.ee_hooks import register_ee_middlewares
+from src.core.ee_hooks import get_ee_module, register_ee_middlewares
 from src.core.events.events import shutdown_app, startup_app
 from src.core.middleware.body_size import RequestBodySizeLimitMiddleware
 from src.core.middleware.bearer_cors import BearerCORSMiddleware, bearer_cors_enabled
@@ -31,7 +31,6 @@ from src.core.middleware.cors import configure_cors
 from src.core.routing_perf import install_router_prefix_short_circuit
 from src.security.csrf import CSRFProtectionMiddleware
 from src.router import v1_router
-from src.services.ai.llm.errors import is_provider_unavailable, is_quota_error
 from src.routers.content_files import router as content_files_router
 from src.routers.local_content import router as local_content_router
 
@@ -120,12 +119,15 @@ def _before_send(event, hint):
     # an operational state, logged as a warning where we handle it. The SDK
     # integrations capture it on their own as well, once per attempt.
     exc_info = hint.get("exc_info")
-    if exc_info and is_quota_error(exc_info[1]):
+    ai_errors = get_ee_module("ee.services.ai.llm.errors") if exc_info else None
+    if ai_errors is None:
+        return event
+    if ai_errors.is_quota_error(exc_info[1]):
         return None
     # A provider outage (5xx) as an SDK integration saw it: one event per
     # attempt, retried ones included. Where we handle it, the final failure is
     # logged once on its own.
-    if exc_info and is_provider_unavailable(exc_info[1]) and _captured_by_ai_sdk(event):
+    if ai_errors.is_provider_unavailable(exc_info[1]) and _captured_by_ai_sdk(event):
         return None
     return event
 
@@ -193,9 +195,9 @@ app.add_middleware(
 )
 app.add_middleware(CSRFProtectionMiddleware)
 # Inside CORS: adds X-AI-Credits-Used to AI responses (credits that request charged).
-from src.core.middleware.ai_credits import AICreditsHeaderMiddleware  # noqa: E402
-
-app.add_middleware(AICreditsHeaderMiddleware)
+_ai_credits = get_ee_module("ee.middleware.ai_credits")
+if _ai_credits is not None:
+    app.add_middleware(_ai_credits.AICreditsHeaderMiddleware)
 # Platform support sessions (impersonation): refuses what an impersonated
 # request may never do before any route runs, inside CORS so the 403 is readable.
 from src.security.impersonation import ImpersonationGateMiddleware, install_orm_scope  # noqa: E402

@@ -1051,3 +1051,24 @@ class TestDiscussionsService:
         assert pin_orphan_exc.value.status_code == 404
         assert lock_orphan_exc.value.status_code == 404
         assert delete_orphan_exc.value.status_code == 404
+
+
+class TestCreateForACourse:
+    async def test_the_course_must_exist_in_the_org_and_be_editable(
+        self, db, org, other_org, admin_user, mock_request, bypass_rbac, bypass_webhooks
+    ):
+        ours = await _make_course(db, org)
+        theirs = await _make_course(db, other_org, id=902, course_uuid="course_theirs")
+        checked = AsyncMock()
+        with patch("src.services.communities.communities.check_resource_access", checked):
+            made = await create_community(
+                mock_request, org.id, CommunityCreate(name="Linked", public=True, course_id=ours.id), admin_user, db
+            )
+            assert made.course_id == ours.id
+            assert checked.await_args.args[3] == ours.course_uuid
+            for course_id in (theirs.id, 999):
+                with pytest.raises(HTTPException) as missing:
+                    await create_community(
+                        mock_request, org.id, CommunityCreate(name="No", public=True, course_id=course_id), admin_user, db
+                    )
+                assert missing.value.status_code == 404

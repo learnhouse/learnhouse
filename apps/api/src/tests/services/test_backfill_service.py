@@ -70,32 +70,6 @@ async def test_hls_job_queues_only_unstarted_videos_up_to_the_cap(monkeypatch, d
     assert len(queued) == 1
 
 
-async def test_chapters_job_caps_and_counts(monkeypatch):
-    import src.services.utils.chapter_jobs as chapter_jobs
-
-    async def _targets():
-        return ["a", "b", "c"]
-
-    async def _generate(uuid):
-        return uuid != "b"
-
-    monkeypatch.setattr(chapter_jobs, "backfill_targets", _targets)
-    monkeypatch.setattr(chapter_jobs, "generate_activity_chapters", _generate)
-    assert await jobs._chapters() == {"ready": 2, "failed": 1, "deferred": 0}
-    monkeypatch.setenv("LEARNHOUSE_BACKFILL_CHAPTERS_LIMIT", "1")
-    assert await jobs._chapters() == {"ready": 1, "failed": 0, "deferred": 2}
-
-
-async def test_index_job_reports_the_sweep(monkeypatch):
-    import src.services.ai.rag.scheduler as rag
-
-    async def _run_once():
-        return rag.SweepResult(activities=3, courses=1, deferred=7)
-
-    monkeypatch.setattr(rag, "run_once", _run_once)
-    assert await jobs._index() == {"queued": 4, "deferred": 7}
-
-
 def test_env_limit_parsing(monkeypatch):
     monkeypatch.setenv("X_LIMIT", "bad")
     assert jobs._env_limit("X_LIMIT", 5) == 5
@@ -120,7 +94,7 @@ async def test_run_all_isolates_failures_and_honours_filters(monkeypatch):
     async def boom():
         raise RuntimeError("down")
 
-    monkeypatch.setattr(jobs, "JOBS", (
+    monkeypatch.setattr(jobs, "CORE_JOBS", (
         jobs.BackfillJob("first", "", boom),
         jobs.BackfillJob("second", "", ok),
         jobs.BackfillJob("off", "", ok, enabled=lambda: False),
@@ -132,7 +106,7 @@ async def test_run_all_isolates_failures_and_honours_filters(monkeypatch):
 
 
 def test_registry_lists_the_content_backfills():
-    assert [job.name for job in jobs.JOBS] == ["hls", "index", "chapters", "removed"]
+    assert [job.name for job in jobs.all_jobs()] == ["hls", "removed"]
 
 
 # --- scheduler ---------------------------------------------------------------

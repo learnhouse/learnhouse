@@ -24,7 +24,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.user_organizations import UserOrganization
 from src.db.usergroup_user import UserGroupUser
 from src.db.usergroups import UserGroup
-from src.services.usergroups.common import ancestor_ids, aware, group_settings, utcnow
+from src.services.usergroups.common import advanced_groups, aware, group_settings, utcnow
 
 logger = logging.getLogger(__name__)
 
@@ -141,44 +141,18 @@ async def remove_sources(
     return "kept"
 
 
-async def child_ids(db: AsyncSession, group: UserGroup) -> list[int]:
-    return list((await db.execute(
-        select(UserGroup.id).where(UserGroup.parent_id == group.id, UserGroup.org_id == group.org_id)
-    )).scalars().all())
-
-
 async def recompute_inherited(db: AsyncSession, group: UserGroup) -> tuple[set[int], set[int]]:
     """Make ``inherited`` match the members of the group's sub-groups.
     Returns (added, removed) user ids. Does not commit."""
-    children = await child_ids(db, group)
-    desired: set[int] = set()
-    if children:
-        desired = set((await db.execute(
-            select(UserGroupUser.user_id).where(UserGroupUser.usergroup_id.in_(children))  # type: ignore[attr-defined]
-        )).scalars().all())
-    rows = await rows_for(db, group.id)
-    added: set[int] = set()
-    removed: set[int] = set()
-    for uid in desired:
-        result = await add_source(db, group, uid, "inherited", row=rows.get(uid), lookup=False)
-        if result == "added":
-            added.add(uid)
-    for uid, row in rows.items():
-        if uid not in desired and "inherited" in sources_of(row):
-            if await remove_sources(db, group, uid, ["inherited"], row=row, lookup=False) == "removed":
-                removed.add(uid)
-    return added, removed
+    advanced = advanced_groups()
+    return await advanced.recompute_inherited(db, group) if advanced is not None else (set(), set())
 
 
 async def refresh_ancestors(db: AsyncSession, group: UserGroup) -> None:
-    """Recompute inherited membership for every parent, nearest first, and
-    commit."""
-    for parent_id in await ancestor_ids(db, group):
-        parent = await db.get(UserGroup, parent_id)
-        if parent is None:
-            break
-        await db.flush()
-        await recompute_inherited(db, parent)
+    """Recompute inherited membership for every parent, and commit."""
+    advanced = advanced_groups()
+    if advanced is not None:
+        await advanced.refresh_ancestors(db, group)
     await db.commit()
 
 

@@ -29,7 +29,7 @@ const { createTableNodes } = await import("../components/Objects/Editor/Extensio
 const { createLayoutNodes } = await import("../components/Objects/Editor/Extensions/Plus/layout/layoutNodes.ts");
 // Editor Plus media and data blocks (gallery, image compare, chart, stats, file card, quote).
 const { createMediaNodes } = await import("../components/Objects/Editor/Extensions/Plus/media/mediaNodes.ts");
-// Stand-ins for blocks an optional edition adds (diagrams, 3D scenes): pages
+// Stand-ins for blocks an optional edition adds (diagrams, exercises...): pages
 // holding them must load and keep them where that edition is not installed.
 const { keptNodes } = await import("../components/Objects/Editor/Extensions/Plus/keptNodes.ts");
 // Editor Plus block upgrades (button group, inline math, text alignment).
@@ -52,15 +52,9 @@ const ext = (path) => import(`../components/Objects/Editor/Extensions/${path}`).
 const BLOCK_EXTENSIONS = await Promise.all([
   "Callout/Callout", "Callout/Info/InfoCallout", "Callout/Warning/WarningCallout", "Image/ImageBlock",
   "Video/VideoBlock", "Audio/AudioBlock", "MathEquation/MathEquationBlock", "PDF/PDFBlock", "H5P/H5PBlock",
-  "Library/LibraryBlock", "Quiz/QuizBlock", "EmbedObjects/EmbedObjects", "Badges/Badges", "Buttons/Buttons",
+  "Quiz/QuizBlock", "EmbedObjects/EmbedObjects", "Badges/Badges", "Buttons/Buttons",
   "Users/UserBlock", "WebPreview/WebPreview", "Flipcard/Flipcard", "Flipcard/FlipcardGrid", "Scenarios/Scenarios",
   "CodePlayground/CodePlayground", "MagicBlocks/MagicBlock", "Dynamic/ConditionalBlock", "Dynamic/DynamicVariable",
-  // Experiences family (same list as Extensions/Experiences/extensions.ts).
-  "Experiences/Sort/Sort", "Experiences/Sequence/Sequence", "Experiences/Match/Match", "Experiences/Hotspot/Hotspot",
-  "Experiences/Gaps/Gaps", "Experiences/MythFact/MythFact", "Experiences/SpeedRound/SpeedRound",
-  "Experiences/Estimate/Estimate", "Experiences/SpotMistake/SpotMistake", "Experiences/CodeLock/CodeLock",
-  "Experiences/Venn/Venn", "Experiences/Label/Label", "Experiences/WordGuess/WordGuess",
-  "Experiences/Confidence/Confidence", "Experiences/Matrix/Matrix", "Experiences/Reflect/Reflect",
 ].map(ext));
 
 // Same schema-defining extensions as Editor.tsx (plugins-only ones left out)

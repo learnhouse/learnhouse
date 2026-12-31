@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.ee_hooks import is_ee_available
 from src.db.communities.communities import Community
 from src.db.communities.discussions import Discussion
 from src.db.courses.activities import Activity, ActivityLockType
@@ -22,7 +23,7 @@ from src.db.users import AnonymousUser, APITokenUser, PublicUser
 from src.security.api_token_utils import require_token_right
 from src.security.org_auth import require_org_role_permission
 from src.security.rbac import AccessAction, AccessContext, check_resource_access
-from src.services.seo.slugs import find_resource, resource_spec, set_slug
+from src.services.seo.slugs import find_resource, resource_available, resource_spec, set_slug
 
 # Hard cap per sitemap section; the protocol allows 50,000 URLs per file.
 SITEMAP_MAX_ITEMS = 10000
@@ -62,13 +63,18 @@ async def org_seo_config(db_session: AsyncSession, org_id: int) -> dict:
     return seo if isinstance(seo, dict) else {}
 
 
+def _paths():
+    """The learning paths service. Only reached for a path that resolved."""
+    import importlib
+
+    return importlib.import_module("ee.services.paths.paths")
+
+
 async def _can_read(request: Request, db_session: AsyncSession, current_user, resource_type: str, resource: Any) -> bool:
     """Whether the caller may read a resource that isn't openly public."""
     if resource_type == "path":
-        from src.services.paths.paths import _require_view
-
         try:
-            await _require_view(resource, current_user, db_session)
+            await _paths()._require_view(resource, current_user, db_session)
         except HTTPException:
             return False
         return True
@@ -141,9 +147,7 @@ async def _load_by_uuid(db_session: AsyncSession, resource_type: str, resource_u
 async def require_edit(request: Request, db_session: AsyncSession, current_user, resource_type: str, resource: Any) -> None:
     """403 unless the caller may edit ``resource``."""
     if resource_type == "path":
-        from src.services.paths.paths import _require_manage
-
-        await _require_manage(current_user, resource.org_id, db_session, "action_update")
+        await _paths()._require_manage(current_user, resource.org_id, db_session, "action_update")
         return
     await check_resource_access(
         request, db_session, current_user,
@@ -411,7 +415,7 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
             .order_by(Path.id)
             .limit(SITEMAP_MAX_ITEMS)
         )
-    ).scalars().all() if feature_indexable(seo_config, "paths") else []
+    ).scalars().all() if resource_available("path") and feature_indexable(seo_config, "paths") else []
     result["paths"] = [_entry("path", p, p.thumbnail_image) for p in paths if not _noindexed(p.seo)]
 
     podcasts = (
@@ -469,10 +473,10 @@ async def sitemap_data(db_session: AsyncSession, org_slug: str, request: Optiona
             .order_by(Folder.id)
             .limit(SITEMAP_MAX_ITEMS)
         )
-    ).scalars().all() if feature_indexable(seo_config, "library") else []
+    ).scalars().all() if resource_available("folder") and feature_indexable(seo_config, "library") else []
     result["folders"] = [_entry("folder", f, f.thumbnail_image) for f in folders if not _noindexed(f.seo)]
 
-    if feature_indexable(seo_config, "pages"):
+    if is_ee_available() and feature_indexable(seo_config, "pages"):
         from src.db.landing_pages import LandingPage
 
         pages = (
@@ -512,6 +516,8 @@ async def seo_health(request: Request, db_session: AsyncSession, current_user, o
         ("folder", select(Folder).where(Folder.org_id == org_id)),
     ]
     for resource_type, statement in queries:
+        if not resource_available(resource_type):
+            continue
         rows = (await db_session.execute(statement.limit(SITEMAP_MAX_ITEMS))).scalars().all()
         for row in rows:
             payload = _settings_payload(resource_type, row)

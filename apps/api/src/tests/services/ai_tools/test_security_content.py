@@ -15,10 +15,6 @@ from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter, LockType
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.activities import Activity, ActivitySubTypeEnum, ActivityTypeEnum
-from src.db.folders.folder_content import FolderContent
-from src.db.folders.folders import Folder
-from src.db.usergroup_resources import UserGroupResource
-from src.db.usergroups import UserGroup
 from src.services.ai.tools import (
     ToolContext,
     ToolRegistry,
@@ -31,7 +27,6 @@ from src.services.ai.tools import (
     communities,
     content_edit,
     courses,
-    library,
 )
 from src.services.ai.tools import doc_ops as d
 from src.services.communities import communities as community_service
@@ -43,7 +38,7 @@ SVC = "src.services.courses.activities.assignments"
 @pytest.fixture
 def registry():
     r = ToolRegistry()
-    for module in (assignments, chapters, communities, content_edit, courses, library):
+    for module in (assignments, chapters, communities, content_edit, courses):
         r.register_all(module.SPECS)
     return r
 
@@ -55,8 +50,7 @@ def quiet_services():
             patch(f"{SVC}.record_audit_event", new=AsyncMock()), \
             patch(f"{SVC}.check_course_completion_and_create_certificate", new=AsyncMock()), \
             patch(f"{SVC}.are_course_assignments_passed", new=AsyncMock(return_value=True)), \
-            patch("src.services.courses.activities.versioning.dispatch_webhooks", new=AsyncMock()), \
-            patch("src.services.folders.folders.dispatch_webhooks", new=AsyncMock()):
+            patch("src.services.courses.activities.versioning.dispatch_webhooks", new=AsyncMock()):
         yield
 
 
@@ -212,88 +206,6 @@ async def test_tightening_or_reordering_moves_stay_approval_free(registry, db, o
             {"item_uuid": "activity_secret", "to_chapter_uuid": "chapter_test"},
             {"item_uuid": "activity_secret", "to_chapter_uuid": "chapter_staff"},
         ],
-    }))
-
-
-# ─── 3. place_in_library ─────────────────────────────────────────────────────
-
-
-@pytest.fixture
-async def private_folders(db, org, course):
-    group = await add(db, UserGroup(
-        id=1, name="Staff", description="", org_id=org.id, usergroup_uuid="usergroup_staff",
-        creation_date=NOW, update_date=NOW,
-    ))
-    staff = await add(db, Folder(
-        id=10, name="Staff", description="", public=False, org_id=org.id,
-        folder_uuid="folder_staff", creation_date=NOW, update_date=NOW,
-    ))
-    inner = await add(db, Folder(
-        id=11, name="Staff inner", description="", public=True, org_id=org.id, parent_folder_id=staff.id,
-        folder_uuid="folder_staff_inner", creation_date=NOW, update_date=NOW,
-    ))
-    members = await add(db, Folder(
-        id=12, name="Members", description="", public=False, org_id=org.id,
-        folder_uuid="folder_members", creation_date=NOW, update_date=NOW,
-    ))
-    public = await add(db, Folder(
-        id=13, name="Open", description="", public=True, org_id=org.id,
-        folder_uuid="folder_open", creation_date=NOW, update_date=NOW,
-    ))
-    await add(db, UserGroupResource(
-        usergroup_id=group.id, resource_uuid="folder_staff", org_id=org.id,
-        creation_date=NOW, update_date=NOW,
-    ))
-    await add(db, FolderContent(
-        folder_id=staff.id, resource_uuid=course.course_uuid, org_id=org.id, position=0,
-        creation_date=NOW, update_date=NOW,
-    ))
-    return staff, inner, members, public
-
-
-async def _folders_of(db, uuid):
-    rows = (await db.execute(select(FolderContent.folder_id).where(FolderContent.resource_uuid == uuid))).scalars().all()
-    return sorted(str(r) for r in rows)
-
-
-async def test_move_out_of_private_folder_needs_approval(registry, db, org, admin_user, private_folders):
-    for target in (None, "folder_open", "folder_members"):
-        args = {"resource_uuid": "course_test", "from_folder_uuid": "folder_staff"}
-        if target:
-            args["folder_uuid"] = target
-        needs_approval(await call(registry, db, org, admin_user, "place_in_library", args))
-        assert await _folders_of(db, "course_test") == ["10"]
-    ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_test", "from_folder_uuid": "folder_staff", "folder_uuid": "folder_open",
-    }, approved=True))
-    assert await _folders_of(db, "course_test") == ["13"]
-
-
-async def test_remove_from_private_folder_needs_approval(registry, db, org, admin_user, private_folders):
-    args = {"resource_uuid": "course_test", "folder_uuid": "folder_staff", "remove": True}
-    needs_approval(await call(registry, db, org, admin_user, "place_in_library", args))
-    assert await _folders_of(db, "course_test") == ["10"]
-    ok(await call(registry, db, org, admin_user, "place_in_library", args, approved=True))
-    assert await _folders_of(db, "course_test") == []
-
-
-async def test_same_or_tighter_placements_stay_approval_free(registry, db, org, admin_user, private_folders, folder):
-    # Into a sub-folder of the same private folder: the same restriction holds.
-    ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_test", "from_folder_uuid": "folder_staff", "folder_uuid": "folder_staff_inner",
-    }))
-    # Plain additions into a folder, and leaving a public folder.
-    ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_test", "folder_uuid": "folder_members",
-    }))
-    ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_test", "folder_uuid": "folder_test", "remove": True,
-    }))
-    ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_test", "folder_uuid": "folder_open",
-    }))
-    ok(await call(registry, db, org, admin_user, "place_in_library", {
-        "resource_uuid": "course_test", "from_folder_uuid": "folder_open", "folder_uuid": "folder_test",
     }))
 
 

@@ -8,7 +8,7 @@ Learner Ask AI keeps its historical flag ``copilot_enabled`` as well: either
 being off turns it off.
 
 Enforcement is server-side. Every model call opens a credit meter
-(``src.services.ai.metering.start``), which maps its pricing feature to one of
+(``metering.start``), which maps its pricing feature to one of
 these switches through :func:`gate_metered_call` and refuses with
 ``403 AI_FEATURE_DISABLED``. That covers HTTP routes, background jobs, agent
 tools and MCP tools alike. Routes that read AI data without calling a model
@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Literal, Optional
 
+from src.core.ee_hooks import get_ee_module
 from fastapi import HTTPException
 
 AIGroup = Literal["assistants", "authoring", "learners", "content", "integrations"]
@@ -30,17 +31,17 @@ AIGroup = Literal["assistants", "authoring", "learners", "content", "integration
 class AIFeature:
     key: str
     group: AIGroup
-    # Pricing features (src.services.ai.pricing.FEATURES) this switch governs.
+    # Pricing features (``pricing.FEATURES``) this switch governs.
     pricing: tuple[str, ...]
-    # "ee": the surface only exists with the enterprise code (Atlas, Plays...).
-    edition: Literal["oss", "ee"] = "oss"
+    # Every AI surface comes with the enterprise edition.
+    edition: Literal["oss", "ee"] = "ee"
 
 
 AI_FEATURES: tuple[AIFeature, ...] = (
     # Assistants
-    AIFeature("atlas", "assistants", ("atlas_chat",), "ee"),
-    AIFeature("atlas_scheduled", "assistants", ("atlas_scheduled",), "ee"),
-    AIFeature("ai_editor", "assistants", ("ai_editor_turn", "ai_editor_complete"), "ee"),
+    AIFeature("atlas", "assistants", ("atlas_chat",)),
+    AIFeature("atlas_scheduled", "assistants", ("atlas_scheduled",)),
+    AIFeature("ai_editor", "assistants", ("ai_editor_turn", "ai_editor_complete")),
     # Authoring
     AIFeature("course_builder", "authoring", ("course_builder_plan", "course_builder_lesson", "course_planning")),
     AIFeature("editor_ai", "authoring", ("editor_ai",)),
@@ -52,20 +53,18 @@ AI_FEATURES: tuple[AIFeature, ...] = (
     # Learners
     AIFeature("ask_ai", "learners", ("ask_ai", "media_indexing")),
     AIFeature("ai_grading", "learners", ("ai_grading",)),
-    # Messaging is blocked in OSS mode (EE_ONLY_FEATURES), so its agents are too.
-    AIFeature("messaging_agents", "learners", ("messaging_agent",), "ee"),
-    AIFeature("plays", "learners", ("plays_generation", "plays_step", "plays_copilot"), "ee"),
+    AIFeature("messaging_agents", "learners", ("messaging_agent",)),
+    AIFeature("plays", "learners", ("plays_generation", "plays_step", "plays_copilot")),
     # Content generation
-    # AI course translation runs through Atlas (EE).
-    AIFeature("translations", "content", ("translation",), "ee"),
+    AIFeature("translations", "content", ("translation",)),
     AIFeature("image_generation", "content", ("image_generation", "thumbnail")),
     AIFeature("voice", "content", ("podcast_script", "podcast_audio")),
     AIFeature("video_ai", "content", ("captions", "video_chapters")),
-    AIFeature("live_session_summary", "content", ("live_session_summary",), "ee"),
-    AIFeature("boards", "content", ("boards_playground",), "ee"),
+    AIFeature("live_session_summary", "content", ("live_session_summary",)),
+    AIFeature("boards", "content", ("boards_playground",)),
     # Integrations
     AIFeature("landing_builder", "integrations", ("landing_generation", "landing_copy")),
-    AIFeature("newsletter", "integrations", ("newsletter_draft",), "ee"),
+    AIFeature("newsletter", "integrations", ("newsletter_draft",)),
     AIFeature("mcp_tools", "integrations", ("mcp_tools",)),
 )
 
@@ -86,9 +85,8 @@ def ai_feature_for_pricing(pricing_feature: str) -> Optional[str]:
     """The switch that governs a pricing feature (None: only the master switch)."""
     if pricing_feature in _BY_PRICING:
         return _BY_PRICING[pricing_feature]
-    from src.services.ai.pricing import FEATURES
-
-    row = FEATURES.get(pricing_feature)
+    pricing = get_ee_module("ee.services.ai.pricing")
+    row = pricing.FEATURES.get(pricing_feature) if pricing is not None else None
     return (row.switch or None) if row else None
 
 

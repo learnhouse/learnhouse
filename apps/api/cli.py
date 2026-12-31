@@ -17,6 +17,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlmodel.ext.asyncio.session import AsyncSession
 import typer
+from src.core.ee_hooks import register_ee_cli
 from config.config import get_learnhouse_config
 from src.db.organizations import OrganizationCreate
 from src.db.users import UserCreate
@@ -354,111 +355,18 @@ def transcode_backfill(
 def backfill(
     only: Annotated[str, typer.Option(help="Comma-separated jobs to run (default: all)")] = "",
 ):
-    """Run every content backfill now: HLS transcodes, the AI search index and
-    video chapters. The API also runs this on its own every two days
+    """Run every content backfill now (HLS transcodes, removed lessons, and on
+    Enterprise the AI search index and video chapters). The API also runs this on its own every two days
     (LEARNHOUSE_BACKFILL_INTERVAL_HOURS)."""
-    from src.services.backfill.jobs import JOBS, run_all
+    from src.services.backfill.jobs import all_jobs, run_all
 
     names = [n.strip() for n in only.split(",") if n.strip()]
-    unknown = sorted(set(names) - {job.name for job in JOBS})
+    unknown = sorted(set(names) - {job.name for job in all_jobs()})
     if unknown:
-        print(f"Unknown backfill job(s): {', '.join(unknown)}. Available: {', '.join(j.name for j in JOBS)}")
+        print(f"Unknown backfill job(s): {', '.join(unknown)}. Available: {', '.join(j.name for j in all_jobs())}")
         raise typer.Exit(code=1)
     for name, result in asyncio.run(run_all(names or None)).items():
         print(f"{name}: {result}")
-
-
-@cli.command()
-def chapters_backfill(
-    org: Annotated[str, typer.Option(help="Only this organization (slug)")] = "",
-    force: Annotated[bool, typer.Option(help="Regenerate videos that already have chapters")] = False,
-    limit: Annotated[int, typer.Option(help="Max videos to process (0 = all)")] = 0,
-    dry_run: Annotated[bool, typer.Option(help="List the videos without generating")] = False,
-):
-    """Generate AI chapters for captioned videos in organizations on a paid plan.
-
-    Only videos with ready captions qualify, since chapters are built from
-    them. Each video costs its organization one AI credit."""
-    result = asyncio.run(_chapters_backfill(org, force, limit, dry_run))
-    print(
-        f"Chapters backfill done. candidates={result['candidates']} "
-        f"ready={result['ready']} failed={result['failed']}"
-        + (" (dry run)" if dry_run else "")
-    )
-
-
-async def _chapters_backfill(org_slug: str, force: bool, limit: int, dry_run: bool) -> dict:
-    from src.services.utils.chapter_jobs import backfill_targets, generate_activity_chapters
-
-    targets = await backfill_targets(org_slug=org_slug or None, force=force)
-    if limit > 0:
-        targets = targets[:limit]
-    ready = failed = 0
-    for activity_uuid in targets:
-        if dry_run:
-            print(f"  would generate: {activity_uuid}")
-            continue
-        if await generate_activity_chapters(activity_uuid, force=force):
-            ready += 1
-        else:
-            failed += 1
-    return {"candidates": len(targets), "ready": ready, "failed": failed}
-
-
-@cli.command()
-def index_backfill(
-    org: Annotated[str, typer.Option(help="Only this organization (slug)")] = "",
-    course: Annotated[str, typer.Option(help="Only this course (course_uuid)")] = "",
-    inline: Annotated[bool, typer.Option(help="Index inline now instead of enqueuing")] = False,
-    transcribe: Annotated[bool, typer.Option(help="Also transcribe media never transcribed (uses the orgs' AI credits)")] = False,
-):
-    """Index existing course content for AI search and the copilot.
-
-    Default: enqueue every course for the running API's in-app consumer. Use
-    --inline to index here instead. Media is only transcribed with
-    --transcribe, since that spends each org's AI credits. The API also runs
-    this on its own every few hours for whatever is missing or out of date."""
-    if not inline:
-        from src.core.redis import get_redis_client
-
-        client = get_redis_client()
-        try:
-            reachable = client is not None and client.ping()
-        except Exception:
-            reachable = False
-        if not reachable:
-            print("Redis is not reachable, so nothing would pick the work up. Use --inline.")
-            raise typer.Exit(code=1)
-    result = asyncio.run(_index_backfill(org, course, inline, transcribe))
-    verb = "indexed" if inline else "enqueued"
-    print(f"Index backfill done. courses={result['courses']} {verb}={result['items']}")
-
-
-async def _index_backfill(org_slug: str, course_uuid: str, inline: bool, transcribe: bool) -> dict:
-    from sqlmodel import select
-
-    from src.core.events.database import _async_session_factory
-    from src.db.courses.courses import Course
-    from src.db.organizations import Organization
-    from src.services.ai.rag import pipeline, queue
-
-    async with _async_session_factory() as db:
-        statement = select(Course.id)
-        if org_slug:
-            statement = statement.join(Organization, Organization.id == Course.org_id).where(
-                Organization.slug == org_slug
-            )
-        if course_uuid:
-            statement = statement.where(Course.course_uuid == course_uuid)
-        course_ids = (await db.execute(statement.order_by(Course.id))).scalars().all()
-
-        items = 0
-        for course_id in course_ids:
-            if inline:
-                items += await pipeline.run_course(course_id, transcribe=transcribe)
-            else:
-                items += await queue.enqueue_course(course_id, db, delay=0, transcribe=transcribe)
-    return {"courses": len(course_ids), "items": items}
 
 
 @cli.command()
@@ -659,6 +567,9 @@ async def _nudges_stats(days: int) -> None:
     stuck = sum(count for _n, status, count in rows if status == "claimed")
     if stuck:
         print(f"\n  {stuck} row(s) stuck in 'claimed': a run died mid-send.")
+
+
+register_ee_cli(cli)
 
 
 @cli.command()

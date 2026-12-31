@@ -1,17 +1,13 @@
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react'
 import { Node } from '@tiptap/core'
-import { CreditCost } from '@components/Objects/AI/CreditCost'
-import { useAICreditPrices, useRefreshAICredits } from '@components/Hooks/useAICredits'
-import { minutesFromText } from '@services/ai/credits'
 import {
   CircleNotch, Headphones, UploadSimple, WarningCircle, Play, Pause, MusicNote, Radio, List,
-  SkipBack, SkipForward, Clock, Users
+  SkipBack, SkipForward, Clock
 } from '@phosphor-icons/react'
-import { AIButton, AIMark } from '@components/Objects/AI/AIBrand'
+import { AIMarkIcon } from '@components/Objects/AI/AIBrand'
+import AudioGeneratePanel, { canGenerateAudio } from '@ee/components/Objects/Editor/Extensions/Audio/AudioGeneratePanel'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import toast from 'react-hot-toast'
-import { generateAudioBlock, generateScript, type GenerateAudioSpeaker } from '../../../../../services/blocks/Audio/audio'
 import { getAudioBlockStreamUrl, getPodcastAudioStreamUrl } from '@services/media/media'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useOrgMembership } from '@components/Contexts/OrgContext'
@@ -33,9 +29,6 @@ import { uploadErrorText } from '../../Blocks/media/uploadMessages'
 import { deleteBlock, replaceBlock } from '../../Blocks/nodeViewUtils'
 import { ArrowsHorizontal, Article, Trash, ArrowCounterClockwise } from '@phosphor-icons/react'
 
-// The AI tab/mode icon: the brand mark sized like the Phosphor icons around it.
-const AITabIcon = ({ size = 14 }: { size?: number }) => <AIMark size={size} alt="" />
-
 const AUDIO_SIZES = {
   small: { maxWidth: 400, labelKey: 'editor.blocks.common.small' },
   medium: { maxWidth: 600, labelKey: 'editor.blocks.common.medium' },
@@ -46,31 +39,6 @@ const AUDIO_SIZES = {
 type AudioSize = keyof typeof AUDIO_SIZES
 type SourceType = 'upload' | 'episode' | 'podcast'
 type TabType = 'upload' | 'generate' | 'episode' | 'podcast'
-
-// AI audio generation (Gemini TTS). Curated subset of the prebuilt voices, and a
-// list of well-supported languages. Language is otherwise auto-detected from the
-// text; picking one just nudges the model.
-const TTS_VOICES = [
-  { name: 'Kore', descKey: 'editor.blocks.audio_block.voice_firm' },
-  { name: 'Puck', descKey: 'editor.blocks.audio_block.voice_upbeat' },
-  { name: 'Zephyr', descKey: 'editor.blocks.audio_block.voice_bright' },
-  { name: 'Charon', descKey: 'editor.blocks.audio_block.voice_informative' },
-  { name: 'Aoede', descKey: 'editor.blocks.audio_block.voice_breezy' },
-  { name: 'Achird', descKey: 'editor.blocks.audio_block.voice_friendly' },
-  { name: 'Sulafat', descKey: 'editor.blocks.audio_block.voice_warm' },
-  { name: 'Enceladus', descKey: 'editor.blocks.audio_block.voice_breathy' },
-  { name: 'Leda', descKey: 'editor.blocks.audio_block.voice_youthful' },
-  { name: 'Sadaltager', descKey: 'editor.blocks.audio_block.voice_knowledgeable' },
-]
-const TTS_LANGUAGES = [
-  'Auto-detect', 'English', 'Spanish', 'French', 'German', 'Portuguese',
-  'Italian', 'Dutch', 'Arabic', 'Hindi', 'Japanese', 'Korean',
-  'Chinese (Mandarin)', 'Russian', 'Turkish', 'Polish', 'Indonesian', 'Vietnamese',
-]
-// Approximate podcast/talk length options, in minutes (from 2).
-const LENGTH_OPTIONS = [2, 3, 5, 10]
-
-type GenMode = 'tts' | 'speak' | 'podcast'
 
 interface AudioBlockObject {
   block_uuid?: string
@@ -346,27 +314,9 @@ function AudioBlockComponent(props: ExtendedNodeViewProps) {
   }
   const caption: string = node.attrs.caption || ''
   const transcript: string = node.attrs.transcript || ''
-  // ai-credits: prices before, what the last generation used after.
-  const { estimate: estimateCredits } = useAICreditPrices()
-  const refreshCredits = useRefreshAICredits()
-  const [creditsUsed, setCreditsUsed] = React.useState<number | null>(null)
   const [popover, setPopover] = React.useState<null | 'size' | 'transcript'>(null)
   const [activeTab, setActiveTab] = React.useState<TabType>('upload')
   const [error, setError] = React.useState<string | null>(null)
-
-  // AI generation state
-  const [genMode, setGenMode] = React.useState<GenMode>('tts')
-  const [genText, setGenText] = React.useState('')
-  const [genVoice, setGenVoice] = React.useState(TTS_VOICES[0].name)
-  const [genLanguage, setGenLanguage] = React.useState(TTS_LANGUAGES[0])
-  const [genStyle, setGenStyle] = React.useState('')
-  const [genMinutes, setGenMinutes] = React.useState<number>(LENGTH_OPTIONS[0])
-  const [genSpeakers, setGenSpeakers] = React.useState<GenerateAudioSpeaker[]>([
-    { name: 'Host', voice: 'Kore' },
-    { name: 'Guest', voice: 'Puck' },
-  ])
-  const [isGenerating, setIsGenerating] = React.useState(false)
-  const [isGeneratingScript, setIsGeneratingScript] = React.useState(false)
 
   // Podcast selection state
   const [podcasts, setPodcasts] = React.useState<Podcast[]>([])
@@ -480,81 +430,6 @@ function AudioBlockComponent(props: ExtendedNodeViewProps) {
     } catch (err) {
       if (err instanceof UrlImportError) return uploadErrorText(t, { code: err.code, kind: 'audio', error: err.message })
       return uploadErrorText(t, { code: 'server', error: (err as any)?.message })
-    }
-  }
-
-  const handleGenerate = async () => {
-    setCreditsUsed(null)
-    if (!access_token) return
-    if (!genText.trim()) {
-      setError(t('editor.blocks.audio_block.text_required'))
-      return
-    }
-    try {
-      setIsGenerating(true)
-      setError(null)
-      // 'speak' narrates a single voice, same as plain text-to-speech.
-      const object = await generateAudioBlock(
-        {
-          activity_uuid: extension.options.activity.activity_uuid,
-          mode: genMode === 'podcast' ? 'podcast' : 'tts',
-          text: genText,
-          voice: genMode !== 'podcast' ? genVoice : undefined,
-          speakers: genMode === 'podcast' ? genSpeakers : undefined,
-          style: genStyle.trim() || undefined,
-          language: genLanguage === 'Auto-detect' ? undefined : genLanguage,
-        },
-        access_token,
-        setCreditsUsed
-      )
-      refreshCredits()
-      // Generated audio is stored like an upload, so treat it identically.
-      const newBlockObject: AudioBlockObject = { ...object, source_type: 'upload', size: selectedSize }
-      setBlockObject(newBlockObject)
-      updateAttributes({ blockObject: newBlockObject })
-      toast.success(t('editor.blocks.audio_block.generated'))
-    } catch (err: any) {
-      const errorMessage = err?.message || t('editor.blocks.audio_block.generate_failed')
-      setError(errorMessage)
-      toast.error(errorMessage)
-    } finally {
-      setIsGenerating(false)
-    }
-  }
-
-  const handleGenerateScript = async () => {
-    if (!access_token) return
-    if (!genText.trim()) {
-      setError(t('editor.blocks.audio_block.topic_required'))
-      return
-    }
-    try {
-      setIsGeneratingScript(true)
-      setError(null)
-      const res = await generateScript(
-        {
-          activity_uuid: extension.options.activity.activity_uuid,
-          mode: genMode === 'podcast' ? 'podcast' : 'speak',
-          text: genText,
-          speakers: genMode === 'podcast' ? genSpeakers : undefined,
-          style: genStyle.trim() || undefined,
-          language: genLanguage === 'Auto-detect' ? undefined : genLanguage,
-          minutes: genMinutes,
-        },
-        access_token,
-        setCreditsUsed
-      )
-      refreshCredits()
-      if (res?.transcript) {
-        setGenText(res.transcript)
-        toast.success(t('editor.blocks.audio_block.script_ready'))
-      }
-    } catch (err: any) {
-      const errorMessage = err?.message || t('editor.blocks.audio_block.script_failed')
-      setError(errorMessage)
-      toast.error(errorMessage)
-    } finally {
-      setIsGeneratingScript(false)
     }
   }
 
@@ -710,7 +585,7 @@ function AudioBlockComponent(props: ExtendedNodeViewProps) {
             <div className="flex gap-1 bg-neutral-100 rounded-lg p-1">
               {([
                 { key: 'upload' as TabType, icon: UploadSimple, label: t('editor.blocks.common.upload') },
-                { key: 'generate' as TabType, icon: AITabIcon, label: t('editor.blocks.audio_block.tab_generate') },
+                ...(canGenerateAudio ? [{ key: 'generate' as TabType, icon: AIMarkIcon, label: t('editor.blocks.audio_block.tab_generate') }] : []),
                 { key: 'episode' as TabType, icon: MusicNote, label: t('editor.blocks.audio_block.tab_episode') },
                 { key: 'podcast' as TabType, icon: List, label: t('editor.blocks.audio_block.tab_playlist') },
               ]).map((tab) => (
@@ -748,180 +623,16 @@ function AudioBlockComponent(props: ExtendedNodeViewProps) {
               />
             )}
 
-            {/* Generate Tab (AI / Gemini TTS) */}
-            {activeTab === 'generate' && (
-              <div className="space-y-3">
-                {/* Mode toggle */}
-                <div className="flex gap-1 bg-neutral-100 rounded-lg p-1">
-                  {([
-                    { key: 'tts' as const, icon: AITabIcon, label: t('editor.blocks.audio_block.mode_tts') },
-                    { key: 'podcast' as const, icon: Users, label: t('editor.blocks.audio_block.mode_podcast') },
-                    { key: 'speak' as const, icon: Radio, label: t('editor.blocks.audio_block.mode_speak') },
-                  ]).map((m) => (
-                    <button
-                      key={m.key}
-                      onClick={() => setGenMode(m.key)}
-                      className={cn(
-                        'flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs transition-colors flex-1 justify-center outline-none',
-                        genMode === m.key ? 'bg-white text-neutral-800 shadow-sm' : 'text-neutral-500 hover:text-neutral-700'
-                      )}
-                    >
-                      <m.icon size={13} />
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-
-                {/* Script / text */}
-                <textarea
-                  value={genText}
-                  onChange={(e) => setGenText(e.target.value)}
-                  rows={genMode === 'tts' ? 4 : 5}
-                  placeholder={
-                    genMode === 'podcast'
-                      ? t('editor.blocks.audio_block.placeholder_podcast')
-                      : genMode === 'speak'
-                        ? t('editor.blocks.audio_block.placeholder_speak')
-                        : t('editor.blocks.audio_block.placeholder_tts')
-                  }
-                  className="w-full rounded-lg border border-neutral-200 p-3 text-sm outline-none focus:border-blue-400 resize-y"
+            {/* Generate Tab (AI). Kept mounted so a draft script survives a tab switch. */}
+            {canGenerateAudio && (
+              <div hidden={activeTab !== 'generate'}>
+                <AudioGeneratePanel
+                  activityUuid={extension.options.activity?.activity_uuid}
+                  accessToken={access_token}
+                  // Generated audio is stored like an upload, so treat it identically.
+                  onGenerated={(object) => updateAttributes({ blockObject: { ...object, source_type: 'upload', size: selectedSize } })}
+                  onError={setError}
                 />
-
-                {/* Voice(s): single voice for text-to-speech and speak; two for podcast */}
-                {genMode !== 'podcast' ? (
-                  <label className="block">
-                    <span className="text-xs font-medium text-neutral-600">{t('editor.blocks.audio_block.voice')}</span>
-                    <select
-                      value={genVoice}
-                      onChange={(e) => setGenVoice(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-200 p-2 text-sm outline-none focus:border-blue-400 bg-white"
-                    >
-                      {TTS_VOICES.map((v) => (
-                        <option key={v.name} value={v.name}>{v.name}: {t(v.descKey)}</option>
-                      ))}
-                    </select>
-                  </label>
-                ) : (
-                  <div className="space-y-2">
-                    {genSpeakers.map((sp, i) => (
-                      <div key={i} className="flex gap-2">
-                        <input
-                          value={sp.name}
-                          onChange={(e) => {
-                            const next = [...genSpeakers]
-                            next[i] = { ...next[i], name: e.target.value }
-                            setGenSpeakers(next)
-                          }}
-                          placeholder={t('editor.blocks.audio_block.speaker_name')}
-                          className="flex-1 rounded-lg border border-neutral-200 p-2 text-sm outline-none focus:border-blue-400"
-                        />
-                        <select
-                          value={sp.voice}
-                          onChange={(e) => {
-                            const next = [...genSpeakers]
-                            next[i] = { ...next[i], voice: e.target.value }
-                            setGenSpeakers(next)
-                          }}
-                          className="rounded-lg border border-neutral-200 p-2 text-sm outline-none focus:border-blue-400 bg-white"
-                        >
-                          {TTS_VOICES.map((v) => (
-                            <option key={v.name} value={v.name}>{v.name}</option>
-                          ))}
-                        </select>
-                      </div>
-                    ))}
-                    <p className="text-[11px] text-neutral-400">
-                      {t('editor.blocks.audio_block.podcast_hint')}
-                    </p>
-                  </div>
-                )}
-
-                {/* Length (podcast / speak) + language + tone */}
-                <div className="flex gap-2">
-                  {genMode !== 'tts' && (
-                    <label className="w-28 shrink-0">
-                      <span className="text-xs font-medium text-neutral-600">{t('editor.blocks.audio_block.length')}</span>
-                      <select
-                        value={genMinutes}
-                        onChange={(e) => setGenMinutes(Number(e.target.value))}
-                        className="mt-1 w-full rounded-lg border border-neutral-200 p-2 text-sm outline-none focus:border-blue-400 bg-white"
-                      >
-                        {LENGTH_OPTIONS.map((m) => (
-                          <option key={m} value={m}>{t('editor.blocks.audio_block.minutes_short', { count: m })}</option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <label className="flex-1">
-                    <span className="text-xs font-medium text-neutral-600">{t('editor.blocks.audio_block.language')}</span>
-                    <select
-                      value={genLanguage}
-                      onChange={(e) => setGenLanguage(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-neutral-200 p-2 text-sm outline-none focus:border-blue-400 bg-white"
-                    >
-                      {TTS_LANGUAGES.map((l) => (
-                        <option key={l} value={l}>{l === 'Auto-detect' ? t('editor.blocks.audio_block.auto_detect') : l}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="flex-1">
-                    <span className="text-xs font-medium text-neutral-600">{t('editor.blocks.audio_block.tone_style')}</span>
-                    <input
-                      value={genStyle}
-                      onChange={(e) => setGenStyle(e.target.value)}
-                      placeholder={t('editor.blocks.audio_block.tone_placeholder')}
-                      className="mt-1 w-full rounded-lg border border-neutral-200 p-2 text-sm outline-none focus:border-blue-400"
-                    />
-                  </label>
-                </div>
-
-                {/* Podcast / Speak: turn the topic into a script first */}
-                {genMode !== 'tts' && (
-                  <button
-                    onClick={handleGenerateScript}
-                    disabled={isGeneratingScript || isGenerating || !genText.trim()}
-                    className={cn(
-                      'w-full flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold border transition-colors',
-                      isGeneratingScript || isGenerating || !genText.trim()
-                        ? 'border-neutral-200 text-neutral-400 cursor-not-allowed'
-                        : 'border-neutral-300 text-neutral-700 hover:bg-neutral-50'
-                    )}
-                  >
-                    {isGeneratingScript ? (
-                      <><CircleNotch size={15} className="animate-spin" /> {genMode === 'podcast' ? t('editor.blocks.audio_block.writing_discussion') : t('editor.blocks.audio_block.writing_talk')}</>
-                    ) : (
-                      <><AIMark size={16} alt="" /> {genMode === 'podcast' ? t('editor.blocks.audio_block.generate_discussion_script') : t('editor.blocks.audio_block.generate_talk_script')}</>
-                    )}
-                  </button>
-                )}
-
-                {/* Generate audio button */}
-                <AIButton
-                  size="lg"
-                  onClick={handleGenerate}
-                  disabled={isGeneratingScript || !genText.trim()}
-                  loading={isGenerating}
-                  className="w-full"
-                >
-                  {isGenerating ? t('editor.blocks.audio_block.generating') : t('editor.blocks.audio_block.generate_audio')}
-                </AIButton>
-                <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-center text-neutral-400">
-                  {genMode !== 'tts' && (
-                    <span>
-                      {t('ai_credits.audio.script', { count: estimateCredits('podcast_script') ?? 1, defaultValue: 'Script: about {{count}} credits' })}
-                    </span>
-                  )}
-                  <CreditCost
-                    credits={estimateCredits('podcast_audio', minutesFromText(genText))}
-                    className="!text-[11px] !text-neutral-400"
-                  />
-                  <span className="text-neutral-300">
-                    {t('ai_credits.audio.per_minute', { count: estimateCredits('podcast_audio') ?? 0, defaultValue: '{{count}} credits per minute of audio' })}
-                  </span>
-                </p>
-                {creditsUsed != null && !isGenerating && (
-                  <p className="text-center"><CreditCost kind="used" credits={creditsUsed} /></p>
-                )}
               </div>
             )}
 

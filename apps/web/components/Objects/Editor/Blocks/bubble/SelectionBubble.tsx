@@ -9,8 +9,7 @@
  the menu and Tiptap's BubbleMenu doesn't hide it mid-use. Escape closes a
  panel, then the menu. On phones the row scrolls sideways.
 
- AI results are never applied silently: they show as a word diff (or a list
- of generated cards/questions) with Accept / Discard.
+ The AI button and its panel come from the edition in use (useSelectionAI).
 */
 import React from 'react'
 import { BubbleMenu } from '@tiptap/react/menus'
@@ -52,39 +51,13 @@ import {
 } from '@phosphor-icons/react'
 import { useTranslation } from 'react-i18next'
 import toast from 'react-hot-toast'
-import { AIMark, AIThinking } from '@components/Objects/AI/AIBrand'
-import { useLHSession } from '@components/Contexts/LHSessionContext'
-import { useOrg } from '@components/Contexts/OrgContext'
-import useGetAIFeatures from '@components/Hooks/useGetAIFeatures'
-import { startActivityAIChatSession } from '@services/ai/ai'
-import { routeSelectionAction } from '../../AI/aiEditorBridge'
-import { carryMarks } from '../../AI/engine/carryMarks'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { cn } from '@/lib/utils'
 import { HIGHLIGHT_STYLES, TEXT_COLORS, TEXT_EFFECTS, type HighlightStyle, type TextColor, type TextEffect } from '../marks/textMarks'
-import {
-  AIAction,
-  BLOCK_AI_ACTIONS,
-  TEXT_AI_ACTIONS,
-  TONE_AI_ACTIONS,
-  buildAIPrompt,
-  cleanAIText,
-  countWords,
-  flashcardNodesFromAI,
-  passageLink,
-  quizNodeFromAI,
-  textToContent,
-  wordDiff,
-} from './selectionTools'
+import { useSelectionAI } from '@ee/components/Objects/Editor/Blocks/bubble/useSelectionAI'
+import { countWords, passageLink } from './selectionTools'
+import { ACTIVE, BTN, ITEM, PANEL } from './bubbleStyles'
 import { ALIGN_ICON, AlignPanel, canAlignText, canMakeInlineMath, selectionTextAlign, selectionToInlineMath } from './bubbleUpgrades'
-
-const BTN =
-  'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1 rounded-lg px-1.5 text-[13px] font-medium text-neutral-600 transition-colors outline-none hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-900/15'
-const ACTIVE = 'bg-neutral-900/[0.07] text-neutral-900'
-const ITEM =
-  'flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-start text-[13px] text-neutral-700 transition-colors outline-none hover:bg-neutral-100 focus-visible:bg-neutral-100'
-const PANEL =
-  'absolute top-full mt-1.5 rounded-xl bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.1),0_0_0_1px_rgba(0,0,0,0.08)] max-w-[calc(100vw-16px)]'
 
 const SWATCH: Record<TextColor, string> = {
   gray: '#737373', red: '#dc2626', orange: '#ea580c', amber: '#d97706', green: '#16a34a',
@@ -131,16 +104,11 @@ const MOD = isMac ? '⌘' : 'Ctrl+'
 // a learner's suggestion must not spend the org's AI credits.
 export default function SelectionBubble({ editor, activity, course, allowAI = true }: { editor: any; activity: any; course?: any; allowAI?: boolean }) {
   const { t } = useTranslation()
-  const session = useLHSession() as any
-  const org = useOrg() as any
-  const aiFeature = useGetAIFeatures({ feature: 'editor' })
-  const canUseAI = allowAI && org?.config?.config?.resolved_features?.ai?.enabled === true && !!aiFeature
   const [panel, setPanel] = React.useState<Panel>(null)
   const [linkDraft, setLinkDraft] = React.useState('')
   const [noteDraft, setNoteDraft] = React.useState('')
   const [hlStyle, setHlStyle] = React.useState<HighlightStyle>('fill')
-  const [ai, setAi] = React.useState<null | { action: AIAction; status: 'running' | 'done' | 'error'; from: number; to: number; original: string; result?: string; node?: any; error?: string }>(null)
-  const [language, setLanguage] = React.useState('English')
+  const selectionAI = useSelectionAI({ editor, activity, allowAI, open: panel === 'ai', setOpen: (on) => setPanel(on ? 'ai' : null) })
   const rootRef = React.useRef<HTMLDivElement>(null)
 
   const state = useEditorState({
@@ -176,65 +144,8 @@ export default function SelectionBubble({ editor, activity, course, allowAI = tr
   if (!editor || !state) return null
 
   const chain = () => editor.chain().focus()
-  const close = () => {
-    setPanel(null)
-    setAi(null)
-  }
   const togglePanel = (p: Panel) => setPanel((cur) => (cur === p ? null : p))
   const words = countWords(state.text)
-
-  const runAI = async (action: AIAction) => {
-    const { from, to } = editor.state.selection
-    const original = editor.state.doc.textBetween(from, to, '\n\n', ' ')
-    const token = session?.data?.tokens?.access_token
-    if (!original.trim() || !token) return
-    // With the Atlas engine, the AI Editor runs it (reviewable in the page).
-    if (routeSelectionAction(action, language)) {
-      close()
-      return
-    }
-    setPanel('ai')
-    setAi({ action, status: 'running', from, to, original })
-    try {
-      const res = await startActivityAIChatSession(buildAIPrompt(action, original, language), token, activity?.activity_uuid)
-      if (!res.success) throw new Error(res.errorMessage)
-      const raw: string = res.data?.message || ''
-      if (action === 'quiz' || action === 'flashcards') {
-        const node = action === 'quiz' ? quizNodeFromAI(raw) : flashcardNodesFromAI(raw)
-        if (!node) throw new Error(t('editor.blocks_v2.ai.unusable', 'The AI answer could not be turned into blocks. Try again.'))
-        setAi({ action, status: 'done', from, to, original, node })
-      } else {
-        setAi({ action, status: 'done', from, to, original, result: cleanAIText(raw) })
-      }
-    } catch (err: any) {
-      setAi({ action, status: 'error', from, to, original, error: err?.message || String(err) })
-    }
-  }
-
-  const acceptAI = (mode: 'replace' | 'below') => {
-    if (!ai || ai.status !== 'done') return
-    const { from, to } = ai
-    // Apply only where the original text still is; otherwise at the cursor.
-    const stillThere = editor.state.doc.textBetween(from, Math.min(to, editor.state.doc.content.size), '\n\n', ' ') === ai.original
-    if (ai.node) {
-      const $to = editor.state.doc.resolve(stillThere ? to : editor.state.selection.to)
-      const after = $to.depth >= 1 ? $to.after(1) : $to.pos
-      chain().insertContentAt(after, ai.node).run()
-    } else if (ai.result) {
-      if (mode === 'replace' && stillThere) {
-        // Inside one paragraph: keep comments, spoilers, links... on the words that survive.
-        const oneBlock = editor.state.doc.resolve(from).sameParent(editor.state.doc.resolve(to)) && !/\n{2,}/.test(ai.result.trim())
-        const inline = oneBlock ? carryMarks(editor.state.doc.slice(from, to).content.toJSON() || [], [{ type: 'text', text: ai.result.trim() }]).nodes : null
-        chain().insertContentAt({ from, to }, inline ?? textToContent(ai.result)).run()
-      } else {
-        const $to = editor.state.doc.resolve(stillThere ? to : editor.state.selection.to)
-        const after = $to.depth >= 1 ? $to.after(1) : $to.pos
-        const paras = ai.result.split(/\n{2,}/).filter((p) => p.trim()).map((p) => ({ type: 'paragraph', content: [{ type: 'text', text: p.trim() }] }))
-        chain().insertContentAt(after, paras).run()
-      }
-    }
-    close()
-  }
 
   const applyLink = () => {
     const raw = linkDraft.trim()
@@ -285,12 +196,6 @@ export default function SelectionBubble({ editor, activity, course, allowAI = tr
     glow: 'Glow', wavy: 'Wavy underline', dotted: 'Dotted underline', smallcaps: 'Small caps', large: 'Large', xlarge: 'Extra large',
   }[e])
   const colorLabel = (c: TextColor) => t(`editor.blocks_v2.colors.${c}`, c.charAt(0).toUpperCase() + c.slice(1))
-  const aiLabel = (a: AIAction) => t(`editor.blocks_v2.ai.${a}`, {
-    improve: 'Improve writing', shorten: 'Make shorter', expand: 'Make longer', grammar: 'Fix spelling & grammar',
-    tone_friendly: 'Friendlier', tone_formal: 'More formal', tone_confident: 'More confident', translate: 'Translate',
-    explain: 'Explain simply', quiz: 'Turn into a quiz', flashcards: 'Turn into flashcards',
-  }[a])
-
   const learnerUrl = () => {
     const c = String(course?.course_uuid || '').replace(/^course_/, '')
     const a = String(activity?.activity_uuid || '').replace(/^activity_/, '')
@@ -398,20 +303,10 @@ export default function SelectionBubble({ editor, activity, course, allowAI = tr
               </Btn>
             </>
           )}
-          {canUseAI && (
+          {selectionAI.button && (
             <>
               <Divider />
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => togglePanel('ai')}
-                aria-haspopup="menu"
-                aria-expanded={panel === 'ai'}
-                className={cn(BTN, 'px-2 text-violet-700 hover:bg-violet-50 hover:text-violet-800', panel === 'ai' && 'bg-violet-50')}
-              >
-                <AIMark size={16} alt="" />
-                <span className="max-sm:hidden">{t('editor.blocks_v2.ai.ask', 'Ask AI')}</span>
-              </button>
+              {selectionAI.button}
             </>
           )}
           <Divider />
@@ -549,103 +444,7 @@ export default function SelectionBubble({ editor, activity, course, allowAI = tr
           </div>
         )}
 
-        {panel === 'ai' && canUseAI && (
-          <div className={cn(PANEL, 'start-0 w-[min(400px,calc(100vw-16px))] p-1.5')} aria-live="polite">
-            {!ai && (
-              <div role="menu">
-                {TEXT_AI_ACTIONS.map((a) => (
-                  <button key={a} type="button" role="menuitem" onMouseDown={(e) => e.preventDefault()} onClick={() => runAI(a)} className={ITEM}>
-                    <AIMark size={14} alt="" />
-                    <span className="flex-1">{aiLabel(a)}</span>
-                  </button>
-                ))}
-                <div className="px-2 pb-1 pt-2 text-[11px] font-medium text-neutral-400">{t('editor.blocks_v2.ai.tone', 'Change tone')}</div>
-                <div className="flex flex-wrap gap-1 px-1.5 pb-1">
-                  {TONE_AI_ACTIONS.map((a) => (
-                    <button key={a} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => runAI(a)} className={buttonClass('secondary', 'sm')}>{aiLabel(a)}</button>
-                  ))}
-                </div>
-                <div className="flex items-center gap-1.5 px-1.5 py-1">
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                    aria-label={t('editor.blocks_v2.ai.language', 'Language')}
-                    className="h-7 min-w-0 flex-1 rounded-lg bg-neutral-100/80 px-2 text-[12px] outline-none"
-                  >
-                    {['English', 'Spanish', 'French', 'German', 'Portuguese', 'Italian', 'Dutch', 'Arabic', 'Hindi', 'Japanese', 'Korean', 'Chinese', 'Russian', 'Turkish', 'Polish', 'Vietnamese', 'Indonesian', 'Persian'].map((l) => <option key={l} value={l}>{l}</option>)}
-                  </select>
-                  <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => runAI('translate')} className={buttonClass('secondary', 'sm')}>{aiLabel('translate')}</button>
-                </div>
-                <div className="my-1 h-px bg-neutral-100" />
-                {BLOCK_AI_ACTIONS.map((a) => (
-                  <button key={a} type="button" role="menuitem" onMouseDown={(e) => e.preventDefault()} onClick={() => runAI(a)} className={ITEM}>
-                    <AIMark size={14} alt="" />
-                    <span className="flex-1">{aiLabel(a)}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-            {ai?.status === 'running' && (
-              <div className="flex items-center gap-2 px-2 py-3 text-[13px] text-neutral-600">
-                <AIThinking />
-                <span>{aiLabel(ai.action)}…</span>
-              </div>
-            )}
-            {ai?.status === 'error' && (
-              <div className="px-2 py-2">
-                <p role="alert" className="text-[13px] text-rose-700">{ai.error}</p>
-                <div className="mt-2 flex justify-end gap-1.5">
-                  <button type="button" className={buttonClass('ghost', 'sm')} onClick={() => setAi(null)}>{t('editor.blocks.common.cancel', 'Cancel')}</button>
-                  <button type="button" className={buttonClass('secondary', 'sm')} onClick={() => runAI(ai.action)}>{t('editor.blocks_v2.retry', 'Retry')}</button>
-                </div>
-              </div>
-            )}
-            {ai?.status === 'done' && (
-              <div className="px-1.5 py-1">
-                <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-violet-700/80">
-                  <AIMark size={13} alt="" /> {aiLabel(ai.action)}
-                </div>
-                <div className="max-h-[240px] overflow-y-auto rounded-lg bg-neutral-50 p-2.5 text-[13px] leading-relaxed text-neutral-800 ring-1 ring-inset ring-black/[0.05]" data-ai-preview="">
-                  {ai.result != null && (ai.action === 'explain' || ai.action === 'translate'
-                    ? <span className="whitespace-pre-line">{ai.result}</span>
-                    : wordDiff(ai.original, ai.result).map((p, i) => (
-                      <span
-                        key={i}
-                        className={cn(
-                          'whitespace-pre-line',
-                          p.kind === 'add' && 'rounded-sm bg-emerald-100 text-emerald-900',
-                          p.kind === 'del' && 'rounded-sm bg-rose-50 text-rose-700/80 line-through',
-                        )}
-                      >
-                        {p.text}
-                      </span>
-                    )))}
-                  {ai.node && (
-                    <ul className="flex flex-col gap-1.5">
-                      {(ai.node.type === 'blockQuiz' ? ai.node.attrs.questions.map((q: any) => ({ a: q.question, b: q.answers.filter((x: any) => x.correct).map((x: any) => x.answer).join(', ') }))
-                        : (ai.node.type === 'flipcardGrid' ? ai.node.content : [ai.node]).map((c: any) => ({ a: c.attrs.question, b: c.attrs.answer }))
-                      ).map((row: any, i: number) => (
-                        <li key={i} className="rounded-md bg-white p-2 ring-1 ring-inset ring-black/[0.05]">
-                          <div className="font-medium">{row.a}</div>
-                          <div className="text-[12px] text-emerald-700">{row.b}</div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
-                  <button type="button" className={buttonClass('ghost', 'sm')} onClick={() => setAi(null)}>{t('editor.blocks_v2.ai.discard', 'Discard')}</button>
-                  {ai.result != null && ai.action !== 'explain' && (
-                    <button type="button" className={buttonClass('secondary', 'sm')} onClick={() => acceptAI('below')}>{t('editor.blocks_v2.ai.insert_below', 'Insert below')}</button>
-                  )}
-                  <button type="button" className={buttonClass('primary', 'sm')} onClick={() => acceptAI(ai.action === 'explain' || ai.node ? 'below' : 'replace')}>
-                    {ai.action === 'explain' || ai.node ? t('editor.blocks_v2.ai.insert_below', 'Insert below') : t('editor.blocks_v2.ai.accept', 'Accept')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+        {selectionAI.panel}
 
         {panel === 'more' && (
           <div role="menu" className={cn(PANEL, 'end-0 w-[240px]')}>

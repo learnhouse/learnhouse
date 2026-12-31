@@ -35,7 +35,6 @@ from src.services.ai.tools import (
     ToolRegistry,
     assignments,
     discovery,
-    library,
     podcasts,
     refs,
     usergroups,
@@ -55,7 +54,7 @@ CREW, OTHERS = 1, 2  # user groups
 @pytest.fixture
 def registry():
     r = ToolRegistry()
-    for module in (assignments, discovery, library, podcasts, usergroups):
+    for module in (assignments, discovery, podcasts, usergroups):
         r.register_all(module.SPECS)
     return r
 
@@ -289,33 +288,6 @@ async def _folder(db, org, n: int, *, public=False, group: int | None = CREW, au
     if author:
         db.add(_authored(f"folder_{n}", author))
     await db.commit()
-
-
-@pytest.mark.parametrize("who", ["admin", "crew", "author"])
-async def test_browsing_the_library_does_not_grow_with_folders(registry, db, org, people, who):
-    async def folders(numbers):
-        for n in numbers:
-            await _folder(db, org, n, author=people["author"].id)
-
-    await folders((1, 2))
-    few, few_queries = await _run(registry, db, org, people[who], "browse_library")
-    await folders(range(3, 11))
-    many, many_queries = await _run(registry, db, org, people[who], "browse_library")
-
-    assert len(few["items"]) == 2 and len(many["items"]) == 10
-    assert many_queries == few_queries
-
-
-@pytest.mark.parametrize("who, expected", [
-    ("admin", {1, 2, 3, 4}), ("member", {1, 4}), ("crew", {1, 2, 4}), ("author", {1, 3, 4}),
-])
-async def test_browsing_only_shows_folders_the_caller_can_read(registry, db, org, people, who, expected):
-    await _folder(db, org, 1, public=True, group=None)
-    await _folder(db, org, 2, group=CREW)
-    await _folder(db, org, 3, group=OTHERS, author=people["author"].id)
-    await _folder(db, org, 4, group=None)
-    out, _ = await _run(registry, db, org, people[who], "browse_library")
-    assert _uuids(out) == {f"folder_{n}" for n in expected}
 
 
 # ─── what a group unlocks ────────────────────────────────────────────────────

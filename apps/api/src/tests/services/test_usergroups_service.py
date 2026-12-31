@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi import HTTPException
 
-from src.db.folders.folders import Folder
+from src.db.communities.communities import Community
 from src.db.usergroup_resources import UserGroupResource
 from src.db.usergroup_user import UserGroupUser
 from src.db.users import APITokenUser, InternalUser
@@ -29,22 +29,21 @@ from src.services.users.usergroups import (
 )
 
 
-async def _make_folder(db, org, admin_user, **overrides):
-    folder = Folder(
+async def _make_community(db, org, admin_user, **overrides):
+    community = Community(
         id=overrides.pop("id", None),
         org_id=org.id,
-        name=overrides.pop("name", "Folder"),
+        name=overrides.pop("name", "Community"),
         description=overrides.pop("description", "Desc"),
-        thumbnail_image=overrides.pop("thumbnail_image", ""),
         public=overrides.pop("public", True),
-        folder_uuid=overrides.pop("folder_uuid", "folder_test"),
+        community_uuid=overrides.pop("community_uuid", "community_test"),
         creation_date=overrides.pop("creation_date", "2024-01-01"),
         update_date=overrides.pop("update_date", "2024-01-01"),
     )
-    db.add(folder)
+    db.add(community)
     await db.commit()
-    await db.refresh(folder)
-    return folder
+    await db.refresh(community)
+    return community
 
 
 class TestUsergroupsService:
@@ -146,8 +145,6 @@ class TestUsergroupsService:
         for resource_type, resource_uuid in (
             ("podcasts", "podcast_x"),
             ("communities", "community_x"),
-            ("folders", "folder_x"),
-            ("media", "media_x"),
         ):
             with patch(
                 "src.services.users.usergroups.get_resource_config",
@@ -173,7 +170,7 @@ class TestUsergroupsService:
 
         with patch(
             "src.services.users.usergroups.get_resource_config",
-            return_value=SimpleNamespace(resource_type="media"),
+            return_value=SimpleNamespace(resource_type="communities"),
         ):
             with pytest.raises(HTTPException) as missing_exc:
                 await _validate_resource_exists_and_belongs_to_org(
@@ -185,7 +182,7 @@ class TestUsergroupsService:
 
         with patch(
             "src.services.users.usergroups.get_resource_config",
-            return_value=SimpleNamespace(resource_type="media"),
+            return_value=SimpleNamespace(resource_type="communities"),
         ):
             with pytest.raises(HTTPException) as no_org_exc:
                 await _validate_resource_exists_and_belongs_to_org(
@@ -197,7 +194,7 @@ class TestUsergroupsService:
 
         with patch(
             "src.services.users.usergroups.get_resource_config",
-            return_value=SimpleNamespace(resource_type="media"),
+            return_value=SimpleNamespace(resource_type="communities"),
         ):
             with pytest.raises(HTTPException) as forbidden_exc:
                 await _validate_resource_exists_and_belongs_to_org(
@@ -330,11 +327,11 @@ class TestUsergroupsService:
                 )
             with pytest.raises(HTTPException) as missing_group_add_resources_exc:
                 await add_resources_to_usergroup(
-                    mock_request, db, admin_user, 999999, "folder_x"
+                    mock_request, db, admin_user, 999999, "community_x"
                 )
             with pytest.raises(HTTPException) as missing_group_remove_resources_exc:
                 await remove_resources_from_usergroup(
-                    mock_request, db, admin_user, 999999, "folder_x"
+                    mock_request, db, admin_user, 999999, "community_x"
                 )
             assert missing_group_exc.value.status_code == 404
             assert missing_group_resources_exc.value.status_code == 404
@@ -357,7 +354,7 @@ class TestUsergroupsService:
             new_callable=AsyncMock,
         ):
             empty_groups = await get_usergroups_by_resource(
-                mock_request, db, admin_user, "folder_not_linked"
+                mock_request, db, admin_user, "community_not_linked"
             )
 
         assert empty_groups == []
@@ -384,12 +381,12 @@ class TestUsergroupsService:
                 UserGroupCreate(name="UG", description="Desc", org_id=org.id),
             )
 
-        folder = await _make_folder(db, org, admin_user, folder_uuid="folder_primary")
-        folder_other = await _make_folder(db, org, admin_user, folder_uuid="folder_other")
+        community = await _make_community(db, org, admin_user, community_uuid="community_primary")
+        community_other = await _make_community(db, org, admin_user, community_uuid="community_other")
 
         existing_link = UserGroupResource(
             usergroup_id=usergroup.id,
-            resource_uuid=folder.folder_uuid,
+            resource_uuid=community.community_uuid,
             org_id=org.id,
             creation_date="2024-01-01",
             update_date="2024-01-01",
@@ -430,7 +427,7 @@ class TestUsergroupsService:
                 db,
                 admin_user,
                 usergroup.id,
-                f"{folder.folder_uuid},{folder_other.folder_uuid}",
+                f"{community.community_uuid},{community_other.community_uuid}",
             )
             remove_users_result = await remove_users_from_usergroup(
                 mock_request,
@@ -444,7 +441,7 @@ class TestUsergroupsService:
                 db,
                 admin_user,
                 usergroup.id,
-                f"{folder.folder_uuid},folder_missing",
+                f"{community.community_uuid},community_missing",
             )
 
         assert add_users_result == "Users added to UserGroup successfully"
@@ -521,7 +518,7 @@ class TestUsergroupsService:
                 mock_request, db, admin_user, usergroup.id, f"{admin_user.id},{regular_user.id}"
             )
 
-        folder = await _make_folder(db, org, admin_user)
+        community = await _make_community(db, org, admin_user)
         with patch(
             "src.services.users.usergroups.rbac_check",
             new_callable=AsyncMock,
@@ -530,7 +527,7 @@ class TestUsergroupsService:
             new_callable=AsyncMock,
         ):
             add_resources = await add_resources_to_usergroup(
-                mock_request, db, admin_user, usergroup.id, folder.folder_uuid
+                mock_request, db, admin_user, usergroup.id, community.community_uuid
             )
             users = await get_users_linked_to_usergroup(
                 mock_request, db, admin_user, usergroup.id
@@ -539,19 +536,19 @@ class TestUsergroupsService:
                 mock_request, db, admin_user, usergroup.id
             )
             groups_for_resource = await get_usergroups_by_resource(
-                mock_request, db, admin_user, folder.folder_uuid
+                mock_request, db, admin_user, community.community_uuid
             )
             remove_users = await remove_users_from_usergroup(
                 mock_request, db, admin_user, usergroup.id, str(regular_user.id)
             )
             remove_resources = await remove_resources_from_usergroup(
-                mock_request, db, admin_user, usergroup.id, folder.folder_uuid
+                mock_request, db, admin_user, usergroup.id, community.community_uuid
             )
 
         assert add_users == "Users added to UserGroup successfully"
         assert add_resources == "Resources added to UserGroup successfully"
         assert {user.id for user in users} == {admin_user.id, regular_user.id}
-        assert resources == [folder.folder_uuid]
+        assert resources == [community.community_uuid]
         assert groups_for_resource[0].id == usergroup.id
         assert remove_users == "Users removed from UserGroup successfully"
         assert remove_resources == "Resources removed from UserGroup successfully"
@@ -560,22 +557,22 @@ class TestUsergroupsService:
     async def test_validate_resource_exists_and_belongs_to_org_and_errors(
         self, mock_request, db, org, other_org, admin_user
     ):
-        folder = await _make_folder(db, org, admin_user, folder_uuid="folder_org")
-        await _make_folder(
+        community = await _make_community(db, org, admin_user, community_uuid="community_org")
+        await _make_community(
             db,
             other_org,
             admin_user,
             id=2,
-            folder_uuid="folder_other",
+            community_uuid="community_other",
         )
 
         assert (
-            await _validate_resource_exists_and_belongs_to_org(folder.folder_uuid, org.id, db)
+            await _validate_resource_exists_and_belongs_to_org(community.community_uuid, org.id, db)
             is True
         )
 
         with pytest.raises(HTTPException) as forbidden_exc:
-            await _validate_resource_exists_and_belongs_to_org("folder_other", org.id, db)
+            await _validate_resource_exists_and_belongs_to_org("community_other", org.id, db)
         assert forbidden_exc.value.status_code == 403
 
         with pytest.raises(HTTPException) as unknown_exc:

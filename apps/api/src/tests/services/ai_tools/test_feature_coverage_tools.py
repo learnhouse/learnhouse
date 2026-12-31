@@ -6,14 +6,13 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from fastapi import HTTPException
 
 from src.db.organization_config import OrganizationConfig
 from src.db.podcasts.episodes import PodcastEpisode
 from src.db.podcasts.podcasts import Podcast
 from src.db.users import APITokenUser
 from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, refs, run_tool
-from src.services.ai.tools import ai_credits, podcasts, signup_fields, webhooks
+from src.services.ai.tools import podcasts, signup_fields, webhooks
 
 NOW = str(datetime.now())
 FULL = {"action_create": True, "action_read": True, "action_update": True, "action_delete": True}
@@ -28,7 +27,7 @@ def links():
 @pytest.fixture
 def registry():
     r = ToolRegistry()
-    for m in (webhooks, ai_credits, signup_fields, podcasts):
+    for m in (webhooks, signup_fields, podcasts):
         r.register_all(m.SPECS)
     return r
 
@@ -114,37 +113,6 @@ async def test_webhook_writes_and_approvals(db, org, admin_user, registry):
 async def test_webhooks_need_the_tokens_organizations_right(db, org, registry):
     out = await call(registry, db, org, token(org.id, {"courses": FULL}), "list_webhooks")
     assert out.denied_code == "missing_right"
-
-
-# ─── AI credits ──────────────────────────────────────────────────────────────
-
-
-async def test_ai_credits_balance_usage_and_prices(db, org, admin_user, registry):
-    R = "src.services.ai.tools.ai_credits.routes"
-    summary = SimpleNamespace(model_dump=lambda: {"remaining_credits": 50})
-    usage = {"days": 7, "total_credits": 3, "by_feature": [], "by_member": [], "by_day": []}
-    with patch(f"{R}.get_org_ai_credits", new=AsyncMock(return_value=summary)), \
-            patch(f"{R}.get_org_ai_usage", new=AsyncMock(return_value=usage)), \
-            patch(f"{R}.get_org_ai_prices", new=AsyncMock(return_value={"features": [{"key": "chat"}]})):
-        out = ok(await call(registry, db, org, admin_user, "get_ai_credits", {"usage_days": 7, "include_prices": True}))
-    assert out["balance"] == {"remaining_credits": 50} and out["usage"]["total_credits"] == 3 and "by_day" not in out["usage"]
-    assert out["prices"] == [{"key": "chat"}] and out["url"].endswith("/dash/org/settings/ai")
-    with patch(f"{R}.get_org_ai_credits", new=AsyncMock(return_value=summary)), \
-            patch(f"{R}.get_org_ai_usage", new=AsyncMock(side_effect=HTTPException(403, "Admin rights required"))), \
-            patch.object(refs, "web_base", new=AsyncMock(return_value="")):
-        out = ok(await call(registry, db, org, admin_user, "get_ai_credits"))
-    assert out["usage"] is None and "admins" in out["note"] and out["url"] is None
-    with patch(f"{R}.get_org_ai_credits", new=AsyncMock(return_value=summary)), \
-            patch(f"{R}.get_org_ai_usage", new=AsyncMock(side_effect=HTTPException(404, "gone"))):
-        assert (await call(registry, db, org, admin_user, "get_ai_credits")).denied_code == "http_404"
-    with patch(f"{R}.get_org_ai_credits", new=AsyncMock(return_value=summary)):
-        out = ok(await call(registry, db, org, admin_user, "get_ai_credits", {"usage_days": 0}))
-    assert "usage" not in out
-
-
-async def test_ai_credits_real_balance_for_a_member(db, org, admin_user, registry):
-    out = await call(registry, db, org, admin_user, "get_ai_credits", {"usage_days": 0})
-    assert out.status in ("executed", "denied")
 
 
 # ─── signup fields ───────────────────────────────────────────────────────────

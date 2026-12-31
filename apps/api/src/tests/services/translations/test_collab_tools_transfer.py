@@ -284,9 +284,7 @@ class TestTools:
             out = await run_tool(reg, "write_activity_translation", {
                 "activity_uuid": "activity_test", "locale": "fr", "segments": {"s0": "a", "s1": "b"}}, ctx)
         assert out.status != "executed"
-        out = await run_tool(reg, "remove_course_language", {"course_uuid": "course_test", "locale": "fr"},
-                             ToolContext(request=make_synthetic_request(), db_session=db, user=admin_user, org=org,
-                                         org_slug=org.slug, mode="execute", surface="agent", approved=True))
+        out = await run_tool(reg, "remove_course_language", {"course_uuid": "course_test", "locale": "fr"}, ctx)
         assert out.status == "executed"
 
 

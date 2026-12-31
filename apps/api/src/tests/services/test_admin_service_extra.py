@@ -18,7 +18,7 @@ Targets:
 """
 
 from datetime import datetime
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from fastapi import HTTPException
@@ -749,3 +749,20 @@ async def test_progress_changes_notify_ee(db, org, course, user_role, activity, 
         await bulk_unenroll_users(token_user, course.course_uuid, [user.id], db)
 
     assert notify.call_args_list == [((user.id, course.id),)] * 4
+
+
+async def test_erasing_a_user_drops_their_ai_chats():
+    from src.services.admin.admin import _purge_user_ai_chats
+
+    client = MagicMock()
+    client.zrange.return_value = [b"chat_1", "chat_2"]
+    with patch("src.core.redis.get_redis_client", return_value=client):
+        assert _purge_user_ai_chats(7) == 2
+    client.delete.assert_called_once_with(
+        "user_chats:7", "chat_history:chat_1", "chat_meta:chat_1", "chat_history:chat_2", "chat_meta:chat_2"
+    )
+    # Redis missing or down never stops the erasure of the account.
+    with patch("src.core.redis.get_redis_client", return_value=None):
+        assert _purge_user_ai_chats(7) == 0
+    with patch("src.core.redis.get_redis_client", side_effect=RuntimeError("down")):
+        assert _purge_user_ai_chats(7) == 0

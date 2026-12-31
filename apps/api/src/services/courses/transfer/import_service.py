@@ -52,7 +52,7 @@ from src.security.rbac import check_resource_access, AccessAction
 from src.security.features_utils.plan_check import get_org_plan
 from src.security.features_utils.plans import is_feature_enabled_for_plan
 from src.security.features_utils.usage import check_limits_with_usage, increase_feature_usage
-from src.services.ai.rag.queue import enqueue_course
+from src.services.content_index import enqueue_course
 from src.security.auth import resolve_acting_user_id
 from src.services.analytics import events as analytics_events
 from src.services.analytics.analytics import track

@@ -215,31 +215,6 @@ describe("resolveGateReason: the backend's availability answer", () => {
   });
 });
 
-describe("Organization AI settings page", () => {
-  const webRoot = path.resolve(import.meta.dirname, "..");
-  const src = fs.readFileSync(
-    path.join(webRoot, "components/Dashboard/Pages/Org/OrgEditAI/OrgEditAI.tsx"),
-    "utf8"
-  );
-
-  // Attribute order and line breaks are free to change; the prop is not.
-  const gates = [...src.matchAll(/<FeatureGate\b([^>]*)>/g)].map((m) => m[1]);
-  const aiGates = gates.filter((attrs) => /feature=\{?\s*['"]ai['"]\s*\}?/.test(attrs));
-
-  test("the page still hosts the AI toggle", () => {
-    // Keeps the guard below honest: if the switch ever moves off this page the
-    // gate assertion would pass vacuously.
-    expect(src).toContain("ai.enable_ai");
-  });
-
-  test("any gate on the ai feature opts out of the disabled branch", () => {
-    for (const attrs of aiGates) {
-      expect(attrs).toMatch(/\ballowWhenDisabled\b/);
-      expect(attrs).not.toMatch(/allowWhenDisabled=\{\s*false\s*\}/);
-    }
-  });
-});
-
 describe("FeatureGate", () => {
   const webRoot = path.resolve(import.meta.dirname, "..");
   const src = fs.readFileSync(

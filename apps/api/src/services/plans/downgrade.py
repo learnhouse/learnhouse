@@ -284,7 +284,7 @@ def _reindex(course_ids: list[int]) -> None:
     if not course_ids:
         return
     try:
-        from src.services.ai.rag.queue import index_course
+        from src.services.content_index import index_course
 
         for course_id in course_ids:
             index_course(course_id)

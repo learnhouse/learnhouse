@@ -7,7 +7,7 @@ import { useShowLearnHouseBranding } from '@components/Hooks/useLearnHouseBrandi
 import { usePlan } from '@components/Hooks/usePlan'
 import { brandsEmbeddedPages } from '@/lib/branding'
 import { COPYRIGHT } from '@/lib/copyright'
-import { useMessaging } from '@components/Messaging/MessagingProvider'
+import { useMessaging } from '@ee/components/Messaging/MessagingProvider'
 
 /** `chromeless`: the page was opened with chrome=none, without menu and footer. */
 function Watermark({ chromeless = false }: { chromeless?: boolean }) {

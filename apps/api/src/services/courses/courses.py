@@ -48,7 +48,7 @@ from src.security.rbac import (
 from src.security.rbac.constants import ADMIN_OR_MAINTAINER_ROLE_IDS
 from src.security.rbac.listing import assigned_items_clause
 from src.security.backoffice import is_user_backoffice_staff
-from src.services.ai.rag.queue import enqueue_course, index_course
+from src.services.content_index import enqueue_course, index_course
 from src.services.courses.thumbnails import upload_thumbnail
 from src.services.search.normalization import LIKE_ESCAPE_CHAR, build_like_patterns
 from src.services.webhooks.dispatch import dispatch_webhooks
@@ -1347,10 +1347,10 @@ async def delete_course(
     org_slug_val = org.slug if org else None
 
     from src.services.courses.activities.removed import forget_course
-    from src.services.folders.folders import remove_from_folders
+    from src.core.ee_hooks import remove_from_ee_folders
 
     await forget_course(course, db_session)
-    await remove_from_folders(db_session, [course.course_uuid])
+    await remove_from_ee_folders(db_session, [course.course_uuid])
     await db_session.delete(course)
     await db_session.commit()
     audit_event(

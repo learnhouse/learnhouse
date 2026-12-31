@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from src.core.ee_hooks import get_ee_module
 from src.services.ai.tools.block_specs import BLOCK_TYPES
 from src.services.mcp.guides import GUIDES
 
@@ -98,15 +99,6 @@ RESOURCES: dict[str, ResourceDef] = {
             search_kind="assignment",
         ),
         ResourceDef(
-            kind="path",
-            tool="get_path",
-            arg="path_uuid",
-            title="Learning path",
-            description="A learning path's settings and its courses in order.",
-            listed_by=("list_paths", {"limit": 50}),
-            search_kind="path",
-        ),
-        ResourceDef(
             kind="community",
             tool="get_community",
             arg="community_uuid",
@@ -161,6 +153,11 @@ RESOURCES: dict[str, ResourceDef] = {
         ),
     )
 }
+
+
+# Resources of features outside core.
+_extra = get_ee_module("ee.services.mcp_extension")
+RESOURCES.update({r.kind: r for r in (_extra.resources() if _extra else ())})
 
 
 def static_text(resource: ResourceDef, ident: str | None) -> str:
@@ -219,7 +216,11 @@ def complete_static(values: tuple[str, ...], typed: str) -> list[str]:
     return (starts + within)[:MAX_COMPLETIONS]
 
 # Search kind -> list tool giving a first page when nothing is typed yet.
-FIRST_PAGE: dict[str, str] = {"course": "list_courses", "path": "list_paths", "community": "list_communities"}
+FIRST_PAGE: dict[str, str] = {
+    "course": "list_courses",
+    "community": "list_communities",
+    **(_extra.FIRST_PAGE if _extra is not None else {}),
+}
 
 MAX_COMPLETIONS = 20
 

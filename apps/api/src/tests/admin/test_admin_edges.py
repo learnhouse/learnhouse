@@ -61,11 +61,6 @@ async def test_demote_last_admin_is_refused_even_past_the_staff_guard(db, token_
     assert exc.value.detail == "Cannot demote the last admin of the organization"
 
 
-def test_ai_chat_purge_without_redis_purges_nothing():
-    with patch("src.services.ai.base._get_redis", return_value=None):
-        assert admin_service._purge_user_ai_chats(1) == 0
-
-
 async def test_provision_endpoint_rate_limits_per_token(db, mock_request, token_user):
     with patch("src.routers.admin._resolve_org_slug", new_callable=AsyncMock), \
          patch("src.services.security.rate_limiting.check_admin_user_provision_rate_limit", return_value=(False, 42)), \

@@ -31,7 +31,7 @@ import { getUserAvatarMediaDirectory } from '@services/media/media'
 import { Button, Chip, ConfirmDialog, SearchInput, SectionCard } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { ChoiceTile, EditorPage, EditorSkeleton, ErrorNotice, SelectBox } from '../courseEditorUi'
 import { useSectionDraft } from '../courseEditorSave'
-import CommunityContributorsCard from './CommunityContributorsCard'
+import CommunityContributorsCard from '@ee/components/Dashboard/Pages/Course/EditCourseContributors/CommunityContributorsCard'
 
 const DROPDOWN_TRIGGER =
     'inline-flex h-8 w-[160px] items-center justify-between gap-2 rounded-lg px-3 text-xs font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed'

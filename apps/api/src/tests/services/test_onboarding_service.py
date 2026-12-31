@@ -67,14 +67,6 @@ async def add_member(db, org_id: int, user_id: int, role_id: int = 4):
 
 
 class TestGoals:
-    def test_every_goal_has_known_steps_and_template(self):
-        from src.services.landing import templates
-
-        for g in goals.GOAL_IDS:
-            assert goals.is_goal(g)
-            assert all(s in goals.STEPS for s in goals.steps_for(g))
-            assert templates.has(goals.template_for(g))
-        assert templates.has(goals.DEFAULT_TEMPLATE)
 
     def test_no_goal_falls_back(self):
         assert not goals.is_goal(None)
@@ -291,13 +283,6 @@ class TestStarter:
             out = await starter.apply_starter(db, org, admin_user, admin_user.id, course=False)
         assert out["course_uuid"] is None and out["template"] == goals.DEFAULT_TEMPLATE
 
-    async def test_website_template_is_published_as_home(self, db, org, admin_user):
-        await set_plan(db, org.id, "free")
-        page_uuid = await starter.apply_website_template(db, org, admin_user, "coach")
-        from src.db.landing_pages import LandingPage
-
-        page = (await db.execute(select(LandingPage).where(LandingPage.page_uuid == page_uuid))).scalars().first()
-        assert page.slug == "" and page.published and page.published_version == 1
 
     def test_unknown_goal_gets_the_welcome_course(self):
         assert starter.course_spec(None)["name"] == "Start here"

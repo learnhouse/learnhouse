@@ -22,7 +22,6 @@ from src.security.rbac.utils import (
 )
 from src.security.rbac.rbac import authorization_verify_if_element_is_public
 from src.security.rbac.resource_access import ResourceAccessChecker
-from src.security.rbac.types import ResourceConfig
 from src.db.media.media import Media, MediaTypeEnum
 from src.db.users import AnonymousUser
 
@@ -85,23 +84,6 @@ class TestGetResourceMediaBoardPlayground:
         request.state = type("S", (), {})()
         return ResourceAccessChecker(request, db, AnonymousUser())
 
-    @pytest.mark.asyncio
-    async def test_get_resource_media(self, db, org):
-        """Covers resource_access.py:845-847, where a media resource resolves by uuid."""
-        await _insert_media(db, org, uuid="media_load")
-        checker = self._checker(db)
-        config = ResourceConfig(
-            resource_type="media",
-            uuid_prefix="media_",
-            has_published_field=False,
-            supports_usergroups=True,
-            supports_authorship=True,
-            model_name="Media",
-            uuid_field="media_uuid",
-        )
-        resource = await checker._get_resource("media_load", config)
-        assert resource is not None
-        assert resource.media_uuid == "media_load"
 
     def test_board_resource_model_needs_ee(self):
         """Boards are EE-only: without EE a board uuid resolves to no model."""

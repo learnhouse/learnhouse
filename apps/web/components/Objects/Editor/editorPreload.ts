@@ -1,3 +1,5 @@
+import { eeBlockLoaders } from '@ee/components/Editor/blockLoaders'
+
 // Maps Tiptap node-type names to their lazy-loaded React component file.
 // When EditorWrapper sees a content document, it scans for these node types
 // and kicks off non-awaited dynamic imports so the chunks land in cache before
@@ -10,7 +12,6 @@ const COMPONENT_LOADERS: Record<string, () => Promise<unknown>> = {
     import('./Extensions/MathEquation/MathEquationBlockComponent'),
   blockPDF: () => import('./Extensions/PDF/PDFBlockComponent'),
   blockH5P: () => import('./Extensions/H5P/H5PBlockComponent'),
-  blockLibrary: () => import('./Extensions/Library/LibraryBlockComponent'),
   blockQuiz: () => import('./Extensions/Quiz/QuizBlockComponent'),
   blockEmbed: () => import('./Extensions/EmbedObjects/EmbedObjectsComponent'),
   blockUser: () => import('./Extensions/Users/UserBlockComponent'),
@@ -20,22 +21,7 @@ const COMPONENT_LOADERS: Record<string, () => Promise<unknown>> = {
   scenarios: () => import('./Extensions/Scenarios/ScenariosExtension'),
   flipcard: () => import('./Extensions/Flipcard/FlipcardExtension'),
   flipcardGrid: () => import('./Extensions/Flipcard/FlipcardGridExtension'),
-  expSort: () => import('./Extensions/Experiences/Sort/SortView'),
-  expSequence: () => import('./Extensions/Experiences/Sequence/SequenceView'),
-  expMatch: () => import('./Extensions/Experiences/Match/MatchView'),
-  expHotspot: () => import('./Extensions/Experiences/Hotspot/HotspotView'),
-  expGaps: () => import('./Extensions/Experiences/Gaps/GapsView'),
-  expMythFact: () => import('./Extensions/Experiences/MythFact/MythFactView'),
-  expSpeedRound: () => import('./Extensions/Experiences/SpeedRound/SpeedRoundView'),
-  expEstimate: () => import('./Extensions/Experiences/Estimate/EstimateView'),
-  expSpotMistake: () => import('./Extensions/Experiences/SpotMistake/SpotMistakeView'),
-  expCodeLock: () => import('./Extensions/Experiences/CodeLock/CodeLockView'),
-  expVenn: () => import('./Extensions/Experiences/Venn/VennView'),
-  expLabel: () => import('./Extensions/Experiences/Label/LabelView'),
-  expWordGuess: () => import('./Extensions/Experiences/WordGuess/WordGuessView'),
-  expConfidence: () => import('./Extensions/Experiences/Confidence/ConfidenceView'),
-  expMatrix: () => import('./Extensions/Experiences/Matrix/MatrixView'),
-  expReflect: () => import('./Extensions/Experiences/Reflect/ReflectView'),
+  ...eeBlockLoaders,
 }
 
 function collectNodeTypes(node: any, types: Set<string>): void {

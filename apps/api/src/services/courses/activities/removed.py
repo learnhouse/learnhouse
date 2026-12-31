@@ -36,7 +36,7 @@ from src.db.trail_steps import TrailStep
 from src.db.users import AnonymousUser, PublicUser
 from src.security.auth import resolve_acting_user_id
 from src.security.rbac import AccessAction, check_resource_access
-from src.services.ai.rag.queue import enqueue_course
+from src.services.content_index import enqueue_course
 
 logger = logging.getLogger(__name__)
 

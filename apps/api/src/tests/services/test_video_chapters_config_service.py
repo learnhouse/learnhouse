@@ -10,7 +10,6 @@ from src.services.courses.activities import video as video_mod
 from src.services.courses.activities.video import (
     ChapterIn,
     ChaptersIn,
-    request_chapters_generation,
     save_chapters,
 )
 
@@ -36,60 +35,11 @@ async def _add_video(db, org, course, uuid, *, meta=None, sub_type=ActivitySubTy
     return a
 
 
-def _mock_common(monkeypatch, *, remaining=100):
+def _mock_common(monkeypatch):
     async def _access(*a, **k):
         return True
 
     monkeypatch.setattr(video_mod, "check_resource_access", _access)
-
-    import src.security.features_utils.usage as usage
-
-    async def _feat(*a, **k):
-        return True
-
-    async def _summary(*a, **k):
-        return {"remaining_credits": remaining}
-
-    monkeypatch.setattr(usage, "check_feature_enabled", _feat)
-    monkeypatch.setattr(usage, "get_ai_credits_summary", _summary)
-
-    import src.security.auth as auth_mod
-    import src.services.security.rate_limiting as rl
-
-    monkeypatch.setattr(auth_mod, "resolve_acting_user_id", lambda user: 1)
-    monkeypatch.setattr(rl, "enforce_ai_rate_limit", lambda user_id, org_id: None)
-
-
-async def test_request_generation_queues_when_captions_ready(monkeypatch, db, org, course, chapter, activity):
-    _mock_common(monkeypatch)
-    await _add_video(db, org, course, "gen1", meta={"captions": READY_EN})
-    out = await request_chapters_generation(None, "gen1", None, db)
-    assert out["status"] == "queued"
-
-
-async def test_request_generation_rejects_without_captions_or_credits(monkeypatch, db, org, course, chapter, activity):
-    _mock_common(monkeypatch)
-    await _add_video(db, org, course, "gen2", meta={})
-    with pytest.raises(HTTPException) as e:
-        await request_chapters_generation(None, "gen2", None, db)
-    assert e.value.status_code == 400
-
-    _mock_common(monkeypatch, remaining=0)
-    await _add_video(db, org, course, "gen3", meta={"captions": READY_EN})
-    with pytest.raises(HTTPException) as e:
-        await request_chapters_generation(None, "gen3", None, db)
-    assert e.value.status_code == 402
-
-
-async def test_request_generation_rejects_non_hosted_and_missing(monkeypatch, db, org, course, chapter, activity):
-    _mock_common(monkeypatch)
-    await _add_video(db, org, course, "yt1", meta={"captions": READY_EN}, sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE)
-    with pytest.raises(HTTPException) as e:
-        await request_chapters_generation(None, "yt1", None, db)
-    assert e.value.status_code == 400
-    with pytest.raises(HTTPException) as e:
-        await request_chapters_generation(None, "nope", None, db)
-    assert e.value.status_code == 404
 
 
 async def test_save_chapters_normalizes_and_clears(monkeypatch, db, org, course, chapter, activity):
@@ -107,6 +57,15 @@ async def test_save_chapters_normalizes_and_clears(monkeypatch, db, org, course,
     assert (cleared["status"], cleared["items"]) == ("idle", [])
 
 
+async def test_save_chapters_needs_an_uploaded_video(monkeypatch, db, org, course, chapter, activity):
+    _mock_common(monkeypatch)
+    await _add_video(db, org, course, "yt1", sub_type=ActivitySubTypeEnum.SUBTYPE_VIDEO_YOUTUBE)
+    for uuid, status in (("yt1", 400), ("nope", 404)):
+        with pytest.raises(HTTPException) as e:
+            await save_chapters(None, uuid, None, db, ChaptersIn(items=[]))
+        assert e.value.status_code == status
+
+
 async def test_save_chapters_rejects_unusable_list(monkeypatch, db, org, course, chapter, activity):
     _mock_common(monkeypatch)
     await _add_video(db, org, course, "save2")
@@ -122,5 +81,5 @@ async def test_chapters_need_an_existing_course(monkeypatch, db, org, course, ch
     db.add(a)
     await db.commit()
     with pytest.raises(HTTPException) as e:
-        await request_chapters_generation(None, "noCourse", None, db)
+        await save_chapters(None, "noCourse", None, db, ChaptersIn(items=[]))
     assert e.value.status_code == 404

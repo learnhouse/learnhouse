@@ -211,18 +211,13 @@ class TestCopiesAndExports:
         _assert_clean(stored.content)
 
 
-class TestIndexesAndAgent:
-    async def test_rag_text_has_no_marks_effect(self, db, commented_activity):
-        from src.services.ai.rag.sources.dynamic import extract
+def test_now_is_iso():
+    from src.services.courses.activities.comments import _now
 
-        class Ctx:
-            pass
+    assert datetime.fromisoformat(_now()).tzinfo is not None
 
-        ctx = Ctx()
-        ctx.db = db
-        segments = await extract(commented_activity, ctx)
-        assert "Plain both only" in segments[0].text
 
+class TestAgentTools:
     def test_agent_loadable_check_accepts_kept_marks(self):
         from src.services.ai.tools import doc_ops as d
 
@@ -233,9 +228,3 @@ class TestIndexesAndAgent:
 
         node = {"type": "paragraph", "content": [{"type": "text", "text": "x", "marks": [_comment("t")]}]}
         assert any("comment" in p for p in d.strict_problems(node))
-
-
-def test_now_is_iso():
-    from src.services.courses.activities.comments import _now
-
-    assert datetime.fromisoformat(_now()).tzinfo is not None

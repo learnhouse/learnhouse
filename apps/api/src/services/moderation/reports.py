@@ -26,6 +26,7 @@ from src.core.ee_hooks import audit_event, require_ee_resource_paid_access
 from src.db.communities.communities import Community
 from src.db.communities.discussion_comments import DiscussionComment
 from src.db.communities.discussions import Discussion
+from src.core.ee_hooks import get_ee_module
 from src.db.messaging import Conversation, ConversationMember, Message
 from src.db.moderation import ContentReport
 from src.db.user_organizations import UserOrganization
@@ -349,15 +350,16 @@ async def _remove_target(request: Request, report: ContentReport, user: User, db
 
 
 async def _remove_message(report: ContentReport, db: AsyncSession) -> None:
-    from src.services.messaging.messaging import soft_delete_message
-
+    messaging = get_ee_module("ee.services.messaging.messaging")
+    if messaging is None:
+        return
     msg = (await db.execute(select(Message).where(
         Message.message_uuid == report.target_uuid, Message.org_id == report.org_id
     ))).scalars().first()
     if msg is None or msg.deleted_at is not None:
         return
     conv = await db.get(Conversation, msg.conversation_id)
-    await soft_delete_message(msg, conv, db)
+    await messaging.soft_delete_message(msg, conv, db)
 
 
 async def update_report(

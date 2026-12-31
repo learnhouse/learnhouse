@@ -50,6 +50,7 @@ import { CodeBlock, SecretOnce, absoluteApiBase } from '@components/Dashboard/Pa
 import APIDocumentation from './APIDocumentation'
 import FeatureGate from '@components/Dashboard/Shared/FeatureGate/FeatureGate'
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
+import { isFeatureAvailable } from '@services/plans/plans'
 
 type RightsPreset = 'custom' | 'readonly' | 'full'
 type View = 'tokens' | 'docs'
@@ -65,13 +66,13 @@ const ACTION_LETTER: Record<Action, string> = {
 }
 
 // API token access is restricted to these resources. `search` only has read.
-const RESOURCES: { key: keyof APITokenRights; labelKey: string; actions: readonly Action[] }[] = [
+const RESOURCES: { key: keyof APITokenRights; labelKey: string; actions: readonly Action[]; feature?: string }[] = [
   { key: 'courses', labelKey: 'dashboard.organization.api_access.resources.courses', actions: ACTIONS },
   { key: 'activities', labelKey: 'dashboard.organization.api_access.resources.activities', actions: ACTIONS },
   { key: 'assignments', labelKey: 'dashboard.organization.api_access.resources.assignments', actions: ACTIONS },
   { key: 'coursechapters', labelKey: 'dashboard.organization.api_access.resources.chapters', actions: ACTIONS },
-  { key: 'folders', labelKey: 'dashboard.organization.api_access.resources.folders', actions: ACTIONS },
-  { key: 'media', labelKey: 'dashboard.organization.api_access.resources.media', actions: ACTIONS },
+  { key: 'folders', labelKey: 'dashboard.organization.api_access.resources.folders', actions: ACTIONS, feature: 'folders' },
+  { key: 'media', labelKey: 'dashboard.organization.api_access.resources.media', actions: ACTIONS, feature: 'folders' },
   { key: 'certifications', labelKey: 'dashboard.organization.api_access.resources.certifications', actions: ACTIONS },
   { key: 'usergroups', labelKey: 'dashboard.organization.api_access.resources.user_groups', actions: ACTIONS },
   { key: 'payments', labelKey: 'dashboard.organization.api_access.resources.payments', actions: ACTIONS },
@@ -80,13 +81,16 @@ const RESOURCES: { key: keyof APITokenRights; labelKey: string; actions: readonl
   { key: 'crm', labelKey: 'dashboard.organization.api_access.resources.crm', actions: ['action_read', 'action_update'] },
   // Agent API: read = list/read conversations, create = start and message,
   // delete = delete conversations, update = approve risky actions itself.
-  { key: 'agent', labelKey: 'dashboard.organization.api_access.resources.agent', actions: ACTIONS },
+  { key: 'agent', labelKey: 'dashboard.organization.api_access.resources.agent', actions: ACTIONS, feature: 'ai' },
   // Required training: create = assign, delete = unassign, update = rules and exemptions.
   { key: 'training', labelKey: 'dashboard.organization.api_access.resources.training', actions: ACTIONS },
   { key: 'users', labelKey: 'dashboard.organization.api_access.resources.users_admin', actions: ACTIONS },
   { key: 'roles', labelKey: 'dashboard.organization.api_access.resources.roles_admin', actions: ACTIONS },
   { key: 'search', labelKey: 'common.search', actions: ['action_read'] },
 ]
+
+// The resources this edition serves.
+const shownResources = () => RESOURCES.filter((r) => !r.feature || isFeatureAvailable(r.feature))
 
 const has = (rights: APITokenRights | null | undefined, res: keyof APITokenRights, action: Action) =>
   !!(rights as any)?.[res]?.[action]
@@ -778,7 +782,7 @@ function RightsChips({ rights, max = 2 }: { rights: APITokenRights | null; max?:
         {t('dashboard.organization.api_access.read_only')}
       </Chip>
     )
-  const granted = RESOURCES.map((r) => ({
+  const granted = shownResources().map((r) => ({
     ...r,
     letters: r.actions.filter((a) => has(rights, r.key, a)).map((a) => ACTION_LETTER[a]).join(''),
   })).filter((r) => r.letters)
@@ -844,7 +848,7 @@ function PermissionsMatrix({
         ))}
       </div>
       <div className="divide-y divide-neutral-100">
-        {RESOURCES.map(({ key, labelKey, actions }) => (
+        {shownResources().map(({ key, labelKey, actions }) => (
           <div
             key={key}
             className="grid grid-cols-[minmax(0,1fr)_repeat(4,3.25rem)] sm:grid-cols-[minmax(0,1fr)_repeat(4,4.5rem)] items-center px-3 py-1.5"

@@ -6,10 +6,6 @@ Each job is idempotent and capped per run, so the periodic scheduler and the
 
 * ``hls``: queue hosted videos that never got an HLS ladder (or failed) for
   transcoding, when HLS is enabled.
-* ``index``: queue course content missing from, or stale in, the AI search
-  index (orgs using AI search only; never transcribes).
-* ``chapters``: generate AI chapters for captioned videos in organizations on
-  a paid plan (one AI credit per video).
 * ``removed``: delete for good the lessons taken out of a course more than
   30 days ago.
 
@@ -25,10 +21,11 @@ import os
 from dataclasses import dataclass
 from typing import Awaitable, Callable, Optional
 
+from src.core.ee_hooks import get_ee_module
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_HLS_LIMIT = 50
-DEFAULT_CHAPTERS_LIMIT = 100
 # Statuses a video is in while a transcode is already on its way; queueing it
 # again would only transcode it twice.
 _HLS_IN_FLIGHT = frozenset({"queued", "processing"})
@@ -79,30 +76,6 @@ async def _hls() -> dict:
     return {"queued": len(batch), "deferred": len(pending) - len(batch)}
 
 
-async def _index() -> dict:
-    from src.services.ai.rag.scheduler import run_once
-
-    result = await run_once()
-    return {"queued": result.queued, "deferred": result.deferred}
-
-
-async def _chapters() -> dict:
-    """LEARNHOUSE_BACKFILL_CHAPTERS_LIMIT caps how many videos one run spends
-    AI credits on."""
-    from src.services.utils.chapter_jobs import backfill_targets, generate_activity_chapters
-
-    targets = await backfill_targets()
-    limit = _env_limit("LEARNHOUSE_BACKFILL_CHAPTERS_LIMIT", DEFAULT_CHAPTERS_LIMIT)
-    batch = targets[:limit] if limit else targets
-    ready = failed = 0
-    for uuid in batch:
-        if await generate_activity_chapters(uuid):
-            ready += 1
-        else:
-            failed += 1
-    return {"ready": ready, "failed": failed, "deferred": len(targets) - len(batch)}
-
-
 async def _removed() -> dict:
     from src.core.events.database import _async_session_factory
     from src.services.courses.activities.removed import purge_all_removed
@@ -117,19 +90,23 @@ def _hls_enabled() -> bool:
     return hls_enabled()
 
 
-JOBS: tuple[BackfillJob, ...] = (
+CORE_JOBS: tuple[BackfillJob, ...] = (
     BackfillJob("hls", "Queue hosted videos without an HLS ladder for transcoding", _hls, _hls_enabled),
-    BackfillJob("index", "Queue content missing from the AI search index", _index),
-    BackfillJob("chapters", "Generate AI chapters for captioned videos on paid plans", _chapters),
     BackfillJob("removed", "Delete lessons removed from their course more than 30 days ago", _removed),
 )
+
+
+def all_jobs() -> tuple[BackfillJob, ...]:
+    """Core's jobs plus the ones EE adds for its own content."""
+    extra = get_ee_module("ee.services.ai.backfill_jobs")
+    return CORE_JOBS + (extra.jobs() if extra is not None else ())
 
 
 async def run_all(only: Optional[list[str]] = None) -> dict[str, dict]:
     """Run every enabled job (or just ``only``), in order. One job failing is
     logged and reported without stopping the others."""
     results: dict[str, dict] = {}
-    for job in JOBS:
+    for job in all_jobs():
         if only and job.name not in only:
             continue
         if not job.enabled():

@@ -21,8 +21,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.usergroup_resources import UserGroupResource
 from src.services.usergroups.common import aware, iso, load_group, require_group_access, utcnow
 from src.services.usergroups.groups import user_brief, users_by_id
+from src.services.usergroups.learning import course_progress, last_active
 from src.services.usergroups.membership import member_ids
-from src.services.usergroups.rules import _course_progress, last_active
 
 AT_RISK_DAYS = 14
 MAX_COURSES = 12
@@ -63,7 +63,7 @@ async def compute(db: AsyncSession, group) -> dict:
     per_member: dict[int, dict] = {uid: {"enrolled": 0, "completed": 0, "progress_sum": 0, "unfinished": 0} for uid in members}
     course_rows = []
     for course, linked in courses:
-        prog = await _course_progress(db, group.org_id, course.course_uuid)
+        prog = await course_progress(db, group.org_id, course.course_uuid)
         mine = {u: v for u, v in prog.items() if u in members}
         completed = sum(1 for _, done in mine.values() if done)
         avg = round(sum(p for p, _ in mine.values()) / len(mine)) if mine else 0

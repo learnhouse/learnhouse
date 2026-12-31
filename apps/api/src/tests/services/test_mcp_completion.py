@@ -33,7 +33,7 @@ def _answer(name):
                 ],
             }
         if name in ("list_courses", "list_paths"):
-            prefix = "course" if name == "list_courses" else "path"
+            prefix = "course"
             return {"items": [{"kind": prefix, "uuid": f"{prefix}_9", "name": f"First {prefix}"}], "has_more": True}
         return {"ok": True, "tool": name}
 
@@ -47,7 +47,6 @@ def _params_for(name):
         "search": {"query": (str, ...), "kinds": (list, None), "limit": (int, 10)},
         "list_courses": {"limit": (int, 20)},
         "list_paths": {"limit": (int, 20)},
-        "get_path": {"path_uuid": (str, ...)},
         "get_assignment": {"assignment_uuid": (str, ...), "include_task_contents": (bool, False)},
     }.get(name, {})
     from pydantic import create_model
@@ -59,7 +58,7 @@ def _registry():
     r = ToolRegistry()
     for name, feature in (
         ("get_context", None), ("search", None), ("list_courses", None), ("get_course", None),
-        ("list_paths", "paths"), ("get_path", "paths"), ("get_assignment", None),
+        ("get_assignment", None),
     ):
         spec = _spec(name, execute=_answer(name), feature=feature, toolset="core")
         r.register(replace(spec, params_model=_params_for(name)))
@@ -100,11 +99,11 @@ def test_parse_uri_and_templates():
     assert course.tool_args("course_1") == {"course_uuid": "course_1"}
     assert resources.parse_uri("learnhouse://org")[0].tool_args(None) == {}
     # An id where none goes, none where one does, and unknown kinds.
-    for uri in ("learnhouse://org/x", "learnhouse://path", "learnhouse://nope/x", "https://x", None):
+    for uri in ("learnhouse://org/x", "learnhouse://course", "learnhouse://nope/x", "https://x", None):
         assert resources.parse_uri(uri) is None
-    assert resources.RESOURCES["path"].template == "learnhouse://path/{path_uuid}"
+    assert resources.RESOURCES["course"].template == "learnhouse://course/{course_uuid}"
     assert resources.RESOURCES["org"].template is None
-    assert srv.parse_resource_uri("learnhouse://path/path_1") == ("path", "path_1")
+    assert srv.parse_resource_uri("learnhouse://course/course_1") == ("course", "course_1")
     assert resources.TEMPLATE_ARGS["activity_uuid"] == "activity"
 
 
@@ -115,18 +114,13 @@ def test_completion_values():
     assert resources.completion_values(None, by="name") == []
 
 
-async def test_paths_are_listed_and_read(db, org, admin_user, sessions):
+async def test_courses_are_listed_and_assignments_read(db, org, admin_user, sessions):
     org = SimpleNamespace(id=org.id)
     handlers = h.Handlers(_registry())
     listed = await handlers.list_resources(ctx_for(member(admin_user, org)), None)
-    assert [str(r.uri) for r in listed.resources if str(r.uri).startswith(("learnhouse://org", "learnhouse://course", "learnhouse://path"))] == [
-        "learnhouse://org", "learnhouse://course/course_9", "learnhouse://path/path_9",
+    assert [str(r.uri) for r in listed.resources if str(r.uri).startswith(("learnhouse://org", "learnhouse://course"))] == [
+        "learnhouse://org", "learnhouse://course/course_9",
     ]
-    read = await handlers.read_resource(
-        ctx_for(member(admin_user, org)), types.ReadResourceRequestParams(uri="learnhouse://path/path_1")
-    )
-    assert '"tool": "get_path"' in read.contents[0].text
-    assert SEEN[-1] == ("get_path", {"path_uuid": "path_1"})
     await handlers.read_resource(
         ctx_for(member(admin_user, org)), types.ReadResourceRequestParams(uri="learnhouse://assignment/assignment_1")
     )
@@ -173,12 +167,11 @@ async def test_prompts_follow_features_and_access(db, org, admin_user, regular_u
 def test_new_prompts_render():
     for name, args in (
         ("grade_submissions", {"assignment": "Essay 1", "rubric": "clarity"}),
-        ("build_learning_path", {"goal": "become a data analyst"}),
         ("community_digest", {"community": "Makers"}),
     ):
         text = prompts.render_prompt(name, args).messages[0].content.text
         assert all(value in text for value in args.values())
-    assert prompts.PROMPTS["build_learning_path"].feature == "paths"
+    assert "build_learning_path" not in prompts.PROMPTS  # no learning paths in this edition
     assert not prompts.prompt_allowed(prompts.PROMPTS["community_digest"], True, None, {"communities": False})
     assert prompts.prompt_allowed(prompts.PROMPTS["community_digest"], True, None, {"communities": True})
 
@@ -205,8 +198,6 @@ async def test_complete_resource_template_with_ids(db, org, admin_user, sessions
     ref = types.ResourceTemplateReference(type="ref/resource", uri="learnhouse://course/{course_uuid}")
     out = await handlers.complete(ctx, complete(ref, "course_uuid", "Rust"))
     assert out.completion.values == ["course_1", "course_2"]
-    path_ref = types.ResourceTemplateReference(type="ref/resource", uri="learnhouse://path/{path_uuid}")
-    assert (await handlers.complete(ctx, complete(path_ref, "path_uuid", ""))).completion.values == ["path_9"]
 
 
 async def test_complete_returns_nothing_it_cannot_answer(db, org, admin_user, sessions):
@@ -230,7 +221,7 @@ async def test_complete_returns_nothing_it_cannot_answer(db, org, admin_user, se
 
 def test_server_advertises_completion():
     server = srv.build_mcp_server(_registry())
-    assert "Learning paths" in server.instructions
+    assert "courses" in server.instructions and "Learning paths" not in server.instructions
     caps = server.get_capabilities()
     assert caps.completions is not None
 

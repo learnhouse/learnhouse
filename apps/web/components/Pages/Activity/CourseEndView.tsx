@@ -33,7 +33,7 @@ import { useTranslation } from 'react-i18next';
 import { courseEndFlags, getCourseEndConfig, resolveCourseEndButton, resolveSecondaryButton, type CourseEndButton } from './courseEndConfig';
 import { getCourseEndProgress } from './courseEndProgress';
 import ThumbnailImage from '@components/Objects/Thumbnails/ThumbnailImage';
-import { useMyPaths } from '@/hooks/queries/usePaths';
+import { useMyPaths } from '@ee/hooks/queries/usePaths';
 import { coursePath } from '@/lib/seo/paths';
 import { formatDate, parseApiDate } from '@/lib/format';
 import { Panel, Skeleton, buttonClass } from '@/design';

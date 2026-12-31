@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@components/ui/dialog'
-import AIImageButton from '@components/Objects/AI/AIImageButton'
+import AIImageButton from '@ee/components/Objects/AI/AIImageButton'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { SafeImage } from '@components/Objects/SafeImage'

@@ -23,6 +23,7 @@ import { DEFAULT_SETTINGS_TAB, isMovedSubpage } from './settingsTabs'
 import { isOrgAnalyticsAvailable } from '@ee/components/Analytics/availability'
 import { areBadgesAvailable } from '@ee/components/Badges/availability'
 import { isCrmAvailable } from '@ee/components/Integrations/availability'
+import { isFeatureAvailable } from '@services/plans/plans'
 
 type LayoutParams = { orgslug: string }
 
@@ -94,12 +95,16 @@ export default function OrgSettingsLayout(props: { children: React.ReactNode; pa
     tab('general', t(`${T}.general`), <TextAlignLeft size={16} />),
     tab('branding', t(`${T}.branding`), <Palette size={16} />),
     tab('menu', t(`${T}.menu`, { defaultValue: 'Menu' }), <List size={16} />),
-    tab(
-      'ai',
-      t(`${T}.ai`, { defaultValue: 'AI' }),
-      <Image src="/learnhouse_ai_simple_colored.png" alt="" width={16} height={16} />,
-      'standard'
-    ),
+    ...(isFeatureAvailable('ai')
+      ? [
+          tab(
+            'ai',
+            t(`${T}.ai`, { defaultValue: 'AI' }),
+            <Image src="/learnhouse_ai_simple_colored.png" alt="" width={16} height={16} />,
+            'standard'
+          ),
+        ]
+      : []),
     // Analytics settings ship with Enterprise Edition; the tab is hidden without it.
     ...(isOrgAnalyticsAvailable() ? [tab('analytics', t(`${T}.analytics`), <ChartLine size={16} />)] : []),
     // CRM integrations (HubSpot on Pro, Salesforce on Enterprise) ship with EE.

@@ -11,7 +11,7 @@ import { AIMark } from '@components/Objects/AI/AIBrand'
 import { usePlan } from '@components/Hooks/usePlan'
 import PlanBadge from '@components/Dashboard/Shared/PlanRestricted/PlanBadge'
 import { FEATURES_SETTINGS_HREF } from '@services/features/optionalFeatures'
-import { planMeetsRequirement } from '@services/plans/plans'
+import { planMeetsRequirement, isFeatureAvailable } from '@services/plans/plans'
 import { HoverMenu, HoverMenuContent, HoverMenuItem, HoverMenuLabel } from '@components/ui/hover-menu'
 import { MENU_ITEM_CLASS, SidebarRow, type SidebarRowProps } from './sidebarKit'
 
@@ -51,7 +51,7 @@ export function SidebarSettings({ navRef, ...row }: MenuRowProps) {
         { href: '/dash/org/settings/general', label: tab('general'), icon: Gear },
         { href: FEATURES_SETTINGS_HREF, label: tab('features'), icon: SlidersHorizontal },
         { href: '/dash/org/settings/branding', label: tab('branding'), icon: Palette },
-        { href: '/dash/org/settings/ai', label: tab('ai'), icon: 'ai', plan: 'standard' },
+        { href: '/dash/org/settings/ai', label: tab('ai'), icon: 'ai', plan: 'standard', feature: 'ai' },
         { href: '/dash/org/settings/other', label: tab('other'), icon: Wrench },
       ],
     },
@@ -76,7 +76,7 @@ export function SidebarSettings({ navRef, ...row }: MenuRowProps) {
           {columns.map((column) => (
             <div key={column.title} className="min-w-0 flex-1">
               <HoverMenuLabel className="px-3.5 text-white/40">{column.title}</HoverMenuLabel>
-              {column.links.filter((l) => !onlyMine || !l.plan || planMeetsRequirement(plan, l.plan)).map(({ href, label, icon: Icon, plan: requiredPlan, feature }) => (
+              {column.links.filter((l) => (!l.feature || isFeatureAvailable(l.feature)) && (!onlyMine || !l.plan || planMeetsRequirement(plan, l.plan))).map(({ href, label, icon: Icon, plan: requiredPlan, feature }) => (
                 <HoverMenuItem key={href} asChild>
                   <Link href={href} className={MENU_ITEM_CLASS}>
                     {Icon === 'ai' ? <AIMark variant="app" size={16} alt="" /> : <Icon size={16} weight="duotone" className="shrink-0" />}

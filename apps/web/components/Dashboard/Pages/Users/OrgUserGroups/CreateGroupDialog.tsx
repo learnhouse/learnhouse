@@ -6,11 +6,15 @@ import { Lightning, Lock, TreeStructure, UserList, UsersThree } from '@phosphor-
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
 import { Button, FieldLabel, INPUT, TEXTAREA } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
-import RuleBuilder, { emptyRules } from './RuleBuilder'
+import { isFeatureAvailable } from '@services/plans/plans'
+import RuleBuilder, { emptyRules } from '@ee/components/Dashboard/Pages/Users/OrgUserGroups/RuleBuilder'
 import { GROUP_COLORS, useInvalidateGroups, useUG, type GroupFeatures, type GroupListItem, type Rules } from './groupsApi'
 import { ProChip, Toggle } from './ugUi'
 
 type Kind = 'manual' | 'smart' | 'nested'
+
+/** Without smart and nested groups there is nothing to choose between. */
+const firstStep = (): Kind | null => (isFeatureAvailable('advanced_groups') ? null : 'manual')
 
 export default function CreateGroupDialog({
   open,
@@ -29,7 +33,7 @@ export default function CreateGroupDialog({
   const { call, orgId } = useUG()
   const invalidate = useInvalidateGroups()
   const { handlePlanLimit, showUpgrade } = useUpgradeModal()
-  const [kind, setKind] = useState<Kind | null>(null)
+  const [kind, setKind] = useState<Kind | null>(firstStep)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [color, setColor] = useState<string>('sky')
@@ -39,7 +43,7 @@ export default function CreateGroupDialog({
   const [saving, setSaving] = useState(false)
 
   const reset = () => {
-    setKind(null)
+    setKind(firstStep())
     setName('')
     setDescription('')
     setColor('sky')
@@ -88,7 +92,7 @@ export default function CreateGroupDialog({
       onOpenChange={close}
       size={kind === 'smart' ? 'lg' : 'md'}
       icon={<UsersThree size={16} />}
-      onBack={kind ? () => setKind(null) : undefined}
+      onBack={kind && !firstStep() ? () => setKind(null) : undefined}
       dialogTitle={kind ? t(`groups.create.title_${kind}`) : t('groups.create.title')}
       dialogDescription={kind ? t(`groups.create.desc_${kind}`) : t('groups.create.subtitle')}
       footer={

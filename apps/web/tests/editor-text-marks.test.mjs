@@ -108,50 +108,6 @@ describe("selection menu helpers", () => {
     expect(T.wordDiff("", "new")).toEqual([{ kind: "add", text: "new" }]);
   });
 
-  test("prompts carry the passage and ask for result-only output", () => {
-    const p = T.buildAIPrompt("shorten", "Some text");
-    expect(p).toContain("Some text");
-    expect(p).toContain("Return only the result");
-    expect(T.buildAIPrompt("translate", "Hola", "French")).toContain("into French");
-    expect(T.buildAIPrompt("quiz", "x")).toContain('"correct": boolean');
-  });
-
-  test("cleans fences and quotes from AI text", () => {
-    expect(T.cleanAIText('```\nHello\n```')).toBe("Hello");
-    expect(T.cleanAIText('"Quoted"')).toBe("Quoted");
-    expect(T.cleanAIText("  plain  ")).toBe("plain");
-  });
-
-  test("AI quiz JSON becomes a valid blockQuiz", () => {
-    const node = T.quizNodeFromAI('Here: [{"question":"2+2?","answers":[{"answer":"4","correct":true},{"answer":"5","correct":false}]},{"question":"bad","answers":[]}]');
-    expect(node.type).toBe("blockQuiz");
-    expect(node.attrs.questions).toHaveLength(1);
-    const q = node.attrs.questions[0];
-    expect(q).toMatchObject({ question: "2+2?", type: "multiple_choice", response_type: "single" });
-    expect(q.answers.map((a) => a.correct)).toEqual([true, false]);
-    expect(q.question_id).toMatch(/^question_/);
-    expect(T.quizNodeFromAI("not json")).toBeNull();
-    expect(T.quizNodeFromAI('[{"question":"q","answers":[{"answer":"a","correct":false},{"answer":"b","correct":false}]}]')).toBeNull();
-  });
-
-  test("AI flashcards become flipcards (grid when several)", () => {
-    const one = T.flashcardNodesFromAI('[{"question":"Q","answer":"A"}]');
-    expect(one).toMatchObject({ type: "flipcard", attrs: { question: "Q", answer: "A" } });
-    const many = T.flashcardNodesFromAI('[{"question":"Q1","answer":"A1"},{"question":"Q2","answer":"A2"},{"question":"","answer":"x"}]');
-    expect(many.type).toBe("flipcardGrid");
-    expect(many.content).toHaveLength(2);
-    expect(many.attrs.columns).toBe(2);
-  });
-
-  test("AI text becomes text or paragraphs", () => {
-    expect(T.textToContent("One line")).toEqual([{ type: "text", text: "One line" }]);
-    expect(T.textToContent("A\n\nB")).toEqual([
-      { type: "paragraph", content: [{ type: "text", text: "A" }] },
-      { type: "paragraph", content: [{ type: "text", text: "B" }] },
-    ]);
-    expect(T.textToContent("   ")).toEqual([]);
-  });
-
   test("word counts (incl. CJK)", () => {
     expect(T.countWords("Hello  big world")).toEqual({ words: 3, chars: 16 });
     expect(T.countWords("")).toEqual({ words: 0, chars: 0 });

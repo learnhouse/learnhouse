@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { CodeTokenStyles, highlight } from '@components/Messaging/Rich/highlight'
+import { CodeTokenStyles, highlight } from './highlight'
 
 /** Highlighted code, for RichText. In its own file so that the highlighter and
     its languages are only downloaded by text that has a code block. */

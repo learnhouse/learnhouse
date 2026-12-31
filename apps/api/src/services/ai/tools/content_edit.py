@@ -32,6 +32,7 @@ from src.services.ai.tools import doc_ops as d
 from src.services.ai.tools import markdown as md
 from src.services.ai.tools import refs, results
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec, jsonable, require_approval
+from src.services.courses.activities import content_nodes
 from src.services.courses.activities.activities import get_activity, update_activity
 from src.services.courses.activities.removed import course_removed_from
 from src.services.courses.activities.comment_marks import (
@@ -471,9 +472,9 @@ class WriteContentParams(BaseModel):
             "Page content in Markdown: # headings, **bold**, *italic*, `code`, [links](https://...), "
             "lists, tables, ``` code fences, > quotes, > [!TIP] / > [!WARNING] callouts, $$ math $$, "
             "and ```quiz / ```flipcards / ```exercise / ```scenario / ```embed / ```button / ```badge "
-            "/ ```preview / ```h5p / ```widget fences for rich blocks (interactive sort, sequence, "
-            "fill_gaps, myth_fact, venn, word_guess, reflection, ... blocks have no fence: use add_blocks). "
-            "Keep <!-- block [path] type --> comments from a read to keep those blocks."
+            "/ ```preview / ```h5p / ```widget fences for rich blocks"
+            + content_nodes.mention(" (the interactive {names} blocks have no fence: use add_blocks)")
+            + ". Keep <!-- block [path] type --> comments from a read to keep those blocks."
         ),
     )
     mode: Literal["replace", "append", "prepend"] = Field(
@@ -640,8 +641,8 @@ class TypedBlocks(_Strict):
     blocks: list[dict[str, Any]] = Field(
         ..., min_length=1, max_length=20,
         description=(
-            "Typed blocks exactly as add_blocks takes them ({type: 'venn', ...}, see learnhouse://blocks), "
-            "e.g. the interactive Experiences; ids are generated. No files or member cards here."
+            "Typed blocks exactly as add_blocks takes them ({type: 'timeline', ...}, see learnhouse://blocks); "
+            "ids are generated. No files or member cards here."
         ),
     )
 
@@ -1024,7 +1025,7 @@ SPECS: list[ToolSpec] = [
         description=(
             "Change parts of a page in one atomic call: replace_text, set_text, set_attrs, insert, "
             "replace_block, delete, move (1 to 100 ops, paths from get_activity_content). Insert "
-            "takes Markdown, a quiz, a callout, typed blocks such as the Experiences ({blocks}) or a "
+            "takes Markdown, a quiz, a callout, typed blocks ({blocks}) or a "
             "raw node (describe_activity_blocks). Adding "
             "or changing custom HTML, embed code, H5P or web preview blocks needs approval. Saves "
             "one version; returns per-op results and an undo."

@@ -12,7 +12,7 @@ from src.security.org_auth import is_org_member, enforce_org_mfa
 from src.security.rbac import check_resource_access, AccessAction
 from src.services.courses.activities.access import verify_activity_reader_access
 from src.services.blocks.utils.upload_files import upload_file_and_return_file_object
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 
 
 async def create_video_block(

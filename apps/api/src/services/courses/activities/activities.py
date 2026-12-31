@@ -36,7 +36,7 @@ from src.services.courses.activities.play_link import (
     play_is_available,
 )
 from src.security.rbac import check_resource_access, AccessAction
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.services.courses.activities.versioning import create_activity_version
 from src.services.courses.activities.comment_marks import strip_comment_marks
 from src.services.courses.activities.utils import track_activity_created
@@ -516,8 +516,8 @@ def imported_activity_metadata(meta) -> dict | None:
     only finished states and names that stay inside the activity's own folder
     come through, and never what a removed lesson is put back with.
     """
-    from src.services.ai.rag.formats import is_safe_file_name
     from src.services.utils.hls_jobs import TERMINAL_STATUSES
+    from src.services.utils.upload_content import is_safe_file_name
 
     if not isinstance(meta, dict):
         return None

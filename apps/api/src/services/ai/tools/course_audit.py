@@ -35,6 +35,7 @@ from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec
 from src.services.ai.tools.chapters import activity_ref, course_ref, current_order
 from src.services.ai.tools.link_check import check_links as check_links_of
 from src.services.ai.tools.results import clip
+from src.services.courses.activities import content_nodes
 from src.services.courses.thumbnails import thumbnail_status
 
 MAX_ISSUES = 150
@@ -45,10 +46,7 @@ HEADINGS_FROM = 600
 PRACTICE_FROM = 300
 PRACTICE = (
     "blockQuiz", "flipcard", "flipcardGrid", "blockCode", "scenarios",
-    # Experiences: interactive learning blocks
-    "expSort", "expSequence", "expMatch", "expHotspot", "expGaps", "expMythFact",
-    "expSpeedRound", "expEstimate", "expSpotMistake", "expCodeLock",
-    "expVenn", "expLabel", "expWordGuess", "expConfidence", "expMatrix", "expReflect",
+    *content_nodes.names("interactive"),
 )
 SEVERITY = {"high": 0, "medium": 1, "low": 2}
 # Editor Plus blocks that count as media on a page.

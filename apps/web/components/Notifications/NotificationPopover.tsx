@@ -13,7 +13,7 @@ import { NotificationList } from './NotificationList'
 import { useNotificationFeed } from './useNotificationFeed'
 import { useNotificationSession } from './useNotificationSession'
 
-const MessagesPanel = dynamic(() => import('./MessagesPanel'), { ssr: false, loading: () => <div className="h-[240px]" /> })
+const MessagesPanel = dynamic(() => import('@ee/components/Notifications/MessagesPanel'), { ssr: false, loading: () => <div className="h-[240px]" /> })
 
 export type InboxTab = 'notifications' | 'messages'
 

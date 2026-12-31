@@ -22,7 +22,7 @@ from src.db.courses.chapter_activities import ChapterActivity
 from src.db.courses.chapters import Chapter, LockType
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
-from src.db.folders.folders import Folder
+from src.db.communities.communities import Community
 from src.services.courses.courses import search_courses
 from src.services.search.normalization import (
     MAX_SEARCH_TERMS,
@@ -35,14 +35,14 @@ from src.services.search.search import search_across_org
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 
-async def _make_folder(db, org, *, id, name, public=True):
-    f = Folder(
+async def _make_community(db, org, *, id, name, public=True):
+    f = Community(
         id=id,
         name=name,
         description="",
         public=public,
         org_id=org.id,
-        folder_uuid=f"folder_{id}",
+        community_uuid=f"community_{id}",
         creation_date=str(datetime.now()),
         update_date=str(datetime.now()),
     )
@@ -163,30 +163,30 @@ class TestSplitSearchTerms:
 class TestKeywordMatching:
     @pytest.mark.asyncio
     async def test_words_match_in_any_order(self, db, org, anonymous_user, mock_request):
-        await _make_folder(db, org, id=301, name="Introduction to Python")
-        await _make_folder(db, org, id=302, name="Python for data science")
-        await _make_folder(db, org, id=303, name="Rust introduction")
+        await _make_community(db, org, id=301, name="Introduction to Python")
+        await _make_community(db, org, id=302, name="Python for data science")
+        await _make_community(db, org, id=303, name="Rust introduction")
 
         with _no_course_search():
             result = await search_across_org(
                 mock_request, anonymous_user, "test-org", "python intro", db
             )
 
-        assert [f.name for f in result.folders] == ["Introduction to Python"]
-        assert result.total_folders == 1
+        assert [f.name for f in result.communities] == ["Introduction to Python"]
+        assert result.total_communities == 1
 
     @pytest.mark.asyncio
     async def test_a_word_with_no_match_excludes_the_row(
         self, db, org, anonymous_user, mock_request
     ):
-        await _make_folder(db, org, id=311, name="Introduction to Python")
+        await _make_community(db, org, id=311, name="Introduction to Python")
 
         with _no_course_search():
             result = await search_across_org(
                 mock_request, anonymous_user, "test-org", "python rust", db
             )
 
-        assert result.folders == []
+        assert result.communities == []
 
     @pytest.mark.asyncio
     async def test_course_words_match_across_fields(

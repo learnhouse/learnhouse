@@ -58,6 +58,7 @@ from src.services.ai.tools.content_edit import load_editable, save
 from src.services.ai.tools.markdown import MAX_CHARS, Converted, convert, doc_to_markdown
 from src.services.ai.tools.progress import report_progress
 from src.services.ai.tools.results import changed
+from src.services.courses.activities import content_nodes
 from src.services.courses.emojis import NewEmoji, emoji_of, emoji_patch, new_item_emoji
 
 logger = logging.getLogger(__name__)
@@ -1233,10 +1234,9 @@ SPECS: list[ToolSpec] = [
             "(objectives, prerequisites, tags, cover), chapters in order, and activities: pages "
             "(markdown and/or typed blocks: quiz, flashcards, scenario, exercise, callout, code, table, "
             "math, embed for 18 services, video, image, audio, pdf, h5p, web_preview, toggle, "
-            "conditional, widget, user, divider, button, badge, and the interactive sort, sequence, "
-            "match_pairs, hotspot, fill_gaps, myth_fact, speed_round, estimate, spot_mistake, "
-            "code_lock, venn, label_diagram, word_guess, confidence_check, property_grid, "
-            "reflection), youtube/video/pdf activities and graded "
+            "conditional, widget, user, divider, button, badge"
+            + content_nodes.mention(", and the interactive {names}")
+            + "), youtube/video/pdf activities and graded "
             "assignments with tasks; plus settings (certificate, drip, SEO, languages, publish). "
             "Everything is validated before writing. dry_run=true returns the plan as a diff. Give "
             "chapters and activities a key and an idempotency_key so retries resume instead of "
@@ -1261,10 +1261,9 @@ SPECS: list[ToolSpec] = [
             "Insert typed blocks into a page (start, end, or after a top-level block): every editor "
             "block with documented fields (quiz, flashcards, scenario, exercise, callout, code, table, "
             "math, embed, video, image, audio, pdf, h5p, web_preview, toggle, conditional, widget, "
-            "user, divider, button, badge, markdown, raw node) and the interactive Experiences "
-            "(sort, sequence, match_pairs, hotspot, fill_gaps, myth_fact, speed_round, estimate, "
-            "spot_mistake, code_lock, venn, label_diagram, word_guess, confidence_check, "
-            "property_grid, reflection). Checked against the editor schema "
+            "user, divider, button, badge, markdown, raw node)"
+            + content_nodes.mention(" and the interactive blocks ({names})")
+            + ". Checked against the editor schema "
             "before saving (one new version). Files, custom HTML and outside frames need approval."
         ),
         params_model=AddBlocksParams,

@@ -29,7 +29,12 @@ from dataclasses import dataclass
 from typing import Any, Callable, Iterator
 
 from src.services.courses.activities import content_nodes
-from src.services.courses.activities import experiences as exp
+from src.services.courses.activities.attr_checks import boolean as _bool
+from src.services.courses.activities.attr_checks import is_web_url
+from src.services.courses.activities.attr_checks import one_of as _one_of
+from src.services.courses.activities.attr_checks import text as _str
+from src.services.courses.activities.attr_checks import url as _url
+from src.services.courses.activities.attr_checks import whole as _int
 
 MAX_DEPTH = 40
 MAX_DOC_CHARS = 2_000_000
@@ -141,7 +146,7 @@ SCHEMA: dict[str, Spec] = {
     "fileCard": Spec(BLOCK, None, ("blockObject", "url", "name", "description", "sizeBytes", "fileType")),
     "quoteBlock": Spec(BLOCK, "paragraph+", ("variant", "author", "role", "avatarUrl")),
     "flipcard": Spec(BLOCK, "text*", ("question", "answer", "color", "alignment", "size", "style")),
-    # mode/title/shuffle: the Experiences flashcards (study mode); absent = the classic grid.
+    # mode/title/shuffle: a study deck; absent = the classic grid.
     "flipcardGrid": Spec(BLOCK, "flipcard+", ("columns", "mode", "title", "shuffle")),
     "youtube": Spec(
         BLOCK, None, ("src", "start", "width", "height"),
@@ -161,33 +166,6 @@ SCHEMA: dict[str, Spec] = {
     # settings: shuffle / attempts / reveal options from the editor (null = defaults).
     "blockQuiz": Spec(BLOCK, None, ("quizId", "questions", "settings")),
     "scenarios": Spec(BLOCK, None, ("title", "scenarios", "currentScenarioId", "display")),
-    # Experiences (Extensions/Experiences): interactive learning blocks whose
-    # data lives in attrs; blockId keys a learner's saved progress.
-    "expSort": Spec(BLOCK, None, ("blockId", "title", "instructions", "categories", "items", "shuffle")),
-    "expSequence": Spec(BLOCK, None, ("blockId", "title", "instructions", "items", "variant")),
-    "expMatch": Spec(BLOCK, None, ("blockId", "title", "instructions", "pairs", "mode")),
-    # imageObject: the uploaded file's server object (like blockImage's
-    # blockObject); imageUrl is kept in sync with it.
-    "expHotspot": Spec(BLOCK, None, ("blockId", "title", "instructions", "imageUrl", "imageObject", "spots", "mode")),
-    "expGaps": Spec(BLOCK, None, ("blockId", "title", "text", "mode", "caseSensitive")),
-    "expMythFact": Spec(BLOCK, None, ("blockId", "title", "statements", "labels")),
-    "expSpeedRound": Spec(BLOCK, None, ("blockId", "title", "questions", "secondsPerQuestion", "lives")),
-    "expEstimate": Spec(
-        BLOCK, None,
-        ("blockId", "question", "min", "max", "step", "answer", "unit", "tolerancePct", "explanation"),
-    ),
-    "expSpotMistake": Spec(BLOCK, None, ("blockId", "title", "instructions", "segments", "kind")),
-    "expCodeLock": Spec(BLOCK, None, ("blockId", "title", "story", "clues", "reward")),
-    "expVenn": Spec(BLOCK, None, ("blockId", "title", "instructions", "sets", "items", "showNeither")),
-    # imageObject / imageUrl: as on expHotspot.
-    "expLabel": Spec(BLOCK, None, ("blockId", "title", "instructions", "imageUrl", "imageObject", "pins", "distractors")),
-    "expWordGuess": Spec(BLOCK, None, ("blockId", "title", "words", "maxGuesses")),
-    "expConfidence": Spec(BLOCK, None, ("blockId", "title", "questions")),
-    # cells: the correct ticks as {"rowId:colId": true}.
-    "expMatrix": Spec(BLOCK, None, ("blockId", "title", "instructions", "rows", "columns", "cells", "mode")),
-    "expReflect": Spec(
-        BLOCK, None, ("blockId", "title", "prompt", "guidingQuestions", "minWords", "modelAnswer", "checklist"),
-    ),
     "blockCode": Spec(
         BLOCK, None,
         ("mode", "languageId", "languageName", "starterCode", "testCases", "description",
@@ -524,57 +502,6 @@ def check_new(node: Any, path: tuple = ()) -> None:
 
 # ─── attribute values ────────────────────────────────────────────────────────
 
-_URL = re.compile(r"^https?://[^\s<>\"']{1,2040}$", re.I)
-
-
-def is_web_url(value: Any) -> bool:
-    return isinstance(value, str) and bool(_URL.match(value))
-
-
-def _str(limit: int, *, null: bool = True, empty: bool = True) -> Callable[[Any], str | None]:
-    def check(v: Any) -> str | None:
-        if v is None:
-            return None if null else "must be text"
-        if not isinstance(v, str):
-            return "must be text"
-        if len(v) > limit:
-            return f"must be at most {limit} characters"
-        if not empty and not v.strip():
-            return "must not be empty"
-        return None
-
-    return check
-
-
-def _int(lo: int, hi: int, *, null: bool = False) -> Callable[[Any], str | None]:
-    def check(v: Any) -> str | None:
-        if v is None and null:
-            return None
-        if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
-            return f"must be a whole number from {lo} to {hi}"
-        return None
-
-    return check
-
-
-def _one_of(*values: Any) -> Callable[[Any], str | None]:
-    return lambda v: None if v in values else f"must be one of {', '.join(map(repr, values))}"
-
-
-def _bool(v: Any) -> str | None:
-    return None if isinstance(v, bool) else "must be true or false"
-
-
-def _url(*, null: bool = True, empty: bool = False) -> Callable[[Any], str | None]:
-    def check(v: Any) -> str | None:
-        if v is None and null:
-            return None
-        if v == "" and empty:
-            return None
-        return None if is_web_url(v) else "must be an http(s) URL"
-
-    return check
-
 
 def _language(v: Any) -> str | None:
     if v is None:
@@ -675,7 +602,7 @@ _OUTCOMES = (None, "success", "neutral", "fail")
 
 
 def _scenario_extras(v: list) -> str | None:
-    """The optional Experiences fields of scenario steps and options
+    """The optional chat fields of scenario steps and options
     (ending, feedback, outcome); absent on older scenarios."""
     for i, s in enumerate(v):
         ending = s.get("ending")
@@ -692,233 +619,6 @@ def _scenario_extras(v: list) -> str | None:
             if o.get("outcome") not in _OUTCOMES:
                 return f"step {i} option outcome must be success, neutral or fail"
     return None
-
-
-# ─── experiences ─────────────────────────────────────────────────────────────
-# Tolerant on purpose: the editor saves blocks mid-authoring (an empty item, a
-# missing id), and its renderer fills defaults, so only types, sizes and
-# values that would break a block are refused. Typed blocks (block_specs)
-# hold new content to the editor's tighter authoring limits.
-
-
-def _number(lo: float, hi: float, *, whole: bool = False) -> Callable[[Any], str | None]:
-    def check(v: Any) -> str | None:
-        ok = isinstance(v, int) if whole else isinstance(v, (int, float))
-        if isinstance(v, bool) or not ok or v != v or not lo <= v <= hi:
-            return f"must be a {'whole ' if whole else ''}number from {lo:g} to {hi:g}"
-        return None
-
-    return check
-
-
-def _finite(v: Any) -> str | None:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v or v in (float("inf"), float("-inf")):
-        return "must be a number"
-    return None
-
-
-def _entries(what: str, hi: int, fields: dict[str, Callable[[Any], str | None]], extra: Callable[[dict], str | None] | None = None) -> Callable[[Any], str | None]:
-    """A list of at most `hi` objects whose known fields pass their checks."""
-    def check(v: Any) -> str | None:
-        if not isinstance(v, list) or len(v) > hi:
-            return f"must be a list of at most {hi} {what}s"
-        for i, item in enumerate(v):
-            if not isinstance(item, dict):
-                return f"{what} {i} must be an object"
-            for key, value in item.items():
-                problem = fields[key](value) if key in fields else None
-                if problem:
-                    return f"{what} {i} {key} {problem}"
-            problem = extra(item) if extra else None
-            if problem:
-                return f"{what} {i} {problem}"
-        return None
-
-    return check
-
-
-def _strings(hi: int, limit: int) -> Callable[[Any], str | None]:
-    def check(v: Any) -> str | None:
-        if not isinstance(v, list) or len(v) > hi or not all(isinstance(x, str) and len(x) <= limit for x in v):
-            return f"must be a list of at most {hi} texts of up to {limit} characters"
-        return None
-
-    return check
-
-
-def _speed_answer(q: dict) -> str | None:
-    options, answer = q.get("options"), q.get("answer")
-    if answer is None or not isinstance(options, list):
-        return None
-    if isinstance(answer, bool) or not isinstance(answer, int) or not 0 <= answer < max(len(options), 1):
-        return "answer must be the 0-based index of one of its options"
-    return None
-
-
-def _clue_answer(v: Any) -> str | None:
-    if isinstance(v, (int, float)) and not isinstance(v, bool):
-        return None
-    return _str(100)(v)
-
-
-def _labels(v: Any) -> str | None:
-    if not isinstance(v, dict) or set(v) - {"true", "false"}:
-        return 'must be {"true": "Fact", "false": "Myth"}'
-    for key in ("true", "false"):
-        if _str(100)(v.get(key)):
-            return f"{key} must be text of up to 100 characters"
-    return None
-
-
-def _venn_sets(v: Any) -> str | None:
-    if not isinstance(v, dict) or set(v) - {"a", "b"}:
-        return 'must be {"a": {label, color}, "b": {label, color}}'
-    for key, side in v.items():
-        if not isinstance(side, dict):
-            return f"{key} must be {{label, color}}"
-        for field, check in (("label", _str(500)), ("color", _str(30))):
-            problem = check(side.get(field))
-            if problem:
-                return f"{key} {field} {problem}"
-    return None
-
-
-def _cells(v: Any) -> str | None:
-    if not isinstance(v, dict) or len(v) > 1000:
-        return 'must be an object of correct ticks like {"rowId:colId": true}'
-    for key, value in v.items():
-        if len(key) > 201 or ":" not in key or not isinstance(value, bool):
-            return f'entry {key[:40]!r} must be "rowId:colId": true'
-    return None
-
-
-def _image_src(v: Any) -> str | None:
-    """An image: an http(s) URL, or a path on this site for uploaded files."""
-    if v in (None, "") or is_web_url(v):
-        return None
-    if isinstance(v, str) and re.fullmatch(r"/(?!/)[^\s<>\"'\\]{0,2040}", v):
-        return None
-    return "must be an http(s) URL"
-
-
-_ID = _str(100)
-_SHORT = _str(500)
-_LONG = _str(5000)
-
-_EXPERIENCE_VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
-    "expSort": {
-        "categories": _entries("category", 8, {"id": _ID, "label": _SHORT, "color": _str(30)}),
-        "items": _entries("item", 50, {"id": _ID, "text": _SHORT, "categoryId": _ID, "explanation": _str(2000)}),
-        "shuffle": _bool,
-    },
-    "expSequence": {
-        "items": _entries("item", 30, {"id": _ID, "text": _SHORT, "detail": _str(200)}),
-        "variant": _one_of("list", "timeline"),
-    },
-    "expMatch": {
-        "pairs": _entries("pair", 20, {"id": _ID, "left": _SHORT, "right": _SHORT}),
-        "mode": _one_of("connect", "memory"),
-    },
-    "expHotspot": {
-        "imageUrl": _image_src,
-        "imageObject": lambda v: None if v is None or isinstance(v, dict) else "must be an uploaded file object",
-        "spots": _entries("spot", 50, {
-            "id": _ID, "x": _number(0, 100), "y": _number(0, 100), "r": _number(0, 100),
-            "label": _SHORT, "explanation": _str(2000), "correct": _bool,
-        }),
-        "mode": _one_of("find", "explore"),
-    },
-    "expGaps": {"text": _str(20_000), "mode": _one_of("type", "bank"), "caseSensitive": _bool},
-    "expMythFact": {
-        "statements": _entries("statement", 50, {"id": _ID, "text": _str(1000), "isTrue": _bool, "explanation": _str(2000)}),
-        "labels": _labels,
-    },
-    "expSpeedRound": {
-        "questions": _entries(
-            "question", 50, {"id": _ID, "prompt": _SHORT, "options": _strings(6, 500)}, extra=_speed_answer,
-        ),
-        "secondsPerQuestion": _number(1, 600, whole=True),
-        "lives": _number(0, 100, whole=True),
-    },
-    "expEstimate": {
-        "question": _str(1000), "min": _finite, "max": _finite, "step": _finite, "answer": _finite,
-        "unit": _str(50), "tolerancePct": _number(0, 100), "explanation": _LONG,
-    },
-    "expSpotMistake": {
-        "segments": _entries("segment", 200, {
-            "id": _ID, "text": _LONG, "isMistake": _bool, "correction": _str(2000), "explanation": _str(2000),
-        }),
-        "kind": _one_of("text", "code"),
-    },
-    "expCodeLock": {
-        "story": _LONG,
-        "clues": _entries("clue", 10, {"id": _ID, "question": _str(1000), "answer": _clue_answer, "hint": _str(1000)}),
-        "reward": _str(10_000),
-    },
-}
-_IMAGE_OBJECT = _EXPERIENCE_VALIDATORS["expHotspot"]["imageObject"]
-_EXPERIENCE_VALIDATORS.update({
-    "expVenn": {
-        "sets": _venn_sets,
-        "items": _entries("item", 50, {
-            "id": _ID, "text": _SHORT, "zone": _one_of("a", "b", "both", "neither"), "explanation": _str(2000),
-        }),
-        "showNeither": _bool,
-    },
-    "expLabel": {
-        "imageUrl": _image_src,
-        "imageObject": _IMAGE_OBJECT,
-        "pins": _entries("pin", 50, {"id": _ID, "x": _number(0, 100), "y": _number(0, 100), "label": _SHORT}),
-        "distractors": _strings(20, 500),
-    },
-    "expWordGuess": {
-        "words": _entries("word", 30, {"id": _ID, "answer": _str(100), "clue": _str(2000), "explanation": _str(2000)}),
-        "maxGuesses": _number(1, 20, whole=True),
-    },
-    "expConfidence": {
-        "questions": _entries(
-            "question", 50, {"id": _ID, "prompt": _str(2000), "options": _strings(10, 1000), "explanation": _str(2000)},
-            extra=_speed_answer,
-        ),
-    },
-    "expMatrix": {
-        "rows": _entries("row", 30, {"id": _ID, "label": _SHORT}),
-        "columns": _entries("column", 20, {"id": _ID, "label": _SHORT}),
-        "cells": _cells,
-        "mode": _one_of("multi", "single"),
-    },
-    "expReflect": {
-        "prompt": _LONG, "guidingQuestions": _strings(20, 1000), "minWords": _number(0, 10_000, whole=True),
-        "modelAnswer": _str(10_000), "checklist": _strings(30, 1000),
-    },
-})
-for _name, _checks in _EXPERIENCE_VALIDATORS.items():
-    _checks.setdefault("blockId", _ID)
-    _checks.setdefault("title", _SHORT)
-    _checks.setdefault("instructions", _str(1000))
-
-
-def _experience_problems(t: str, attrs: dict) -> list[str]:
-    """Checks that span two attributes of an Experiences block."""
-    out: list[str] = []
-    if t == "expSort" and isinstance(attrs.get("categories"), list) and isinstance(attrs.get("items"), list):
-        ids = {c.get("id") for c in attrs["categories"] if isinstance(c, dict)}
-        for i, item in enumerate(attrs["items"]):
-            ref = item.get("categoryId") if isinstance(item, dict) else None
-            if ref not in (None, "") and ref not in ids:
-                out.append(f"expSort.items item {i} categoryId {ref!r} names no category.")
-                break
-    if t == "expEstimate":
-        lo, hi, step = attrs.get("min"), attrs.get("max"), attrs.get("step")
-
-        def number(x: Any) -> bool:
-            return x is not None and _finite(x) is None
-
-        if number(lo) and number(hi) and lo >= hi:
-            out.append("expEstimate.min must be below max.")
-        if number(step) and step <= 0:
-            out.append("expEstimate.step must be above 0.")
-    return out
 
 
 _ALIGN = _one_of("left", "center", "right")
@@ -1166,7 +866,6 @@ _VALIDATORS: dict[str, dict[str, Callable[[Any], str | None]]] = {
         "title": _str(500), "scenarios": _scenarios, "currentScenarioId": _str(100),
         "display": _one_of(None, "story", "chat"),
     },
-    **_EXPERIENCE_VALIDATORS,
     "blockMagic": {"htmlContent": _str(500_000), "title": _str(200), "height": _int(50, 5000)},
     "blockH5P": {"h5pUrl": _url(null=False), "title": _str(500), "height": _int(50, 5000)},
     "blockImage": {
@@ -1255,6 +954,7 @@ def attrs_problems(t: str, attrs: Any, where: tuple = ()) -> list[str]:
     if unknown:
         allowed = ", ".join(spec.attrs) or "none"
         out.append(f"A {t} has no attribute {unknown[0]!r} (allowed: {allowed}).")
+    registered = content_nodes.get(t)
     validators = _VALIDATORS.get(t, {})
     for key, value in attrs.items():
         if key in validators:
@@ -1262,14 +962,15 @@ def attrs_problems(t: str, attrs: Any, where: tuple = ()) -> list[str]:
             if problem:
                 out.append(f"{t}.{key} {problem}.")
     for key in URL_ATTRS & set(attrs):
-        if t in ("expHotspot", "expLabel") and key == "imageUrl":
-            continue  # _image_src: uploaded images may be site paths
+        if registered is not None and key in registered.own_urls:
+            continue
         value = attrs[key]
         if value not in (None, "") and not is_web_url(value):
             out.append(f"{t}.{key} must be an http(s) URL.")
     if t == "blockEmbed" and not (attrs.get("embedUrl") or attrs.get("embedCode")):
         out.append("A blockEmbed needs embedUrl or embedCode.")
-    out.extend(_experience_problems(t, attrs))
+    if registered is not None:
+        out.extend(registered.problems(attrs))
     try:
         size = len(json.dumps(attrs, ensure_ascii=False, default=str))
     except (TypeError, ValueError):
@@ -1641,11 +1342,6 @@ def atom_text(node: dict) -> str:
                 if isinstance(ending, dict):
                     lines.append(str(ending.get("title") or ""))
         return "\n".join(line for line in lines if line)
-    if t in exp.TEXT_PATHS:
-        return "\n".join(
-            exp.gaps_text(owner[key], answers=True) if t == "expGaps" and key == "text" else owner[key]
-            for owner, key in exp.strings(a, t) if str(owner[key]).strip()
-        )
     if t == "blockMathEquation":
         return str(a.get("math_equation") or "")
     if t in PLUS_ATOMS:
@@ -1799,8 +1495,8 @@ def summary(node: dict, text_limit: int = 200) -> dict:
         out["steps"] = len(a.get("scenarios") or [])
         if a.get("display") == "chat":
             out["display"] = "chat"
-    elif t in exp.TEXT_PATHS:
-        out.update(experience_summary(t, a, text_limit))
+    elif (registered := content_nodes.get(t)) is not None and registered.summary is not None:
+        out.update(registered.summary(a, text_limit))
     elif t in ("blockMagic", "blockH5P"):
         out["title"] = a.get("title")
     elif t == "button":
@@ -1858,42 +1554,8 @@ def summary(node: dict, text_limit: int = 200) -> dict:
     return {k: v for k, v in out.items() if v is not None}
 
 
-# Experiences block -> (list attr, what it holds) counted in outlines.
-_EXPERIENCE_COUNTS = {
-    "expSort": ("items", "items"), "expSequence": ("items", "items"), "expMatch": ("pairs", "pairs"),
-    "expHotspot": ("spots", "spots"), "expMythFact": ("statements", "statements"),
-    "expSpeedRound": ("questions", "questions"), "expSpotMistake": ("segments", "segments"),
-    "expCodeLock": ("clues", "clues"), "expVenn": ("items", "items"), "expLabel": ("pins", "pins"),
-    "expWordGuess": ("words", "words"), "expConfidence": ("questions", "questions"), "expMatrix": ("rows", "rows"),
-}
 
 
-def experience_summary(t: str, a: dict, text_limit: int = 200) -> dict:
-    """Key settings of an Experiences block, for outlines."""
-    out: dict[str, Any] = {"title": clip(str(a.get("title") or a.get("question") or ""), text_limit)[0] or None}
-    if t in _EXPERIENCE_COUNTS:
-        key, label = _EXPERIENCE_COUNTS[t]
-        out[label] = len(exp.items(a.get(key)))
-    if t == "expSort":
-        out["categories"] = [clip(exp.text(c.get("label")), 80)[0] for c in exp.items(a.get("categories"))]
-    elif t == "expGaps":
-        out["gaps"] = len(exp.gap_answers(a.get("text")))
-    elif t == "expEstimate":
-        out["answer"] = a.get("answer")
-        out["unit"] = a.get("unit") or None
-    elif t == "expVenn":
-        sets = a.get("sets") if isinstance(a.get("sets"), dict) else {}
-        out["sets"] = [clip(exp.text(s.get("label")), 80)[0] for s in (sets.get("a"), sets.get("b")) if isinstance(s, dict)]
-    elif t == "expMatrix":
-        out["columns"] = [clip(exp.text(c.get("label")), 80)[0] for c in exp.items(a.get("columns"))]
-    elif t == "expReflect":
-        out["title"] = out["title"] or clip(exp.text(a.get("prompt")), text_limit)[0] or None
-        checklist = a.get("checklist")
-        out["key_points"] = len(checklist) if isinstance(checklist, list) else None
-    for key in ("mode", "variant", "kind"):
-        if isinstance(a.get(key), str):
-            out[key] = a[key]
-    return {k: v for k, v in out.items() if v is not None}
 def _column_types(table: dict) -> list[str] | None:
     """Each column's cell type, read from the first body row (None when all
     columns are plain text)."""
@@ -2046,7 +1708,7 @@ _ATTR_TEXT_KEYS = {
 # Blocks replace_text reaches through their attrs (besides text holders).
 ATTR_TEXT_TYPES = frozenset({
     "flipcardGrid", "blockQuiz", "scenarios", "gallery", "imageCompare", "chart", "statHighlights",
-    *_ATTR_TEXT_KEYS, *exp.NODE_NAMES, *content_nodes.names(),
+    *_ATTR_TEXT_KEYS, *content_nodes.names(),
 })
 
 
@@ -2108,7 +1770,6 @@ def _attr_strings(node: dict) -> Iterator[tuple[dict, str]]:
                     yield ending, "title"
     if t == "flipcardGrid" and isinstance(a.get("title"), str):
         yield a, "title"
-    yield from exp.strings(a, t)
 
 
 class _ListSlot(dict):

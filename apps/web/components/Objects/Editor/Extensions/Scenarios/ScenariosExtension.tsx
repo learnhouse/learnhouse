@@ -24,6 +24,7 @@ import { Segmented, SettingsField } from '../../Blocks/ui/BlockChrome'
 import { cn } from '@/lib/utils'
 import { AIButton } from '@components/Objects/AI/AIBrand'
 import { useAISettings } from '@components/Hooks/useAIFeature'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { buttonClass } from '@components/Dashboard/Shared/DashKit/buttons'
 import { AddGhost, AnswerKeyHint, ExperienceFrame, SettingsGear, useExperienceEditable } from '../Experiences/shared'
 import ScenarioPlayer from './ScenarioPlayer'
@@ -31,7 +32,7 @@ import ScenarioMap from './ScenarioMap'
 import { IssueChip, ScenarioStepCard, useIssueText, type Commit } from './ScenarioStepCard'
 import { MAX_STEPS, type ScenarioData, type ScenarioDisplay, addStep, displayOf, normalizeScenario, startIdOf, stepTitle, validateScenario } from './scenarioModel'
 
-const AIScenarioGeneratorModal = dynamic(() => import('@components/Objects/AI/AIScenarioGeneratorModal'), { ssr: false })
+const AIScenarioGeneratorModal = dynamic(() => import('@ee/components/Objects/AI/AIScenarioGeneratorModal'), { ssr: false })
 
 const DEFAULT_TITLE = 'Interactive Scenario'
 
@@ -85,7 +86,7 @@ function ScenarioEditor(props: NodeViewProps & { data: ScenarioData }) {
   const [status, setStatus] = React.useState({ live: '', celebrate: false })
   // Settings > AI (unknown org: shown, the API decides).
   const ai = useAISettings()
-  const scenarioAI = !ai || ai.features.assignment_generation
+  const scenarioAI = isFeatureAvailable('ai') && (!ai || ai.features.assignment_generation)
   const rootRef = React.useRef<HTMLDivElement>(null)
   const start = startIdOf(data)
   const display = displayOf(data)

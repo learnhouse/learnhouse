@@ -11,7 +11,7 @@ from typing import List, Optional
 
 from src.security.auth import resolve_acting_user_id
 from src.security.rbac import check_resource_access, AccessAction
-from src.services.ai.rag.queue import index_activity
+from src.services.content_index import index_activity
 from src.security.features_utils.usage import check_feature_access
 from src.services.webhooks.dispatch import dispatch_webhooks
 from src.services.courses.activities.collab_notify import notify_collab_content_changed

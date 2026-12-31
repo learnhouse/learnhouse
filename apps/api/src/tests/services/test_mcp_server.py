@@ -230,8 +230,8 @@ def test_requested_toolsets():
     assert srv.requested_toolsets(SimpleNamespace(query_params={"toolsets": "all"}), known) is None
     assert srv.requested_toolsets(SimpleNamespace(query_params={"toolsets": "admin,default"}), known) == default | {"people"}
     assert srv.requested_toolsets(SimpleNamespace(query_params={"toolsets": "courses"})) == {"courses", "core"}
-    assert srv.requested_toolsets(SimpleNamespace(query_params={"toolsets": "Essentials,paths"})) == {
-        "core", "courses", "content", "teaching", "paths",
+    assert srv.requested_toolsets(SimpleNamespace(query_params={"toolsets": "Essentials,communities"})) == {
+        "core", "courses", "content", "teaching", "communities",
     }
 
 
@@ -420,7 +420,7 @@ async def test_resources(db, org, admin_user, sessions):
     assert {"learnhouse://blocks", "learnhouse://branding", "learnhouse://guide/pedagogy", "learnhouse://block/quiz"} <= set(uris)
     templates = await handlers.list_resource_templates(ctx_for(None), None)
     assert {t.name for t in templates.resource_templates} == {
-        "course", "activity", "assignment", "path", "community", "activity_markdown", "block", "guide",
+        "course", "activity", "assignment", "community", "activity_markdown", "block", "guide",
     }
 
     for uri in ("learnhouse://org", "learnhouse://course/course_1", "learnhouse://activity/activity_1"):
@@ -479,3 +479,21 @@ def test_every_token_write_tool_checks_token_rights():
         if spec.api_tokens and spec.tier is not ActionTier.READ and not spec.rights_bucket
     ]
     assert unguarded == []
+
+
+def _numbers(text: str) -> list[int]:
+    return [int(line.split(".")[0]) for line in text.splitlines() if line.split(".")[0].isdigit()]
+
+
+def test_the_instructions_name_only_what_is_installed():
+    text = srv.INSTRUCTIONS
+    assert "{" not in text and "library" not in text and "Learning paths" not in text
+    assert _numbers(text) == list(range(1, len(srv._STEPS) + 1))
+
+
+def test_other_features_add_their_lines_to_the_instructions():
+    extra = SimpleNamespace(ABOUT="Shelves hold books. ", STEPS=["Shelves: use list_shelves."], USAGE=" See shelf_stats.")
+    with patch.object(srv, "get_ee_module", return_value=extra):
+        text = srv._instructions()
+    assert "Shelves hold books." in text and "Shelves: use list_shelves." in text and "See shelf_stats." in text
+    assert _numbers(text) == list(range(1, len(srv._STEPS) + 2))

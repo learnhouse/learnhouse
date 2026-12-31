@@ -1,13 +1,11 @@
-"""More user group tools: smart rules, nesting, managers, access windows,
-scheduled memberships, join codes, progress, CSV import, bulk moves,
-announcements and history.
+"""More user group tools: access windows, scheduled memberships, join codes,
+progress, CSV import, bulk moves and history.
 
 Everything goes through the same services as the dashboard, so the same
 permission checks (org admin rights on ``usergroups``; managers only on their
 own groups) and plan gates apply. Anything that takes people out of a group,
-takes access away, changes rules (which can remove people), hands out
-manager rights, emails members or touches more than a handful of people at
-once needs a person's approval on MCP.
+takes access away or touches more than a handful of people at once needs a
+person's approval on MCP.
 """
 
 from __future__ import annotations
@@ -21,7 +19,7 @@ from src.security.rbac import AccessAction
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec
 from src.services.ai.tools.results import changed, untrusted
-from src.services.usergroups import access, bulk, codes, groups, progress, space
+from src.services.usergroups import access, bulk, codes, groups, progress
 from src.services.usergroups.common import load_group_by_uuid
 from src.services.usergroups.sync import sync_org
 
@@ -89,70 +87,6 @@ async def _history(ctx: ToolContext, p: HistoryParams):
     return {"usergroup": await _ref(ctx, group), "total": data["total"], "names": data["names"],
             "items": [{"action": r["action"], "via": r["via"], "at": r["created_at"], "details": r["details"],
                        "by": (r["actor"] or {}).get("username")} for r in data["items"]]}
-
-
-class PreviewRulesParams(BaseModel):
-    rules: dict = Field(..., description='{"match": "all"|"any", "conditions": [{"type": "email_domain", "values": ["school.edu"]}, ...]}. '
-                                         "Types: email_domain, role, signup_field, people_field, tag, enrolled, completed, "
-                                         "progress_at_least, progress_below, path_enrolled, path_completed, company, joined_after, "
-                                         "joined_before, joined_within_days, active_within_days, inactive_days, scim_group, in_group; "
-                                         "any condition takes negate: true.")
-
-
-async def _preview_rules(ctx: ToolContext, p: PreviewRulesParams):
-    out = await groups.preview_rules(ctx.request, ctx.db_session, ctx.user, ctx.org.id, p.rules)
-    return untrusted({"count": out["count"], "sample": [s["username"] for s in out["sample"]]}, "sample")
-
-
-# ── rules, nesting, managers ────────────────────────────────────────────
-
-
-class SetRulesParams(GroupParams):
-    kind: Literal["manual", "smart", "hybrid"] = Field(..., description="manual: by hand; smart: rules only; hybrid: rules plus people added by hand.")
-    rules: dict | None = Field(None, description="The rule set (see preview_usergroup_rules); omit to keep the current rules.")
-    auto_join_domains: list[str] | None = Field(None, max_length=20, description="Email domains whose members join automatically.")
-
-
-async def _set_rules(ctx: ToolContext, p: SetRulesParams):
-    group = await _group(ctx, p.usergroup_uuid)
-    body = groups.GroupSettingsBody(kind=p.kind, rules=p.rules,
-                                    settings={"auto_join_domains": p.auto_join_domains} if p.auto_join_domains is not None else None)
-    out = await groups.update_settings(ctx.request, ctx.db_session, ctx.user, group.id, body)
-    return changed(f"Group '{group.name}' is now {p.kind} with {out['member_count']} member(s).",
-                   usergroup=await _ref(ctx, group), members_by_source=out["members_by_source"])
-
-
-class SetParentParams(GroupParams):
-    parent_uuid: str = Field(..., max_length=80, description="The parent group, or an empty string to un-nest.")
-
-
-async def _set_parent(ctx: ToolContext, p: SetParentParams):
-    group = await _group(ctx, p.usergroup_uuid)
-    out = await groups.update_settings(ctx.request, ctx.db_session, ctx.user, group.id, groups.GroupSettingsBody(parent_uuid=p.parent_uuid))
-    parent = out["parent"]["name"] if out["parent"] else None
-    return changed(f"Group '{group.name}' " + (f"is now inside '{parent}': its members get what '{parent}' unlocks." if parent else "is no longer nested."),
-                   usergroup=await _ref(ctx, group))
-
-
-class ManagerParams(GroupParams):
-    member: str = Field(..., max_length=320, description="The member (user_uuid, username or email).")
-    remove: bool = Field(False, description="Take the manager role away instead.")
-    can_manage_members: bool = True
-    can_view_progress: bool = True
-    can_post: bool = True
-    digest: bool = Field(False, description="Weekly progress email to this manager.")
-
-
-async def _manager(ctx: ToolContext, p: ManagerParams):
-    group = await _group(ctx, p.usergroup_uuid)
-    user = await refs.load_member(ctx, p.member)
-    if p.remove:
-        await groups.remove_manager(ctx.request, ctx.db_session, ctx.user, group.id, user.id)
-        return changed(f"{user.username} no longer manages '{group.name}'.", usergroup=await _ref(ctx, group))
-    await groups.set_manager(ctx.request, ctx.db_session, ctx.user, group.id, groups.ManagerBody(
-        user_id=user.id, can_manage_members=p.can_manage_members, can_view_progress=p.can_view_progress,
-        can_post=p.can_post, digest=p.digest))
-    return changed(f"{user.username} manages '{group.name}'.", usergroup=await _ref(ctx, group))
 
 
 # ── members with dates, bulk, import ────────────────────────────────────
@@ -264,22 +198,7 @@ async def _code(ctx: ToolContext, p: CodeParams):
                    join_link=f"{base}/groups/join?code={out['code']}" if base else None)
 
 
-# ── announcements, sync ─────────────────────────────────────────────────
-
-
-class AnnounceParams(GroupParams):
-    title: str = Field(..., min_length=1, max_length=200)
-    body: str = Field("", max_length=10000)
-    pinned: bool = False
-    email: bool = Field(False, description="Also email it to every member (newsletter rules apply).")
-
-
-async def _announce(ctx: ToolContext, p: AnnounceParams):
-    group = await _group(ctx, p.usergroup_uuid)
-    out = await space.post_announcement(ctx.request, ctx.db_session, ctx.user, group.id, space.AnnouncementBody(
-        title=p.title, body=p.body, pinned=p.pinned, email=p.email))
-    return changed(f"Posted '{p.title}' to '{group.name}'" + (f", emailed {out['emailed']}" if p.email else "") + ".",
-                   usergroup=await _ref(ctx, group))
+# ── sync ─────────────────────────────────────────────────
 
 
 class SyncParams(BaseModel):
@@ -318,24 +237,6 @@ SPECS: list[ToolSpec] = [
     _spec("get_usergroup_history", "User group history",
           "A group's history: members in and out (by hand, rules, codes, imports, expiry), access, settings and managers.",
           HistoryParams, _history, ActionTier.READ, target_param="usergroup_uuid"),
-    _spec("preview_usergroup_rules", "Preview smart group rules",
-          "Count the organization members a smart group rule set would match, with a few names. Changes nothing.",
-          PreviewRulesParams, _preview_rules, ActionTier.READ),
-    _spec("set_usergroup_rules", "Set smart group rules",
-          "Make a group manual, smart (members come from rules) or hybrid (rules plus people added by hand), set its "
-          "rules and auto-join email domains, and sync it now. Can add and remove many members.",
-          SetRulesParams, _set_rules, ActionTier.EDIT, approval=True, target_param="usergroup_uuid",
-          summarize=lambda p: f"Make {p.usergroup_uuid} {p.kind}" + (f" with {len((p.rules or {}).get('conditions') or [])} rule(s)" if p.rules else "")),
-    _spec("set_usergroup_parent", "Nest a user group",
-          "Put a group inside another (its members then get everything the parent unlocks), or un-nest it with an "
-          "empty parent. Loops and nesting deeper than 5 levels are refused.",
-          SetParentParams, _set_parent, ActionTier.EDIT, approval=True, target_param="usergroup_uuid",
-          summarize=lambda p: f"Nest {p.usergroup_uuid} under {p.parent_uuid or '(nothing)'}"),
-    _spec("set_usergroup_manager", "Set a group manager",
-          "Make a member a group manager (manage members, see progress, post announcements, weekly digest) without "
-          "making them an org admin, or take the role away.",
-          ManagerParams, _manager, ActionTier.EDIT, approval=True, target_param="usergroup_uuid",
-          summarize=lambda p: ("Remove" if p.remove else "Make") + f" {p.member} manager of {p.usergroup_uuid}"),
     _spec("update_usergroup_members", "Add or remove group members with dates",
           "Add members (optionally joining on a future date and leaving on a date) or remove them. People who are in the "
           "group through its rules or a sub-group stay and are reported as kept.",
@@ -362,10 +263,6 @@ SPECS: list[ToolSpec] = [
           "group, or revoke one.",
           CodeParams, _code, ActionTier.CREATE, target_param="usergroup_uuid", approval_if=lambda p: bool(p.revoke_code),
           summarize=lambda p: (f"Revoke code {p.revoke_code}" if p.revoke_code else "Create a join code") + f" for {p.usergroup_uuid}"),
-    _spec("post_usergroup_announcement", "Post a group announcement",
-          "Post an announcement to a group's space and notify its members; optionally email it (newsletter rules apply).",
-          AnnounceParams, _announce, ActionTier.CREATE, target_param="usergroup_uuid", approval_if=lambda p: p.email,
-          summarize=lambda p: f"Post '{p.title}' to {p.usergroup_uuid}" + (" and email members" if p.email else "")),
     _spec("sync_usergroups", "Sync user groups now",
           "Re-run smart rules, auto-join domains, nesting, scheduled starts and expiries for every group now (they also "
           "run every 15 minutes).",

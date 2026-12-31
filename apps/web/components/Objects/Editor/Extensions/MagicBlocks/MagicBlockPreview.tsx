@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { buildMagicDocument } from './magicModel'
+import { buildMagicDocument } from './magicDocument'
 import { useDocumentTheme } from '@components/Objects/Activities/BlockTheme/BlockThemeScope'
 import { injectDocumentTheme } from '@components/Objects/Activities/BlockTheme/blockTheme'
 

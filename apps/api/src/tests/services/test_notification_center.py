@@ -365,14 +365,14 @@ async def test_event_stream_filters_by_org_and_beats():
         calls["n"] += 1
         return calls["n"] > 4
 
-    with patch("src.services.messaging.realtime.get_async_redis", return_value=redis), \
+    with patch("src.services.utils.redis_stream.get_async_redis", return_value=redis), \
          patch.object(realtime, "HEARTBEAT_SECONDS", 0):
         frames = [f async for f in realtime.event_stream(7, 1, {"type": "hello"}, disconnected)]
     assert frames[0] == 'data: {"type": "hello"}\n\n'
     assert sum('"org_id": 1' in f for f in frames) == 1 and not any('"org_id": 2' in f for f in frames)
     assert ": ping\n\n" in frames and pubsub.closed
 
-    with patch("src.services.messaging.realtime.get_async_redis", return_value=None):
+    with patch("src.services.utils.redis_stream.get_async_redis", return_value=None):
         frames = [f async for f in realtime.event_stream(7, 1, {}, disconnected)]
     assert "unavailable" in frames[0]
 
@@ -386,7 +386,7 @@ async def test_event_stream_filters_by_org_and_beats():
             raise RuntimeError
 
     redis.pubsub.return_value = Broken([])
-    with patch("src.services.messaging.realtime.get_async_redis", return_value=redis):
+    with patch("src.services.utils.redis_stream.get_async_redis", return_value=redis):
         frames = [f async for f in realtime.event_stream(7, None, {"type": "hello"}, AsyncMock(return_value=False))]
     assert len(frames) == 1
 
@@ -404,7 +404,7 @@ async def test_event_stream_filters_by_org_and_beats():
 
     cancelled = CancelledUnsubscribe([])
     redis.pubsub.return_value = cancelled
-    with patch("src.services.messaging.realtime.get_async_redis", return_value=redis):
+    with patch("src.services.utils.redis_stream.get_async_redis", return_value=redis):
         frames = [f async for f in realtime.event_stream(7, None, {"type": "hello"}, AsyncMock(return_value=False))]
     assert len(frames) == 1
 
@@ -581,75 +581,6 @@ async def test_mobile_contract(client, db, org, admin_user):
 # ---------------------------------------------------------------------------
 
 
-async def test_agent_tools(db, org, admin_user, regular_user):
-    from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, refs, run_tool
-    from src.services.ai.tools import notifications as tools
-
-    registry = ToolRegistry()
-    registry.register_all(tools.SPECS)
-
-    def ctx(user):
-        return ToolContext(request=make_synthetic_request(), db_session=db, user=user, org=org, org_slug=org.slug,
-                           mode="execute", scope_key="t", surface="mcp")
-
-    await svc.notify(db, [_n(admin_user.id, title="Graded", type="assignment_graded"), _n(admin_user.id, type="join_request", title="Join")])
-    with patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
-        out = await run_tool(registry, "list_my_notifications", {}, ctx(admin_user))
-        assert out.status == "executed", out.reason
-        assert [i["title"] for i in out.result["items"]] == ["Graded"]
-        assert out.result["url"] == "https://acme.test/notifications"
-        out = await run_tool(registry, "list_my_notifications", {"audience": "admin"}, ctx(admin_user))
-        assert out.result["items"][0]["title"] == "Join" and out.result["url"].endswith("/dash/notifications")
-        out = await run_tool(registry, "mark_notifications_read", {"all": True}, ctx(admin_user))
-        assert out.result["marked"] == 1
-        out = await run_tool(registry, "get_my_notification_settings", {}, ctx(admin_user))
-        assert out.result["email_digest"] == "off"
-        out = await run_tool(registry, "get_notification_routing", {}, ctx(admin_user))
-        assert "submission_to_grade" in out.result["types"]
-        out = await run_tool(registry, "update_notification_routing", {"routing": {"join_request": ["maintainers"]}}, ctx(admin_user))
-        assert out.status == "executed" and out.result["types"]["join_request"]["roles"] == ["maintainers"]
-        out = await run_tool(registry, "get_notification_routing", {}, ctx(regular_user))
-        assert out.status == "denied"
-
-    with patch.object(refs, "web_base", new=AsyncMock(return_value="")):
-        out = await run_tool(registry, "list_my_notifications", {}, ctx(admin_user))
-        assert out.result["url"] is None
-        out = await run_tool(registry, "get_my_notification_settings", {}, ctx(admin_user))
-        assert out.result["url"] is None
-
-    token = APITokenUser(id=7, user_uuid="apitoken_x", username="t", org_id=org.id, rights={}, created_by_user_id=admin_user.id)
-    out = await run_tool(registry, "list_my_notifications", {}, ctx(token))
-    assert out.status == "denied"
-
-
-async def test_routing_tools_respect_api_token_rights(db, org, admin_user):
-    """A token made by an admin still needs the organizations right: a
-    read-only token may look at the routing but never change it."""
-    from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, run_tool
-    from src.services.ai.tools import notifications as tools
-
-    registry = ToolRegistry()
-    registry.register_all(tools.SPECS)
-
-    def token(rights):
-        user = APITokenUser(id=7, user_uuid="apitoken_x", username="t", org_id=org.id, rights=rights,
-                            created_by_user_id=admin_user.id)
-        return ToolContext(request=make_synthetic_request(), db_session=db, user=user, org=org, org_slug=org.slug,
-                           mode="execute", scope_key="t", surface="mcp")
-
-    change = {"routing": {"join_request": ["maintainers"]}}
-    read_only = token({"organizations": {"action_read": True}})
-    out = await run_tool(registry, "get_notification_routing", {}, read_only)
-    assert out.status == "executed", out.reason
-    out = await run_tool(registry, "update_notification_routing", change, read_only)
-    assert out.status == "denied" and out.denied_code == "missing_right"
-    out = await run_tool(registry, "get_notification_routing", {}, token({}))
-    assert out.denied_code == "missing_right"
-    out = await run_tool(registry, "update_notification_routing", change,
-                         token({"organizations": {"action_read": True, "action_update": True}}))
-    assert out.status == "executed", out.reason
-
-
 async def test_scheduler_logs_digests(engine):
     from sqlalchemy.ext.asyncio import async_sessionmaker
     from sqlmodel.ext.asyncio.session import AsyncSession
@@ -717,3 +648,77 @@ async def test_a_session_held_to_one_org_only_sees_that_org(db, org, other_org, 
     assert counted["unread_count"] == 1
     free = await svc.list_notifications(db, admin_user.id, None, audience="all")
     assert {r["title"] for r in free["items"]} == {"here", "elsewhere"}
+
+
+# ---------------------------------------------------------------------------
+# Agent tools
+# ---------------------------------------------------------------------------
+
+
+async def test_agent_tools(db, org, admin_user, regular_user):
+    from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, refs, run_tool
+    from src.services.ai.tools import notifications as tools
+
+    registry = ToolRegistry()
+    registry.register_all(tools.SPECS)
+
+    def ctx(user):
+        return ToolContext(request=make_synthetic_request(), db_session=db, user=user, org=org, org_slug=org.slug,
+                           mode="execute", scope_key="t", surface="mcp")
+
+    await svc.notify(db, [_n(admin_user.id, title="Graded", type="assignment_graded"), _n(admin_user.id, type="join_request", title="Join")])
+    with patch.object(refs, "web_base", new=AsyncMock(return_value="https://acme.test")):
+        out = await run_tool(registry, "list_my_notifications", {}, ctx(admin_user))
+        assert out.status == "executed", out.reason
+        assert [i["title"] for i in out.result["items"]] == ["Graded"]
+        assert out.result["url"] == "https://acme.test/notifications"
+        out = await run_tool(registry, "list_my_notifications", {"audience": "admin"}, ctx(admin_user))
+        assert out.result["items"][0]["title"] == "Join" and out.result["url"].endswith("/dash/notifications")
+        out = await run_tool(registry, "mark_notifications_read", {"all": True}, ctx(admin_user))
+        assert out.result["marked"] == 1
+        out = await run_tool(registry, "get_my_notification_settings", {}, ctx(admin_user))
+        assert out.result["email_digest"] == "off"
+        out = await run_tool(registry, "get_notification_routing", {}, ctx(admin_user))
+        assert "submission_to_grade" in out.result["types"]
+        out = await run_tool(registry, "update_notification_routing", {"routing": {"join_request": ["maintainers"]}}, ctx(admin_user))
+        assert out.status == "executed" and out.result["types"]["join_request"]["roles"] == ["maintainers"]
+        out = await run_tool(registry, "get_notification_routing", {}, ctx(regular_user))
+        assert out.status == "denied"
+
+    with patch.object(refs, "web_base", new=AsyncMock(return_value="")):
+        out = await run_tool(registry, "list_my_notifications", {}, ctx(admin_user))
+        assert out.result["url"] is None
+        out = await run_tool(registry, "get_my_notification_settings", {}, ctx(admin_user))
+        assert out.result["url"] is None
+
+    token = APITokenUser(id=7, user_uuid="apitoken_x", username="t", org_id=org.id, rights={}, created_by_user_id=admin_user.id)
+    out = await run_tool(registry, "list_my_notifications", {}, ctx(token))
+    assert out.status == "denied"
+
+
+async def test_routing_tools_respect_api_token_rights(db, org, admin_user):
+    """A token made by an admin still needs the organizations right: a
+    read-only token may look at the routing but never change it."""
+    from src.services.ai.tools import ToolContext, ToolRegistry, make_synthetic_request, run_tool
+    from src.services.ai.tools import notifications as tools
+
+    registry = ToolRegistry()
+    registry.register_all(tools.SPECS)
+
+    def token(rights):
+        user = APITokenUser(id=7, user_uuid="apitoken_x", username="t", org_id=org.id, rights=rights,
+                            created_by_user_id=admin_user.id)
+        return ToolContext(request=make_synthetic_request(), db_session=db, user=user, org=org, org_slug=org.slug,
+                           mode="execute", scope_key="t", surface="mcp")
+
+    change = {"routing": {"join_request": ["maintainers"]}}
+    read_only = token({"organizations": {"action_read": True}})
+    out = await run_tool(registry, "get_notification_routing", {}, read_only)
+    assert out.status == "executed", out.reason
+    out = await run_tool(registry, "update_notification_routing", change, read_only)
+    assert out.status == "denied" and out.denied_code == "missing_right"
+    out = await run_tool(registry, "get_notification_routing", {}, token({}))
+    assert out.denied_code == "missing_right"
+    out = await run_tool(registry, "update_notification_routing", change,
+                         token({"organizations": {"action_read": True, "action_update": True}}))
+    assert out.status == "executed", out.reason

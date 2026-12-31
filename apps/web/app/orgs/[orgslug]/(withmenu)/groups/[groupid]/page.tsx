@@ -1,1 +1,1 @@
-export { default } from '@components/Pages/Groups/GroupSpacePage'
+export { default } from '@ee/components/Pages/Groups/GroupSpacePage'

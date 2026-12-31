@@ -1,6 +1,6 @@
 """AI usage ledger: one row per metered AI request.
 
-Written by ``src.services.ai.metering`` when a charge settles (or is refunded).
+Written by the AI credit meter when a charge settles (or is refunded).
 It is what the usage page breaks down by feature and member, and what the
 platform console's "AI costs" view compares against provider cost.
 """

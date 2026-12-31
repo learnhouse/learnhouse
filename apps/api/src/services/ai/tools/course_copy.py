@@ -31,7 +31,6 @@ from src.db.courses.chapters import Chapter
 from src.db.courses.course_chapters import CourseChapter
 from src.db.courses.courses import Course
 from src.security.rbac import AccessAction, check_resource_access
-from src.services.ai.rag.queue import index_activity, index_course
 from src.services.ai.tools import refs
 from src.services.ai.tools.base import ActionTier, ToolContext, ToolSpec
 from src.services.ai.tools.chapters import (
@@ -43,6 +42,7 @@ from src.services.ai.tools.chapters import (
     write_order,
 )
 from src.services.ai.tools.results import changed
+from src.services.content_index import index_activity, index_course
 from src.services.courses.courses import clone_activity
 from src.services.courses.transfer.storage_utils import delete_storage_directory
 

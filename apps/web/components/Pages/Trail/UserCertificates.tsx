@@ -17,7 +17,7 @@ import { useContentLanguage } from '@/hooks/useContentLanguage'
 import { asArray } from '@services/utils/ts/requests'
 import { useTranslation } from 'react-i18next'
 import CertificateCard from '@components/Objects/Certificates/CertificateCard'
-import { useMyPathCertificates } from '@/hooks/queries/usePaths'
+import { useMyPathCertificates } from '@ee/hooks/queries/usePaths'
 import { formatDate } from '@/lib/format'
 
 interface UserCertificatesProps {

@@ -90,7 +90,7 @@ async def event_stream(
     hello: dict,
     is_disconnected: Callable[[], Awaitable[bool]],
 ) -> AsyncGenerator[str, None]:
-    from src.services.messaging.realtime import (
+    from src.services.utils.redis_stream import (
         _await_detached,
         _close_pubsub,
         _spawn,

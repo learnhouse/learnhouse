@@ -28,8 +28,6 @@ from src.db.courses.assignments import (
     GradingTypeEnum,
 )
 from src.db.courses.courses import Course
-from src.db.folders.folder_content import FolderContent
-from src.db.folders.folders import Folder, FolderUpdate
 from src.db.podcasts.episodes import PodcastEpisode
 from src.db.podcasts.podcasts import Podcast
 from src.db.resource_authors import (
@@ -252,89 +250,6 @@ class TestUsergroupRoster:
 # ---------------------------------------------------------------------------
 # 4. Folders
 # ---------------------------------------------------------------------------
-
-class TestFolders:
-    async def _folder(self, db, id, org_id, uuid, public=True):
-        db.add(Folder(
-            id=id, name=uuid, description="", public=public, org_id=org_id,
-            folder_uuid=uuid, creation_date=NOW, update_date=NOW,
-        ))
-        await db.commit()
-
-    async def test_reparent_into_other_org_refused(
-        self, db, org, other_org, admin_user, mock_request, bypass_webhooks
-    ):
-        from src.services.folders.folders import update_folder
-
-        await self._folder(db, 91, org.id, "folder_mine")
-        await self._folder(db, 92, other_org.id, "folder_theirs")
-        status = await _status(update_folder(
-            mock_request, FolderUpdate(parent_folder_uuid="folder_theirs"),
-            "folder_mine", admin_user, db,
-        ))
-        assert status == 400
-        folder = (await db.execute(select(Folder).where(Folder.id == 91))).scalars().one()
-        assert folder.parent_folder_id is None
-
-    async def test_add_other_org_resource_refused(
-        self, db, org, other_org, admin_user, mock_request
-    ):
-        from src.services.folders.folders import add_folder_content
-
-        await self._folder(db, 93, org.id, "folder_add")
-        db.add(_course(93, other_org.id, "course_foreign"))  # public + published
-        await db.commit()
-        status = await _status(add_folder_content(
-            mock_request, "folder_add", "course_foreign", admin_user, db
-        ))
-        assert status == 400
-        rows = (await db.execute(select(FolderContent).where(FolderContent.folder_id == 93))).scalars().all()
-        assert rows == []
-
-    @pytest.fixture
-    async def mixed_folder(self, db, org):
-        await self._folder(db, 94, org.id, "folder_mixed")
-        db.add(_course(94, org.id, "course_ok"))
-        db.add(_course(95, org.id, "course_draft", published=False))
-        db.add(_course(96, org.id, "course_grouped", public=False))
-        db.add(_podcast(94, org.id, "podcast_draft_f", published=False))
-        for i, uuid in enumerate(["course_ok", "course_draft", "course_grouped", "podcast_draft_f"]):
-            db.add(FolderContent(
-                folder_id=94, resource_uuid=uuid, org_id=org.id, position=i,
-                creation_date=NOW, update_date=NOW,
-            ))
-        await db.commit()
-        await _usergroup(db, org.id, 94, "course_grouped")
-
-    async def _items(self, mock_request, user, db):
-        from src.services.folders.folders import get_folder
-        folder = await get_folder(mock_request, "folder_mixed", user, db)
-        return {i.resource_uuid for i in folder.items}
-
-    async def test_learner_does_not_see_drafts_or_restricted(
-        self, db, org, mixed_folder, regular_user, mock_request
-    ):
-        assert await self._items(mock_request, regular_user, db) == {"course_ok"}
-
-    async def test_group_member_sees_restricted(
-        self, db, org, mixed_folder, regular_user, mock_request
-    ):
-        db.add(UserGroupUser(
-            usergroup_id=94, user_id=regular_user.id, org_id=org.id,
-            creation_date=NOW, update_date=NOW,
-        ))
-        await db.commit()
-        assert await self._items(mock_request, regular_user, db) == {"course_ok", "course_grouped"}
-
-    async def test_admin_sees_all(self, db, org, mixed_folder, admin_user, mock_request):
-        assert await self._items(mock_request, admin_user, db) == {
-            "course_ok", "course_draft", "course_grouped", "podcast_draft_f",
-        }
-
-    async def test_anonymous_does_not_see_public_draft(
-        self, db, org, mixed_folder, anonymous_user, mock_request
-    ):
-        assert await self._items(mock_request, anonymous_user, db) == {"course_ok"}
 
 
 # ---------------------------------------------------------------------------

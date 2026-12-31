@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 
@@ -27,7 +27,6 @@ from src.routers.orgs.orgs import router as orgs_router
 from src.security.auth import get_authenticated_user
 from src.services.admin import admin as admin_api
 from src.services.orgs import signup_answers as SA
-from src.services.usergroups import rules
 from src.tests.services.test_signup_custom_fields_flow import _signup_patches
 
 NOW = str(datetime.now())
@@ -146,20 +145,6 @@ class TestReading:
             for org_id, expected in ((1, FIRST), (2, SECOND)):
                 updated = await admin_api.update_user_profile(token(org_id), UID, {"bio": "hi"}, db)
                 assert updated.extra_metadata == expected
-
-    async def test_group_rule(self, db, person):
-        async def match(org_id, key, value):
-            rule = {"conditions": [{"type": "signup_field", "key": key, "value": value}]}
-            return await rules.evaluate(db, org_id, rule)
-
-        assert await match(1, "team", "nurses") == {UID}
-        assert await match(2, "team", "pilots") == {UID}
-        for org_id, value in ((1, "pilots"), (2, "nurses"), (1, "account"), (2, "account")):
-            assert await match(org_id, "team", value) == set()
-        with pytest.raises(HTTPException):  # org 1 never asked
-            await match(1, "badge", "")
-        await declare(db, 1, "team", "badge")  # asked now, not answered yet
-        assert await match(1, "badge", "") == set()
 
     async def test_a_field_switched_off_is_kept_but_not_shown(self, db, person):
         await declare(db, 2, "team")

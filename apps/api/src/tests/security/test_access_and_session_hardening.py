@@ -3,7 +3,7 @@ imported files and links can't reach past the importer, and listings, search
 and emails show only what the reader may see. Each failed before its fix."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -15,8 +15,6 @@ from starlette.requests import Request
 from src.db.communities.communities import Community
 from src.db.communities.discussions import Discussion
 from src.db.courses.activities import Activity, ActivityTypeEnum
-from src.db.folders.folders import Folder
-from src.db.messaging import Conversation, ConversationMember, Message
 from src.db.usergroup_extras import UserGroupManager
 from src.db.usergroups import UserGroup
 from src.db.user_organizations import UserOrganization
@@ -268,55 +266,7 @@ async def test_imported_play_link_without_an_importer_is_dropped(db, org):
     assert await _imported_play_link({"playground_uuid": "playground_1"}, org, None, None, db) == {}
 
 
-# ── folders in search ───────────────────────────────────────────────────
-
-
-async def test_search_hides_folders_below_a_private_one(db, org, regular_user, anonymous_user, mock_request):
-    from src.db.usergroup_resources import UserGroupResource
-    from src.services.search.search import search_across_org
-
-    def folder(id_, public, parent=None):
-        return Folder(id=id_, name=f"Budget {id_}", description="", public=public, org_id=org.id,
-                      folder_uuid=f"folder_{id_}", parent_folder_id=parent, creation_date=NOW, update_date=NOW)
-
-    db.add(UserGroup(id=50, org_id=org.id, name="Board", usergroup_uuid="usergroup_50", description="",
-                     creation_date=NOW, update_date=NOW))
-    db.add_all([folder(1, True), folder(2, False), folder(3, True, 2), folder(4, True, 3)])
-    db.add(UserGroupResource(usergroup_id=50, resource_uuid="folder_2", org_id=org.id, creation_date=NOW, update_date=NOW))
-    await db.commit()
-    with patch("src.services.search.search.search_courses", new=AsyncMock(return_value=[])):
-        for reader in (anonymous_user, regular_user):
-            found = await search_across_org(mock_request, reader, "test-org", "budget", db)
-            assert ([f.id for f in found.folders], found.total_folders) == ([1], 1)
-
-
 # ── what former members still receive ───────────────────────────────────
-
-
-async def test_messages_stop_reaching_someone_who_left(db, org, admin_user, regular_user):
-    from src.services.messaging import notify
-    from src.services.notifications import events
-
-    sent = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
-    db.add(Conversation(id=1, org_id=org.id, conversation_uuid="conversation_1", kind="dm", creation_date=sent, update_date=sent))
-    for uid in (admin_user.id, regular_user.id):
-        db.add(ConversationMember(conversation_id=1, user_id=uid, joined_at=sent))
-    db.add(Message(id=1, org_id=org.id, conversation_id=1, message_uuid="message_1", sender_user_id=admin_user.id,
-                   content="salary list", creation_date=sent))
-    await db.commit()
-
-    async def reached():
-        with patch.object(events, "message_targets", return_value=[]) as targets:
-            await events.notify_new_message(db, 1, 1)
-        return {m.user_id for m in targets.call_args.args[2]}
-
-    assert await reached() == {admin_user.id, regular_user.id}
-    await _leave(db, regular_user.id, org.id)
-    assert await reached() == {admin_user.id}
-    sender = MagicMock()
-    with patch("src.services.users.emails.send_unread_messages_email", sender):
-        assert (await notify.run_unread_emails(db)).emails == 0
-    sender.assert_not_called()
 
 
 async def test_leaving_an_org_ends_group_management(db, org, other_org, regular_user):
@@ -471,14 +421,3 @@ async def test_only_known_organization_folders_are_public(router, anonymous_user
             with pytest.raises(HTTPException) as exc:
                 await check(f"orgs/org_x/{path}", user, MagicMock(), mock_request)
             assert exc.value.status_code == code, path
-
-
-@pytest.mark.parametrize(
-    "header, expected",
-    [("bytes=0-3", (0, 3)), ("bytes=4-", (4, 9)), ("bytes=-3", (7, 9)), ("bytes=2-99", (2, 9)),
-     ("bytes=a-b", (0, 9)), ("bytes=0-1,4-5", (0, 9)), ("bytes=-", (0, 9)), ("items=1", (0, 9))],
-)
-def test_stored_files_accept_any_range_header(header, expected):
-    from src.services.media.media_serve import _parse_range
-
-    assert _parse_range(header, 10) == expected

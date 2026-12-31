@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import { useAICreditPrices } from '@components/Hooks/useAICredits'
+import { AIGradingSection, type AIGradingMode } from '@ee/app/orgs/[orgslug]/dash/assignments/[assignmentuuid]/_components/AIGradingSection'
 import { useFormik } from 'formik'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
@@ -11,10 +11,6 @@ import {
     CalendarBlank,
     Check,
     ClipboardText,
-    Coins,
-    HandPointing,
-    Power,
-    Robot,
     Eye,
     GraduationCap,
     Hash,
@@ -56,9 +52,9 @@ import {
 } from '@services/courses/assignments'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { orFailed } from '@services/utils/ts/requests'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { queryKeys } from '@/lib/query/keys'
-import { AIMarkIcon, aiSurface } from '@components/Objects/AI/AIBrand'
-import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
+import { AIMarkIcon } from '@components/Objects/AI/AIBrand'
 
 // The assignment settings, as a full tab. This used to be the "Edit settings"
 // modal; the form, payload rules and save flow are unchanged, it just has the
@@ -66,9 +62,6 @@ import { sortTasksByOrder } from '@/lib/assignments/taskOrder'
 
 type GradingType = 'ALPHABET' | 'NUMERIC' | 'PERCENTAGE' | 'PASS_FAIL' | 'GPA_SCALE'
 type SolutionReveal = 'NEVER' | 'ON_SUBMISSION' | 'AFTER_GRADING'
-type AIGradingMode = 'OFF' | 'SUGGEST' | 'AUTO'
-// Matches the API's base price per AI-graded submission (material.BASE_CREDITS).
-const AI_GRADING_BASE_CREDITS = 2
 
 const GRADING_TYPES: { value: GradingType; labelKey: string; descriptionKey: string; Icon: React.ComponentType<{ size?: number }>; illustration: string }[] = [
     { value: 'ALPHABET', labelKey: 'dashboard.assignments.modals.edit.form.grading_types.alphabet', descriptionKey: 'dashboard.assignments.modals.edit.form.grading_type_descriptions.alphabet', Icon: TextAa, illustration: 'A B C' },
@@ -289,7 +282,7 @@ export default function AssignmentGeneralSubPage() {
                             dirty: sectionDirty('solution'),
                         },
                         // Formative assignments have nothing to grade.
-                        ...(v.ungraded
+                        ...(v.ungraded || !isFeatureAvailable('ai')
                             ? []
                             : [{
                                 key: 'ai' as Section,
@@ -621,128 +614,5 @@ export default function AssignmentGeneralSubPage() {
                 />
             </form>
         </div>
-    )
-}
-
-// The AI grading settings: how it is used, and the rubric the model follows.
-// The API hides the rubric from learners; it never leaves the grader's side.
-function AIGradingSection({
-    mode,
-    instructions,
-    taskInstructions,
-    tasks,
-    onChange,
-}: {
-    mode: AIGradingMode
-    instructions: string
-    taskInstructions: Record<string, string>
-    tasks: any[]
-    onChange: (_field: string, _value: unknown) => void
-}) {
-    const { t } = useTranslation()
-    // Published price per AI-graded submission (falls back to the API default).
-    const gradingBase = useAICreditPrices().estimate('ai_grading') ?? AI_GRADING_BASE_CREDITS
-    const ordered = sortTasksByOrder(tasks)
-    const modes: { value: AIGradingMode; label: string; hint: string; icon: React.ReactNode }[] = [
-        { value: 'OFF', label: t('dashboard.assignments.general.ai_grading.mode_off'), hint: t('dashboard.assignments.general.ai_grading.mode_off_hint'), icon: <Power size={16} /> },
-        { value: 'SUGGEST', label: t('dashboard.assignments.general.ai_grading.mode_suggest'), hint: t('dashboard.assignments.general.ai_grading.mode_suggest_hint'), icon: <HandPointing size={16} /> },
-        { value: 'AUTO', label: t('dashboard.assignments.general.ai_grading.mode_auto'), hint: t('dashboard.assignments.general.ai_grading.mode_auto_hint'), icon: <Robot size={16} /> },
-    ]
-    return (
-        <SectionCard
-            icon={<AIMarkIcon size={18} />}
-            title={t('dashboard.assignments.general.ai_grading.title')}
-            description={t('dashboard.assignments.general.ai_grading.description')}
-            bodyClassName='p-5 flex flex-col gap-5'
-        >
-            <div>
-                <FieldLabel>{t('dashboard.assignments.general.ai_grading.mode_label')}</FieldLabel>
-                <div className='grid gap-2 grid-cols-1 sm:grid-cols-3' role='radiogroup'>
-                    {modes.map((opt) => (
-                        <ChoiceCard
-                            key={opt.value}
-                            selected={mode === opt.value}
-                            onClick={() => onChange('ai_grading_mode', opt.value)}
-                            icon={opt.icon}
-                            title={opt.label}
-                            description={opt.hint}
-                        />
-                    ))}
-                </div>
-                {mode === 'AUTO' && (
-                    <p className='mt-2 flex items-start gap-1.5 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800'>
-                        <Warning size={14} className='shrink-0 mt-px' />
-                        {t('dashboard.assignments.general.ai_grading.auto_warning')}
-                    </p>
-                )}
-            </div>
-
-            {mode !== 'OFF' && (
-                <>
-                    <label className='block'>
-                        <FieldLabel hint={t('dashboard.assignments.general.ai_grading.instructions_hint')}>
-                            {t('dashboard.assignments.general.ai_grading.instructions_label')}
-                        </FieldLabel>
-                        <textarea
-                            rows={6}
-                            maxLength={20000}
-                            value={instructions}
-                            onChange={(e) => onChange('ai_grading_instructions', e.target.value)}
-                            placeholder={t('dashboard.assignments.general.ai_grading.instructions_placeholder')}
-                            className={TEXTAREA}
-                        />
-                    </label>
-
-                    <div>
-                        <FieldLabel hint={t('dashboard.assignments.general.ai_grading.task_instructions_hint')}>
-                            {t('dashboard.assignments.general.ai_grading.task_instructions_label')}
-                        </FieldLabel>
-                        {ordered.length === 0 ? (
-                            <p className='text-sm text-neutral-400'>{t('dashboard.assignments.general.ai_grading.no_tasks')}</p>
-                        ) : (
-                            <ol className='flex flex-col gap-2'>
-                                {ordered.map((task: any, index: number) => (
-                                    <li key={task.assignment_task_uuid} className='rounded-xl bg-neutral-50 p-3'>
-                                        <label className='block'>
-                                            <span className='mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800'>
-                                                <span className='w-5 h-5 rounded-md bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center tabular-nums'>{index + 1}</span>
-                                                <span className='truncate'>{task.title}</span>
-                                            </span>
-                                            <textarea
-                                                rows={2}
-                                                maxLength={5000}
-                                                value={taskInstructions?.[task.assignment_task_uuid] ?? ''}
-                                                onChange={(e) =>
-                                                    onChange('ai_grading_task_instructions', {
-                                                        ...(taskInstructions || {}),
-                                                        [task.assignment_task_uuid]: e.target.value,
-                                                    })
-                                                }
-                                                placeholder={t('dashboard.assignments.general.ai_grading.task_instructions_placeholder')}
-                                                className={`${TEXTAREA} bg-white`}
-                                            />
-                                        </label>
-                                    </li>
-                                ))}
-                            </ol>
-                        )}
-                        <p className='mt-2 flex items-center gap-1.5 text-xs text-neutral-400'>
-                            <Lock size={12} />
-                            {t('dashboard.assignments.general.ai_grading.hidden_note')}
-                        </p>
-                    </div>
-
-                    <div className={`${aiSurface.tint} flex items-start gap-3 p-3.5`}>
-                        <Coins size={18} className='shrink-0 text-violet-600 mt-px' />
-                        <div className='min-w-0'>
-                            <p className='text-sm font-semibold text-neutral-900'>{t('dashboard.assignments.general.ai_grading.credits_title')}</p>
-                            <p className='mt-0.5 text-xs text-neutral-600'>
-                                {t('dashboard.assignments.general.ai_grading.credits_description', { base: gradingBase })}
-                            </p>
-                        </div>
-                    </div>
-                </>
-            )}
-        </SectionCard>
     )
 }

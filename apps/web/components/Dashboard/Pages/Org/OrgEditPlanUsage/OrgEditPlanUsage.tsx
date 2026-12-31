@@ -13,14 +13,15 @@ import { useLHSession } from '@components/Contexts/LHSessionContext'
 import useAdminStatus from '@components/Hooks/useAdminStatus'
 import { queryKeys } from '@/lib/query/keys'
 import { getAPIUrl, getUpgradeUrl, getUriWithOrg } from '@services/config/config'
+import { isFeatureAvailable } from '@services/plans/plans'
 import { ComparePlansButton } from '@components/Onboarding/PlanPicker'
 import { apiFetch } from '@services/utils/ts/requests'
 import { getOrgUsage, type OrgUsageResponse } from '@services/orgs/usage'
 import { getPlanOverview, type PlanOverview } from '@services/orgs/planOverview'
 import type { OrgPacksResponse } from '@services/packs/packs'
 import { fetchSubscription, fetchUpcomingInvoice } from '@/app/(hub)/billing/_lib/billingClient'
-import { AICreditsBalanceNotice } from '@components/Objects/AI/CreditCost'
-import { AICreditPriceTable, AICreditsUsageBreakdown } from './AICreditsUsage'
+import { AICreditsBalanceNotice } from '@ee/components/Objects/AI/CreditCost'
+import { AICreditPriceTable, AICreditsUsageBreakdown } from '@ee/components/Dashboard/Pages/Org/OrgEditPlanUsage/AICreditsUsage'
 import FeatureMatrix from './FeatureMatrix'
 import UsageMeters, { AICreditsDetail, useMeters, type AICreditsSummary } from './UsageMeters'
 import { LicenseCard, PlanSummaryCard, PocBriefCard, StatusNotice } from './PlanSummary'
@@ -56,7 +57,7 @@ export default function OrgEditPlanUsage() {
   const creditsQ = useQuery<AICreditsSummary>({
     queryKey: ['org', orgId, 'ai-credits'],
     queryFn: () => apiFetch(`${getAPIUrl()}orgs/${orgId}/ai-credits`, token),
-    enabled,
+    enabled: enabled && isFeatureAvailable('ai'),
     staleTime: 60_000,
   })
   const packsQ = useQuery<OrgPacksResponse>({

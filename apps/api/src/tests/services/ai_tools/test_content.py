@@ -394,19 +394,17 @@ async def test_insert_on_empty_page(registry, db, org, admin_user, activity):
     assert content[3]["attrs"]["quizId"].startswith("quiz_")
 
 
-async def test_insert_typed_experience_blocks(registry, db, org, admin_user, activity):
+async def test_insert_typed_blocks(registry, db, org, admin_user, activity):
     ctx = ctx_for(db, org, admin_user)
-    venn = {"type": "venn", "sets": {"a": "Frogs", "b": "Toads"}, "items": [
-        {"text": "Smooth skin", "zone": "a"}, {"text": "Dry skin", "zone": "b"}, {"text": "Amphibians", "zone": "both"}]}
+    takeaways = {"type": "key_takeaways", "points": ["Frogs have smooth skin", "Toads have dry skin"]}
     out = await edit(registry, ctx, {"op": "insert", "at": "end", "block": {"blocks": [
-        venn, {"type": "word_guess", "words": [{"answer": "atom", "clue": "Tiny block"}]}]}})
+        takeaways, {"type": "accordion", "items": [{"summary": "Skin", "blocks": [{"type": "paragraph", "text": "Smooth"}]}]}]}})
     assert out.status == "executed", out.reason
     assert out.result["ops"][0]["paths"] == [[0], [1]]
     content = (await stored(db)).content["content"]
-    assert [n["type"] for n in content] == ["expVenn", "expWordGuess"]
-    assert len(content[0]["attrs"]["blockId"]) == 36 and content[0]["attrs"]["items"][0]["id"].startswith("item_")
-    bad = await edit(registry, ctx, {"op": "insert", "at": "end", "block": {"blocks": [{"type": "reflection", "prompt": "Why?"}]}})
-    assert bad.status != "executed" and "model_answer" in (bad.reason or "")
+    assert [n["type"] for n in content] == ["keyTakeaways", "accordion"]
+    bad = await edit(registry, ctx, {"op": "insert", "at": "end", "block": {"blocks": [{"type": "accordion"}]}})
+    assert bad.status != "executed" and "items" in (bad.reason or "")
     files = await edit(registry, ctx, {"op": "insert", "at": "end", "block": {"blocks": [
         {"type": "image", "url": "https://example.org/a.png", "alt": "A"}]}})
     assert files.status != "executed" and "add_media_block" in (files.reason or "")

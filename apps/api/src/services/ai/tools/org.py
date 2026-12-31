@@ -18,6 +18,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from sqlmodel import select
 
+from src.core.ee_hooks import get_ee_module, is_ee_available
 from src.db.organization_config import (
     AuthBrandingConfig,
     CourseEndConfig,
@@ -201,10 +202,11 @@ def _ai_state(cfg: dict, org_id: int = 0) -> dict:
     }
 
 
-async def _landing_summary(ctx: ToolContext) -> dict:
-    """The builder home page at a glance; the landing tools edit it."""
-    from src.services.landing import service as landing_service
-
+async def _landing_summary(ctx: ToolContext) -> dict | None:
+    """The builder home page at a glance, on an install with the page builder."""
+    landing_service = get_ee_module("ee.services.landing.service")
+    if landing_service is None:
+        return None
     pages = await landing_service._pages(ctx.db_session, ctx.org.id)
     home = next((p for p in pages if p.slug == ""), None)
     return {
@@ -276,7 +278,7 @@ async def _get_org_settings(ctx: ToolContext, _p: GetOrgSettingsParams):
             if k in seo
         },
         "menu": {"items": _obj(_custom(cfg, "menu")).get("items") or []},
-        "landing": await _landing_summary(ctx),
+        **({"landing": landing} if (landing := await _landing_summary(ctx)) else {}),
         "course_end": {
             k: course_end.get(k) or "" for k in ("message", "button_text", "button_link")
         },
@@ -673,7 +675,8 @@ SPECS: list[ToolSpec] = [
         description=(
             "Change one settings section (org admins only): signup mode, AI, feature "
             "switches, library sort, branding, sign-in page, SEO, menu, course completion "
-            "screen. Landing pages are built with the landing page tools. Unknown fields are refused. "
+            "screen. " + ("Landing pages are built with the landing page tools. " if is_ee_available() else "")
+            + "Unknown fields are refused. "
             "Payments, domains, sign-in methods and AI app connections are not here."
         ),
         params_model=UpdateOrgSettingsParams,

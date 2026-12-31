@@ -51,9 +51,7 @@ def test_every_example_builds_and_passes_the_schema():
     for expected in ("blockQuiz", "flipcardGrid", "scenarios", "blockCode", "blockMagic", "conditionalBlock",
                      "toggleBlock", "blockEmbed", "blockH5P", "blockWebPreview", "horizontalRule", "button",
                      "badge", "table", "blockMathEquation", "callout", "codeBlock", "bulletList",
-                     "expSort", "expSequence", "expMatch", "expHotspot", "expGaps", "expMythFact",
-                     "expSpeedRound", "expEstimate", "expSpotMistake", "expCodeLock", "expVenn", "expLabel",
-                     "expWordGuess", "expConfidence", "expMatrix", "expReflect", "tabs", "columns", "accordion",
+                     "tabs", "columns", "accordion",
                      "timeline", "keyTakeaways", "taskList", "gallery", "imageCompare", "chart", "statHighlights",
                      "fileCard", "quoteBlock"):
         assert expected in types
