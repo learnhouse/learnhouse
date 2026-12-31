@@ -20,6 +20,7 @@ import { getEpisodeAudioMediaDirectory, getEpisodeThumbnailMediaDirectory } from
 import { useLHAnalytics, AnalyticsEvent } from '@services/analytics'
 import { revalidateTags } from '@services/utils/ts/requests'
 import { getErrorMessage } from '@services/utils/ts/errorMessage'
+import { saveEpisodeChanges } from './episodeSave'
 import { useTranslation } from 'react-i18next'
 import {
   ArrowDown,
@@ -594,23 +595,25 @@ function EpisodeModal({
     try {
       const duration = audioFile ? await readAudioDuration(audioFile) : 0
       if (episode) {
-        await updateEpisode(
-          episode.episode_uuid,
-          { title: title.trim(), description, published, ...(duration ? { duration_seconds: duration } : {}) },
-          accessToken
-        )
-        if (audioFile) {
+        const upload = (send: typeof uploadEpisodeAudio, field: string, file: File) => async () => {
           const formData = new FormData()
-          formData.append('audio', audioFile)
-          const res = await uploadEpisodeAudio(episode.episode_uuid, formData, accessToken)
+          formData.append(field, file)
+          const res = await send(episode.episode_uuid, formData, accessToken)
           if (!res?.success) throw new Error(getErrorMessage(res?.data?.detail, t('podcasts.dashboard.episodes.update_error')))
         }
-        if (coverFile) {
-          const formData = new FormData()
-          formData.append('thumbnail', coverFile)
-          const res = await uploadEpisodeThumbnail(episode.episode_uuid, formData, accessToken)
-          if (!res?.success) throw new Error(getErrorMessage(res?.data?.detail, t('podcasts.dashboard.episodes.update_error')))
-        }
+        await saveEpisodeChanges({
+          details: () =>
+            updateEpisode(
+              episode.episode_uuid,
+              { title: title.trim(), description, published, ...(duration ? { duration_seconds: duration } : {}) },
+              accessToken
+            ),
+          files: [
+            ...(audioFile ? [upload(uploadEpisodeAudio, 'audio', audioFile)] : []),
+            ...(coverFile ? [upload(uploadEpisodeThumbnail, 'thumbnail', coverFile)] : []),
+          ],
+          refresh: onSaved,
+        })
         toast.success(t('podcasts.dashboard.episodes.updated'), { id: toastId })
       } else {
         const res = await createEpisode(
@@ -628,8 +631,8 @@ function EpisodeModal({
           resulting_episode_count: currentEpisodeCount + 1,
         })
         toast.success(t('podcasts.dashboard.episodes.created'), { id: toastId })
+        await onSaved()
       }
-      await onSaved()
       onClose()
     } catch (error: any) {
       console.error('Failed to save episode:', error)
