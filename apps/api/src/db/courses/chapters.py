@@ -86,6 +86,10 @@ class ChapterOrder(BaseModel):
 
 class ChapterUpdateOrder(BaseModel):
     chapter_order_by_ids: List[ChapterOrder]
+    # The outline this order was made from. An activity that is still where it was
+    # there, and is somewhere else in the course now, was moved by someone else
+    # meanwhile: it stays where they put it.
+    base: Optional[List[ChapterOrder]] = None
 
 
 class DepreceatedChaptersRead(BaseModel):

@@ -1,4 +1,4 @@
-import { OrderPayload } from '@components/Dashboard/Pages/Course/EditCourseStructure/EditCourseStructure'
+import type { outlineOrder } from '@/lib/courseOutline'
 import { getAPIUrl } from '@services/config/config'
 import {
   RequestBodyWithAuthHeader,
@@ -52,7 +52,7 @@ export async function updateChapter(
 
 export async function updateCourseOrderStructure(
   course_uuid: any,
-  data: OrderPayload,
+  data: ReturnType<typeof outlineOrder>,
   access_token: any
 ) {
   const result: any = await fetch(
@@ -73,9 +73,10 @@ export async function createChapter(data: any, access_token: any) {
   return res
 }
 
-export async function deleteChapter(coursechapter_id: any, access_token: any) {
+/** With `holding`, the activities on screen, the API refuses (409) when the chapter has another one. */
+export async function deleteChapter(coursechapter_id: any, access_token: any, holding?: number[]) {
   const result: any = await fetch(
-    `${getAPIUrl()}chapters/${coursechapter_id}`,
+    `${getAPIUrl()}chapters/${coursechapter_id}${holding ? `?holding=${holding.join(',')}` : ''}`,
     RequestBodyWithAuthHeader('DELETE', null, null, access_token)
   )
   try {

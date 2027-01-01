@@ -1,5 +1,6 @@
 'use client'
 import { updateCourseOrderStructure } from '@services/courses/chapters'
+import { outlineOrder } from '@/lib/courseOutline'
 import { revalidateTags } from '@services/utils/ts/requests'
 import {
   useCourse,
@@ -43,6 +44,8 @@ function SaveState(props: { orgslug: string }) {
   const isSaving = course?.isSaving ?? false
   const courseStructure = course?.courseStructure
   const metaDirty = !saved
+  const moved = !!course?.outlineBase
+  const edits: number | undefined = course?.edits
   const dirty = metaDirty || hasDrafts
   const courseLabel = t('dashboard.courses.editor.save.course_settings')
 
@@ -72,10 +75,12 @@ function SaveState(props: { orgslug: string }) {
     try {
       if (metaDirty) {
         try {
-          if (course.courseOrder && Object.keys(course.courseOrder).length > 0) {
+          // Only when something was moved: an outline that is merely older
+          // than the server's must not be sent over it.
+          if (moved) {
             await updateCourseOrderStructure(
               courseStructure.course_uuid,
-              course.courseOrder,
+              outlineOrder(courseStructure.chapters ?? [], course.outlineBase),
               session.data?.tokens?.access_token
             )
           }
@@ -87,8 +92,10 @@ function SaveState(props: { orgslug: string }) {
           if (res && res.success === false) {
             throw new Error(typeof res.data?.detail === 'string' ? res.data.detail : t('dashboard.courses.save.error'))
           }
-          dispatchCourse({ type: 'setIsSaved' })
-          dispatchCourse({ type: 'commitChanges' })
+          // Edits made while this was on its way stay unsaved.
+          const sent = edits === undefined ? undefined : { edits, chapters: courseStructure.chapters }
+          dispatchCourse({ type: 'commitChanges', payload: sent })
+          dispatchCourse({ type: 'setIsSaved', payload: sent })
           anySaved = true
         } catch (error: any) {
           failed.push({ id: 'course', label: courseLabel, message: error?.message || t('dashboard.courses.save.error') })
@@ -113,7 +120,7 @@ function SaveState(props: { orgslug: string }) {
       }
 
       track(AnalyticsEvent.CourseChangesSaved, {
-        order_changed: metaDirty,
+        order_changed: moved,
         metadata_changed: metaDirty,
         save_succeeded: failed.length === 0,
       })
@@ -153,7 +160,9 @@ function SaveState(props: { orgslug: string }) {
     draftCount,
     isSaving,
     courseStructure,
-    course.courseOrder,
+    moved,
+    edits,
+    course?.outlineBase,
     courseLabel,
     queryClient,
     session.data?.tokens?.access_token,
@@ -165,38 +174,6 @@ function SaveState(props: { orgslug: string }) {
     track,
     t,
   ])
-
-  // Calculate the course order from structure
-  const handleCourseOrder = useCallback((structure: any) => {
-    if (!Array.isArray(structure?.chapters)) return
-
-    const chapter_order_by_ids = structure.chapters.map((chapter: any) => ({
-      chapter_id: chapter.id,
-      activities_order_by_ids: (chapter.activities ?? []).map((activity: any) => ({
-        activity_id: activity.id,
-      })),
-    }))
-
-    dispatchCourse({
-      type: 'setCourseOrder',
-      payload: { chapter_order_by_ids },
-    })
-  }, [dispatchCourse])
-
-  // Initialize order on mount and when structure changes
-  useEffect(() => {
-    if (courseStructure?.chapters && saved) {
-      handleCourseOrder(courseStructure)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [courseStructure?.chapters?.length, saved, handleCourseOrder])
-
-  // Update order when structure changes and not saved
-  useEffect(() => {
-    if (courseStructure?.chapters && !saved) {
-      handleCourseOrder(courseStructure)
-    }
-  }, [courseStructure, saved, handleCourseOrder])
 
   // Cmd/Ctrl+S saves from anywhere in the editor.
   const saveRef = useRef(saveCourseState)
