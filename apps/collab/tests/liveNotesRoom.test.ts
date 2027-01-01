@@ -32,6 +32,7 @@ function memory() {
   const roles = new Map<number, 'editor' | 'viewer'>()
   const puts: Uint8Array[] = []
   const seen: string[] = []
+  const loading = { failLoads: false }
   const fetchWithTimeout = async (url: string, init?: RequestInit) => {
     seen.push(url)
     const headers = (init?.headers ?? {}) as Record<string, string>
@@ -47,12 +48,13 @@ function memory() {
         puts.push(new Uint8Array(init.body as ArrayBuffer))
         return new Response('{}', { status: 200 })
       }
+      if (loading.failLoads) return new Response('', { status: 503 })
       const last = puts[puts.length - 1]
       return new Response(last ? Buffer.from(last) : '', { status: 200 })
     }
     return new Response('', { status: 404 })
   }
-  return { roles, puts, seen, fetchWithTimeout }
+  return Object.assign(loading, { roles, puts, seen, fetchWithTimeout })
 }
 
 async function start() {
@@ -148,5 +150,50 @@ describe('live notes rooms', () => {
     const seen = [...b.provider.awareness!.getStates().values()].find((s: any) => s?.user?.name === 'Person 1') as any
     assert.equal(seen.user.id, 1)
     assert.equal(seen.junk, undefined)
+  })
+})
+
+describe('live notes that cannot be loaded', () => {
+  const stored = () => {
+    const doc = new Y.Doc()
+    doc.getXmlFragment('default').insert(0, [new Y.XmlText('Agenda: domains')])
+    return Y.encodeStateAsUpdate(doc)
+  }
+
+  it('keeps the room closed instead of opening it empty, then opens it with the notes', async () => {
+    const server = await start()
+    server.mem.roles.set(1, 'editor')
+    server.mem.puts.push(stored())
+    server.mem.failLoads = true
+    const opened: Client[] = []
+    try {
+      const refused = await connect(server, 1)
+      opened.push(refused)
+      assert.ok(refused.failed)
+      refused.ydoc.getXmlFragment('default').insert(0, [new Y.XmlText('First words')])
+      await wait(300)
+      assert.equal(server.mem.puts.length, 1)
+
+      server.mem.failLoads = false
+      const again = await connect(server, 1)
+      opened.push(again)
+      assert.equal(again.failed, undefined)
+      assert.match(again.ydoc.getXmlFragment('default').toString(), /domains/)
+    } finally {
+      for (const c of opened) c.provider.destroy()
+      await server.collab.destroy()
+    }
+  })
+
+  const room = (answer: () => Promise<Response>) =>
+    createLiveNotesRoom({ apiUrl: 'http://api.invalid', internalKey: INTERNAL, fetchWithTimeout: answer as any, maxYdocBytes: 1024 })
+
+  it('fails the load when the API refuses or cannot be reached', async () => {
+    await assert.rejects(room(async () => new Response('', { status: 503 })).fetch(SESSION))
+    await assert.rejects(room(async () => { throw new Error('connection refused') }).fetch(SESSION))
+  })
+
+  it('starts empty when nothing was written yet', async () => {
+    assert.equal(await room(async () => new Response('', { status: 200 })).fetch(SESSION), null)
   })
 })
