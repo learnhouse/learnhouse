@@ -1,10 +1,13 @@
 """Typed blocks (block_specs.py) and embed providers (embeds.py)."""
 
 import pytest
+from fastapi import HTTPException
 
 from src.services.ai.tools import block_specs as bs
 from src.services.ai.tools import doc_ops as d
-from src.services.ai.tools.embeds import EXAMPLES, PROVIDERS, parse_embed
+from src.services.ai.tools import fences
+from src.services.ai.tools.content_assets import check_url
+from src.services.ai.tools.embeds import EXAMPLES, PROVIDERS, parse_embed, short_link_problem
 
 UNSAFE_URLS = [
     "javascript:alert(1)",
@@ -131,6 +134,82 @@ def test_embed_edge_cases():
     assert parse_embed("https://vimeo.com/123456789/abcdef12").embed_url.endswith("?h=abcdef12")
     assert parse_embed("https://www.youtube.com/shorts/aqz-KE-bpKQ").aspect == 9 / 16
     assert parse_embed("https://docs.google.com/presentation/d/e/2PACX/pub").embed_url.endswith("/embed")
+
+
+# The same cases as apps/web/tests/editor-blocks.test.mjs: the two must agree.
+TIKTOK_PLAYER = "https://www.tiktok.com/player/v1/7175950499034762538?rel=0"
+FACEBOOK_PLAYER = "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2F{}&show_text=false&{}"
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.tiktok.com/@heynow_science/video/7175950499034762538?is_from_webapp=1&sender_device=pc",
+    "tiktok.com/@heynow_science/video/7175950499034762538",
+    "https://www.tiktok.com/player/v1/7175950499034762538",
+    "https://www.tiktok.com/embed/v2/7175950499034762538",
+    "https://m.tiktok.com/v/7175950499034762538.html",
+])
+def test_tiktok_links_become_its_player_at_a_portrait_size(url):
+    attrs = parse_embed(url).attrs()
+    assert (attrs["embedUrl"], attrs["embedProvider"]) == (TIKTOK_PLAYER, "tiktok")
+    assert (attrs["embedAspectRatio"], attrs["embedWidth"]) == (9 / 16, "45%")
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.facebook.com/food52/videos/309467839710501/",
+    "https://www.facebook.com/food52/videos/how-to-make-sourdough-starter/309467839710501/",
+    "https://m.facebook.com/watch/?v=309467839710501&ref=sharing",
+    "https://web.facebook.com/watch/live/?ref=x&v=309467839710501",
+    "https://www.facebook.com/video.php?v=309467839710501",
+    "https://www.facebook.com/plugins/video.php?height=314&href=https%3A%2F%2Fwww.facebook.com%2Ffood52%2Fvideos%2F309467839710501%2F&show_text=true",
+])
+def test_facebook_video_links_become_its_player(url):
+    attrs = parse_embed(url).attrs()
+    assert attrs["embedUrl"] == FACEBOOK_PLAYER.format("watch%2F%3Fv%3D309467839710501", "width=1280&height=720")
+    assert attrs["embedAspectRatio"] == 16 / 9 and "embedWidth" not in attrs
+
+
+def test_facebook_reels_are_portrait():
+    attrs = parse_embed("https://www.facebook.com/reel/1234567890123456/?s=ifu").attrs()
+    assert attrs["embedUrl"] == FACEBOOK_PLAYER.format("reel%2F1234567890123456", "width=720&height=1280")
+    assert (attrs["embedAspectRatio"], attrs["embedWidth"]) == (9 / 16, "45%")
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.tiktok.com/@heynow_science",
+    "https://www.tiktok.com/@heynow_science/video/abc",
+    "https://tiktok.com.evil.example/@a/video/7175950499034762538",
+    "https://www.facebook.com/food52",
+    "https://www.facebook.com/food52/posts/309467839710501",
+    "https://www.facebook.com/watch/?v=abc",
+    "https://notfacebook.com/watch/?v=309467839710501",
+    "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fevil.example%2Fwatch%2F%3Fv%3D1",
+    "https://www.facebook.com/plugins/video.php",
+    "https://www.instagram.com/reel/C0abc/",
+])
+def test_other_social_links_are_not_players(url):
+    assert parse_embed(url) is None
+
+
+@pytest.mark.parametrize("url", [
+    "https://vm.tiktok.com/ZMabc123/", "https://vt.tiktok.com/ZSabc/", "https://www.tiktok.com/t/ZTabc/",
+    "https://fb.watch/abc123/", "https://www.facebook.com/share/v/1AbC/", "https://www.facebook.com/share/r/1AbC/",
+])
+def test_short_share_links_are_refused_with_the_way_out(url):
+    with pytest.raises(fences.FenceError, match="full address"):
+        fences.parse("embed", url, lambda text: [])
+    for kind in ("embed", "video"):
+        with pytest.raises(bs.BlockError, match="full address"):
+            bs.to_converted(bs.parse_blocks([{"type": kind, "url": url}]))
+    assert short_link_problem("https://www.tiktok.com/@a/video/7175950499034762538") is None
+
+
+def test_a_social_video_is_embedded_and_other_pages_of_the_site_are_read():
+    for url in (EXAMPLES["tiktok"], EXAMPLES["facebook"]):
+        with pytest.raises(HTTPException) as refused:
+            check_url(url)
+        assert "```embed fence" in refused.value.detail
+    for url in ("https://www.tiktok.com/creators", "https://www.facebook.com/business/help"):
+        assert check_url(url)[2] == "https"
 
 
 def test_member_cards_only_through_the_typed_block_and_only_for_members():

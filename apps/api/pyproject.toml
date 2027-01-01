@@ -48,6 +48,7 @@ dependencies = [
     "mcp==2.4.1",
     "mailchecker==6.0.21",
     "pycrdt==0.14.13",
+    "typst==0.15.2",
 ]
 
 # Only for tests. The Docker images install with --no-dev.

@@ -27,7 +27,7 @@ from sqlmodel import or_, select
 from src.services.ai.tools import doc_ops as d
 from src.services.ai.tools import fences
 from src.services.ai.tools import markdown as md
-from src.services.ai.tools.embeds import PROVIDERS, parse_embed
+from src.services.ai.tools.embeds import PROVIDERS, parse_embed, short_link_problem
 from src.services.courses.activities import content_nodes
 from src.services.courses.activities import experiences as exp
 from src.services.courses.activities.dynamic_content import FIELDS as RULE_FIELDS
@@ -684,7 +684,7 @@ class EmbedB(_B):
 
 class VideoB(_B):
     type: Literal["video"]
-    url: WebUrl = Field(..., min_length=8, max_length=2048, description="YouTube/Vimeo/Loom link (embedded) or a .mp4/.webm file (stored; needs approval).")
+    url: WebUrl = Field(..., min_length=8, max_length=2048, description="YouTube/Vimeo/Loom/TikTok/Facebook video link (embedded) or a .mp4/.webm file (stored; needs approval).")
     caption: str | None = Field(None, max_length=500)
 
 
@@ -957,6 +957,8 @@ class _Builder:
                 return [{"type": "toggleBlock", "attrs": {"summary": b.summary, "defaultOpen": b.open}, "content": inner}]
             attrs = {"rules": b.rules.model_dump(exclude_defaults=False), "label": b.label, "hiddenMessage": b.hidden_message}
             return [{"type": "conditionalBlock", "attrs": attrs, "content": inner}]
+        if t in ("embed", "video") and (problem := short_link_problem(b.url)):
+            raise BlockError(problem)
         if t == "embed":
             if not d.is_web_url(b.url):
                 raise BlockError(f"'{b.url[:80]}' is not an http(s) URL")
