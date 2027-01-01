@@ -16,6 +16,9 @@
     "highlight.js@11.11.2": "11.13.0",
     "js-yaml@4": "^4.3.3",
     "glob@13": "^14.0.6",
-    "minimatch@10": "^11.0.10"
+    "minimatch@10": "^11.0.25",
+    "minimatch@11": "^11.0.25",
+    "inline-style-parser": "^0.2.11",
+    "katex": "^0.19.1"
   }
 }
