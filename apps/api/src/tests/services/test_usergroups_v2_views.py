@@ -429,6 +429,21 @@ async def test_delete_nested_group_recomputes_parent(db, world):
     assert 5 not in await members(db, 10)
 
 
+async def test_admin_api_delete_recomputes_the_parent_and_names_the_group(db, world):
+    from src.services.admin.admin import delete_usergroup
+    from src.services.usergroups.sync import sync_org
+
+    await sync_org(db, 1)
+    assert (await members(db, 10)).get(5) == ["inherited"]
+    with patch("src.services.admin.admin.dispatch_webhooks", new_callable=AsyncMock) as hooks:
+        await delete_usergroup(token(), world["child"].usergroup_uuid, db)
+        assert 5 not in await members(db, 10)
+        assert hooks.await_args.kwargs["data"]["name"] == "A child"
+        # A group without a parent has nothing to refresh.
+        await delete_usergroup(token(), world["b"].usergroup_uuid, db)
+    assert await db.get(UserGroup, 11) is None
+
+
 # ── HTTP routes ─────────────────────────────────────────────────────────
 
 

@@ -2638,6 +2638,8 @@ async def delete_usergroup(
     db_session: AsyncSession,
 ) -> dict:
     """Delete a user group and all its memberships + resource links."""
+    from src.services.usergroups.membership import recompute_inherited, refresh_ancestors
+
     _require_token_right(token_user, "usergroups", "delete")
 
     group = await _get_usergroup_in_org(usergroup_uuid, token_user.org_id, db_session)
@@ -2654,13 +2656,21 @@ async def delete_usergroup(
     for r in resources:
         await db_session.delete(r)
 
+    name, parent_id = group.name, group.parent_id
     await db_session.delete(group)
     await db_session.commit()
+
+    if parent_id:
+        # The parent inherited this group's members: recompute it (and up).
+        parent = await db_session.get(UserGroup, parent_id)
+        if parent is not None:
+            await recompute_inherited(db_session, parent)
+            await refresh_ancestors(db_session, parent)
 
     await dispatch_webhooks(
         event_name="usergroup_deleted",
         org_id=token_user.org_id,
-        data={"usergroup_uuid": usergroup_uuid},
+        data={"usergroup_uuid": usergroup_uuid, "name": name},
     )
 
     return {"detail": "UserGroup deleted", "usergroup_uuid": usergroup_uuid}
