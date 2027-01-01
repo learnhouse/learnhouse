@@ -19,7 +19,7 @@ def test_helpers():
     assert L.base_language("pt-BR") == "pt"
     assert L.is_rtl("ar") and L.is_rtl("fa-IR") and not L.is_rtl("fr") and not L.is_rtl(None)
     assert L.language_name("fr-CA") == "French" and L.language_name("xx") == "xx" and L.language_name(None) == ""
-    assert len(L.UI_LOCALES) == 22
+    assert len(L.UI_LOCALES) == 26
 
 
 def test_parse_preferences_lists_and_accept_language():

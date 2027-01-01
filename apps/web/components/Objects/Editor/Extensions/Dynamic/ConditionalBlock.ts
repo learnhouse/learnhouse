@@ -1,4 +1,5 @@
 import { mergeAttributes, Node } from '@tiptap/core'
+import i18n from '@/lib/i18n'
 import { lhNodeView } from '@components/Objects/Editor/core/nodeView'
 import ConditionalBlockComponent from './ConditionalBlockComponent'
 import { DEFAULT_RULES, RuleGroup, negateRules } from './dynamicRules'
@@ -107,8 +108,16 @@ export default Node.create({
           })
           return chain()
             .insertContent([
-              block('Version A', a, 'Version A: half of learners see this.'),
-              block('Version B', negateRules(a), 'Version B: the other half see this.'),
+              block(
+                i18n.t('editor.starter_templates.ab.label_a', { defaultValue: 'Version A' }),
+                a,
+                i18n.t('editor.starter_templates.ab.text_a', { defaultValue: 'Version A: half of learners see this.' })
+              ),
+              block(
+                i18n.t('editor.starter_templates.ab.label_b', { defaultValue: 'Version B' }),
+                negateRules(a),
+                i18n.t('editor.starter_templates.ab.text_b', { defaultValue: 'Version B: the other half see this.' })
+              ),
             ])
             .run()
         },

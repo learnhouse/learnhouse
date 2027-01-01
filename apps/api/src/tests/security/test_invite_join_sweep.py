@@ -898,7 +898,10 @@ def test_dates_and_sender_line_in_the_emails_language():
     assert human_date(day, "ja") == "2026年12月2日"
     assert human_date(day, "ru") == "2 декабря 2026 г."
     assert human_date(day, "pt-BR") == "2 de dezembro de 2026"
-    assert human_date(day, "sk") == "2 December 2026" and human_date(day, None) == "2 December 2026"
+    assert human_date(day, "sk") == "2. decembra 2026"
+    assert human_date(day, "fi") == "2. joulukuuta 2026"
+    assert human_date(day, "ca") == "2 de desembre del 2026"
+    assert human_date(day, "xx") == "2 December 2026" and human_date(day, None) == "2 December 2026"
     for lang in SUPPORTED_LANGUAGES:
         assert human_date(day, lang)
         line = t(lang, "common.sent_by", org="Acme")

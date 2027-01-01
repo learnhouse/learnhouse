@@ -489,7 +489,7 @@ function PreviewBody({ activity }: { activity: any }) {
   if (type === 'TYPE_LIVE_SESSION') {
     return (
       <EmptyState
-        text={content.mode === 'replay' ? 'Live session replay (open to watch)' : 'Live session (open to see the schedule)'}
+        text={t(content.mode === 'replay' ? 'activities.preview.live_replay' : 'activities.preview.live_session')}
       />
     )
   }

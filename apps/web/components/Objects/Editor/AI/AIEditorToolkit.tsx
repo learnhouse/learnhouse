@@ -557,7 +557,7 @@ const AiEditorActionScreen = ({
         !aiEditorState.error.isError && (
           <div className="flex flex-col mx-auto justify-center align-middle items-center">
             <p className="mx-auto flex p-2 text-white/80 mt-4 font-bold justify-center text-sm align-middle">
-              Place your cursor at the end of a sentence to continue writing{' '}
+              {t('editor.ai_toolkit.continue_hint')}
             </p>
             <div
               onClick={() => {
@@ -577,7 +577,7 @@ const AiEditorActionScreen = ({
         !aiEditorState.error.isError && (
           <div className="flex flex-col mx-auto justify-center align-middle items-center">
             <p className="mx-auto flex p-2 text-white/80 mt-4 font-bold justify-center text-sm align-middle">
-              Select text to make longer{' '}
+              {t('editor.ai_toolkit.longer_hint')}
             </p>
             <div
               onClick={() => {

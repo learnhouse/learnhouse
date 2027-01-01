@@ -491,9 +491,9 @@ export default function AssignmentTools(props: {
                               />
                             )}
                             <div className="relative flex items-center justify-between gap-3">
-                              <span className="text-sm text-gray-700 truncate" title={tb.description || `Task ${tb.index}`}>
+                              <span className="text-sm text-gray-700 truncate" title={tb.description || t('assignments.task_number', { number: tb.index })}>
                                 <span className="font-bold text-gray-400 me-1.5">{tb.index}.</span>
-                                {tb.description || `Task ${tb.index}`}
+                                {tb.description || t('assignments.task_number', { number: tb.index })}
                               </span>
                               <span className={`text-xs font-bold flex-none ${
                                 !tb.submitted

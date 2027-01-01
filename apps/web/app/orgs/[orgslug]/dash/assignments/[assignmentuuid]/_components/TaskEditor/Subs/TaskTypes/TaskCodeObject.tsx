@@ -662,7 +662,7 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
       ...prev,
       test_cases: [
         ...prev.test_cases,
-        { id: 'tc_' + uuidv4(), label: `Test ${prev.test_cases.length + 1}`, stdin: '', expectedStdout: '', hidden: false, weight: 1 },
+        { id: 'tc_' + uuidv4(), label: t('dashboard.assignments.editor.task_editor.code_object.test_number', { number: prev.test_cases.length + 1 }), stdin: '', expectedStdout: '', hidden: false, weight: 1 },
       ],
     }))
   }
@@ -824,7 +824,7 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
                         title={tc.hidden ? t('dashboard.assignments.editor.task_editor.code_object.hidden_from_students') : t('dashboard.assignments.editor.task_editor.code_object.visible_to_students')}
                       >
                         {tc.hidden ? <EyeSlash size={12} /> : <Eye size={12} />}
-                        <span>{tc.hidden ? 'Hidden' : 'Visible'}</span>
+                        <span>{tc.hidden ? t('editor.blocks_v2.code.hidden') : t('editor.blocks_v2.code.visible')}</span>
                       </button>
                       {contents.grading_mode === 'custom_weights' && (
                         <input
@@ -924,7 +924,7 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
                 className="flex items-center space-x-1.5 px-3 py-1.5 text-sm font-semibold bg-slate-700 text-white rounded-md hover:bg-slate-800 disabled:opacity-50"
               >
                 {isRunning ? <CircleNotch size={14} className="animate-spin" /> : <Play size={14} />}
-                <span>{isRunning ? 'Running...' : 'Run Tests'}</span>
+                <span>{isRunning ? t('dashboard.assignments.editor.task_editor.code_object.running_tests') : t('editor.blocks_v2.code.run_tests')}</span>
               </button>
             </div>
 
@@ -944,7 +944,7 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
               {/* Hidden-test badge only if the task allows showing the count */}
               {hiddenTestCount > 0 && contents.show_hidden_test_count !== false && (
                 <span className="px-2 py-0.5 text-xs font-semibold bg-amber-100 text-amber-700 rounded-full">
-                  {hiddenTestCount} hidden test{hiddenTestCount > 1 ? 's' : ''}
+                  {t('dashboard.assignments.editor.task_editor.code_object.hidden_count', { count: hiddenTestCount })}
                 </span>
               )}
             </div>
@@ -1003,7 +1003,7 @@ function TaskCodeObject({ view, assignmentTaskUUID, user_id, onGraded }: TaskCod
                   className="flex items-center space-x-1.5 px-3 py-1.5 text-sm font-semibold bg-emerald-600 text-white rounded-md hover:bg-emerald-700 disabled:opacity-50"
                 >
                   {isRunning ? <CircleNotch size={14} className="animate-spin" /> : <Play size={14} />}
-                  <span>{isRunning ? 'Running...' : 'Run Tests'}</span>
+                  <span>{isRunning ? t('dashboard.assignments.editor.task_editor.code_object.running_tests') : t('editor.blocks_v2.code.run_tests')}</span>
                 </button>
               </div>
             )}

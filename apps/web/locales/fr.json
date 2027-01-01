@@ -205,7 +205,8 @@
           "sso": "Continuer avec le compte de votre entreprise",
           "sent": "envoyés",
           "opened": "ouverts",
-          "clicked": "cliqués"
+          "clicked": "cliqués",
+          "week_many": "Semaine {{count}}"
         },
         "communities": {
           "title": "Un lieu où vos apprenants s’entraident",
@@ -510,7 +511,14 @@
       "community": "Vous n'avez pas la permission de voir cette communauté.",
       "discussion": "Vous n'avez pas la permission de voir cette discussion.",
       "podcast": "Vous n'avez pas la permission de voir ce podcast."
-    }
+    },
+    "modified_build": "modifié",
+    "more_actions": "Plus d'actions",
+    "resize_panel": "Redimensionner le panneau",
+    "swedish": "Suédois",
+    "danish": "Danois",
+    "finnish": "Finnois",
+    "catalan": "Catalan"
   },
   "banner": {
     "viewing_as_guest": "Vous consultez {{name}} en tant qu'invité.",
@@ -695,7 +703,8 @@
       "invite_required": "Vous avez besoin d'une invitation pour rejoindre cette organisation.",
       "invite_email_mismatch": "Cette invitation a été envoyée à une autre adresse e-mail. Connectez-vous avec cette adresse pour l'accepter.",
       "invite_email_mismatch_hint": "Cette invitation a été envoyée à {{email}}. Connectez-vous avec ce compte Google pour l'accepter.",
-      "invite_verify_email": "Vérifiez d'abord votre adresse e-mail, puis rouvrez cette invitation."
+      "invite_verify_email": "Vérifiez d'abord votre adresse e-mail, puis rouvrez cette invitation.",
+      "invite_set_password": "Le mot de passe de ce compte a été choisi par une organisation. Choisissez le vôtre avec « Mot de passe oublié », puis ouvrez à nouveau cette invitation."
     },
     "sso_errors": {
       "access_denied": "L'accès a été refusé. Vous avez peut-être refusé la demande de connexion ou vous n'avez pas l'autorisation d'accéder à cette application.",
@@ -842,7 +851,10 @@
     "set_new_password": "Définir un nouveau mot de passe",
     "invited_by_email_cta": "Invité par e-mail ? Inscrivez-vous avec cette adresse",
     "use_invite_code_instead": "Vous avez plutôt un code d'invitation ?",
-    "password_reset_done": "Votre mot de passe a été modifié."
+    "password_reset_done": "Votre mot de passe a été modifié.",
+    "too_many_requests": "Trop de requêtes. Veuillez patienter un instant avant de réessayer.",
+    "magic_link_sent": "Si ce compte existe, un lien de connexion est en route.",
+    "server_unreachable": "Impossible de joindre le serveur. Veuillez réessayer."
   },
   "validation": {
     "required": "Requis",
@@ -1293,7 +1305,10 @@
         "chip_marketing": "Marketing",
         "chip_language": "Langues",
         "chip_business": "Business",
-        "chip_design": "Design"
+        "chip_design": "Design",
+        "new_chapter": "Nouveau chapitre",
+        "activity_number": "Activité {{number}}",
+        "new_activity": "Nouvelle activité"
       },
       "generated_image_failed": "Échec du chargement de l'image générée"
     },
@@ -1367,7 +1382,12 @@
         "own_window": "Cette activité s'ouvre dans sa propre fenêtre.",
         "open": "Ouvrir l'activité"
       }
-    }
+    },
+    "leave_course_title": "Quitter ce cours ?",
+    "leave_course_confirm": "Toute votre progression dans ce cours sera supprimée. Cette action est irréversible.",
+    "quit_all_courses_error": "Impossible de quitter certains cours. Ceux qui figurent encore dans votre liste n'ont pas été retirés. Veuillez réessayer.",
+    "contributor_application_message": "J'aimerais contribuer à ce cours.",
+    "share_text": "Découvrez ce cours : {{name}}"
   },
   "communities": {
     "title": "Communautés",
@@ -1739,7 +1759,8 @@
         "length_description": "Gardez les publications et les réponses à une taille raisonnable.",
         "rate_limits_description": "Ralentissez les rafales de messages et fermez automatiquement les anciens fils.",
         "remove_word": "Supprimer {{word}}",
-        "restrictions_description": "Choisissez ce que les membres peuvent publier."
+        "restrictions_description": "Choisissez ce que les membres peuvent publier.",
+        "public_limits_hint": "Pour une communauté publique, pensez à définir un âge minimal des comptes et des limites de publication quotidiennes."
       },
       "no_description": "Aucune description pour l'instant",
       "search_placeholder": "Rechercher des communautés…",
@@ -1852,7 +1873,12 @@
       "replies_many": "{{count}} réponses",
       "threads_many": "{{count}} fils",
       "newer_discussions": "Discussions plus récentes"
-    }
+    },
+    "vote_failed": "Votre vote n'a pas été enregistré. Veuillez réessayer.",
+    "reaction_failed": "Impossible de réagir à cette discussion.",
+    "reaction_names_more_one": "{{names}} et {{count}} autre",
+    "reaction_names_more_other": "{{names}} et {{count}} autres",
+    "reaction_names_more_many": "{{names}} et {{count}} autres"
   },
   "boards": {
     "boards": "Tableaux",
@@ -2066,7 +2092,8 @@
       "minutes_short_one": "{{count}} min",
       "minutes_short_other": "{{count}} min",
       "pomodoro": "Pomodoro (25/5)",
-      "sound": "Sonnerie à la fin du temps"
+      "sound": "Sonnerie à la fin du temps",
+      "minutes_short_many": "{{count}} min"
     },
     "share": {
       "share_board": "Partager le tableau",
@@ -2542,7 +2569,8 @@
       "title": "Rechercher",
       "placeholder": "Trouver du texte dans le tableau",
       "count_one": "{{count}} résultat",
-      "count_other": "{{count}} résultats"
+      "count_other": "{{count}} résultats",
+      "count_many": "{{count}} résultats"
     },
     "comments": {
       "open_one": "{{count}} commentaire",
@@ -2553,7 +2581,8 @@
       "empty_title": "Pas encore de commentaires",
       "empty_description": "Lancez la conversation sur cet élément.",
       "empty_readonly": "Personne n'a commenté cet élément.",
-      "placeholder_mention": "Écrire un commentaire, @ pour mentionner quelqu'un"
+      "placeholder_mention": "Écrire un commentaire, @ pour mentionner quelqu'un",
+      "open_many": "{{count}} commentaires"
     },
     "history": {
       "title": "Historique des versions",
@@ -2570,7 +2599,8 @@
       "items_other": "{{count}} éléments",
       "load_failed": "Les versions n'ont pas pu être chargées.",
       "save_failed": "La version n'a pas pu être enregistrée.",
-      "restore_failed": "La version n'a pas pu être restaurée."
+      "restore_failed": "La version n'a pas pu être restaurée.",
+      "items_many": "{{count}} éléments"
     },
     "export": {
       "title": "Exporter",
@@ -2610,7 +2640,9 @@
       "blind": "Vote à l'aveugle",
       "blind_desc": "Masquer les points de chacun jusqu'à la fin du vote",
       "blind_active": "Les votes restent masqués jusqu'à la fin du vote.",
-      "end_reveal": "Terminer et révéler"
+      "end_reveal": "Terminer et révéler",
+      "dots_left_many": "{{count}} points restants",
+      "votes_many": "{{count}} votes"
     },
     "templates": {
       "title": "Modèles",
@@ -2896,7 +2928,8 @@
       "title": "Plan",
       "empty": "Ajoutez des cadres ou des titres pour les voir ici.",
       "summary_one": "{{count}} élément sur ce tableau",
-      "summary_other": "{{count}} éléments sur ce tableau"
+      "summary_other": "{{count}} éléments sur ce tableau",
+      "summary_many": "{{count}} éléments sur ce tableau"
     },
     "pen": {
       "fine": "Fin",
@@ -2935,7 +2968,8 @@
       "word_placeholder": "Jusqu'à trois mots, séparés par des virgules",
       "send": "Envoyer",
       "update_words": "Modifier",
-      "answer_failed": "Votre réponse n'est pas passée. Réessayez."
+      "answer_failed": "Votre réponse n'est pas passée. Réessayez.",
+      "votes_many": "{{count}} votes"
     },
     "present": {
       "title": "Présentation",
@@ -3795,7 +3829,19 @@
       "custom_unavailable": "Activité personnalisée (aperçu indisponible)",
       "unavailable": "Aperçu indisponible pour ce type d'activité",
       "could_not_load": "Impossible de charger l'activité",
-      "none": "Aucun aperçu disponible"
+      "none": "Aucun aperçu disponible",
+      "open_page": "Ouvrir la page",
+      "open_to_see": "Les activités de type {{type}} n'ont pas d'aperçu ici. Ouvrez la page pour les voir.",
+      "tasks_one": "{{count}} tâche",
+      "tasks_other": "{{count}} tâches",
+      "points_one": "{{count}} point",
+      "points_other": "{{count}} points",
+      "panel": "Aperçu de {{name}}",
+      "reload": "Recharger",
+      "live_replay": "Rediffusion de la session en direct (ouvrez pour regarder)",
+      "live_session": "Session en direct (ouvrez pour voir le programme)",
+      "tasks_many": "{{count}} tâches",
+      "points_many": "{{count}} points"
     },
     "embed_activity": {
       "invalid_url": "Saisissez une URL http:// ou https:// valide",
@@ -3983,7 +4029,7 @@
         "wrong": "Pas tout à fait",
         "next": "Suivant",
         "see_results": "Voir les résultats",
-        "live_correct": "Correct, plus {{points}} points.",
+        "live_correct": "Bonne réponse, plus {{points}} points.",
         "live_wrong": "Pas tout à fait. La réponse était {{answer}}.",
         "live_timeout": "Temps écoulé. La réponse était {{answer}}.",
         "live_end": "Manche terminée. Vous avez marqué {{score}} points.",
@@ -4505,7 +4551,8 @@
       "saved": "Miniature enregistrée",
       "removed": "Miniature retirée",
       "failed": "Impossible d’enregistrer la miniature"
-    }
+    },
+    "share_text": "Découvrez cette activité : {{name}}"
   },
   "embed": {
     "not_supported_title": "Cette activité n'est pas prise en charge",
@@ -4605,7 +4652,10 @@
     "tasks_count_other": "{{count}} tâches",
     "ai_graded_badge": "Noté avec l'IA",
     "ai_graded_hint": "L'assistant IA de votre enseignant a noté ce travail à partir de ses consignes.",
-    "not_available": "Ce devoir n'est pas disponible."
+    "not_available": "Ce devoir n'est pas disponible.",
+    "ai_grading_now": "Notation de votre travail en cours",
+    "ai_grading_now_body": "Votre note et les retours s'afficheront ici dans quelques secondes. Vous pouvez aussi partir : nous vous préviendrons.",
+    "task_number": "Tâche {{number}}"
   },
   "certificate": {
     "certificate": "Certificat",
@@ -5484,7 +5534,8 @@
           "not_enabled": "Non activée",
           "not_enabled_hint": "Protégez votre compte en exigeant aussi un code à usage unique de votre application d'authentification lors de la connexion.",
           "enable": "Activer"
-        }
+        },
+        "update_failed": "Impossible de mettre à jour le mot de passe. Veuillez réessayer."
       }
     },
     "sign_out": "Déconnexion",
@@ -5564,7 +5615,8 @@
       "sections": "Sections du profil",
       "share": "Partager",
       "view_profile": "Voir le profil",
-      "your_learning": "Votre apprentissage"
+      "your_learning": "Votre apprentissage",
+      "load_error": "Impossible de charger ce profil. L'utilisateur n'existe peut-être pas, ou vous n'avez pas l'autorisation de le consulter."
     }
   },
   "roles": {
@@ -5619,7 +5671,7 @@
       "open_language_menu": "Ouvrir le menu des langues",
       "open_help_menu": "Ouvrir le menu d'aide",
       "other": "Autre",
-      "enterprise_edition": "Enterprise Edition",
+      "enterprise_edition": "Édition Enterprise",
       "close_menu": "Fermer le menu",
       "open_menu": "Ouvrir le menu",
       "more_features": "Plus",
@@ -5634,7 +5686,17 @@
       "resize_sidebar": "Redimensionner la barre latérale",
       "open_account_menu": "Ouvrir le menu du compte",
       "trial_caption_one": "Essai {{plan}} · {{count}} jour restant",
-      "trial_caption_other": "Essai {{plan}} · {{count}} jours restants"
+      "trial_caption_other": "Essai {{plan}} · {{count}} jours restants",
+      "section_create": "Créer",
+      "section_grow": "Développer",
+      "add_to_section": "Ajouter à {{name}}",
+      "favorites": "Favoris",
+      "favorites_error": "Impossible d'enregistrer vos favoris. Réessayez.",
+      "add_favorite": "Ajouter {{name}} aux favoris",
+      "remove_favorite": "Retirer {{name}} des favoris",
+      "show_items": "Afficher les éléments de {{name}}",
+      "hide_items": "Masquer les éléments de {{name}}",
+      "trial_caption_many": "Essai {{plan}} · {{count}} jours restants"
     },
     "home": {
       "cards": {
@@ -6266,7 +6328,8 @@
             "saving": "Enregistrement des paramètres de modération...",
             "save_success": "Paramètres de modération enregistrés",
             "save_error": "Échec de l'enregistrement des paramètres de modération"
-          }
+          },
+          "max_replies_per_day_label": "Réponses max. par personne en 24 heures"
         },
         "access": {
           "title": "Paramètres d'accès",
@@ -6422,7 +6485,9 @@
           "unpublish_error": "La dépublication de certaines activités a échoué",
           "partial_error": "{{failed}} activités sur {{total}} n'ont pas pu être mises à jour",
           "publish_tooltip": "Publier la sélection",
-          "unpublish_tooltip": "Dépublier la sélection"
+          "unpublish_tooltip": "Dépublier la sélection",
+          "select_all": "Tout sélectionner",
+          "deselect_all": "Tout désélectionner"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Nom du chapitre",
@@ -6471,7 +6536,8 @@
             "file_too_large": "Le fichier est trop volumineux pour être téléversé.",
             "upload_failed_http": "Échec du téléversement (HTTP {{status}})",
             "added_to_atlas": "Ajouté au chat Atlas",
-            "create_error": "Impossible de créer l'activité"
+            "create_error": "Impossible de créer l'activité",
+            "delete_error": "Impossible de supprimer l'activité"
           },
           "versioning": {
             "version_history": "Historique des versions",
@@ -6623,6 +6689,46 @@
           "closes_days": "Jours d'ouverture",
           "closes_after": "jours après son ouverture",
           "closes_hint": "Pour du contenu à durée limitée, comme un replay ou un bonus de la semaine en direct."
+        },
+        "summary": {
+          "now": "S'ouvre immédiatement",
+          "start": "S'ouvre à la date de début",
+          "delay_enroll_one": "S'ouvre {{count}} jour après leur arrivée",
+          "delay_enroll": "S'ouvre {{count}} jours après leur arrivée",
+          "delay_start_one": "S'ouvre {{count}} jour après la date de début",
+          "delay_start": "S'ouvre {{count}} jours après la date de début",
+          "date": "S'ouvre le {{date}}",
+          "no_date": "Choisissez une date",
+          "finish": "S'ouvre quand ils terminent « {{name}} »",
+          "after_previous": "et une fois « {{name}} » terminé",
+          "requires_one": "et une fois {{count}} autre chapitre terminé",
+          "requires": "et une fois {{count}} autres chapitres terminés",
+          "closes_one": "se ferme {{count}} jour plus tard",
+          "closes": "se ferme {{count}} jours plus tard"
+        },
+        "plan": {
+          "question": "Quand les chapitres s'ouvrent-ils ?",
+          "hint": "Les apprenants voient toujours ce qui arrive ensuite, et quand.",
+          "all_title": "Tous en même temps",
+          "all_description": "Tous les chapitres sont ouverts dès le départ.",
+          "steady_title": "Un par semaine",
+          "steady_description": "Ou tous les quelques jours. Vous fixez le rythme.",
+          "finish_title": "Au fil de leur avancement",
+          "finish_description": "Un chapitre s'ouvre une fois le précédent terminé.",
+          "each_title": "Chapitre par chapitre",
+          "each_description": "Définissez une date ou un délai pour chacun.",
+          "every": "Un nouveau chapitre s'ouvre tous les",
+          "first": "Le premier s'ouvre",
+          "first_label": "Quand le premier chapitre s'ouvre",
+          "course": "Le cours s'ouvre",
+          "on_join": "à l'arrivée de chaque apprenant",
+          "on_date": "le même jour pour tout le monde",
+          "also_wait": "Attendre aussi qu'ils aient terminé le chapitre précédent",
+          "list_join": "Pour une personne qui arrive aujourd'hui",
+          "list_date": "Pour tous les participants au cours",
+          "after": "Après le précédent",
+          "more": "Plus d'options",
+          "show_more": "{{count}} de plus"
         }
       },
       "ai_index": {
@@ -6719,7 +6825,10 @@
           "names_section": "Noms des chapitres et des activités",
           "outline_section": "Chapitres et activités",
           "rename_failed": "Impossible de renommer : {{names}}",
-          "rename_hint": "Entrée pour garder, Échap pour annuler"
+          "rename_hint": "Entrée pour garder, Échap pour annuler",
+          "empty_chapter": "Rien ici pour l'instant",
+          "add_description": "Ajouter une description",
+          "edit_description": "Modifier la description"
         },
         "access": {
           "group_count_one": "{{count}} groupe",
@@ -7328,7 +7437,8 @@
         "watermark_label": "Filigrane \"Made with LearnHouse\"",
         "watermark_desc": "Afficher le filigrane LearnHouse sur les pages de votre organisation",
         "watermark_free_plan": "Le filigrane est toujours affiché sur le plan gratuit",
-        "watermark_opt_in": "Masqué avec votre forfait. Activez-le pour afficher le badge sur les pages de votre organisation."
+        "watermark_opt_in": "Masqué avec votre forfait. Activez-le pour afficher le badge sur les pages de votre organisation.",
+        "watermark_community": "Le filigrane est toujours affiché dans l'édition communautaire"
       },
       "images": {
         "title": "Images et aperçus",
@@ -7762,7 +7872,8 @@
             "lessons_one": "{{count}} leçon",
             "lessons_other": "{{count}} leçons",
             "course_a": "Les bases du design",
-            "course_b": "Écrire pour le web"
+            "course_b": "Écrire pour le web",
+            "lessons_many": "{{count}} leçons"
           },
           "more": "Plus d’options"
         }
@@ -8419,7 +8530,8 @@
           "roles_admin": "Rôles (API Admin)",
           "newsletter": "Newsletter",
           "crm": "Intégrations CRM",
-          "agent": "Agents IA (Agent API)"
+          "agent": "Agents IA (Agent API)",
+          "training": "Formation obligatoire"
         },
         "resource": "Ressource",
         "perm_create": "Créer",
@@ -8769,7 +8881,7 @@
           "past_due": "Paiement dû",
           "canceling": "Annulation en fin de période",
           "community": "Community Edition",
-          "licensed": "Enterprise Edition"
+          "licensed": "Édition Enterprise"
         },
         "line": {
           "renews": "Renouvellement le {{date}}",
@@ -8785,7 +8897,8 @@
           "community": "Community Edition auto-hébergée, sans limites de forfait",
           "billing_page": "Les factures et les informations de paiement se trouvent sur la page de facturation",
           "free_trial_one": "Essai gratuit, {{count}} jour restant. Aucune carte requise.",
-          "free_trial_other": "Essai gratuit, {{count}} jours restants. Aucune carte requise."
+          "free_trial_other": "Essai gratuit, {{count}} jours restants. Aucune carte requise.",
+          "free_trial_many": "Essai gratuit, {{count}} jours restants. Aucune carte requise."
         },
         "next_invoice": "{{amount}} le {{date}}",
         "seats_of": "{{used}} sur {{limit}}",
@@ -8855,7 +8968,7 @@
             "addon": "Option",
             "locked": "Nécessite {{plan}}",
             "locked_none": "Non disponible",
-            "edition": "Enterprise Edition",
+            "edition": "Édition Enterprise",
             "trial": "Essai"
           },
           "on": "Activé",
@@ -8925,7 +9038,10 @@
           "ended_courses_one": "{{count}} cours est devenu privé et les fonctionnalités {{plan}} sont en pause. Passez à un forfait supérieur et tout redevient comme avant.",
           "ended_courses_other": "{{count}} cours sont devenus privés et les fonctionnalités {{plan}} sont en pause. Passez à un forfait supérieur et tout redevient comme avant.",
           "ended_no_courses": "Les fonctionnalités {{plan}} sont en pause. Passez à un forfait supérieur et tout redevient comme avant.",
-          "restore": "Rétablir {{plan}}"
+          "restore": "Rétablir {{plan}}",
+          "title_many": "Essai {{plan}} : {{count}} jours restants",
+          "desc_many": "Tout {{plan}} est à vous jusqu’au {{date}}, dont {{count}} fonctionnalités en plus du forfait Gratuit. Choisissez un forfait quand vous voulez pour le garder ; rien n’est supprimé à la fin de l’essai.",
+          "ended_courses_many": "{{count}} cours sont devenus privés et les fonctionnalités {{plan}} sont en pause. Passez à un forfait supérieur et tout redevient comme avant."
         }
       },
       "overview": {
@@ -10845,7 +10961,8 @@
               "exact": "Correspondance exacte",
               "case_insensitive": "Insensible à la casse (recommandé)",
               "contains": "Contient la réponse n’importe où",
-              "regex": "Expression régulière"
+              "regex": "Expression régulière",
+              "manual": "Réponse rédigée, notée par l'IA ou un formateur"
             },
             "explanation_label": "Explication (montrée pour une bonne réponse)",
             "explanation_placeholder": "Facultatif : expliquez pourquoi la réponse est correcte",
@@ -10854,7 +10971,10 @@
             "accepted_answers_label": "Réponses acceptées",
             "no_answer": "Aucune réponse soumise",
             "correct": "Correct",
-            "incorrect": "Pas tout à fait, réessayez"
+            "incorrect": "Pas tout à fait, réessayez",
+            "model_answer_label": "Réponse modèle (ce que couvre une bonne réponse)",
+            "model_answer_placeholder": "Écrivez ce que dit une réponse qui obtient tous les points. La notation par IA s'y compare.",
+            "model_answer": "Réponse modèle"
           },
           "number_answer": {
             "prompt_label": "Énoncé de la question",
@@ -10966,7 +11086,11 @@
             "hidden_test": "Test masqué (exécuté lors de la notation de votre travail)",
             "no_test_cases": "Aucun cas de test défini",
             "hidden_from_students": "Masqué aux étudiants",
-            "visible_to_students": "Visible par les étudiants"
+            "visible_to_students": "Visible par les étudiants",
+            "test_number": "Test {{number}}",
+            "hidden_count_one": "{{count}} test masqué",
+            "hidden_count_other": "{{count}} tests masqués",
+            "hidden_count_many": "{{count}} tests masqués"
           }
         },
         "generate_ai": "Générer des tâches avec l’AI",
@@ -11656,6 +11780,10 @@
         "live_sessions": {
           "keywords": "sessions en direct cours webinaire réunion vidéo présence enregistrements sondages learnhouse meet zoom meet teams",
           "description": "Planifiez des sessions en direct, suivez la présence et gérez les enregistrements"
+        },
+        "integrations": {
+          "description": "Connectez Claude, Stripe, Zoom et d'autres outils",
+          "keywords": "connecter, applications, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11775,7 +11903,10 @@
         "disconnect_message": "L'application est déconnectée immédiatement. Elle pourra se reconnecter plus tard.",
         "disconnect_title": "Déconnecter {{app}} ?",
         "empty_hint": "Les applications apparaissent ici dès que quelqu'un en connecte une avec l'URL du serveur ci-dessus.",
-        "how_to_description": "Choisissez votre application IA et suivez les étapes. Les fichiers de configuration sont prêts à copier."
+        "how_to_description": "Choisissez votre application IA et suivez les étapes. Les fichiers de configuration sont prêts à copier.",
+        "disconnect_message_org": "L'application perd immédiatement l'accès à cette organisation. Elle pourra se reconnecter plus tard.",
+        "disconnect_everywhere": "Déconnecter de toutes mes organisations",
+        "disconnect_message_many": "L'application perd immédiatement l'accès à cette organisation. Elle reste connectée à vos autres organisations."
       },
       "sso": {
         "rules_description": "Qui peut utiliser le SSO et ce qui se passe à la première connexion.",
@@ -12230,7 +12361,9 @@
         "disabled": "Connexions d'applications IA désactivées",
         "disconnected": "{{app}} déconnecté",
         "enabled": "Connexions d'applications IA activées",
-        "error": "Une erreur s'est produite"
+        "error": "Une erreur s'est produite",
+        "publish_on": "{{app}} peut désormais publier sans demander",
+        "publish_off": "{{app}} demande à nouveau avant de publier"
       },
       "toggle": "Autoriser les connexions d'applications IA",
       "toolsets_hint": "Si une application limite le nombre d'outils qu'elle charge, ajoutez ?toolsets=essentials (ou authoring, admin) à l'URL, ou choisissez des groupes comme ?toolsets=courses,content (aussi : teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Les outils de recherche et de lecture sont toujours inclus.",
@@ -12259,7 +12392,71 @@
           "Exécutez : claude mcp add --transport http learnhouse {{url}}",
           "Dans Claude Code, exécutez /mcp et choisissez learnhouse pour vous connecter."
         ]
-      }
+      },
+      "also_covers": "Également connectée à {{orgs}}",
+      "covers_future": "inclut les organisations que vous rejoindrez plus tard",
+      "open_app": "Ouvrir {{app}}",
+      "add_to_app": "Ajouter à {{app}}",
+      "needs_public_url": "{{app}} fonctionne en ligne et ne peut donc joindre LearnHouse qu'à une adresse https publique. Celle-ci est privée.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Ouvrez les connecteurs dans Claude, appuyez sur le bouton plus et choisissez « Add custom connector ».",
+            "Collez {{url}} et appuyez sur Continue, puis sur Add.",
+            "Appuyez sur Connect, connectez-vous à LearnHouse et choisissez ce que Claude peut faire."
+          ],
+          "note": "Avec une offre Claude Team ou Enterprise, un propriétaire ajoute d'abord le connecteur dans les paramètres de l'organisation. Les autres n'ont plus qu'à appuyer sur Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "Ouvrez les plugins dans ChatGPT sur le web, appuyez sur le bouton plus et choisissez « Add custom MCP server ».",
+            "Nommez-le LearnHouse, collez {{url}} comme adresse de connexion et choisissez OAuth.",
+            "Créez-le en tant que plugin et installez-le, puis connectez-vous à LearnHouse.",
+            "Saisissez @ dans une discussion et choisissez LearnHouse."
+          ],
+          "note": "Les serveurs personnalisés dépendent de votre offre ChatGPT. Dans un espace de travail, un administrateur doit parfois les autoriser."
+        },
+        "claude_code": {
+          "steps": [
+            "Exécutez cette commande dans votre terminal.",
+            "Dans Claude Code, saisissez /mcp, choisissez learnhouse et connectez-vous."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Exécutez ces deux commandes dans votre terminal.",
+            "Connectez-vous à LearnHouse dans la page qui s'ouvre."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "Appuyez sur le bouton ci-dessous et confirmez dans Grok Build, ou ajoutez ceci à votre fichier MCP.",
+            "Connectez-vous à LearnHouse dans la page qui s'ouvre."
+          ]
+        },
+        "other": {
+          "steps": [
+            "Dans votre application, ajoutez un serveur MCP distant. On l'appelle souvent un connecteur.",
+            "Utilisez {{url}} comme adresse, en HTTP.",
+            "Connectez-vous à LearnHouse dans la page qui s'ouvre."
+          ],
+          "name": "Une autre application",
+          "note": "L'application doit prendre en charge les serveurs MCP distants avec connexion OAuth."
+        },
+        "vscode": {
+          "steps": [
+            "Appuyez sur le bouton ci-dessous et confirmez dans VS Code.",
+            "Démarrez le serveur et connectez-vous à LearnHouse lorsque cela vous est demandé."
+          ],
+          "note": "Ou exécutez « MCP: Add Server » depuis la palette de commandes, choisissez HTTP et collez l'adresse."
+        }
+      },
+      "publish_toggle": "Publier sans me demander",
+      "publishes_unasked": "Publie sans demander",
+      "publish_title": "Laisser {{app}} publier sans demander ?",
+      "publish_message": "Dans cette organisation, elle peut publier, dépublier et rendre publics des cours, des parcours d'apprentissage et des podcasts, et modifier des cours en ligne, sans vous demander à chaque fois. Les pages et les commentaires qu'elle lit peuvent influencer ses actions : n'activez cette option que pour une application que vous surveillez.",
+      "publish_still_asks": "Elle demande toujours avant de supprimer quoi que ce soit, de modifier des personnes, des rôles ou les paramètres de l'organisation, de finaliser des notes ou d'ajouter du code intégré et des fichiers externes.",
+      "publish_confirm": "Activer"
     },
     "atlas2": {
       "mention": {
@@ -13288,6 +13485,178 @@
         "practice": "Pratique"
       },
       "more_chapters_many": "et {{count}} chapitres de plus"
+    },
+    "shared": "Partagé",
+    "integrations": {
+      "agents": {
+        "turn_on": "Activer",
+        "title": "Agents IA",
+        "description": "Travaillez sur vos cours depuis Claude, ChatGPT et d'autres applications IA. Choisissez la vôtre pour voir comment la connecter.",
+        "address": "Votre adresse LearnHouse pour les applications IA",
+        "address_error": "Impossible de charger l'adresse. Rechargez la page pour réessayer.",
+        "can_title": "Ce qu'un agent peut faire",
+        "can_read": "Trouver et lire vos cours, leçons et progressions",
+        "can_write": "Rédiger des leçons, construire des cours et créer des quiz",
+        "can_admin": "Gérer les membres et les paramètres, si vous autorisez l'accès administrateur",
+        "role_note": "Vous choisissez l'accès lorsque vous vous connectez. Un agent n'obtient jamais plus que ce que votre rôle permet.",
+        "none": "Aucune application IA n'est encore connectée.",
+        "connected_one": "{{count}} application connectée",
+        "connected_other": "{{count}} applications connectées",
+        "used": "utilisée {{when}}",
+        "never_used": "pas encore utilisée",
+        "connected_many": "{{count}} applications connectées"
+      },
+      "title": "Intégrations",
+      "subtitle": "Connectez LearnHouse aux outils que vous utilisez déjà.",
+      "search": "Rechercher des intégrations",
+      "filter": {
+        "label": "Afficher",
+        "all": "Toutes",
+        "connected": "Connectées"
+      },
+      "states": {
+        "on": "Connectées",
+        "active_one": "{{count}} active",
+        "active_other": "{{count}} actives",
+        "ready": "Prête à l'emploi",
+        "off": "Non configurée",
+        "attention": "À vérifier",
+        "disabled": "Désactivée",
+        "admin_only": "Réservée aux administrateurs",
+        "error": "Vérification impossible",
+        "active_many": "{{count}} actives"
+      },
+      "actions": {
+        "set_up": "Configurer",
+        "manage": "Gérer",
+        "open": "Ouvrir",
+        "see_plans": "Voir les offres",
+        "import": "Importer",
+        "open_courses": "Ouvrir les cours",
+        "see_all": "Tout voir"
+      },
+      "empty": {
+        "search_title": "Aucun résultat pour « {{query}} »",
+        "search_description": "Essayez un autre nom. Avec les webhooks ou l'API, vous pouvez connecter la plupart des autres outils.",
+        "connected_title": "Rien de connecté pour l'instant",
+        "connected_description": "Les intégrations que vous configurez s'afficheront ici.",
+        "show_all": "Tout afficher",
+        "agent_title": "Les agents IA sont en haut de cette page",
+        "agent_description": "Choisissez-y le vôtre pour voir comment le connecter.",
+        "agent_action": "Aller aux agents IA"
+      },
+      "groups": {
+        "content": {
+          "title": "Cours et leçons",
+          "description": "Importez ce que vous avez déjà, ou affichez-le dans une leçon."
+        },
+        "sales": {
+          "title": "Ventes et marketing",
+          "description": "Soyez payé et suivez qui achète et qui apprend."
+        },
+        "live": {
+          "title": "Classes en direct",
+          "description": "Animez des sessions dans l'outil vidéo que vous connaissez."
+        },
+        "automation": {
+          "title": "Automatisation",
+          "description": "Laissez d'autres outils réagir à ce qui se passe ici."
+        },
+        "learning_systems": {
+          "title": "Plateformes d'apprentissage",
+          "description": "Travaillez en parallèle d'une autre plateforme d'apprentissage."
+        },
+        "sign_in": {
+          "title": "Connexion et personnes",
+          "description": "Utilisez les comptes dont votre organisation dispose déjà."
+        },
+        "badges": {
+          "title": "Badges et certificats",
+          "description": "Donnez aux apprenants une preuve de leurs acquis, à partager sur LinkedIn."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "Contenus intégrés",
+          "description": "Affichez des vidéos, des designs, des documents et des activités H5P dans une leçon."
+        },
+        "lms_import": {
+          "name": "Importer depuis une autre plateforme",
+          "description": "Transférez des cours depuis Moodle, Canvas, Blackboard, Brightspace ou Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Téléversez des paquets créés avec des outils auteur tels qu'Articulate ou iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Vendez des cours et soyez payé sur votre propre compte Stripe."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Envoyez les apprenants et leur progression vers vos contacts HubSpot."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Envoyez les apprenants et leur progression vers Salesforce."
+        },
+        "website_tags": {
+          "name": "Balises de site web",
+          "description": "Ajoutez des outils d'analytique, des pixels publicitaires ou un widget de chat à votre site."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Créez des liens Meet et des invitations d'agenda pour vos sessions."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Créez une réunion Zoom pour chaque session que vous programmez."
+        },
+        "meeting_links": {
+          "name": "Autres outils vidéo",
+          "description": "Collez un lien Webex, BigBlueButton ou de tout autre outil."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Prévenez Zapier, Make, n8n ou votre propre application quand un événement se produit, comme une nouvelle inscription."
+        },
+        "api": {
+          "name": "API",
+          "description": "Lisez et modifiez vos données LearnHouse depuis votre propre code."
+        },
+        "atlas_tools": {
+          "name": "Outils pour Atlas",
+          "description": "Laissez Atlas utiliser d'autres outils avec lesquels vous travaillez, via leurs serveurs MCP."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Ouvrez vos cours depuis Moodle, Canvas ou un autre LMS, et renvoyez les notes."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Partagez les traces d'apprentissage avec un entrepôt de traces d'apprentissage (LRS)."
+        },
+        "sso": {
+          "name": "Authentification unique",
+          "description": "Permettez aux gens de se connecter avec Okta, Microsoft Entra, Google ou un autre fournisseur."
+        },
+        "scim": {
+          "name": "Provisionnement des utilisateurs (SCIM)",
+          "description": "Ajoutez et retirez automatiquement des membres depuis l'annuaire de votre entreprise."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Décernez un badge Credly lorsqu'une personne obtient un certificat."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Décernez une attestation Accredible lorsqu'une personne obtient un certificat."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Créez vos propres badges, sans autre compte. Les apprenants peuvent les partager ou les transférer vers un autre site de badges."
+        }
+      }
     }
   },
   "editor": {
@@ -14083,7 +14452,16 @@
         "community_label": "Communauté",
         "menu_label": "Personnaliser"
       },
-      "your_groups": "Vos groupes d'utilisateurs"
+      "your_groups": "Vos groupes d'utilisateurs",
+      "summary": {
+        "everyone": "Tout le monde",
+        "no_one": "Personne",
+        "except": "Tout le monde sauf : {{rules}}",
+        "and": "et",
+        "or": "ou",
+        "not": "pas ({{rules}})",
+        "between": "{{field}} entre {{from}} et {{to}}"
+      }
     },
     "templates": {
       "delete": "Supprimer",
@@ -14431,7 +14809,8 @@
     },
     "activity_switcher": {
       "scroll_left": "Défiler vers la gauche",
-      "scroll_right": "Défiler vers la droite"
+      "scroll_right": "Défiler vers la droite",
+      "confirm_unsaved": "Vous avez des modifications non enregistrées. Les enregistrer avant de changer d'activité ?\n\nOK = Enregistrer et changer\nAnnuler = Rester sur cette activité"
     },
     "file_upload": {
       "no_preview": "Aucun fichier disponible pour l'aperçu."
@@ -14448,7 +14827,9 @@
       "tool_ContinueWriting": "Poursuivre la rédaction",
       "tool_MakeLonger": "Allonger",
       "tool_GenerateQuiz": "Générer un quiz",
-      "tool_Translate": "Traduire"
+      "tool_Translate": "Traduire",
+      "continue_hint": "Placez le curseur à la fin d'une phrase pour poursuivre la rédaction",
+      "longer_hint": "Sélectionnez du texte à allonger"
     },
     "unsaved_changes_warning": "Vous avez des modifications non enregistrées. Quitter sans enregistrer ?",
     "comments": {
@@ -14745,7 +15126,18 @@
         "space": "Espace"
       },
       "badge": {
-        "presets": "Préréglages"
+        "presets": "Préréglages",
+        "preset_names": {
+          "key_concept": "Concept clé",
+          "example": "Exemple",
+          "deep_dive": "Pour aller plus loin",
+          "important_note": "Remarque importante",
+          "remember_this": "À retenir",
+          "exercise": "Exercice",
+          "learning_objective": "Objectif d'apprentissage",
+          "further_reading": "Lectures complémentaires",
+          "discussion_topic": "Sujet de discussion"
+        }
       },
       "button": {
         "emoji": "Émoji",
@@ -15060,7 +15452,8 @@
         "your_code": "Votre code",
         "hidden_count_many": "{{count}} masqués",
         "minutes_many": "{{count}} min",
-        "tests_count_many": "{{count}} tests"
+        "tests_count_many": "{{count}} tests",
+        "my_test_number": "Mon test {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Les navigateurs bloquent ce cadre : il est servi en http:// dans une leçon sécurisée (https://). Utilisez l’adresse https:// de votre hébergeur H5P.",
@@ -16692,6 +17085,73 @@
         "guiding_optional": "facultatif",
         "answer_key": "Corrigé"
       }
+    },
+    "starter_templates": {
+      "friend": "ami",
+      "welcome": {
+        "name": "Accueil personnalisé",
+        "description": "Salue chaque apprenant par son nom avec sa progression",
+        "text": "Bon retour, <name/> ! Vous avez parcouru <percent/> % du cours <course/>.",
+        "name_fallback": "cher apprenant"
+      },
+      "drip": {
+        "name": "Déblocage après une semaine",
+        "description": "Publié 7 jours après l'inscription, avec une note en attendant",
+        "label": "Après une semaine",
+        "text": "Une semaine déjà : voici votre prochain défi.",
+        "hidden_message": "Ce contenu se débloque après votre première semaine."
+      },
+      "ab": {
+        "name": "Test A/B",
+        "description": "Deux versions, chacune montrée à une moitié fixe des apprenants",
+        "label_a": "Version A",
+        "label_b": "Version B",
+        "text_a": "Version A : la moitié des apprenants voient ceci.",
+        "text_b": "Version B : l'autre moitié voit ceci."
+      },
+      "nudge": {
+        "name": "Continuez",
+        "description": "Encourage les apprenants qui n'en sont pas encore à la moitié",
+        "label": "Moins de la moitié",
+        "text": "Il vous reste <remaining/> activités. Continuez, <name/> !"
+      },
+      "complete": {
+        "name": "Cours terminé",
+        "description": "Félicite les apprenants qui ont terminé le cours",
+        "label": "Terminé",
+        "text": "Félicitations <name/>, vous avez terminé le cours <course/> !"
+      },
+      "certified": {
+        "name": "Certificat obtenu",
+        "description": "Remercie les apprenants qui ont obtenu le certificat, avec la date",
+        "label": "Certifié",
+        "text": "Bravo <name/>, vous avez obtenu votre certificat le <date/>.",
+        "hidden_message": "Terminez le cours pour obtenir votre certificat."
+      },
+      "assignments": {
+        "name": "Point sur les devoirs",
+        "description": "Rappelle aux apprenants combien de devoirs il leur reste",
+        "label": "Devoirs restants",
+        "text": "Vous avez rendu <submitted/> devoirs sur <total/>. Note moyenne : <grade/>.",
+        "no_grade": "aucune pour l'instant"
+      },
+      "community": {
+        "name": "Rejoindre la conversation",
+        "description": "Invite les apprenants qui n'ont pas encore publié dans la communauté",
+        "label": "Aucune publication dans la communauté",
+        "text": "Les questions sont les bienvenues : lancez une discussion dans la communauté, <name/>."
+      },
+      "visitors": {
+        "name": "Invitation à se connecter",
+        "description": "Affiché uniquement aux personnes qui naviguent sans compte",
+        "label": "Visiteurs non connectés",
+        "text": "Connectez-vous pour enregistrer votre progression et débloquer toutes les leçons."
+      },
+      "buddy": {
+        "name": "Présentation du binôme",
+        "description": "Un champ à remplir : vous saisissez le nom du binôme à l'insertion",
+        "text": "Votre binôme cette semaine est <buddy/>. Dites-lui bonjour dans le canal de l'équipe !"
+      }
     }
   },
   "analytics": {
@@ -17780,7 +18240,12 @@
       "upload_failed_status": "Échec du téléversement : {{status}}",
       "suggestion_failed_status": "Échec de la suggestion : {{status}}",
       "creation_failed_status": "Échec de la création : {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} fichier ignoré :",
+    "files_skipped_other": "{{count}} fichiers ignorés :",
+    "file_too_large": "{{name}} : dépasse la limite de {{max}} Go",
+    "total_too_large": "{{name}} : dépasserait la limite totale de {{max}} Go",
+    "files_skipped_many": "{{count}} fichiers ignorés :"
   },
   "onboarding": {
     "getting_started": "Prise en main",
@@ -18121,7 +18586,8 @@
       "toast_add_error": "Impossible d'ajouter le groupe",
       "toast_remove_error": "Impossible de retirer le groupe",
       "trigger_paid_title": "Accès : acheteurs uniquement",
-      "trigger_free_preview_title": "Accès : aperçu gratuit"
+      "trigger_free_preview_title": "Accès : aperçu gratuit",
+      "access_for": "Accès pour {{name}}"
     },
     "accessDenied": "Impossible d'accéder à ce cours",
     "backToCourses": "Retour aux cours",
@@ -18587,7 +19053,8 @@
       "desc": "Aucune carte n’a été demandée. Choisissez un forfait pour tout garder tel quel.",
       "choose": "Choisir un forfait",
       "what_happens": "Ce qui change si l’essai se termine sans forfait",
-      "keep": "Garder {{plan}}"
+      "keep": "Garder {{plan}}",
+      "title_many": "Essai {{plan}} · {{count}} jours restants"
     },
     "downgrade_preview": {
       "intro": "Avec le forfait Gratuit :",
@@ -18601,7 +19068,10 @@
       "more_other": "et {{count}} autres",
       "members_over": "Les {{count}} membres restent, au-delà de la limite de {{limit}} du forfait Gratuit. Aucun nouveau membre ne peut rejoindre l’organisation avant que vous passiez à un forfait supérieur.",
       "admins_over": "Les {{count}} administrateurs restent, au-delà de la limite de {{limit}} du forfait Gratuit. Aucun nouvel administrateur ne peut être ajouté.",
-      "nothing_deleted": "Rien n’est supprimé. Repassez à un forfait supérieur et tout redevient comme avant."
+      "nothing_deleted": "Rien n’est supprimé. Repassez à un forfait supérieur et tout redevient comme avant.",
+      "courses_private_many": "{{count}} autres cours deviennent privés (les membres peuvent toujours les ouvrir).",
+      "drip_paused_many": "La diffusion progressive de {{count}} cours se met en pause, tous leurs chapitres sont donc ouverts.",
+      "more_many": "et {{count}} autres"
     },
     "cancel_flow": {
       "title": "Annuler {{plan}} ?",
@@ -18612,162 +19082,166 @@
       "confirm": "Annuler le forfait"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "Offre actuelle",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "Après votre essai",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "Contrat annuel",
+      "billed_yearly": "{{amount}} facturés par an",
+      "billed_monthly": "Facturation mensuelle",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "Non inclus",
+      "compare_heading": "Comparer toutes les fonctionnalités",
+      "compare_subtitle": "Toutes les offres payantes incluent un nombre illimité de membres et de cours, 0 % de frais de plateforme, Atlas AI et l'import de cours.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "Afficher toutes les fonctionnalités",
+      "show_fewer": "Afficher moins de fonctionnalités",
+      "generic_error": "Un problème est survenu. Veuillez réessayer.",
+      "billing_period": "Période de facturation",
+      "title_switch": "Changer d'offre",
+      "title_upgrade": "Choisissez l'offre qui vous convient",
+      "subtitle_switch": "Les passages à une offre supérieure prennent effet aujourd'hui, au prorata. Les passages à une offre inférieure prennent effet à la fin de votre période en cours.",
+      "subtitle_upgrade": "Cours, classes en direct, Atlas AI, paiements et analytique au même endroit. Annulez à tout moment.",
+      "on_trial_of": "Essai gratuit de",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "Passer à {{plan}}",
+      "downgrade_to": "Rétrograder vers {{plan}}",
+      "when_checkout_title": "Commence juste après le paiement",
+      "when_checkout_desc": "Vous saisirez vos informations de paiement sur Stripe. Votre nouvelle offre est active dès que le paiement est validé.",
+      "when_today_title": "Commence aujourd'hui",
+      "when_period_end_title": "Commence le {{date}}, à la fin de votre période en cours",
+      "when_period_end_title_unknown": "Commence à la fin de votre période en cours",
+      "new_plan": "Nouvelle offre",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "Passer à Free",
+      "confirm_title_upgrade": "Passer à {{plan}}",
+      "confirm_title_downgrade": "Passer à {{plan}}",
+      "confirm_subtitle": "Vérifiez ce qui change, puis confirmez.",
+      "you_gain": "Ce que vous obtenez avec {{plan}}",
+      "you_lose": "Ce que vous perdez par rapport à {{plan}}",
+      "show_less": "Afficher moins",
+      "and_more_one": "Et {{count}} de plus",
+      "and_more_other": "Et {{count}} de plus",
+      "what_changes_free": "Ce qui change avec Free",
+      "nothing_deleted": "Rien n'est supprimé. Reprenez une offre supérieure à tout moment et tout revient.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "Offre {{plan}}",
+      "change_vs_now": "Changement par rapport à aujourd'hui",
+      "percent_off": "-{{pct}} %",
+      "amount_off": "{{amount}} de réduction",
+      "after_change": "Après le changement",
+      "per_year": "par an",
+      "per_month_long": "par mois",
+      "before_discount": "avant réduction",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "Membres et administrateurs illimités",
+        "members_unlimited": "Membres illimités",
+        "members_up_to_one": "Jusqu'à {{formatted}} membre",
+        "members_up_to_other": "Jusqu'à {{formatted}} membres",
+        "admin_chip_one": "{{formatted}} poste d'administrateur",
+        "admin_chip_other": "{{formatted}} postes d'administrateur",
+        "credits_month": "{{formatted}} crédits IA par mois",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI et traduction des cours",
+          "payments": "Paiements avec 0 % de frais de plateforme",
+          "drip": "Contenu progressif et codes de réduction",
+          "communities": "Communautés et podcasts",
+          "app": "Application iOS et Android",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "Domaine personnalisé",
+          "cert_paths": "Certificats et parcours d'apprentissage",
+          "plays": "Plays avec séries et badges",
+          "api": "API, MCP et webhooks",
+          "support": "Support prioritaire"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "Vente aux entreprises (places B2B)",
+          "training": "Formation obligatoire et rapports managers",
+          "live": "Sessions en direct avec enregistrements",
+          "identity": "SSO, SCIM, LTI et SCORM",
+          "audit": "Journaux d'audit"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
-        }
+          "hubs": "Plusieurs hubs et organisations",
+          "one_app": "Une seule application mobile pour tous les hubs",
+          "console": "Une seule console pour tous les hubs",
+          "dedicated": "Dédié ou auto-hébergé",
+          "sla": "SLA et responsable de compte"
+        },
+        "members_up_to_many": "Jusqu'à {{formatted}} membres",
+        "admin_chip_many": "{{formatted}} postes d'administrateur"
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "Découvrez les bases, sans engagement.",
+        "standard": "Vendez des cours et développez une communauté.",
+        "pro": "Gérez votre académie à vos couleurs.",
+        "business": "Formez des entreprises et des équipes.",
+        "enterprise": "Gérez toutes vos écoles depuis un seul endroit."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "Enseigner et vendre",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "Marque et intégrations",
+        "g_teams": "Équipes, rapports et conformité",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "Membres illimités",
+        "admin_seats": "Postes d'administrateur",
+        "ai_credits": "Crédits IA par mois",
+        "courses": "Cours illimités",
+        "payments": "Paiements avec 0 % de frais de plateforme",
+        "discounts": "Codes de réduction",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "Vente aux entreprises (places B2B)",
+        "drip": "Contenu progressif",
+        "import": "Import depuis d'autres LMS",
+        "paths": "Parcours d'apprentissage",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays avec séries et badges",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "Sessions en direct avec enregistrements",
+        "communities": "Communautés et podcasts",
+        "messaging": "Messagerie et agents IA",
+        "mobile_app": "Application iOS et Android pour les apprenants",
+        "atlas": "Atlas AI (chat, création de cours, éditeur)",
+        "ai_builder": "Création de quiz, devoirs et scénarios par IA",
+        "captions": "Sous-titres IA dans toutes les langues",
+        "translation": "Traduction des cours et SEO localisé",
+        "scheduled_agents": "Agents Atlas programmés",
+        "domain": "Domaine personnalisé",
+        "api": "API et MCP",
+        "webhooks": "Webhooks et Zapier",
+        "emails": "E-mails système à vos couleurs",
+        "hubs": "Plusieurs hubs et organisations",
+        "one_app": "Une seule application mobile pour tous vos hubs",
+        "console": "Une console pour gérer tous les hubs",
+        "two_factor": "Authentification à deux facteurs",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "Analytique avancée et exports",
+        "training": "Formation obligatoire et tableau de bord de conformité",
+        "manager_reports": "Rapports managers et import d'organigramme",
+        "roles": "Rôles personnalisés",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "Provisionnement des utilisateurs par SCIM",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "Journaux d'audit",
+        "history": "Historique analytique",
+        "history_years_one": "{{count}} an",
+        "history_years_other": "{{count}} ans",
+        "self_hosted": "Option auto-hébergée",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
-      }
+        "support_setup": "Prioritaire + appel de configuration",
+        "support_sla": "SLA + responsable de compte",
+        "history_years_many": "{{count}} ans"
+      },
+      "and_more_many": "Et {{count}} de plus"
     },
     "aws_marketplace": {
       "link_failed": "Impossible de rattacher l'abonnement. Réessayez dans une minute.",
@@ -19482,7 +19956,8 @@
       "body_one": "Votre fournisseur de paiement a refusé {{count}} paiement depuis {{date}}. Votre compte Stripe est peut-être déconnecté ou demande votre attention. Tant que ce n’est pas réglé, les apprenants voient que le paiement est temporairement indisponible.",
       "body_other": "Votre fournisseur de paiement a refusé {{count}} paiements depuis {{date}}. Votre compte Stripe est peut-être déconnecté ou demande votre attention. Tant que ce n’est pas réglé, les apprenants voient que le paiement est temporairement indisponible.",
       "recheck": "Vérifier à nouveau",
-      "fix": "Ouvrir les paramètres de paiement"
+      "fix": "Ouvrir les paramètres de paiement",
+      "body_many": "Votre fournisseur de paiement a refusé {{count}} paiements depuis {{date}}. Votre compte Stripe est peut-être déconnecté ou demande votre attention. Tant que ce n’est pas réglé, les apprenants voient que le paiement est temporairement indisponible."
     },
     "impersonating": {
       "title": "Les paiements ne sont pas disponibles pendant une usurpation d'identité",
@@ -20203,9 +20678,9 @@
     "org_list": {
       "na": "n/d",
       "none": "Aucun",
-      "admins_count_one": "{{count}} admin",
+      "admins_count_one": "{{count}} administrateur",
       "admins_count_many": "{{count}} d'admins",
-      "admins_count_other": "{{count}} admins",
+      "admins_count_other": "{{count}} administrateurs",
       "search_placeholder": "Rechercher des organisations...",
       "orgs_count_one": "{{count}} organisation",
       "orgs_count_many": "{{count}} d'org.",
@@ -20660,7 +21135,10 @@
         "name": "Nom",
         "name_placeholder": "Renouvellements Enterprise",
         "poc_ending": "POC se terminant sous 7 jours",
-        "inactive": "Inactives depuis 30+ jours"
+        "inactive": "Inactives depuis 30+ jours",
+        "favorites": "Favoris",
+        "b2b": "B2B",
+        "personal": "E-mail personnel"
       },
       "filters": {
         "plan": "Offre",
@@ -20680,7 +21158,12 @@
         "created": "Création",
         "email_domain": "Domaine e-mail",
         "has_payments": "Paiements activés",
-        "ai_credits_left": "Crédits IA restants au plus"
+        "ai_credits_left": "Crédits IA restants au plus",
+        "email_type": "Type d'e-mail",
+        "active_within": "Active depuis moins de",
+        "has_owner": "A un responsable de compte",
+        "followed_by_me": "Suivies par moi",
+        "has_logo": "A un logo"
       },
       "sort": {
         "created_desc": "Plus récentes",
@@ -20731,9 +21214,23 @@
         "removed_many": "{{tag}} retiré de {{count}} organisations",
         "failed_one": "{{count}} organisation n'a pas pu être mise à jour",
         "failed_other": "{{count}} organisations n'ont pas pu être mises à jour",
-        "failed_many": "{{count}} organisations n'ont pas pu être mises à jour"
+        "failed_many": "{{count}} organisations n'ont pas pu être mises à jour",
+        "copy_emails": "Copier les e-mails",
+        "no_emails": "Aucune des organisations sélectionnées n'a d'e-mail",
+        "emails_copied_one": "{{count}} e-mail copié",
+        "emails_copied_other": "{{count}} e-mails copiés",
+        "emails_copied_many": "{{count}} e-mails copiés"
       },
-      "untitled": "Organisation sans titre n° {{id}}"
+      "untitled": "Organisation sans titre n° {{id}}",
+      "email_type": {
+        "business": "Entreprise (B2B)",
+        "personal": "Personnel (Gmail, Yahoo…)",
+        "education": "École ou université",
+        "none": "Aucun e-mail"
+      },
+      "filter_domain": "Afficher les organisations avec des e-mails {{domain}}",
+      "per_page": "{{n}} par page",
+      "per_page_label": "Organisations par page"
     },
     "org": {
       "sections": "Sections de l'organisation",
@@ -20973,7 +21470,8 @@
         "kind_platform": "Équipe de la plateforme",
         "kind_org": "Dans l’organisation",
         "empty_title": "Rien sur cette période",
-        "empty_desc": "Essayez une autre plage de dates ou activez d’autres types."
+        "empty_desc": "Essayez une autre plage de dates ou activez d’autres types.",
+        "search": "Rechercher dans la chronologie…"
       },
       "email": {
         "cta": "Écrire aux admins",
@@ -21364,7 +21862,11 @@
         "test_org_score": "Score de spam, ancienne formule",
         "looks_fake_signup": "Inscription de spam probable (administrateurs jetables, ou e-mail personnel + nom de test)",
         "spam_score": "Score de spam (0-100)",
-        "spam_score_level": "Niveau du score de spam"
+        "spam_score_level": "Niveau du score de spam",
+        "admin_email_work_domain": "Un administrateur utilise un e-mail professionnel",
+        "paying_customer": "Client payant",
+        "on_free_trial": "En essai sans carte",
+        "had_plan_change": "L'offre a déjà été modifiée"
       },
       "actions": {
         "add_tag": "Ajouter un tag",
@@ -21381,7 +21883,8 @@
         "follow_org": "Suivre l’organisation",
         "assign_account_owner": "Attribuer un propriétaire de compte",
         "schedule_org_deletion": "Planifier la suppression (protégée)",
-        "create_task": "Créer une tâche"
+        "create_task": "Créer une tâche",
+        "purge_lazy_org": "Supprimer maintenant l'organisation inactive et ses utilisateurs"
       },
       "params": {
         "tag": "Tag",
@@ -21466,8 +21969,8 @@
       "run_results_unavailable": "Les résultats par organisation ne sont pas disponibles pour cette exécution sur ce serveur.",
       "orgs_tagged": "Organisations étiquetées \"{{tag}}\"",
       "org_activity": "Ouvrir l’activité de l’organisation",
-      "orgs_count_one": "{{count}} org",
-      "orgs_count_other": "{{count}} orgs",
+      "orgs_count_one": "{{count}} organisation",
+      "orgs_count_other": "{{count}} organisations",
       "channel_kind": {
         "webhook": "Webhook",
         "slack": "Slack",
@@ -21553,14 +22056,16 @@
         "any_event": "N’importe quel événement de la règle"
       },
       "run_results_many": "{{count}} organisations",
-      "orgs_count_many": "{{count}} orgs",
+      "orgs_count_many": "{{count}} organisations",
       "fields_help": {
         "looks_fake_signup": "Tous les administrateurs utilisent un e-mail jetable, ou un administrateur utilise un e-mail personnel et le nom ressemble à un test.",
         "test_org_score": "L’ancien score d’organisation de test : uniquement dix signaux de spam, l’usage réel n’est pas déduit. Les règles enregistrées continuent de fonctionner ; pour les nouvelles, utilisez Score de spam.",
         "days_since_admin_last_login": "Jours depuis la dernière connexion d’un administrateur. Si aucun administrateur ne s’est reconnecté après l’inscription, le décompte part du compte administrateur le plus récent ou de la création de l’organisation, selon le plus tardif.",
         "spam_score": "La probabilité que l’organisation soit une inscription de spam, fausse ou inutilisée ; plus c’est élevé, plus c’est probable. Les signaux de spam ajoutent des points, l’usage réel (offre payante, paiements, cours publié, domaine personnalisé, membres, activité récente) en retire. Faible sous 50, moyen 50-79, élevé 80+.",
         "spam_score_level": "Faible : score de spam sous 50. Moyen : 50-79. Élevé : 80 ou plus."
-      }
+      },
+      "run_in_progress": "Cette exécution se poursuit en arrière-plan. Les résultats s'afficheront ici lorsqu'elle sera terminée.",
+      "results_capped_n": "Seuls les {{max}} premiers résultats sont conservés par exécution."
     },
     "team": {
       "title": "Équipe",
@@ -21794,7 +22299,8 @@
       "share_with_team": "Partager avec l’équipe",
       "save_failed": "Impossible d’enregistrer la vue.",
       "delete_failed": "Impossible de supprimer la vue.",
-      "this_browser": "Ce navigateur"
+      "this_browser": "Ce navigateur",
+      "find_filter": "Trouver un filtre…"
     },
     "audit": {
       "title": "Activité",
@@ -21867,7 +22373,7 @@
         "request": "Requête",
         "endpoint": "Point d'accès",
         "request_id": "ID de requête",
-        "user_agent": "User agent",
+        "user_agent": "Agent utilisateur",
         "details": "Détails",
         "target": "Cible"
       },
@@ -23076,7 +23582,8 @@
       "none": "Aucun CRM connecté.",
       "contacts_one": "{{count}} contact synchronisé",
       "contacts_other": "{{count}} contacts synchronisés",
-      "queued_failed": "{{queued}} en attente, {{failed}} en échec"
+      "queued_failed": "{{queued}} en attente, {{failed}} en échec",
+      "contacts_many": "{{count}} contacts synchronisés"
     },
     "org_cfg": {
       "tabs": {
@@ -23340,6 +23847,209 @@
       "expires_in_many": "expire dans {{count}} jours",
       "expires_in_one": "expire dans {{count}} jour",
       "expires_in_other": "expire dans {{count}} jours"
+    },
+    "favorites": {
+      "add_named": "Ajouter {{name}} aux favoris",
+      "remove_named": "Retirer {{name}} des favoris",
+      "title": "Favoris",
+      "only": "Mes favoris",
+      "add": "Ajouter aux favoris",
+      "remove": "Retirer des favoris"
+    },
+    "people": {
+      "actions_for": "Actions pour {{name}}",
+      "open_profile": "Ouvrir le profil",
+      "copy_email": "Copier l'e-mail",
+      "write_email": "Envoyer un e-mail",
+      "change_role": "Changer de rôle",
+      "remove_from_org": "Retirer de l'organisation",
+      "remove": "Retirer",
+      "remove_one_title": "Retirer {{name}} de {{org}} ?",
+      "remove_many_title_one": "Retirer {{count}} personne de {{org}} ?",
+      "remove_many_title_other": "Retirer {{count}} personnes de {{org}} ?",
+      "remove_desc": "L'accès à cette organisation est retiré immédiatement. Le compte et les autres organisations ne sont pas touchés, et une nouvelle invitation reste possible.",
+      "removed_one": "{{count}} personne retirée",
+      "removed_other": "{{count}} personnes retirées",
+      "remove_failed": "Impossible de les retirer",
+      "reason": "Motif",
+      "reason_placeholder": "Conservé dans le journal d'activité",
+      "custom_role": "personnalisé",
+      "role_title": "Changer le rôle de {{name}}",
+      "role_desc": "S'applique immédiatement. Une organisation garde toujours au moins un administrateur.",
+      "role_limited": "Certains rôles exigent des droits d'usurpation complets pour être attribués.",
+      "role_saved": "{{name}} a désormais le rôle {{role}}",
+      "role_failed": "Impossible de changer le rôle",
+      "invite": "Inviter des personnes",
+      "invite_title": "Inviter des personnes dans {{org}}",
+      "invite_desc": "Chaque adresse reçoit une invitation par e-mail. Les limites de membres de l'offre s'appliquent.",
+      "invite_send": "Envoyer les invitations",
+      "invite_failed": "Impossible d'envoyer les invitations",
+      "emails": "Adresses e-mail",
+      "emails_hint": "Séparez-les par des virgules ou des retours à la ligne",
+      "message": "Message",
+      "invited_one": "{{count}} invitation envoyée",
+      "invited_other": "{{count}} invitations envoyées",
+      "not_invited_one": "{{count}} adresse n'a pas été invitée.",
+      "not_invited_other": "{{count}} adresses n'ont pas été invitées.",
+      "invite_status": {
+        "email_failed": "Impossible d'envoyer l'e-mail.",
+        "invalid_email": "L'adresse n'est pas valide.",
+        "already_member": "Déjà membre."
+      },
+      "email_verified": "E-mail vérifié",
+      "signed_in": "Connecté",
+      "not_signed_in_for": "Sans connexion depuis",
+      "last_login": "Dernière connexion",
+      "sort": {
+        "last_login_desc": "Dernière connexion",
+        "joined_desc": "Membres les plus récents",
+        "joined_asc": "Membres les plus anciens",
+        "username_asc": "Nom d'utilisateur A–Z",
+        "role_asc": "Rôle"
+      },
+      "never": "Jamais",
+      "stand_in": "Support",
+      "stand_in_hint": "Le compte sous lequel l'équipe agit dans cette organisation",
+      "remove_many_title_many": "Retirer {{count}} personnes de {{org}} ?",
+      "removed_many": "{{count}} personnes retirées",
+      "invited_many": "{{count}} invitations envoyées",
+      "not_invited_many": "{{count}} adresses n'ont pas été invitées."
+    },
+    "feature_grants": {
+      "revoke": "Retirer",
+      "title": "Fonctionnalités hors offre",
+      "desc": "Débloquez des fonctionnalités à l'unité pour cette organisation sans changer son offre. Les octrois persistent lors des changements d'offre jusqu'à ce que vous les retiriez ou qu'ils expirent, et chaque changement est journalisé.",
+      "readonly": "Fonctionnalités débloquées pour cette organisation en plus de son offre. Les modifier nécessite l'autorisation sur les offres.",
+      "saas_only": "L'octroi de fonctionnalités n'est disponible que sur LearnHouse Cloud.",
+      "legacy_config": "Cette organisation utilise encore l'ancien format de configuration, les fonctionnalités ne peuvent donc pas être octroyées. Migrez d'abord sa configuration.",
+      "filter_outside": "Hors offre",
+      "filter_granted": "Octroyées ({{count}})",
+      "filter_all": "Toutes",
+      "none_granted": "Aucune fonctionnalité octroyée au-delà de l'offre.",
+      "status_granted": "Octroyée",
+      "status_expired": "Octroi terminé",
+      "plan_needed": "Offre {{plan}}",
+      "off_by_org": "Désactivée par l'organisation",
+      "off_by_platform": "Désactivée par l'interrupteur de l'équipe",
+      "until": "Jusqu'au {{date}}",
+      "ended_on": "Terminé le {{date}}",
+      "no_end": "Sans date de fin",
+      "by": "octroyée par {{name}} le {{date}}",
+      "grant": "Octroyer",
+      "regrant": "Octroyer à nouveau",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "grant_title": "Octroyer {{feature}}",
+      "edit_title": "Modifier l'octroi de {{feature}}",
+      "revoke_title": "Retirer {{feature}} ?",
+      "grant_desc": "{{name}} obtient {{feature}} avec son offre {{plan}}. L'offre et son prix ne changent pas.",
+      "grant_in_plan": "L'offre {{plan}} inclut déjà {{feature}}. Un octroi la conserve pour {{name}} si l'offre est rétrogradée plus tard.",
+      "revoke_desc": "{{name}} perd {{feature}} immédiatement, car son offre ne l'inclut pas. Ses données sont conservées.",
+      "revoke_in_plan": "{{name}} conserve {{feature}} grâce à son offre, mais la perdra si l'offre est rétrogradée plus tard.",
+      "until_label": "Date de fin (facultatif)",
+      "until_hint": "La fonctionnalité reste active jusqu'à la fin de la date indiquée. Laissez vide pour la conserver jusqu'à ce que vous la retiriez.",
+      "note_label": "Note (facultatif)",
+      "note_placeholder": "Motif, par ex. contrat, pilote, partenaire",
+      "bad_date": "Choisissez une date de fin future.",
+      "granted_toast": "{{feature}} octroyée",
+      "updated": "Octroi de {{feature}} mis à jour",
+      "revoked_toast": "Octroi de {{feature}} retiré",
+      "failed": "Impossible d'enregistrer l'octroi ({{status}})",
+      "features": {
+        "analytics": "Analytique",
+        "collaboration": "Collaboration en direct",
+        "contributions": "Contributions aux cours",
+        "communities": "Communautés",
+        "peer_review": "Évaluation par les pairs",
+        "drip": "Contenu progressif",
+        "payments": "Paiements",
+        "podcasts": "Podcasts",
+        "seo": "Paramètres SEO",
+        "usergroups": "Groupes d'utilisateurs",
+        "newsletter": "Newsletters",
+        "api": "Accès API",
+        "webhooks": "Webhooks",
+        "affiliates": "Programme d'affiliation",
+        "boards": "Tableaux",
+        "certifications": "Certificats",
+        "paths": "Parcours d'apprentissage",
+        "custom_domains": "Domaines personnalisés",
+        "playgrounds": "Playgrounds",
+        "roles": "Rôles personnalisés",
+        "versioning": "Historique des versions",
+        "analytics_advanced": "Analytique avancée",
+        "usergroups_advanced": "Groupes d'utilisateurs avancés",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "Sous-titres IA",
+        "live_sessions": "Sessions en direct",
+        "audit_logs": "Journaux d'audit",
+        "scorm": "SCORM",
+        "sso": "Authentification unique (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "Provisionnement SCIM",
+        "required_training": "Formation obligatoire",
+        "company_seats": "Places entreprise",
+        "scheduled_agents": "Agents Atlas programmés",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "Copier",
+      "copied": "Copié",
+      "add_credits": "Ajouter des crédits achetés",
+      "find_feature": "Trouver une fonctionnalité…",
+      "enable_all_one": "Activer la {{count}} désactivée",
+      "enable_all_other": "Activer les {{count}} désactivées",
+      "search_notes": "Rechercher des notes…",
+      "all_kinds": "Toutes les notes",
+      "copy_note": "Copier la note",
+      "copy_summary": "Copier le résumé",
+      "summary_copied": "Résumé copié",
+      "open_home": "Ouvrir la page d'accueil",
+      "open_sign_in": "Ouvrir la page de connexion",
+      "copy_theme": "Copier le thème",
+      "theme_copied": "Thème copié au format JSON",
+      "jump_to": "Aller à une section",
+      "download_json": "Télécharger",
+      "used_tags": "Déjà utilisés :",
+      "identifiers": "Identifiants",
+      "identifiers_desc": "Pour les tickets de support, les journaux et l'API.",
+      "org_id": "ID de l'organisation",
+      "org_uuid": "UUID",
+      "address": "Adresse",
+      "open_course": "Ouvrir le cours",
+      "open_editor": "Ouvrir dans l'éditeur",
+      "course_saved": "Cours mis à jour",
+      "course_sort": {
+        "created_desc": "Les plus récents d'abord",
+        "created_asc": "Les plus anciens d'abord",
+        "updated_desc": "Récemment mis à jour",
+        "name_asc": "Nom A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Publier",
+          "title": "Publier {{name}} ?",
+          "desc": "Les apprenants qui peuvent voir le cours le trouveront dans le catalogue."
+        },
+        "published_off": {
+          "cta": "Dépublier",
+          "title": "Dépublier {{name}} ?",
+          "desc": "Les apprenants ne voient plus le cours. Leur progression est conservée."
+        },
+        "public_on": {
+          "cta": "Rendre public",
+          "title": "Rendre {{name}} public ?",
+          "desc": "Toute personne disposant du lien pourra ouvrir le cours une fois publié."
+        },
+        "public_off": {
+          "cta": "Rendre privé",
+          "title": "Rendre {{name}} privé ?",
+          "desc": "Seules les personnes connectées ayant un accès peuvent ouvrir le cours."
+        }
+      },
+      "enable_all_many": "Activer les {{count}} désactivées"
     }
   },
   "background_tasks": {
@@ -23356,7 +24066,8 @@
       "log_back_in": "Se reconnecter",
       "signing_out": "Déconnexion…",
       "report": "Signaler ce problème",
-      "contact_support": "Contacter le support"
+      "contact_support": "Contacter le support",
+      "go_back": "Revenir en arrière"
     },
     "org_not_found": {
       "title": "Saisissez votre organisation",
@@ -23364,6 +24075,16 @@
       "placeholder": "votre-organisation",
       "redirecting": "Redirection...",
       "help": "Vous ne connaissez pas le nom de votre organisation ? Contactez votre administrateur."
+    },
+    "feedback": {
+      "title": "Dites-nous ce qui s'est passé",
+      "subtitle": "Votre signalement est envoyé directement à notre équipe pour que nous puissions corriger le problème.",
+      "question": "Que faisiez-vous lorsque c'est arrivé ?",
+      "send": "Envoyer le signalement"
+    },
+    "not_found_page": {
+      "title": "Cette page n'existe pas",
+      "description": "Le lien est peut-être rompu, ou la page a été déplacée ou supprimée. Vérifiez qu'il n'y a pas de faute dans l'adresse, ou reprenez depuis un endroit familier."
     }
   },
   "modal": {
@@ -23371,7 +24092,8 @@
     "close_dialog": "Fermer la boîte de dialogue"
   },
   "org": {
-    "inactive": "Cette organisation n'est plus active"
+    "inactive": "Cette organisation n'est plus active",
+    "inactive_description": "L'espace de travail a été désactivé. Si vous pensez qu'il s'agit d'une erreur, contactez le propriétaire de l'organisation ou notre équipe de support."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24873,7 +25595,74 @@
       "watch_at": "Regarder à {{time}}",
       "open_page": "Ouvrir la page {{page}}",
       "open": "Ouvrir"
-    }
+    },
+    "today": "Aujourd'hui",
+    "clear_options": {
+      "today": "Aujourd'hui",
+      "minutes_30": "30 minutes",
+      "hour_1": "1 heure",
+      "hours_4": "4 heures",
+      "never": "Ne pas effacer"
+    },
+    "yesterday": "Hier",
+    "this_message": "ce message",
+    "send_failed": "Envoi impossible",
+    "edit_failed": "Modification impossible",
+    "delete_failed": "Suppression impossible",
+    "reminder_failed": "Impossible de définir le rappel",
+    "agent_no_answer": "L'agent n'a pas pu répondre.",
+    "close_named": "Fermer {{title}}",
+    "someone_shared": "{{who}} a partagé {{name}}",
+    "unread_label_one": "{{title}}, {{count}} non lu",
+    "unread_label_other": "{{title}}, {{count}} non lus",
+    "status_presets": {
+      "studying": "En train d'étudier",
+      "lunch": "Pause déjeuner",
+      "focusing": "Concentration",
+      "sick": "En arrêt maladie",
+      "vacation": "En vacances"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Automatique",
+        "hint": "En ligne tant que Messages est ouvert"
+      },
+      "away": {
+        "label": "Absent",
+        "hint": "Vous affiche comme absent"
+      },
+      "dnd": {
+        "label": "Ne pas déranger",
+        "hint": "Aucun son ni alerte de bureau"
+      },
+      "invisible": {
+        "label": "Invisible",
+        "hint": "Apparaître hors ligne pour tout le monde"
+      }
+    },
+    "presence": {
+      "away": "Absent",
+      "dnd": "Ne pas déranger",
+      "online": "En ligne",
+      "last_seen": "Vu pour la dernière fois {{when}}"
+    },
+    "email_modes": {
+      "all": "Tous les messages",
+      "direct": "Directs et mentions",
+      "off": "Désactivé"
+    },
+    "blocks": {
+      "quiz": "Quiz",
+      "flashcards": "Cartes mémoire",
+      "steps": "Étapes",
+      "course": "Cours",
+      "chart": "Graphique",
+      "mindmap": "Carte mentale",
+      "timeline": "Chronologie",
+      "exercise": "Exercice",
+      "reminder": "Rappel programmé"
+    },
+    "unread_label_many": "{{title}}, {{count}} non lus"
   },
   "oauth_approve": {
     "action": "Ce qu'elle veut faire",
@@ -24920,7 +25709,13 @@
     "signed_in_as": "Connecté en tant que {{user}}",
     "the_org": "l'organisation",
     "title": "{{client}} souhaite se connecter à LearnHouse",
-    "unverified": "LearnHouse n'a pas vérifié cette application. Ne continuez que si vous avez vous-même lancé cette connexion."
+    "unverified": "LearnHouse n'a pas vérifié cette application. Ne continuez que si vous avez vous-même lancé cette connexion.",
+    "pick_orgs": "Organisations",
+    "pick_orgs_hint": "Choisissez-en une ou plusieurs. L'application ne peut travailler que dans celles que vous choisissez.",
+    "all_orgs": "Toutes les organisations",
+    "all_orgs_body": "Toutes les organisations dont vous êtes membre, y compris celles que vous rejoindrez plus tard.",
+    "access_admin_only": "S'applique uniquement là où vous êtes administrateur : {{orgs}}.",
+    "limits_many": "L'application agit en votre nom dans les organisations que vous avez choisies et ne peut jamais faire plus que ce que permet votre rôle dans chacune. Toute suppression demande toujours votre confirmation."
   },
   "public_boards": {
     "empty_description": "Les tableaux sont des tableaux blancs partagés où l'on planifie, esquisse et travaille ensemble en direct. Les tableaux publics apparaissent ici.",
@@ -25082,7 +25877,30 @@
       "funnel": "{{shown}} l'ont vue · {{answered}} ont répondu",
       "step": "Étape",
       "tab_overview": "Vue d'ensemble",
-      "tab_steps": "Analyse par étape"
+      "tab_steps": "Analyse par étape",
+      "tab_loop": "Loop",
+      "loop": {
+        "empty_title": "Aucune partie Loop pour l'instant",
+        "empty_desc": "Lorsque des apprenants auront terminé une partie Loop, vous verrez jusqu'où ils vont et comment ils s'en sortent à chaque niveau.",
+        "runs": "Parties",
+        "avg_answered": "Réponses par partie",
+        "ai_accuracy": "Questions IA réussies",
+        "best_run": "Record de bonnes réponses en une partie",
+        "best_streak": "Meilleure série",
+        "ai_answered": "Questions IA répondues",
+        "level": "Niveau",
+        "level_n": "Niveau {{level}}",
+        "level_accuracy": "Premier essai",
+        "ended_here": "Terminées ici",
+        "level_funnel": "{{correct}} bonnes réponses sur {{answered}} à ce niveau",
+        "by_type": "Par type de question",
+        "answered_n_one": "{{count}} réponse",
+        "answered_n_other": "{{count}} réponses",
+        "batches_one": "{{count}} série IA · environ {{credits}} crédits",
+        "batches_other": "{{count}} séries IA · environ {{credits}} crédits",
+        "answered_n_many": "{{count}} réponses",
+        "batches_many": "{{count}} séries IA · environ {{credits}} crédits"
+      }
     },
     "badge_rules": {
       "days": "jours",
@@ -25727,7 +26545,21 @@
       "title": "Jeu",
       "xp": "XP",
       "summary_hearts_many": "{{count}} cœurs",
-      "summary_timed_many": "Défi de {{count}} min"
+      "summary_timed_many": "Défi de {{count}} min",
+      "loop": "Mode Loop",
+      "loop_per": "pour 3 questions",
+      "loop_desc": "Après la dernière étape, l'IA continue à rédiger de nouvelles questions jusqu'à ce que l'apprenant termine la partie. Elles comptent dans le score.",
+      "loop_focus": "Thème ciblé",
+      "loop_focus_placeholder": "Que doivent couvrir les nouvelles questions ? Laissez vide pour suivre le Play.",
+      "loop_start_level": "Niveau de départ",
+      "loop_level_hint": "Monte après 3 bonnes réponses d'affilée, descend après 2 erreurs.",
+      "loop_level_1": "1 · Très facile",
+      "loop_level_2": "2 · Facile",
+      "loop_level_3": "3 · Moyen",
+      "loop_level_4": "4 · Difficile",
+      "loop_level_5": "5 · Très difficile",
+      "loop_max": "Questions IA max. par partie",
+      "summary_loop": "Loop"
     },
     "generate": {
       "add_steps_one": "Ajouter {{count}} étape",
@@ -26150,7 +26982,33 @@
       "review_title_many": "Revoir {{count}} erreurs",
       "step_count_many": "{{count}} étapes",
       "streak_many": "{{count}} d'affilée",
-      "word_count_many": "{{count}} / {{min}} mots"
+      "word_count_many": "{{count}} / {{min}} mots",
+      "loop": {
+        "level": "Niveau {{level}} sur {{max}}",
+        "level_short": "Niv. {{level}}",
+        "level_up": "Niveau supérieur ! Vous êtes au niveau {{level}}",
+        "answered": "{{correct}} bonnes réponses sur {{answered}}",
+        "end_run": "Terminer la partie",
+        "writing": "Rédaction de nouvelles questions…",
+        "checking": "Vérification…",
+        "check_failed": "Impossible de vérifier votre réponse. Réessayez.",
+        "gate_title": "Mode Loop",
+        "gate_desc": "À partir d'ici, l'IA rédige de nouvelles questions jusqu'à ce que l'apprenant termine la partie. Essayez une série pour voir ce que les apprenants obtiennent.",
+        "gate_try": "Essayer les questions Loop",
+        "per_batch": "pour 3 questions",
+        "complete_title": "Partie terminée",
+        "complete_desc": "Voici le déroulement de votre partie.",
+        "correct": "Bonnes réponses",
+        "level_reached": "Niveau atteint",
+        "personal_best": "Record personnel",
+        "new_best": "Nouveau record personnel !",
+        "no_more": "Pas d'autres nouvelles questions pour le moment.",
+        "needs_sign_in": "Connectez-vous pour continuer avec de nouvelles questions IA.",
+        "sign_in": "Se connecter",
+        "cover_endless": "Sans fin",
+        "cover_pace": "À votre rythme",
+        "cover_xp": "10 XP par réponse"
+      }
     },
     "pools": {
       "add_selected_one": "Ajouter {{count}} étape sélectionnée",
@@ -27002,7 +27860,7 @@
         "col_amount": "Commission",
         "col_status": "Statut",
         "col_date": "Date",
-        "via_coupon": "via coupon",
+        "via_coupon": "via un code promo",
         "payable": "Payable {{when}}",
         "approve": "Approuver",
         "approved": "Commission approuvée",
@@ -28137,11 +28995,11 @@
         "paste": "Valeurs à coller",
         "token_hint": "Jeton : générez-en un dans Connexion et collez-le là où le fournisseur demande un jeton Bearer ou un secret.",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "URL de base du connecteur SCIM",
+          "unique_id": "Identifiant unique des utilisateurs",
+          "auth_mode": "Mode d'authentification",
+          "tenant_url": "URL du locataire",
+          "matching": "Attribut de correspondance"
         },
         "okta": {
           "name": "Okta",
@@ -28480,7 +29338,9 @@
       "subscribe_success": "Merci pour votre inscription !",
       "view": "Voir",
       "placeholder_newsletter_form": "Les inscriptions sont conservées dans les messages de formulaire. Choisissez une newsletter dans l’onglet Contenu pour les y envoyer à la place.",
-      "sign_in": "Se connecter"
+      "sign_in": "Se connecter",
+      "email": "E-mail",
+      "send": "Envoyer"
     },
     "review": {
       "atlas_changed": "Atlas a modifié ce brouillon ({{count}} modification)",
@@ -29187,7 +30047,7 @@
         "cohort": "Cours en cohorte",
         "community": "Abonnement",
         "partner": "Académie partenaires",
-        "art": "Art & design",
+        "art": "Art et design",
         "certification": "Certification",
         "simple": "Simple"
       }
@@ -29902,7 +30762,7 @@
           "spf": "SPF",
           "dkim": "DKIM",
           "dmarc": "DMARC",
-          "return_path": "Return path"
+          "return_path": "Chemin de retour"
         },
         "record": {
           "ok": "Trouvé",
@@ -30007,7 +30867,7 @@
         "check_record": "Enregistrement BIMI",
         "check_logo": "URL du logo",
         "no_logo": "Aucun logo dans l'enregistrement",
-        "check_vmc": "Verified Mark Certificate",
+        "check_vmc": "Certificat de marque vérifiée (VMC)",
         "vmc_found": "Certificat indiqué dans l'enregistrement",
         "vmc_missing": "Aucun : Gmail et Apple Mail n'afficheront pas le logo sans lui"
       }
@@ -30279,7 +31139,7 @@
         "unavailable": "Les polices ne sont pas disponibles pour le moment.",
         "web_note": "Les polices web s'affichent dans Apple Mail, iOS et Samsung Mail. Gmail et Outlook utilisent à la place une police standard similaire.",
         "groups": {
-          "sans": "Sans serif",
+          "sans": "Sans empattement",
           "serif": "Serif",
           "mono": "Chasse fixe"
         }
@@ -30821,7 +31681,9 @@
     "copied": "Copié",
     "delete_question": "Supprimer cette note ?",
     "just_saved": "À l’instant",
-    "new_label": "Nouvelle"
+    "new_label": "Nouvelle",
+    "count_many": "{{count}} notes",
+    "word_count_many": "{{count}} mots"
   },
   "activity_session": {
     "locked": {
@@ -30899,7 +31761,9 @@
       "courses_count_other": "{{count}} cours",
       "inside": "Dans {{name}}",
       "open": "Ouvrir le groupe",
-      "delete_message": "Supprimer « {{name}} » ? Ses membres perdent l'accès qu'il leur donnait. Les personnes et le contenu sont conservés."
+      "delete_message": "Supprimer « {{name}} » ? Ses membres perdent l'accès qu'il leur donnait. Les personnes et le contenu sont conservés.",
+      "via_subgroups_many": "{{count}} via des sous-groupes",
+      "courses_count_many": "{{count}} cours"
     },
     "create": {
       "title": "Nouveau groupe",
@@ -30982,7 +31846,13 @@
       "how_desc": "Une personne peut faire partie d'un groupe pour plusieurs raisons.",
       "none_yet": "Personne pour l'instant.",
       "pending_one": "{{count}} personne arrive plus tard",
-      "pending_other": "{{count}} personnes arrivent plus tard"
+      "pending_other": "{{count}} personnes arrivent plus tard",
+      "added_many": "{{count}} membres ajoutés",
+      "scheduled_many": "{{count}} membres planifiés",
+      "removed_many": "{{count}} membres retirés",
+      "kept_notice_many": "{{count}} personnes restent : elles correspondent aux règles ou font partie d'un sous-groupe",
+      "remove_title_many": "Retirer {{count}} membres ?",
+      "pending_many": "{{count}} personnes arrivent plus tard"
     },
     "codes": {
       "title": "Codes d'accès",
@@ -31016,7 +31886,9 @@
         "full": "Complet",
         "expired": "Expiré",
         "revoked": "Révoqué"
-      }
+      },
+      "uses_many": "Utilisé {{count}} fois",
+      "days_many": "L'adhésion dure {{count}} jours"
     },
     "access": {
       "intro": "Les membres reçoivent tout ce qui est listé ici. Le contenu lié à un groupe est réservé aux membres de ses groupes.",
@@ -31052,7 +31924,8 @@
         "board": "Tableau",
         "folder": "Dossier de bibliothèque",
         "media": "Élément de bibliothèque"
-      }
+      },
+      "added_many": "{{count}} éléments débloqués"
     },
     "progress": {
       "members": "Membres",
@@ -31079,7 +31952,8 @@
       "never_active": "Pas encore actif",
       "courses_done": "{{done}}/{{total}} cours",
       "at_risk_chip": "À risque",
-      "on_track": "En bonne voie"
+      "on_track": "En bonne voie",
+      "digest_sent_many": "Récapitulatif envoyé à {{count}} responsables"
     },
     "rules": {
       "mode_title": "Comment les personnes rejoignent le groupe",
@@ -31166,7 +32040,9 @@
         "company": "Choisir une entreprise",
         "scim": "Choisir un groupe",
         "group": "Choisir un groupe"
-      }
+      },
+      "preview_count_many": "{{count}} personnes correspondent",
+      "saved_many": "Enregistré. Le groupe compte {{count}} membres."
     },
     "settings": {
       "details": "Détails",
@@ -31246,7 +32122,13 @@
         "member_updated": "a modifié la fin d'une adhésion",
         "schedule_cancelled": "a annulé une adhésion planifiée",
         "digest_sent": "a envoyé le récapitulatif de progression",
-        "other": "a modifié le groupe"
+        "other": "a modifié le groupe",
+        "members_added_many": "a ajouté {{count}} membres",
+        "members_imported_many": "a importé {{count}} membres",
+        "members_scheduled_many": "a planifié l'arrivée de {{count}} membres",
+        "members_removed_many": "a retiré {{count}} membres",
+        "members_moved_out_many": "a déplacé {{count}} membres vers un autre groupe",
+        "members_expired_many": "a mis fin à {{count}} adhésions"
       }
     },
     "import": {
@@ -31285,7 +32167,11 @@
         "smart_group": "Le groupe prend ses membres des règles",
         "bad_date": "Date illisible",
         "no_group": "Aucun groupe indiqué"
-      }
+      },
+      "apply_many": "Importer {{count}} lignes",
+      "ok_rows_many": "{{count}} lignes prêtes",
+      "error_rows_many": "{{count}} lignes ignorées",
+      "done_many": "{{count}} adhésions importées"
     },
     "bulk": {
       "button": "Groupes",
@@ -31306,7 +32192,11 @@
       "done_remove_other": "{{count}} adhésions retirées",
       "done_move_one": "{{count}} modification effectuée",
       "done_move_other": "{{count}} modifications effectuées",
-      "smart_note": "Les groupes qui prennent leurs membres des règles ne sont pas listés."
+      "smart_note": "Les groupes qui prennent leurs membres des règles ne sont pas listés.",
+      "title_many": "Groupes pour {{count}} personnes",
+      "done_add_many": "{{count}} adhésions ajoutées",
+      "done_remove_many": "{{count}} adhésions retirées",
+      "done_move_many": "{{count}} modifications effectuées"
     },
     "announce": {
       "button": "Annoncer",
@@ -31322,7 +32212,9 @@
       "post_and_email": "Publier et envoyer",
       "posted": "Annonce publiée",
       "sent_email_one": "Publié et envoyé par e-mail à {{count}} membre",
-      "sent_email_other": "Publié et envoyé par e-mail à {{count}} membres"
+      "sent_email_other": "Publié et envoyé par e-mail à {{count}} membres",
+      "desc_many": "{{count}} membres reçoivent une notification.",
+      "sent_email_many": "Publié et envoyé par e-mail à {{count}} membres"
     },
     "space": {
       "not_found": "Ce groupe n'est pas disponible",
@@ -31335,7 +32227,8 @@
       "content": "Votre contenu",
       "no_content": "Rien ici pour l'instant.",
       "people": "Personnes",
-      "managed_by": "Géré par {{names}}"
+      "managed_by": "Géré par {{names}}",
+      "member_count_many": "{{count}} membres"
     },
     "join": {
       "title": "Rejoindre un groupe",
@@ -31533,7 +32426,8 @@
         "retry": "Nouvelle tentative",
         "poll": "Vérification des modifications du CRM",
         "live": "Mises à jour en direct"
-      }
+      },
+      "failed_many": "{{count}} en échec"
     },
     "health": {
       "title": "Santé",
@@ -31579,7 +32473,8 @@
       "create_button": "Créer les champs",
       "create_confirm_title": "Ajouter des champs à {{provider}} ?",
       "create_confirm_message": "LearnHouse va créer ces champs dans {{provider}}. Ils ne contiennent que des données d’apprentissage et peuvent être supprimés de {{provider}} plus tard.",
-      "created": "Champs créés"
+      "created": "Champs créés",
+      "create_title_many": "{{count}} champs recommandés n’existent pas encore dans votre CRM"
     },
     "sources": {
       "learnhouse_id": "ID LearnHouse",
@@ -31703,7 +32598,8 @@
       "summary_group": "Ajoute à {{group}}",
       "summary_course": "Inscrit à un cours",
       "how_hubspot": "Les modifications de propriétés arrivent en quelques secondes via les webhooks HubSpot. L’appartenance aux listes est vérifiée toutes les 10 minutes, et quand vous cliquez sur Synchroniser maintenant.",
-      "how_salesforce": "Les modifications arrivent via un message sortant Salesforce (voir Paramètres). Les campagnes et les champs sont aussi vérifiés toutes les 10 minutes, et quand vous cliquez sur Synchroniser maintenant."
+      "how_salesforce": "Les modifications arrivent via un message sortant Salesforce (voir Paramètres). Les campagnes et les champs sont aussi vérifiés toutes les 10 minutes, et quand vous cliquez sur Synchroniser maintenant.",
+      "matched_many": "{{count}} contacts"
     },
     "log": {
       "errors": "Erreurs",
@@ -31734,7 +32630,8 @@
         "error": "En échec",
         "pending": "En attente",
         "skipped": "Ignoré"
-      }
+      },
+      "duplicates_many": "{{count}} doublons dans le CRM"
     },
     "settings": {
       "save": "Enregistrer",
@@ -31832,7 +32729,8 @@
       "design_text": "Les visiteurs voient une simple liste de cours. Choisissez l'un des quinze modèles soignés et personnalisez-le en quelques minutes.",
       "open": "Ouvrir",
       "pages_one": "{{count}} page",
-      "pages_other": "{{count}} pages"
+      "pages_other": "{{count}} pages",
+      "pages_many": "{{count}} pages"
     },
     "search": {
       "description": "Concevez votre site public : page d'accueil, pages et modèles",
@@ -32130,7 +33028,10 @@
       "live_session_live": "L'animateur a démarré. Rejoignez maintenant.",
       "chapter_unlocked": "{{chapter}} est maintenant ouvert",
       "chapter_unlocked_many": "{{count}} nouveaux chapitres sont ouverts"
-    }
+    },
+    "bell_label_unread_many": "Notifications, {{count}} non lues",
+    "selected_many": "{{count}} sélectionnées",
+    "inbox_label_unread_many": "Boîte de réception, {{count}} non lus"
   },
   "onb2": {
     "new": {
@@ -32198,7 +33099,11 @@
         "admin_seats_one": "Places admin : {{formatted}}",
         "admin_seats_other": "Places admin : {{formatted}}",
         "ai_credits_one": "Crédits IA : {{formatted}}",
-        "ai_credits_other": "Crédits IA : {{formatted}}"
+        "ai_credits_other": "Crédits IA : {{formatted}}",
+        "courses_many": "Cours : {{formatted}}",
+        "members_many": "Membres : {{formatted}}",
+        "admin_seats_many": "Places admin : {{formatted}}",
+        "ai_credits_many": "Crédits IA : {{formatted}}"
       },
       "compare": "Comparer les offres",
       "your_trial": "Votre essai",
@@ -32242,7 +33147,12 @@
       "sent_toast_other": "Invitations envoyées : {{count}}",
       "invite_only_create": "Votre école est sur invitation. Créez un lien d'inscription pour que les gens puissent s'inscrire.",
       "create_link": "Créer un lien d'inscription",
-      "invite_only_hint": "Ce lien contient un code d'accès : toute personne qui l'a peut s'inscrire."
+      "invite_only_hint": "Ce lien contient un code d'accès : toute personne qui l'a peut s'inscrire.",
+      "count_many": "E-mails : {{count}}",
+      "send_many": "Envoyer les invitations : {{count}}",
+      "csv_found_many": "Adresses trouvées : {{count}}",
+      "import_many": "Inviter des apprenants : {{count}}",
+      "sent_toast_many": "Invitations envoyées : {{count}}"
     },
     "invites": {
       "title": "Invitations",
@@ -32282,7 +33192,8 @@
       "danger_zone_hint": "Vous préférez le tableau de bord ?",
       "danger_zone": "Ouvrir la zone de danger",
       "poc_left_one": "POC · {{count}} jours restants",
-      "poc_left_other": "POC · {{count}} jours restants"
+      "poc_left_other": "POC · {{count}} jours restants",
+      "poc_left_many": "POC · {{count}} jours restants"
     },
     "funnel": {
       "title": "Entonnoir d’onboarding",
@@ -32304,7 +33215,8 @@
         "checkout_started": "Paiement commencé"
       },
       "desc_one": "Comptes créés ces {{count}} derniers jours et jusqu’où ils sont allés",
-      "desc_other": "Comptes créés ces {{count}} derniers jours et jusqu’où ils sont allés"
+      "desc_other": "Comptes créés ces {{count}} derniers jours et jusqu’où ils sont allés",
+      "desc_many": "Comptes créés ces {{count}} derniers jours et jusqu’où ils sont allés"
     },
     "first_course": {
       "title": "Créez votre premier cours",
@@ -33232,7 +34144,40 @@
       "no_statements": "Aucune déclaration pour l'instant",
       "no_statements_hint": "Les déclarations apparaissent ici au fil du travail des apprenants, des rapports des packages et des envois d'autres systèmes.",
       "voided": "Annulée",
-      "load_more": "Charger plus"
+      "load_more": "Charger plus",
+      "retention_days_many": "{{count}} jours",
+      "events_title_many": "{{count}} événements enregistrés",
+      "failed_count_many": "{{count}} échecs",
+      "pending_count_many": "{{count}} en attente",
+      "sent_many": "{{count}} déclarations envoyées",
+      "retry_queued_many": "{{count}} déclarations remises en file"
     }
+  },
+  "rich_text": {
+    "code": "Code",
+    "link": "Lien",
+    "math": "Maths (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "Émojis",
+    "search": "Rechercher des émojis",
+    "none": "Aucun émoji trouvé",
+    "tone": "Couleur de peau",
+    "remove": "Retirer l'émoji",
+    "recent": "Récents",
+    "people": "Smileys et personnes",
+    "nature": "Nature",
+    "foods": "Nourriture",
+    "activity": "Activités",
+    "places": "Voyages",
+    "objects": "Objets",
+    "symbols": "Symboles",
+    "flags": "Drapeaux"
+  },
+  "file_validation": {
+    "none": "Aucun fichier sélectionné",
+    "svg": "Les fichiers SVG ne sont pas autorisés pour des raisons de sécurité",
+    "type": "Type de fichier non valide : {{type}}. Types autorisés : {{allowed}}",
+    "size": "Fichier trop volumineux ({{size}} Mo). Taille maximale : {{max}} Mo"
   }
 }

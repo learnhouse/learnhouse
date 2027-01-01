@@ -184,7 +184,7 @@ export function ConversationRow({
       <button
         type="button"
         onClick={onClick}
-        aria-label={unread ? `${title}, ${c.unread_count} unread` : title}
+        aria-label={unread ? t('messaging.unread_label', { title, count: c.unread_count }) : title}
         aria-current={active ? 'true' : undefined}
         data-conversation={c.conversation_uuid}
         className={`w-full flex items-center gap-3 rounded-xl px-2.5 py-2.5 md:py-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/15 ${
@@ -559,7 +559,7 @@ export default function ConversationSidebar({
                     {me?.status_text
                       ? `${me.status_emoji} ${me.status_text}`
                       : connected
-                        ? currentAvailability.label
+                        ? t(`messaging.availability_options.${currentAvailability.key}.label`)
                         : t('messaging.connecting', { defaultValue: 'Connecting…' })}
                   </p>
                 </div>
@@ -571,8 +571,8 @@ export default function ConversationSidebar({
                 <DropdownMenuItem key={a.key} onClick={() => setAvailability(a.key)} className="flex items-start gap-2">
                   <span className={`mt-1.5 h-2 w-2 rounded-full ${a.dot}`} />
                   <span>
-                    <span className="block text-sm">{a.label}</span>
-                    <span className="block text-[11px] text-neutral-500">{a.hint}</span>
+                    <span className="block text-sm">{t(`messaging.availability_options.${a.key}.label`)}</span>
+                    <span className="block text-[11px] text-neutral-500">{t(`messaging.availability_options.${a.key}.hint`)}</span>
                   </span>
                 </DropdownMenuItem>
               ))}

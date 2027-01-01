@@ -62,12 +62,12 @@ export function NewsletterBlock({ node }: { node: LandingNode }) {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder={str(p.placeholder) || 'you@example.com'}
-        aria-label={str(p.placeholder) || 'Email'}
+        aria-label={str(p.placeholder) || labels.email}
         style={{ flex: '1 1 220px' }}
         readOnly={mode !== 'public'}
       />
       <button className="lhp-btn" data-variant="primary" data-size="md" type="submit" disabled={state === 'sending'} style={{ height: 48, flex: stacked ? undefined : '0 0 auto' }}>
-        {state === 'sending' ? labels.sending : str(p.buttonLabel) || 'Subscribe'}
+        {state === 'sending' ? labels.sending : str(p.buttonLabel) || labels.subscribe}
       </button>
       {mode === 'canvas' && !slug && <p style={{ width: '100%', fontSize: '.8125rem', opacity: 0.7, margin: 0 }}>{labels.placeholder_newsletter_form}</p>}
       {state === 'error' && <p role="alert" style={{ width: '100%', fontSize: '.8125rem', color: '#dc2626', margin: 0 }}>{error}</p>}
@@ -130,7 +130,7 @@ export function ContactFormBlock({ node }: { node: LandingNode }) {
       <input type="text" name="website" tabIndex={-1} autoComplete="off" value={values.website || ''} onChange={(e) => set('website', e.target.value)} style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
       <div>
         <button className="lhp-btn" data-variant="primary" data-size="lg" type="submit" disabled={state === 'sending'}>
-          {state === 'sending' ? labels.sending : str(p.submitLabel) || 'Send'}
+          {state === 'sending' ? labels.sending : str(p.submitLabel) || labels.send}
         </button>
       </div>
       {state === 'error' && <p role="alert" style={{ fontSize: '.875rem', color: '#dc2626', margin: 0 }}>{error}</p>}

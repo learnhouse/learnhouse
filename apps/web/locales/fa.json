@@ -510,7 +510,14 @@
       "community": "شما اجازهٔ مشاهدهٔ این انجمن را ندارید.",
       "discussion": "شما اجازهٔ مشاهدهٔ این گفتگو را ندارید.",
       "podcast": "شما اجازهٔ مشاهدهٔ این پادکست را ندارید."
-    }
+    },
+    "modified_build": "تغییریافته",
+    "more_actions": "اقدامات بیشتر",
+    "resize_panel": "تغییر اندازهٔ پنل",
+    "swedish": "سوئدی",
+    "danish": "دانمارکی",
+    "finnish": "فنلاندی",
+    "catalan": "کاتالان"
   },
   "banner": {
     "viewing_as_guest": "شما در حال مشاهده {{name}} به عنوان مهمان هستید.",
@@ -695,7 +702,8 @@
       "invite_required": "برای پیوستن به این سازمان به دعوت‌نامه نیاز دارید.",
       "invite_email_mismatch": "این دعوت‌نامه به نشانی ایمیل دیگری فرستاده شده است. برای پذیرفتن آن با همان نشانی وارد شوید.",
       "invite_email_mismatch_hint": "این دعوت‌نامه به {{email}} فرستاده شده است. برای پذیرفتن آن با همان حساب Google وارد شوید.",
-      "invite_verify_email": "ابتدا نشانی ایمیل خود را تأیید کنید، سپس این دعوت‌نامه را دوباره باز کنید."
+      "invite_verify_email": "ابتدا نشانی ایمیل خود را تأیید کنید، سپس این دعوت‌نامه را دوباره باز کنید.",
+      "invite_set_password": "رمز عبور این حساب را یک سازمان انتخاب کرده است. با «فراموشی رمز عبور» رمز خودتان را انتخاب کنید و سپس این دعوت‌نامه را دوباره باز کنید."
     },
     "sso_errors": {
       "access_denied": "دسترسی رد شد. ممکن است درخواست ورود را رد کرده باشید یا اجازهٔ دسترسی به این برنامه را نداشته باشید.",
@@ -842,7 +850,10 @@
     "set_new_password": "تنظیم رمز عبور جدید",
     "invited_by_email_cta": "با ایمیل دعوت شده‌اید؟ با همان نشانی ثبت‌نام کنید",
     "use_invite_code_instead": "کد دعوت دارید؟",
-    "password_reset_done": "گذرواژه شما تغییر کرد."
+    "password_reset_done": "گذرواژه شما تغییر کرد.",
+    "too_many_requests": "درخواست‌ها بیش از حد است. لطفاً کمی صبر کنید و دوباره تلاش کنید.",
+    "magic_link_sent": "اگر چنین حسابی وجود داشته باشد، لینک ورود در راه است.",
+    "server_unreachable": "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید."
   },
   "validation": {
     "required": "الزامی",
@@ -1277,7 +1288,10 @@
         "chip_marketing": "بازاریابی",
         "chip_language": "زبان",
         "chip_business": "کسب‌وکار",
-        "chip_design": "طراحی"
+        "chip_design": "طراحی",
+        "new_chapter": "فصل جدید",
+        "activity_number": "فعالیت {{number}}",
+        "new_activity": "فعالیت جدید"
       },
       "generated_image_failed": "بارگذاری تصویر تولیدشده ناموفق بود"
     },
@@ -1349,7 +1363,12 @@
         "own_window": "این فعالیت در پنجره خودش باز می‌شود.",
         "open": "باز کردن فعالیت"
       }
-    }
+    },
+    "leave_course_title": "از این دوره خارج می‌شوید؟",
+    "leave_course_confirm": "همه پیشرفت شما در این دوره حذف می‌شود. این عمل قابل بازگشت نیست.",
+    "quit_all_courses_error": "خروج از برخی دوره‌ها انجام نشد. دوره‌هایی که هنوز در فهرست شما هستند حذف نشده‌اند. لطفاً دوباره تلاش کنید.",
+    "contributor_application_message": "مایلم در این دوره مشارکت کنم.",
+    "share_text": "این دوره را ببینید: {{name}}"
   },
   "communities": {
     "title": "انجمن‌ها",
@@ -1710,7 +1729,8 @@
         "length_description": "پست‌ها و پاسخ‌ها را در اندازه‌ای معقول نگه دارید.",
         "rate_limits_description": "سیل پست‌ها را کند کنید و موضوع‌های قدیمی را خودکار ببندید.",
         "remove_word": "حذف {{word}}",
-        "restrictions_description": "انتخاب کنید اعضا اجازه دارند چه چیزی پست کنند."
+        "restrictions_description": "انتخاب کنید اعضا اجازه دارند چه چیزی پست کنند.",
+        "public_limits_hint": "برای یک انجمن عمومی، تعیین حداقل عمر حساب و محدودیت ارسال روزانه را در نظر بگیرید."
       },
       "no_description": "هنوز توضیحی وجود ندارد",
       "search_placeholder": "جستجوی انجمن‌ها…",
@@ -1818,7 +1838,11 @@
       "threads_one": "{{count}} موضوع",
       "threads_other": "{{count}} موضوع",
       "newer_discussions": "گفتگوهای جدیدتر"
-    }
+    },
+    "vote_failed": "رأی شما ذخیره نشد. لطفاً دوباره تلاش کنید.",
+    "reaction_failed": "ثبت واکنش به این گفتگو انجام نشد.",
+    "reaction_names_more_one": "{{names}} و {{count}} نفر دیگر",
+    "reaction_names_more_other": "{{names}} و {{count}} نفر دیگر"
   },
   "boards": {
     "boards": "تخته‌ها",
@@ -3732,7 +3756,17 @@
       "custom_unavailable": "فعالیت سفارشی (پیش‌نمایش در دسترس نیست)",
       "unavailable": "پیش‌نمایش برای این نوع فعالیت در دسترس نیست",
       "could_not_load": "بارگذاری فعالیت ممکن نشد",
-      "none": "پیش‌نمایشی در دسترس نیست"
+      "none": "پیش‌نمایشی در دسترس نیست",
+      "open_page": "باز کردن صفحه",
+      "open_to_see": "فعالیت‌های {{type}} در اینجا پیش‌نمایش ندارند. برای دیدن، صفحه را باز کنید.",
+      "tasks_one": "{{count}} وظیفه",
+      "tasks_other": "{{count}} وظیفه",
+      "points_one": "{{count}} امتیاز",
+      "points_other": "{{count}} امتیاز",
+      "panel": "پیش‌نمایش {{name}}",
+      "reload": "بارگذاری مجدد",
+      "live_replay": "بازپخش جلسه زنده (برای تماشا باز کنید)",
+      "live_session": "جلسه زنده (برای دیدن برنامه زمانی باز کنید)"
     },
     "embed_activity": {
       "invalid_url": "یک نشانی معتبر با http:// یا https:// وارد کنید",
@@ -4442,7 +4476,8 @@
       "saved": "تصویر بندانگشتی ذخیره شد",
       "removed": "تصویر بندانگشتی حذف شد",
       "failed": "ذخیرهٔ تصویر بندانگشتی ممکن نشد"
-    }
+    },
+    "share_text": "این فعالیت را ببینید: {{name}}"
   },
   "embed": {
     "not_supported_title": "این فعالیت پشتیبانی نمی‌شود",
@@ -4539,7 +4574,10 @@
     "tasks_count_other": "{{count}} تکلیف",
     "ai_graded_badge": "نمره‌دهی‌شده با هوش مصنوعی",
     "ai_graded_hint": "دستیار هوش مصنوعی استاد شما این کار را بر اساس دستورالعمل‌های او نمره داده است.",
-    "not_available": "این تکلیف در دسترس نیست."
+    "not_available": "این تکلیف در دسترس نیست.",
+    "ai_grading_now": "در حال نمره‌دهی کار شما",
+    "ai_grading_now_body": "نمره و بازخورد شما تا چند ثانیه دیگر اینجا نمایش داده می‌شود. می‌توانید صفحه را ترک کنید: به شما خبر می‌دهیم.",
+    "task_number": "وظیفه {{number}}"
   },
   "certificate": {
     "certificate": "گواهینامه",
@@ -5402,7 +5440,8 @@
           "not_enabled": "غیرفعال",
           "not_enabled_hint": "با درخواست یک کد یک‌بارمصرف از برنامهٔ احراز هویت هنگام ورود، از حساب خود محافظت کنید.",
           "enable": "فعال‌سازی"
-        }
+        },
+        "update_failed": "به‌روزرسانی رمز عبور انجام نشد. لطفاً دوباره تلاش کنید."
       }
     },
     "sign_out": "خروج",
@@ -5482,7 +5521,8 @@
       "sections": "بخش‌های پروفایل",
       "share": "اشتراک‌گذاری",
       "view_profile": "مشاهده پروفایل",
-      "your_learning": "یادگیری شما"
+      "your_learning": "یادگیری شما",
+      "load_error": "بارگذاری این نمایه انجام نشد. ممکن است این کاربر وجود نداشته باشد یا اجازه دیدن آن را نداشته باشید."
     }
   },
   "roles": {
@@ -5552,7 +5592,16 @@
       "resize_sidebar": "تغییر اندازه نوار کناری",
       "open_account_menu": "باز کردن منوی حساب",
       "trial_caption_one": "دورهٔ آزمایشی {{plan}} · {{count}} روز مانده",
-      "trial_caption_other": "دورهٔ آزمایشی {{plan}} · {{count}} روز مانده"
+      "trial_caption_other": "دورهٔ آزمایشی {{plan}} · {{count}} روز مانده",
+      "section_create": "ایجاد",
+      "section_grow": "رشد",
+      "add_to_section": "افزودن به {{name}}",
+      "favorites": "موارد دلخواه",
+      "favorites_error": "موارد دلخواه شما ذخیره نشد. دوباره تلاش کنید.",
+      "add_favorite": "افزودن {{name}} به موارد دلخواه",
+      "remove_favorite": "حذف {{name}} از موارد دلخواه",
+      "show_items": "نمایش موارد {{name}}",
+      "hide_items": "پنهان کردن موارد {{name}}"
     },
     "home": {
       "cards": {
@@ -6180,7 +6229,8 @@
             "saving": "در حال ذخیره تنظیمات مدیریت...",
             "save_success": "تنظیمات مدیریت ذخیره شد",
             "save_error": "ذخیره تنظیمات مدیریت ناموفق بود"
-          }
+          },
+          "max_replies_per_day_label": "حداکثر پاسخ هر نفر در ۲۴ ساعت"
         },
         "access": {
           "title": "تنظیمات دسترسی",
@@ -6336,7 +6386,9 @@
           "unpublish_error": "لغو انتشار برخی فعالیت‌ها ناموفق بود",
           "partial_error": "{{failed}} از {{total}} فعالیت در به‌روزرسانی ناموفق بودند",
           "publish_tooltip": "انتشار موارد انتخاب‌شده",
-          "unpublish_tooltip": "لغو انتشار موارد انتخاب‌شده"
+          "unpublish_tooltip": "لغو انتشار موارد انتخاب‌شده",
+          "select_all": "انتخاب همه",
+          "deselect_all": "لغو انتخاب همه"
         },
         "chapter_element": {
           "chapter_name_placeholder": "نام فصل",
@@ -6384,7 +6436,8 @@
             "file_too_large": "حجم فایل برای آپلود بسیار زیاد است.",
             "upload_failed_http": "آپلود ناموفق بود (HTTP {{status}})",
             "added_to_atlas": "به گفتگوی Atlas اضافه شد",
-            "create_error": "ایجاد فعالیت ممکن نشد"
+            "create_error": "ایجاد فعالیت ممکن نشد",
+            "delete_error": "حذف فعالیت انجام نشد"
           },
           "versioning": {
             "version_history": "تاریخچه نسخه‌ها",
@@ -6533,6 +6586,46 @@
           "closes_days": "روزهای باز",
           "closes_after": "روز پس از باز شدن",
           "closes_hint": "برای محتوای محدود به زمان، مانند بازپخش یا پاداش هفته زنده."
+        },
+        "summary": {
+          "now": "بلافاصله باز می‌شود",
+          "start": "در تاریخ شروع باز می‌شود",
+          "delay_enroll_one": "{{count}} روز پس از پیوستن باز می‌شود",
+          "delay_enroll": "{{count}} روز پس از پیوستن باز می‌شود",
+          "delay_start_one": "{{count}} روز پس از تاریخ شروع باز می‌شود",
+          "delay_start": "{{count}} روز پس از تاریخ شروع باز می‌شود",
+          "date": "در {{date}} باز می‌شود",
+          "no_date": "یک تاریخ انتخاب کنید",
+          "finish": "وقتی «{{name}}» را تمام کنند باز می‌شود",
+          "after_previous": "و پس از تمام شدن «{{name}}»",
+          "requires_one": "و پس از تمام شدن {{count}} فصل دیگر",
+          "requires": "و پس از تمام شدن {{count}} فصل دیگر",
+          "closes_one": "{{count}} روز بعد بسته می‌شود",
+          "closes": "{{count}} روز بعد بسته می‌شود"
+        },
+        "plan": {
+          "question": "فصل‌ها چه زمانی باز شوند؟",
+          "hint": "یادگیرندگان همیشه می‌بینند مرحله بعد چیست و کی می‌رسد.",
+          "all_title": "همه با هم",
+          "all_description": "همه فصل‌ها از ابتدا باز هستند.",
+          "steady_title": "هر هفته یک فصل",
+          "steady_description": "یا هر چند روز. سرعت را شما تعیین می‌کنید.",
+          "finish_title": "با تمام شدن هر فصل",
+          "finish_description": "هر فصل پس از تکمیل فصل قبلی باز می‌شود.",
+          "each_title": "فصل به فصل",
+          "each_description": "برای هر کدام تاریخ یا تأخیر تعیین کنید.",
+          "every": "فاصلهٔ باز شدن فصل‌های جدید",
+          "first": "اولین فصل باز می‌شود",
+          "first_label": "زمان باز شدن اولین فصل",
+          "course": "دوره باز می‌شود",
+          "on_join": "وقتی هر یادگیرنده می‌پیوندد",
+          "on_date": "برای همه در یک روز",
+          "also_wait": "همچنین تا تمام شدن فصل قبلی صبر شود",
+          "list_join": "برای کسی که امروز می‌پیوندد",
+          "list_date": "برای همه در دوره",
+          "after": "پس از فصل قبلی",
+          "more": "گزینه‌های بیشتر",
+          "show_more": "{{count}} مورد دیگر"
         }
       },
       "ai_index": {
@@ -6624,7 +6717,10 @@
           "names_section": "نام فصل‌ها و فعالیت‌ها",
           "outline_section": "فصل‌ها و فعالیت‌ها",
           "rename_failed": "تغییر نام ممکن نشد: {{names}}",
-          "rename_hint": "Enter برای نگه داشتن، Esc برای لغو"
+          "rename_hint": "Enter برای نگه داشتن، Esc برای لغو",
+          "empty_chapter": "هنوز چیزی اینجا نیست",
+          "add_description": "افزودن توضیحات",
+          "edit_description": "ویرایش توضیحات"
         },
         "access": {
           "group_count_one": "{{count}} گروه",
@@ -7222,7 +7318,8 @@
         "watermark_label": "واترمارک \"ساخته شده با LearnHouse\"",
         "watermark_desc": "نمایش واترمارک برند LearnHouse در صفحات سازمان شما",
         "watermark_free_plan": "واترمارک همیشه در طرح رایگان نشان داده می‌شود",
-        "watermark_opt_in": "در طرح شما پنهان است. برای نمایش نشان در صفحه‌های سازمانتان آن را روشن کنید."
+        "watermark_opt_in": "در طرح شما پنهان است. برای نمایش نشان در صفحه‌های سازمانتان آن را روشن کنید.",
+        "watermark_community": "در نسخه Community، نشان‌واره همیشه نمایش داده می‌شود"
       },
       "images": {
         "title": "تصاویر و پیش‌نمایش‌ها",
@@ -8307,7 +8404,8 @@
           "roles_admin": "نقش‌ها (API مدیر)",
           "newsletter": "خبرنامه",
           "crm": "یکپارچه‌سازی‌های CRM",
-          "agent": "عامل‌های هوش مصنوعی (Agent API)"
+          "agent": "عامل‌های هوش مصنوعی (Agent API)",
+          "training": "آموزش الزامی"
         },
         "resource": "منبع",
         "perm_create": "ایجاد",
@@ -10655,7 +10753,8 @@
               "exact": "تطابق دقیق",
               "case_insensitive": "بدون توجه به حروف بزرگ و کوچک (توصیه می‌شود)",
               "contains": "شامل پاسخ در هر جایی باشد",
-              "regex": "عبارت منظم"
+              "regex": "عبارت منظم",
+              "manual": "پاسخ تشریحی، نمره‌دهی توسط هوش مصنوعی یا مدرس"
             },
             "explanation_label": "توضیحات (در پاسخ صحیح نشان داده می‌شود)",
             "explanation_placeholder": "اختیاری: توضیح دهید چرا پاسخ صحیح است",
@@ -10664,7 +10763,10 @@
             "accepted_answers_label": "پاسخ‌های پذیرفته شده",
             "no_answer": "هیچ پاسخی ارسال نشده است",
             "correct": "صحیح",
-            "incorrect": "کاملاً درست نیست، دوباره امتحان کنید"
+            "incorrect": "کاملاً درست نیست، دوباره امتحان کنید",
+            "model_answer_label": "پاسخ نمونه (آنچه یک پاسخ خوب پوشش می‌دهد)",
+            "model_answer_placeholder": "بنویسید پاسخ با نمره کامل چه می‌گوید. نمره‌دهی هوش مصنوعی با آن مقایسه می‌کند.",
+            "model_answer": "پاسخ نمونه"
           },
           "number_answer": {
             "prompt_label": "سوال",
@@ -10776,7 +10878,10 @@
             "hidden_test": "آزمون پنهان (هنگام نمره‌دهی کار شما اجرا می‌شود)",
             "no_test_cases": "مورد آزمونی تعریف نشده است",
             "hidden_from_students": "پنهان از دانشجویان",
-            "visible_to_students": "قابل مشاهده برای دانشجویان"
+            "visible_to_students": "قابل مشاهده برای دانشجویان",
+            "test_number": "آزمایش {{number}}",
+            "hidden_count_one": "{{count}} آزمایش پنهان",
+            "hidden_count_other": "{{count}} آزمایش پنهان"
           }
         },
         "generate_ai": "ایجاد تکلیف با AI",
@@ -11461,6 +11566,10 @@
         "live_sessions": {
           "keywords": "جلسه زنده کلاس وبینار نشست ویدیو حضور و غیاب ضبط نظرسنجی learnhouse meet zoom meet teams live sessions",
           "description": "زمان‌بندی جلسه‌های زنده، پیگیری حضور و مدیریت ضبط‌ها"
+        },
+        "integrations": {
+          "description": "Claude، Stripe، Zoom و ابزارهای دیگر را متصل کنید",
+          "keywords": "اتصال, برنامه‌ها, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11579,7 +11688,10 @@
         "disconnect_message": "برنامه بلافاصله خارج می‌شود. بعداً می‌تواند دوباره وصل شود.",
         "disconnect_title": "اتصال {{app}} قطع شود؟",
         "empty_hint": "وقتی کسی با نشانی سرور بالا برنامه‌ای را وصل کند، اینجا نمایش داده می‌شود.",
-        "how_to_description": "برنامه هوش مصنوعی خود را انتخاب کنید و مراحل را دنبال کنید. فایل‌های پیکربندی آماده کپی هستند."
+        "how_to_description": "برنامه هوش مصنوعی خود را انتخاب کنید و مراحل را دنبال کنید. فایل‌های پیکربندی آماده کپی هستند.",
+        "disconnect_message_org": "برنامه بلافاصله دسترسی به این سازمان را از دست می‌دهد. بعداً می‌تواند دوباره متصل شود.",
+        "disconnect_message_many": "برنامه بلافاصله دسترسی به این سازمان را از دست می‌دهد. اتصالش به سازمان‌های دیگر شما باقی می‌ماند.",
+        "disconnect_everywhere": "قطع اتصال از همه سازمان‌های من"
       },
       "sso": {
         "rules_description": "چه کسی می‌تواند از SSO استفاده کند و در اولین ورودش چه اتفاقی می‌افتد.",
@@ -12034,7 +12146,9 @@
         "disabled": "اتصال برنامه‌های هوش مصنوعی خاموش شد",
         "disconnected": "اتصال {{app}} قطع شد",
         "enabled": "اتصال برنامه‌های هوش مصنوعی روشن شد",
-        "error": "مشکلی پیش آمد"
+        "error": "مشکلی پیش آمد",
+        "publish_on": "{{app}} اکنون می‌تواند بدون پرسیدن منتشر کند",
+        "publish_off": "{{app}} دوباره پیش از انتشار می‌پرسد"
       },
       "toggle": "اجازه اتصال برنامه‌های هوش مصنوعی",
       "toolsets_hint": "اگر برنامه‌ای تعداد ابزارهایی را که بارگیری می‌کند محدود می‌کند، ?toolsets=essentials (یا authoring یا admin) را به نشانی اضافه کنید، یا گروه‌هایی مانند ?toolsets=courses,content را انتخاب کنید (همچنین: teaching، advanced، paths، library، communities، playgrounds، boards، people، org). ابزارهای جستجو و خواندن همیشه گنجانده می‌شوند.",
@@ -12063,7 +12177,71 @@
           "این دستور را اجرا کنید: claude mcp add --transport http learnhouse {{url}}",
           "داخل Claude Code دستور /mcp را اجرا کنید و برای ورود learnhouse را انتخاب کنید."
         ]
-      }
+      },
+      "also_covers": "همچنین متصل به {{orgs}}",
+      "covers_future": "شامل سازمان‌هایی که بعداً به آن‌ها می‌پیوندید",
+      "open_app": "باز کردن {{app}}",
+      "add_to_app": "افزودن به {{app}}",
+      "needs_public_url": "{{app}} به صورت آنلاین اجرا می‌شود، بنابراین فقط از طریق یک نشانی عمومی https به LearnHouse دسترسی دارد. این نشانی خصوصی است.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "در Claude بخش Connectors را باز کنید، دکمه به‌علاوه را بزنید و «Add custom connector» را انتخاب کنید.",
+            "{{url}} را جای‌گذاری کنید، Continue و سپس Add را بزنید.",
+            "دکمه Connect را بزنید، وارد LearnHouse شوید و انتخاب کنید Claude چه کارهایی می‌تواند انجام دهد."
+          ],
+          "note": "در طرح Claude Team یا Enterprise، ابتدا یک مالک رابط را در تنظیمات سازمان اضافه می‌کند. سپس بقیه Connect را می‌زنند."
+        },
+        "chatgpt": {
+          "steps": [
+            "در نسخه وب ChatGPT بخش Plugins را باز کنید، دکمه به‌علاوه را بزنید و «Add custom MCP server» را انتخاب کنید.",
+            "نام آن را LearnHouse بگذارید، {{url}} را به‌عنوان نشانی اتصال جای‌گذاری کنید و OAuth را انتخاب کنید.",
+            "آن را به‌صورت افزونه بسازید و نصب کنید، سپس وارد LearnHouse شوید.",
+            "در یک گفتگو @ تایپ کنید و LearnHouse را انتخاب کنید."
+          ],
+          "note": "سرورهای سفارشی به طرح ChatGPT شما بستگی دارند. در یک فضای کاری ممکن است لازم باشد مدیر آن‌ها را مجاز کند."
+        },
+        "claude_code": {
+          "steps": [
+            "این دستور را در ترمینال خود اجرا کنید.",
+            "در Claude Code عبارت /mcp را تایپ کنید، learnhouse را انتخاب کنید و وارد شوید."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "این دو دستور را در ترمینال خود اجرا کنید.",
+            "در صفحه‌ای که باز می‌شود وارد LearnHouse شوید."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "دکمه زیر را بزنید و در Grok Build تأیید کنید، یا این را به فایل MCP خود اضافه کنید.",
+            "در صفحه‌ای که باز می‌شود وارد LearnHouse شوید."
+          ]
+        },
+        "other": {
+          "steps": [
+            "در برنامه خود یک سرور MCP راه دور اضافه کنید. معمولاً به آن رابط (connector) می‌گویند.",
+            "از {{url}} به‌عنوان نشانی و از طریق HTTP استفاده کنید.",
+            "در صفحه‌ای که باز می‌شود وارد LearnHouse شوید."
+          ],
+          "name": "برنامه دیگر",
+          "note": "برنامه باید از سرورهای MCP راه دور با ورود OAuth پشتیبانی کند."
+        },
+        "vscode": {
+          "steps": [
+            "دکمه زیر را بزنید و در VS Code تأیید کنید.",
+            "سرور را راه‌اندازی کنید و هنگام درخواست، وارد LearnHouse شوید."
+          ],
+          "note": "یا «MCP: Add Server» را از Command Palette اجرا کنید، HTTP را انتخاب کنید و نشانی را جای‌گذاری کنید."
+        }
+      },
+      "publish_toggle": "انتشار بدون پرسیدن از من",
+      "publishes_unasked": "بدون پرسیدن منتشر می‌کند",
+      "publish_title": "به {{app}} اجازه می‌دهید بدون پرسیدن منتشر کند؟",
+      "publish_message": "در این سازمان، می‌تواند دوره‌ها، مسیرهای یادگیری و پادکست‌ها را منتشر، لغو انتشار و عمومی کند و دوره‌های فعال را تغییر دهد، بدون اینکه هر بار از شما بپرسد. صفحه‌ها و نظرهایی که می‌خواند می‌توانند بر کارهایش اثر بگذارند، پس این را فقط برای برنامه‌ای روشن کنید که زیر نظر دارید.",
+      "publish_still_asks": "همچنان پیش از حذف هر چیزی، تغییر افراد، نقش‌ها یا تنظیمات سازمان، نهایی کردن نمره‌ها یا افزودن کد جاسازی‌شده و فایل‌های بیرونی، از شما می‌پرسد.",
+      "publish_confirm": "روشن کردن"
     },
     "atlas2": {
       "mention": {
@@ -13068,6 +13246,176 @@
         "assignment": "تکلیف",
         "practice": "تمرین"
       }
+    },
+    "shared": "اشتراک‌گذاشته‌شده",
+    "integrations": {
+      "agents": {
+        "turn_on": "روشن کردن",
+        "title": "عامل‌های هوش مصنوعی",
+        "description": "از Claude، ChatGPT و دیگر برنامه‌های هوش مصنوعی روی دوره‌های خود کار کنید. برنامه خود را انتخاب کنید تا روش اتصال آن را ببینید.",
+        "address": "نشانی LearnHouse شما برای برنامه‌های هوش مصنوعی",
+        "address_error": "بارگذاری نشانی انجام نشد. برای تلاش دوباره صفحه را بارگذاری مجدد کنید.",
+        "can_title": "کارهایی که یک عامل می‌تواند انجام دهد",
+        "can_read": "یافتن و خواندن دوره‌ها، درس‌ها و پیشرفت شما",
+        "can_write": "نوشتن درس، ساختن دوره و ایجاد آزمون",
+        "can_admin": "مدیریت اعضا و تنظیمات، اگر دسترسی مدیر را مجاز کنید",
+        "role_note": "سطح دسترسی را هنگام ورود انتخاب می‌کنید. یک عامل هرگز بیش از آنچه نقش خودتان اجازه می‌دهد دسترسی ندارد.",
+        "none": "هنوز هیچ برنامه هوش مصنوعی متصل نشده است.",
+        "connected_one": "{{count}} برنامه متصل",
+        "connected_other": "{{count}} برنامه متصل",
+        "used": "استفاده‌شده {{when}}",
+        "never_used": "هنوز استفاده نشده"
+      },
+      "title": "یکپارچه‌سازی‌ها",
+      "subtitle": "LearnHouse را به ابزارهایی که از قبل استفاده می‌کنید متصل کنید.",
+      "search": "جستجوی یکپارچه‌سازی‌ها",
+      "filter": {
+        "label": "نمایش",
+        "all": "همه",
+        "connected": "متصل"
+      },
+      "states": {
+        "on": "متصل",
+        "active_one": "{{count}} فعال",
+        "active_other": "{{count}} فعال",
+        "ready": "آماده استفاده",
+        "off": "راه‌اندازی نشده",
+        "attention": "نیازمند توجه",
+        "disabled": "خاموش",
+        "admin_only": "فقط مدیران",
+        "error": "بررسی ممکن نشد"
+      },
+      "actions": {
+        "set_up": "راه‌اندازی",
+        "manage": "مدیریت",
+        "open": "باز کردن",
+        "see_plans": "دیدن طرح‌ها",
+        "import": "درون‌ریزی",
+        "open_courses": "باز کردن دوره‌ها",
+        "see_all": "دیدن همه"
+      },
+      "empty": {
+        "search_title": "موردی با «{{query}}» مطابقت ندارد",
+        "search_description": "نام دیگری را امتحان کنید. با وب‌هوک‌ها یا API می‌توانید بیشتر ابزارهای دیگر را متصل کنید.",
+        "connected_title": "هنوز چیزی متصل نشده",
+        "connected_description": "یکپارچه‌سازی‌هایی که راه‌اندازی می‌کنید اینجا نمایش داده می‌شوند.",
+        "show_all": "نمایش همه",
+        "agent_title": "عامل‌های هوش مصنوعی در بالای همین صفحه هستند",
+        "agent_description": "برای دیدن روش اتصال، برنامه خود را از آنجا انتخاب کنید.",
+        "agent_action": "رفتن به عامل‌های هوش مصنوعی"
+      },
+      "groups": {
+        "content": {
+          "title": "دوره‌ها و درس‌ها",
+          "description": "آنچه از قبل دارید را وارد کنید، یا آن را داخل یک درس نشان دهید."
+        },
+        "sales": {
+          "title": "فروش و بازاریابی",
+          "description": "درآمد دریافت کنید و ببینید چه کسانی خرید می‌کنند و یاد می‌گیرند."
+        },
+        "live": {
+          "title": "کلاس‌های زنده",
+          "description": "جلسه‌ها را در ابزار ویدیویی آشنای خود برگزار کنید."
+        },
+        "automation": {
+          "title": "خودکارسازی",
+          "description": "اجازه دهید ابزارهای دیگر به رویدادهای اینجا واکنش نشان دهند."
+        },
+        "learning_systems": {
+          "title": "سامانه‌های یادگیری",
+          "description": "در کنار یک پلتفرم آموزشی دیگر کار کنید."
+        },
+        "sign_in": {
+          "title": "ورود و افراد",
+          "description": "از حساب‌هایی استفاده کنید که سازمان شما از قبل دارد."
+        },
+        "badges": {
+          "title": "نشان‌ها و گواهینامه‌ها",
+          "description": "به یادگیرندگان مدرکی از آموخته‌هایشان بدهید تا در LinkedIn به اشتراک بگذارند."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "محتوای جاسازی‌شده",
+          "description": "ویدیو، طرح، سند و فعالیت‌های H5P را داخل یک درس نمایش دهید."
+        },
+        "lms_import": {
+          "name": "درون‌ریزی از پلتفرم دیگر",
+          "description": "دوره‌ها را از Moodle، Canvas، Blackboard، Brightspace یا Open edX منتقل کنید."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "بسته‌های ساخته‌شده با ابزارهای تألیفی مانند Articulate یا iSpring را بارگذاری کنید."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "دوره بفروشید و پول را در حساب Stripe خودتان دریافت کنید."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "یادگیرندگان و پیشرفتشان را به مخاطبان HubSpot خود بفرستید."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "یادگیرندگان و پیشرفتشان را به Salesforce بفرستید."
+        },
+        "website_tags": {
+          "name": "برچسب‌های وب‌سایت",
+          "description": "ابزار تحلیل، پیکسل تبلیغاتی یا ابزارک گفتگو را به سایت خود اضافه کنید."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "برای جلسه‌های خود لینک Meet و دعوت‌نامه تقویم بسازید."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "برای هر جلسه‌ای که زمان‌بندی می‌کنید یک جلسه Zoom بسازید."
+        },
+        "meeting_links": {
+          "name": "سایر ابزارهای ویدیویی",
+          "description": "لینکی از Webex، BigBlueButton یا هر ابزار دیگری جای‌گذاری کنید."
+        },
+        "webhooks": {
+          "name": "وب‌هوک‌ها",
+          "description": "هنگام رخ دادن اتفاقی، مانند یک ثبت‌نام جدید، به Zapier، Make، n8n یا برنامه خودتان خبر دهید."
+        },
+        "api": {
+          "name": "API",
+          "description": "داده‌های LearnHouse خود را از طریق کد خودتان بخوانید و تغییر دهید."
+        },
+        "atlas_tools": {
+          "name": "ابزارهای Atlas",
+          "description": "اجازه دهید Atlas از ابزارهای دیگری که با آن‌ها کار می‌کنید، از طریق سرورهای MCP آن‌ها استفاده کند."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "دوره‌های خود را از Moodle، Canvas یا LMS دیگری باز کنید و نمره‌ها را برگردانید."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "سوابق یادگیری را با یک مخزن سوابق یادگیری به اشتراک بگذارید."
+        },
+        "sso": {
+          "name": "ورود یکپارچه",
+          "description": "اجازه دهید افراد با Okta، Microsoft Entra، Google یا ارائه‌دهنده دیگری وارد شوند."
+        },
+        "scim": {
+          "name": "تأمین حساب کاربران (SCIM)",
+          "description": "اعضا را به‌طور خودکار از فهرست کارکنان شرکت خود اضافه و حذف کنید."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "وقتی کسی گواهینامه می‌گیرد، یک نشان Credly به او بدهید."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "وقتی کسی گواهینامه می‌گیرد، یک مدرک Accredible به او بدهید."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "نشان‌های خودتان را بدون نیاز به حساب دیگری بسازید. یادگیرندگان می‌توانند آن‌ها را به اشتراک بگذارند یا به سایت نشان دیگری ببرند."
+        }
+      }
     }
   },
   "editor": {
@@ -13860,7 +14208,16 @@
         "community_label": "انجمن",
         "menu_label": "شخصی‌سازی"
       },
-      "your_groups": "گروه‌های کاربری شما"
+      "your_groups": "گروه‌های کاربری شما",
+      "summary": {
+        "everyone": "همه",
+        "no_one": "هیچ‌کس",
+        "except": "همه به‌جز: {{rules}}",
+        "and": "و",
+        "or": "یا",
+        "not": "نه ({{rules}})",
+        "between": "{{field}} بین {{from}} و {{to}}"
+      }
     },
     "templates": {
       "delete": "حذف",
@@ -14044,7 +14401,7 @@
           "description": "چند فلش‌کارت را کنار هم بچینید"
         },
         "code_playground": {
-          "title": "Code Playground",
+          "title": "زمین بازی کد",
           "description": "افزودن یک چالش کدنویسی با موارد آزمون"
         },
         "scenarios": {
@@ -14208,7 +14565,8 @@
     },
     "activity_switcher": {
       "scroll_left": "پیمایش به چپ",
-      "scroll_right": "پیمایش به راست"
+      "scroll_right": "پیمایش به راست",
+      "confirm_unsaved": "تغییرات ذخیره‌نشده دارید. پیش از تعویض فعالیت ذخیره شود؟\n\nOK = ذخیره و تعویض\nCancel = ماندن در همین فعالیت"
     },
     "file_upload": {
       "no_preview": "فایلی برای پیش‌نمایش موجود نیست."
@@ -14225,7 +14583,9 @@
       "tool_ContinueWriting": "ادامهٔ نوشتن",
       "tool_MakeLonger": "بلندتر کردن",
       "tool_GenerateQuiz": "تولید آزمون",
-      "tool_Translate": "ترجمه"
+      "tool_Translate": "ترجمه",
+      "continue_hint": "برای ادامه نوشتن، نشانگر را در انتهای یک جمله قرار دهید",
+      "longer_hint": "برای طولانی‌تر کردن، متنی را انتخاب کنید"
     },
     "unsaved_changes_warning": "تغییرات ذخیره‌نشده دارید. بدون ذخیره خارج می‌شوید؟",
     "comments": {
@@ -14521,7 +14881,18 @@
         "space": "فاصله"
       },
       "badge": {
-        "presets": "پیش‌تنظیم‌ها"
+        "presets": "پیش‌تنظیم‌ها",
+        "preset_names": {
+          "key_concept": "مفهوم کلیدی",
+          "example": "مثال",
+          "deep_dive": "بررسی عمیق",
+          "important_note": "نکته مهم",
+          "remember_this": "به خاطر بسپارید",
+          "exercise": "تمرین",
+          "learning_objective": "هدف یادگیری",
+          "further_reading": "مطالعه بیشتر",
+          "discussion_topic": "موضوع بحث"
+        }
       },
       "button": {
         "emoji": "ایموجی",
@@ -14820,7 +15191,8 @@
         "time_up": "زمان تمام شد",
         "time_up_hint": "آخرین نتایج شما در زیر می‌ماند. برای تلاش دوباره صفحه را بارگذاری کنید.",
         "visible": "قابل مشاهده",
-        "your_code": "کد شما"
+        "your_code": "کد شما",
+        "my_test_number": "آزمایش من {{number}}"
       },
       "h5p": {
         "blocked_mixed": "مرورگرها این قاب را مسدود می‌کنند: در یک درس امن (https://) از طریق http:// ارائه شده است. از نشانی https:// میزبان H5P خود استفاده کنید.",
@@ -16425,6 +16797,73 @@
         "guiding_optional": "اختیاری",
         "answer_key": "کلید پاسخ"
       }
+    },
+    "starter_templates": {
+      "friend": "دوست عزیز",
+      "welcome": {
+        "name": "خوشامدگویی شخصی",
+        "description": "به هر یادگیرنده با نام و همراه با پیشرفتش خوشامد می‌گوید",
+        "text": "خوش برگشتید، <name/>! <percent/>٪ از <course/> را گذرانده‌اید.",
+        "name_fallback": "دوست عزیز"
+      },
+      "drip": {
+        "name": "باز شدن پس از یک هفته",
+        "description": "۷ روز پس از ثبت‌نام منتشر می‌شود و تا آن زمان یادداشتی نمایش می‌دهد",
+        "label": "پس از یک هفته",
+        "text": "یک هفته گذشت: این چالش بعدی شماست.",
+        "hidden_message": "این بخش پس از هفته اول شما باز می‌شود."
+      },
+      "ab": {
+        "name": "آزمون A/B",
+        "description": "دو نسخه که هر کدام به نیمهٔ ثابتی از یادگیرندگان نشان داده می‌شود",
+        "label_a": "نسخه A",
+        "label_b": "نسخه B",
+        "text_a": "نسخه A: نیمی از یادگیرندگان این را می‌بینند.",
+        "text_b": "نسخه B: نیمهٔ دیگر این را می‌بینند."
+      },
+      "nudge": {
+        "name": "ادامه دهید",
+        "description": "یادگیرندگانی را که هنوز به نیمه راه نرسیده‌اند تشویق می‌کند",
+        "label": "کمتر از نیمه راه",
+        "text": "<remaining/> فعالیت باقی مانده است. ادامه دهید، <name/>!"
+      },
+      "complete": {
+        "name": "پایان دوره",
+        "description": "به یادگیرندگانی که دوره را تمام کرده‌اند تبریک می‌گوید",
+        "label": "تمام‌شده",
+        "text": "تبریک <name/>، شما <course/> را به پایان رساندید!"
+      },
+      "certified": {
+        "name": "دریافت گواهینامه",
+        "description": "از یادگیرندگانی که گواهینامه گرفته‌اند همراه با تاریخ قدردانی می‌کند",
+        "label": "دارای گواهینامه",
+        "text": "آفرین <name/>، گواهینامه خود را در <date/> دریافت کردید.",
+        "hidden_message": "برای دریافت گواهینامه، دوره را تمام کنید."
+      },
+      "assignments": {
+        "name": "پیگیری تکالیف",
+        "description": "به یادگیرندگان یادآوری می‌کند چند تکلیف باقی مانده است",
+        "label": "تکالیف باقی‌مانده",
+        "text": "شما <submitted/> تکلیف از <total/> تکلیف را تحویل داده‌اید. میانگین نمره: <grade/>.",
+        "no_grade": "هنوز ندارد"
+      },
+      "community": {
+        "name": "به گفتگو بپیوندید",
+        "description": "یادگیرندگانی را که هنوز در انجمن پستی نگذاشته‌اند دعوت می‌کند",
+        "label": "بدون پست در انجمن",
+        "text": "از پرسش‌ها استقبال می‌کنیم: یک گفتگو در انجمن شروع کنید، <name/>."
+      },
+      "visitors": {
+        "name": "درخواست ورود",
+        "description": "فقط به افرادی که بدون حساب مرور می‌کنند نشان داده می‌شود",
+        "label": "بازدیدکنندگان واردنشده",
+        "text": "برای ذخیره پیشرفت و باز شدن همه درس‌ها وارد شوید."
+      },
+      "buddy": {
+        "name": "معرفی همیار",
+        "description": "یک فیلد خالی: نام همیار را هنگام درج تایپ می‌کنید",
+        "text": "همیار شما در این هفته <buddy/> است. در کانال تیم سلام کنید!"
+      }
     }
   },
   "analytics": {
@@ -17492,7 +17931,11 @@
       "upload_failed_status": "آپلود ناموفق بود: {{status}}",
       "suggestion_failed_status": "پیشنهاد ناموفق بود: {{status}}",
       "creation_failed_status": "ایجاد ناموفق بود: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} فایل نادیده گرفته شد:",
+    "files_skipped_other": "{{count}} فایل نادیده گرفته شد:",
+    "file_too_large": "{{name}}: از حد {{max}} گیگابایت بیشتر است",
+    "total_too_large": "{{name}}: مجموع را از حد {{max}} گیگابایت بیشتر می‌کند"
   },
   "onboarding": {
     "getting_started": "شروع",
@@ -17832,7 +18275,8 @@
       "toast_add_error": "افزودن گروه کاربری امکان‌پذیر نبود",
       "toast_remove_error": "حذف گروه کاربری امکان‌پذیر نبود",
       "trigger_paid_title": "دسترسی: فقط خریداران",
-      "trigger_free_preview_title": "دسترسی: پیش‌نمایش رایگان"
+      "trigger_free_preview_title": "دسترسی: پیش‌نمایش رایگان",
+      "access_for": "دسترسی برای {{name}}"
     },
     "accessDenied": "دسترسی به این دوره امکان‌پذیر نیست",
     "backToCourses": "بازگشت به دوره‌ها",
@@ -18314,162 +18758,188 @@
       "confirm": "لغو طرح"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "طرح فعلی",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "پس از دوره آزمایشی",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "قرارداد سالانه",
+      "billed_yearly": "{{amount}} صورتحساب سالانه",
+      "billed_monthly": "صورتحساب ماهانه",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "شامل نمی‌شود",
+      "compare_heading": "مقایسه همه ویژگی‌ها",
+      "compare_subtitle": "همه طرح‌های پولی شامل اعضا و دوره‌های نامحدود، کارمزد ۰٪ پلتفرم، Atlas AI و درون‌ریزی دوره هستند.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "نمایش همه ویژگی‌ها",
+      "show_fewer": "نمایش ویژگی‌های کمتر",
+      "generic_error": "مشکلی پیش آمد. لطفاً دوباره تلاش کنید.",
+      "billing_period": "دوره صورتحساب",
+      "title_switch": "طرح خود را تغییر دهید",
+      "title_upgrade": "طرح مناسب را انتخاب کنید",
+      "subtitle_switch": "ارتقا از امروز آغاز می‌شود و به‌نسبت محاسبه می‌شود. تنزل طرح با پایان دوره فعلی آغاز می‌شود.",
+      "subtitle_upgrade": "دوره‌ها، کلاس‌های زنده، Atlas AI، پرداخت و تحلیل‌ها در یک جا. هر زمان خواستید لغو کنید.",
+      "on_trial_of": "دوره آزمایشی رایگان",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "ارتقا به {{plan}}",
+      "downgrade_to": "تنزل به {{plan}}",
+      "when_checkout_title": "بلافاصله پس از پرداخت آغاز می‌شود",
+      "when_checkout_desc": "اطلاعات پرداخت خود را در Stripe وارد می‌کنید. طرح جدید به‌محض انجام پرداخت فعال می‌شود.",
+      "when_today_title": "از امروز آغاز می‌شود",
+      "when_period_end_title": "از {{date}}، با پایان دوره فعلی، آغاز می‌شود",
+      "when_period_end_title_unknown": "با پایان دوره فعلی آغاز می‌شود",
+      "new_plan": "طرح جدید",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "انتقال به Free",
+      "confirm_title_upgrade": "ارتقا به {{plan}}",
+      "confirm_title_downgrade": "تغییر به {{plan}}",
+      "confirm_subtitle": "تغییرات را بررسی کنید و سپس تأیید کنید.",
+      "you_gain": "آنچه با {{plan}} به دست می‌آورید",
+      "you_lose": "آنچه از {{plan}} از دست می‌دهید",
+      "show_less": "نمایش کمتر",
+      "and_more_one": "و {{count}} مورد دیگر",
+      "and_more_other": "و {{count}} مورد دیگر",
+      "what_changes_free": "تغییرات در طرح Free",
+      "nothing_deleted": "چیزی حذف نمی‌شود. هر زمان دوباره ارتقا دهید، همه چیز برمی‌گردد.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "طرح {{plan}}",
+      "change_vs_now": "تغییر نسبت به امروز",
+      "percent_off": "{{pct}}٪ تخفیف",
+      "amount_off": "{{amount}} تخفیف",
+      "after_change": "پس از تغییر",
+      "per_year": "در سال",
+      "per_month_long": "در ماه",
+      "before_discount": "پیش از تخفیف",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "اعضا و مدیران نامحدود",
+        "members_unlimited": "اعضای نامحدود",
+        "members_up_to_one": "تا {{formatted}} عضو",
+        "members_up_to_other": "تا {{formatted}} عضو",
+        "admin_chip_one": "{{formatted}} صندلی مدیر",
+        "admin_chip_other": "{{formatted}} صندلی مدیر",
+        "credits_month": "{{formatted}} اعتبار هوش مصنوعی در ماه",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI و ترجمه دوره",
+          "payments": "پرداخت با کارمزد ۰٪ پلتفرم",
+          "drip": "انتشار تدریجی محتوا و کدهای تخفیف",
+          "communities": "انجمن‌ها و پادکست‌ها",
+          "app": "اپلیکیشن iOS و Android",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "دامنه سفارشی",
+          "cert_paths": "گواهینامه‌ها و مسیرهای یادگیری",
+          "plays": "Plays با روزهای پیاپی و نشان‌ها",
+          "api": "API، MCP و وب‌هوک‌ها",
+          "support": "پشتیبانی با اولویت"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "فروش به شرکت‌ها (صندلی B2B)",
+          "training": "آموزش الزامی و گزارش‌های مدیران",
+          "live": "جلسه‌های زنده همراه با ضبط",
+          "identity": "SSO، SCIM، LTI و SCORM",
+          "audit": "گزارش‌های ممیزی"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "چند مرکز و سازمان",
+          "one_app": "یک اپلیکیشن موبایل برای همه مراکز",
+          "console": "یک کنسول برای همه مراکز",
+          "dedicated": "اختصاصی یا میزبانی روی سرور خودتان",
+          "sla": "SLA و مدیر حساب"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "امکانات پایه را بدون تعهد امتحان کنید.",
+        "standard": "دوره بفروشید و یک انجمن را رشد دهید.",
+        "pro": "آکادمی خودتان را با برند خودتان اداره کنید.",
+        "business": "به شرکت‌ها و تیم‌ها آموزش دهید.",
+        "enterprise": "همه مدرسه‌ها را از یک جا اداره کنید."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "آموزش و فروش",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "برند و یکپارچه‌سازی‌ها",
+        "g_teams": "تیم‌ها، گزارش‌گیری و انطباق",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "اعضای نامحدود",
+        "admin_seats": "صندلی‌های مدیر",
+        "ai_credits": "اعتبار هوش مصنوعی در ماه",
+        "courses": "دوره‌های نامحدود",
+        "payments": "پرداخت با کارمزد ۰٪ پلتفرم",
+        "discounts": "کدهای تخفیف",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "فروش به شرکت‌ها (صندلی B2B)",
+        "drip": "انتشار تدریجی محتوا",
+        "import": "درون‌ریزی از LMSهای دیگر",
+        "paths": "مسیرهای یادگیری",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays با روزهای پیاپی و نشان‌ها",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "جلسه‌های زنده همراه با ضبط",
+        "communities": "انجمن‌ها و پادکست‌ها",
+        "messaging": "پیام‌رسانی و عامل‌های هوش مصنوعی",
+        "mobile_app": "اپلیکیشن iOS و Android برای یادگیرندگان",
+        "atlas": "Atlas AI (گفتگو، دوره‌ساز، ویرایشگر)",
+        "ai_builder": "سازنده آزمون، تکلیف و سناریو با هوش مصنوعی",
+        "captions": "زیرنویس هوش مصنوعی به هر زبان",
+        "translation": "ترجمه دوره و SEO بومی‌سازی‌شده",
+        "scheduled_agents": "عامل‌های زمان‌بندی‌شده Atlas",
+        "domain": "دامنه سفارشی",
+        "api": "API و MCP",
+        "webhooks": "وب‌هوک‌ها و Zapier",
+        "emails": "ایمیل‌های سیستمی با برند شما",
+        "hubs": "چند مرکز و سازمان",
+        "one_app": "یک اپلیکیشن موبایل برای همه مراکز شما",
+        "console": "یک کنسول برای مدیریت همه مراکز",
+        "two_factor": "احراز هویت دو مرحله‌ای",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "تحلیل‌های پیشرفته و خروجی‌ها",
+        "training": "داشبورد آموزش الزامی و انطباق",
+        "manager_reports": "گزارش‌های مدیران و درون‌ریزی نمودار سازمانی",
+        "roles": "نقش‌های سفارشی",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
-        "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
+        "scim": "تأمین حساب کاربران با SCIM",
+        "lti": "LTI 1.3 (Canvas، Moodle، Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "گزارش‌های ممیزی",
+        "history": "تاریخچه تحلیل‌ها",
+        "history_years_one": "{{count}} سال",
+        "history_years_other": "{{count}} سال",
+        "self_hosted": "گزینه میزبانی روی سرور خودتان",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "اولویت + تماس راه‌اندازی",
+        "support_sla": "SLA + مدیر حساب"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "اتصال اشتراک انجام نشد. یک دقیقه دیگر دوباره تلاش کنید.",
+      "create_failed": "ایجاد سازمان انجام نشد. نام دیگری را امتحان کنید.",
+      "title": "راه‌اندازی LearnHouse را تمام کنید",
+      "signin_body": "اشتراک AWS شما آماده است. وارد شوید یا یک حساب LearnHouse بسازید، سپس سازمانی را که هزینه‌اش را می‌پردازد انتخاب کنید.",
+      "sign_in": "ورود",
+      "create_account": "ایجاد حساب",
+      "done_title": "همه چیز آماده است",
+      "done_body": "{{org}} در طرح {{plan}} است و صورتحساب آن از طریق AWS Marketplace صادر می‌شود.",
+      "your_plan": "پولی",
+      "open_org": "باز کردن {{org}}",
+      "none_title": "اشتراک AWS برای راه‌اندازی وجود ندارد",
+      "unavailable": "AWS Marketplace اکنون در دسترس نیست. یک دقیقه دیگر دوباره تلاش کنید.",
+      "none_body": "LearnHouse را از صفحه اشتراک‌های AWS Marketplace خود (\"Set up your account\") باز کنید تا به همین‌جا برگردید. لینک تا ۲۴ ساعت معتبر است.",
+      "help": "کمک لازم دارید؟ به {{email}} پیام دهید.",
+      "pick_title": "سازمان را انتخاب کنید",
+      "pick_body_plan": "اشتراک AWS شما (حساب منتهی به {{hint}}) هزینه طرح {{plan}} را می‌پردازد. سازمانی را که این طرح به آن اعمال می‌شود انتخاب کنید.",
+      "pick_body_pending": "AWS هنوز در حال تأیید اشتراک شماست (حساب منتهی به {{hint}}). این کار معمولاً یک دقیقه طول می‌کشد: کمی صبر کنید و سپس سازمان را انتخاب کنید.",
+      "use_org": "استفاده از این",
+      "or_create": "یا یک سازمان جدید بسازید",
+      "create": "برای سازمان خود نام بگذارید",
+      "name_placeholder": "Acme Academy",
+      "create_button": "ایجاد",
+      "err_invalid": "آن لینک AWS منقضی شده است. LearnHouse را دوباره از صفحه اشتراک‌های AWS Marketplace خود باز کنید.",
+      "err_missing": "این صفحه به لینکی از AWS Marketplace نیاز دارد."
     }
   },
   "hub_new": {
@@ -20290,7 +20760,10 @@
         "name": "نام",
         "name_placeholder": "تمدیدهای سازمانی",
         "poc_ending": "POC در ۷ روز تمام می‌شود",
-        "inactive": "بیش از ۳۰ روز غیرفعال"
+        "inactive": "بیش از ۳۰ روز غیرفعال",
+        "favorites": "موارد دلخواه",
+        "b2b": "B2B",
+        "personal": "ایمیل شخصی"
       },
       "filters": {
         "plan": "طرح",
@@ -20310,7 +20783,12 @@
         "created": "ایجاد",
         "email_domain": "دامنه ایمیل",
         "has_payments": "پرداخت‌ها فعال است",
-        "ai_credits_left": "حداکثر اعتبار هوش مصنوعی باقی‌مانده"
+        "ai_credits_left": "حداکثر اعتبار هوش مصنوعی باقی‌مانده",
+        "email_type": "نوع ایمیل",
+        "active_within": "فعال در بازه",
+        "has_owner": "دارای مالک حساب",
+        "followed_by_me": "دنبال‌شده توسط من",
+        "has_logo": "دارای نشان‌واره"
       },
       "sort": {
         "created_desc": "جدیدترین",
@@ -20355,9 +20833,22 @@
         "removed_one": "{{tag}} از {{count}} سازمان حذف شد",
         "removed_other": "{{tag}} از {{count}} سازمان حذف شد",
         "failed_one": "به‌روزرسانی {{count}} سازمان انجام نشد",
-        "failed_other": "به‌روزرسانی {{count}} سازمان انجام نشد"
+        "failed_other": "به‌روزرسانی {{count}} سازمان انجام نشد",
+        "copy_emails": "کپی ایمیل‌ها",
+        "no_emails": "هیچ‌کدام از سازمان‌های انتخاب‌شده ایمیل ندارند",
+        "emails_copied_one": "{{count}} ایمیل کپی شد",
+        "emails_copied_other": "{{count}} ایمیل کپی شد"
       },
-      "untitled": "سازمان بدون عنوان #{{id}}"
+      "untitled": "سازمان بدون عنوان #{{id}}",
+      "email_type": {
+        "business": "شرکت (B2B)",
+        "personal": "شخصی (Gmail، Yahoo…)",
+        "education": "مدرسه یا دانشگاه",
+        "none": "بدون ایمیل"
+      },
+      "filter_domain": "نمایش سازمان‌های دارای ایمیل {{domain}}",
+      "per_page": "{{n}} در هر صفحه",
+      "per_page_label": "سازمان در هر صفحه"
     },
     "org": {
       "sections": "بخش‌های سازمان",
@@ -20593,7 +21084,8 @@
         "kind_platform": "تیم پلتفرم",
         "kind_org": "درون سازمان",
         "empty_title": "در این بازه چیزی نیست",
-        "empty_desc": "بازه تاریخی دیگری را امتحان کنید یا انواع بیشتری را روشن کنید."
+        "empty_desc": "بازه تاریخی دیگری را امتحان کنید یا انواع بیشتری را روشن کنید.",
+        "search": "جستجو در خط زمانی…"
       },
       "email": {
         "cta": "ایمیل به مدیران",
@@ -20970,7 +21462,11 @@
         "test_org_score": "امتیاز اسپم، فرمول قدیمی",
         "looks_fake_signup": "احتمالاً ثبت‌نام اسپم (مدیران یک‌بارمصرف، یا ایمیل شخصی + نام آزمایشی)",
         "spam_score": "امتیاز اسپم (0-100)",
-        "spam_score_level": "سطح امتیاز اسپم"
+        "spam_score_level": "سطح امتیاز اسپم",
+        "admin_email_work_domain": "یک مدیر از ایمیل کاری استفاده می‌کند",
+        "paying_customer": "مشتری پرداخت‌کننده",
+        "on_free_trial": "در دوره آزمایشی بدون کارت",
+        "had_plan_change": "طرح تاکنون تغییر کرده است"
       },
       "actions": {
         "add_tag": "افزودن برچسب",
@@ -20987,7 +21483,8 @@
         "follow_org": "دنبال کردن سازمان",
         "assign_account_owner": "تعیین مالک حساب",
         "schedule_org_deletion": "زمان‌بندی حذف (محافظت‌شده)",
-        "create_task": "ساخت وظیفه"
+        "create_task": "ساخت وظیفه",
+        "purge_lazy_org": "همین حالا سازمان غیرفعال و کاربرانش حذف شوند"
       },
       "params": {
         "tag": "برچسب",
@@ -21164,7 +21661,9 @@
         "days_since_admin_last_login": "تعداد روزهای گذشته از آخرین ورود هر مدیر. اگر هیچ مدیری پس از ثبت‌نام دوباره وارد نشده باشد، از جدیدترین حساب مدیر یا زمان ساخت سازمان حساب می‌شود، هر کدام که دیرتر باشد.",
         "spam_score": "چقدر احتمال دارد سازمان یک ثبت‌نام اسپم، جعلی یا استفاده‌نشده باشد؛ بالاتر یعنی محتمل‌تر. نشانه‌های اسپم امتیاز اضافه می‌کنند و استفاده واقعی (طرح پولی، پرداخت‌ها، دوره منتشرشده، دامنه اختصاصی، اعضا، فعالیت اخیر) امتیاز کم می‌کند. کم زیر 50، متوسط 50-79، زیاد 80+.",
         "spam_score_level": "کم: امتیاز اسپم زیر 50. متوسط: 50-79. زیاد: 80 یا بیشتر."
-      }
+      },
+      "run_in_progress": "این اجرا هنوز در پس‌زمینه ادامه دارد. پس از پایان، نتایج اینجا نمایش داده می‌شوند.",
+      "results_capped_n": "در هر اجرا فقط {{max}} نتیجه اول نگه داشته می‌شود."
     },
     "team": {
       "title": "تیم",
@@ -21394,7 +21893,8 @@
       "share_with_team": "اشتراک با تیم",
       "save_failed": "ذخیره نما ممکن نشد.",
       "delete_failed": "حذف نما ممکن نشد.",
-      "this_browser": "این مرورگر"
+      "this_browser": "این مرورگر",
+      "find_filter": "یافتن فیلتر…"
     },
     "audit": {
       "title": "فعالیت",
@@ -21465,7 +21965,7 @@
         "request": "درخواست",
         "endpoint": "نقطه پایانی",
         "request_id": "شناسه درخواست",
-        "user_agent": "User agent",
+        "user_agent": "عامل کاربر",
         "details": "جزئیات",
         "target": "هدف"
       },
@@ -22888,6 +23388,204 @@
       },
       "expires_in_one": "{{count}} روز دیگر منقضی می‌شود",
       "expires_in_other": "{{count}} روز دیگر منقضی می‌شود"
+    },
+    "favorites": {
+      "add_named": "افزودن {{name}} به موارد دلخواه",
+      "remove_named": "حذف {{name}} از موارد دلخواه",
+      "title": "موارد دلخواه",
+      "only": "موارد دلخواه من",
+      "add": "افزودن به موارد دلخواه",
+      "remove": "حذف از موارد دلخواه"
+    },
+    "people": {
+      "actions_for": "اقدامات برای {{name}}",
+      "open_profile": "باز کردن نمایه",
+      "copy_email": "کپی ایمیل",
+      "write_email": "ارسال ایمیل",
+      "change_role": "تغییر نقش",
+      "remove_from_org": "حذف از سازمان",
+      "remove": "حذف",
+      "remove_one_title": "{{name}} از {{org}} حذف شود؟",
+      "remove_many_title_one": "{{count}} نفر از {{org}} حذف شود؟",
+      "remove_many_title_other": "{{count}} نفر از {{org}} حذف شوند؟",
+      "remove_desc": "آن‌ها بلافاصله دسترسی به این سازمان را از دست می‌دهند. حساب و سازمان‌های دیگرشان دست‌نخورده می‌ماند و می‌توان دوباره دعوتشان کرد.",
+      "removed_one": "{{count}} نفر حذف شد",
+      "removed_other": "{{count}} نفر حذف شدند",
+      "remove_failed": "حذف انجام نشد",
+      "reason": "دلیل",
+      "reason_placeholder": "در گزارش فعالیت نگه داشته می‌شود",
+      "custom_role": "سفارشی",
+      "role_title": "تغییر نقش {{name}}",
+      "role_desc": "بلافاصله اعمال می‌شود. یک سازمان همیشه دست‌کم یک مدیر دارد.",
+      "role_limited": "برای دادن برخی نقش‌ها به دسترسی کامل جانشینی نیاز است.",
+      "role_saved": "{{name}} اکنون {{role}} است",
+      "role_failed": "تغییر نقش انجام نشد",
+      "invite": "دعوت افراد",
+      "invite_title": "دعوت افراد به {{org}}",
+      "invite_desc": "هر نشانی یک دعوت‌نامه با ایمیل دریافت می‌کند. محدودیت اعضای طرح اعمال می‌شود.",
+      "invite_send": "ارسال دعوت‌نامه‌ها",
+      "invite_failed": "ارسال دعوت‌نامه‌ها انجام نشد",
+      "emails": "نشانی‌های ایمیل",
+      "emails_hint": "با ویرگول یا خط جدید جدا کنید",
+      "message": "پیام",
+      "invited_one": "{{count}} دعوت‌نامه ارسال شد",
+      "invited_other": "{{count}} دعوت‌نامه ارسال شد",
+      "not_invited_one": "{{count}} نشانی دعوت نشد.",
+      "not_invited_other": "{{count}} نشانی دعوت نشدند.",
+      "invite_status": {
+        "email_failed": "ارسال ایمیل ممکن نشد.",
+        "invalid_email": "نشانی معتبر نیست.",
+        "already_member": "از قبل عضو است."
+      },
+      "email_verified": "ایمیل تأیید شده",
+      "signed_in": "وارد شده",
+      "not_signed_in_for": "بدون ورود به مدت",
+      "last_login": "آخرین ورود",
+      "sort": {
+        "last_login_desc": "آخرین ورود",
+        "joined_desc": "جدیدترین اعضا",
+        "joined_asc": "قدیمی‌ترین اعضا",
+        "username_asc": "نام کاربری A–Z",
+        "role_asc": "نقش"
+      },
+      "never": "هرگز",
+      "stand_in": "پشتیبانی",
+      "stand_in_hint": "حسابی که کارکنان در این سازمان با آن عمل می‌کنند"
+    },
+    "feature_grants": {
+      "revoke": "حذف",
+      "title": "ویژگی‌های فراتر از طرح",
+      "desc": "ویژگی‌های تکی را برای این سازمان بدون تغییر طرح آن باز کنید. اعطاها با تغییر طرح باقی می‌مانند تا زمانی که آن‌ها را حذف کنید یا به پایان برسند، و هر تغییر ثبت می‌شود.",
+      "readonly": "ویژگی‌هایی که افزون بر طرح برای این سازمان باز شده‌اند. تغییر آن‌ها به مجوز طرح نیاز دارد.",
+      "saas_only": "اعطای ویژگی فقط در LearnHouse Cloud در دسترس است.",
+      "legacy_config": "این سازمان هنوز از قالب پیکربندی قدیمی استفاده می‌کند، پس نمی‌توان ویژگی اعطا کرد. ابتدا پیکربندی آن را منتقل کنید.",
+      "filter_outside": "خارج از طرح",
+      "filter_granted": "اعطاشده ({{count}})",
+      "filter_all": "همه",
+      "none_granted": "هیچ ویژگی‌ای فراتر از طرح اعطا نشده است.",
+      "status_granted": "اعطاشده",
+      "status_expired": "اعطا پایان یافته",
+      "plan_needed": "طرح {{plan}}",
+      "off_by_org": "خاموش‌شده توسط سازمان",
+      "off_by_platform": "خاموش‌شده با کلید کارکنان",
+      "until": "تا {{date}}",
+      "ended_on": "در {{date}} پایان یافت",
+      "no_end": "بدون تاریخ پایان",
+      "by": "اعطاشده توسط {{name}} در {{date}}",
+      "grant": "اعطا",
+      "regrant": "اعطای دوباره",
+      "edit": "ویرایش",
+      "save": "ذخیره",
+      "grant_title": "اعطای {{feature}}",
+      "edit_title": "ویرایش اعطای {{feature}}",
+      "revoke_title": "{{feature}} حذف شود؟",
+      "grant_desc": "{{name}} ویژگی {{feature}} را در طرح {{plan}} خود دریافت می‌کند. طرح و قیمت آن تغییر نمی‌کند.",
+      "grant_in_plan": "طرح {{plan}} از قبل شامل {{feature}} است. اعطا باعث می‌شود اگر طرح بعداً تنزل کند، این ویژگی برای {{name}} بماند.",
+      "revoke_desc": "{{name}} بلافاصله {{feature}} را از دست می‌دهد، چون طرحش شامل آن نیست. داده‌های آن حفظ می‌شود.",
+      "revoke_in_plan": "{{name}} از طریق طرح خود {{feature}} را نگه می‌دارد، اما اگر طرح بعداً تنزل کند آن را از دست می‌دهد.",
+      "until_label": "تاریخ پایان (اختیاری)",
+      "until_hint": "ویژگی تا پایان تاریخ پایان روشن می‌ماند. برای نگه داشتن تا زمان حذف، خالی بگذارید.",
+      "note_label": "یادداشت (اختیاری)",
+      "note_placeholder": "دلیل، مثلاً قرارداد، طرح آزمایشی، شریک",
+      "bad_date": "تاریخ پایانی در آینده انتخاب کنید.",
+      "granted_toast": "{{feature}} اعطا شد",
+      "updated": "اعطای {{feature}} به‌روزرسانی شد",
+      "revoked_toast": "اعطای {{feature}} حذف شد",
+      "failed": "ذخیره اعطا انجام نشد ({{status}})",
+      "features": {
+        "analytics": "تحلیل‌ها",
+        "collaboration": "همکاری زنده",
+        "contributions": "مشارکت در دوره",
+        "communities": "انجمن‌ها",
+        "peer_review": "بازبینی همتا",
+        "drip": "انتشار تدریجی محتوا",
+        "payments": "پرداخت‌ها",
+        "podcasts": "پادکست‌ها",
+        "seo": "تنظیمات SEO",
+        "usergroups": "گروه‌های کاربری",
+        "newsletter": "خبرنامه‌ها",
+        "api": "دسترسی API",
+        "webhooks": "وب‌هوک‌ها",
+        "affiliates": "برنامه همکاری در فروش",
+        "boards": "بردها",
+        "certifications": "گواهینامه‌ها",
+        "paths": "مسیرهای یادگیری",
+        "custom_domains": "دامنه‌های سفارشی",
+        "playgrounds": "زمین‌های بازی",
+        "roles": "نقش‌های سفارشی",
+        "versioning": "تاریخچه نسخه‌ها",
+        "analytics_advanced": "تحلیل‌های پیشرفته",
+        "usergroups_advanced": "گروه‌های کاربری پیشرفته",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "زیرنویس هوش مصنوعی",
+        "live_sessions": "جلسه‌های زنده",
+        "audit_logs": "گزارش‌های ممیزی",
+        "scorm": "SCORM",
+        "sso": "ورود یکپارچه (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "تأمین حساب با SCIM",
+        "required_training": "آموزش الزامی",
+        "company_seats": "صندلی‌های شرکتی",
+        "scheduled_agents": "عامل‌های زمان‌بندی‌شده Atlas",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "کپی",
+      "copied": "کپی شد",
+      "add_credits": "افزودن اعتبار خریداری‌شده",
+      "find_feature": "یافتن ویژگی…",
+      "enable_all_one": "روشن کردن {{count}} مورد غیرفعال",
+      "enable_all_other": "روشن کردن هر {{count}} مورد غیرفعال",
+      "search_notes": "جستجوی یادداشت‌ها…",
+      "all_kinds": "همه یادداشت‌ها",
+      "copy_note": "کپی یادداشت",
+      "copy_summary": "کپی خلاصه",
+      "summary_copied": "خلاصه کپی شد",
+      "open_home": "باز کردن صفحه اصلی",
+      "open_sign_in": "باز کردن صفحه ورود",
+      "copy_theme": "کپی پوسته",
+      "theme_copied": "پوسته به‌صورت JSON کپی شد",
+      "jump_to": "پرش به یک بخش",
+      "download_json": "دانلود",
+      "used_tags": "در حال استفاده:",
+      "identifiers": "شناسه‌ها",
+      "identifiers_desc": "برای تیکت‌های پشتیبانی، گزارش‌ها و API.",
+      "org_id": "شناسه سازمان",
+      "org_uuid": "UUID",
+      "address": "نشانی",
+      "open_course": "باز کردن دوره",
+      "open_editor": "باز کردن در ویرایشگر",
+      "course_saved": "دوره به‌روزرسانی شد",
+      "course_sort": {
+        "created_desc": "جدیدترین‌ها",
+        "created_asc": "قدیمی‌ترین‌ها",
+        "updated_desc": "اخیراً به‌روزرسانی‌شده",
+        "name_asc": "نام A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "انتشار",
+          "title": "{{name}} منتشر شود؟",
+          "desc": "یادگیرندگانی که می‌توانند دوره را ببینند آن را در فهرست دوره‌ها پیدا می‌کنند."
+        },
+        "published_off": {
+          "cta": "لغو انتشار",
+          "title": "انتشار {{name}} لغو شود؟",
+          "desc": "یادگیرندگان دیگر دوره را نمی‌بینند. پیشرفتشان حفظ می‌شود."
+        },
+        "public_on": {
+          "cta": "عمومی کردن",
+          "title": "{{name}} عمومی شود؟",
+          "desc": "پس از انتشار، هر کسی که لینک را داشته باشد می‌تواند دوره را باز کند."
+        },
+        "public_off": {
+          "cta": "خصوصی کردن",
+          "title": "{{name}} خصوصی شود؟",
+          "desc": "فقط افراد واردشده‌ای که دسترسی دارند می‌توانند دوره را باز کنند."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22904,14 +23602,25 @@
       "log_back_in": "ورود دوباره",
       "signing_out": "در حال خروج…",
       "report": "گزارش این مشکل",
-      "contact_support": "تماس با پشتیبانی"
+      "contact_support": "تماس با پشتیبانی",
+      "go_back": "بازگشت"
     },
     "org_not_found": {
       "title": "وارد سازمان خود شوید",
       "description": "برای ادامه به صفحهٔ ورود، نام سازمان خود را وارد کنید.",
-      "placeholder": "your-organization",
+      "placeholder": "سازمان-شما",
       "redirecting": "در حال انتقال...",
       "help": "نام سازمان خود را نمی‌دانید؟ با مدیر خود تماس بگیرید."
+    },
+    "feedback": {
+      "title": "بگویید چه اتفاقی افتاد",
+      "subtitle": "گزارش شما مستقیماً به تیم ما می‌رسد تا مشکل را برطرف کنیم.",
+      "question": "وقتی این اتفاق افتاد، مشغول چه کاری بودید؟",
+      "send": "ارسال گزارش"
+    },
+    "not_found_page": {
+      "title": "این صفحه وجود ندارد",
+      "description": "ممکن است لینک خراب باشد یا صفحه جابه‌جا یا حذف شده باشد. غلط‌های تایپی نشانی را بررسی کنید یا از جایی آشنا ادامه دهید."
     }
   },
   "modal": {
@@ -22919,7 +23628,8 @@
     "close_dialog": "بستن گفتگو"
   },
   "org": {
-    "inactive": "این سازمان دیگر فعال نیست"
+    "inactive": "این سازمان دیگر فعال نیست",
+    "inactive_description": "این فضای کاری غیرفعال شده است. اگر فکر می‌کنید اشتباهی رخ داده، با مالک سازمان یا تیم پشتیبانی ما تماس بگیرید."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -23157,7 +23867,7 @@
         "disconnect_short": "قطع اتصال",
         "calendar_invites": "دعوت‌نامه‌های تقویم",
         "reminders_title": "یادآورها",
-        "client_secret": "Client secret",
+        "client_secret": "رمز کلاینت",
         "make_default": "تنظیم به‌عنوان پیش‌فرض",
         "use_own_app": "استفاده از برنامه خودتان",
         "client_id": "Client ID",
@@ -24385,7 +25095,73 @@
     "will_reply": "{{name}} پاسخ خواهد داد",
     "writing": "در حال نوشتن…",
     "you": "شما",
-    "you_lower": "شما"
+    "you_lower": "شما",
+    "today": "امروز",
+    "clear_options": {
+      "today": "امروز",
+      "minutes_30": "۳۰ دقیقه",
+      "hour_1": "۱ ساعت",
+      "hours_4": "۴ ساعت",
+      "never": "پاک نشود"
+    },
+    "yesterday": "دیروز",
+    "this_message": "این پیام",
+    "send_failed": "ارسال انجام نشد",
+    "edit_failed": "ویرایش انجام نشد",
+    "delete_failed": "حذف انجام نشد",
+    "reminder_failed": "تنظیم یادآوری انجام نشد",
+    "agent_no_answer": "عامل نتوانست پاسخ دهد.",
+    "close_named": "بستن {{title}}",
+    "someone_shared": "{{who}}، {{name}} را به اشتراک گذاشت",
+    "unread_label_one": "{{title}}، {{count}} خوانده‌نشده",
+    "unread_label_other": "{{title}}، {{count}} خوانده‌نشده",
+    "status_presets": {
+      "studying": "در حال مطالعه",
+      "lunch": "ناهار",
+      "focusing": "در حال تمرکز",
+      "sick": "مرخصی استعلاجی",
+      "vacation": "تعطیلات"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "خودکار",
+        "hint": "تا وقتی پیام‌ها باز است آنلاین"
+      },
+      "away": {
+        "label": "دور از دسترس",
+        "hint": "شما را دور از دسترس نشان می‌دهد"
+      },
+      "dnd": {
+        "label": "مزاحم نشوید",
+        "hint": "بدون صدا و هشدار دسکتاپ"
+      },
+      "invisible": {
+        "label": "نامرئی",
+        "hint": "برای همه آفلاین به نظر برسید"
+      }
+    },
+    "presence": {
+      "away": "دور از دسترس",
+      "dnd": "مزاحم نشوید",
+      "online": "آنلاین",
+      "last_seen": "آخرین بازدید {{when}}"
+    },
+    "email_modes": {
+      "all": "همه پیام‌ها",
+      "direct": "مستقیم و اشاره‌ها",
+      "off": "خاموش"
+    },
+    "blocks": {
+      "quiz": "آزمون",
+      "flashcards": "فلش‌کارت‌ها",
+      "steps": "گام‌ها",
+      "course": "دوره",
+      "chart": "نمودار",
+      "mindmap": "نقشه ذهنی",
+      "timeline": "خط زمانی",
+      "exercise": "تمرین",
+      "reminder": "یادآوری تنظیم شد"
+    }
   },
   "oauth_approve": {
     "action": "آنچه می‌خواهد انجام دهد",
@@ -24432,7 +25208,13 @@
     "signed_in_as": "وارد شده با {{user}}",
     "the_org": "سازمان",
     "title": "{{client}} می‌خواهد به LearnHouse وصل شود",
-    "unverified": "LearnHouse این برنامه را تأیید نکرده است. فقط اگر خودتان این اتصال را شروع کرده‌اید ادامه دهید."
+    "unverified": "LearnHouse این برنامه را تأیید نکرده است. فقط اگر خودتان این اتصال را شروع کرده‌اید ادامه دهید.",
+    "pick_orgs": "سازمان‌ها",
+    "pick_orgs_hint": "یک یا چند مورد را انتخاب کنید. برنامه فقط در سازمان‌های انتخابی شما کار می‌کند.",
+    "all_orgs": "همه سازمان‌ها",
+    "all_orgs_body": "هر سازمانی که عضو آن هستید، از جمله آن‌هایی که بعداً می‌پیوندید.",
+    "limits_many": "برنامه در سازمان‌های انتخابی شما به‌جای شما عمل می‌کند و هرگز نمی‌تواند در هیچ‌کدام بیش از اجازه نقش شما کاری انجام دهد. حذف هر چیزی همیشه ابتدا از شما پرسیده می‌شود.",
+    "access_admin_only": "فقط جایی اعمال می‌شود که مدیر هستید: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "بردها وایت‌بردهای مشترکی هستند که افراد در آن به‌صورت زنده برنامه‌ریزی، طراحی و همکاری می‌کنند. بردهای عمومی اینجا نمایش داده می‌شوند.",
@@ -24586,7 +25368,28 @@
       "funnel": "{{shown}} دیدند · {{answered}} پاسخ دادند",
       "step": "گام",
       "tab_overview": "نمای کلی",
-      "tab_steps": "تحلیل گام‌ها"
+      "tab_steps": "تحلیل گام‌ها",
+      "tab_loop": "حلقه",
+      "loop": {
+        "empty_title": "هنوز دور حلقه‌ای وجود ندارد",
+        "empty_desc": "وقتی یادگیرندگان یک دور حلقه را تمام کنند، می‌بینید تا کجا پیش می‌روند و در هر سطح چگونه عمل می‌کنند.",
+        "runs": "دورها",
+        "avg_answered": "پاسخ در هر دور",
+        "ai_accuracy": "پاسخ درست به پرسش‌های هوش مصنوعی",
+        "best_run": "بیشترین پاسخ درست در یک دور",
+        "best_streak": "بهترین پاسخ‌های پیاپی",
+        "ai_answered": "پرسش‌های هوش مصنوعی پاسخ‌داده‌شده",
+        "level": "سطح",
+        "level_n": "سطح {{level}}",
+        "level_accuracy": "تلاش اول",
+        "ended_here": "پایان‌یافته",
+        "level_funnel": "{{correct}} پاسخ درست از {{answered}} در این سطح",
+        "by_type": "بر اساس نوع پرسش",
+        "answered_n_one": "{{count}} پاسخ",
+        "answered_n_other": "{{count}} پاسخ",
+        "batches_one": "{{count}} مجموعه هوش مصنوعی · حدود {{credits}} اعتبار",
+        "batches_other": "{{count}} مجموعه هوش مصنوعی · حدود {{credits}} اعتبار"
+      }
     },
     "badge_rules": {
       "days": "روز",
@@ -25206,7 +26009,21 @@
       "summary_timed_one": "چالش {{count}} دقیقه‌ای",
       "summary_timed_other": "چالش {{count}} دقیقه‌ای",
       "title": "بازی",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "حالت حلقه",
+      "loop_per": "برای هر ۳ پرسش",
+      "loop_desc": "پس از آخرین گام، هوش مصنوعی به نوشتن پرسش‌های جدید ادامه می‌دهد تا یادگیرنده دور را تمام کند. آن‌ها در امتیاز حساب می‌شوند.",
+      "loop_focus": "تمرکز",
+      "loop_focus_placeholder": "پرسش‌های جدید چه چیزی را پوشش دهند؟ برای پیروی از Play خالی بگذارید.",
+      "loop_start_level": "سطح شروع",
+      "loop_level_hint": "پس از ۳ پاسخ درست پیاپی بالا می‌رود و پس از ۲ خطا پایین می‌آید.",
+      "loop_level_1": "۱ · خیلی آسان",
+      "loop_level_2": "۲ · آسان",
+      "loop_level_3": "۳ · متوسط",
+      "loop_level_4": "۴ · سخت",
+      "loop_level_5": "۵ · خیلی سخت",
+      "loop_max": "حداکثر پرسش‌های هوش مصنوعی در هر دور",
+      "summary_loop": "حلقه"
     },
     "generate": {
       "add_steps_one": "افزودن {{count}} گام",
@@ -25601,7 +26418,33 @@
       "word_count_other": "{{count}} / {{min}} کلمه",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "پاسخ شما"
+      "your_answer": "پاسخ شما",
+      "loop": {
+        "level": "سطح {{level}} از {{max}}",
+        "level_short": "سطح {{level}}",
+        "level_up": "ارتقای سطح! اکنون سطح {{level}}",
+        "answered": "{{correct}} پاسخ درست از {{answered}} پاسخ",
+        "end_run": "پایان دور",
+        "writing": "در حال نوشتن پرسش‌های جدید…",
+        "checking": "در حال بررسی…",
+        "check_failed": "بررسی پاسخ شما ممکن نشد. دوباره تلاش کنید.",
+        "gate_title": "حالت حلقه",
+        "gate_desc": "از اینجا به بعد هوش مصنوعی پرسش‌های جدید می‌نویسد تا یادگیرنده دور را تمام کند. یک مجموعه را امتحان کنید تا ببینید یادگیرندگان چه دریافت می‌کنند.",
+        "gate_try": "امتحان پرسش‌های حلقه",
+        "per_batch": "برای هر ۳ پرسش",
+        "complete_title": "دور کامل شد",
+        "complete_desc": "عملکرد شما در این دور.",
+        "correct": "درست",
+        "level_reached": "سطح رسیده",
+        "personal_best": "بهترین رکورد شخصی",
+        "new_best": "رکورد شخصی جدید!",
+        "no_more": "فعلاً پرسش جدید دیگری نیست.",
+        "needs_sign_in": "برای ادامه با پرسش‌های جدید هوش مصنوعی وارد شوید.",
+        "sign_in": "ورود",
+        "cover_endless": "بی‌پایان",
+        "cover_pace": "با سرعت خودتان",
+        "cover_xp": "۱۰ XP برای هر پاسخ"
+      }
     },
     "pools": {
       "add_selected_one": "افزودن {{count}} گام انتخاب‌شده",
@@ -26282,7 +27125,7 @@
       "media_indexing": "نمایه‌سازی رسانه (پرسش از هوش مصنوعی)",
       "plays_generation": "تولید Plays",
       "plays_step": "گام هوش مصنوعی در Plays (یادگیرندگان)",
-      "plays_copilot": "Plays copilot",
+      "plays_copilot": "دستیار Plays",
       "mcp_tools": "ابزارهای هوش مصنوعی MCP",
       "rag_indexing": "نمایه‌سازی محتوا (پرسش از هوش مصنوعی)",
       "landing_generation": "ساخت صفحهٔ فرود",
@@ -27462,7 +28305,7 @@
       "connection": {
         "title": "نقطهٔ پایانی SCIM",
         "description": "این را در تنظیمات تأمین خودکار ارائه‌دهندهٔ هویت خود جای‌گذاری کنید.",
-        "base_url": "Base URL",
+        "base_url": "نشانی پایه",
         "auth_hint": "احراز هویت: توکن Bearer (HTTP header)، با توکنی از بخش زیر."
       },
       "tokens": {
@@ -27507,11 +28350,11 @@
         "paste": "مقادیری که باید جای‌گذاری شوند",
         "token_hint": "توکن: در بخش اتصال یکی ایجاد کنید و هر جا ارائه‌دهنده توکن Bearer یا کلید محرمانه می‌خواهد جای‌گذاری کنید.",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "نشانی پایه رابط SCIM",
+          "unique_id": "شناسه یکتای کاربران",
+          "auth_mode": "حالت احراز هویت",
+          "tenant_url": "نشانی مستأجر (Tenant URL)",
+          "matching": "ویژگی تطبیق"
         },
         "okta": {
           "name": "Okta",
@@ -27850,7 +28693,9 @@
       "subscribe_success": "از عضویت شما سپاسگزاریم!",
       "view": "مشاهده",
       "placeholder_newsletter_form": "ثبت‌نام‌ها در پیام‌های فرم نگه داشته می‌شوند. برای ارسال آن‌ها به یک خبرنامه، در زبانهٔ محتوا یک خبرنامه انتخاب کنید.",
-      "sign_in": "ورود"
+      "sign_in": "ورود",
+      "email": "ایمیل",
+      "send": "ارسال"
     },
     "review": {
       "atlas_changed": "Atlas این پیش‌نویس را ویرایش کرد ({{count}} تغییر)",
@@ -32552,5 +33397,32 @@
       "voided": "باطل‌شده",
       "load_more": "بارگذاری بیشتر"
     }
+  },
+  "rich_text": {
+    "code": "کد",
+    "link": "لینک",
+    "math": "ریاضی (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "ایموجی‌ها",
+    "search": "جستجوی ایموجی",
+    "none": "ایموجی‌ای پیدا نشد",
+    "tone": "رنگ پوست",
+    "remove": "حذف ایموجی",
+    "recent": "اخیر",
+    "people": "شکلک‌ها و افراد",
+    "nature": "طبیعت",
+    "foods": "غذا",
+    "activity": "فعالیت‌ها",
+    "places": "سفر",
+    "objects": "اشیا",
+    "symbols": "نمادها",
+    "flags": "پرچم‌ها"
+  },
+  "file_validation": {
+    "none": "فایلی انتخاب نشده",
+    "svg": "به دلایل امنیتی فایل‌های SVG مجاز نیستند",
+    "type": "نوع فایل نامعتبر: {{type}}. انواع مجاز: {{allowed}}",
+    "size": "فایل بیش از حد بزرگ است ({{size}} مگابایت). حداکثر اندازه: {{max}} مگابایت"
   }
 }

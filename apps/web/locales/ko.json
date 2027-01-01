@@ -509,7 +509,14 @@
       "community": "이 커뮤니티를 볼 권한이 없습니다.",
       "discussion": "이 토론을 볼 권한이 없습니다.",
       "podcast": "이 팟캐스트를 볼 권한이 없습니다."
-    }
+    },
+    "modified_build": "수정됨",
+    "more_actions": "추가 작업",
+    "resize_panel": "패널 크기 조절",
+    "swedish": "스웨덴어",
+    "danish": "덴마크어",
+    "finnish": "핀란드어",
+    "catalan": "카탈루냐어"
   },
   "banner": {
     "viewing_as_guest": "{{name}}을(를) 게스트로 보고 있습니다.",
@@ -694,7 +701,8 @@
       "invite_required": "이 조직에 참여하려면 초대가 필요합니다.",
       "invite_email_mismatch": "이 초대는 다른 이메일 주소로 전송되었습니다. 수락하려면 해당 주소로 로그인하세요.",
       "invite_email_mismatch_hint": "이 초대는 {{email}}(으)로 전송되었습니다. 수락하려면 해당 Google 계정으로 로그인하세요.",
-      "invite_verify_email": "먼저 이메일 주소를 인증한 다음 이 초대를 다시 여세요."
+      "invite_verify_email": "먼저 이메일 주소를 인증한 다음 이 초대를 다시 여세요.",
+      "invite_set_password": "이 계정의 비밀번호는 조직에서 설정했습니다. \"비밀번호 찾기\"로 직접 비밀번호를 설정한 다음 이 초대를 다시 열어 주세요."
     },
     "sso_errors": {
       "access_denied": "접근이 거부되었습니다. 로그인 요청을 거부했거나 이 애플리케이션에 접근할 권한이 없을 수 있습니다.",
@@ -841,7 +849,10 @@
     "set_new_password": "새 비밀번호 설정",
     "invited_by_email_cta": "이메일로 초대받으셨나요? 그 주소로 가입하세요",
     "use_invite_code_instead": "초대 코드가 있으신가요?",
-    "password_reset_done": "비밀번호가 변경되었습니다."
+    "password_reset_done": "비밀번호가 변경되었습니다.",
+    "too_many_requests": "요청이 너무 많습니다. 잠시 기다린 후 다시 시도해 주세요.",
+    "magic_link_sent": "해당 계정이 있으면 로그인 링크가 곧 발송됩니다.",
+    "server_unreachable": "서버에 연결할 수 없습니다. 다시 시도해 주세요."
   },
   "validation": {
     "required": "필수 항목입니다",
@@ -1267,7 +1278,10 @@
         "chip_marketing": "마케팅",
         "chip_language": "언어",
         "chip_business": "비즈니스",
-        "chip_design": "디자인"
+        "chip_design": "디자인",
+        "new_chapter": "새 챕터",
+        "activity_number": "활동 {{number}}",
+        "new_activity": "새 활동"
       },
       "generated_image_failed": "생성된 이미지를 불러오지 못했습니다"
     },
@@ -1348,7 +1362,12 @@
         "own_window": "이 활동은 별도 창에서 열립니다.",
         "open": "활동 열기"
       }
-    }
+    },
+    "leave_course_title": "이 코스에서 나가시겠습니까?",
+    "leave_course_confirm": "이 코스의 모든 진도가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+    "quit_all_courses_error": "일부 코스에서 나가지 못했습니다. 목록에 남아 있는 코스는 제거되지 않았습니다. 다시 시도해 주세요.",
+    "contributor_application_message": "이 코스에 기여하고 싶습니다.",
+    "share_text": "이 코스를 확인해 보세요: {{name}}"
   },
   "communities": {
     "title": "커뮤니티",
@@ -1709,7 +1728,8 @@
         "length_description": "게시물과 답글의 길이를 적절한 범위로 제한합니다.",
         "rate_limits_description": "도배를 막고 오래된 스레드를 자동으로 닫습니다.",
         "remove_word": "{{word}} 삭제",
-        "restrictions_description": "멤버가 게시할 수 있는 내용을 선택하세요."
+        "restrictions_description": "멤버가 게시할 수 있는 내용을 선택하세요.",
+        "public_limits_hint": "공개 커뮤니티라면 최소 계정 생성 기간과 일일 게시 제한을 설정하는 것이 좋습니다."
       },
       "no_description": "아직 설명이 없습니다",
       "search_placeholder": "커뮤니티 검색…",
@@ -1817,7 +1837,10 @@
       "threads_one": "스레드 {{count}}개",
       "threads_other": "스레드 {{count}}개",
       "newer_discussions": "최신 토론"
-    }
+    },
+    "vote_failed": "투표가 저장되지 않았습니다. 다시 시도해 주세요.",
+    "reaction_failed": "이 토론에 반응을 남기지 못했습니다.",
+    "reaction_names_more_other": "{{names}} 외 {{count}}명"
   },
   "boards": {
     "boards": "보드",
@@ -3711,7 +3734,15 @@
       "custom_unavailable": "사용자 지정 활동 (미리보기를 사용할 수 없음)",
       "unavailable": "이 활동 유형은 미리보기를 사용할 수 없습니다",
       "could_not_load": "활동을 불러올 수 없습니다",
-      "none": "사용 가능한 미리보기가 없습니다"
+      "none": "사용 가능한 미리보기가 없습니다",
+      "open_page": "페이지 열기",
+      "open_to_see": "{{type}} 활동은 여기에서 미리 볼 수 없습니다. 페이지를 열어 확인하세요.",
+      "tasks_other": "작업 {{count}}개",
+      "points_other": "{{count}}점",
+      "panel": "{{name}} 미리보기",
+      "reload": "새로고침",
+      "live_replay": "라이브 세션 다시보기 (열어서 시청)",
+      "live_session": "라이브 세션 (열어서 일정 확인)"
     },
     "embed_activity": {
       "invalid_url": "올바른 http:// 또는 https:// URL을 입력하세요",
@@ -4421,13 +4452,14 @@
       "saved": "썸네일을 저장했습니다",
       "removed": "썸네일을 제거했습니다",
       "failed": "썸네일을 저장하지 못했습니다"
-    }
+    },
+    "share_text": "이 활동을 확인해 보세요: {{name}}"
   },
   "embed": {
     "not_supported_title": "이 활동은 지원되지 않습니다",
     "not_supported_description": "이 유형의 활동은 인증이 필요하며 임베드할 수 없습니다.",
     "visit_activity": "활동 페이지 방문",
-    "powered_by": "Powered by LearnHouse"
+    "powered_by": "LearnHouse 제공"
   },
   "assignments": {
     "submit_assignment": "과제 제출",
@@ -4518,7 +4550,10 @@
     "tasks_count_one": "과제 {{count}}개",
     "ai_graded_badge": "AI 채점됨",
     "ai_graded_hint": "선생님의 AI 어시스턴트가 선생님의 지침에 따라 이 과제를 채점했습니다.",
-    "not_available": "이 과제는 사용할 수 없습니다."
+    "not_available": "이 과제는 사용할 수 없습니다.",
+    "ai_grading_now": "지금 과제를 채점하고 있어요",
+    "ai_grading_now_body": "몇 초 후 점수와 피드백이 여기에 표시돼요. 페이지를 나가도 괜찮아요. 완료되면 알려 드릴게요.",
+    "task_number": "작업 {{number}}"
   },
   "certificate": {
     "certificate": "수료증",
@@ -5380,7 +5415,8 @@
           "not_enabled": "활성화되지 않음",
           "not_enabled_hint": "로그인할 때 인증 앱의 일회용 코드도 요구하여 계정을 보호하세요.",
           "enable": "활성화"
-        }
+        },
+        "update_failed": "비밀번호를 변경하지 못했습니다. 다시 시도해 주세요."
       }
     },
     "sign_out": "로그아웃",
@@ -5460,7 +5496,8 @@
       "sections": "프로필 섹션",
       "share": "공유",
       "view_profile": "프로필 보기",
-      "your_learning": "내 학습"
+      "your_learning": "내 학습",
+      "load_error": "이 프로필을 불러올 수 없습니다. 사용자가 없거나 볼 권한이 없을 수 있습니다."
     }
   },
   "roles": {
@@ -5529,7 +5566,16 @@
       "section_settings": "설정",
       "resize_sidebar": "사이드바 크기 조절",
       "open_account_menu": "계정 메뉴 열기",
-      "trial_caption_other": "{{plan}} 체험 · {{count}}일 남음"
+      "trial_caption_other": "{{plan}} 체험 · {{count}}일 남음",
+      "section_create": "만들기",
+      "section_grow": "성장",
+      "add_to_section": "{{name}}에 추가",
+      "favorites": "즐겨찾기",
+      "favorites_error": "즐겨찾기를 저장할 수 없습니다. 다시 시도해 주세요.",
+      "add_favorite": "{{name}} 즐겨찾기에 추가",
+      "remove_favorite": "{{name}} 즐겨찾기에서 제거",
+      "show_items": "{{name}} 항목 표시",
+      "hide_items": "{{name}} 항목 숨기기"
     },
     "home": {
       "cards": {
@@ -6157,7 +6203,8 @@
             "saving": "관리 설정 저장 중...",
             "save_success": "관리 설정이 저장되었습니다",
             "save_error": "관리 설정 저장에 실패했습니다"
-          }
+          },
+          "max_replies_per_day_label": "24시간 동안 1인당 최대 답글 수"
         },
         "access": {
           "title": "액세스 설정",
@@ -6313,7 +6360,9 @@
           "unpublish_error": "일부 활동 게시 취소에 실패했습니다",
           "partial_error": "{{total}}개 중 {{failed}}개의 활동 업데이트에 실패했습니다",
           "publish_tooltip": "선택 항목 게시",
-          "unpublish_tooltip": "선택 항목 게시 취소"
+          "unpublish_tooltip": "선택 항목 게시 취소",
+          "select_all": "모두 선택",
+          "deselect_all": "모두 선택 해제"
         },
         "chapter_element": {
           "chapter_name_placeholder": "장 이름",
@@ -6361,7 +6410,8 @@
             "file_too_large": "파일이 너무 커서 업로드할 수 없습니다.",
             "upload_failed_http": "업로드에 실패했습니다 (HTTP {{status}})",
             "added_to_atlas": "Atlas 채팅에 추가했습니다",
-            "create_error": "활동을 만들지 못했습니다"
+            "create_error": "활동을 만들지 못했습니다",
+            "delete_error": "활동을 삭제할 수 없습니다"
           },
           "versioning": {
             "version_history": "버전 기록",
@@ -6510,6 +6560,46 @@
           "closes_days": "공개 일수",
           "closes_after": "일 후 (공개 기준)",
           "closes_hint": "다시보기나 라이브 주간 보너스처럼 기간 한정 콘텐츠에 사용하세요."
+        },
+        "summary": {
+          "now": "바로 열림",
+          "start": "시작일에 열림",
+          "delay_enroll_one": "참여하고 {{count}}일 후 열림",
+          "delay_enroll": "참여하고 {{count}}일 후 열림",
+          "delay_start_one": "시작일로부터 {{count}}일 후 열림",
+          "delay_start": "시작일로부터 {{count}}일 후 열림",
+          "date": "{{date}}에 열림",
+          "no_date": "날짜를 선택하세요",
+          "finish": "“{{name}}”을(를) 완료하면 열림",
+          "after_previous": "“{{name}}”을(를) 완료한 후",
+          "requires_one": "다른 챕터 {{count}}개를 완료한 후",
+          "requires": "다른 챕터 {{count}}개를 완료한 후",
+          "closes_one": "{{count}}일 후 닫힘",
+          "closes": "{{count}}일 후 닫힘"
+        },
+        "plan": {
+          "question": "챕터는 언제 열리나요?",
+          "hint": "학습자는 다음에 무엇이 언제 열리는지 항상 볼 수 있습니다.",
+          "all_title": "한 번에 모두",
+          "all_description": "모든 챕터가 처음부터 열려 있습니다.",
+          "steady_title": "매주 하나씩",
+          "steady_description": "또는 며칠 간격으로. 속도는 직접 정하세요.",
+          "finish_title": "완료하는 대로",
+          "finish_description": "이전 챕터를 완료하면 다음 챕터가 열립니다.",
+          "each_title": "챕터별로",
+          "each_description": "챕터마다 날짜나 지연 기간을 설정합니다.",
+          "every": "새 챕터가 열리는 간격",
+          "first": "첫 챕터가 열리는 시점",
+          "first_label": "첫 번째 챕터가 열리는 시점",
+          "course": "코스가 열리는 시점",
+          "on_join": "각 학습자가 참여할 때",
+          "on_date": "모두 같은 날에",
+          "also_wait": "이전 챕터를 완료할 때까지 대기",
+          "list_join": "오늘 참여하는 사람 기준",
+          "list_date": "코스의 모든 사람 기준",
+          "after": "이전 챕터 후",
+          "more": "옵션 더 보기",
+          "show_more": "{{count}}개 더 보기"
         }
       },
       "ai_index": {
@@ -6601,7 +6691,10 @@
           "names_section": "챕터 및 활동 이름",
           "outline_section": "챕터 및 활동",
           "rename_failed": "이름을 변경하지 못했습니다: {{names}}",
-          "rename_hint": "Enter로 확정, Esc로 취소"
+          "rename_hint": "Enter로 확정, Esc로 취소",
+          "empty_chapter": "아직 아무것도 없습니다",
+          "add_description": "설명 추가",
+          "edit_description": "설명 편집"
         },
         "access": {
           "group_count_one": "그룹 {{count}}개",
@@ -7199,7 +7292,8 @@
         "watermark_label": "\"Made with LearnHouse\" 워터마크",
         "watermark_desc": "조직 페이지에 LearnHouse 브랜드 워터마크 표시",
         "watermark_free_plan": "무료 플랜에서는 워터마크가 항상 표시됩니다",
-        "watermark_opt_in": "현재 플랜에서는 숨겨져 있습니다. 켜면 조직 페이지에 배지가 표시됩니다."
+        "watermark_opt_in": "현재 플랜에서는 숨겨져 있습니다. 켜면 조직 페이지에 배지가 표시됩니다.",
+        "watermark_community": "커뮤니티 에디션에서는 워터마크가 항상 표시됩니다"
       },
       "images": {
         "title": "이미지 및 미리보기",
@@ -8284,7 +8378,8 @@
           "roles_admin": "역할 (관리자 API)",
           "newsletter": "뉴스레터",
           "crm": "CRM 연동",
-          "agent": "AI 에이전트 (Agent API)"
+          "agent": "AI 에이전트 (Agent API)",
+          "training": "필수 교육"
         },
         "resource": "리소스",
         "perm_create": "생성",
@@ -10624,7 +10719,8 @@
               "exact": "정확히 일치",
               "case_insensitive": "대소문자 구분 안함 (권장)",
               "contains": "답변이 포함됨",
-              "regex": "정규 표현식"
+              "regex": "정규 표현식",
+              "manual": "서술형 답변, AI 또는 교사가 채점"
             },
             "explanation_label": "설명 (정답 시 표시)",
             "explanation_placeholder": "선택: 왜 정답인지 설명",
@@ -10633,7 +10729,10 @@
             "accepted_answers_label": "허용된 답변",
             "no_answer": "제출된 답변 없음",
             "correct": "정답",
-            "incorrect": "틀렸어요. 다시 시도하세요"
+            "incorrect": "틀렸어요. 다시 시도하세요",
+            "model_answer_label": "모범 답안 (좋은 답변에 담길 내용)",
+            "model_answer_placeholder": "만점 답안에 담길 내용을 작성하세요. AI 채점 시 이 답안과 비교합니다.",
+            "model_answer": "모범 답안"
           },
           "number_answer": {
             "prompt_label": "문제 내용",
@@ -10745,7 +10844,9 @@
             "hidden_test": "숨겨진 테스트 (채점할 때 실행됨)",
             "no_test_cases": "정의된 테스트 케이스가 없습니다",
             "hidden_from_students": "학생에게 숨김",
-            "visible_to_students": "학생에게 공개"
+            "visible_to_students": "학생에게 공개",
+            "test_number": "테스트 {{number}}",
+            "hidden_count_other": "숨겨진 테스트 {{count}}개"
           }
         },
         "generate_ai": "AI로 과제 생성",
@@ -11430,6 +11531,10 @@
         "live_sessions": {
           "keywords": "라이브 세션 수업 웨비나 회의 화상 출석 녹화 투표 learnhouse meet zoom meet teams",
           "description": "라이브 세션을 예약하고, 출석을 확인하고, 녹화를 관리하세요"
+        },
+        "integrations": {
+          "description": "Claude, Stripe, Zoom 및 기타 도구 연결",
+          "keywords": "연결, 앱, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, 웹훅, sso, lti, scorm"
         }
       }
     },
@@ -11548,7 +11653,10 @@
         "disconnect_message": "앱이 즉시 로그아웃됩니다. 나중에 다시 연결할 수 있습니다.",
         "disconnect_title": "{{app}} 연결을 해제하시겠습니까?",
         "empty_hint": "위의 서버 URL로 누군가 앱을 연결하면 여기에 표시됩니다.",
-        "how_to_description": "AI 앱을 선택하고 단계를 따라 하세요. 설정 파일은 바로 복사해서 사용할 수 있습니다."
+        "how_to_description": "AI 앱을 선택하고 단계를 따라 하세요. 설정 파일은 바로 복사해서 사용할 수 있습니다.",
+        "disconnect_message_org": "앱이 이 조직에 대한 접근 권한을 즉시 잃습니다. 나중에 다시 연결할 수 있습니다.",
+        "disconnect_message_many": "앱이 이 조직에 대한 접근 권한을 즉시 잃습니다. 다른 조직과의 연결은 유지됩니다.",
+        "disconnect_everywhere": "모든 조직에서 연결 해제"
       },
       "sso": {
         "rules_description": "SSO를 사용할 수 있는 대상과 첫 로그인 시 동작을 설정합니다.",
@@ -12003,7 +12111,9 @@
         "disabled": "AI 앱 연결을 껐습니다",
         "disconnected": "{{app}} 연결을 해제했습니다",
         "enabled": "AI 앱 연결을 켰습니다",
-        "error": "문제가 발생했습니다"
+        "error": "문제가 발생했습니다",
+        "publish_on": "이제 {{app}}이(가) 확인 없이 게시할 수 있습니다",
+        "publish_off": "{{app}}이(가) 다시 게시 전에 확인합니다"
       },
       "toggle": "AI 앱 연결 허용",
       "toolsets_hint": "앱에서 불러오는 도구 수에 제한이 있다면 URL에 ?toolsets=essentials(또는 authoring, admin)를 추가하거나 ?toolsets=courses,content처럼 그룹을 지정하세요(teaching, advanced, paths, library, communities, playgrounds, boards, people, org도 사용 가능). 검색 및 읽기 도구는 항상 포함됩니다.",
@@ -12032,7 +12142,71 @@
           "실행: claude mcp add --transport http learnhouse {{url}}",
           "Claude Code에서 /mcp를 실행하고 learnhouse를 선택해 로그인합니다."
         ]
-      }
+      },
+      "also_covers": "{{orgs}}에도 연결됨",
+      "covers_future": "나중에 참여하는 조직 포함",
+      "open_app": "{{app}} 열기",
+      "add_to_app": "{{app}}에 추가",
+      "needs_public_url": "{{app}}은(는) 온라인에서 실행되므로 공개 https 주소의 LearnHouse에만 접속할 수 있습니다. 이 주소는 비공개입니다.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Claude에서 Connectors를 열고 더하기 버튼을 누른 다음 “Add custom connector”를 선택하세요.",
+            "{{url}}을(를) 붙여넣고 Continue를 누른 다음 Add를 누르세요.",
+            "Connect를 누르고 LearnHouse에 로그인한 다음 Claude에 허용할 작업을 선택하세요."
+          ],
+          "note": "Claude Team 또는 Enterprise 플랜에서는 먼저 소유자가 조직 설정에서 커넥터를 추가해야 합니다. 그다음 다른 사람들은 Connect만 누르면 됩니다."
+        },
+        "chatgpt": {
+          "steps": [
+            "웹의 ChatGPT에서 Plugins를 열고 더하기 버튼을 누른 다음 “Add custom MCP server”를 선택하세요.",
+            "이름을 LearnHouse로 지정하고, 연결 주소에 {{url}}을(를) 붙여넣은 다음 OAuth를 선택하세요.",
+            "플러그인으로 생성해 설치한 다음 LearnHouse에 로그인하세요.",
+            "채팅에서 @를 입력하고 LearnHouse를 선택하세요."
+          ],
+          "note": "맞춤 서버 사용 가능 여부는 ChatGPT 플랜에 따라 다릅니다. 워크스페이스에서는 관리자가 허용해야 할 수 있습니다."
+        },
+        "claude_code": {
+          "steps": [
+            "터미널에서 이 명령을 실행하세요.",
+            "Claude Code에서 /mcp를 입력하고 learnhouse를 선택한 다음 로그인하세요."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "터미널에서 이 두 명령을 실행하세요.",
+            "열리는 페이지에서 LearnHouse에 로그인하세요."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "아래 버튼을 누르고 Grok Build에서 확인하거나, 이 내용을 MCP 파일에 추가하세요.",
+            "열리는 페이지에서 LearnHouse에 로그인하세요."
+          ]
+        },
+        "other": {
+          "steps": [
+            "사용 중인 앱에서 원격 MCP 서버를 추가하세요. 흔히 커넥터라고 부릅니다.",
+            "HTTP 방식으로 {{url}}을(를) 주소로 사용하세요.",
+            "열리는 페이지에서 LearnHouse에 로그인하세요."
+          ],
+          "name": "다른 앱",
+          "note": "앱이 OAuth 로그인을 사용하는 원격 MCP 서버를 지원해야 합니다."
+        },
+        "vscode": {
+          "steps": [
+            "아래 버튼을 누르고 VS Code에서 확인하세요.",
+            "서버를 시작하고 요청이 표시되면 LearnHouse에 로그인하세요."
+          ],
+          "note": "또는 명령 팔레트에서 “MCP: Add Server”를 실행하고 HTTP를 선택한 다음 주소를 붙여넣으세요."
+        }
+      },
+      "publish_toggle": "확인 없이 게시",
+      "publishes_unasked": "확인 없이 게시함",
+      "publish_title": "{{app}}이(가) 확인 없이 게시하도록 허용할까요?",
+      "publish_message": "이 조직에서 앱이 매번 확인하지 않고 코스, 학습 경로, 팟캐스트를 게시, 게시 취소, 공개 전환하고 운영 중인 코스를 변경할 수 있습니다. 앱이 읽는 페이지와 댓글이 앱의 동작에 영향을 줄 수 있으므로, 직접 지켜보는 앱에만 켜세요.",
+      "publish_still_asks": "삭제, 사람, 역할, 조직 설정 변경, 성적 확정, 삽입 코드와 외부 파일 추가 전에는 계속 확인을 요청합니다.",
+      "publish_confirm": "켜기"
     },
     "atlas2": {
       "mention": {
@@ -13033,6 +13207,174 @@
         "assignment": "과제",
         "practice": "연습"
       }
+    },
+    "shared": "공유됨",
+    "integrations": {
+      "agents": {
+        "turn_on": "켜기",
+        "title": "AI 에이전트",
+        "description": "Claude, ChatGPT 및 기타 AI 앱에서 코스 작업을 하세요. 사용할 앱을 선택하면 연결 방법이 표시됩니다.",
+        "address": "AI 앱용 LearnHouse 주소",
+        "address_error": "주소를 불러올 수 없습니다. 페이지를 새로고침하여 다시 시도해 주세요.",
+        "can_title": "에이전트가 할 수 있는 일",
+        "can_read": "코스, 레슨, 진도 찾기 및 읽기",
+        "can_write": "레슨 작성, 코스 구성, 퀴즈 만들기",
+        "can_admin": "관리자 접근을 허용하면 멤버 및 설정 관리",
+        "role_note": "로그인할 때 접근 권한을 선택합니다. 에이전트는 내 역할이 허용하는 범위를 넘을 수 없습니다.",
+        "none": "아직 연결된 AI 앱이 없습니다.",
+        "connected_other": "연결된 앱 {{count}}개",
+        "used": "{{when}} 사용",
+        "never_used": "아직 사용하지 않음"
+      },
+      "title": "연동",
+      "subtitle": "이미 사용 중인 도구에 LearnHouse를 연결하세요.",
+      "search": "연동 검색",
+      "filter": {
+        "label": "표시",
+        "all": "전체",
+        "connected": "연결됨"
+      },
+      "states": {
+        "on": "연결됨",
+        "active_other": "{{count}}개 활성",
+        "ready": "사용 준비 완료",
+        "off": "설정되지 않음",
+        "attention": "확인 필요",
+        "disabled": "꺼짐",
+        "admin_only": "관리자 전용",
+        "error": "확인할 수 없음"
+      },
+      "actions": {
+        "set_up": "설정",
+        "manage": "관리",
+        "open": "열기",
+        "see_plans": "플랜 보기",
+        "import": "가져오기",
+        "open_courses": "코스 열기",
+        "see_all": "모두 보기"
+      },
+      "empty": {
+        "search_title": "“{{query}}”와(과) 일치하는 항목이 없습니다",
+        "search_description": "다른 이름으로 검색해 보세요. 웹훅이나 API를 사용하면 대부분의 다른 도구를 연결할 수 있습니다.",
+        "connected_title": "아직 연결된 항목이 없습니다",
+        "connected_description": "설정한 연동이 여기에 표시됩니다.",
+        "show_all": "모두 표시",
+        "agent_title": "AI 에이전트는 이 페이지 상단에 있습니다",
+        "agent_description": "상단에서 앱을 선택하면 연결 방법이 표시됩니다.",
+        "agent_action": "AI 에이전트로 이동"
+      },
+      "groups": {
+        "content": {
+          "title": "코스 및 레슨",
+          "description": "기존 콘텐츠를 가져오거나 레슨 안에 표시하세요."
+        },
+        "sales": {
+          "title": "판매 및 마케팅",
+          "description": "결제를 받고 누가 구매하고 학습하는지 파악하세요."
+        },
+        "live": {
+          "title": "라이브 수업",
+          "description": "익숙한 화상 도구로 세션을 진행하세요."
+        },
+        "automation": {
+          "title": "자동화",
+          "description": "여기에서 일어나는 일에 다른 도구가 반응하도록 하세요."
+        },
+        "learning_systems": {
+          "title": "학습 시스템",
+          "description": "다른 학습 플랫폼과 함께 사용하세요."
+        },
+        "sign_in": {
+          "title": "로그인 및 사용자",
+          "description": "조직에서 이미 사용 중인 계정을 사용하세요."
+        },
+        "badges": {
+          "title": "배지 및 수료증",
+          "description": "학습자에게 LinkedIn에 공유할 수 있는 학습 증명을 제공하세요."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "임베드",
+          "description": "레슨 안에 동영상, 디자인, 문서, H5P 활동을 표시하세요."
+        },
+        "lms_import": {
+          "name": "다른 플랫폼에서 가져오기",
+          "description": "Moodle, Canvas, Blackboard, Brightspace 또는 Open edX에서 코스를 옮겨 오세요."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Articulate나 iSpring 같은 저작 도구로 만든 패키지를 업로드하세요."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "코스를 판매하고 내 Stripe 계정으로 대금을 받으세요."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "학습자와 진도 정보를 HubSpot 연락처로 보냅니다."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "학습자와 진도 정보를 Salesforce로 보냅니다."
+        },
+        "website_tags": {
+          "name": "웹사이트 태그",
+          "description": "사이트에 분석 도구, 광고 픽셀 또는 채팅 위젯을 추가하세요."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "세션용 Meet 링크와 캘린더 초대를 생성합니다."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "예약하는 세션마다 Zoom 회의를 생성합니다."
+        },
+        "meeting_links": {
+          "name": "기타 화상 도구",
+          "description": "Webex, BigBlueButton 또는 다른 도구의 링크를 붙여넣으세요."
+        },
+        "webhooks": {
+          "name": "웹훅",
+          "description": "새 수강 등록 같은 일이 발생하면 Zapier, Make, n8n 또는 자체 앱에 알립니다."
+        },
+        "api": {
+          "name": "API",
+          "description": "자체 코드에서 LearnHouse 데이터를 읽고 변경하세요."
+        },
+        "atlas_tools": {
+          "name": "Atlas용 도구",
+          "description": "Atlas가 MCP 서버를 통해 사용 중인 다른 도구를 활용할 수 있게 하세요."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Moodle, Canvas 또는 다른 LMS에서 코스를 열고 성적을 다시 보냅니다."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "학습 기록 저장소와 학습 기록을 공유합니다."
+        },
+        "sso": {
+          "name": "Single Sign-On",
+          "description": "Okta, Microsoft Entra, Google 또는 다른 공급자로 로그인할 수 있게 하세요."
+        },
+        "scim": {
+          "name": "사용자 프로비저닝 (SCIM)",
+          "description": "회사 디렉터리에서 멤버를 자동으로 추가하고 제거하세요."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "수료증을 취득하면 Credly 배지를 부여합니다."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "수료증을 취득하면 Accredible 자격 증명을 부여합니다."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "다른 계정 없이 자체 배지를 만드세요. 학습자는 배지를 공유하거나 다른 배지 사이트로 가져갈 수 있습니다."
+        }
+      }
     }
   },
   "editor": {
@@ -13825,7 +14167,16 @@
         "community_label": "커뮤니티",
         "menu_label": "개인화"
       },
-      "your_groups": "내 사용자 그룹"
+      "your_groups": "내 사용자 그룹",
+      "summary": {
+        "everyone": "모든 사람",
+        "no_one": "없음",
+        "except": "다음을 제외한 모든 사람: {{rules}}",
+        "and": "그리고",
+        "or": "또는",
+        "not": "제외 ({{rules}})",
+        "between": "{{field}}: {{from}}~{{to}}"
+      }
     },
     "templates": {
       "delete": "삭제",
@@ -14173,7 +14524,8 @@
     },
     "activity_switcher": {
       "scroll_left": "왼쪽으로 스크롤",
-      "scroll_right": "오른쪽으로 스크롤"
+      "scroll_right": "오른쪽으로 스크롤",
+      "confirm_unsaved": "저장하지 않은 변경 사항이 있습니다. 활동을 전환하기 전에 저장할까요?\n\n확인 = 저장하고 전환\n취소 = 이 활동에 머무르기"
     },
     "file_upload": {
       "no_preview": "미리볼 수 있는 파일이 없습니다."
@@ -14190,7 +14542,9 @@
       "tool_ContinueWriting": "이어서 쓰기",
       "tool_MakeLonger": "더 길게 만들기",
       "tool_GenerateQuiz": "퀴즈 생성",
-      "tool_Translate": "번역"
+      "tool_Translate": "번역",
+      "continue_hint": "계속 작성하려면 문장 끝에 커서를 놓으세요",
+      "longer_hint": "늘릴 텍스트를 선택하세요"
     },
     "unsaved_changes_warning": "저장하지 않은 변경 사항이 있습니다. 저장하지 않고 나가시겠습니까?",
     "comments": {
@@ -14486,7 +14840,18 @@
         "space": "간격"
       },
       "badge": {
-        "presets": "프리셋"
+        "presets": "프리셋",
+        "preset_names": {
+          "key_concept": "핵심 개념",
+          "example": "예시",
+          "deep_dive": "심층 학습",
+          "important_note": "중요 참고 사항",
+          "remember_this": "꼭 기억하기",
+          "exercise": "연습 문제",
+          "learning_objective": "학습 목표",
+          "further_reading": "더 읽을거리",
+          "discussion_topic": "토론 주제"
+        }
       },
       "button": {
         "emoji": "이모지",
@@ -14784,7 +15149,8 @@
         "time_up": "시간 종료",
         "time_up_hint": "마지막 결과는 아래에 남아 있습니다. 페이지를 새로고침하여 다시 시도하세요.",
         "visible": "표시",
-        "your_code": "내 코드"
+        "your_code": "내 코드",
+        "my_test_number": "내 테스트 {{number}}"
       },
       "h5p": {
         "blocked_mixed": "브라우저가 이 프레임을 차단합니다. 보안(https://) 레슨에서 http://로 제공되고 있기 때문입니다. H5P 호스트의 https:// 주소를 사용하세요.",
@@ -16389,6 +16755,73 @@
         "guiding_optional": "선택 사항",
         "answer_key": "정답"
       }
+    },
+    "starter_templates": {
+      "friend": "친구",
+      "welcome": {
+        "name": "맞춤 환영 인사",
+        "description": "각 학습자에게 이름과 진도를 담아 인사합니다",
+        "text": "다시 오셨네요, <name/>님! <course/>의 <percent/>%를 진행했어요.",
+        "name_fallback": "학습자"
+      },
+      "drip": {
+        "name": "일주일 후 잠금 해제",
+        "description": "수강 등록 7일 후 공개되며, 그전까지는 안내 메시지가 표시됩니다",
+        "label": "일주일 후",
+        "text": "일주일이 지났어요. 다음 도전 과제입니다.",
+        "hidden_message": "첫 주가 지나면 잠금이 해제됩니다."
+      },
+      "ab": {
+        "name": "A/B 테스트",
+        "description": "두 가지 버전을 각각 고정된 학습자 절반에게 표시합니다",
+        "label_a": "버전 A",
+        "label_b": "버전 B",
+        "text_a": "버전 A: 학습자의 절반에게 표시됩니다.",
+        "text_b": "버전 B: 나머지 절반에게 표시됩니다."
+      },
+      "nudge": {
+        "name": "계속 진행하기",
+        "description": "아직 절반에 이르지 못한 학습자를 격려합니다",
+        "label": "절반 미만",
+        "text": "남은 활동이 <remaining/>개예요. 계속 힘내세요, <name/>님!"
+      },
+      "complete": {
+        "name": "코스 수료",
+        "description": "코스를 완료한 학습자를 축하합니다",
+        "label": "완료",
+        "text": "축하합니다, <name/>님! <course/>을(를) 완료했어요!"
+      },
+      "certified": {
+        "name": "수료증 취득",
+        "description": "수료증을 취득한 학습자에게 날짜와 함께 감사 인사를 전합니다",
+        "label": "수료",
+        "text": "잘하셨어요, <name/>님! <date/>에 수료증을 받았어요.",
+        "hidden_message": "코스를 완료하면 수료증을 받을 수 있습니다."
+      },
+      "assignments": {
+        "name": "과제 현황 확인",
+        "description": "남은 과제 수를 학습자에게 알려 줍니다",
+        "label": "남은 과제",
+        "text": "과제 <total/>개 중 <submitted/>개를 제출했어요. 평균 성적: <grade/>.",
+        "no_grade": "아직 없음"
+      },
+      "community": {
+        "name": "대화에 참여하기",
+        "description": "아직 커뮤니티에 글을 올리지 않은 학습자를 초대합니다",
+        "label": "아직 커뮤니티 게시글 없음",
+        "text": "질문은 언제든 환영해요. 커뮤니티에서 토론을 시작해 보세요, <name/>님."
+      },
+      "visitors": {
+        "name": "로그인 안내",
+        "description": "계정 없이 둘러보는 사람에게만 표시됩니다",
+        "label": "로그아웃 상태의 방문자",
+        "text": "로그인하면 진도를 저장하고 모든 레슨을 이용할 수 있어요."
+      },
+      "buddy": {
+        "name": "Buddy 소개",
+        "description": "입력 필드: 삽입할 때 Buddy 이름을 입력합니다",
+        "text": "이번 주 Buddy는 <buddy/>님이에요. 팀 채널에서 인사를 건네 보세요!"
+      }
     }
   },
   "analytics": {
@@ -17456,7 +17889,10 @@
       "upload_failed_status": "업로드 실패: {{status}}",
       "suggestion_failed_status": "제안 실패: {{status}}",
       "creation_failed_status": "생성 실패: {{status}}"
-    }
+    },
+    "files_skipped_other": "파일 {{count}}개를 건너뛰었습니다:",
+    "file_too_large": "{{name}}: {{max}}GB 한도를 초과합니다",
+    "total_too_large": "{{name}}: 총 {{max}}GB 한도를 초과하게 됩니다"
   },
   "onboarding": {
     "getting_started": "시작하기",
@@ -17796,7 +18232,8 @@
       "toast_add_error": "그룹을 추가할 수 없습니다",
       "toast_remove_error": "그룹을 제거할 수 없습니다",
       "trigger_paid_title": "접근: 구매자만",
-      "trigger_free_preview_title": "접근: 무료 미리보기"
+      "trigger_free_preview_title": "접근: 무료 미리보기",
+      "access_for": "{{name}}의 접근 권한"
     },
     "accessDenied": "이 코스에 액세스할 수 없습니다",
     "backToCourses": "코스 목록으로 돌아가기",
@@ -18274,162 +18711,188 @@
       "confirm": "플랜 취소"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "현재 플랜",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "체험 기간 종료 후",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "연간 계약",
+      "billed_yearly": "연 {{amount}} 결제",
+      "billed_monthly": "월간 결제",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "포함되지 않음",
+      "compare_heading": "모든 기능 비교",
+      "compare_subtitle": "모든 유료 플랜에는 무제한 멤버와 코스, 플랫폼 수수료 0%, Atlas AI, 코스 가져오기가 포함됩니다.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "모든 기능 보기",
+      "show_fewer": "기능 간략히 보기",
+      "generic_error": "문제가 발생했습니다. 다시 시도해 주세요.",
+      "billing_period": "결제 주기",
+      "title_switch": "플랜 변경",
+      "title_upgrade": "맞는 플랜을 선택하세요",
+      "subtitle_switch": "업그레이드는 오늘부터 적용되며 일할 계산됩니다. 다운그레이드는 현재 결제 기간이 끝나면 적용됩니다.",
+      "subtitle_upgrade": "코스, 라이브 수업, Atlas AI, 결제, 분석을 한곳에서. 언제든 해지할 수 있습니다.",
+      "on_trial_of": "무료 체험 중:",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "{{plan}}(으)로 업그레이드",
+      "downgrade_to": "{{plan}}(으)로 다운그레이드",
+      "when_checkout_title": "결제 직후 시작",
+      "when_checkout_desc": "Stripe에서 결제 정보를 입력합니다. 결제가 완료되는 즉시 새 플랜이 활성화됩니다.",
+      "when_today_title": "오늘 시작",
+      "when_period_end_title": "현재 결제 기간이 끝나는 {{date}}에 시작",
+      "when_period_end_title_unknown": "현재 결제 기간이 끝나면 시작",
+      "new_plan": "새 플랜",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
+      "confirm_title_cancel": "Free로 전환",
+      "confirm_title_upgrade": "{{plan}}(으)로 업그레이드",
+      "confirm_title_downgrade": "{{plan}}(으)로 전환",
+      "confirm_subtitle": "변경 내용을 확인한 후 확정하세요.",
+      "you_gain": "{{plan}}에서 이용할 수 있는 항목",
+      "you_lose": "{{plan}}에서 잃게 되는 항목",
+      "show_less": "간략히 보기",
       "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "and_more_other": "외 {{count}}개",
+      "what_changes_free": "Free에서 달라지는 점",
+      "nothing_deleted": "삭제되는 항목은 없습니다. 언제든 다시 업그레이드하면 모두 복원됩니다.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "{{plan}} 플랜",
+      "change_vs_now": "현재 대비 변동",
+      "percent_off": "{{pct}}% 할인",
+      "amount_off": "{{amount}} 할인",
+      "after_change": "변경 후",
+      "per_year": "/년",
+      "per_month_long": "/월",
+      "before_discount": "할인 전",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
+        "members_admins": "무제한 멤버 및 관리자",
+        "members_unlimited": "무제한 멤버",
         "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
+        "members_up_to_other": "멤버 최대 {{formatted}}명",
         "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "admin_chip_other": "관리자 좌석 {{formatted}}개",
+        "credits_month": "월 AI 크레딧 {{formatted}}",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI 및 코스 번역",
+          "payments": "플랫폼 수수료 0% 결제",
+          "drip": "드립 콘텐츠 및 할인 코드",
+          "communities": "커뮤니티 및 팟캐스트",
+          "app": "iOS 및 Android 앱",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "맞춤 도메인",
+          "cert_paths": "수료증 및 학습 경로",
+          "plays": "연속 기록과 배지가 있는 Play",
+          "api": "API, MCP 및 웹훅",
+          "support": "우선 지원"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "기업 대상 판매 (B2B 좌석)",
+          "training": "필수 교육 및 관리자 보고서",
+          "live": "녹화를 지원하는 라이브 세션",
+          "identity": "SSO, SCIM, LTI 및 SCORM",
+          "audit": "감사 로그"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "여러 허브 및 조직",
+          "one_app": "모든 허브를 위한 모바일 앱 하나",
+          "console": "모든 허브를 관리하는 콘솔 하나",
+          "dedicated": "전용 또는 자체 호스팅",
+          "sla": "SLA 및 계정 관리자"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "부담 없이 기본 기능을 둘러보세요.",
+        "standard": "코스를 판매하고 커뮤니티를 키우세요.",
+        "pro": "자체 브랜드 아카데미를 운영하세요.",
+        "business": "기업과 팀을 교육하세요.",
+        "enterprise": "모든 학교를 한곳에서 운영하세요."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "교육 및 판매",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "브랜드 및 연동",
+        "g_teams": "팀, 보고 및 규정 준수",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "무제한 멤버",
+        "admin_seats": "관리자 좌석",
+        "ai_credits": "월간 AI 크레딧",
+        "courses": "무제한 코스",
+        "payments": "플랫폼 수수료 0% 결제",
+        "discounts": "할인 코드",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "기업 대상 판매 (B2B 좌석)",
+        "drip": "드립 콘텐츠",
+        "import": "다른 LMS에서 가져오기",
+        "paths": "학습 경로",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "연속 기록과 배지가 있는 Play",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "녹화를 지원하는 라이브 세션",
+        "communities": "커뮤니티 및 팟캐스트",
+        "messaging": "메시지 및 AI 에이전트",
+        "mobile_app": "학습자용 iOS 및 Android 앱",
+        "atlas": "Atlas AI (채팅, 코스 빌더, 에디터)",
+        "ai_builder": "AI 퀴즈, 과제, 시나리오 빌더",
+        "captions": "모든 언어의 AI 자막",
+        "translation": "코스 번역 및 현지화 SEO",
+        "scheduled_agents": "예약 실행 Atlas 에이전트",
+        "domain": "맞춤 도메인",
+        "api": "API 및 MCP",
+        "webhooks": "웹훅 및 Zapier",
+        "emails": "브랜드 시스템 이메일",
+        "hubs": "여러 허브 및 조직",
+        "one_app": "모든 허브를 위한 모바일 앱 하나",
+        "console": "모든 허브를 관리하는 콘솔 하나",
+        "two_factor": "2단계 인증",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "고급 분석 및 내보내기",
+        "training": "필수 교육 및 규정 준수 대시보드",
+        "manager_reports": "관리자 보고서 및 조직도 가져오기",
+        "roles": "맞춤 역할",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "SCIM 사용자 프로비저닝",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
+        "audit": "감사 로그",
+        "history": "분석 기록",
         "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "history_years_other": "{{count}}년",
+        "self_hosted": "자체 호스팅 옵션",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "우선 지원 + 설정 상담",
+        "support_sla": "SLA + 계정 관리자"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "구독을 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+      "create_failed": "조직을 만들 수 없습니다. 다른 이름을 사용해 보세요.",
+      "title": "LearnHouse 설정 완료하기",
+      "signin_body": "AWS 구독이 준비되었습니다. LearnHouse에 로그인하거나 계정을 만든 다음, 구독을 적용할 조직을 선택하세요.",
+      "sign_in": "로그인",
+      "create_account": "계정 만들기",
+      "done_title": "모든 설정이 끝났습니다",
+      "done_body": "{{org}}은(는) AWS Marketplace를 통해 청구되는 {{plan}} 플랜을 사용 중입니다.",
+      "your_plan": "유료",
+      "open_org": "{{org}} 열기",
+      "none_title": "설정할 AWS 구독이 없습니다",
+      "unavailable": "지금은 AWS Marketplace를 이용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+      "none_body": "AWS Marketplace 구독 페이지에서 LearnHouse를 열면(\"계정 설정\") 여기로 돌아옵니다. 링크는 24시간 동안 유효합니다.",
+      "help": "도움이 필요하신가요? {{email}}(으)로 문의해 주세요.",
+      "pick_title": "조직 선택",
+      "pick_body_plan": "AWS 구독(끝자리 {{hint}} 계정)은 {{plan}} 플랜 요금을 결제합니다. 적용할 조직을 선택하세요.",
+      "pick_body_pending": "AWS에서 구독(끝자리 {{hint}} 계정)을 아직 확인하고 있습니다. 보통 1분 정도 걸립니다. 잠시 기다린 후 조직을 선택하세요.",
+      "use_org": "이 조직 사용",
+      "or_create": "또는 새 조직 만들기",
+      "create": "조직 이름 입력",
+      "name_placeholder": "Acme Academy",
+      "create_button": "만들기",
+      "err_invalid": "AWS 링크가 만료되었습니다. AWS Marketplace 구독 페이지에서 LearnHouse를 다시 열어 주세요.",
+      "err_missing": "이 페이지를 사용하려면 AWS Marketplace의 링크가 필요합니다."
     }
   },
   "hub_new": {
@@ -20248,7 +20711,10 @@
         "name": "이름",
         "name_placeholder": "Enterprise 갱신",
         "poc_ending": "7일 내 POC 종료",
-        "inactive": "30일 이상 비활성"
+        "inactive": "30일 이상 비활성",
+        "favorites": "즐겨찾기",
+        "b2b": "B2B",
+        "personal": "개인 이메일"
       },
       "filters": {
         "plan": "플랜",
@@ -20268,7 +20734,12 @@
         "created": "생성일",
         "email_domain": "이메일 도메인",
         "has_payments": "결제 사용 중",
-        "ai_credits_left": "AI 크레딧 잔여 최대치"
+        "ai_credits_left": "AI 크레딧 잔여 최대치",
+        "email_type": "이메일 유형",
+        "active_within": "활동 기간",
+        "has_owner": "계정 담당자 있음",
+        "followed_by_me": "내가 팔로우 중",
+        "has_logo": "로고 있음"
       },
       "sort": {
         "created_desc": "최신순",
@@ -20313,9 +20784,21 @@
         "removed_one": "조직 {{count}}개에서 {{tag}} 태그를 제거했습니다",
         "removed_other": "조직 {{count}}개에서 {{tag}} 태그를 제거했습니다",
         "failed_one": "조직 {{count}}개를 업데이트하지 못했습니다",
-        "failed_other": "조직 {{count}}개를 업데이트하지 못했습니다"
+        "failed_other": "조직 {{count}}개를 업데이트하지 못했습니다",
+        "copy_emails": "이메일 복사",
+        "no_emails": "선택한 조직 중 이메일이 있는 곳이 없습니다",
+        "emails_copied_other": "이메일 {{count}}개를 복사했습니다"
       },
-      "untitled": "제목 없는 조직 #{{id}}"
+      "untitled": "제목 없는 조직 #{{id}}",
+      "email_type": {
+        "business": "회사 (B2B)",
+        "personal": "개인 (Gmail, Yahoo…)",
+        "education": "학교 또는 대학교",
+        "none": "이메일 없음"
+      },
+      "filter_domain": "{{domain}} 이메일을 사용하는 조직 보기",
+      "per_page": "페이지당 {{n}}개",
+      "per_page_label": "페이지당 조직 수"
     },
     "org": {
       "sections": "조직 섹션",
@@ -20585,7 +21068,8 @@
         "kind_platform": "플랫폼 팀",
         "kind_org": "조직 내부",
         "empty_title": "이 기간에는 항목이 없습니다",
-        "empty_desc": "다른 기간을 시도하거나 더 많은 유형을 켜 보세요."
+        "empty_desc": "다른 기간을 시도하거나 더 많은 유형을 켜 보세요.",
+        "search": "타임라인 검색…"
       },
       "email": {
         "cta": "관리자에게 이메일",
@@ -20928,7 +21412,11 @@
         "test_org_score": "스팸 점수, 이전 산식",
         "looks_fake_signup": "스팸 가입 가능성 높음(일회용 관리자, 또는 개인 이메일 + 테스트 이름)",
         "spam_score": "스팸 점수(0-100)",
-        "spam_score_level": "스팸 점수 수준"
+        "spam_score_level": "스팸 점수 수준",
+        "admin_email_work_domain": "관리자가 업무용 이메일 사용",
+        "paying_customer": "유료 고객",
+        "on_free_trial": "카드 없는 체험 중",
+        "had_plan_change": "플랜 변경 이력 있음"
       },
       "actions": {
         "add_tag": "태그 추가",
@@ -20945,7 +21433,8 @@
         "follow_org": "조직 팔로우",
         "assign_account_owner": "계정 소유자 지정",
         "schedule_org_deletion": "삭제 예약(가드 적용)",
-        "create_task": "작업 만들기"
+        "create_task": "작업 만들기",
+        "purge_lazy_org": "방치 조직과 해당 사용자 지금 삭제"
       },
       "params": {
         "tag": "태그",
@@ -20986,7 +21475,7 @@
         "lost": "실패",
         "won": "성사",
         "personal": "Personal",
-        "personal-family": "Personal family",
+        "personal-family": "개인 가족용",
         "round_robin": "라운드 로빈",
         "least_loaded": "부하가 가장 적은 사람",
         "important": "중요한 것만",
@@ -21122,7 +21611,9 @@
         "days_since_admin_last_login": "관리자 중 누구든 마지막으로 로그인한 후 지난 일수입니다. 가입 후 다시 로그인한 관리자가 없으면 가장 최근 관리자 계정 또는 조직 생성 시점 중 더 늦은 때부터 계산합니다.",
         "spam_score": "조직이 스팸, 가짜 또는 사용하지 않는 가입일 가능성입니다. 높을수록 가능성이 큽니다. 스팸 신호는 점수를 더하고 실제 사용(유료 플랜, 결제, 게시된 강의, 사용자 지정 도메인, 멤버, 최근 활동)은 점수를 뺍니다. 50 미만은 낮음, 50-79는 보통, 80+는 높음입니다.",
         "spam_score_level": "낮음: 스팸 점수 50 미만. 보통: 50-79. 높음: 80 이상."
-      }
+      },
+      "run_in_progress": "이 실행은 아직 백그라운드에서 진행 중입니다. 완료되면 결과가 여기에 표시됩니다.",
+      "results_capped_n": "실행당 처음 {{max}}개 결과만 보관됩니다."
     },
     "team": {
       "title": "팀",
@@ -21352,7 +21843,8 @@
       "share_with_team": "팀과 공유",
       "save_failed": "뷰를 저장하지 못했습니다.",
       "delete_failed": "뷰를 삭제하지 못했습니다.",
-      "this_browser": "이 브라우저"
+      "this_browser": "이 브라우저",
+      "find_filter": "필터 찾기…"
     },
     "audit": {
       "title": "활동",
@@ -21373,7 +21865,7 @@
         "outcome": "결과",
         "via": "경유",
         "target": "대상 유형",
-        "target_placeholder": "course, user, organization…",
+        "target_placeholder": "코스, 사용자, 조직…",
         "date": "날짜",
         "ip": "IP 주소",
         "org_plan": "조직 플랜",
@@ -22846,6 +23338,199 @@
       },
       "expires_in_one": "{{count}}일 후 만료",
       "expires_in_other": "{{count}}일 후 만료"
+    },
+    "favorites": {
+      "add_named": "{{name}} 즐겨찾기에 추가",
+      "remove_named": "{{name}} 즐겨찾기에서 제거",
+      "title": "즐겨찾기",
+      "only": "내 즐겨찾기",
+      "add": "즐겨찾기에 추가",
+      "remove": "즐겨찾기에서 제거"
+    },
+    "people": {
+      "actions_for": "{{name}}에 대한 작업",
+      "open_profile": "프로필 열기",
+      "copy_email": "이메일 복사",
+      "write_email": "이메일 보내기",
+      "change_role": "역할 변경",
+      "remove_from_org": "조직에서 제거",
+      "remove": "제거",
+      "remove_one_title": "{{org}}에서 {{name}}님을 제거할까요?",
+      "remove_many_title_other": "{{org}}에서 {{count}}명을 제거할까요?",
+      "remove_desc": "이 조직에 대한 접근 권한이 즉시 사라집니다. 계정과 다른 조직은 영향을 받지 않으며, 다시 초대할 수 있습니다.",
+      "removed_other": "{{count}}명을 제거했습니다",
+      "remove_failed": "제거할 수 없습니다",
+      "reason": "사유",
+      "reason_placeholder": "활동 로그에 보관됩니다",
+      "custom_role": "맞춤",
+      "role_title": "{{name}}님의 역할 변경",
+      "role_desc": "즉시 적용됩니다. 조직에는 항상 관리자가 한 명 이상 있어야 합니다.",
+      "role_limited": "일부 역할은 전체 대리 접속 권한이 있어야 부여할 수 있습니다.",
+      "role_saved": "{{name}}님의 역할이 {{role}}(으)로 변경되었습니다",
+      "role_failed": "역할을 변경할 수 없습니다",
+      "invite": "사람 초대",
+      "invite_title": "{{org}}에 사람 초대",
+      "invite_desc": "각 주소로 초대 이메일이 발송됩니다. 플랜의 멤버 한도가 적용됩니다.",
+      "invite_send": "초대 보내기",
+      "invite_failed": "초대를 보낼 수 없습니다",
+      "emails": "이메일 주소",
+      "emails_hint": "쉼표나 줄 바꿈으로 구분하세요",
+      "message": "메시지",
+      "invited_other": "초대 {{count}}건을 보냈습니다",
+      "not_invited_other": "주소 {{count}}개는 초대되지 않았습니다.",
+      "invite_status": {
+        "email_failed": "이메일을 보낼 수 없습니다.",
+        "invalid_email": "주소가 올바르지 않습니다.",
+        "already_member": "이미 멤버입니다."
+      },
+      "email_verified": "이메일 인증됨",
+      "signed_in": "로그인함",
+      "not_signed_in_for": "미로그인 기간",
+      "last_login": "마지막 로그인",
+      "sort": {
+        "last_login_desc": "마지막 로그인",
+        "joined_desc": "최근 가입 멤버순",
+        "joined_asc": "오래된 멤버순",
+        "username_asc": "사용자 이름 A–Z",
+        "role_asc": "역할"
+      },
+      "never": "없음",
+      "stand_in": "지원",
+      "stand_in_hint": "이 조직에서 직원이 대리로 사용하는 계정"
+    },
+    "feature_grants": {
+      "revoke": "제거",
+      "title": "플랜 외 추가 기능",
+      "desc": "플랜을 변경하지 않고 이 조직에 개별 기능을 잠금 해제합니다. 부여한 기능은 제거하거나 만료될 때까지 플랜이 바뀌어도 유지되며, 모든 변경 사항은 기록됩니다.",
+      "readonly": "이 조직에 플랜 외로 잠금 해제된 기능입니다. 변경하려면 플랜 권한이 필요합니다.",
+      "saas_only": "기능 부여는 LearnHouse Cloud에서만 사용할 수 있습니다.",
+      "legacy_config": "이 조직은 아직 이전 구성 형식을 사용하므로 기능을 부여할 수 없습니다. 먼저 구성을 마이그레이션하세요.",
+      "filter_outside": "플랜에 없음",
+      "filter_granted": "부여됨 ({{count}})",
+      "filter_all": "전체",
+      "none_granted": "플랜 외로 부여된 기능이 없습니다.",
+      "status_granted": "부여됨",
+      "status_expired": "부여 종료",
+      "plan_needed": "{{plan}} 플랜",
+      "off_by_org": "조직에서 끔",
+      "off_by_platform": "직원 스위치로 꺼짐",
+      "until": "{{date}}까지",
+      "ended_on": "{{date}}에 종료됨",
+      "no_end": "종료일 없음",
+      "by": "{{name}}님이 {{date}}에 부여",
+      "grant": "부여",
+      "regrant": "다시 부여",
+      "edit": "편집",
+      "save": "저장",
+      "grant_title": "{{feature}} 부여",
+      "edit_title": "{{feature}} 부여 편집",
+      "revoke_title": "{{feature}}을(를) 제거할까요?",
+      "grant_desc": "{{name}}은(는) {{plan}} 플랜에서 {{feature}}을(를) 사용할 수 있게 됩니다. 플랜과 가격은 바뀌지 않습니다.",
+      "grant_in_plan": "{{plan}} 플랜에는 이미 {{feature}}이(가) 포함되어 있습니다. 기능을 부여하면 나중에 플랜이 낮아져도 {{name}}에서 계속 사용할 수 있습니다.",
+      "revoke_desc": "{{name}}의 플랜에는 {{feature}}이(가) 포함되어 있지 않으므로 즉시 사용할 수 없게 됩니다. 데이터는 유지됩니다.",
+      "revoke_in_plan": "{{name}}은(는) 플랜을 통해 {{feature}}을(를) 계속 사용하지만, 나중에 플랜이 낮아지면 사용할 수 없게 됩니다.",
+      "until_label": "종료일 (선택 사항)",
+      "until_hint": "기능은 종료일이 끝날 때까지 유지됩니다. 제거할 때까지 유지하려면 비워 두세요.",
+      "note_label": "메모 (선택 사항)",
+      "note_placeholder": "사유, 예: 계약, 파일럿, 파트너",
+      "bad_date": "미래의 종료일을 선택하세요.",
+      "granted_toast": "{{feature}} 부여됨",
+      "updated": "{{feature}} 부여가 업데이트되었습니다",
+      "revoked_toast": "{{feature}} 부여가 제거되었습니다",
+      "failed": "부여를 저장할 수 없습니다 ({{status}})",
+      "features": {
+        "analytics": "분석",
+        "collaboration": "실시간 협업",
+        "contributions": "코스 기여",
+        "communities": "커뮤니티",
+        "peer_review": "동료 평가",
+        "drip": "드립 콘텐츠",
+        "payments": "결제",
+        "podcasts": "팟캐스트",
+        "seo": "SEO 설정",
+        "usergroups": "사용자 그룹",
+        "newsletter": "뉴스레터",
+        "api": "API 접근",
+        "webhooks": "웹훅",
+        "affiliates": "어필리에이트 프로그램",
+        "boards": "보드",
+        "certifications": "수료증",
+        "paths": "학습 경로",
+        "custom_domains": "맞춤 도메인",
+        "playgrounds": "플레이그라운드",
+        "roles": "맞춤 역할",
+        "versioning": "버전 기록",
+        "analytics_advanced": "고급 분석",
+        "usergroups_advanced": "고급 사용자 그룹",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "AI 자막",
+        "live_sessions": "라이브 세션",
+        "audit_logs": "감사 로그",
+        "scorm": "SCORM",
+        "sso": "Single Sign-On (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIM 프로비저닝",
+        "required_training": "필수 교육",
+        "company_seats": "회사 좌석",
+        "scheduled_agents": "예약 실행 Atlas 에이전트",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "복사",
+      "copied": "복사됨",
+      "add_credits": "구매 크레딧 추가",
+      "find_feature": "기능 찾기…",
+      "enable_all_other": "비활성화된 {{count}}개 모두 켜기",
+      "search_notes": "메모 검색…",
+      "all_kinds": "모든 메모",
+      "copy_note": "메모 복사",
+      "copy_summary": "요약 복사",
+      "summary_copied": "요약이 복사되었습니다",
+      "open_home": "홈페이지 열기",
+      "open_sign_in": "로그인 페이지 열기",
+      "copy_theme": "테마 복사",
+      "theme_copied": "테마가 JSON으로 복사되었습니다",
+      "jump_to": "섹션으로 이동",
+      "download_json": "다운로드",
+      "used_tags": "이미 사용 중:",
+      "identifiers": "식별자",
+      "identifiers_desc": "지원 티켓, 로그, API용.",
+      "org_id": "조직 ID",
+      "org_uuid": "UUID",
+      "address": "주소",
+      "open_course": "코스 열기",
+      "open_editor": "에디터에서 열기",
+      "course_saved": "코스가 업데이트되었습니다",
+      "course_sort": {
+        "created_desc": "최신순",
+        "created_asc": "오래된순",
+        "updated_desc": "최근 업데이트순",
+        "name_asc": "이름 A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "게시",
+          "title": "{{name}}을(를) 게시할까요?",
+          "desc": "코스를 볼 수 있는 학습자는 카탈로그에서 이 코스를 찾을 수 있습니다."
+        },
+        "published_off": {
+          "cta": "게시 취소",
+          "title": "{{name}}의 게시를 취소할까요?",
+          "desc": "학습자에게 코스가 더 이상 표시되지 않습니다. 진도는 유지됩니다."
+        },
+        "public_on": {
+          "cta": "공개로 전환",
+          "title": "{{name}}을(를) 공개로 전환할까요?",
+          "desc": "게시되면 링크가 있는 누구나 코스를 열 수 있습니다."
+        },
+        "public_off": {
+          "cta": "비공개로 전환",
+          "title": "{{name}}을(를) 비공개로 전환할까요?",
+          "desc": "접근 권한이 있는 로그인한 사용자만 코스를 열 수 있습니다."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22862,7 +23547,8 @@
       "log_back_in": "다시 로그인",
       "signing_out": "로그아웃하는 중…",
       "report": "이 문제 신고",
-      "contact_support": "지원팀에 문의"
+      "contact_support": "지원팀에 문의",
+      "go_back": "뒤로 가기"
     },
     "org_not_found": {
       "title": "조직 입력",
@@ -22870,6 +23556,16 @@
       "placeholder": "your-organization",
       "redirecting": "이동하는 중...",
       "help": "조직 이름을 모르시나요? 관리자에게 문의하세요."
+    },
+    "feedback": {
+      "title": "무슨 일이 있었는지 알려 주세요",
+      "subtitle": "보내신 내용은 바로 저희 팀에 전달되어 문제를 해결하는 데 쓰입니다.",
+      "question": "이 문제가 발생했을 때 무엇을 하고 계셨나요?",
+      "send": "보고서 보내기"
+    },
+    "not_found_page": {
+      "title": "존재하지 않는 페이지입니다",
+      "description": "링크가 잘못되었거나 페이지가 이동 또는 삭제되었을 수 있습니다. 주소에 오타가 없는지 확인하거나 익숙한 곳에서 다시 시작하세요."
     }
   },
   "modal": {
@@ -22877,7 +23573,8 @@
     "close_dialog": "대화 상자 닫기"
   },
   "org": {
-    "inactive": "이 조직은 더 이상 활성 상태가 아닙니다"
+    "inactive": "이 조직은 더 이상 활성 상태가 아닙니다",
+    "inactive_description": "워크스페이스가 비활성화되었습니다. 착오라고 생각되면 조직 소유자나 지원팀에 문의해 주세요."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24343,7 +25040,72 @@
     "will_reply": "{{name}}님이 답장합니다",
     "writing": "작성 중…",
     "you": "나",
-    "you_lower": "나"
+    "you_lower": "나",
+    "today": "오늘",
+    "clear_options": {
+      "today": "오늘",
+      "minutes_30": "30분",
+      "hour_1": "1시간",
+      "hours_4": "4시간",
+      "never": "지우지 않음"
+    },
+    "yesterday": "어제",
+    "this_message": "이 메시지",
+    "send_failed": "보낼 수 없습니다",
+    "edit_failed": "수정할 수 없습니다",
+    "delete_failed": "삭제할 수 없습니다",
+    "reminder_failed": "알림을 설정할 수 없습니다",
+    "agent_no_answer": "에이전트가 답변하지 못했습니다.",
+    "close_named": "{{title}} 닫기",
+    "someone_shared": "{{who}}님이 {{name}}을(를) 공유했습니다",
+    "unread_label_other": "{{title}}, 읽지 않음 {{count}}개",
+    "status_presets": {
+      "studying": "공부 중",
+      "lunch": "점심 식사 중",
+      "focusing": "집중 중",
+      "sick": "병가",
+      "vacation": "휴가"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "자동",
+        "hint": "메시지를 열어 두는 동안 온라인"
+      },
+      "away": {
+        "label": "자리 비움",
+        "hint": "자리 비움으로 표시됩니다"
+      },
+      "dnd": {
+        "label": "방해 금지",
+        "hint": "소리와 데스크톱 알림 없음"
+      },
+      "invisible": {
+        "label": "숨김",
+        "hint": "모두에게 오프라인으로 표시"
+      }
+    },
+    "presence": {
+      "away": "자리 비움",
+      "dnd": "방해 금지",
+      "online": "온라인",
+      "last_seen": "마지막 접속 {{when}}"
+    },
+    "email_modes": {
+      "all": "모든 메시지",
+      "direct": "다이렉트 및 멘션",
+      "off": "끄기"
+    },
+    "blocks": {
+      "quiz": "퀴즈",
+      "flashcards": "플래시카드",
+      "steps": "단계",
+      "course": "코스",
+      "chart": "차트",
+      "mindmap": "마인드맵",
+      "timeline": "타임라인",
+      "exercise": "연습 문제",
+      "reminder": "알림 설정됨"
+    }
   },
   "oauth_approve": {
     "action": "요청 내용",
@@ -24390,7 +25152,13 @@
     "signed_in_as": "{{user}}(으)로 로그인됨",
     "the_org": "조직",
     "title": "{{client}}이(가) LearnHouse에 연결하려고 합니다",
-    "unverified": "LearnHouse가 이 앱을 확인하지 않았습니다. 직접 이 연결을 시작한 경우에만 계속하세요."
+    "unverified": "LearnHouse가 이 앱을 확인하지 않았습니다. 직접 이 연결을 시작한 경우에만 계속하세요.",
+    "pick_orgs": "조직",
+    "pick_orgs_hint": "하나 이상 선택하세요. 앱은 선택한 조직에서만 작동합니다.",
+    "all_orgs": "모든 조직",
+    "all_orgs_body": "나중에 참여하는 조직을 포함해 내가 속한 모든 조직.",
+    "limits_many": "앱은 선택한 조직에서 나를 대신해 작동하며, 각 조직에서 내 역할이 허용하는 범위를 넘을 수 없습니다. 삭제 작업은 항상 먼저 확인을 요청합니다.",
+    "access_admin_only": "관리자인 조직에만 적용됩니다: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "보드는 사람들이 함께 계획하고, 스케치하고, 실시간으로 작업하는 공유 화이트보드입니다. 공개 보드는 여기에 표시됩니다.",
@@ -24544,7 +25312,26 @@
       "funnel": "{{shown}}명 확인 · {{answered}}명 답변",
       "step": "단계",
       "tab_overview": "개요",
-      "tab_steps": "단계별 분석"
+      "tab_steps": "단계별 분석",
+      "tab_loop": "Loop",
+      "loop": {
+        "empty_title": "아직 Loop 도전 기록이 없습니다",
+        "empty_desc": "학습자가 Loop 도전을 마치면 어디까지 가는지, 레벨별 성과가 어떤지 볼 수 있습니다.",
+        "runs": "도전 횟수",
+        "avg_answered": "도전당 답변 수",
+        "ai_accuracy": "AI 문제 정답률",
+        "best_run": "한 번의 도전에서 최다 정답",
+        "best_streak": "최고 연속 정답",
+        "ai_answered": "답변한 AI 문제",
+        "level": "레벨",
+        "level_n": "레벨 {{level}}",
+        "level_accuracy": "첫 시도",
+        "ended_here": "종료",
+        "level_funnel": "이 레벨에서 {{answered}}개 중 {{correct}}개 정답",
+        "by_type": "문제 유형별",
+        "answered_n_other": "답변 {{count}}개",
+        "batches_other": "AI 묶음 {{count}}개 · 약 {{credits}} 크레딧"
+      }
     },
     "badge_rules": {
       "days": "일",
@@ -25164,7 +25951,21 @@
       "summary_timed_one": "{{count}}분 챌린지",
       "summary_timed_other": "{{count}}분 챌린지",
       "title": "게임",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Loop 모드",
+      "loop_per": "3문제당",
+      "loop_desc": "마지막 단계 후에도 학습자가 도전을 끝낼 때까지 AI가 새 문제를 계속 만듭니다. 이 문제도 점수에 반영됩니다.",
+      "loop_focus": "주제",
+      "loop_focus_placeholder": "새 문제에서 무엇을 다룰까요? 비워 두면 Play 내용을 따릅니다.",
+      "loop_start_level": "시작 레벨",
+      "loop_level_hint": "3문제를 연속으로 맞히면 올라가고, 2번 틀리면 내려갑니다.",
+      "loop_level_1": "1 · 매우 쉬움",
+      "loop_level_2": "2 · 쉬움",
+      "loop_level_3": "3 · 보통",
+      "loop_level_4": "4 · 어려움",
+      "loop_level_5": "5 · 매우 어려움",
+      "loop_max": "도전당 최대 AI 문제 수",
+      "summary_loop": "Loop"
     },
     "generate": {
       "add_steps_one": "{{count}}개 단계 추가",
@@ -25559,7 +26360,33 @@
       "word_count_other": "{{count}} / {{min}}단어",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "내 답"
+      "your_answer": "내 답",
+      "loop": {
+        "level": "레벨 {{level}} / {{max}}",
+        "level_short": "Lv {{level}}",
+        "level_up": "레벨 업! 이제 레벨 {{level}}",
+        "answered": "{{answered}}개 답변 중 {{correct}}개 정답",
+        "end_run": "도전 끝내기",
+        "writing": "새 문제를 작성하는 중…",
+        "checking": "확인 중…",
+        "check_failed": "답변을 확인할 수 없습니다. 다시 시도해 주세요.",
+        "gate_title": "Loop 모드",
+        "gate_desc": "여기부터는 학습자가 도전을 끝낼 때까지 AI가 새 문제를 만듭니다. 문제 묶음을 시험해 보고 학습자에게 어떻게 보이는지 확인하세요.",
+        "gate_try": "Loop 문제 시험해 보기",
+        "per_batch": "3문제당",
+        "complete_title": "도전 완료",
+        "complete_desc": "이번 도전 결과입니다.",
+        "correct": "정답",
+        "level_reached": "도달 레벨",
+        "personal_best": "개인 최고 기록",
+        "new_best": "개인 최고 기록 경신!",
+        "no_more": "지금은 더 이상 새 문제가 없습니다.",
+        "needs_sign_in": "새 AI 문제로 계속하려면 로그인하세요.",
+        "sign_in": "로그인",
+        "cover_endless": "무한",
+        "cover_pace": "나만의 속도",
+        "cover_xp": "답변당 10 XP"
+      }
     },
     "pools": {
       "add_selected_one": "선택한 단계 {{count}}개 추가",
@@ -27465,11 +28292,11 @@
         "paste": "붙여넣을 값",
         "token_hint": "토큰: 연결 탭에서 생성한 뒤, 공급자가 Bearer 토큰이나 시크릿을 요구하는 곳에 붙여넣으세요.",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "SCIM 커넥터 기본 URL",
+          "unique_id": "사용자 고유 식별자",
+          "auth_mode": "인증 모드",
+          "tenant_url": "테넌트 URL",
+          "matching": "매칭 속성"
         },
         "okta": {
           "name": "Okta",
@@ -27808,7 +28635,9 @@
       "subscribe_success": "구독해 주셔서 감사합니다.",
       "view": "보기",
       "placeholder_newsletter_form": "가입 정보는 양식 메시지에 저장됩니다. 대신 뉴스레터로 보내려면 콘텐츠 탭에서 뉴스레터를 선택하세요.",
-      "sign_in": "로그인"
+      "sign_in": "로그인",
+      "email": "이메일",
+      "send": "보내기"
     },
     "review": {
       "atlas_changed": "Atlas가 이 초안을 편집했습니다(변경 {{count}}개)",
@@ -32507,5 +33336,32 @@
       "voided": "무효화됨",
       "load_more": "더 보기"
     }
+  },
+  "rich_text": {
+    "code": "코드",
+    "link": "링크",
+    "math": "수식 (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "이모지",
+    "search": "이모지 검색",
+    "none": "이모지를 찾을 수 없습니다",
+    "tone": "피부 톤",
+    "remove": "이모지 제거",
+    "recent": "최근 사용",
+    "people": "표정 및 사람",
+    "nature": "자연",
+    "foods": "음식",
+    "activity": "활동",
+    "places": "여행",
+    "objects": "사물",
+    "symbols": "기호",
+    "flags": "깃발"
+  },
+  "file_validation": {
+    "none": "선택한 파일이 없습니다",
+    "svg": "보안상의 이유로 SVG 파일은 허용되지 않습니다",
+    "type": "잘못된 파일 형식입니다: {{type}}. 허용 형식: {{allowed}}",
+    "size": "파일이 너무 큽니다 ({{size}}MB). 최대 크기: {{max}}MB"
   }
 }

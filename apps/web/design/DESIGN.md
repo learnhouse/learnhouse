@@ -212,7 +212,7 @@ const [section, setSection] = useSubTab('general', SECTIONS)
 ```
 
 - Do use Phosphor icons at the sizes in `tokens.icon`; don't mix icon sets.
-- Do translate every string (`t('…')`, all 22 locales); the dev style guide is
+- Do translate every string (`t('…')`, all 26 locales); the dev style guide is
   the only English-only page.
 - Don't add new `components/ui/*` (shadcn) looks to dashboard pages; DashKit
   replaces them there.

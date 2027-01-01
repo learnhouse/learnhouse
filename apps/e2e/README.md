@@ -146,7 +146,7 @@ server-verify dispatch, CODE grading, retry caps, due dates, permissions).
 crashes, API 5xx, raw i18n keys or sideways scrolling (`core/guard.ts`):
 public browsing, signup / login / reset / magic link / 2FA, enrolling and
 progress, every activity type and block, member-only and drip access,
-certificates, paths, communities, account settings, all 22 locales with RTL,
+certificates, paths, communities, account settings, all 26 locales with RTL,
 slow network, offline and blocked storage, and sandboxed embeds.
 
 ```bash

@@ -510,7 +510,14 @@
       "community": "Je hebt geen toestemming om deze community te bekijken.",
       "discussion": "Je hebt geen toestemming om deze discussie te bekijken.",
       "podcast": "Je hebt geen toestemming om deze podcast te bekijken."
-    }
+    },
+    "modified_build": "aangepast",
+    "more_actions": "Meer acties",
+    "resize_panel": "Grootte van paneel aanpassen",
+    "swedish": "Zweeds",
+    "danish": "Deens",
+    "finnish": "Fins",
+    "catalan": "Catalaans"
   },
   "banner": {
     "viewing_as_guest": "Je bekijkt {{name}} als gast.",
@@ -695,7 +702,8 @@
       "invite_required": "Je hebt een uitnodiging nodig om lid te worden van deze organisatie.",
       "invite_email_mismatch": "Deze uitnodiging is naar een ander e-mailadres gestuurd. Log in met dat adres om haar te accepteren.",
       "invite_email_mismatch_hint": "Deze uitnodiging is naar {{email}} gestuurd. Log in met dat Google-account om haar te accepteren.",
-      "invite_verify_email": "Bevestig eerst je e-mailadres en open deze uitnodiging daarna opnieuw."
+      "invite_verify_email": "Bevestig eerst je e-mailadres en open deze uitnodiging daarna opnieuw.",
+      "invite_set_password": "Het wachtwoord van dit account is door een organisatie gekozen. Kies je eigen wachtwoord via \"Wachtwoord vergeten\" en open deze uitnodiging daarna opnieuw."
     },
     "sso_errors": {
       "access_denied": "Toegang geweigerd. Je hebt het inlogverzoek mogelijk geweigerd of hebt geen toestemming voor deze applicatie.",
@@ -842,7 +850,10 @@
     "set_new_password": "Nieuw wachtwoord instellen",
     "invited_by_email_cta": "Uitgenodigd per e-mail? Meld je aan met dat adres",
     "use_invite_code_instead": "Heb je een uitnodigingscode?",
-    "password_reset_done": "Je wachtwoord is gewijzigd."
+    "password_reset_done": "Je wachtwoord is gewijzigd.",
+    "too_many_requests": "Te veel verzoeken. Wacht even voordat je het opnieuw probeert.",
+    "magic_link_sent": "Als dat account bestaat, is er een inloglink onderweg.",
+    "server_unreachable": "Kan de server niet bereiken. Probeer het opnieuw."
   },
   "validation": {
     "required": "Verplicht",
@@ -1277,7 +1288,10 @@
         "chip_marketing": "Marketing",
         "chip_language": "Taal",
         "chip_business": "Zakelijk",
-        "chip_design": "Ontwerp"
+        "chip_design": "Ontwerp",
+        "new_chapter": "Nieuw hoofdstuk",
+        "activity_number": "Activiteit {{number}}",
+        "new_activity": "Nieuwe activiteit"
       },
       "generated_image_failed": "Laden van de gegenereerde afbeelding is mislukt"
     },
@@ -1349,7 +1363,12 @@
         "own_window": "Deze activiteit opent in een eigen venster.",
         "open": "Activiteit openen"
       }
-    }
+    },
+    "leave_course_title": "Deze cursus verlaten?",
+    "leave_course_confirm": "Al je voortgang in deze cursus wordt verwijderd. Deze actie kan niet ongedaan worden gemaakt.",
+    "quit_all_courses_error": "Sommige cursussen konden niet worden verlaten. De cursussen die nog in je lijst staan, zijn niet verwijderd. Probeer het opnieuw.",
+    "contributor_application_message": "Ik wil graag bijdragen aan deze cursus.",
+    "share_text": "Bekijk deze cursus: {{name}}"
   },
   "communities": {
     "title": "Community's",
@@ -1608,8 +1627,8 @@
       "activity": {
         "last": "Actief {{time}}",
         "none": "Nog geen threads",
-        "threads_one": "{{count}} thread",
-        "threads_other": "{{count}} threads",
+        "threads_one": "{{count}} discussie",
+        "threads_other": "{{count}} discussies",
         "unanswered_one": "{{count}} onbeantwoord",
         "unanswered_other": "{{count}} onbeantwoord"
       },
@@ -1710,7 +1729,8 @@
         "length_description": "Houd berichten en reacties binnen een redelijke lengte.",
         "rate_limits_description": "Rem berichtenvloeden af en sluit oude threads automatisch.",
         "remove_word": "{{word}} verwijderen",
-        "restrictions_description": "Kies wat leden mogen plaatsen."
+        "restrictions_description": "Kies wat leden mogen plaatsen.",
+        "public_limits_hint": "Overweeg voor een openbare gemeenschap een minimale accountleeftijd en een daglimiet voor berichten in te stellen."
       },
       "no_description": "Nog geen beschrijving",
       "search_placeholder": "Communities zoeken…",
@@ -1815,10 +1835,14 @@
         "unmark_answer": "Markering als antwoord verwijderen"
       },
       "thread_actions": "Threadacties",
-      "threads_one": "{{count}} thread",
-      "threads_other": "{{count}} threads",
+      "threads_one": "{{count}} discussie",
+      "threads_other": "{{count}} discussies",
       "newer_discussions": "Nieuwere discussies"
-    }
+    },
+    "vote_failed": "Je stem is niet opgeslagen. Probeer het opnieuw.",
+    "reaction_failed": "Kan niet reageren op deze discussie.",
+    "reaction_names_more_one": "{{names}} en nog {{count}}",
+    "reaction_names_more_other": "{{names}} en nog {{count}}"
   },
   "boards": {
     "boards": "Borden",
@@ -3732,7 +3756,17 @@
       "custom_unavailable": "Aangepaste activiteit (voorbeeld niet beschikbaar)",
       "unavailable": "Voorbeeld niet beschikbaar voor dit activiteitstype",
       "could_not_load": "Kan activiteit niet laden",
-      "none": "Geen voorbeeld beschikbaar"
+      "none": "Geen voorbeeld beschikbaar",
+      "open_page": "Pagina openen",
+      "open_to_see": "Activiteiten van het type {{type}} hebben hier geen voorbeeld. Open de pagina om de activiteit te zien.",
+      "tasks_one": "{{count}} taak",
+      "tasks_other": "{{count}} taken",
+      "points_one": "{{count}} punt",
+      "points_other": "{{count}} punten",
+      "panel": "Voorbeeld van {{name}}",
+      "reload": "Herladen",
+      "live_replay": "Herhaling van livesessie (openen om te bekijken)",
+      "live_session": "Livesessie (openen om de planning te zien)"
     },
     "embed_activity": {
       "invalid_url": "Voer een geldige http://- of https://-URL in",
@@ -4442,7 +4476,8 @@
       "saved": "Miniatuur opgeslagen",
       "removed": "Miniatuur verwijderd",
       "failed": "Miniatuur kon niet worden opgeslagen"
-    }
+    },
+    "share_text": "Bekijk deze activiteit: {{name}}"
   },
   "embed": {
     "not_supported_title": "Deze activiteit wordt niet ondersteund",
@@ -4539,7 +4574,10 @@
     "tasks_count_other": "{{count}} taken",
     "ai_graded_badge": "Beoordeeld met AI",
     "ai_graded_hint": "De AI-assistent van je docent heeft dit werk beoordeeld op basis van diens instructies.",
-    "not_available": "Deze opdracht is niet beschikbaar."
+    "not_available": "Deze opdracht is niet beschikbaar.",
+    "ai_grading_now": "Je werk wordt nu beoordeeld",
+    "ai_grading_now_body": "Je score en feedback verschijnen hier over een paar seconden. Je kunt ook weggaan: we laten het je weten.",
+    "task_number": "Taak {{number}}"
   },
   "certificate": {
     "certificate": "Certificaat",
@@ -5402,7 +5440,8 @@
           "not_enabled": "Niet ingeschakeld",
           "not_enabled_hint": "Bescherm je account door bij het inloggen ook een eenmalige code uit je authenticator-app te vereisen.",
           "enable": "Inschakelen"
-        }
+        },
+        "update_failed": "Wachtwoord bijwerken mislukt. Probeer het opnieuw."
       }
     },
     "sign_out": "Uitloggen",
@@ -5482,7 +5521,8 @@
       "sections": "Profielsecties",
       "share": "Delen",
       "view_profile": "Profiel bekijken",
-      "your_learning": "Jouw leerreis"
+      "your_learning": "Jouw leerreis",
+      "load_error": "Kan dit profiel niet laden. Mogelijk bestaat de gebruiker niet of heb je geen toestemming om het te bekijken."
     }
   },
   "roles": {
@@ -5552,7 +5592,16 @@
       "resize_sidebar": "Zijbalk vergroten of verkleinen",
       "open_account_menu": "Accountmenu openen",
       "trial_caption_one": "{{plan}}-proefperiode · nog {{count}} dag",
-      "trial_caption_other": "{{plan}}-proefperiode · nog {{count}} dagen"
+      "trial_caption_other": "{{plan}}-proefperiode · nog {{count}} dagen",
+      "section_create": "Maken",
+      "section_grow": "Groeien",
+      "add_to_section": "Toevoegen aan {{name}}",
+      "favorites": "Favorieten",
+      "favorites_error": "Je favorieten konden niet worden opgeslagen. Probeer het opnieuw.",
+      "add_favorite": "{{name}} aan favorieten toevoegen",
+      "remove_favorite": "{{name}} uit favorieten verwijderen",
+      "show_items": "Items van {{name}} tonen",
+      "hide_items": "Items van {{name}} verbergen"
     },
     "home": {
       "cards": {
@@ -6180,7 +6229,8 @@
             "saving": "Moderatie-instellingen opslaan...",
             "save_success": "Moderatie-instellingen opgeslagen",
             "save_error": "Opslaan van moderatie-instellingen mislukt"
-          }
+          },
+          "max_replies_per_day_label": "Max. reacties per persoon in 24 uur"
         },
         "access": {
           "title": "Toegangsinstellingen",
@@ -6336,7 +6386,9 @@
           "unpublish_error": "Sommige activiteiten konden niet worden gedepubliceerd",
           "partial_error": "{{failed}} van {{total}} activiteiten konden niet worden bijgewerkt",
           "publish_tooltip": "Geselecteerde publiceren",
-          "unpublish_tooltip": "Publicatie van geselecteerde intrekken"
+          "unpublish_tooltip": "Publicatie van geselecteerde intrekken",
+          "select_all": "Alles selecteren",
+          "deselect_all": "Alles deselecteren"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Naam van het hoofdstuk",
@@ -6384,7 +6436,8 @@
             "file_too_large": "Het bestand is te groot om te uploaden.",
             "upload_failed_http": "Uploaden mislukt (HTTP {{status}})",
             "added_to_atlas": "Toegevoegd aan Atlas-chat",
-            "create_error": "Activiteit kon niet worden gemaakt"
+            "create_error": "Activiteit kon niet worden gemaakt",
+            "delete_error": "Kan de activiteit niet verwijderen"
           },
           "versioning": {
             "version_history": "Versiegeschiedenis",
@@ -6533,6 +6586,46 @@
           "closes_days": "Dagen open",
           "closes_after": "dagen na opening",
           "closes_hint": "Voor tijdelijke inhoud, zoals een opname of een bonus tijdens een live week."
+        },
+        "summary": {
+          "now": "Gaat meteen open",
+          "start": "Gaat open op de startdatum",
+          "delay_enroll_one": "Gaat {{count}} dag na deelname open",
+          "delay_enroll": "Gaat {{count}} dagen na deelname open",
+          "delay_start_one": "Gaat {{count}} dag na de startdatum open",
+          "delay_start": "Gaat {{count}} dagen na de startdatum open",
+          "date": "Gaat open op {{date}}",
+          "no_date": "Kies een datum",
+          "finish": "Gaat open zodra ze “{{name}}” hebben voltooid",
+          "after_previous": "en zodra “{{name}}” is voltooid",
+          "requires_one": "en zodra {{count}} ander hoofdstuk is voltooid",
+          "requires": "en zodra {{count}} andere hoofdstukken zijn voltooid",
+          "closes_one": "sluit {{count}} dag later",
+          "closes": "sluit {{count}} dagen later"
+        },
+        "plan": {
+          "question": "Wanneer gaan hoofdstukken open?",
+          "hint": "Cursisten zien altijd wat er komt en wanneer.",
+          "all_title": "Alles tegelijk",
+          "all_description": "Elk hoofdstuk is vanaf het begin open.",
+          "steady_title": "Elke week één",
+          "steady_description": "Of om de paar dagen. Jij bepaalt het tempo.",
+          "finish_title": "Zodra ze klaar zijn",
+          "finish_description": "Een hoofdstuk gaat open zodra het vorige af is.",
+          "each_title": "Per hoofdstuk",
+          "each_description": "Stel voor elk hoofdstuk een datum of uitstel in.",
+          "every": "Een nieuw hoofdstuk gaat open om de",
+          "first": "Het eerste gaat open",
+          "first_label": "Wanneer het eerste hoofdstuk opengaat",
+          "course": "De cursus gaat open",
+          "on_join": "zodra een cursist deelneemt",
+          "on_date": "voor iedereen op dezelfde dag",
+          "also_wait": "Ook wachten tot ze het vorige hoofdstuk hebben voltooid",
+          "list_join": "Voor iemand die vandaag deelneemt",
+          "list_date": "Voor iedereen in de cursus",
+          "after": "Na het vorige",
+          "more": "Meer opties",
+          "show_more": "Nog {{count}}"
         }
       },
       "ai_index": {
@@ -6624,7 +6717,10 @@
           "names_section": "Namen van hoofdstukken en activiteiten",
           "outline_section": "Hoofdstukken en activiteiten",
           "rename_failed": "Hernoemen mislukt: {{names}}",
-          "rename_hint": "Enter om te behouden, Esc om te annuleren"
+          "rename_hint": "Enter om te behouden, Esc om te annuleren",
+          "empty_chapter": "Hier is nog niets",
+          "add_description": "Voeg een beschrijving toe",
+          "edit_description": "Beschrijving bewerken"
         },
         "access": {
           "group_count_one": "{{count}} groep",
@@ -7016,7 +7112,7 @@
         },
         "stats": {
           "pending": "Wacht op beoordeling",
-          "feedback": "Open feedback",
+          "feedback": "Openstaande feedback",
           "contributors": "Bijdragers"
         },
         "tabs": {
@@ -7222,7 +7318,8 @@
         "watermark_label": "\"Made with LearnHouse\"-watermerk",
         "watermark_desc": "LearnHouse-watermerk tonen op organisatiepagina's",
         "watermark_free_plan": "Watermerk wordt altijd getoond bij het gratis plan",
-        "watermark_opt_in": "Verborgen in je abonnement. Zet dit aan om de badge op de pagina's van je organisatie te tonen."
+        "watermark_opt_in": "Verborgen in je abonnement. Zet dit aan om de badge op de pagina's van je organisatie te tonen.",
+        "watermark_community": "In de community-editie wordt het watermerk altijd getoond"
       },
       "images": {
         "title": "Afbeeldingen & Previews",
@@ -8307,7 +8404,8 @@
           "roles_admin": "Rollen (Admin-API)",
           "newsletter": "Nieuwsbrief",
           "crm": "CRM-integraties",
-          "agent": "AI-agents (Agent API)"
+          "agent": "AI-agents (Agent API)",
+          "training": "Verplichte training"
         },
         "resource": "Bron",
         "perm_create": "Aanmaken",
@@ -8828,7 +8926,7 @@
         "sections": {
           "organization": "Organisatie",
           "organization_desc": "Hoe je organisatie in LearnHouse heet en wordt beschreven.",
-          "contact": "Contact & links",
+          "contact": "Contact en links",
           "contact_desc": "Het contactadres en de links op je openbare pagina's.",
           "language": "Taal & e-mail",
           "language_desc": "De standaardtaal en de afzendernaam van e-mails namens je organisatie.",
@@ -10655,7 +10753,8 @@
               "exact": "Exacte overeenkomst",
               "case_insensitive": "Hoofdletterongevoelig (aanbevolen)",
               "contains": "Bevat het antwoord ergens",
-              "regex": "Reguliere expressie"
+              "regex": "Reguliere expressie",
+              "manual": "Geschreven antwoord, beoordeeld door AI of een docent"
             },
             "explanation_label": "Uitleg (getoond bij juist antwoord)",
             "explanation_placeholder": "Optioneel: leg uit waarom het antwoord juist is",
@@ -10664,7 +10763,10 @@
             "accepted_answers_label": "Geaccepteerde antwoorden",
             "no_answer": "Geen antwoord ingediend",
             "correct": "Juist",
-            "incorrect": "Niet helemaal, probeer opnieuw"
+            "incorrect": "Niet helemaal, probeer opnieuw",
+            "model_answer_label": "Modelantwoord (wat een goed antwoord bevat)",
+            "model_answer_placeholder": "Schrijf wat een antwoord met de volle punten zegt. De AI-beoordeling vergelijkt hiermee.",
+            "model_answer": "Modelantwoord"
           },
           "number_answer": {
             "prompt_label": "Vraagstelling",
@@ -10776,7 +10878,10 @@
             "hidden_test": "Verborgen test (wordt uitgevoerd wanneer je werk wordt beoordeeld)",
             "no_test_cases": "Geen testgevallen gedefinieerd",
             "hidden_from_students": "Verborgen voor leerlingen",
-            "visible_to_students": "Zichtbaar voor leerlingen"
+            "visible_to_students": "Zichtbaar voor leerlingen",
+            "test_number": "Test {{number}}",
+            "hidden_count_one": "{{count}} verborgen test",
+            "hidden_count_other": "{{count}} verborgen tests"
           }
         },
         "generate_ai": "Opdrachten genereren met AI",
@@ -11461,6 +11566,10 @@
         "live_sessions": {
           "keywords": "live sessies lessen webinar vergadering video aanwezigheid opnames polls learnhouse meet zoom meet teams",
           "description": "Plan live sessies, volg de aanwezigheid en beheer opnames"
+        },
+        "integrations": {
+          "description": "Koppel Claude, Stripe, Zoom en andere tools",
+          "keywords": "koppelen, apps, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11579,7 +11688,10 @@
         "disconnect_message": "De app wordt direct afgemeld. Hij kan later opnieuw verbinding maken.",
         "disconnect_title": "{{app}} loskoppelen?",
         "empty_hint": "Apps verschijnen hier zodra iemand er een koppelt met de server-URL hierboven.",
-        "how_to_description": "Kies je AI-app en volg de stappen. Configuratiebestanden staan klaar om te kopiëren."
+        "how_to_description": "Kies je AI-app en volg de stappen. Configuratiebestanden staan klaar om te kopiëren.",
+        "disconnect_message_org": "De app verliest meteen de toegang tot deze organisatie. Je kunt hem later opnieuw verbinden.",
+        "disconnect_message_many": "De app verliest meteen de toegang tot deze organisatie. Hij blijft verbonden met je andere organisaties.",
+        "disconnect_everywhere": "Verbinding met al mijn organisaties verbreken"
       },
       "sso": {
         "rules_description": "Wie SSO kan gebruiken en wat er bij de eerste login gebeurt.",
@@ -12034,7 +12146,9 @@
         "disabled": "AI-appverbindingen uitgeschakeld",
         "disconnected": "{{app}} losgekoppeld",
         "enabled": "AI-appverbindingen ingeschakeld",
-        "error": "Er is iets misgegaan"
+        "error": "Er is iets misgegaan",
+        "publish_on": "{{app}} kan nu publiceren zonder te vragen",
+        "publish_off": "{{app}} vraagt weer toestemming voor het publiceren"
       },
       "toggle": "AI-appverbindingen toestaan",
       "toolsets_hint": "Als een app beperkt hoeveel tools hij laadt, voeg dan ?toolsets=essentials (of authoring, admin) toe aan de URL, of kies groepen zoals ?toolsets=courses,content (ook: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Zoek- en leestools zijn altijd inbegrepen.",
@@ -12063,7 +12177,71 @@
           "Voer uit: claude mcp add --transport http learnhouse {{url}}",
           "Voer in Claude Code /mcp uit en kies learnhouse om je aan te melden."
         ]
-      }
+      },
+      "also_covers": "Ook verbonden met {{orgs}}",
+      "covers_future": "geldt ook voor organisaties waar je later bij komt",
+      "open_app": "{{app}} openen",
+      "add_to_app": "Toevoegen aan {{app}}",
+      "needs_public_url": "{{app}} draait online en kan LearnHouse dus alleen bereiken op een openbaar https-adres. Dit adres is privé.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Open Connectors in Claude, druk op de plusknop en kies “Add custom connector”.",
+            "Plak {{url}} en druk op Continue en daarna op Add.",
+            "Druk op Connect, log in bij LearnHouse en kies wat Claude mag doen."
+          ],
+          "note": "Bij een Claude Team- of Enterprise-abonnement voegt een eigenaar de connector eerst toe in de organisatie-instellingen. Alle anderen drukken daarna op Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "Open Plugins in ChatGPT op het web, druk op de plusknop en kies “Add custom MCP server”.",
+            "Noem het LearnHouse, plak {{url}} als verbindingsadres en kies OAuth.",
+            "Maak het aan als plugin, installeer die en log daarna in bij LearnHouse.",
+            "Typ @ in een chat en kies LearnHouse."
+          ],
+          "note": "Aangepaste servers hangen af van je ChatGPT-abonnement. In een werkruimte moet een beheerder ze mogelijk toestaan."
+        },
+        "claude_code": {
+          "steps": [
+            "Voer dit commando uit in je terminal.",
+            "Typ in Claude Code /mcp, kies learnhouse en log in."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Voer deze twee commando's uit in je terminal.",
+            "Log in bij LearnHouse op de pagina die opent."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "Druk op de knop hieronder en bevestig in Grok Build, of voeg dit toe aan je MCP-bestand.",
+            "Log in bij LearnHouse op de pagina die opent."
+          ]
+        },
+        "other": {
+          "steps": [
+            "Voeg in je app een externe MCP-server toe. Dit heet vaak een connector.",
+            "Gebruik {{url}} als adres, via HTTP.",
+            "Log in bij LearnHouse op de pagina die opent."
+          ],
+          "name": "Een andere app",
+          "note": "De app moet externe MCP-servers met OAuth-aanmelding ondersteunen."
+        },
+        "vscode": {
+          "steps": [
+            "Druk op de knop hieronder en bevestig in VS Code.",
+            "Start de server en log in bij LearnHouse als daarom wordt gevraagd."
+          ],
+          "note": "Of voer “MCP: Add Server” uit vanuit het Command Palette, kies HTTP en plak het adres."
+        }
+      },
+      "publish_toggle": "Publiceren zonder het mij te vragen",
+      "publishes_unasked": "Publiceert zonder te vragen",
+      "publish_title": "{{app}} laten publiceren zonder te vragen?",
+      "publish_message": "In deze organisatie kan de app cursussen, leerpaden en podcasts publiceren, depubliceren en openbaar maken en live cursussen wijzigen, zonder het je elke keer te vragen. De pagina's en reacties die de app leest, kunnen beïnvloeden wat hij doet, dus zet dit alleen aan voor een app die je in de gaten houdt.",
+      "publish_still_asks": "De app vraagt nog steeds toestemming voordat hij iets verwijdert, personen, rollen of organisatie-instellingen wijzigt, cijfers definitief maakt of ingesloten code en externe bestanden toevoegt.",
+      "publish_confirm": "Aanzetten"
     },
     "atlas2": {
       "mention": {
@@ -12401,7 +12579,7 @@
           "references": "Focus op cursussen (optioneel)",
           "references_placeholder": "Zoek een cursus om vast te zetten",
           "remove_reference": "{{name}} verwijderen",
-          "run_budget": "Credits per run",
+          "run_budget": "Credits per uitvoering",
           "schedule": "Schema",
           "time": "Tijd",
           "timezone": "Tijdzone"
@@ -12454,7 +12632,7 @@
         "stats": {
           "credits": "Credits deze maand",
           "next": "Volgende run",
-          "per_run": "Per run"
+          "per_run": "Per uitvoering"
         },
         "status": {
           "budget_exceeded": "Budget bereikt",
@@ -13067,6 +13245,176 @@
         "video": "Video",
         "assignment": "Opdracht",
         "practice": "Oefenen"
+      }
+    },
+    "shared": "Gedeeld",
+    "integrations": {
+      "items": {
+        "sso": {
+          "name": "Single sign-on",
+          "description": "Laat mensen inloggen met Okta, Microsoft Entra, Google of een andere provider."
+        },
+        "embeds": {
+          "name": "Insluitingen",
+          "description": "Toon video's, ontwerpen, documenten en H5P-activiteiten in een les."
+        },
+        "lms_import": {
+          "name": "Importeren van een ander platform",
+          "description": "Haal cursussen over van Moodle, Canvas, Blackboard, Brightspace of Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Upload pakketten die zijn gemaakt met auteurstools zoals Articulate of iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Verkoop cursussen en ontvang betalingen op je eigen Stripe-account."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Stuur cursisten en hun voortgang naar je HubSpot-contacten."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Stuur cursisten en hun voortgang naar Salesforce."
+        },
+        "website_tags": {
+          "name": "Websitetags",
+          "description": "Voeg analytics, advertentiepixels of een chatwidget toe aan je site."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Maak Meet-links en agenda-uitnodigingen voor je sessies."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Maak een Zoom-vergadering voor elke sessie die je plant."
+        },
+        "meeting_links": {
+          "name": "Andere videotools",
+          "description": "Plak een link van Webex, BigBlueButton of een andere tool."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Laat Zapier, Make, n8n of je eigen app weten wanneer er iets gebeurt, zoals een nieuwe inschrijving."
+        },
+        "api": {
+          "name": "API",
+          "description": "Lees en wijzig je LearnHouse-gegevens vanuit je eigen code."
+        },
+        "atlas_tools": {
+          "name": "Tools voor Atlas",
+          "description": "Laat Atlas andere tools gebruiken waarmee je werkt, via hun MCP-servers."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Open je cursussen vanuit Moodle, Canvas of een ander LMS en stuur cijfers terug."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Deel leerresultaten met een learning record store."
+        },
+        "scim": {
+          "name": "Gebruikersprovisioning (SCIM)",
+          "description": "Voeg leden automatisch toe en verwijder ze vanuit je bedrijfsdirectory."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Geef een Credly-badge wanneer iemand een certificaat behaalt."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Geef een Accredible-credential wanneer iemand een certificaat behaalt."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Maak je eigen badges, zonder ander account. Cursisten kunnen ze delen of meenemen naar een andere badgesite."
+        }
+      },
+      "agents": {
+        "turn_on": "Aanzetten",
+        "title": "AI-agents",
+        "description": "Werk aan je cursussen vanuit Claude, ChatGPT en andere AI-apps. Kies de jouwe om te zien hoe je die koppelt.",
+        "address": "Je LearnHouse-adres voor AI-apps",
+        "address_error": "Het adres kon niet worden geladen. Herlaad de pagina om het opnieuw te proberen.",
+        "can_title": "Wat een agent kan doen",
+        "can_read": "Je cursussen, lessen en voortgang vinden en lezen",
+        "can_write": "Lessen schrijven, cursussen bouwen en quizzen maken",
+        "can_admin": "Leden en instellingen beheren, als je beheerderstoegang toestaat",
+        "role_note": "Je kiest de toegang wanneer je inlogt. Een agent krijgt nooit meer dan je eigen rol toestaat.",
+        "none": "Er is nog geen AI-app verbonden.",
+        "connected_one": "{{count}} verbonden app",
+        "connected_other": "{{count}} verbonden apps",
+        "used": "gebruikt {{when}}",
+        "never_used": "nog niet gebruikt"
+      },
+      "title": "Integraties",
+      "subtitle": "Koppel LearnHouse aan de tools die je al gebruikt.",
+      "search": "Zoek integraties",
+      "filter": {
+        "label": "Tonen",
+        "all": "Alle",
+        "connected": "Verbonden"
+      },
+      "states": {
+        "on": "Verbonden",
+        "active_one": "{{count}} actief",
+        "active_other": "{{count}} actief",
+        "ready": "Klaar voor gebruik",
+        "off": "Niet ingesteld",
+        "attention": "Aandacht nodig",
+        "disabled": "Uitgeschakeld",
+        "admin_only": "Alleen beheerders",
+        "error": "Controleren mislukt"
+      },
+      "actions": {
+        "set_up": "Instellen",
+        "manage": "Beheren",
+        "open": "Openen",
+        "see_plans": "Abonnementen bekijken",
+        "import": "Importeren",
+        "open_courses": "Cursussen openen",
+        "see_all": "Alles bekijken"
+      },
+      "empty": {
+        "search_title": "Niets komt overeen met “{{query}}”",
+        "search_description": "Probeer een andere naam. Met webhooks of de API kun je de meeste andere tools koppelen.",
+        "connected_title": "Nog niets verbonden",
+        "connected_description": "Integraties die je instelt, verschijnen hier.",
+        "show_all": "Alles tonen",
+        "agent_title": "AI-agents staan bovenaan deze pagina",
+        "agent_description": "Kies daar de jouwe om te zien hoe je die koppelt.",
+        "agent_action": "Naar AI-agents"
+      },
+      "groups": {
+        "content": {
+          "title": "Cursussen en lessen",
+          "description": "Haal binnen wat je al hebt, of toon het in een les."
+        },
+        "sales": {
+          "title": "Verkoop en marketing",
+          "description": "Ontvang betalingen en houd bij wie koopt en leert."
+        },
+        "live": {
+          "title": "Livelessen",
+          "description": "Geef sessies in de videotool die je al kent."
+        },
+        "automation": {
+          "title": "Automatisering",
+          "description": "Laat andere tools reageren op wat hier gebeurt."
+        },
+        "learning_systems": {
+          "title": "Leersystemen",
+          "description": "Werk samen met een ander leerplatform."
+        },
+        "sign_in": {
+          "title": "Inloggen en mensen",
+          "description": "Gebruik de accounts die je organisatie al heeft."
+        },
+        "badges": {
+          "title": "Badges en certificaten",
+          "description": "Geef cursisten een bewijs van wat ze hebben geleerd, om te delen op LinkedIn."
+        }
       }
     }
   },
@@ -13860,7 +14208,16 @@
         "community_label": "Community",
         "menu_label": "Personaliseren"
       },
-      "your_groups": "Jouw gebruikersgroepen"
+      "your_groups": "Jouw gebruikersgroepen",
+      "summary": {
+        "everyone": "Iedereen",
+        "no_one": "Niemand",
+        "except": "Iedereen behalve: {{rules}}",
+        "and": "en",
+        "or": "of",
+        "not": "niet ({{rules}})",
+        "between": "{{field}} tussen {{from}} en {{to}}"
+      }
     },
     "templates": {
       "delete": "Verwijderen",
@@ -14181,7 +14538,7 @@
         "ui": "UI-elementen",
         "tables": "Tabellen",
         "layout": "Indeling",
-        "data": "Data & media"
+        "data": "Gegevens en media"
       },
       "no_results": "Geen resultaten gevonden"
     },
@@ -14208,7 +14565,8 @@
     },
     "activity_switcher": {
       "scroll_left": "Naar links scrollen",
-      "scroll_right": "Naar rechts scrollen"
+      "scroll_right": "Naar rechts scrollen",
+      "confirm_unsaved": "Je hebt niet-opgeslagen wijzigingen. Opslaan voordat je van activiteit wisselt?\n\nOK = Opslaan en wisselen\nAnnuleren = Bij deze activiteit blijven"
     },
     "file_upload": {
       "no_preview": "Geen bestand beschikbaar voor voorbeeld."
@@ -14225,7 +14583,9 @@
       "tool_ContinueWriting": "Verder schrijven",
       "tool_MakeLonger": "Langer maken",
       "tool_GenerateQuiz": "Quiz genereren",
-      "tool_Translate": "Vertalen"
+      "tool_Translate": "Vertalen",
+      "continue_hint": "Zet je cursor aan het einde van een zin om verder te schrijven",
+      "longer_hint": "Selecteer tekst om die langer te maken"
     },
     "unsaved_changes_warning": "Je hebt niet-opgeslagen wijzigingen. Weggaan zonder op te slaan?",
     "comments": {
@@ -14521,7 +14881,18 @@
         "space": "Ruimte"
       },
       "badge": {
-        "presets": "Voorinstellingen"
+        "presets": "Voorinstellingen",
+        "preset_names": {
+          "key_concept": "Kernbegrip",
+          "example": "Voorbeeld",
+          "deep_dive": "Verdieping",
+          "important_note": "Belangrijke opmerking",
+          "remember_this": "Onthoud dit",
+          "exercise": "Oefening",
+          "learning_objective": "Leerdoel",
+          "further_reading": "Verder lezen",
+          "discussion_topic": "Discussieonderwerp"
+        }
       },
       "button": {
         "emoji": "Emoji",
@@ -14820,7 +15191,8 @@
         "time_up": "Tijd is om",
         "time_up_hint": "Je laatste resultaten blijven hieronder staan. Laad de pagina opnieuw om het nog eens te proberen.",
         "visible": "Zichtbaar",
-        "your_code": "Jouw code"
+        "your_code": "Jouw code",
+        "my_test_number": "Mijn test {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Browsers blokkeren dit frame: het wordt via http:// geladen in een beveiligde (https://) les. Gebruik het https://-adres van je H5P-host.",
@@ -16425,6 +16797,73 @@
         "guiding_optional": "optioneel",
         "answer_key": "Antwoordsleutel"
       }
+    },
+    "starter_templates": {
+      "friend": "vriend",
+      "welcome": {
+        "name": "Persoonlijk welkom",
+        "description": "Begroet elke cursist bij naam, met hun voortgang",
+        "text": "Welkom terug, <name/>! Je bent voor <percent/>% klaar met <course/>.",
+        "name_fallback": "fijn dat je er bent"
+      },
+      "drip": {
+        "name": "Ontgrendelen na een week",
+        "description": "Verschijnt 7 dagen na inschrijving, met tot dan een melding",
+        "label": "Na een week",
+        "text": "Een week onderweg: hier is je volgende uitdaging.",
+        "hidden_message": "Dit wordt na je eerste week ontgrendeld."
+      },
+      "ab": {
+        "name": "A/B-test",
+        "description": "Twee versies, elk getoond aan een vaste helft van de cursisten",
+        "label_a": "Versie A",
+        "label_b": "Versie B",
+        "text_a": "Versie A: de helft van de cursisten ziet dit.",
+        "text_b": "Versie B: de andere helft ziet dit."
+      },
+      "nudge": {
+        "name": "Ga zo door",
+        "description": "Moedigt cursisten aan die nog niet halverwege zijn",
+        "label": "Nog niet halverwege",
+        "text": "Je hebt nog <remaining/> activiteiten te gaan. Ga zo door, <name/>!"
+      },
+      "complete": {
+        "name": "Cursus voltooid",
+        "description": "Feliciteert cursisten die de cursus hebben voltooid",
+        "label": "Voltooid",
+        "text": "Gefeliciteerd <name/>, je hebt <course/> voltooid!"
+      },
+      "certified": {
+        "name": "Certificaat behaald",
+        "description": "Bedankt cursisten die het certificaat hebben behaald, met de datum",
+        "label": "Gecertificeerd",
+        "text": "Goed gedaan <name/>, je hebt je certificaat behaald op <date/>.",
+        "hidden_message": "Voltooi de cursus om je certificaat te behalen."
+      },
+      "assignments": {
+        "name": "Stand van opdrachten",
+        "description": "Herinnert cursisten eraan hoeveel opdrachten er nog zijn",
+        "label": "Resterende opdrachten",
+        "text": "Je hebt <submitted/> van <total/> opdrachten ingeleverd. Gemiddeld cijfer: <grade/>.",
+        "no_grade": "nog geen"
+      },
+      "community": {
+        "name": "Praat mee",
+        "description": "Nodigt cursisten uit die nog niets in de gemeenschap hebben geplaatst",
+        "label": "Nog geen berichten in de gemeenschap",
+        "text": "Vragen zijn welkom: start een discussie in de gemeenschap, <name/>."
+      },
+      "visitors": {
+        "name": "Vraag om in te loggen",
+        "description": "Alleen zichtbaar voor mensen die zonder account rondkijken",
+        "label": "Uitgelogde bezoekers",
+        "text": "Log in om je voortgang op te slaan en elke les te ontgrendelen."
+      },
+      "buddy": {
+        "name": "Buddy voorstellen",
+        "description": "Een invulveld: je typt de naam van de buddy bij het invoegen",
+        "text": "Je buddy deze week is <buddy/>. Zeg hallo in het teamkanaal!"
+      }
     }
   },
   "analytics": {
@@ -17492,7 +17931,11 @@
       "upload_failed_status": "Uploaden mislukt: {{status}}",
       "suggestion_failed_status": "Suggestie mislukt: {{status}}",
       "creation_failed_status": "Aanmaken mislukt: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} bestand overgeslagen:",
+    "files_skipped_other": "{{count}} bestanden overgeslagen:",
+    "file_too_large": "{{name}}: overschrijdt de limiet van {{max}} GB",
+    "total_too_large": "{{name}}: zou de totale limiet van {{max}} GB overschrijden"
   },
   "onboarding": {
     "getting_started": "Aan de slag",
@@ -17687,7 +18130,7 @@
     },
     "finale": {
       "badge": "Installatie voltooid",
-      "title": "{{name}} is live",
+      "title": "{{name}} staat live",
       "subtitle": "Je academy is klaar voor cursisten. Deel deze link om ze binnen te halen.",
       "link_label": "Je openbare link",
       "copy": "Link kopiëren",
@@ -17832,7 +18275,8 @@
       "toast_add_error": "Groep kon niet worden toegevoegd",
       "toast_remove_error": "Groep kon niet worden verwijderd",
       "trigger_paid_title": "Toegang: alleen kopers",
-      "trigger_free_preview_title": "Toegang: gratis voorbeeld"
+      "trigger_free_preview_title": "Toegang: gratis voorbeeld",
+      "access_for": "Toegang voor {{name}}"
     },
     "accessDenied": "Geen toegang tot deze cursus",
     "backToCourses": "Terug naar cursussen",
@@ -18314,162 +18758,188 @@
       "confirm": "Abonnement opzeggen"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "Huidig abonnement",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "Na je proefperiode",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "Jaarcontract",
+      "billed_yearly": "{{amount}} per jaar gefactureerd",
+      "billed_monthly": "Maandelijks gefactureerd",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "Niet inbegrepen",
+      "compare_heading": "Alle functies vergelijken",
+      "compare_subtitle": "Elk betaald abonnement bevat onbeperkt leden en cursussen, 0% platformkosten, Atlas AI en cursusimport.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "Alle functies tonen",
+      "show_fewer": "Minder functies tonen",
+      "generic_error": "Er is iets misgegaan. Probeer het opnieuw.",
+      "billing_period": "Factureringsperiode",
+      "title_switch": "Wijzig je abonnement",
+      "title_upgrade": "Kies het abonnement dat bij je past",
+      "subtitle_switch": "Upgrades gaan vandaag in en worden naar rato berekend. Downgrades gaan in wanneer je huidige periode afloopt.",
+      "subtitle_upgrade": "Cursussen, livelessen, Atlas AI, betalingen en analyses op één plek. Altijd opzegbaar.",
+      "on_trial_of": "Gratis proefperiode van",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "Upgraden naar {{plan}}",
+      "downgrade_to": "Downgraden naar {{plan}}",
+      "when_checkout_title": "Gaat direct na het afrekenen in",
+      "when_checkout_desc": "Je voert je betaalgegevens in bij Stripe. Je nieuwe abonnement is actief zodra de betaling is gelukt.",
+      "when_today_title": "Gaat vandaag in",
+      "when_period_end_title": "Gaat in op {{date}}, wanneer je huidige periode afloopt",
+      "when_period_end_title_unknown": "Gaat in wanneer je huidige periode afloopt",
+      "new_plan": "Nieuw abonnement",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "Overstappen naar Free",
+      "confirm_title_upgrade": "Upgraden naar {{plan}}",
+      "confirm_title_downgrade": "Overstappen naar {{plan}}",
+      "confirm_subtitle": "Controleer wat er verandert en bevestig daarna.",
+      "you_gain": "Wat je krijgt met {{plan}}",
+      "you_lose": "Wat je verliest van {{plan}}",
+      "show_less": "Minder tonen",
+      "and_more_one": "En nog {{count}}",
+      "and_more_other": "En nog {{count}}",
+      "what_changes_free": "Wat er verandert met Free",
+      "nothing_deleted": "Er wordt niets verwijderd. Upgrade weer wanneer je wilt en alles komt terug.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "Abonnement {{plan}}",
+      "change_vs_now": "Verschil met nu",
+      "percent_off": "{{pct}}% korting",
+      "amount_off": "{{amount}} korting",
+      "after_change": "Na de wijziging",
+      "per_year": "per jaar",
+      "per_month_long": "per maand",
+      "before_discount": "vóór korting",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "Onbeperkt leden en beheerders",
+        "members_unlimited": "Onbeperkt leden",
+        "members_up_to_one": "Tot {{formatted}} lid",
+        "members_up_to_other": "Tot {{formatted}} leden",
+        "admin_chip_one": "{{formatted}} beheerdersplaats",
+        "admin_chip_other": "{{formatted}} beheerdersplaatsen",
+        "credits_month": "{{formatted}} AI-credits per maand",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI en cursusvertaling",
+          "payments": "Betalingen met 0% platformkosten",
+          "drip": "Drip-content en kortingscodes",
+          "communities": "Gemeenschappen en podcasts",
+          "app": "iOS- en Android-app",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "Eigen domein",
+          "cert_paths": "Certificaten en leerpaden",
+          "plays": "Plays met reeksen en badges",
+          "api": "API, MCP en webhooks",
+          "support": "Prioriteitsondersteuning"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "Verkoop aan bedrijven (B2B-plaatsen)",
+          "training": "Verplichte training en managerrapporten",
+          "live": "Livesessies met opnames",
+          "identity": "SSO, SCIM, LTI en SCORM",
+          "audit": "Auditlogs"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "Meerdere hubs en organisaties",
+          "one_app": "Eén mobiele app voor alle hubs",
+          "console": "Eén console voor elke hub",
+          "dedicated": "Dedicated of zelf gehost",
+          "sla": "SLA en accountmanager"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "Ontdek de basis, zonder verplichtingen.",
+        "standard": "Verkoop cursussen en laat een gemeenschap groeien.",
+        "pro": "Run je eigen academie met je eigen merk.",
+        "business": "Train bedrijven en teams.",
+        "enterprise": "Beheer elke school vanaf één plek."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "Lesgeven en verkopen",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "Huisstijl en integraties",
+        "g_teams": "Teams, rapportage en compliance",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "Onbeperkt leden",
+        "admin_seats": "Beheerdersplaatsen",
+        "ai_credits": "AI-credits per maand",
+        "courses": "Onbeperkt cursussen",
+        "payments": "Betalingen met 0% platformkosten",
+        "discounts": "Kortingscodes",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "Verkoop aan bedrijven (B2B-plaatsen)",
+        "drip": "Drip-content",
+        "import": "Importeren uit andere LMS'en",
+        "paths": "Leerpaden",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays met reeksen en badges",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "Livesessies met opnames",
+        "communities": "Gemeenschappen en podcasts",
+        "messaging": "Berichten en AI-agents",
+        "mobile_app": "iOS- en Android-app voor cursisten",
+        "atlas": "Atlas AI (chat, cursusbouwer, editor)",
+        "ai_builder": "AI-bouwer voor quizzen, opdrachten en scenario's",
+        "captions": "AI-ondertiteling in elke taal",
+        "translation": "Cursusvertaling en gelokaliseerde SEO",
+        "scheduled_agents": "Geplande Atlas-agents",
+        "domain": "Eigen domein",
+        "api": "API en MCP",
+        "webhooks": "Webhooks en Zapier",
+        "emails": "Systeeme-mails in je eigen huisstijl",
+        "hubs": "Meerdere hubs en organisaties",
+        "one_app": "Eén mobiele app voor al je hubs",
+        "console": "Eén console om elke hub te beheren",
+        "two_factor": "Tweestapsverificatie",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "Geavanceerde analyses en exports",
+        "training": "Dashboard voor verplichte training en compliance",
+        "manager_reports": "Managerrapporten en import van organigram",
+        "roles": "Aangepaste rollen",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "SCIM-gebruikersprovisioning",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "Auditlogs",
+        "history": "Analysegeschiedenis",
+        "history_years_one": "{{count}} jaar",
+        "history_years_other": "{{count}} jaar",
+        "self_hosted": "Optie om zelf te hosten",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "Prioriteit + installatiegesprek",
+        "support_sla": "SLA + accountmanager"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "We konden het abonnement niet koppelen. Probeer het over een minuut opnieuw.",
+      "create_failed": "We konden de organisatie niet aanmaken. Probeer een andere naam.",
+      "title": "Rond het instellen van LearnHouse af",
+      "signin_body": "Je AWS-abonnement is klaar. Log in of maak een LearnHouse-account aan en kies daarna de organisatie waarvoor het betaalt.",
+      "sign_in": "Inloggen",
+      "create_account": "Account aanmaken",
+      "done_title": "Je bent helemaal klaar",
+      "done_body": "{{org}} heeft het abonnement {{plan}}, gefactureerd via AWS Marketplace.",
+      "your_plan": "betaald",
+      "open_org": "{{org}} openen",
+      "none_title": "Geen AWS-abonnement om in te stellen",
+      "unavailable": "AWS Marketplace is momenteel niet beschikbaar. Probeer het over een minuut opnieuw.",
+      "none_body": "Open LearnHouse vanaf de pagina met je AWS Marketplace-abonnementen (\"Set up your account\") en je komt hier weer terug. De link werkt 24 uur.",
+      "help": "Hulp nodig? Schrijf naar {{email}}.",
+      "pick_title": "Kies de organisatie",
+      "pick_body_plan": "Je AWS-abonnement (account eindigend op {{hint}}) betaalt voor het abonnement {{plan}}. Kies de organisatie waarvoor het geldt.",
+      "pick_body_pending": "AWS bevestigt je abonnement nog (account eindigend op {{hint}}). Dit duurt meestal een minuut: wacht even en kies daarna de organisatie.",
+      "use_org": "Deze gebruiken",
+      "or_create": "Of maak een nieuwe organisatie aan",
+      "create": "Geef je organisatie een naam",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Aanmaken",
+      "err_invalid": "Die AWS-link is verlopen. Open LearnHouse opnieuw vanaf de pagina met je AWS Marketplace-abonnementen.",
+      "err_missing": "Deze pagina heeft een link van AWS Marketplace nodig."
     }
   },
   "hub_new": {
@@ -19848,8 +20318,8 @@
       "admins_count_one": "{{count}} beheerder",
       "admins_count_other": "{{count}} beheerders",
       "search_placeholder": "Organisaties zoeken...",
-      "orgs_count_one": "{{count}} org",
-      "orgs_count_other": "{{count}} orgs",
+      "orgs_count_one": "{{count}} organisatie",
+      "orgs_count_other": "{{count}} organisaties",
       "new_organization": "Nieuwe organisatie",
       "plan_label": "Abonnement:",
       "plan_all": "Alle",
@@ -19886,8 +20356,8 @@
     },
     "user_list": {
       "none": "Geen",
-      "orgs_count_one": "{{count}} org",
-      "orgs_count_other": "{{count}} orgs",
+      "orgs_count_one": "{{count}} organisatie",
+      "orgs_count_other": "{{count}} organisaties",
       "search_placeholder": "Gebruikers zoeken...",
       "users_count_one": "{{count}} gebruiker",
       "users_count_other": "{{count}} gebruikers",
@@ -20290,7 +20760,10 @@
         "name": "Naam",
         "name_placeholder": "Enterprise-verlengingen",
         "poc_ending": "POC eindigt over 7 dagen",
-        "inactive": "30+ dagen inactief"
+        "inactive": "30+ dagen inactief",
+        "favorites": "Favorieten",
+        "b2b": "B2B",
+        "personal": "Persoonlijk e-mailadres"
       },
       "filters": {
         "plan": "Plan",
@@ -20310,7 +20783,12 @@
         "created": "Aangemaakt",
         "email_domain": "E-maildomein",
         "has_payments": "Betalingen ingeschakeld",
-        "ai_credits_left": "Maximaal zoveel AI-credits over"
+        "ai_credits_left": "Maximaal zoveel AI-credits over",
+        "email_type": "Type e-mailadres",
+        "active_within": "Actief in de laatste",
+        "has_owner": "Heeft een accounteigenaar",
+        "followed_by_me": "Door mij gevolgd",
+        "has_logo": "Heeft een logo"
       },
       "sort": {
         "created_desc": "Nieuwste",
@@ -20355,9 +20833,22 @@
         "removed_one": "{{tag}} verwijderd van {{count}} organisatie",
         "removed_other": "{{tag}} verwijderd van {{count}} organisaties",
         "failed_one": "{{count}} organisatie kon niet worden bijgewerkt",
-        "failed_other": "{{count}} organisaties konden niet worden bijgewerkt"
+        "failed_other": "{{count}} organisaties konden niet worden bijgewerkt",
+        "copy_emails": "E-mailadressen kopiëren",
+        "no_emails": "Geen van de geselecteerde organisaties heeft een e-mailadres",
+        "emails_copied_one": "{{count}} e-mailadres gekopieerd",
+        "emails_copied_other": "{{count}} e-mailadressen gekopieerd"
       },
-      "untitled": "Naamloze organisatie #{{id}}"
+      "untitled": "Naamloze organisatie #{{id}}",
+      "email_type": {
+        "business": "Bedrijf (B2B)",
+        "personal": "Persoonlijk (Gmail, Yahoo…)",
+        "education": "School of universiteit",
+        "none": "Geen e-mailadres"
+      },
+      "filter_domain": "Organisaties met e-mailadressen van {{domain}} tonen",
+      "per_page": "{{n}} per pagina",
+      "per_page_label": "Organisaties per pagina"
     },
     "org": {
       "sections": "Organisatiesecties",
@@ -20593,7 +21084,8 @@
         "kind_platform": "Platformteam",
         "kind_org": "Binnen de organisatie",
         "empty_title": "Niets in deze periode",
-        "empty_desc": "Probeer een andere periode of schakel meer soorten in."
+        "empty_desc": "Probeer een andere periode of schakel meer soorten in.",
+        "search": "Zoek in de tijdlijn…"
       },
       "email": {
         "cta": "Beheerders mailen",
@@ -20970,7 +21462,11 @@
         "test_org_score": "Spamscore, oude formule",
         "looks_fake_signup": "Waarschijnlijk een spamaanmelding (wegwerpbeheerders, of persoonlijk e-mailadres + testnaam)",
         "spam_score": "Spamscore (0-100)",
-        "spam_score_level": "Niveau van spamscore"
+        "spam_score_level": "Niveau van spamscore",
+        "admin_email_work_domain": "Een beheerder gebruikt een zakelijk e-mailadres",
+        "paying_customer": "Betalende klant",
+        "on_free_trial": "In de proefperiode zonder betaalkaart",
+        "had_plan_change": "Abonnement is ooit gewijzigd"
       },
       "actions": {
         "add_tag": "Tag toevoegen",
@@ -20987,7 +21483,8 @@
         "follow_org": "De organisatie volgen",
         "assign_account_owner": "Een accounteigenaar toewijzen",
         "schedule_org_deletion": "Verwijdering plannen (met beveiligingen)",
-        "create_task": "Een taak maken"
+        "create_task": "Een taak maken",
+        "purge_lazy_org": "Inactieve organisatie en bijbehorende gebruikers nu verwijderen"
       },
       "params": {
         "tag": "Tag",
@@ -21164,7 +21661,9 @@
         "days_since_admin_last_login": "Dagen sinds een beheerder voor het laatst inlogde. Als geen enkele beheerder na de aanmelding opnieuw inlogde, telt het vanaf het nieuwste beheerdersaccount of de aanmaak van de organisatie, wat later is.",
         "spam_score": "Hoe waarschijnlijk de organisatie een spam-, nep- of ongebruikte aanmelding is; hoger is waarschijnlijker. Spamsignalen tellen punten op, echt gebruik (betaald abonnement, betalingen, gepubliceerde cursus, eigen domein, leden, recente activiteit) trekt ze af. Laag onder 50, gemiddeld 50-79, hoog 80+.",
         "spam_score_level": "Laag: spamscore onder 50. Gemiddeld: 50-79. Hoog: 80 of meer."
-      }
+      },
+      "run_in_progress": "Deze uitvoering loopt nog op de achtergrond. De resultaten verschijnen hier zodra ze klaar is.",
+      "results_capped_n": "Per uitvoering worden alleen de eerste {{max}} resultaten bewaard."
     },
     "team": {
       "title": "Team",
@@ -21293,8 +21792,8 @@
       "backoffice_filter": "Filter op Backoffice",
       "min_orgs": "Minimum aantal organisaties",
       "any_orgs": "Elk aantal orgs",
-      "min_orgs_value_one": "{{count}}+ org",
-      "min_orgs_value_other": "{{count}}+ orgs",
+      "min_orgs_value_one": "{{count}}+ organisatie",
+      "min_orgs_value_other": "{{count}}+ organisaties",
       "sort": "Gebruikers sorteren",
       "no_match_desc": "Geen gebruiker komt overeen met deze filters.",
       "empty_desc": "Gebruikers verschijnen hier zodra ze zich bij een organisatie aanmelden.",
@@ -21394,7 +21893,8 @@
       "share_with_team": "Delen met het team",
       "save_failed": "Kon de weergave niet opslaan.",
       "delete_failed": "Kon de weergave niet verwijderen.",
-      "this_browser": "Deze browser"
+      "this_browser": "Deze browser",
+      "find_filter": "Zoek een filter…"
     },
     "audit": {
       "title": "Activiteit",
@@ -21431,8 +21931,8 @@
       "empty_desc": "Wijzigingen in organisaties en door het platformteam verschijnen hier.",
       "empty_filtered": "Niets komt overeen met deze filters",
       "empty_filtered_desc": "Probeer een ruimere periode of verwijder een filter.",
-      "count_one": "{{count}} event",
-      "count_other": "{{count}} events",
+      "count_one": "{{count}} gebeurtenis",
+      "count_other": "{{count}} gebeurtenissen",
       "unknown_actor": "Onbekend",
       "event": "Event",
       "outcome": {
@@ -22888,6 +23388,204 @@
       },
       "expires_in_one": "verloopt over {{count}} dag",
       "expires_in_other": "verloopt over {{count}} dagen"
+    },
+    "favorites": {
+      "add_named": "{{name}} aan favorieten toevoegen",
+      "remove_named": "{{name}} uit favorieten verwijderen",
+      "title": "Favorieten",
+      "only": "Mijn favorieten",
+      "add": "Toevoegen aan favorieten",
+      "remove": "Verwijderen uit favorieten"
+    },
+    "people": {
+      "actions_for": "Acties voor {{name}}",
+      "open_profile": "Profiel openen",
+      "copy_email": "E-mailadres kopiëren",
+      "write_email": "E-mail sturen",
+      "change_role": "Rol wijzigen",
+      "remove_from_org": "Uit organisatie verwijderen",
+      "remove": "Verwijderen",
+      "remove_one_title": "{{name}} uit {{org}} verwijderen?",
+      "remove_many_title_one": "{{count}} persoon uit {{org}} verwijderen?",
+      "remove_many_title_other": "{{count}} personen uit {{org}} verwijderen?",
+      "remove_desc": "Ze verliezen meteen de toegang tot deze organisatie. Hun account en andere organisaties blijven ongemoeid en ze kunnen opnieuw worden uitgenodigd.",
+      "removed_one": "{{count}} persoon verwijderd",
+      "removed_other": "{{count}} personen verwijderd",
+      "remove_failed": "Kan ze niet verwijderen",
+      "reason": "Reden",
+      "reason_placeholder": "Wordt bewaard in het activiteitenlogboek",
+      "custom_role": "aangepast",
+      "role_title": "Rol van {{name}} wijzigen",
+      "role_desc": "Gaat meteen in. Een organisatie houdt altijd minstens één beheerder.",
+      "role_limited": "Voor het toekennen van sommige rollen zijn volledige impersonatierechten nodig.",
+      "role_saved": "{{name}} is nu {{role}}",
+      "role_failed": "Kan de rol niet wijzigen",
+      "invite": "Mensen uitnodigen",
+      "invite_title": "Mensen uitnodigen voor {{org}}",
+      "invite_desc": "Elk adres krijgt een uitnodiging per e-mail. De ledenlimieten van het abonnement gelden.",
+      "invite_send": "Uitnodigingen versturen",
+      "invite_failed": "Kan de uitnodigingen niet versturen",
+      "emails": "E-mailadressen",
+      "emails_hint": "Scheid met komma's of nieuwe regels",
+      "message": "Bericht",
+      "invited_one": "{{count}} uitnodiging verzonden",
+      "invited_other": "{{count}} uitnodigingen verzonden",
+      "not_invited_one": "{{count}} adres is niet uitgenodigd.",
+      "not_invited_other": "{{count}} adressen zijn niet uitgenodigd.",
+      "invite_status": {
+        "email_failed": "De e-mail kon niet worden verzonden.",
+        "invalid_email": "Het adres is niet geldig.",
+        "already_member": "Al lid."
+      },
+      "email_verified": "E-mailadres geverifieerd",
+      "signed_in": "Ingelogd",
+      "not_signed_in_for": "Niet ingelogd sinds",
+      "last_login": "Laatste login",
+      "sort": {
+        "last_login_desc": "Laatste login",
+        "joined_desc": "Nieuwste leden",
+        "joined_asc": "Oudste leden",
+        "username_asc": "Gebruikersnaam A–Z",
+        "role_asc": "Rol"
+      },
+      "never": "Nooit",
+      "stand_in": "Support",
+      "stand_in_hint": "Het account waarmee medewerkers in deze organisatie handelen"
+    },
+    "feature_grants": {
+      "revoke": "Verwijderen",
+      "title": "Functies buiten het abonnement",
+      "desc": "Ontgrendel losse functies voor deze organisatie zonder het abonnement te wijzigen. Toekenningen blijven bij abonnementswijzigingen bestaan totdat je ze verwijdert of ze aflopen, en elke wijziging wordt vastgelegd.",
+      "readonly": "Functies die voor deze organisatie bovenop het abonnement zijn ontgrendeld. Om ze te wijzigen is de abonnementstoestemming nodig.",
+      "saas_only": "Functietoekenningen zijn alleen beschikbaar op LearnHouse Cloud.",
+      "legacy_config": "Deze organisatie gebruikt nog de oude configuratie-indeling, dus functies kunnen niet worden toegekend. Migreer eerst de configuratie.",
+      "filter_outside": "Niet in abonnement",
+      "filter_granted": "Toegekend ({{count}})",
+      "filter_all": "Alle",
+      "none_granted": "Geen functies toegekend buiten het abonnement.",
+      "status_granted": "Toegekend",
+      "status_expired": "Toekenning beëindigd",
+      "plan_needed": "Abonnement {{plan}}",
+      "off_by_org": "Uitgezet door de organisatie",
+      "off_by_platform": "Uitgezet met de medewerkersschakelaar",
+      "until": "Tot {{date}}",
+      "ended_on": "Beëindigd op {{date}}",
+      "no_end": "Geen einddatum",
+      "by": "toegekend door {{name}} op {{date}}",
+      "grant": "Toekennen",
+      "regrant": "Opnieuw toekennen",
+      "edit": "Bewerken",
+      "save": "Opslaan",
+      "grant_title": "{{feature}} toekennen",
+      "edit_title": "Toekenning van {{feature}} bewerken",
+      "revoke_title": "{{feature}} verwijderen?",
+      "grant_desc": "{{name}} krijgt {{feature}} bij het abonnement {{plan}}. Het abonnement en de prijs veranderen niet.",
+      "grant_in_plan": "Het abonnement {{plan}} bevat {{feature}} al. Een toekenning behoudt de functie voor {{name}} als het abonnement later wordt verlaagd.",
+      "revoke_desc": "{{name}} verliest {{feature}} meteen, omdat het abonnement deze functie niet bevat. De gegevens blijven bewaard.",
+      "revoke_in_plan": "{{name}} houdt {{feature}} via het abonnement, maar verliest de functie als het abonnement later wordt verlaagd.",
+      "until_label": "Einddatum (optioneel)",
+      "until_hint": "De functie blijft de hele einddatum aan. Laat leeg om haar te houden totdat je haar verwijdert.",
+      "note_label": "Notitie (optioneel)",
+      "note_placeholder": "Waarom, bijv. deal, pilot, partner",
+      "bad_date": "Kies een einddatum in de toekomst.",
+      "granted_toast": "{{feature}} toegekend",
+      "updated": "Toekenning van {{feature}} bijgewerkt",
+      "revoked_toast": "Toekenning van {{feature}} verwijderd",
+      "failed": "Kan de toekenning niet opslaan ({{status}})",
+      "features": {
+        "analytics": "Analyses",
+        "collaboration": "Live samenwerken",
+        "contributions": "Cursusbijdragen",
+        "communities": "Gemeenschappen",
+        "peer_review": "Peerreview",
+        "drip": "Drip-content",
+        "payments": "Betalingen",
+        "podcasts": "Podcasts",
+        "seo": "SEO-instellingen",
+        "usergroups": "Gebruikersgroepen",
+        "newsletter": "Nieuwsbrieven",
+        "api": "API-toegang",
+        "webhooks": "Webhooks",
+        "affiliates": "Affiliateprogramma",
+        "boards": "Borden",
+        "certifications": "Certificaten",
+        "paths": "Leerpaden",
+        "custom_domains": "Eigen domeinen",
+        "playgrounds": "Playgrounds",
+        "roles": "Aangepaste rollen",
+        "versioning": "Versiegeschiedenis",
+        "analytics_advanced": "Geavanceerde analyses",
+        "usergroups_advanced": "Geavanceerde gebruikersgroepen",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "AI-ondertiteling",
+        "live_sessions": "Livesessies",
+        "audit_logs": "Auditlogs",
+        "scorm": "SCORM",
+        "sso": "Single sign-on (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIM-provisioning",
+        "required_training": "Verplichte training",
+        "company_seats": "Bedrijfsplaatsen",
+        "scheduled_agents": "Geplande Atlas-agents",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "add_credits": "Gekochte credits toevoegen",
+      "find_feature": "Zoek een functie…",
+      "enable_all_one": "De {{count}} uitgeschakelde aanzetten",
+      "enable_all_other": "Alle {{count}} uitgeschakelde aanzetten",
+      "search_notes": "Zoek in notities…",
+      "all_kinds": "Alle notities",
+      "copy_note": "Notitie kopiëren",
+      "copy_summary": "Samenvatting kopiëren",
+      "summary_copied": "Samenvatting gekopieerd",
+      "open_home": "Startpagina openen",
+      "open_sign_in": "Inlogpagina openen",
+      "copy_theme": "Thema kopiëren",
+      "theme_copied": "Thema als JSON gekopieerd",
+      "jump_to": "Ga naar een sectie",
+      "download_json": "Downloaden",
+      "used_tags": "Al in gebruik:",
+      "identifiers": "Identificatoren",
+      "identifiers_desc": "Voor supporttickets, logs en de API.",
+      "org_id": "Organisatie-ID",
+      "org_uuid": "UUID",
+      "address": "Adres",
+      "open_course": "Cursus openen",
+      "open_editor": "Openen in de editor",
+      "course_saved": "Cursus bijgewerkt",
+      "course_sort": {
+        "created_desc": "Nieuwste eerst",
+        "created_asc": "Oudste eerst",
+        "updated_desc": "Recent bijgewerkt",
+        "name_asc": "Naam A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Publiceren",
+          "title": "{{name}} publiceren?",
+          "desc": "Cursisten die de cursus kunnen zien, vinden hem in de catalogus."
+        },
+        "published_off": {
+          "cta": "Depubliceren",
+          "title": "{{name}} depubliceren?",
+          "desc": "Cursisten zien de cursus niet meer. Hun voortgang blijft bewaard."
+        },
+        "public_on": {
+          "cta": "Openbaar maken",
+          "title": "{{name}} openbaar maken?",
+          "desc": "Iedereen met de link kan de cursus openen zodra die is gepubliceerd."
+        },
+        "public_off": {
+          "cta": "Privé maken",
+          "title": "{{name}} privé maken?",
+          "desc": "Alleen ingelogde personen met toegang kunnen de cursus openen."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22904,7 +23602,8 @@
       "log_back_in": "Opnieuw inloggen",
       "signing_out": "Uitloggen…",
       "report": "Dit probleem melden",
-      "contact_support": "Contact opnemen met support"
+      "contact_support": "Contact opnemen met support",
+      "go_back": "Ga terug"
     },
     "org_not_found": {
       "title": "Voer je organisatie in",
@@ -22912,6 +23611,16 @@
       "placeholder": "jouw-organisatie",
       "redirecting": "Doorsturen...",
       "help": "Ken je de naam van je organisatie niet? Neem contact op met je beheerder."
+    },
+    "feedback": {
+      "title": "Vertel ons wat er is gebeurd",
+      "subtitle": "Je melding gaat rechtstreeks naar ons team, zodat we het kunnen oplossen.",
+      "question": "Wat was je aan het doen toen dit gebeurde?",
+      "send": "Melding versturen"
+    },
+    "not_found_page": {
+      "title": "Deze pagina bestaat niet",
+      "description": "De link is mogelijk verbroken, of de pagina is verplaatst of verwijderd. Controleer het adres op typfouten, of ga verder vanaf een bekende plek."
     }
   },
   "modal": {
@@ -22919,7 +23628,8 @@
     "close_dialog": "Dialoogvenster sluiten"
   },
   "org": {
-    "inactive": "Deze organisatie is niet meer actief"
+    "inactive": "Deze organisatie is niet meer actief",
+    "inactive_description": "De werkruimte is gedeactiveerd. Denk je dat dit een vergissing is, neem dan contact op met de eigenaar van de organisatie of met ons supportteam."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -23157,7 +23867,7 @@
         "disconnect_short": "Loskoppelen",
         "calendar_invites": "Agenda-uitnodigingen",
         "reminders_title": "Herinneringen",
-        "client_secret": "Client secret",
+        "client_secret": "Clientgeheim",
         "make_default": "Standaard maken",
         "use_own_app": "Gebruik je eigen app",
         "client_id": "Client-ID",
@@ -24385,7 +25095,73 @@
     "will_reply": "{{name}} antwoordt",
     "writing": "Aan het schrijven…",
     "you": "Jij",
-    "you_lower": "jij"
+    "you_lower": "jij",
+    "today": "Vandaag",
+    "clear_options": {
+      "today": "Vandaag",
+      "minutes_30": "30 minuten",
+      "hour_1": "1 uur",
+      "hours_4": "4 uur",
+      "never": "Niet wissen"
+    },
+    "yesterday": "Gisteren",
+    "this_message": "dit bericht",
+    "send_failed": "Verzenden mislukt",
+    "edit_failed": "Bewerken mislukt",
+    "delete_failed": "Verwijderen mislukt",
+    "reminder_failed": "Kan de herinnering niet instellen",
+    "agent_no_answer": "De agent kon niet antwoorden.",
+    "close_named": "{{title}} sluiten",
+    "someone_shared": "{{who}} heeft {{name}} gedeeld",
+    "unread_label_one": "{{title}}, {{count}} ongelezen",
+    "unread_label_other": "{{title}}, {{count}} ongelezen",
+    "status_presets": {
+      "studying": "Aan het studeren",
+      "lunch": "Lunch",
+      "focusing": "Geconcentreerd bezig",
+      "sick": "Ziek",
+      "vacation": "Vakantie"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Automatisch",
+        "hint": "Online zolang Berichten open is"
+      },
+      "away": {
+        "label": "Afwezig",
+        "hint": "Toont je als afwezig"
+      },
+      "dnd": {
+        "label": "Niet storen",
+        "hint": "Geen geluiden of bureaubladmeldingen"
+      },
+      "invisible": {
+        "label": "Onzichtbaar",
+        "hint": "Voor iedereen offline lijken"
+      }
+    },
+    "presence": {
+      "away": "Afwezig",
+      "dnd": "Niet storen",
+      "online": "Online",
+      "last_seen": "Laatst gezien {{when}}"
+    },
+    "email_modes": {
+      "all": "Alle berichten",
+      "direct": "Direct en vermeldingen",
+      "off": "Uit"
+    },
+    "blocks": {
+      "quiz": "Quiz",
+      "flashcards": "Flashcards",
+      "steps": "Stappen",
+      "course": "Cursus",
+      "chart": "Grafiek",
+      "mindmap": "Mindmap",
+      "timeline": "Tijdlijn",
+      "exercise": "Oefening",
+      "reminder": "Herinnering ingesteld"
+    }
   },
   "oauth_approve": {
     "action": "Wat het wil doen",
@@ -24432,7 +25208,13 @@
     "signed_in_as": "Ingelogd als {{user}}",
     "the_org": "de organisatie",
     "title": "{{client}} wil verbinding maken met LearnHouse",
-    "unverified": "LearnHouse heeft deze app niet geverifieerd. Ga alleen verder als je deze verbinding zelf hebt gestart."
+    "unverified": "LearnHouse heeft deze app niet geverifieerd. Ga alleen verder als je deze verbinding zelf hebt gestart.",
+    "pick_orgs": "Organisaties",
+    "pick_orgs_hint": "Kies er een of meer. De app kan alleen werken in de organisaties die je kiest.",
+    "all_orgs": "Alle organisaties",
+    "all_orgs_body": "Elke organisatie waar je lid van bent, ook organisaties waar je later bij komt.",
+    "limits_many": "De app handelt namens jou in de organisaties die je hebt gekozen en kan nooit meer dan je rol in elk ervan toestaat. Voor het verwijderen van iets wordt je altijd eerst om toestemming gevraagd.",
+    "access_admin_only": "Geldt alleen waar je beheerder bent: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "Borden zijn gedeelde whiteboards waar mensen live plannen, schetsen en samenwerken. Openbare borden verschijnen hier.",
@@ -24586,7 +25368,28 @@
       "funnel": "{{shown}} zagen het · {{answered}} antwoordden",
       "step": "Stap",
       "tab_overview": "Overzicht",
-      "tab_steps": "Stapanalyse"
+      "tab_steps": "Stapanalyse",
+      "tab_loop": "Loop",
+      "loop": {
+        "empty_title": "Nog geen loopronden",
+        "empty_desc": "Zodra cursisten een loopronde voltooien, zie je hoe ver ze komen en hoe ze het op elk niveau doen.",
+        "runs": "Ronden",
+        "avg_answered": "Antwoorden per ronde",
+        "ai_accuracy": "AI-vragen goed",
+        "best_run": "Meeste goed in een ronde",
+        "best_streak": "Beste reeks",
+        "ai_answered": "Beantwoorde AI-vragen",
+        "level": "Niveau",
+        "level_n": "Niveau {{level}}",
+        "level_accuracy": "Eerste poging",
+        "ended_here": "Gestopt",
+        "level_funnel": "{{correct}} van {{answered}} goed op dit niveau",
+        "by_type": "Per vraagtype",
+        "answered_n_one": "{{count}} antwoord",
+        "answered_n_other": "{{count}} antwoorden",
+        "batches_one": "{{count}} AI-reeks · ongeveer {{credits}} credits",
+        "batches_other": "{{count}} AI-reeksen · ongeveer {{credits}} credits"
+      }
     },
     "badge_rules": {
       "days": "dagen",
@@ -25013,7 +25816,7 @@
       "correct": "Juist",
       "correct_answer": "Juist antwoord",
       "custom_emoji": "Eigen emoji",
-      "distractors": "Extra chips",
+      "distractors": "Extra fiches",
       "distractors_hint": "Foute stukjes tussen de chips",
       "distractors_placeholder": "Voeg een chip toe…",
       "drag": "Sleep om te herschikken",
@@ -25206,7 +26009,21 @@
       "summary_timed_one": "Uitdaging van {{count}} min",
       "summary_timed_other": "Uitdaging van {{count}} min",
       "title": "Spel",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Loopmodus",
+      "loop_per": "per 3 vragen",
+      "loop_desc": "Na de laatste stap blijft de AI nieuwe vragen schrijven totdat de cursist de ronde beëindigt. Ze tellen mee voor de score.",
+      "loop_focus": "Focus",
+      "loop_focus_placeholder": "Waar moeten nieuwe vragen over gaan? Laat leeg om de Play te volgen.",
+      "loop_start_level": "Startniveau",
+      "loop_level_hint": "Gaat omhoog na 3 goede antwoorden op rij, omlaag na 2 fouten.",
+      "loop_level_1": "1 · Heel makkelijk",
+      "loop_level_2": "2 · Makkelijk",
+      "loop_level_3": "3 · Gemiddeld",
+      "loop_level_4": "4 · Moeilijk",
+      "loop_level_5": "5 · Heel moeilijk",
+      "loop_max": "Max. AI-vragen per ronde",
+      "summary_loop": "Loop"
     },
     "generate": {
       "add_steps_one": "{{count}} stap toevoegen",
@@ -25601,7 +26418,33 @@
       "word_count_other": "{{count}} / {{min}} woorden",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "Jouw antwoord"
+      "your_answer": "Jouw antwoord",
+      "loop": {
+        "level": "Niveau {{level}} van {{max}}",
+        "level_short": "Nv {{level}}",
+        "level_up": "Niveau omhoog! Nu niveau {{level}}",
+        "answered": "{{correct}} goed van {{answered}} beantwoord",
+        "end_run": "Ronde beëindigen",
+        "writing": "Nieuwe vragen schrijven…",
+        "checking": "Controleren…",
+        "check_failed": "Kan je antwoord niet controleren. Probeer het opnieuw.",
+        "gate_title": "Loopmodus",
+        "gate_desc": "Vanaf hier schrijft de AI nieuwe vragen totdat de cursist de ronde beëindigt. Probeer een reeks om te zien wat cursisten krijgen.",
+        "gate_try": "Loopvragen proberen",
+        "per_batch": "per 3 vragen",
+        "complete_title": "Ronde voltooid",
+        "complete_desc": "Zo ging je ronde.",
+        "correct": "Goed",
+        "level_reached": "Bereikt niveau",
+        "personal_best": "Persoonlijk record",
+        "new_best": "Nieuw persoonlijk record!",
+        "no_more": "Op dit moment zijn er geen nieuwe vragen meer.",
+        "needs_sign_in": "Log in om door te gaan met nieuwe AI-vragen.",
+        "sign_in": "Inloggen",
+        "cover_endless": "Eindeloos",
+        "cover_pace": "Jouw tempo",
+        "cover_xp": "10 XP per antwoord"
+      }
     },
     "pools": {
       "add_selected_one": "{{count}} geselecteerde stap toevoegen",
@@ -25892,7 +26735,7 @@
       "search": "Zoeken",
       "social": "Sociaal",
       "advanced": "Geavanceerd",
-      "rich": "Rich results",
+      "rich": "Uitgebreide resultaten",
       "health": "Gezondheid",
       "general": "Standaardwaarden",
       "indexing": "Indexering",
@@ -25967,7 +26810,7 @@
       "image_alt_hint": "Beschrijft de afbeelding voor schermlezers en afbeeldingen zoeken."
     },
     "rich": {
-      "title": "Rich results",
+      "title": "Uitgebreide resultaten",
       "subtitle": "Extra details in de cursuslijsten en FAQ-fragmenten van Google.",
       "level": "Niveau",
       "level_none": "Niet ingesteld",
@@ -26425,7 +27268,7 @@
         "col_amount": "Commissie",
         "col_status": "Status",
         "col_date": "Datum",
-        "via_coupon": "via coupon",
+        "via_coupon": "via kortingsbon",
         "payable": "Betaalbaar {{when}}",
         "approve": "Goedkeuren",
         "approved": "Commissie goedgekeurd",
@@ -27510,7 +28353,7 @@
           "base_url": "SCIM-connector basis-URL",
           "unique_id": "Unieke identificatie voor gebruikers",
           "auth_mode": "Authenticatiemodus",
-          "tenant_url": "Tenant URL",
+          "tenant_url": "Tenant-URL",
           "matching": "Matchingattribuut"
         },
         "okta": {
@@ -27850,7 +28693,9 @@
       "subscribe_success": "Bedankt voor je aanmelding!",
       "view": "Bekijken",
       "placeholder_newsletter_form": "Aanmeldingen worden bewaard bij Formulierberichten. Kies een nieuwsbrief op het tabblad Inhoud om ze daarheen te sturen.",
-      "sign_in": "Inloggen"
+      "sign_in": "Inloggen",
+      "email": "E-mail",
+      "send": "Verzenden"
     },
     "review": {
       "atlas_changed": "Atlas heeft dit concept bewerkt ({{count}} wijziging)",
@@ -28548,7 +29393,7 @@
         "bootcamp": "Bootcamp",
         "corporate": "Bedrijfstraining",
         "university": "Universiteit",
-        "creator": "Creator & coach",
+        "creator": "Creator en coach",
         "language": "Taalschool",
         "health": "Zorg & CE",
         "coding": "Programmeerschool",
@@ -30787,7 +31632,7 @@
       "redirect": "Redirect-URL",
       "redirect_hint": "Voeg deze toe aan je app",
       "client_id": "Client-ID",
-      "client_secret": "Client secret",
+      "client_secret": "Clientgeheim",
       "secret_kept": "Voer het opnieuw in om de app te wijzigen",
       "save": "App opslaan",
       "saved": "App opgeslagen. Je kunt nu koppelen.",
@@ -31761,7 +32606,7 @@
       "prompt_question": "Een vraag aan de maker"
     },
     "learner": {
-      "eyebrow": "Peer review",
+      "eyebrow": "Peerreview",
       "card_title": "Beoordeel medestudenten en krijg feedback",
       "steps_label": "Stappen van de peer review",
       "step_self": "Zelfbeoordeling",
@@ -31908,14 +32753,14 @@
       "retry_in_progress": "Je bent een nieuwe poging begonnen. Lever die in om je medestudenten verder te reviewen."
     },
     "instructor": {
-      "tab": "Peer review",
+      "tab": "Peerreview",
       "setup": "Instellen",
       "unknown_learner": "Cursist",
       "retry": "Opnieuw proberen",
       "error_title": "Peer review kon niet worden geladen",
       "error_description": "Er ging iets mis. Controleer je verbinding en probeer het opnieuw.",
       "toggle": {
-        "title": "Peer review",
+        "title": "Peerreview",
         "off_hint": "Uit. Na het inleveren beoordelen cursisten het werk van een paar medecursisten met jouw rubric en krijgen ze feedback van hen.",
         "on_hint": "Aan. Elke cursist beoordeelt medecursisten na het inleveren. Kies hieronder een rubricsjabloon, sla op en je bent klaar."
       },
@@ -32209,7 +33054,7 @@
         "empty_description": "Cursisten verschijnen hier zodra ze beginnen met beoordelen."
       },
       "drawer": {
-        "title": "Peer reviews",
+        "title": "Peerreviews",
         "close": "Sluiten",
         "peer_score": "Peerscore",
         "not_enough": "Nog niet genoeg beoordelingen (minimum: {{n}})",
@@ -32552,5 +33397,32 @@
       "voided": "Ongeldig gemaakt",
       "load_more": "Meer laden"
     }
+  },
+  "rich_text": {
+    "code": "Code",
+    "link": "Link",
+    "math": "Wiskunde (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "Emoji's",
+    "search": "Emoji's zoeken",
+    "none": "Geen emoji gevonden",
+    "tone": "Huidskleur",
+    "remove": "Emoji verwijderen",
+    "recent": "Recent",
+    "people": "Smileys en mensen",
+    "nature": "Natuur",
+    "foods": "Eten",
+    "activity": "Activiteiten",
+    "places": "Reizen",
+    "objects": "Voorwerpen",
+    "symbols": "Symbolen",
+    "flags": "Vlaggen"
+  },
+  "file_validation": {
+    "none": "Geen bestand geselecteerd",
+    "svg": "SVG-bestanden zijn om veiligheidsredenen niet toegestaan",
+    "type": "Ongeldig bestandstype: {{type}}. Toegestane typen: {{allowed}}",
+    "size": "Bestand te groot ({{size}} MB). Maximale grootte: {{max}} MB"
   }
 }

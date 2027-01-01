@@ -15,7 +15,7 @@ function capitalize(name: string, locale: string): string {
 }
 
 /**
- * Searchable language list in a popover: the 22 UI languages first, then any
+ * Searchable language list in a popover: the UI languages first, then any
  * other code (names from Intl.DisplayNames). `trigger` is the button.
  */
 export function LanguagePicker({

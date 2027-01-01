@@ -509,7 +509,14 @@
       "community": "你没有权限查看此社区。",
       "discussion": "你没有权限查看此讨论。",
       "podcast": "你没有权限查看此播客。"
-    }
+    },
+    "modified_build": "已修改",
+    "more_actions": "更多操作",
+    "resize_panel": "调整面板大小",
+    "swedish": "瑞典语",
+    "danish": "丹麦语",
+    "finnish": "芬兰语",
+    "catalan": "加泰罗尼亚语"
   },
   "banner": {
     "viewing_as_guest": "您正在以访客身份浏览 {{name}}。",
@@ -694,7 +701,8 @@
       "invite_required": "加入此组织需要邀请。",
       "invite_email_mismatch": "此邀请发送到了另一个邮箱地址。请使用该地址登录以接受邀请。",
       "invite_email_mismatch_hint": "此邀请发送到了 {{email}}。请使用该 Google 账号登录以接受邀请。",
-      "invite_verify_email": "请先验证你的邮箱地址，然后重新打开此邀请。"
+      "invite_verify_email": "请先验证你的邮箱地址，然后重新打开此邀请。",
+      "invite_set_password": "此账户的密码由某个组织设置。请通过“忘记密码”设置你自己的密码，然后重新打开此邀请。"
     },
     "sso_errors": {
       "access_denied": "访问被拒绝。您可能拒绝了登录请求，或没有访问此应用程序的权限。",
@@ -841,7 +849,10 @@
     "set_new_password": "设置新密码",
     "invited_by_email_cta": "通过邮件收到邀请？用该邮箱注册",
     "use_invite_code_instead": "有邀请码？",
-    "password_reset_done": "你的密码已更改。"
+    "password_reset_done": "你的密码已更改。",
+    "too_many_requests": "请求过多。请稍候再试。",
+    "magic_link_sent": "如果该账户存在，登录链接正在发送中。",
+    "server_unreachable": "无法连接到服务器。请重试。"
   },
   "validation": {
     "required": "必填",
@@ -1267,7 +1278,10 @@
         "chip_marketing": "市场营销",
         "chip_language": "语言",
         "chip_business": "商业",
-        "chip_design": "设计"
+        "chip_design": "设计",
+        "new_chapter": "新章节",
+        "activity_number": "活动 {{number}}",
+        "new_activity": "新活动"
       },
       "generated_image_failed": "加载生成的图片失败"
     },
@@ -1348,7 +1362,12 @@
         "own_window": "此活动会在单独的窗口中打开。",
         "open": "打开活动"
       }
-    }
+    },
+    "leave_course_title": "要退出这门课程吗？",
+    "leave_course_confirm": "你在此课程中的所有进度都将被移除。此操作无法撤销。",
+    "quit_all_courses_error": "部分课程退出失败。仍在列表中的课程未被移除。请重试。",
+    "contributor_application_message": "我想参与这门课程的创作。",
+    "share_text": "来看看这门课程：{{name}}"
   },
   "communities": {
     "title": "社区",
@@ -1709,7 +1728,8 @@
         "length_description": "将帖子和回复的长度控制在合理范围内。",
         "rate_limits_description": "限制刷屏，并自动关闭旧帖子。",
         "remove_word": "移除 {{word}}",
-        "restrictions_description": "选择成员可以发布的内容。"
+        "restrictions_description": "选择成员可以发布的内容。",
+        "public_limits_hint": "对于公开社区，建议设置最短账户注册时长和每日发帖上限。"
       },
       "no_description": "暂无描述",
       "search_placeholder": "搜索社区…",
@@ -1817,7 +1837,10 @@
       "threads_one": "{{count}} 个帖子",
       "threads_other": "{{count}} 个帖子",
       "newer_discussions": "较新的讨论"
-    }
+    },
+    "vote_failed": "你的投票未保存。请重试。",
+    "reaction_failed": "对此讨论添加回应失败。",
+    "reaction_names_more_other": "{{names}} 和另外 {{count}} 人"
   },
   "boards": {
     "boards": "面板",
@@ -3714,7 +3737,15 @@
       "custom_unavailable": "自定义活动（无法预览）",
       "unavailable": "此活动类型无法预览",
       "could_not_load": "无法加载活动",
-      "none": "没有可用的预览"
+      "none": "没有可用的预览",
+      "open_page": "打开页面",
+      "open_to_see": "{{type}}活动在此处无法预览。请打开页面查看。",
+      "tasks_other": "{{count}} 个任务",
+      "points_other": "{{count}} 分",
+      "panel": "{{name}} 的预览",
+      "reload": "重新加载",
+      "live_replay": "直播课回放（打开后观看）",
+      "live_session": "直播课（打开后查看日程）"
     },
     "embed_activity": {
       "invalid_url": "请输入有效的 http:// 或 https:// URL",
@@ -4424,7 +4455,8 @@
       "saved": "缩略图已保存",
       "removed": "缩略图已移除",
       "failed": "无法保存缩略图"
-    }
+    },
+    "share_text": "来看看这个活动：{{name}}"
   },
   "embed": {
     "not_supported_title": "不支持此活动",
@@ -4521,7 +4553,10 @@
     "tasks_count_one": "{{count}} 项任务",
     "ai_graded_badge": "已用 AI 评分",
     "ai_graded_hint": "老师的 AI 助手根据其评分说明对这份作业进行了评分。",
-    "not_available": "此作业不可用。"
+    "not_available": "此作业不可用。",
+    "ai_grading_now": "正在批改你的作业",
+    "ai_grading_now_body": "几秒后，你的分数和反馈就会显示在这里。你也可以先离开，完成后我们会通知你。",
+    "task_number": "任务 {{number}}"
   },
   "certificate": {
     "certificate": "证书",
@@ -5383,7 +5418,8 @@
           "not_enabled": "未启用",
           "not_enabled_hint": "登录时额外要求输入验证器应用中的一次性验证码，以保护您的账户。",
           "enable": "启用"
-        }
+        },
+        "update_failed": "密码更新失败。请重试。"
       }
     },
     "sign_out": "退出登录",
@@ -5463,7 +5499,8 @@
       "sections": "资料板块",
       "share": "分享",
       "view_profile": "查看资料",
-      "your_learning": "你的学习"
+      "your_learning": "你的学习",
+      "load_error": "无法加载此个人资料。该用户可能不存在，或你没有查看权限。"
     }
   },
   "roles": {
@@ -5532,7 +5569,16 @@
       "section_settings": "设置",
       "resize_sidebar": "调整侧边栏大小",
       "open_account_menu": "打开账号菜单",
-      "trial_caption_other": "{{plan}} 试用 · 剩余 {{count}} 天"
+      "trial_caption_other": "{{plan}} 试用 · 剩余 {{count}} 天",
+      "section_create": "创建",
+      "section_grow": "增长",
+      "add_to_section": "添加到{{name}}",
+      "favorites": "收藏",
+      "favorites_error": "你的收藏未能保存。请重试。",
+      "add_favorite": "将{{name}}添加到收藏",
+      "remove_favorite": "将{{name}}从收藏中移除",
+      "show_items": "显示{{name}}下的项目",
+      "hide_items": "隐藏{{name}}下的项目"
     },
     "home": {
       "cards": {
@@ -6160,7 +6206,8 @@
             "saving": "正在保存审核设置...",
             "save_success": "审核设置已保存",
             "save_error": "保存审核设置失败"
-          }
+          },
+          "max_replies_per_day_label": "每人 24 小时内的回复上限"
         },
         "access": {
           "title": "访问设置",
@@ -6316,7 +6363,9 @@
           "unpublish_error": "部分活动取消发布失败",
           "partial_error": "{{total}} 个活动中有 {{failed}} 个更新失败",
           "publish_tooltip": "发布所选项",
-          "unpublish_tooltip": "取消发布所选项"
+          "unpublish_tooltip": "取消发布所选项",
+          "select_all": "全选",
+          "deselect_all": "取消全选"
         },
         "chapter_element": {
           "chapter_name_placeholder": "章节名称",
@@ -6364,7 +6413,8 @@
             "file_too_large": "文件过大，无法上传。",
             "upload_failed_http": "上传失败（HTTP {{status}}）",
             "added_to_atlas": "已添加到 Atlas 对话",
-            "create_error": "无法创建活动"
+            "create_error": "无法创建活动",
+            "delete_error": "无法删除该活动"
           },
           "versioning": {
             "version_history": "版本历史",
@@ -6513,6 +6563,46 @@
           "closes_days": "开放天数",
           "closes_after": "天（开放后）",
           "closes_hint": "适用于限时内容，例如回放或直播周福利。"
+        },
+        "summary": {
+          "now": "立即开放",
+          "start": "开课日期开放",
+          "delay_enroll_one": "加入后 {{count}} 天开放",
+          "delay_enroll": "加入后 {{count}} 天开放",
+          "delay_start_one": "开课日期后 {{count}} 天开放",
+          "delay_start": "开课日期后 {{count}} 天开放",
+          "date": "{{date}} 开放",
+          "no_date": "选择日期",
+          "finish": "完成“{{name}}”后开放",
+          "after_previous": "且需完成“{{name}}”",
+          "requires_one": "且需另外完成 {{count}} 个章节",
+          "requires": "且需另外完成 {{count}} 个章节",
+          "closes_one": "{{count}} 天后关闭",
+          "closes": "{{count}} 天后关闭"
+        },
+        "plan": {
+          "question": "章节何时开放？",
+          "hint": "学员始终可以看到接下来的内容以及开放时间。",
+          "all_title": "一次全部开放",
+          "all_description": "所有章节从一开始就开放。",
+          "steady_title": "每周开放一章",
+          "steady_description": "或每隔几天。节奏由你决定。",
+          "finish_title": "随完成进度开放",
+          "finish_description": "完成上一章后开放下一章。",
+          "each_title": "逐章设置",
+          "each_description": "为每一章设置日期或延迟时间。",
+          "every": "新章节开放间隔",
+          "first": "第一章开放时间",
+          "first_label": "第一章何时开放",
+          "course": "课程开放时间",
+          "on_join": "每位学员加入时",
+          "on_date": "所有人在同一天",
+          "also_wait": "同时要求先完成上一章",
+          "list_join": "对今天加入的学员",
+          "list_date": "对课程中的所有人",
+          "after": "上一章之后",
+          "more": "更多选项",
+          "show_more": "还有 {{count}} 项"
         }
       },
       "ai_index": {
@@ -6604,7 +6694,10 @@
           "names_section": "章节和活动名称",
           "outline_section": "章节和活动",
           "rename_failed": "无法重命名：{{names}}",
-          "rename_hint": "按 Enter 保留，按 Esc 取消"
+          "rename_hint": "按 Enter 保留，按 Esc 取消",
+          "empty_chapter": "这里还没有内容",
+          "add_description": "添加描述",
+          "edit_description": "编辑描述"
         },
         "access": {
           "group_count_one": "{{count}} 个用户组",
@@ -7202,7 +7295,8 @@
         "watermark_label": "\"Made with LearnHouse\" 水印",
         "watermark_desc": "在您的组织页面上显示 LearnHouse 品牌水印",
         "watermark_free_plan": "免费方案始终显示水印",
-        "watermark_opt_in": "你的套餐默认隐藏。开启后会在组织页面显示徽章。"
+        "watermark_opt_in": "你的套餐默认隐藏。开启后会在组织页面显示徽章。",
+        "watermark_community": "社区版始终显示水印"
       },
       "images": {
         "title": "图像与预览",
@@ -7367,7 +7461,7 @@
           "certificate_of_completion": "结业证书",
           "links_placeholder": "您添加的链接将显示在这里"
         },
-        "font_sample": "The quick brown fox jumps over the lazy dog",
+        "font_sample": "敏捷的棕色狐狸跳过了那只懒狗",
         "theming": {
           "accent": {
             "neutral": "中性",
@@ -8287,7 +8381,8 @@
           "roles_admin": "角色（管理 API）",
           "newsletter": "新闻通讯",
           "crm": "CRM 集成",
-          "agent": "AI 智能体（Agent API）"
+          "agent": "AI 智能体（Agent API）",
+          "training": "必修培训"
         },
         "resource": "资源",
         "perm_create": "创建",
@@ -10627,7 +10722,8 @@
               "exact": "完全匹配",
               "case_insensitive": "不区分大小写（推荐）",
               "contains": "包含答案",
-              "regex": "正则表达式"
+              "regex": "正则表达式",
+              "manual": "书面作答，由 AI 或老师批改"
             },
             "explanation_label": "解释（答对时显示）",
             "explanation_placeholder": "可选：解释为什么答案是正确的",
@@ -10636,7 +10732,10 @@
             "accepted_answers_label": "接受的答案",
             "no_answer": "未提交答案",
             "correct": "正确",
-            "incorrect": "不太对，再试一次"
+            "incorrect": "不太对，再试一次",
+            "model_answer_label": "参考答案（优秀回答应涵盖的要点）",
+            "model_answer_placeholder": "写出能得满分的回答内容。AI 批改时会与之对照。",
+            "model_answer": "参考答案"
           },
           "number_answer": {
             "prompt_label": "问题提示",
@@ -10748,7 +10847,9 @@
             "hidden_test": "隐藏测试（在评分时运行）",
             "no_test_cases": "未定义测试用例",
             "hidden_from_students": "对学生隐藏",
-            "visible_to_students": "对学生可见"
+            "visible_to_students": "对学生可见",
+            "test_number": "测试 {{number}}",
+            "hidden_count_other": "{{count}} 个隐藏测试"
           }
         },
         "generate_ai": "使用 AI 生成任务",
@@ -11433,6 +11534,10 @@
         "live_sessions": {
           "keywords": "直播课堂 课堂 网络研讨会 会议 视频 出勤 录制 投票 learnhouse meet zoom meet teams",
           "description": "安排直播课堂、跟踪出勤并管理录制"
+        },
+        "integrations": {
+          "description": "连接 Claude、Stripe、Zoom 等工具",
+          "keywords": "连接, 应用, 集成, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11551,7 +11656,10 @@
         "disconnect_message": "该应用将立即退出登录，之后可以重新连接。",
         "disconnect_title": "断开 {{app}}？",
         "empty_hint": "有人使用上方的服务器 URL 连接应用后，会显示在这里。",
-        "how_to_description": "选择您的 AI 应用并按步骤操作。配置文件可直接复制使用。"
+        "how_to_description": "选择您的 AI 应用并按步骤操作。配置文件可直接复制使用。",
+        "disconnect_message_org": "该应用将立即失去对此组织的访问权限。之后可以重新连接。",
+        "disconnect_message_many": "该应用将立即失去对此组织的访问权限，但仍保持与你其他组织的连接。",
+        "disconnect_everywhere": "断开与我所有组织的连接"
       },
       "sso": {
         "rules_description": "设置谁可以使用 SSO，以及首次登录时的处理方式。",
@@ -12006,7 +12114,9 @@
         "disabled": "已关闭 AI 应用连接",
         "disconnected": "已断开 {{app}}",
         "enabled": "已开启 AI 应用连接",
-        "error": "出了点问题"
+        "error": "出了点问题",
+        "publish_on": "{{app}} 现在可以直接发布，无需询问",
+        "publish_off": "{{app}} 发布前将再次询问"
       },
       "toggle": "允许 AI 应用连接",
       "toolsets_hint": "如果应用限制了加载的工具数量，请在 URL 中添加 ?toolsets=essentials（或 authoring、admin），也可以指定分组，例如 ?toolsets=courses,content（还可使用：teaching、advanced、paths、library、communities、playgrounds、boards、people、org）。搜索和读取工具始终包含在内。",
@@ -12035,7 +12145,71 @@
           "运行：claude mcp add --transport http learnhouse {{url}}",
           "在 Claude Code 中运行 /mcp，并选择 learnhouse 进行登录。"
         ]
-      }
+      },
+      "also_covers": "同时已连接 {{orgs}}",
+      "covers_future": "包括你以后加入的组织",
+      "open_app": "打开 {{app}}",
+      "add_to_app": "添加到 {{app}}",
+      "needs_public_url": "{{app}} 在线运行，因此只能通过公开的 https 地址访问 LearnHouse。当前地址是私有的。",
+      "agents": {
+        "claude": {
+          "steps": [
+            "在 Claude 中打开 Connectors，点击加号按钮，选择“Add custom connector”。",
+            "粘贴 {{url}}，点击 Continue，然后点击 Add。",
+            "点击 Connect，登录 LearnHouse，并选择 Claude 可以执行的操作。"
+          ],
+          "note": "在 Claude Team 或 Enterprise 套餐中，需由所有者先在 Organization settings 中添加连接器，之后其他人点击 Connect 即可。"
+        },
+        "chatgpt": {
+          "steps": [
+            "在网页版 ChatGPT 中打开 Plugins，点击加号按钮，选择“Add custom MCP server”。",
+            "命名为 LearnHouse，将 {{url}} 粘贴为连接地址，并选择 OAuth。",
+            "将其创建为插件并安装，然后登录 LearnHouse。",
+            "在对话中输入 @ 并选择 LearnHouse。"
+          ],
+          "note": "自定义服务器是否可用取决于你的 ChatGPT 套餐。在工作区中，可能需要管理员先允许。"
+        },
+        "claude_code": {
+          "steps": [
+            "在终端中运行此命令。",
+            "在 Claude Code 中输入 /mcp，选择 learnhouse 并登录。"
+          ]
+        },
+        "codex": {
+          "steps": [
+            "在终端中运行这两条命令。",
+            "在打开的页面中登录 LearnHouse。"
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "点击下方按钮并在 Grok Build 中确认，或将此内容添加到你的 MCP 文件中。",
+            "在打开的页面中登录 LearnHouse。"
+          ]
+        },
+        "other": {
+          "steps": [
+            "在你的应用中添加远程 MCP 服务器。它通常称为连接器。",
+            "使用 {{url}} 作为地址，通过 HTTP 连接。",
+            "在打开的页面中登录 LearnHouse。"
+          ],
+          "name": "其他应用",
+          "note": "该应用必须支持使用 OAuth 登录的远程 MCP 服务器。"
+        },
+        "vscode": {
+          "steps": [
+            "点击下方按钮，然后在 VS Code 中确认。",
+            "启动服务器，并在提示时登录 LearnHouse。"
+          ],
+          "note": "或在命令面板中运行“MCP: Add Server”，选择 HTTP 并粘贴地址。"
+        }
+      },
+      "publish_toggle": "发布时无需询问我",
+      "publishes_unasked": "发布时不询问",
+      "publish_title": "允许 {{app}} 无需询问即可发布吗？",
+      "publish_message": "在此组织中，它可以发布、取消发布课程、学习路径和播客，将其设为公开，并修改已上线的课程，而无需每次询问你。它读取的页面和评论可能会影响它的行为，因此请仅对你会持续关注的应用开启此项。",
+      "publish_still_asks": "在删除任何内容、变更人员、角色或组织设置、确定最终成绩，或添加嵌入代码和外部文件之前，它仍会先询问。",
+      "publish_confirm": "开启"
     },
     "atlas2": {
       "mention": {
@@ -13036,6 +13210,174 @@
         "assignment": "作业",
         "practice": "练习"
       }
+    },
+    "shared": "已共享",
+    "integrations": {
+      "agents": {
+        "turn_on": "开启",
+        "title": "AI 智能体",
+        "description": "通过 Claude、ChatGPT 及其他 AI 应用处理你的课程。选择你使用的应用，查看连接方法。",
+        "address": "供 AI 应用使用的 LearnHouse 地址",
+        "address_error": "无法加载地址。请刷新页面重试。",
+        "can_title": "智能体可以做什么",
+        "can_read": "查找和阅读你的课程、课时和进度",
+        "can_write": "撰写课时、搭建课程、创建测验",
+        "can_admin": "管理成员和设置（如果你允许管理员访问权限）",
+        "role_note": "访问权限在登录时由你选择。智能体获得的权限绝不会超过你自己的角色权限。",
+        "none": "尚未连接任何 AI 应用。",
+        "connected_other": "已连接 {{count}} 个应用",
+        "used": "使用于 {{when}}",
+        "never_used": "尚未使用"
+      },
+      "title": "集成",
+      "subtitle": "将 LearnHouse 连接到你常用的工具。",
+      "search": "搜索集成",
+      "filter": {
+        "label": "显示",
+        "all": "全部",
+        "connected": "已连接"
+      },
+      "states": {
+        "on": "已连接",
+        "active_other": "{{count}} 个启用中",
+        "ready": "可以使用",
+        "off": "未设置",
+        "attention": "需要处理",
+        "disabled": "已关闭",
+        "admin_only": "仅限管理员",
+        "error": "无法检查"
+      },
+      "actions": {
+        "set_up": "设置",
+        "manage": "管理",
+        "open": "打开",
+        "see_plans": "查看套餐",
+        "import": "导入",
+        "open_courses": "打开课程",
+        "see_all": "查看全部"
+      },
+      "empty": {
+        "search_title": "没有与“{{query}}”匹配的结果",
+        "search_description": "换个名称试试。借助 Webhook 或 API，你可以连接大多数其他工具。",
+        "connected_title": "尚未连接任何内容",
+        "connected_description": "你设置的集成会显示在这里。",
+        "show_all": "显示全部",
+        "agent_title": "AI 智能体位于本页顶部",
+        "agent_description": "在那里选择你使用的应用，查看连接方法。",
+        "agent_action": "前往 AI 智能体"
+      },
+      "groups": {
+        "content": {
+          "title": "课程与课时",
+          "description": "导入已有内容，或在课时中展示。"
+        },
+        "sales": {
+          "title": "销售与营销",
+          "description": "收款，并跟踪购买者和学习者。"
+        },
+        "live": {
+          "title": "直播课堂",
+          "description": "使用你熟悉的视频工具开展直播课。"
+        },
+        "automation": {
+          "title": "自动化",
+          "description": "让其他工具对这里发生的事件作出响应。"
+        },
+        "learning_systems": {
+          "title": "学习系统",
+          "description": "与其他学习平台协同使用。"
+        },
+        "sign_in": {
+          "title": "登录与人员",
+          "description": "使用组织现有的账户。"
+        },
+        "badges": {
+          "title": "徽章与证书",
+          "description": "为学员提供学习成果证明，可分享到 LinkedIn。"
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "嵌入内容",
+          "description": "在课时中展示视频、设计稿、文档和 H5P 活动。"
+        },
+        "lms_import": {
+          "name": "从其他平台导入",
+          "description": "从 Moodle、Canvas、Blackboard、Brightspace 或 Open edX 迁移课程。"
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "上传用 Articulate 或 iSpring 等创作工具制作的课程包。"
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "销售课程，款项进入你自己的 Stripe 账户。"
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "将学员及其进度发送到你的 HubSpot 联系人。"
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "将学员及其进度发送到 Salesforce。"
+        },
+        "website_tags": {
+          "name": "网站代码",
+          "description": "为你的网站添加分析工具、广告像素或聊天组件。"
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "为直播课创建 Meet 链接和日历邀请。"
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "为每场安排好的直播课创建 Zoom 会议。"
+        },
+        "meeting_links": {
+          "name": "其他视频工具",
+          "description": "粘贴来自 Webex、BigBlueButton 或其他工具的链接。"
+        },
+        "webhooks": {
+          "name": "Webhook",
+          "description": "当发生新报名等事件时，通知 Zapier、Make、n8n 或你自己的应用。"
+        },
+        "api": {
+          "name": "API",
+          "description": "用你自己的代码读取和修改 LearnHouse 数据。"
+        },
+        "atlas_tools": {
+          "name": "Atlas 工具",
+          "description": "让 Atlas 通过 MCP 服务器使用你日常使用的其他工具。"
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "从 Moodle、Canvas 或其他 LMS 打开你的课程，并回传成绩。"
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "将学习记录共享到学习记录存储库（LRS）。"
+        },
+        "sso": {
+          "name": "单点登录",
+          "description": "让用户通过 Okta、Microsoft Entra、Google 或其他提供商登录。"
+        },
+        "scim": {
+          "name": "用户配置（SCIM）",
+          "description": "根据公司目录自动添加和移除成员。"
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "当有人获得证书时颁发 Credly 徽章。"
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "当有人获得证书时颁发 Accredible 凭证。"
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "无需其他账户即可制作自己的徽章。学员可以分享徽章，或将其带到其他徽章网站。"
+        }
+      }
     }
   },
   "editor": {
@@ -13828,7 +14170,16 @@
         "community_label": "社区",
         "menu_label": "个性化"
       },
-      "your_groups": "您的用户组"
+      "your_groups": "您的用户组",
+      "summary": {
+        "everyone": "所有人",
+        "no_one": "无人",
+        "except": "除以下情况外的所有人：{{rules}}",
+        "and": "且",
+        "or": "或",
+        "not": "非（{{rules}}）",
+        "between": "{{field}}介于 {{from}} 和 {{to}} 之间"
+      }
     },
     "templates": {
       "delete": "删除",
@@ -14176,7 +14527,8 @@
     },
     "activity_switcher": {
       "scroll_left": "向左滚动",
-      "scroll_right": "向右滚动"
+      "scroll_right": "向右滚动",
+      "confirm_unsaved": "你有未保存的更改。切换活动前要保存吗？\n\n确定 = 保存并切换\n取消 = 留在当前活动"
     },
     "file_upload": {
       "no_preview": "没有可预览的文件。"
@@ -14193,7 +14545,9 @@
       "tool_ContinueWriting": "续写",
       "tool_MakeLonger": "扩写",
       "tool_GenerateQuiz": "生成测验",
-      "tool_Translate": "翻译"
+      "tool_Translate": "翻译",
+      "continue_hint": "将光标放在句末即可续写",
+      "longer_hint": "选择要扩写的文本"
     },
     "unsaved_changes_warning": "您有未保存的更改。要不保存就离开吗？",
     "comments": {
@@ -14489,7 +14843,18 @@
         "space": "空白"
       },
       "badge": {
-        "presets": "预设"
+        "presets": "预设",
+        "preset_names": {
+          "key_concept": "关键概念",
+          "example": "示例",
+          "deep_dive": "深入探讨",
+          "important_note": "重要提示",
+          "remember_this": "记住这一点",
+          "exercise": "练习",
+          "learning_objective": "学习目标",
+          "further_reading": "延伸阅读",
+          "discussion_topic": "讨论话题"
+        }
       },
       "button": {
         "emoji": "表情符号",
@@ -14787,7 +15152,8 @@
         "time_up": "时间到",
         "time_up_hint": "您最后一次的结果保留在下方。刷新页面即可重试。",
         "visible": "可见",
-        "your_code": "您的代码"
+        "your_code": "您的代码",
+        "my_test_number": "我的测试 {{number}}"
       },
       "h5p": {
         "blocked_mixed": "浏览器会拦截此框架：它在安全（https://）课时中通过 http:// 提供。请使用 H5P 主机的 https:// 地址。",
@@ -16392,6 +16758,73 @@
         "guiding_optional": "可选",
         "answer_key": "答案"
       }
+    },
+    "starter_templates": {
+      "friend": "朋友",
+      "welcome": {
+        "name": "个性化欢迎语",
+        "description": "按姓名问候每位学员，并显示其进度",
+        "text": "欢迎回来，<name/>！<course/>你已完成 <percent/>%。",
+        "name_fallback": "朋友"
+      },
+      "drip": {
+        "name": "一周后解锁",
+        "description": "报名 7 天后开放，在此之前显示提示",
+        "label": "一周之后",
+        "text": "已经一周了：这是你的下一个挑战。",
+        "hidden_message": "学习满一周后解锁。"
+      },
+      "ab": {
+        "name": "A/B 测试",
+        "description": "两个版本，各固定展示给一半学员",
+        "label_a": "版本 A",
+        "label_b": "版本 B",
+        "text_a": "版本 A：一半学员看到此内容。",
+        "text_b": "版本 B：另一半学员看到此内容。"
+      },
+      "nudge": {
+        "name": "继续加油",
+        "description": "鼓励进度尚未过半的学员",
+        "label": "进度未过半",
+        "text": "你还剩 <remaining/> 个活动。继续加油，<name/>！"
+      },
+      "complete": {
+        "name": "课程完成",
+        "description": "祝贺完成课程的学员",
+        "label": "已完成",
+        "text": "恭喜 <name/>，你已完成 <course/>！"
+      },
+      "certified": {
+        "name": "已获得证书",
+        "description": "向获得证书的学员致意，并显示日期",
+        "label": "已认证",
+        "text": "太棒了 <name/>，你已于 <date/> 获得证书。",
+        "hidden_message": "完成课程即可获得证书。"
+      },
+      "assignments": {
+        "name": "作业进度提醒",
+        "description": "提醒学员还剩多少作业",
+        "label": "剩余作业",
+        "text": "你已提交 <submitted/>/<total/> 份作业。平均成绩：<grade/>。",
+        "no_grade": "暂无"
+      },
+      "community": {
+        "name": "加入讨论",
+        "description": "邀请尚未在社区发帖的学员参与",
+        "label": "尚未在社区发帖",
+        "text": "欢迎提问：到社区发起讨论吧，<name/>。"
+      },
+      "visitors": {
+        "name": "登录提示",
+        "description": "仅向未登录账户浏览的访客显示",
+        "label": "未登录访客",
+        "text": "登录以保存进度并解锁所有课时。"
+      },
+      "buddy": {
+        "name": "学习伙伴介绍",
+        "description": "一个填空字段：插入时输入学习伙伴的姓名",
+        "text": "你本周的学习伙伴是 <buddy/>。到团队频道打个招呼吧！"
+      }
     }
   },
   "analytics": {
@@ -17459,7 +17892,10 @@
       "upload_failed_status": "上传失败：{{status}}",
       "suggestion_failed_status": "建议失败：{{status}}",
       "creation_failed_status": "创建失败：{{status}}"
-    }
+    },
+    "files_skipped_other": "已跳过 {{count}} 个文件：",
+    "file_too_large": "{{name}}：超出 {{max}} GB 限制",
+    "total_too_large": "{{name}}：将超出 {{max}} GB 的总量限制"
   },
   "onboarding": {
     "getting_started": "开始使用",
@@ -17799,7 +18235,8 @@
       "toast_add_error": "无法添加用户组",
       "toast_remove_error": "无法移除用户组",
       "trigger_paid_title": "访问权限:仅限购买者",
-      "trigger_free_preview_title": "访问权限:免费预览"
+      "trigger_free_preview_title": "访问权限:免费预览",
+      "access_for": "{{name}} 的访问权限"
     },
     "accessDenied": "无法访问此课程",
     "backToCourses": "返回课程列表",
@@ -18277,162 +18714,188 @@
       "confirm": "取消方案"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "当前套餐",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "试用结束后",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "年度合同",
+      "billed_yearly": "按年计费 {{amount}}",
+      "billed_monthly": "按月计费",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "不包含",
+      "compare_heading": "对比全部功能",
+      "compare_subtitle": "所有付费套餐均包含不限成员和课程、0% 平台手续费、Atlas AI 和课程导入。",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "显示全部功能",
+      "show_fewer": "收起部分功能",
+      "generic_error": "出错了。请重试。",
+      "billing_period": "计费周期",
+      "title_switch": "更改套餐",
+      "title_upgrade": "选择适合你的套餐",
+      "subtitle_switch": "升级立即生效，费用按比例计算。降级在当前周期结束后生效。",
+      "subtitle_upgrade": "课程、直播课、Atlas AI、支付和数据分析，尽在一处。随时可取消。",
+      "on_trial_of": "免费试用",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "升级到 {{plan}}",
+      "downgrade_to": "降级到 {{plan}}",
+      "when_checkout_title": "结账后立即生效",
+      "when_checkout_desc": "你将在 Stripe 上输入付款信息。付款成功后，新套餐立即生效。",
+      "when_today_title": "今天生效",
+      "when_period_end_title": "{{date}} 当前周期结束时生效",
+      "when_period_end_title_unknown": "当前周期结束时生效",
+      "new_plan": "新套餐",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
+      "confirm_title_cancel": "转为 Free",
+      "confirm_title_upgrade": "升级到 {{plan}}",
+      "confirm_title_downgrade": "切换到 {{plan}}",
+      "confirm_subtitle": "查看变更内容，然后确认。",
+      "you_gain": "{{plan}} 为你提供的功能",
+      "you_lose": "你将失去的 {{plan}} 功能",
+      "show_less": "收起",
       "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "and_more_other": "以及另外 {{count}} 项",
+      "what_changes_free": "Free 套餐的变化",
+      "nothing_deleted": "不会删除任何内容。随时重新升级，一切都会恢复。",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "{{plan}} 套餐",
+      "change_vs_now": "与当前相比的变化",
+      "percent_off": "优惠 {{pct}}%",
+      "amount_off": "优惠 {{amount}}",
+      "after_change": "变更后",
+      "per_year": "每年",
+      "per_month_long": "每月",
+      "before_discount": "折扣前",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
+        "members_admins": "不限成员和管理员",
+        "members_unlimited": "不限成员数",
         "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
+        "members_up_to_other": "最多 {{formatted}} 名成员",
         "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "admin_chip_other": "{{formatted}} 个管理员席位",
+        "credits_month": "每月 {{formatted}} AI 积分",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI 和课程翻译",
+          "payments": "支付功能，0% 平台手续费",
+          "drip": "内容分批开放和折扣码",
+          "communities": "社区和播客",
+          "app": "iOS 和 Android 应用",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "自定义域名",
+          "cert_paths": "证书和学习路径",
+          "plays": "Plays，含连续打卡和徽章",
+          "api": "API、MCP 和 Webhook",
+          "support": "优先支持"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "向企业销售（B2B 席位）",
+          "training": "必修培训和经理报告",
+          "live": "直播课及录制",
+          "identity": "SSO、SCIM、LTI 和 SCORM",
+          "audit": "审计日志"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "多个中心和组织",
+          "one_app": "所有中心共用一个移动应用",
+          "console": "一个控制台管理所有中心",
+          "dedicated": "专属部署或自托管",
+          "sla": "SLA 和客户经理"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "了解基础功能，无需任何承诺。",
+        "standard": "销售课程，发展社区。",
+        "pro": "运营你自己的品牌学院。",
+        "business": "培训企业和团队。",
+        "enterprise": "在一处管理所有学校。"
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "教学与销售",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "品牌与集成",
+        "g_teams": "团队、报告与合规",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "不限成员数",
+        "admin_seats": "管理员席位",
+        "ai_credits": "每月 AI 积分",
+        "courses": "不限课程数",
+        "payments": "支付功能，0% 平台手续费",
+        "discounts": "折扣码",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "向企业销售（B2B 席位）",
+        "drip": "内容分批开放",
+        "import": "从其他 LMS 导入",
+        "paths": "学习路径",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays，含连续打卡和徽章",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "直播课及录制",
+        "communities": "社区和播客",
+        "messaging": "消息和 AI 智能体",
+        "mobile_app": "面向学员的 iOS 和 Android 应用",
+        "atlas": "Atlas AI（聊天、课程构建器、编辑器）",
+        "ai_builder": "AI 测验、作业和情景构建器",
+        "captions": "任意语言的 AI 字幕",
+        "translation": "课程翻译和本地化 SEO",
+        "scheduled_agents": "定时运行的 Atlas 智能体",
+        "domain": "自定义域名",
+        "api": "API 和 MCP",
+        "webhooks": "Webhook 和 Zapier",
+        "emails": "品牌化系统邮件",
+        "hubs": "多个中心和组织",
+        "one_app": "跨所有中心的单一移动应用",
+        "console": "一个控制台管理每个中心",
+        "two_factor": "双重身份验证",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "高级分析和导出",
+        "training": "必修培训和合规仪表板",
+        "manager_reports": "经理报告和组织架构导入",
+        "roles": "自定义角色",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
-        "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
+        "scim": "SCIM 用户配置",
+        "lti": "LTI 1.3（Canvas、Moodle、Blackboard…）",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
+        "audit": "审计日志",
+        "history": "分析历史记录",
         "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "history_years_other": "{{count}} 年",
+        "self_hosted": "自托管选项",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "优先支持 + 设置通话",
+        "support_sla": "SLA + 客户经理"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "无法关联订阅。请稍后再试。",
+      "create_failed": "无法创建组织。请换一个名称。",
+      "title": "完成 LearnHouse 设置",
+      "signin_body": "你的 AWS 订阅已就绪。请登录或创建 LearnHouse 账户，然后选择由它付费的组织。",
+      "sign_in": "登录",
+      "create_account": "创建账户",
+      "done_title": "一切就绪",
+      "done_body": "{{org}} 已使用 {{plan}} 套餐，通过 AWS Marketplace 计费。",
+      "your_plan": "付费",
+      "open_org": "打开 {{org}}",
+      "none_title": "没有需要设置的 AWS 订阅",
+      "unavailable": "AWS Marketplace 暂时不可用。请稍后再试。",
+      "none_body": "从 AWS Marketplace 订阅页面打开 LearnHouse（“Set up your account”），即可返回此处。该链接 24 小时内有效。",
+      "help": "需要帮助？请发邮件至 {{email}}。",
+      "pick_title": "选择组织",
+      "pick_body_plan": "你的 AWS 订阅（账户尾号 {{hint}}）用于支付 {{plan}} 套餐。请选择要应用的组织。",
+      "pick_body_pending": "AWS 仍在确认你的订阅（账户尾号 {{hint}}）。通常需要一分钟：请稍候，然后选择组织。",
+      "use_org": "使用此组织",
+      "or_create": "或创建新组织",
+      "create": "为你的组织命名",
+      "name_placeholder": "Acme 学院",
+      "create_button": "创建",
+      "err_invalid": "该 AWS 链接已过期。请从 AWS Marketplace 订阅页面重新打开 LearnHouse。",
+      "err_missing": "此页面需要来自 AWS Marketplace 的链接。"
     }
   },
   "hub_new": {
@@ -20251,7 +20714,10 @@
         "name": "名称",
         "name_placeholder": "Enterprise 续约",
         "poc_ending": "POC 7 天内结束",
-        "inactive": "30 天以上不活跃"
+        "inactive": "30 天以上不活跃",
+        "favorites": "收藏",
+        "b2b": "B2B",
+        "personal": "个人邮箱"
       },
       "filters": {
         "plan": "套餐",
@@ -20271,7 +20737,12 @@
         "created": "创建时间",
         "email_domain": "邮箱域名",
         "has_payments": "已启用支付",
-        "ai_credits_left": "AI 积分余额不超过"
+        "ai_credits_left": "AI 积分余额不超过",
+        "email_type": "邮箱类型",
+        "active_within": "活跃时间范围",
+        "has_owner": "有账户负责人",
+        "followed_by_me": "我关注的",
+        "has_logo": "有徽标"
       },
       "sort": {
         "created_desc": "最新",
@@ -20316,9 +20787,21 @@
         "removed_one": "已从 {{count}} 个组织移除标签 {{tag}}",
         "removed_other": "已从 {{count}} 个组织移除标签 {{tag}}",
         "failed_one": "{{count}} 个组织无法更新",
-        "failed_other": "{{count}} 个组织无法更新"
+        "failed_other": "{{count}} 个组织无法更新",
+        "copy_emails": "复制邮箱",
+        "no_emails": "所选组织均没有邮箱",
+        "emails_copied_other": "已复制 {{count}} 个邮箱"
       },
-      "untitled": "未命名组织 #{{id}}"
+      "untitled": "未命名组织 #{{id}}",
+      "email_type": {
+        "business": "公司（B2B）",
+        "personal": "个人（Gmail、Yahoo…）",
+        "education": "学校或大学",
+        "none": "无邮箱"
+      },
+      "filter_domain": "显示使用 {{domain}} 邮箱的组织",
+      "per_page": "每页 {{n}} 个",
+      "per_page_label": "每页组织数"
     },
     "org": {
       "sections": "组织分区",
@@ -20588,7 +21071,8 @@
         "kind_platform": "平台团队",
         "kind_org": "组织内部",
         "empty_title": "此范围内没有内容",
-        "empty_desc": "请尝试其他日期范围，或开启更多类型。"
+        "empty_desc": "请尝试其他日期范围，或开启更多类型。",
+        "search": "搜索时间线…"
       },
       "email": {
         "cta": "给管理员发邮件",
@@ -20931,7 +21415,11 @@
         "test_org_score": "垃圾评分，旧公式",
         "looks_fake_signup": "疑似垃圾注册（管理员使用一次性邮箱，或个人邮箱 + 测试名称）",
         "spam_score": "垃圾评分（0-100）",
-        "spam_score_level": "垃圾评分等级"
+        "spam_score_level": "垃圾评分等级",
+        "admin_email_work_domain": "有管理员使用工作邮箱",
+        "paying_customer": "付费客户",
+        "on_free_trial": "处于免绑卡试用期",
+        "had_plan_change": "套餐曾更改过"
       },
       "actions": {
         "add_tag": "添加标签",
@@ -20948,7 +21436,8 @@
         "follow_org": "关注组织",
         "assign_account_owner": "指派账户所有者",
         "schedule_org_deletion": "安排删除（受保护）",
-        "create_task": "创建任务"
+        "create_task": "创建任务",
+        "purge_lazy_org": "立即删除闲置组织及其用户"
       },
       "params": {
         "tag": "标签",
@@ -20989,7 +21478,7 @@
         "lost": "失败",
         "won": "成交",
         "personal": "Personal",
-        "personal-family": "Personal family",
+        "personal-family": "个人/家庭",
         "round_robin": "轮流分配",
         "least_loaded": "负载最少者",
         "important": "仅重要内容",
@@ -21125,7 +21614,9 @@
         "days_since_admin_last_login": "距任一管理员上次登录的天数。若注册后没有管理员再次登录，则从最新的管理员账号或组织创建时间算起，以较晚者为准。",
         "spam_score": "该组织是垃圾、虚假或未使用注册的可能性；数值越高越可能。垃圾信号会加分，真实使用（付费方案、支付、已发布课程、自定义域名、成员、近期活动）会减分。低：低于 50，中：50-79，高：80+。",
         "spam_score_level": "低：垃圾评分低于 50。中：50-79。高：80 或以上。"
-      }
+      },
+      "run_in_progress": "此次运行仍在后台进行。完成后结果会显示在这里。",
+      "results_capped_n": "每次运行仅保留前 {{max}} 条结果。"
     },
     "team": {
       "title": "团队",
@@ -21355,7 +21846,8 @@
       "share_with_team": "与团队共享",
       "save_failed": "无法保存视图。",
       "delete_failed": "无法删除视图。",
-      "this_browser": "此浏览器"
+      "this_browser": "此浏览器",
+      "find_filter": "查找筛选条件…"
     },
     "audit": {
       "title": "动态",
@@ -21426,7 +21918,7 @@
         "request": "请求",
         "endpoint": "端点",
         "request_id": "请求 ID",
-        "user_agent": "User agent",
+        "user_agent": "用户代理",
         "details": "详情",
         "target": "对象"
       },
@@ -22849,6 +23341,199 @@
       },
       "expires_in_one": "{{count}} 天后过期",
       "expires_in_other": "{{count}} 天后过期"
+    },
+    "favorites": {
+      "add_named": "将{{name}}添加到收藏",
+      "remove_named": "将{{name}}从收藏中移除",
+      "title": "收藏",
+      "only": "我的收藏",
+      "add": "添加到收藏",
+      "remove": "从收藏中移除"
+    },
+    "people": {
+      "actions_for": "针对 {{name}} 的操作",
+      "open_profile": "打开个人资料",
+      "copy_email": "复制邮箱",
+      "write_email": "发送邮件",
+      "change_role": "更改角色",
+      "remove_from_org": "从组织中移除",
+      "remove": "移除",
+      "remove_one_title": "要将 {{name}} 从 {{org}} 中移除吗？",
+      "remove_many_title_other": "要将 {{count}} 人从 {{org}} 中移除吗？",
+      "remove_desc": "他们将立即失去对此组织的访问权限。其账户及所属的其他组织不受影响，之后可以再次邀请。",
+      "removed_other": "已移除 {{count}} 人",
+      "remove_failed": "无法移除",
+      "reason": "原因",
+      "reason_placeholder": "保存在活动日志中",
+      "custom_role": "自定义",
+      "role_title": "更改 {{name}} 的角色",
+      "role_desc": "立即生效。组织始终至少保留一名管理员。",
+      "role_limited": "某些角色需要完整的身份模拟权限才能授予。",
+      "role_saved": "{{name}} 现在是{{role}}",
+      "role_failed": "无法更改角色",
+      "invite": "邀请他人",
+      "invite_title": "邀请他人加入 {{org}}",
+      "invite_desc": "每个地址都会收到一封邀请邮件。套餐的成员上限同样适用。",
+      "invite_send": "发送邀请",
+      "invite_failed": "无法发送邀请",
+      "emails": "邮箱地址",
+      "emails_hint": "用逗号或换行分隔",
+      "message": "消息",
+      "invited_other": "已发送 {{count}} 份邀请",
+      "not_invited_other": "{{count}} 个地址未被邀请。",
+      "invite_status": {
+        "email_failed": "邮件无法发送。",
+        "invalid_email": "地址无效。",
+        "already_member": "已是成员。"
+      },
+      "email_verified": "邮箱已验证",
+      "signed_in": "已登录过",
+      "not_signed_in_for": "未登录时长超过",
+      "last_login": "上次登录",
+      "sort": {
+        "last_login_desc": "上次登录",
+        "joined_desc": "最新加入的成员",
+        "joined_asc": "最早加入的成员",
+        "username_asc": "用户名 A–Z",
+        "role_asc": "角色"
+      },
+      "never": "从未",
+      "stand_in": "支持",
+      "stand_in_hint": "员工在此组织中代为操作所用的账户"
+    },
+    "feature_grants": {
+      "revoke": "移除",
+      "title": "套餐外功能",
+      "desc": "无需更改套餐即可为此组织解锁单项功能。授权在套餐变更后依然有效，直到你移除或到期为止，每次更改都会记录。",
+      "readonly": "在套餐之外为此组织解锁的功能。更改它们需要套餐权限。",
+      "saas_only": "功能授权仅在 LearnHouse Cloud 上可用。",
+      "legacy_config": "此组织仍使用旧的配置格式，因此无法授予功能。请先迁移其配置。",
+      "filter_outside": "套餐外",
+      "filter_granted": "已授予（{{count}}）",
+      "filter_all": "全部",
+      "none_granted": "未授予任何套餐外功能。",
+      "status_granted": "已授予",
+      "status_expired": "授权已结束",
+      "plan_needed": "{{plan}} 套餐",
+      "off_by_org": "已被组织关闭",
+      "off_by_platform": "已被员工开关关闭",
+      "until": "有效期至 {{date}}",
+      "ended_on": "已于 {{date}} 结束",
+      "no_end": "无结束日期",
+      "by": "由 {{name}} 于 {{date}} 授予",
+      "grant": "授予",
+      "regrant": "重新授予",
+      "edit": "编辑",
+      "save": "保存",
+      "grant_title": "授予{{feature}}",
+      "edit_title": "编辑{{feature}}授权",
+      "revoke_title": "要移除{{feature}}吗？",
+      "grant_desc": "{{name}} 将在其 {{plan}} 套餐上获得{{feature}}。套餐及价格不变。",
+      "grant_in_plan": "{{plan}} 套餐已包含{{feature}}。授权可在套餐日后降级时让 {{name}} 保留该功能。",
+      "revoke_desc": "由于套餐不包含{{feature}}，{{name}} 将立即失去它。相关数据会保留。",
+      "revoke_in_plan": "{{name}} 仍可通过套餐使用{{feature}}，但如果套餐日后降级，就会失去它。",
+      "until_label": "结束日期（可选）",
+      "until_hint": "该功能在结束日期当天全天保持开启。留空则一直保留，直到你移除。",
+      "note_label": "备注（可选）",
+      "note_placeholder": "原因，例如交易、试点、合作伙伴",
+      "bad_date": "请选择一个未来的结束日期。",
+      "granted_toast": "已授予{{feature}}",
+      "updated": "{{feature}}授权已更新",
+      "revoked_toast": "{{feature}}授权已移除",
+      "failed": "无法保存授权（{{status}}）",
+      "features": {
+        "analytics": "数据分析",
+        "collaboration": "实时协作",
+        "contributions": "课程共创",
+        "communities": "社区",
+        "peer_review": "同伴互评",
+        "drip": "内容分批开放",
+        "payments": "支付",
+        "podcasts": "播客",
+        "seo": "SEO 设置",
+        "usergroups": "用户组",
+        "newsletter": "新闻通讯",
+        "api": "API 访问",
+        "webhooks": "Webhook",
+        "affiliates": "推广员计划",
+        "boards": "看板",
+        "certifications": "证书",
+        "paths": "学习路径",
+        "custom_domains": "自定义域名",
+        "playgrounds": "Playgrounds",
+        "roles": "自定义角色",
+        "versioning": "版本历史",
+        "analytics_advanced": "高级分析",
+        "usergroups_advanced": "高级用户组",
+        "crm": "CRM（HubSpot）",
+        "ai_captions": "AI 字幕",
+        "live_sessions": "直播课",
+        "audit_logs": "审计日志",
+        "scorm": "SCORM",
+        "sso": "单点登录（SSO）",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIM 配置",
+        "required_training": "必修培训",
+        "company_seats": "企业席位",
+        "scheduled_agents": "定时运行的 Atlas 智能体",
+        "crm_salesforce": "CRM（Salesforce）"
+      }
+    },
+    "org_tools": {
+      "copy": "复制",
+      "copied": "已复制",
+      "add_credits": "添加购买的积分",
+      "find_feature": "查找功能…",
+      "enable_all_other": "开启全部 {{count}} 个已停用项",
+      "search_notes": "搜索备注…",
+      "all_kinds": "全部备注",
+      "copy_note": "复制备注",
+      "copy_summary": "复制摘要",
+      "summary_copied": "摘要已复制",
+      "open_home": "打开主页",
+      "open_sign_in": "打开登录页",
+      "copy_theme": "复制主题",
+      "theme_copied": "主题已复制为 JSON",
+      "jump_to": "跳转到某个部分",
+      "download_json": "下载",
+      "used_tags": "已在使用：",
+      "identifiers": "标识符",
+      "identifiers_desc": "用于支持工单、日志和 API。",
+      "org_id": "组织 ID",
+      "org_uuid": "UUID",
+      "address": "地址",
+      "open_course": "打开课程",
+      "open_editor": "在编辑器中打开",
+      "course_saved": "课程已更新",
+      "course_sort": {
+        "created_desc": "最新优先",
+        "created_asc": "最早优先",
+        "updated_desc": "最近更新",
+        "name_asc": "名称 A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "发布",
+          "title": "要发布 {{name}} 吗？",
+          "desc": "有权查看该课程的学员将在目录中找到它。"
+        },
+        "published_off": {
+          "cta": "取消发布",
+          "title": "要取消发布 {{name}} 吗？",
+          "desc": "学员将无法再看到该课程。他们的进度会保留。"
+        },
+        "public_on": {
+          "cta": "设为公开",
+          "title": "要将 {{name}} 设为公开吗？",
+          "desc": "课程发布后，任何拥有链接的人都可以打开。"
+        },
+        "public_off": {
+          "cta": "设为私有",
+          "title": "要将 {{name}} 设为私有吗？",
+          "desc": "只有已登录且有访问权限的人才能打开该课程。"
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22865,7 +23550,8 @@
       "log_back_in": "重新登录",
       "signing_out": "正在退出登录…",
       "report": "报告此问题",
-      "contact_support": "联系支持团队"
+      "contact_support": "联系支持团队",
+      "go_back": "返回"
     },
     "org_not_found": {
       "title": "输入您的组织",
@@ -22873,6 +23559,16 @@
       "placeholder": "your-organization",
       "redirecting": "正在跳转...",
       "help": "不知道您的组织名称？请联系您的管理员。"
+    },
+    "feedback": {
+      "title": "告诉我们发生了什么",
+      "subtitle": "你的报告会直接发送给我们的团队，以便我们修复问题。",
+      "question": "出现此问题时你正在做什么？",
+      "send": "发送报告"
+    },
+    "not_found_page": {
+      "title": "此页面不存在",
+      "description": "链接可能已失效，或页面已被移动或删除。请检查地址是否有拼写错误，或从熟悉的地方重新开始。"
     }
   },
   "modal": {
@@ -22880,7 +23576,8 @@
     "close_dialog": "关闭对话框"
   },
   "org": {
-    "inactive": "此组织已不再活跃"
+    "inactive": "此组织已不再活跃",
+    "inactive_description": "此工作区已停用。如果你认为这是误操作，请联系组织所有者或我们的支持团队。"
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24346,7 +25043,72 @@
     "will_reply": "{{name}} 将会回复",
     "writing": "正在撰写…",
     "you": "您",
-    "you_lower": "您"
+    "you_lower": "您",
+    "today": "今天",
+    "clear_options": {
+      "today": "今天",
+      "minutes_30": "30 分钟",
+      "hour_1": "1 小时",
+      "hours_4": "4 小时",
+      "never": "不清除"
+    },
+    "yesterday": "昨天",
+    "this_message": "此消息",
+    "send_failed": "无法发送",
+    "edit_failed": "无法编辑",
+    "delete_failed": "无法删除",
+    "reminder_failed": "无法设置提醒",
+    "agent_no_answer": "智能体无法回答。",
+    "close_named": "关闭{{title}}",
+    "someone_shared": "{{who}} 分享了 {{name}}",
+    "unread_label_other": "{{title}}，{{count}} 条未读",
+    "status_presets": {
+      "studying": "学习中",
+      "lunch": "午餐中",
+      "focusing": "专注中",
+      "sick": "病假",
+      "vacation": "休假中"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "自动",
+        "hint": "打开消息页面时显示在线"
+      },
+      "away": {
+        "label": "离开",
+        "hint": "将你显示为离开"
+      },
+      "dnd": {
+        "label": "请勿打扰",
+        "hint": "无声音和桌面提醒"
+      },
+      "invisible": {
+        "label": "隐身",
+        "hint": "对所有人显示为离线"
+      }
+    },
+    "presence": {
+      "away": "离开",
+      "dnd": "请勿打扰",
+      "online": "在线",
+      "last_seen": "上次在线：{{when}}"
+    },
+    "email_modes": {
+      "all": "所有消息",
+      "direct": "私信和提及",
+      "off": "关闭"
+    },
+    "blocks": {
+      "quiz": "测验",
+      "flashcards": "抽认卡",
+      "steps": "步骤",
+      "course": "课程",
+      "chart": "图表",
+      "mindmap": "思维导图",
+      "timeline": "时间线",
+      "exercise": "练习",
+      "reminder": "提醒已设置"
+    }
   },
   "oauth_approve": {
     "action": "它想执行的操作",
@@ -24393,7 +25155,13 @@
     "signed_in_as": "已登录为 {{user}}",
     "the_org": "该组织",
     "title": "{{client}} 想要连接到 LearnHouse",
-    "unverified": "LearnHouse 尚未验证此应用。仅当这是您本人发起的连接时才继续。"
+    "unverified": "LearnHouse 尚未验证此应用。仅当这是您本人发起的连接时才继续。",
+    "pick_orgs": "组织",
+    "pick_orgs_hint": "选择一个或多个。该应用只能在你选择的组织中工作。",
+    "all_orgs": "所有组织",
+    "all_orgs_body": "你所属的每个组织，包括以后加入的组织。",
+    "limits_many": "该应用在你选择的组织中代表你操作，且在每个组织中都不会超出你的角色权限。删除任何内容前总会先询问你。",
+    "access_admin_only": "仅适用于你担任管理员的组织：{{orgs}}。"
   },
   "public_boards": {
     "empty_description": "看板是供大家实时规划、绘制和协作的共享白板。公开看板会显示在这里。",
@@ -24547,7 +25315,26 @@
       "funnel": "{{shown}} 人看到 · {{answered}} 人作答",
       "step": "步骤",
       "tab_overview": "概览",
-      "tab_steps": "步骤分析"
+      "tab_steps": "步骤分析",
+      "tab_loop": "循环",
+      "loop": {
+        "empty_title": "尚无循环挑战记录",
+        "empty_desc": "学员完成一轮循环挑战后，你可以看到他们走了多远，以及在各等级的表现。",
+        "runs": "轮次",
+        "avg_answered": "每轮作答数",
+        "ai_accuracy": "AI 题目正确率",
+        "best_run": "单轮最多答对",
+        "best_streak": "最长连对",
+        "ai_answered": "AI 题目作答数",
+        "level": "等级",
+        "level_n": "{{level}} 级",
+        "level_accuracy": "首次尝试",
+        "ended_here": "结束于此",
+        "level_funnel": "此等级已作答 {{answered}} 题，答对 {{correct}} 题",
+        "by_type": "按题型",
+        "answered_n_other": "{{count}} 次作答",
+        "batches_other": "{{count}} 批 AI 题目 · 约 {{credits}} 积分"
+      }
     },
     "badge_rules": {
       "days": "天",
@@ -25167,7 +25954,21 @@
       "summary_timed_one": "{{count}} 分钟挑战",
       "summary_timed_other": "{{count}} 分钟挑战",
       "title": "游戏",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "循环模式",
+      "loop_per": "每 3 道题",
+      "loop_desc": "完成最后一步后，AI 会持续出新题，直到学员结束本轮。这些题目计入分数。",
+      "loop_focus": "重点",
+      "loop_focus_placeholder": "新题应涵盖哪些内容？留空则沿用此 Play 的内容。",
+      "loop_start_level": "起始等级",
+      "loop_level_hint": "连续答对 3 题升级，连续答错 2 题降级。",
+      "loop_level_1": "1 · 非常简单",
+      "loop_level_2": "2 · 简单",
+      "loop_level_3": "3 · 中等",
+      "loop_level_4": "4 · 困难",
+      "loop_level_5": "5 · 非常困难",
+      "loop_max": "每轮 AI 题目上限",
+      "summary_loop": "循环"
     },
     "generate": {
       "add_steps_one": "添加 {{count}} 个步骤",
@@ -25562,7 +26363,33 @@
       "word_count_other": "{{count}} / {{min}} 字",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "你的答案"
+      "your_answer": "你的答案",
+      "loop": {
+        "level": "等级 {{level}}/{{max}}",
+        "level_short": "{{level}} 级",
+        "level_up": "升级了！现在是 {{level}} 级",
+        "answered": "已作答 {{answered}} 题，答对 {{correct}} 题",
+        "end_run": "结束本轮",
+        "writing": "正在出新题…",
+        "checking": "正在检查…",
+        "check_failed": "无法检查你的答案。请重试。",
+        "gate_title": "循环模式",
+        "gate_desc": "从这里开始，AI 会不断出新题，直到学员结束本轮。试做一批题，看看学员会遇到什么。",
+        "gate_try": "试做循环题目",
+        "per_batch": "每 3 道题",
+        "complete_title": "本轮完成",
+        "complete_desc": "这是你本轮的表现。",
+        "correct": "答对",
+        "level_reached": "达到等级",
+        "personal_best": "个人最佳",
+        "new_best": "刷新个人最佳！",
+        "no_more": "暂时没有更多新题了。",
+        "needs_sign_in": "登录即可继续挑战 AI 新题。",
+        "sign_in": "登录",
+        "cover_endless": "无限挑战",
+        "cover_pace": "按你的节奏",
+        "cover_xp": "每题 10 XP"
+      }
     },
     "pools": {
       "add_selected_one": "添加所选的 {{count}} 个步骤",
@@ -27423,7 +28250,7 @@
       "connection": {
         "title": "SCIM 端点",
         "description": "粘贴到身份提供商的同步设置中。",
-        "base_url": "Base URL",
+        "base_url": "基础 URL",
         "auth_hint": "身份验证:Bearer 令牌(HTTP 标头),使用下方生成的令牌。"
       },
       "tokens": {
@@ -27468,11 +28295,11 @@
         "paste": "需要粘贴的值",
         "token_hint": "令牌:在“连接”中生成,并粘贴到提供商要求 Bearer 令牌或密钥的位置。",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "SCIM 连接器基础 URL",
+          "unique_id": "用户的唯一标识符",
+          "auth_mode": "身份验证模式",
+          "tenant_url": "租户 URL",
+          "matching": "匹配属性"
         },
         "okta": {
           "name": "Okta",
@@ -27811,7 +28638,9 @@
       "subscribe_success": "感谢订阅！",
       "view": "查看",
       "placeholder_newsletter_form": "订阅会保存在表单消息中。在“内容”标签页选择一个新闻通讯，即可改为发送到那里。",
-      "sign_in": "登录"
+      "sign_in": "登录",
+      "email": "邮箱",
+      "send": "发送"
     },
     "review": {
       "atlas_changed": "Atlas 编辑了此草稿（{{count}} 处更改）",
@@ -29318,7 +30147,7 @@
         "check_record": "BIMI 记录",
         "check_logo": "徽标 URL",
         "no_logo": "记录中没有徽标",
-        "check_vmc": "Verified Mark Certificate",
+        "check_vmc": "验证标记证书（VMC）",
         "vmc_found": "记录中已列出证书",
         "vmc_missing": "无：没有证书，Gmail 和 Apple Mail 不会显示徽标"
       }
@@ -32510,5 +33339,32 @@
       "voided": "已作废",
       "load_more": "加载更多"
     }
+  },
+  "rich_text": {
+    "code": "代码",
+    "link": "链接",
+    "math": "数学公式（LaTeX）"
+  },
+  "emoji_picker": {
+    "title": "表情符号",
+    "search": "搜索表情",
+    "none": "未找到表情",
+    "tone": "肤色",
+    "remove": "移除表情",
+    "recent": "最近使用",
+    "people": "笑脸与人物",
+    "nature": "自然",
+    "foods": "食物",
+    "activity": "活动",
+    "places": "旅行",
+    "objects": "物品",
+    "symbols": "符号",
+    "flags": "旗帜"
+  },
+  "file_validation": {
+    "none": "未选择文件",
+    "svg": "出于安全原因，不允许上传 SVG 文件",
+    "type": "文件类型无效：{{type}}。允许的类型：{{allowed}}",
+    "size": "文件过大（{{size}} MB）。最大大小：{{max}} MB"
   }
 }

@@ -283,6 +283,7 @@ function ChatHead({
   onOpen: () => void
   onClose: () => void
 }) {
+  const { t } = useTranslation()
   const title = conversationTitle(conversation, viewerId)
   const unread = conversation.muted ? 0 : conversation.unread_count
   return (
@@ -292,7 +293,7 @@ function ChatHead({
           <button
             type="button"
             onClick={onOpen}
-            aria-label={unread ? `${title}, ${unread} unread` : title}
+            aria-label={unread ? t('messaging.unread_label', { title, count: unread }) : title}
             className="flex h-12 w-12 items-center justify-center rounded-full bg-white shadow-[0_4px_14px_rgba(0,0,0,0.12)] ring-1 ring-neutral-900/[0.06] transition-transform hover:scale-105"
           >
             <ConversationAvatar conversation={conversation} viewerId={viewerId} size={44} />
@@ -310,7 +311,7 @@ function ChatHead({
       <button
         type="button"
         onClick={onClose}
-        aria-label={`Close ${title}`}
+        aria-label={t('messaging.close_named', { title })}
         className="absolute -top-1 -start-1 hidden h-5 w-5 items-center justify-center rounded-full bg-white text-neutral-500 shadow-sm ring-1 ring-neutral-900/10 hover:text-neutral-900 group-hover:flex"
       >
         <X size={10} weight="bold" />

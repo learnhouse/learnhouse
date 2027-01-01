@@ -188,8 +188,8 @@ describe("translations", () => {
   const locales = readdirSync(join(import.meta.dir, "../locales")).filter((f) => f.endsWith(".json"));
   const vars = (s) => [...String(s).matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
-  test("covers 22 locales", () => {
-    expect(locales.length).toBe(22);
+  test("covers 26 locales", () => {
+    expect(locales.length).toBe(26);
   });
 
   test("every key the learner UI uses exists in every locale, with the same placeholders", () => {

@@ -34,7 +34,7 @@ import {
 import { billingCheckout, billingSwitch, billingCancel, validatePromo } from '../_lib/billingClient'
 import PricingGrid from './PricingGrid'
 import PlanComparison from './PlanComparison'
-import { planName } from '../../_billing/planText'
+import { featureLabel, planName } from '../../_billing/planText'
 import {
   ACCENT,
   CARD_PLANS,
@@ -363,7 +363,7 @@ export default function SwitchWizard({
       diff?.gained.map((r) => rowLabel(t, r.key)) ??
       ((CARD_PLANS as readonly string[]).includes(selectedPlan!)
         ? planHighlights(t, selectedPlan as CardPlanId, planLimits).map((h) => h.label)
-        : selectedPlanData.features.map((f) => f.label))
+        : selectedPlanData.features.map((f) => featureLabel(t, f)))
     const losses =
       diff?.lost.map((r) => rowLabel(t, r.key)) ??
       ((CARD_PLANS as readonly string[]).includes(currentPlanId)

@@ -59,11 +59,11 @@ export default function MigrationDropZone({
         const ext = f.name.split('.').pop()?.toLowerCase() || ''
         if (!ACCEPTED_EXTENSIONS.includes(ext)) return false
         if (f.size > MAX_SINGLE_FILE_SIZE) {
-          warnings.push(`${f.name}: exceeds ${MAX_SINGLE_FILE_GB}GB limit`)
+          warnings.push(t('migration.file_too_large', { name: f.name, max: MAX_SINGLE_FILE_GB }))
           return false
         }
         if (runningTotal + f.size > MAX_TOTAL_SIZE) {
-          warnings.push(`${f.name}: would exceed ${MAX_TOTAL_GB}GB total limit`)
+          warnings.push(t('migration.total_too_large', { name: f.name, max: MAX_TOTAL_GB }))
           return false
         }
         runningTotal += f.size

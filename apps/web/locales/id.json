@@ -509,7 +509,14 @@
       "community": "Anda tidak memiliki izin untuk melihat komunitas ini.",
       "discussion": "Anda tidak memiliki izin untuk melihat diskusi ini.",
       "podcast": "Anda tidak memiliki izin untuk melihat podcast ini."
-    }
+    },
+    "modified_build": "dimodifikasi",
+    "more_actions": "Tindakan lainnya",
+    "resize_panel": "Ubah ukuran panel",
+    "swedish": "Bahasa Swedia",
+    "danish": "Bahasa Denmark",
+    "finnish": "Bahasa Finlandia",
+    "catalan": "Bahasa Katalan"
   },
   "banner": {
     "viewing_as_guest": "Anda melihat {{name}} sebagai tamu.",
@@ -694,7 +701,8 @@
       "invite_required": "Anda memerlukan undangan untuk bergabung dengan organisasi ini.",
       "invite_email_mismatch": "Undangan ini dikirim ke alamat email lain. Masuk dengan alamat tersebut untuk menerimanya.",
       "invite_email_mismatch_hint": "Undangan ini dikirim ke {{email}}. Masuk dengan akun Google tersebut untuk menerimanya.",
-      "invite_verify_email": "Verifikasi alamat email Anda terlebih dahulu, lalu buka undangan ini lagi."
+      "invite_verify_email": "Verifikasi alamat email Anda terlebih dahulu, lalu buka undangan ini lagi.",
+      "invite_set_password": "Kata sandi akun ini ditentukan oleh sebuah organisasi. Buat kata sandi Anda sendiri lewat \"Lupa kata sandi\", lalu buka undangan ini lagi."
     },
     "sso_errors": {
       "access_denied": "Akses ditolak. Anda mungkin menolak permintaan login atau tidak memiliki izin untuk mengakses aplikasi ini.",
@@ -841,7 +849,10 @@
     "set_new_password": "Atur kata sandi baru",
     "invited_by_email_cta": "Diundang lewat email? Daftar dengan alamat itu",
     "use_invite_code_instead": "Punya kode undangan?",
-    "password_reset_done": "Kata sandi Anda telah diubah."
+    "password_reset_done": "Kata sandi Anda telah diubah.",
+    "too_many_requests": "Terlalu banyak permintaan. Tunggu sebentar sebelum mencoba lagi.",
+    "magic_link_sent": "Jika akun tersebut ada, tautan masuk sedang dikirim.",
+    "server_unreachable": "Tidak dapat menghubungi server. Silakan coba lagi."
   },
   "validation": {
     "required": "Wajib isi",
@@ -1267,7 +1278,10 @@
         "chip_marketing": "Pemasaran",
         "chip_language": "Bahasa",
         "chip_business": "Bisnis",
-        "chip_design": "Desain"
+        "chip_design": "Desain",
+        "new_chapter": "Bab baru",
+        "activity_number": "Aktivitas {{number}}",
+        "new_activity": "Aktivitas baru"
       },
       "generated_image_failed": "Gagal memuat gambar yang dihasilkan"
     },
@@ -1348,7 +1362,12 @@
         "own_window": "Aktivitas ini terbuka di jendelanya sendiri.",
         "open": "Buka aktivitas"
       }
-    }
+    },
+    "leave_course_title": "Keluar dari kursus ini?",
+    "leave_course_confirm": "Semua progres Anda di kursus ini akan dihapus. Tindakan ini tidak dapat dibatalkan.",
+    "quit_all_courses_error": "Gagal keluar dari beberapa kursus. Kursus yang masih ada di daftar Anda tidak dihapus. Silakan coba lagi.",
+    "contributor_application_message": "Saya ingin berkontribusi pada kursus ini.",
+    "share_text": "Lihat kursus ini: {{name}}"
   },
   "communities": {
     "title": "Komunitas",
@@ -1709,7 +1728,8 @@
         "length_description": "Jaga agar postingan dan balasan tetap berukuran wajar.",
         "rate_limits_description": "Redam banjir postingan dan tutup utas lama secara otomatis.",
         "remove_word": "Hapus {{word}}",
-        "restrictions_description": "Pilih apa yang boleh diposting anggota."
+        "restrictions_description": "Pilih apa yang boleh diposting anggota.",
+        "public_limits_hint": "Untuk komunitas publik, pertimbangkan untuk menetapkan usia akun minimum dan batas posting harian."
       },
       "no_description": "Belum ada deskripsi",
       "search_placeholder": "Cari komunitas…",
@@ -1817,7 +1837,10 @@
       "threads_one": "{{count}} utas",
       "threads_other": "{{count}} utas",
       "newer_discussions": "Diskusi lebih baru"
-    }
+    },
+    "vote_failed": "Suara Anda tidak tersimpan. Silakan coba lagi.",
+    "reaction_failed": "Gagal memberi reaksi pada diskusi ini.",
+    "reaction_names_more_other": "{{names}} dan {{count}} lainnya"
   },
   "boards": {
     "boards": "Papan",
@@ -3186,7 +3209,7 @@
         "updated": "Episode diperbarui",
         "update_error": "Gagal memperbarui episode",
         "edit": "Edit",
-        "edit_episode": "Edit Episode",
+        "edit_episode": "Edit episode",
         "edit_episode_description": "Perbarui detail episode",
         "save": "Simpan Perubahan",
         "publish": "Terbitkan",
@@ -3711,7 +3734,15 @@
       "custom_unavailable": "Aktivitas kustom (pratinjau tidak tersedia)",
       "unavailable": "Pratinjau tidak tersedia untuk jenis aktivitas ini",
       "could_not_load": "Tidak dapat memuat aktivitas",
-      "none": "Tidak ada pratinjau"
+      "none": "Tidak ada pratinjau",
+      "open_page": "Buka halaman",
+      "open_to_see": "Aktivitas {{type}} tidak memiliki pratinjau di sini. Buka halamannya untuk melihatnya.",
+      "tasks_other": "{{count}} tugas",
+      "points_other": "{{count}} poin",
+      "panel": "Pratinjau {{name}}",
+      "reload": "Muat ulang",
+      "live_replay": "Tayangan ulang sesi langsung (buka untuk menonton)",
+      "live_session": "Sesi langsung (buka untuk melihat jadwal)"
     },
     "embed_activity": {
       "invalid_url": "Masukkan URL http:// atau https:// yang valid",
@@ -4421,7 +4452,8 @@
       "saved": "Thumbnail disimpan",
       "removed": "Thumbnail dihapus",
       "failed": "Thumbnail tidak dapat disimpan"
-    }
+    },
+    "share_text": "Lihat aktivitas ini: {{name}}"
   },
   "embed": {
     "not_supported_title": "Aktivitas ini tidak didukung",
@@ -4518,7 +4550,10 @@
     "tasks_count_one": "{{count}} tugas",
     "ai_graded_badge": "Dinilai dengan AI",
     "ai_graded_hint": "Asisten AI guru Anda menilai tugas ini berdasarkan instruksi guru.",
-    "not_available": "Tugas ini tidak tersedia."
+    "not_available": "Tugas ini tidak tersedia.",
+    "ai_grading_now": "Sedang menilai pekerjaan Anda",
+    "ai_grading_now_body": "Skor dan umpan balik Anda akan muncul di sini dalam beberapa detik. Anda juga bisa meninggalkan halaman ini: kami akan memberi tahu Anda.",
+    "task_number": "Tugas {{number}}"
   },
   "certificate": {
     "certificate": "Sertifikat",
@@ -5380,7 +5415,8 @@
           "not_enabled": "Tidak aktif",
           "not_enabled_hint": "Lindungi akun Anda dengan juga meminta kode sekali pakai dari aplikasi autentikator saat Anda masuk.",
           "enable": "Aktifkan"
-        }
+        },
+        "update_failed": "Gagal memperbarui kata sandi. Silakan coba lagi."
       }
     },
     "sign_out": "Keluar",
@@ -5460,7 +5496,8 @@
       "sections": "Bagian profil",
       "share": "Bagikan",
       "view_profile": "Lihat profil",
-      "your_learning": "Pembelajaran Anda"
+      "your_learning": "Pembelajaran Anda",
+      "load_error": "Tidak dapat memuat profil ini. Penggunanya mungkin tidak ada, atau Anda mungkin tidak memiliki izin untuk melihatnya."
     }
   },
   "roles": {
@@ -5529,7 +5566,16 @@
       "section_settings": "Pengaturan",
       "resize_sidebar": "Ubah ukuran bilah sisi",
       "open_account_menu": "Buka menu akun",
-      "trial_caption_other": "Uji coba {{plan}} · sisa {{count}} hari"
+      "trial_caption_other": "Uji coba {{plan}} · sisa {{count}} hari",
+      "section_create": "Buat",
+      "section_grow": "Kembangkan",
+      "add_to_section": "Tambahkan ke {{name}}",
+      "favorites": "Favorit",
+      "favorites_error": "Favorit Anda tidak dapat disimpan. Coba lagi.",
+      "add_favorite": "Tambahkan {{name}} ke favorit",
+      "remove_favorite": "Hapus {{name}} dari favorit",
+      "show_items": "Tampilkan item {{name}}",
+      "hide_items": "Sembunyikan item {{name}}"
     },
     "home": {
       "cards": {
@@ -6157,7 +6203,8 @@
             "saving": "Menyimpan pengaturan moderasi...",
             "save_success": "Pengaturan moderasi tersimpan",
             "save_error": "Gagal menyimpan pengaturan moderasi"
-          }
+          },
+          "max_replies_per_day_label": "Maksimal balasan per orang dalam 24 jam"
         },
         "access": {
           "title": "Pengaturan Akses",
@@ -6313,7 +6360,9 @@
           "unpublish_error": "Gagal membatalkan beberapa aktivitas",
           "partial_error": "{{failed}} dari {{total}} aktivitas gagal diperbarui",
           "publish_tooltip": "Terbitkan yang dipilih",
-          "unpublish_tooltip": "Batalkan terbit yang dipilih"
+          "unpublish_tooltip": "Batalkan terbit yang dipilih",
+          "select_all": "Pilih semua",
+          "deselect_all": "Batalkan semua pilihan"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Nama bab",
@@ -6361,7 +6410,8 @@
             "file_too_large": "File terlalu besar untuk diunggah.",
             "upload_failed_http": "Unggahan gagal (HTTP {{status}})",
             "added_to_atlas": "Ditambahkan ke obrolan Atlas",
-            "create_error": "Tidak dapat membuat aktivitas"
+            "create_error": "Tidak dapat membuat aktivitas",
+            "delete_error": "Tidak dapat menghapus aktivitas"
           },
           "versioning": {
             "version_history": "Riwayat Versi",
@@ -6510,6 +6560,46 @@
           "closes_days": "Hari terbuka",
           "closes_after": "hari setelah dibuka",
           "closes_hint": "Untuk konten terbatas waktu seperti siaran ulang atau bonus minggu live."
+        },
+        "summary": {
+          "now": "Langsung terbuka",
+          "start": "Terbuka pada tanggal mulai",
+          "delay_enroll_one": "Terbuka {{count}} hari setelah mereka bergabung",
+          "delay_enroll": "Terbuka {{count}} hari setelah mereka bergabung",
+          "delay_start_one": "Terbuka {{count}} hari setelah tanggal mulai",
+          "delay_start": "Terbuka {{count}} hari setelah tanggal mulai",
+          "date": "Terbuka pada {{date}}",
+          "no_date": "Pilih tanggal",
+          "finish": "Terbuka saat mereka menyelesaikan “{{name}}”",
+          "after_previous": "dan setelah “{{name}}” selesai",
+          "requires_one": "dan setelah {{count}} bab lain selesai",
+          "requires": "dan setelah {{count}} bab lain selesai",
+          "closes_one": "ditutup {{count}} hari kemudian",
+          "closes": "ditutup {{count}} hari kemudian"
+        },
+        "plan": {
+          "question": "Kapan bab dibuka?",
+          "hint": "Pelajar selalu melihat apa yang akan datang berikutnya, dan kapan.",
+          "all_title": "Sekaligus",
+          "all_description": "Semua bab terbuka sejak awal.",
+          "steady_title": "Satu setiap minggu",
+          "steady_description": "Atau setiap beberapa hari. Anda yang menentukan temponya.",
+          "finish_title": "Seiring mereka selesai",
+          "finish_description": "Sebuah bab terbuka setelah bab sebelumnya selesai.",
+          "each_title": "Bab demi bab",
+          "each_description": "Tetapkan tanggal atau jeda untuk masing-masing.",
+          "every": "Bab baru terbuka setiap",
+          "first": "Bab pertama terbuka",
+          "first_label": "Kapan bab pertama terbuka",
+          "course": "Kursus dibuka",
+          "on_join": "saat setiap pelajar bergabung",
+          "on_date": "pada hari yang sama untuk semua orang",
+          "also_wait": "Juga tunggu sampai mereka menyelesaikan bab sebelumnya",
+          "list_join": "Untuk orang yang bergabung hari ini",
+          "list_date": "Untuk semua orang di kursus",
+          "after": "Setelah bab sebelumnya",
+          "more": "Opsi lainnya",
+          "show_more": "{{count}} lagi"
         }
       },
       "ai_index": {
@@ -6601,7 +6691,10 @@
           "names_section": "Nama bab dan aktivitas",
           "outline_section": "Bab dan aktivitas",
           "rename_failed": "Tidak dapat mengganti nama: {{names}}",
-          "rename_hint": "Enter untuk menyimpan, Esc untuk membatalkan"
+          "rename_hint": "Enter untuk menyimpan, Esc untuk membatalkan",
+          "empty_chapter": "Belum ada apa pun di sini",
+          "add_description": "Tambahkan deskripsi",
+          "edit_description": "Edit deskripsi"
         },
         "access": {
           "group_count_one": "{{count}} grup",
@@ -7199,7 +7292,8 @@
         "watermark_label": "Watermark \"Made with LearnHouse\"",
         "watermark_desc": "Tampilkan watermark branding LearnHouse di halaman organisasi Anda",
         "watermark_free_plan": "Watermark selalu ditampilkan pada paket gratis",
-        "watermark_opt_in": "Disembunyikan di paket Anda. Aktifkan untuk menampilkan lencana di halaman organisasi Anda."
+        "watermark_opt_in": "Disembunyikan di paket Anda. Aktifkan untuk menampilkan lencana di halaman organisasi Anda.",
+        "watermark_community": "Watermark selalu ditampilkan di edisi komunitas"
       },
       "images": {
         "title": "Gambar & Pratinjau",
@@ -7874,7 +7968,7 @@
         "oidc_issuer_url": "URL Issuer",
         "oidc_issuer_url_help": "URL issuer OIDC. Endpoint akan ditemukan secara otomatis dari /.well-known/openid-configuration.",
         "oidc_client_id": "Client ID",
-        "oidc_client_secret": "Client Secret",
+        "oidc_client_secret": "Client secret",
         "oidc_client_secret_help": "Jaga kerahasiaan secret ini. Digunakan untuk mengautentikasi dengan penyedia identitas Anda.",
         "oidc_scopes": "Scope",
         "oidc_scopes_help": "Scope OAuth yang akan diminta (dipisahkan spasi). Default: openid email profile",
@@ -8165,7 +8259,7 @@
         "add_dialog_desc": "Event akan dikirim sebagai permintaan HTTP POST dengan payload bertanda tangan.",
         "save_secret_title": "Simpan signing secret Anda sekarang!",
         "save_secret_hint": "Ini satu-satunya kesempatan Anda melihat secret ini. Gunakan untuk memverifikasi tanda tangan webhook.",
-        "signing_secret": "Signing Secret",
+        "signing_secret": "Signing secret",
         "done": "Selesai",
         "endpoint_url_required": "URL Endpoint *",
         "description": "Deskripsi",
@@ -8284,7 +8378,8 @@
           "roles_admin": "Peran (API Admin)",
           "newsletter": "Newsletter",
           "crm": "Integrasi CRM",
-          "agent": "Agen AI (Agent API)"
+          "agent": "Agen AI (Agent API)",
+          "training": "Pelatihan wajib"
         },
         "resource": "Sumber Daya",
         "perm_create": "Buat",
@@ -8306,7 +8401,7 @@
           "search_placeholder": "Cari endpoint...",
           "parameters": "Parameter",
           "required": "wajib",
-          "request_body": "Request Body (JSON)",
+          "request_body": "Isi permintaan (JSON)",
           "executing": "Menjalankan...",
           "send_request": "Kirim Permintaan",
           "response": "Respons",
@@ -8626,7 +8721,7 @@
           "active": "Aktif",
           "free": "Gratis",
           "trial": "Uji coba",
-          "poc": "Proof of concept",
+          "poc": "Bukti konsep",
           "suspended": "Ditangguhkan",
           "past_due": "Pembayaran jatuh tempo",
           "canceling": "Dibatalkan pada akhir periode",
@@ -8653,7 +8748,7 @@
         "manage_billing": "Kelola tagihan",
         "keep_plan": "Tetap di {{plan}}",
         "poc": {
-          "title": "Proof of concept",
+          "title": "Bukti konsep",
           "ended_title": "Proof of concept Anda telah berakhir",
           "desc_other": "{{plan}} gratis selama {{count}} hari. Fitur bertanda POC ikut tersedia.",
           "days_left_other": "Sisa {{count}} hari",
@@ -10624,7 +10719,8 @@
               "exact": "Cocok persis",
               "case_insensitive": "Tidak peka huruf besar (disarankan)",
               "contains": "Mengandung jawaban di mana saja",
-              "regex": "Ekspresi reguler"
+              "regex": "Ekspresi reguler",
+              "manual": "Jawaban tertulis, dinilai oleh AI atau pengajar"
             },
             "explanation_label": "Penjelasan (ditampilkan pada jawaban benar)",
             "explanation_placeholder": "Opsional: jelaskan mengapa jawabannya benar",
@@ -10633,7 +10729,10 @@
             "accepted_answers_label": "Jawaban yang diterima",
             "no_answer": "Tidak ada jawaban dikirim",
             "correct": "Benar",
-            "incorrect": "Belum tepat, coba lagi"
+            "incorrect": "Belum tepat, coba lagi",
+            "model_answer_label": "Jawaban model (apa yang dicakup jawaban yang baik)",
+            "model_answer_placeholder": "Tulis isi jawaban bernilai penuh. Penilaian AI membandingkannya dengan ini.",
+            "model_answer": "Jawaban model"
           },
           "number_answer": {
             "prompt_label": "Teks pertanyaan",
@@ -10745,7 +10844,9 @@
             "hidden_test": "Uji tersembunyi (dijalankan saat hasil kerja Anda dinilai)",
             "no_test_cases": "Belum ada kasus uji yang ditentukan",
             "hidden_from_students": "Disembunyikan dari siswa",
-            "visible_to_students": "Terlihat oleh siswa"
+            "visible_to_students": "Terlihat oleh siswa",
+            "test_number": "Tes {{number}}",
+            "hidden_count_other": "{{count}} tes tersembunyi"
           }
         },
         "generate_ai": "Buat tugas dengan AI",
@@ -11430,6 +11531,10 @@
         "live_sessions": {
           "keywords": "sesi langsung kelas webinar rapat video kehadiran rekaman polling learnhouse meet zoom meet teams live sessions attendance recordings polls",
           "description": "Jadwalkan sesi langsung, pantau kehadiran, dan kelola rekaman"
+        },
+        "integrations": {
+          "description": "Hubungkan Claude, Stripe, Zoom, dan alat lainnya",
+          "keywords": "hubungkan, aplikasi, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11548,7 +11653,10 @@
         "disconnect_message": "Aplikasi langsung dikeluarkan. Aplikasi dapat terhubung lagi nanti.",
         "disconnect_title": "Putuskan {{app}}?",
         "empty_hint": "Aplikasi akan muncul di sini setelah seseorang menghubungkannya dengan URL server di atas.",
-        "how_to_description": "Pilih aplikasi AI Anda dan ikuti langkah-langkahnya. File konfigurasi siap disalin."
+        "how_to_description": "Pilih aplikasi AI Anda dan ikuti langkah-langkahnya. File konfigurasi siap disalin.",
+        "disconnect_message_org": "Aplikasi langsung kehilangan akses ke organisasi ini. Aplikasi bisa dihubungkan lagi nanti.",
+        "disconnect_message_many": "Aplikasi langsung kehilangan akses ke organisasi ini. Aplikasi tetap terhubung ke organisasi Anda yang lain.",
+        "disconnect_everywhere": "Putuskan dari semua organisasi saya"
       },
       "sso": {
         "rules_description": "Siapa yang dapat memakai SSO dan apa yang terjadi saat login pertama.",
@@ -12003,7 +12111,9 @@
         "disabled": "Koneksi aplikasi AI dinonaktifkan",
         "disconnected": "{{app}} diputuskan",
         "enabled": "Koneksi aplikasi AI diaktifkan",
-        "error": "Terjadi kesalahan"
+        "error": "Terjadi kesalahan",
+        "publish_on": "{{app}} sekarang bisa menerbitkan tanpa bertanya",
+        "publish_off": "{{app}} akan bertanya lagi sebelum menerbitkan"
       },
       "toggle": "Izinkan koneksi aplikasi AI",
       "toolsets_hint": "Jika aplikasi membatasi jumlah tool yang dimuat, tambahkan ?toolsets=essentials (atau authoring, admin) ke URL, atau pilih grup seperti ?toolsets=courses,content (juga: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Tool pencarian dan pembacaan selalu disertakan.",
@@ -12032,7 +12142,71 @@
           "Jalankan: claude mcp add --transport http learnhouse {{url}}",
           "Di dalam Claude Code jalankan /mcp dan pilih learnhouse untuk masuk."
         ]
-      }
+      },
+      "also_covers": "Juga terhubung ke {{orgs}}",
+      "covers_future": "termasuk organisasi yang Anda ikuti nanti",
+      "open_app": "Buka {{app}}",
+      "add_to_app": "Tambahkan ke {{app}}",
+      "needs_public_url": "{{app}} berjalan secara online, jadi hanya bisa mengakses LearnHouse di alamat https publik. Alamat ini privat.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Buka Connectors di Claude, tekan tombol plus, lalu pilih “Add custom connector”.",
+            "Tempel {{url}} lalu tekan Continue, kemudian Add.",
+            "Tekan Connect, masuk ke LearnHouse, lalu pilih apa yang boleh dilakukan Claude."
+          ],
+          "note": "Pada paket Claude Team atau Enterprise, pemilik menambahkan konektor di pengaturan organisasi terlebih dahulu. Setelah itu, semua orang lain tinggal menekan Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "Buka Plugins di ChatGPT versi web, tekan tombol plus, lalu pilih “Add custom MCP server”.",
+            "Beri nama LearnHouse, tempel {{url}} sebagai alamat koneksi, lalu pilih OAuth.",
+            "Buat sebagai plugin dan pasang, lalu masuk ke LearnHouse.",
+            "Ketik @ di obrolan lalu pilih LearnHouse."
+          ],
+          "note": "Server kustom bergantung pada paket ChatGPT Anda. Di workspace, admin mungkin perlu mengizinkannya."
+        },
+        "claude_code": {
+          "steps": [
+            "Jalankan perintah ini di terminal Anda.",
+            "Di Claude Code, ketik /mcp, pilih learnhouse, lalu masuk."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Jalankan dua perintah ini di terminal Anda.",
+            "Masuk ke LearnHouse di halaman yang terbuka."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "Tekan tombol di bawah dan konfirmasikan di Grok Build, atau tambahkan ini ke file MCP Anda.",
+            "Masuk ke LearnHouse di halaman yang terbuka."
+          ]
+        },
+        "other": {
+          "steps": [
+            "Di aplikasi Anda, tambahkan server MCP jarak jauh. Ini sering disebut konektor.",
+            "Gunakan {{url}} sebagai alamat, melalui HTTP.",
+            "Masuk ke LearnHouse di halaman yang terbuka."
+          ],
+          "name": "Aplikasi lain",
+          "note": "Aplikasi harus mendukung server MCP jarak jauh dengan proses masuk OAuth."
+        },
+        "vscode": {
+          "steps": [
+            "Tekan tombol di bawah dan konfirmasikan di VS Code.",
+            "Jalankan server dan masuk ke LearnHouse saat diminta."
+          ],
+          "note": "Atau jalankan “MCP: Add Server” dari Command Palette, pilih HTTP, lalu tempel alamatnya."
+        }
+      },
+      "publish_toggle": "Terbitkan tanpa bertanya kepada saya",
+      "publishes_unasked": "Menerbitkan tanpa bertanya",
+      "publish_title": "Izinkan {{app}} menerbitkan tanpa bertanya?",
+      "publish_message": "Di organisasi ini, aplikasi dapat menerbitkan, membatalkan penerbitan, dan menjadikan kursus, jalur belajar, serta podcast publik, juga mengubah kursus yang sedang aktif, tanpa bertanya setiap kali. Halaman dan komentar yang dibacanya dapat memengaruhi tindakannya, jadi aktifkan ini hanya untuk aplikasi yang Anda awasi.",
+      "publish_still_asks": "Aplikasi tetap bertanya sebelum menghapus apa pun, mengubah orang, peran, atau pengaturan organisasi, memfinalisasi nilai, atau menambahkan kode sematan dan file dari luar.",
+      "publish_confirm": "Aktifkan"
     },
     "atlas2": {
       "mention": {
@@ -13033,6 +13207,174 @@
         "assignment": "Tugas",
         "practice": "Latihan"
       }
+    },
+    "shared": "Dibagikan",
+    "integrations": {
+      "items": {
+        "sso": {
+          "name": "Single sign-on",
+          "description": "Izinkan orang masuk dengan Okta, Microsoft Entra, Google, atau penyedia lain."
+        },
+        "embeds": {
+          "name": "Sematan",
+          "description": "Tampilkan video, desain, dokumen, dan aktivitas H5P di dalam pelajaran."
+        },
+        "lms_import": {
+          "name": "Impor dari platform lain",
+          "description": "Pindahkan kursus dari Moodle, Canvas, Blackboard, Brightspace, atau Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Unggah paket yang dibuat dengan alat authoring seperti Articulate atau iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Jual kursus dan terima pembayaran ke akun Stripe Anda sendiri."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Kirim pelajar dan progres mereka ke kontak HubSpot Anda."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Kirim pelajar dan progres mereka ke Salesforce."
+        },
+        "website_tags": {
+          "name": "Tag situs web",
+          "description": "Tambahkan analitik, piksel iklan, atau widget obrolan ke situs Anda."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Buat tautan Meet dan undangan kalender untuk sesi Anda."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Buat rapat Zoom untuk setiap sesi yang Anda jadwalkan."
+        },
+        "meeting_links": {
+          "name": "Alat video lain",
+          "description": "Tempel tautan dari Webex, BigBlueButton, atau alat lainnya."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Beri tahu Zapier, Make, n8n, atau aplikasi Anda sendiri saat sesuatu terjadi, seperti pendaftaran baru."
+        },
+        "api": {
+          "name": "API",
+          "description": "Baca dan ubah data LearnHouse Anda dari kode Anda sendiri."
+        },
+        "atlas_tools": {
+          "name": "Alat untuk Atlas",
+          "description": "Izinkan Atlas menggunakan alat lain yang Anda pakai, melalui server MCP-nya."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Buka kursus Anda dari Moodle, Canvas, atau LMS lain, dan kirim nilai kembali."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Bagikan catatan belajar ke learning record store."
+        },
+        "scim": {
+          "name": "Penyediaan pengguna (SCIM)",
+          "description": "Tambahkan dan keluarkan anggota secara otomatis dari direktori perusahaan Anda."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Berikan badge Credly saat seseorang memperoleh sertifikat."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Berikan kredensial Accredible saat seseorang memperoleh sertifikat."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Buat badge Anda sendiri, tanpa akun lain. Pelajar bisa membagikannya atau memindahkannya ke situs badge lain."
+        }
+      },
+      "agents": {
+        "turn_on": "Aktifkan",
+        "title": "Agen AI",
+        "description": "Kerjakan kursus Anda dari Claude, ChatGPT, dan aplikasi AI lainnya. Pilih aplikasi Anda untuk melihat cara menghubungkannya.",
+        "address": "Alamat LearnHouse Anda untuk aplikasi AI",
+        "address_error": "Alamat tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.",
+        "can_title": "Apa yang bisa dilakukan agen",
+        "can_read": "Menemukan dan membaca kursus, pelajaran, dan progres Anda",
+        "can_write": "Menulis pelajaran, menyusun kursus, dan membuat kuis",
+        "can_admin": "Mengelola anggota dan pengaturan, jika Anda mengizinkan akses admin",
+        "role_note": "Anda memilih aksesnya saat masuk. Agen tidak pernah mendapat lebih dari yang diizinkan peran Anda sendiri.",
+        "none": "Belum ada aplikasi AI yang terhubung.",
+        "connected_other": "{{count}} aplikasi terhubung",
+        "used": "digunakan {{when}}",
+        "never_used": "belum digunakan"
+      },
+      "title": "Integrasi",
+      "subtitle": "Hubungkan LearnHouse ke alat yang sudah Anda gunakan.",
+      "search": "Cari integrasi",
+      "filter": {
+        "label": "Tampilkan",
+        "all": "Semua",
+        "connected": "Terhubung"
+      },
+      "states": {
+        "on": "Terhubung",
+        "active_other": "{{count}} aktif",
+        "ready": "Siap digunakan",
+        "off": "Belum disiapkan",
+        "attention": "Perlu perhatian",
+        "disabled": "Dinonaktifkan",
+        "admin_only": "Khusus admin",
+        "error": "Tidak dapat memeriksa"
+      },
+      "actions": {
+        "set_up": "Siapkan",
+        "manage": "Kelola",
+        "open": "Buka",
+        "see_plans": "Lihat paket",
+        "import": "Impor",
+        "open_courses": "Buka kursus",
+        "see_all": "Lihat semua"
+      },
+      "empty": {
+        "search_title": "Tidak ada yang cocok dengan “{{query}}”",
+        "search_description": "Coba nama lain. Dengan webhook atau API, Anda bisa menghubungkan sebagian besar alat lainnya.",
+        "connected_title": "Belum ada yang terhubung",
+        "connected_description": "Integrasi yang Anda siapkan akan muncul di sini.",
+        "show_all": "Tampilkan semua",
+        "agent_title": "Agen AI ada di bagian atas halaman ini",
+        "agent_description": "Pilih agen Anda di sana untuk melihat cara menghubungkannya.",
+        "agent_action": "Buka agen AI"
+      },
+      "groups": {
+        "content": {
+          "title": "Kursus dan pelajaran",
+          "description": "Bawa konten yang sudah Anda miliki, atau tampilkan di dalam pelajaran."
+        },
+        "sales": {
+          "title": "Penjualan dan pemasaran",
+          "description": "Terima pembayaran, dan pantau siapa yang membeli dan belajar."
+        },
+        "live": {
+          "title": "Kelas langsung",
+          "description": "Jalankan sesi di alat video yang sudah Anda kenal."
+        },
+        "automation": {
+          "title": "Otomatisasi",
+          "description": "Biarkan alat lain bereaksi terhadap apa yang terjadi di sini."
+        },
+        "learning_systems": {
+          "title": "Sistem pembelajaran",
+          "description": "Bekerja berdampingan dengan platform pembelajaran lain."
+        },
+        "sign_in": {
+          "title": "Proses masuk dan orang",
+          "description": "Gunakan akun yang sudah dimiliki organisasi Anda."
+        },
+        "badges": {
+          "title": "Badge dan sertifikat",
+          "description": "Beri pelajar bukti atas apa yang mereka pelajari, untuk dibagikan di LinkedIn."
+        }
+      }
     }
   },
   "editor": {
@@ -13077,7 +13419,7 @@
         "math_equation": "Persamaan Matematika",
         "web_preview": "Pratinjau Web",
         "user": "Pengguna",
-        "magic_block": "Magic Block",
+        "magic_block": "Blok Ajaib",
         "scenarios": "Skenario",
         "callout_info": "Callout Info",
         "callout_warning": "Callout Peringatan",
@@ -13825,7 +14167,16 @@
         "community_label": "Komunitas",
         "menu_label": "Personalisasi"
       },
-      "your_groups": "Grup pengguna Anda"
+      "your_groups": "Grup pengguna Anda",
+      "summary": {
+        "everyone": "Semua orang",
+        "no_one": "Tidak seorang pun",
+        "except": "Semua orang kecuali: {{rules}}",
+        "and": "dan",
+        "or": "atau",
+        "not": "bukan ({{rules}})",
+        "between": "{{field}} antara {{from}} dan {{to}}"
+      }
     },
     "templates": {
       "delete": "Hapus",
@@ -13981,7 +14332,7 @@
           "description": "Sisipkan file atau sumber daya dari Pustaka Anda"
         },
         "magic_block": {
-          "title": "Magic Block",
+          "title": "Blok Ajaib",
           "description": "Buat konten interaktif dengan AI"
         },
         "quiz": {
@@ -14009,7 +14360,7 @@
           "description": "Susun beberapa kartu flash berdampingan"
         },
         "code_playground": {
-          "title": "Code Playground",
+          "title": "Taman bermain kode",
           "description": "Tambah tantangan coding dengan kasus uji"
         },
         "scenarios": {
@@ -14173,7 +14524,8 @@
     },
     "activity_switcher": {
       "scroll_left": "Gulir ke kiri",
-      "scroll_right": "Gulir ke kanan"
+      "scroll_right": "Gulir ke kanan",
+      "confirm_unsaved": "Ada perubahan yang belum disimpan. Simpan sebelum pindah aktivitas?\n\nOK = Simpan dan pindah\nBatal = Tetap di aktivitas ini"
     },
     "file_upload": {
       "no_preview": "Tidak ada file untuk dipratinjau."
@@ -14190,7 +14542,9 @@
       "tool_ContinueWriting": "Lanjutkan menulis",
       "tool_MakeLonger": "Perpanjang",
       "tool_GenerateQuiz": "Buat kuis",
-      "tool_Translate": "Terjemahkan"
+      "tool_Translate": "Terjemahkan",
+      "continue_hint": "Letakkan kursor di akhir kalimat untuk melanjutkan tulisan",
+      "longer_hint": "Pilih teks untuk memperpanjangnya"
     },
     "unsaved_changes_warning": "Anda memiliki perubahan yang belum disimpan. Keluar tanpa menyimpan?",
     "comments": {
@@ -14486,7 +14840,18 @@
         "space": "Spasi"
       },
       "badge": {
-        "presets": "Preset"
+        "presets": "Preset",
+        "preset_names": {
+          "key_concept": "Konsep utama",
+          "example": "Contoh",
+          "deep_dive": "Pembahasan mendalam",
+          "important_note": "Catatan penting",
+          "remember_this": "Ingat ini",
+          "exercise": "Latihan",
+          "learning_objective": "Tujuan pembelajaran",
+          "further_reading": "Bacaan lanjutan",
+          "discussion_topic": "Topik diskusi"
+        }
       },
       "button": {
         "emoji": "Emoji",
@@ -14784,7 +15149,8 @@
         "time_up": "Waktu habis",
         "time_up_hint": "Hasil terakhir Anda tetap di bawah. Muat ulang halaman untuk mencoba lagi.",
         "visible": "Terlihat",
-        "your_code": "Kode Anda"
+        "your_code": "Kode Anda",
+        "my_test_number": "Tes saya {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Browser memblokir frame ini: disajikan lewat http:// pada pelajaran aman (https://). Gunakan alamat https:// dari host H5P Anda.",
@@ -16389,6 +16755,73 @@
         "guiding_optional": "opsional",
         "answer_key": "Kunci jawaban"
       }
+    },
+    "starter_templates": {
+      "friend": "teman",
+      "welcome": {
+        "name": "Sambutan pribadi",
+        "description": "Menyapa setiap pelajar dengan nama mereka beserta progresnya",
+        "text": "Selamat datang kembali, <name/>! Anda sudah menyelesaikan <percent/>% dari <course/>.",
+        "name_fallback": "teman"
+      },
+      "drip": {
+        "name": "Buka setelah seminggu",
+        "description": "Dirilis 7 hari setelah mendaftar, dengan catatan sampai saat itu",
+        "label": "Setelah seminggu",
+        "text": "Sudah seminggu: inilah tantangan Anda berikutnya.",
+        "hidden_message": "Bagian ini terbuka setelah minggu pertama Anda."
+      },
+      "ab": {
+        "name": "Uji A/B",
+        "description": "Dua versi, masing-masing ditampilkan ke separuh pelajar secara tetap",
+        "label_a": "Versi A",
+        "label_b": "Versi B",
+        "text_a": "Versi A: separuh pelajar melihat ini.",
+        "text_b": "Versi B: separuh lainnya melihat ini."
+      },
+      "nudge": {
+        "name": "Terus lanjutkan",
+        "description": "Menyemangati pelajar yang belum sampai setengah jalan",
+        "label": "Belum setengah jalan",
+        "text": "Tersisa <remaining/> aktivitas. Terus lanjutkan, <name/>!"
+      },
+      "complete": {
+        "name": "Kursus selesai",
+        "description": "Memberi selamat kepada pelajar yang menyelesaikan kursus",
+        "label": "Selesai",
+        "text": "Selamat <name/>, Anda telah menyelesaikan <course/>!"
+      },
+      "certified": {
+        "name": "Sertifikat diperoleh",
+        "description": "Berterima kasih kepada pelajar yang memperoleh sertifikat, beserta tanggalnya",
+        "label": "Bersertifikat",
+        "text": "Kerja bagus <name/>, Anda memperoleh sertifikat pada <date/>.",
+        "hidden_message": "Selesaikan kursus untuk memperoleh sertifikat Anda."
+      },
+      "assignments": {
+        "name": "Cek tugas",
+        "description": "Mengingatkan pelajar berapa tugas yang tersisa",
+        "label": "Tugas tersisa",
+        "text": "Anda telah mengumpulkan <submitted/> dari <total/> tugas. Nilai rata-rata: <grade/>.",
+        "no_grade": "belum ada"
+      },
+      "community": {
+        "name": "Ikut berdiskusi",
+        "description": "Mengundang pelajar yang belum pernah posting di komunitas",
+        "label": "Belum ada posting di komunitas",
+        "text": "Pertanyaan sangat diterima: mulai diskusi di komunitas, <name/>."
+      },
+      "visitors": {
+        "name": "Ajakan masuk",
+        "description": "Hanya ditampilkan kepada orang yang menjelajah tanpa akun",
+        "label": "Pengunjung yang belum masuk",
+        "text": "Masuk untuk menyimpan progres Anda dan membuka semua pelajaran."
+      },
+      "buddy": {
+        "name": "Perkenalan buddy",
+        "description": "Kolom isian: Anda mengetik nama buddy saat menyisipkan",
+        "text": "Buddy Anda minggu ini adalah <buddy/>. Sapa dia di kanal tim!"
+      }
     }
   },
   "analytics": {
@@ -17456,7 +17889,10 @@
       "upload_failed_status": "Unggahan gagal: {{status}}",
       "suggestion_failed_status": "Saran gagal: {{status}}",
       "creation_failed_status": "Pembuatan gagal: {{status}}"
-    }
+    },
+    "files_skipped_other": "{{count}} file dilewati:",
+    "file_too_large": "{{name}}: melebihi batas {{max}} GB",
+    "total_too_large": "{{name}}: akan melebihi batas total {{max}} GB"
   },
   "onboarding": {
     "getting_started": "Memulai",
@@ -17796,7 +18232,8 @@
       "toast_add_error": "Tidak dapat menambahkan grup",
       "toast_remove_error": "Tidak dapat menghapus grup",
       "trigger_paid_title": "Akses: hanya pembeli",
-      "trigger_free_preview_title": "Akses: pratinjau gratis"
+      "trigger_free_preview_title": "Akses: pratinjau gratis",
+      "access_for": "Akses untuk {{name}}"
     },
     "accessDenied": "Tidak dapat mengakses kursus ini",
     "backToCourses": "Kembali ke Kursus",
@@ -18202,7 +18639,7 @@
         "api_access": "Akses API",
         "audit_logs": "Log Audit",
         "sso_oidc": "SSO / OIDC",
-        "multi_tenancy": "Multi Tenancy",
+        "multi_tenancy": "Multi tenancy",
         "white_label": "White-label",
         "support_sla": "SLA Dukungan",
         "self_hosted_option": "Opsi self-hosted",
@@ -18274,162 +18711,188 @@
       "confirm": "Batalkan paket"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "Paket saat ini",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "Setelah masa uji coba",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "Kontrak tahunan",
+      "billed_yearly": "{{amount}} ditagih per tahun",
+      "billed_monthly": "Ditagih per bulan",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "Tidak termasuk",
+      "compare_heading": "Bandingkan semua fitur",
+      "compare_subtitle": "Semua paket berbayar mencakup anggota dan kursus tanpa batas, biaya platform 0%, Atlas AI, dan impor kursus.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "Tampilkan semua fitur",
+      "show_fewer": "Tampilkan lebih sedikit fitur",
+      "generic_error": "Terjadi kesalahan. Silakan coba lagi.",
+      "billing_period": "Periode penagihan",
+      "title_switch": "Ubah paket Anda",
+      "title_upgrade": "Pilih paket yang sesuai",
+      "subtitle_switch": "Peningkatan paket berlaku hari ini dan dihitung prorata. Penurunan paket berlaku saat periode Anda saat ini berakhir.",
+      "subtitle_upgrade": "Kursus, kelas langsung, Atlas AI, pembayaran, dan analitik di satu tempat. Batalkan kapan saja.",
+      "on_trial_of": "Uji coba gratis",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "Tingkatkan ke {{plan}}",
+      "downgrade_to": "Turunkan ke {{plan}}",
+      "when_checkout_title": "Dimulai tepat setelah checkout",
+      "when_checkout_desc": "Anda akan memasukkan detail pembayaran di Stripe. Paket baru Anda aktif begitu pembayaran berhasil.",
+      "when_today_title": "Dimulai hari ini",
+      "when_period_end_title": "Dimulai pada {{date}}, saat periode Anda saat ini berakhir",
+      "when_period_end_title_unknown": "Dimulai saat periode Anda saat ini berakhir",
+      "new_plan": "Paket baru",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
+      "confirm_title_cancel": "Pindah ke Free",
+      "confirm_title_upgrade": "Tingkatkan ke {{plan}}",
+      "confirm_title_downgrade": "Beralih ke {{plan}}",
+      "confirm_subtitle": "Periksa apa yang berubah, lalu konfirmasi.",
+      "you_gain": "Yang Anda dapatkan dengan {{plan}}",
+      "you_lose": "Yang hilang dari {{plan}}",
+      "show_less": "Tampilkan lebih sedikit",
       "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "and_more_other": "Dan {{count}} lainnya",
+      "what_changes_free": "Apa yang berubah di Free",
+      "nothing_deleted": "Tidak ada yang dihapus. Tingkatkan lagi kapan saja dan semuanya kembali.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "Paket {{plan}}",
+      "change_vs_now": "Perubahan dari sekarang",
+      "percent_off": "diskon {{pct}}%",
+      "amount_off": "potongan {{amount}}",
+      "after_change": "Setelah perubahan",
+      "per_year": "per tahun",
+      "per_month_long": "per bulan",
+      "before_discount": "sebelum diskon",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
+        "members_admins": "Anggota & admin tanpa batas",
+        "members_unlimited": "Anggota tanpa batas",
         "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
+        "members_up_to_other": "Hingga {{formatted}} anggota",
         "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "admin_chip_other": "{{formatted}} kursi admin",
+        "credits_month": "{{formatted}} kredit AI per bulan",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI & terjemahan kursus",
+          "payments": "Pembayaran dengan biaya platform 0%",
+          "drip": "Konten drip & kode diskon",
+          "communities": "Komunitas & podcast",
+          "app": "Aplikasi iOS & Android",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
+          "domain": "Domain kustom",
+          "cert_paths": "Sertifikat & jalur belajar",
+          "plays": "Plays dengan streak & badge",
           "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "support": "Dukungan prioritas"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
+          "seats": "Jual ke perusahaan (kursi B2B)",
+          "training": "Pelatihan wajib & laporan manajer",
+          "live": "Sesi langsung dengan rekaman",
           "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "audit": "Log audit"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
+          "hubs": "Banyak hub & organisasi",
+          "one_app": "Satu aplikasi seluler untuk semua hub",
+          "console": "Satu konsol untuk setiap hub",
+          "dedicated": "Dedicated atau self-hosted",
           "sla": "SLA & account manager"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "Jelajahi dasarnya, tanpa komitmen.",
+        "standard": "Jual kursus dan kembangkan komunitas.",
+        "pro": "Jalankan akademi dengan merek Anda sendiri.",
+        "business": "Latih perusahaan dan tim.",
+        "enterprise": "Kelola semua sekolah dari satu tempat."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "Mengajar & menjual",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "Merek & integrasi",
+        "g_teams": "Tim, pelaporan & kepatuhan",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "Anggota tanpa batas",
+        "admin_seats": "Kursi admin",
+        "ai_credits": "Kredit AI per bulan",
+        "courses": "Kursus tanpa batas",
+        "payments": "Pembayaran dengan biaya platform 0%",
+        "discounts": "Kode diskon",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "Jual ke perusahaan (kursi B2B)",
+        "drip": "Konten drip",
+        "import": "Impor dari LMS lain",
+        "paths": "Jalur belajar",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays dengan streak & badge",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
+        "live": "Sesi langsung dengan rekaman",
+        "communities": "Komunitas & podcast",
+        "messaging": "Pesan & agen AI",
+        "mobile_app": "Aplikasi iOS & Android untuk pelajar",
+        "atlas": "Atlas AI (obrolan, pembuat kursus, editor)",
+        "ai_builder": "Pembuat kuis, tugas & skenario dengan AI",
+        "captions": "Takarir AI dalam bahasa apa pun",
+        "translation": "Terjemahan kursus & SEO terlokalisasi",
+        "scheduled_agents": "Agen Atlas terjadwal",
+        "domain": "Domain kustom",
         "api": "API & MCP",
         "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "emails": "Email sistem dengan merek Anda",
+        "hubs": "Banyak hub & organisasi",
+        "one_app": "Satu aplikasi seluler untuk semua hub Anda",
+        "console": "Satu konsol untuk mengelola setiap hub",
+        "two_factor": "Autentikasi dua faktor",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "Analitik lanjutan & ekspor",
+        "training": "Pelatihan wajib & dasbor kepatuhan",
+        "manager_reports": "Laporan manajer & impor bagan organisasi",
+        "roles": "Peran kustom",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "Penyediaan pengguna SCIM",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
+        "audit": "Log audit",
+        "history": "Riwayat analitik",
         "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "history_years_other": "{{count}} tahun",
+        "self_hosted": "Opsi self-hosted",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
+        "support_setup": "Prioritas + panggilan penyiapan",
         "support_sla": "SLA + account manager"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "Kami tidak dapat menautkan langganan. Coba lagi sebentar lagi.",
+      "create_failed": "Kami tidak dapat membuat organisasi. Coba nama lain.",
+      "title": "Selesaikan penyiapan LearnHouse",
+      "signin_body": "Langganan AWS Anda sudah siap. Masuk atau buat akun LearnHouse, lalu pilih organisasi yang dibayarnya.",
+      "sign_in": "Masuk",
+      "create_account": "Buat akun",
+      "done_title": "Semua sudah siap",
+      "done_body": "{{org}} menggunakan paket {{plan}}, ditagih lewat AWS Marketplace.",
+      "your_plan": "berbayar",
+      "open_org": "Buka {{org}}",
+      "none_title": "Tidak ada langganan AWS yang perlu disiapkan",
+      "unavailable": "AWS Marketplace sedang tidak tersedia. Coba lagi sebentar lagi.",
+      "none_body": "Buka LearnHouse dari halaman langganan AWS Marketplace Anda (\"Set up your account\") dan Anda akan kembali ke sini. Tautannya berlaku selama 24 jam.",
+      "help": "Butuh bantuan? Kirim email ke {{email}}.",
+      "pick_title": "Pilih organisasi",
+      "pick_body_plan": "Langganan AWS Anda (akun berakhiran {{hint}}) membayar paket {{plan}}. Pilih organisasi yang menerimanya.",
+      "pick_body_pending": "AWS masih mengonfirmasi langganan Anda (akun berakhiran {{hint}}). Biasanya perlu sekitar satu menit: tunggu sebentar, lalu pilih organisasi.",
+      "use_org": "Gunakan yang ini",
+      "or_create": "Atau buat organisasi baru",
+      "create": "Beri nama organisasi Anda",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Buat",
+      "err_invalid": "Tautan AWS tersebut sudah kedaluwarsa. Buka lagi LearnHouse dari halaman langganan AWS Marketplace Anda.",
+      "err_missing": "Halaman ini memerlukan tautan dari AWS Marketplace."
     }
   },
   "hub_new": {
@@ -19906,7 +20369,7 @@
         "network_error": "Kesalahan jaringan",
         "session_only": "<strong>Hanya autentikasi sesi.</strong> Token API tidak dapat memanggil endpoint ini (pemblokiran eskalasi hak istimewa). Tombol Kirim langsung akan gagal dengan 403 jika Anda menggunakan token; salin cuplikan dan jalankan sebagai pengguna Backoffice yang sudah masuk.",
         "parameters": "Parameter",
-        "request_body": "Request Body (JSON)",
+        "request_body": "Isi permintaan (JSON)",
         "reset_to_sample": "Reset ke contoh",
         "json_parse_error": "Kesalahan parsing JSON: {{message}}",
         "sending": "Mengirim…",
@@ -20248,7 +20711,10 @@
         "name": "Nama",
         "name_placeholder": "Perpanjangan enterprise",
         "poc_ending": "POC berakhir dalam 7 hari",
-        "inactive": "Tidak aktif 30+ hari"
+        "inactive": "Tidak aktif 30+ hari",
+        "favorites": "Favorit",
+        "b2b": "B2B",
+        "personal": "Email pribadi"
       },
       "filters": {
         "plan": "Paket",
@@ -20268,7 +20734,12 @@
         "created": "Dibuat",
         "email_domain": "Domain email",
         "has_payments": "Pembayaran diaktifkan",
-        "ai_credits_left": "Sisa kredit AI paling banyak"
+        "ai_credits_left": "Sisa kredit AI paling banyak",
+        "email_type": "Jenis email",
+        "active_within": "Aktif dalam",
+        "has_owner": "Punya pemilik akun",
+        "followed_by_me": "Saya ikuti",
+        "has_logo": "Punya logo"
       },
       "sort": {
         "created_desc": "Terbaru",
@@ -20313,9 +20784,21 @@
         "removed_one": "Tag {{tag}} dihapus dari {{count}} organisasi",
         "removed_other": "Tag {{tag}} dihapus dari {{count}} organisasi",
         "failed_one": "{{count}} organisasi tidak dapat diperbarui",
-        "failed_other": "{{count}} organisasi tidak dapat diperbarui"
+        "failed_other": "{{count}} organisasi tidak dapat diperbarui",
+        "copy_emails": "Salin email",
+        "no_emails": "Tidak ada organisasi terpilih yang memiliki email",
+        "emails_copied_other": "{{count}} email disalin"
       },
-      "untitled": "Organisasi tanpa judul #{{id}}"
+      "untitled": "Organisasi tanpa judul #{{id}}",
+      "email_type": {
+        "business": "Perusahaan (B2B)",
+        "personal": "Pribadi (Gmail, Yahoo…)",
+        "education": "Sekolah atau universitas",
+        "none": "Tanpa email"
+      },
+      "filter_domain": "Tampilkan organisasi dengan email {{domain}}",
+      "per_page": "{{n}} per halaman",
+      "per_page_label": "Organisasi per halaman"
     },
     "org": {
       "sections": "Bagian organisasi",
@@ -20551,7 +21034,8 @@
         "kind_platform": "Tim platform",
         "kind_org": "Di dalam organisasi",
         "empty_title": "Tidak ada apa pun dalam rentang ini",
-        "empty_desc": "Coba rentang tanggal lain atau aktifkan lebih banyak jenis."
+        "empty_desc": "Coba rentang tanggal lain atau aktifkan lebih banyak jenis.",
+        "search": "Cari di linimasa…"
       },
       "email": {
         "cta": "Kirim email ke admin",
@@ -20742,7 +21226,7 @@
       "untitled": "Aturan tanpa judul",
       "on": "Nyala",
       "off": "Mati",
-      "dry_run": "Dry run",
+      "dry_run": "Uji coba tanpa eksekusi",
       "dry_run_hint": "Hanya mencatat apa yang akan dilakukan. Tidak ada yang diubah.",
       "enabled_toast": "Otomatisasi dinyalakan",
       "disabled_toast": "Otomatisasi dimatikan",
@@ -20789,7 +21273,7 @@
       "field_schedule": "Jadwal",
       "field_max": "Maks. aksi per proses",
       "field_max_hint": "Rem pengaman: proses berhenti setelah sejumlah aksi ini (1 sampai {{max}}).",
-      "field_dry_run": "Dry run",
+      "field_dry_run": "Uji coba tanpa eksekusi",
       "field_dry_run_desc": "Mencatat apa yang akan dilakukan aturan tanpa mengubah apa pun. Matikan hanya setelah pratinjau terlihat benar.",
       "new_disabled_note": "Aturan baru dibuat dalam keadaan nonaktif. Nyalakan dari halaman aturan setelah Anda memeriksa pratinjau.",
       "conditions_title": "Kondisi",
@@ -20928,7 +21412,11 @@
         "test_org_score": "Skor spam, rumus lama",
         "looks_fake_signup": "Kemungkinan pendaftaran spam (admin sekali pakai, atau email pribadi + nama uji coba)",
         "spam_score": "Skor spam (0-100)",
-        "spam_score_level": "Tingkat skor spam"
+        "spam_score_level": "Tingkat skor spam",
+        "admin_email_work_domain": "Ada admin yang memakai email kantor",
+        "paying_customer": "Pelanggan berbayar",
+        "on_free_trial": "Dalam uji coba tanpa kartu",
+        "had_plan_change": "Paket pernah diubah"
       },
       "actions": {
         "add_tag": "Tambah tag",
@@ -20945,7 +21433,8 @@
         "follow_org": "Ikuti organisasi",
         "assign_account_owner": "Tetapkan pemilik akun",
         "schedule_org_deletion": "Jadwalkan penghapusan (dengan pengaman)",
-        "create_task": "Buat tugas"
+        "create_task": "Buat tugas",
+        "purge_lazy_org": "Hapus organisasi tidak aktif beserta penggunanya sekarang"
       },
       "params": {
         "tag": "Tag",
@@ -21122,7 +21611,9 @@
         "days_since_admin_last_login": "Jumlah hari sejak admin mana pun terakhir masuk. Jika tidak ada admin yang masuk lagi setelah mendaftar, dihitung dari akun admin terbaru atau pembuatan organisasi, mana yang lebih akhir.",
         "spam_score": "Seberapa besar kemungkinan organisasi ini pendaftaran spam, palsu, atau tidak terpakai; makin tinggi makin mungkin. Sinyal spam menambah poin, penggunaan nyata (paket berbayar, pembayaran, kursus terpublikasi, domain kustom, anggota, aktivitas terbaru) menguranginya. Rendah di bawah 50, sedang 50-79, tinggi 80+.",
         "spam_score_level": "Rendah: skor spam di bawah 50. Sedang: 50-79. Tinggi: 80 atau lebih."
-      }
+      },
+      "run_in_progress": "Proses ini masih berjalan di latar belakang. Hasilnya muncul di sini setelah selesai.",
+      "results_capped_n": "Hanya {{max}} hasil pertama yang disimpan per proses."
     },
     "team": {
       "title": "Tim",
@@ -21273,7 +21764,7 @@
         "github": "GitHub",
         "sso": "SSO",
         "lti": "LTI",
-        "magic_link": "Magic link",
+        "magic_link": "Tautan ajaib",
         "invite": "Undangan",
         "none": "Tidak tercatat"
       },
@@ -21352,7 +21843,8 @@
       "share_with_team": "Bagikan dengan tim",
       "save_failed": "Tidak dapat menyimpan tampilan.",
       "delete_failed": "Tidak dapat menghapus tampilan.",
-      "this_browser": "Browser ini"
+      "this_browser": "Browser ini",
+      "find_filter": "Cari filter…"
     },
     "audit": {
       "title": "Aktivitas",
@@ -21791,7 +22283,7 @@
       "tab_templates": "Template",
       "tab_campaigns": "Kampanye",
       "new_template": "Template baru",
-      "edit_template": "Edit template",
+      "edit_template": "Edit templat",
       "create_template": "Buat template",
       "save_template": "Simpan template",
       "template_saved": "Template disimpan",
@@ -22846,6 +23338,199 @@
       },
       "expires_in_one": "kedaluwarsa dalam {{count}} hari",
       "expires_in_other": "kedaluwarsa dalam {{count}} hari"
+    },
+    "favorites": {
+      "add_named": "Tambahkan {{name}} ke favorit",
+      "remove_named": "Hapus {{name}} dari favorit",
+      "title": "Favorit",
+      "only": "Favorit saya",
+      "add": "Tambahkan ke favorit",
+      "remove": "Hapus dari favorit"
+    },
+    "people": {
+      "actions_for": "Tindakan untuk {{name}}",
+      "open_profile": "Buka profil",
+      "copy_email": "Salin email",
+      "write_email": "Kirim email",
+      "change_role": "Ubah peran",
+      "remove_from_org": "Keluarkan dari organisasi",
+      "remove": "Keluarkan",
+      "remove_one_title": "Keluarkan {{name}} dari {{org}}?",
+      "remove_many_title_other": "Keluarkan {{count}} orang dari {{org}}?",
+      "remove_desc": "Mereka langsung kehilangan akses ke organisasi ini. Akun dan organisasi mereka yang lain tidak terpengaruh, dan mereka bisa diundang lagi.",
+      "removed_other": "{{count}} orang dikeluarkan",
+      "remove_failed": "Tidak dapat mengeluarkan mereka",
+      "reason": "Alasan",
+      "reason_placeholder": "Disimpan di log aktivitas",
+      "custom_role": "kustom",
+      "role_title": "Ubah peran {{name}}",
+      "role_desc": "Langsung berlaku. Organisasi selalu mempertahankan setidaknya satu admin.",
+      "role_limited": "Sebagian peran memerlukan hak impersonasi penuh untuk diberikan.",
+      "role_saved": "{{name}} sekarang {{role}}",
+      "role_failed": "Tidak dapat mengubah peran",
+      "invite": "Undang orang",
+      "invite_title": "Undang orang ke {{org}}",
+      "invite_desc": "Setiap alamat menerima undangan lewat email. Batas anggota paket berlaku.",
+      "invite_send": "Kirim undangan",
+      "invite_failed": "Tidak dapat mengirim undangan",
+      "emails": "Alamat email",
+      "emails_hint": "Pisahkan dengan koma atau baris baru",
+      "message": "Pesan",
+      "invited_other": "{{count}} undangan terkirim",
+      "not_invited_other": "{{count}} alamat tidak diundang.",
+      "invite_status": {
+        "email_failed": "Email tidak dapat dikirim.",
+        "invalid_email": "Alamat tidak valid.",
+        "already_member": "Sudah menjadi anggota."
+      },
+      "email_verified": "Email terverifikasi",
+      "signed_in": "Sudah masuk",
+      "not_signed_in_for": "Belum masuk selama",
+      "last_login": "Terakhir masuk",
+      "sort": {
+        "last_login_desc": "Terakhir masuk",
+        "joined_desc": "Anggota terbaru",
+        "joined_asc": "Anggota terlama",
+        "username_asc": "Nama pengguna A–Z",
+        "role_asc": "Peran"
+      },
+      "never": "Belum pernah",
+      "stand_in": "Dukungan",
+      "stand_in_hint": "Akun yang digunakan staf untuk bertindak di organisasi ini"
+    },
+    "feature_grants": {
+      "revoke": "Keluarkan",
+      "title": "Fitur di luar paket",
+      "desc": "Buka fitur tertentu untuk organisasi ini tanpa mengubah paketnya. Pemberian tetap berlaku saat paket berubah sampai Anda menghapusnya atau berakhir, dan setiap perubahan dicatat.",
+      "readonly": "Fitur yang dibuka untuk organisasi ini di luar paketnya. Mengubahnya memerlukan izin paket.",
+      "saas_only": "Pemberian fitur hanya tersedia di LearnHouse Cloud.",
+      "legacy_config": "Organisasi ini masih menggunakan format konfigurasi lama, jadi fitur tidak bisa diberikan. Migrasikan konfigurasinya terlebih dahulu.",
+      "filter_outside": "Di luar paket",
+      "filter_granted": "Diberikan ({{count}})",
+      "filter_all": "Semua",
+      "none_granted": "Tidak ada fitur yang diberikan di luar paket.",
+      "status_granted": "Diberikan",
+      "status_expired": "Pemberian berakhir",
+      "plan_needed": "Paket {{plan}}",
+      "off_by_org": "Dinonaktifkan oleh organisasi",
+      "off_by_platform": "Dinonaktifkan oleh sakelar staf",
+      "until": "Sampai {{date}}",
+      "ended_on": "Berakhir pada {{date}}",
+      "no_end": "Tanpa tanggal akhir",
+      "by": "diberikan oleh {{name}} pada {{date}}",
+      "grant": "Berikan",
+      "regrant": "Berikan lagi",
+      "edit": "Edit",
+      "save": "Simpan",
+      "grant_title": "Berikan {{feature}}",
+      "edit_title": "Edit pemberian {{feature}}",
+      "revoke_title": "Hapus {{feature}}?",
+      "grant_desc": "{{name}} mendapatkan {{feature}} di paket {{plan}}. Paket dan harganya tidak berubah.",
+      "grant_in_plan": "Paket {{plan}} sudah mencakup {{feature}}. Pemberian ini mempertahankannya untuk {{name}} jika nanti paketnya turun.",
+      "revoke_desc": "{{name}} langsung kehilangan {{feature}}, karena paketnya tidak mencakupnya. Datanya tetap disimpan.",
+      "revoke_in_plan": "{{name}} tetap memiliki {{feature}} melalui paketnya, tetapi akan kehilangannya jika nanti paketnya turun.",
+      "until_label": "Tanggal akhir (opsional)",
+      "until_hint": "Fitur tetap aktif sampai tanggal akhir berakhir. Kosongkan untuk mempertahankannya sampai Anda menghapusnya.",
+      "note_label": "Catatan (opsional)",
+      "note_placeholder": "Alasannya, mis. kesepakatan, pilot, mitra",
+      "bad_date": "Pilih tanggal akhir di masa depan.",
+      "granted_toast": "{{feature}} diberikan",
+      "updated": "Pemberian {{feature}} diperbarui",
+      "revoked_toast": "Pemberian {{feature}} dihapus",
+      "failed": "Tidak dapat menyimpan pemberian ({{status}})",
+      "features": {
+        "analytics": "Analitik",
+        "collaboration": "Kolaborasi langsung",
+        "contributions": "Kontribusi kursus",
+        "communities": "Komunitas",
+        "peer_review": "Tinjauan sejawat",
+        "drip": "Konten drip",
+        "payments": "Pembayaran",
+        "podcasts": "Podcast",
+        "seo": "Pengaturan SEO",
+        "usergroups": "Grup pengguna",
+        "newsletter": "Buletin",
+        "api": "Akses API",
+        "webhooks": "Webhooks",
+        "affiliates": "Program afiliasi",
+        "boards": "Papan",
+        "certifications": "Sertifikat",
+        "paths": "Jalur belajar",
+        "custom_domains": "Domain kustom",
+        "playgrounds": "Playgrounds",
+        "roles": "Peran kustom",
+        "versioning": "Riwayat versi",
+        "analytics_advanced": "Analitik lanjutan",
+        "usergroups_advanced": "Grup pengguna lanjutan",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "Takarir AI",
+        "live_sessions": "Sesi langsung",
+        "audit_logs": "Log audit",
+        "scorm": "SCORM",
+        "sso": "Single sign-on (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "Penyediaan SCIM",
+        "required_training": "Pelatihan wajib",
+        "company_seats": "Kursi perusahaan",
+        "scheduled_agents": "Agen Atlas terjadwal",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "Salin",
+      "copied": "Disalin",
+      "add_credits": "Tambahkan kredit yang dibeli",
+      "find_feature": "Cari fitur…",
+      "enable_all_other": "Aktifkan semua {{count}} yang nonaktif",
+      "search_notes": "Cari catatan…",
+      "all_kinds": "Semua catatan",
+      "copy_note": "Salin catatan",
+      "copy_summary": "Salin ringkasan",
+      "summary_copied": "Ringkasan disalin",
+      "open_home": "Buka halaman beranda",
+      "open_sign_in": "Buka halaman masuk",
+      "copy_theme": "Salin tema",
+      "theme_copied": "Tema disalin sebagai JSON",
+      "jump_to": "Lompat ke bagian",
+      "download_json": "Unduh",
+      "used_tags": "Sudah digunakan:",
+      "identifiers": "Pengenal",
+      "identifiers_desc": "Untuk tiket dukungan, log, dan API.",
+      "org_id": "ID organisasi",
+      "org_uuid": "UUID",
+      "address": "Alamat",
+      "open_course": "Buka kursus",
+      "open_editor": "Buka di editor",
+      "course_saved": "Kursus diperbarui",
+      "course_sort": {
+        "created_desc": "Terbaru dahulu",
+        "created_asc": "Terlama dahulu",
+        "updated_desc": "Baru diperbarui",
+        "name_asc": "Nama A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Terbitkan",
+          "title": "Terbitkan {{name}}?",
+          "desc": "Pelajar yang bisa melihat kursus ini akan menemukannya di katalog."
+        },
+        "published_off": {
+          "cta": "Batalkan penerbitan",
+          "title": "Batalkan penerbitan {{name}}?",
+          "desc": "Pelajar tidak lagi melihat kursus ini. Progres mereka tetap disimpan."
+        },
+        "public_on": {
+          "cta": "Jadikan publik",
+          "title": "Jadikan {{name}} publik?",
+          "desc": "Siapa pun yang memiliki tautan bisa membuka kursus setelah diterbitkan."
+        },
+        "public_off": {
+          "cta": "Jadikan privat",
+          "title": "Jadikan {{name}} privat?",
+          "desc": "Hanya orang yang sudah masuk dan memiliki akses yang bisa membuka kursus."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22862,7 +23547,8 @@
       "log_back_in": "Masuk kembali",
       "signing_out": "Keluar…",
       "report": "Laporkan masalah ini",
-      "contact_support": "Hubungi dukungan"
+      "contact_support": "Hubungi dukungan",
+      "go_back": "Kembali"
     },
     "org_not_found": {
       "title": "Masukkan Organisasi Anda",
@@ -22870,6 +23556,16 @@
       "placeholder": "organisasi-anda",
       "redirecting": "Mengalihkan...",
       "help": "Tidak tahu nama organisasi Anda? Hubungi administrator Anda."
+    },
+    "feedback": {
+      "title": "Ceritakan apa yang terjadi",
+      "subtitle": "Laporan Anda langsung masuk ke tim kami agar bisa kami perbaiki.",
+      "question": "Apa yang sedang Anda lakukan saat ini terjadi?",
+      "send": "Kirim laporan"
+    },
+    "not_found_page": {
+      "title": "Halaman ini tidak ada",
+      "description": "Tautannya mungkin rusak, atau halamannya telah dipindahkan atau dihapus. Periksa salah ketik pada alamatnya, atau lanjutkan dari tempat yang sudah Anda kenal."
     }
   },
   "modal": {
@@ -22877,7 +23573,8 @@
     "close_dialog": "Tutup dialog"
   },
   "org": {
-    "inactive": "Organisasi ini sudah tidak aktif"
+    "inactive": "Organisasi ini sudah tidak aktif",
+    "inactive_description": "Ruang kerja ini telah dinonaktifkan. Jika menurut Anda ini keliru, hubungi pemilik organisasi atau tim dukungan kami."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24343,7 +25040,72 @@
     "will_reply": "{{name}} akan membalas",
     "writing": "Menulis…",
     "you": "Anda",
-    "you_lower": "Anda"
+    "you_lower": "Anda",
+    "today": "Hari ini",
+    "clear_options": {
+      "today": "Hari ini",
+      "minutes_30": "30 menit",
+      "hour_1": "1 jam",
+      "hours_4": "4 jam",
+      "never": "Jangan hapus"
+    },
+    "yesterday": "Kemarin",
+    "this_message": "pesan ini",
+    "send_failed": "Tidak dapat mengirim",
+    "edit_failed": "Tidak dapat mengedit",
+    "delete_failed": "Tidak dapat menghapus",
+    "reminder_failed": "Tidak dapat memasang pengingat",
+    "agent_no_answer": "Agen tidak dapat menjawab.",
+    "close_named": "Tutup {{title}}",
+    "someone_shared": "{{who}} membagikan {{name}}",
+    "unread_label_other": "{{title}}, {{count}} belum dibaca",
+    "status_presets": {
+      "studying": "Sedang belajar",
+      "lunch": "Makan siang",
+      "focusing": "Sedang fokus",
+      "sick": "Sakit",
+      "vacation": "Liburan"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Otomatis",
+        "hint": "Online selama Pesan terbuka"
+      },
+      "away": {
+        "label": "Sedang pergi",
+        "hint": "Menampilkan Anda sebagai sedang pergi"
+      },
+      "dnd": {
+        "label": "Jangan ganggu",
+        "hint": "Tanpa suara atau notifikasi desktop"
+      },
+      "invisible": {
+        "label": "Tidak terlihat",
+        "hint": "Tampak offline bagi semua orang"
+      }
+    },
+    "presence": {
+      "away": "Sedang pergi",
+      "dnd": "Jangan ganggu",
+      "online": "Online",
+      "last_seen": "Terakhir dilihat {{when}}"
+    },
+    "email_modes": {
+      "all": "Semua pesan",
+      "direct": "Langsung & sebutan",
+      "off": "Nonaktif"
+    },
+    "blocks": {
+      "quiz": "Kuis",
+      "flashcards": "Kartu flash",
+      "steps": "Langkah",
+      "course": "Kursus",
+      "chart": "Grafik",
+      "mindmap": "Peta pikiran",
+      "timeline": "Linimasa",
+      "exercise": "Latihan",
+      "reminder": "Pengingat dipasang"
+    }
   },
   "oauth_approve": {
     "action": "Yang ingin dilakukan",
@@ -24390,7 +25152,13 @@
     "signed_in_as": "Masuk sebagai {{user}}",
     "the_org": "organisasi",
     "title": "{{client}} ingin terhubung ke LearnHouse",
-    "unverified": "LearnHouse belum memverifikasi aplikasi ini. Lanjutkan hanya jika Anda sendiri yang memulai koneksi ini."
+    "unverified": "LearnHouse belum memverifikasi aplikasi ini. Lanjutkan hanya jika Anda sendiri yang memulai koneksi ini.",
+    "pick_orgs": "Organisasi",
+    "pick_orgs_hint": "Pilih satu atau beberapa. Aplikasi hanya bisa bekerja di organisasi yang Anda pilih.",
+    "all_orgs": "Semua organisasi",
+    "all_orgs_body": "Setiap organisasi yang Anda ikuti, termasuk yang Anda ikuti nanti.",
+    "limits_many": "Aplikasi bertindak sebagai Anda di organisasi yang Anda pilih dan tidak pernah bisa melakukan lebih dari yang diizinkan peran Anda di masing-masing organisasi. Penghapusan apa pun selalu dikonfirmasi kepada Anda terlebih dahulu.",
+    "access_admin_only": "Hanya berlaku di organisasi tempat Anda menjadi admin: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "Papan adalah papan tulis bersama tempat orang merencanakan, menggambar, dan bekerja bersama secara langsung. Papan publik muncul di sini.",
@@ -24544,7 +25312,26 @@
       "funnel": "{{shown}} melihat · {{answered}} menjawab",
       "step": "Langkah",
       "tab_overview": "Ringkasan",
-      "tab_steps": "Analitik langkah"
+      "tab_steps": "Analitik langkah",
+      "tab_loop": "Loop",
+      "loop": {
+        "empty_title": "Belum ada putaran loop",
+        "empty_desc": "Setelah pelajar menyelesaikan putaran loop, Anda akan melihat seberapa jauh mereka melaju dan bagaimana hasil mereka di tiap level.",
+        "runs": "Putaran",
+        "avg_answered": "Jawaban per putaran",
+        "ai_accuracy": "Pertanyaan AI dijawab benar",
+        "best_run": "Benar terbanyak dalam satu putaran",
+        "best_streak": "Streak terbaik",
+        "ai_answered": "Pertanyaan AI dijawab",
+        "level": "Level",
+        "level_n": "Level {{level}}",
+        "level_accuracy": "Percobaan pertama",
+        "ended_here": "Berakhir",
+        "level_funnel": "{{correct}} dari {{answered}} benar di level ini",
+        "by_type": "Menurut jenis pertanyaan",
+        "answered_n_other": "{{count}} jawaban",
+        "batches_other": "{{count}} set AI · sekitar {{credits}} kredit"
+      }
     },
     "badge_rules": {
       "days": "hari",
@@ -25164,7 +25951,21 @@
       "summary_timed_one": "Tantangan {{count}} mnt",
       "summary_timed_other": "Tantangan {{count}} mnt",
       "title": "Game",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Mode loop",
+      "loop_per": "per 3 pertanyaan",
+      "loop_desc": "Setelah langkah terakhir, AI terus menulis pertanyaan baru sampai pelajar mengakhiri putaran. Pertanyaan itu ikut dihitung dalam skor.",
+      "loop_focus": "Fokus",
+      "loop_focus_placeholder": "Apa yang perlu dicakup pertanyaan baru? Kosongkan untuk mengikuti Play.",
+      "loop_start_level": "Level awal",
+      "loop_level_hint": "Naik setelah 3 jawaban benar berturut-turut, turun setelah 2 kali salah.",
+      "loop_level_1": "1 · Sangat mudah",
+      "loop_level_2": "2 · Mudah",
+      "loop_level_3": "3 · Sedang",
+      "loop_level_4": "4 · Sulit",
+      "loop_level_5": "5 · Sangat sulit",
+      "loop_max": "Maks. pertanyaan AI per putaran",
+      "summary_loop": "Loop"
     },
     "generate": {
       "add_steps_one": "Tambah {{count}} langkah",
@@ -25559,7 +26360,33 @@
       "word_count_other": "{{count}} / {{min}} kata",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "Jawaban Anda"
+      "your_answer": "Jawaban Anda",
+      "loop": {
+        "level": "Level {{level}} dari {{max}}",
+        "level_short": "Lv {{level}}",
+        "level_up": "Naik level! Sekarang level {{level}}",
+        "answered": "{{correct}} benar dari {{answered}} yang dijawab",
+        "end_run": "Akhiri putaran",
+        "writing": "Menulis pertanyaan baru…",
+        "checking": "Memeriksa…",
+        "check_failed": "Tidak dapat memeriksa jawaban Anda. Coba lagi.",
+        "gate_title": "Mode loop",
+        "gate_desc": "Mulai dari sini AI menulis pertanyaan baru sampai pelajar mengakhiri putaran. Coba satu set untuk melihat apa yang didapat pelajar.",
+        "gate_try": "Coba pertanyaan loop",
+        "per_batch": "per 3 pertanyaan",
+        "complete_title": "Putaran selesai",
+        "complete_desc": "Begini hasil putaran Anda.",
+        "correct": "Benar",
+        "level_reached": "Level yang dicapai",
+        "personal_best": "Rekor pribadi",
+        "new_best": "Rekor pribadi baru!",
+        "no_more": "Belum ada pertanyaan baru lagi saat ini.",
+        "needs_sign_in": "Masuk untuk melanjutkan dengan pertanyaan AI baru.",
+        "sign_in": "Masuk",
+        "cover_endless": "Tanpa akhir",
+        "cover_pace": "Tempo Anda",
+        "cover_xp": "10 XP per jawaban"
+      }
     },
     "pools": {
       "add_selected_one": "Tambah {{count}} langkah terpilih",
@@ -27393,7 +28220,7 @@
     },
     "scim": {
       "tab": "Provisioning",
-      "page_title": "Provisioning (SCIM)",
+      "page_title": "Penyediaan (SCIM)",
       "page_subtitle": "Buat, perbarui, dan nonaktifkan anggota secara otomatis dari penyedia identitas atau sistem HR Anda",
       "title": "Provisioning otomatis",
       "description": "Penyedia identitas Anda menambahkan orang saat ditugaskan, memperbarui profil dan manajernya, dan mencabut akses saat mereka keluar.",
@@ -27420,7 +28247,7 @@
       "connection": {
         "title": "Endpoint SCIM",
         "description": "Tempel ini di pengaturan provisioning penyedia identitas Anda.",
-        "base_url": "Base URL",
+        "base_url": "URL dasar",
         "auth_hint": "Autentikasi: token Bearer (HTTP header), dengan token dari bagian di bawah."
       },
       "tokens": {
@@ -27465,11 +28292,11 @@
         "paste": "Nilai untuk ditempel",
         "token_hint": "Token: buat di Koneksi dan tempel di tempat penyedia meminta token Bearer atau secret.",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "URL dasar konektor SCIM",
+          "unique_id": "Pengenal unik untuk pengguna",
+          "auth_mode": "Mode autentikasi",
+          "tenant_url": "URL tenant",
+          "matching": "Atribut pencocokan"
         },
         "okta": {
           "name": "Okta",
@@ -27808,7 +28635,9 @@
       "subscribe_success": "Terima kasih telah berlangganan!",
       "view": "Lihat",
       "placeholder_newsletter_form": "Pendaftaran disimpan di Pesan formulir. Pilih buletin di tab Konten untuk mengirimkannya ke sana.",
-      "sign_in": "Masuk"
+      "sign_in": "Masuk",
+      "email": "Email",
+      "send": "Kirim"
     },
     "review": {
       "atlas_changed": "Atlas mengedit draf ini ({{count}} perubahan)",
@@ -29099,7 +29928,7 @@
     "lists": {
       "intro": "Newsletter adalah yang dilanggani orang, dengan pelanggan, halaman pendaftaran, dan arsipnya sendiri. Newsletter berbayar dapat dijual dengan penawaran.",
       "create": "Newsletter baru",
-      "edit_title": "Edit newsletter",
+      "edit_title": "Edit buletin",
       "created": "Newsletter dibuat",
       "deleted": "Newsletter dihapus",
       "delete_title": "Hapus newsletter ini?",
@@ -32507,5 +33336,32 @@
       "voided": "Dibatalkan",
       "load_more": "Muat lebih banyak"
     }
+  },
+  "rich_text": {
+    "code": "Kode",
+    "link": "Tautan",
+    "math": "Matematika (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "Emoji",
+    "search": "Cari emoji",
+    "none": "Emoji tidak ditemukan",
+    "tone": "Warna kulit",
+    "remove": "Hapus emoji",
+    "recent": "Terbaru",
+    "people": "Smiley dan orang",
+    "nature": "Alam",
+    "foods": "Makanan",
+    "activity": "Aktivitas",
+    "places": "Perjalanan",
+    "objects": "Benda",
+    "symbols": "Simbol",
+    "flags": "Bendera"
+  },
+  "file_validation": {
+    "none": "Tidak ada file dipilih",
+    "svg": "File SVG tidak diizinkan karena alasan keamanan",
+    "type": "Jenis file tidak valid: {{type}}. Jenis yang diizinkan: {{allowed}}",
+    "size": "File terlalu besar ({{size}} MB). Ukuran maksimum: {{max}} MB"
   }
 }

@@ -1,5 +1,7 @@
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
+import i18n from '@/lib/i18n'
+import { formatDate } from '@/lib/format'
 import type { ChatMessage, Presence, UserSummary } from '@services/messaging/messaging'
 import { getUserAvatarMediaDirectory } from '@services/media/media'
 
@@ -40,9 +42,9 @@ export function shortTime(iso: string | null | undefined): string {
   if (!d.isValid()) return ''
   const now = dayjs()
   if (d.isSame(now, 'day')) return d.format('HH:mm')
-  if (now.diff(d, 'day') < 7) return d.format('ddd')
-  if (d.isSame(now, 'year')) return d.format('MMM D')
-  return d.format('MMM D, YYYY')
+  if (now.diff(d, 'day') < 7) return dateIn(d, { weekday: 'short' })
+  if (d.isSame(now, 'year')) return dateIn(d, { month: 'short', day: 'numeric' })
+  return dateIn(d, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 export function clockTime(iso: string): string {
@@ -50,13 +52,18 @@ export function clockTime(iso: string): string {
   return d.isValid() ? d.format('HH:mm') : ''
 }
 
+/** A date in the reader's language and word order. */
+function dateIn(d: dayjs.Dayjs, options: Intl.DateTimeFormatOptions): string {
+  return formatDate(d.toDate(), i18n.language, { dateStyle: undefined, ...options })
+}
+
 export function dayLabel(iso: string): string {
   const d = dayjs(iso)
   const now = dayjs()
-  if (d.isSame(now, 'day')) return 'Today'
-  if (d.isSame(now.subtract(1, 'day'), 'day')) return 'Yesterday'
-  if (now.diff(d, 'day') < 7) return d.format('dddd')
-  return d.format(d.isSame(now, 'year') ? 'dddd, MMMM D' : 'MMMM D, YYYY')
+  if (d.isSame(now, 'day')) return i18n.t('messaging.today')
+  if (d.isSame(now.subtract(1, 'day'), 'day')) return i18n.t('messaging.yesterday')
+  if (now.diff(d, 'day') < 7) return dateIn(d, { weekday: 'long' })
+  return dateIn(d, d.isSame(now, 'year') ? { weekday: 'long', month: 'long', day: 'numeric' } : { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 export function sameDay(a: string, b: string): boolean {
@@ -67,11 +74,11 @@ export function presenceLine(p: Presence | undefined): string {
   if (!p) return ''
   const status = p.status_text ? `${p.status_emoji ? p.status_emoji + ' ' : ''}${p.status_text}` : ''
   let state = ''
-  if (p.state === 'online') state = 'Online'
-  else if (p.state === 'away') state = 'Away'
-  else if (p.state === 'dnd') state = 'Do not disturb'
-  else if (p.last_seen_at) state = `Last seen ${dayjs(p.last_seen_at).fromNow()}`
-  else state = 'Offline'
+  if (p.state === 'online') state = i18n.t('messaging.presence.online')
+  else if (p.state === 'away') state = i18n.t('messaging.presence.away')
+  else if (p.state === 'dnd') state = i18n.t('messaging.presence.dnd')
+  else if (p.last_seen_at) state = i18n.t('messaging.presence.last_seen', { when: dayjs(p.last_seen_at).fromNow() })
+  else state = i18n.t('messaging.offline')
   return status ? `${state} · ${status}` : state
 }
 
@@ -96,32 +103,20 @@ export function isGrouped(prev: ChatMessage | undefined, cur: ChatMessage): bool
 
 export function senderName(m: ChatMessage): string {
   const s = m.sender
-  if (!s) return 'Someone'
+  if (!s) return i18n.t('messaging.someone')
   if (s.type === 'agent') return s.name
   return `${s.first_name || ''} ${s.last_name || ''}`.trim() || s.username
 }
 
-const BLOCK_LABELS: Record<string, string> = {
-  quiz: 'Quiz',
-  flashcards: 'Flashcards',
-  steps: 'Steps',
-  course: 'Course',
-  chart: 'Chart',
-  mindmap: 'Mind map',
-  timeline: 'Timeline',
-  exercise: 'Exercise',
-  reminder: 'Reminder set',
-}
-
 export function previewText(m: ChatMessage | null | undefined): string {
   if (!m) return ''
-  if (m.deleted) return 'Message deleted'
-  if (m.kind === 'course_share') return `${m.attachment?.course?.name ?? 'Shared a course'}${m.content ? ' · ' + m.content : ''}`
+  if (m.deleted) return i18n.t('messaging.deleted_message')
+  if (m.kind === 'course_share') return `${m.attachment?.course?.name ?? i18n.t('messaging.shared_course')}${m.content ? ' · ' + m.content : ''}`
   if (m.kind === 'announcement') return m.content
-  if (m.kind === 'reminder') return `Reminder · ${m.content}`
+  if (m.kind === 'reminder') return `${i18n.t('messaging.reminder')} · ${m.content}`
   // Strip the fenced rich blocks agents write so previews stay readable.
   return m.content
-    .replace(/```(quiz|flashcards|steps|course|chart|mindmap|timeline|exercise|reminder)[\s\S]*?(```|$)/g, (_, kind: string) => `${BLOCK_LABELS[kind] ?? ''} · `)
+    .replace(/```(quiz|flashcards|steps|course|chart|mindmap|timeline|exercise|reminder)[\s\S]*?(```|$)/g, (_, kind: string) => `${i18n.t(`messaging.blocks.${kind}`)} · `)
     .replace(/[#*_`>]/g, '')
     .replace(/\s+/g, ' ')
     .replace(/^(\s*·\s*)+|(\s*·\s*)+$/g, '')

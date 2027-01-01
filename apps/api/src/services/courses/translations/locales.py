@@ -7,8 +7,8 @@ from typing import Iterable, Optional
 
 # The web app's UI languages; editors pick from these first.
 UI_LOCALES = (
-    "ar", "bn", "de", "en", "es", "fa", "fr", "hi", "id", "it", "ja",
-    "ko", "nl", "pl", "pt", "ru", "sk", "th", "tr", "uk", "vi", "zh",
+    "ar", "bn", "ca", "da", "de", "en", "es", "fa", "fi", "fr", "hi", "id", "it",
+    "ja", "ko", "nl", "pl", "pt", "ru", "sk", "sv", "th", "tr", "uk", "vi", "zh",
 )
 RTL_LANGUAGES = frozenset({"ar", "fa", "he", "ur"})
 FALLBACK_LOCALE = "en"

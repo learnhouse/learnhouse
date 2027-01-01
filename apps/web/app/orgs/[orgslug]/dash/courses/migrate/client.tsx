@@ -85,7 +85,7 @@ export default function MigrationClient({ orgslug }: MigrationClientProps) {
 
       if (uploadResult.skipped.length > 0) {
         toast.error(
-          `${uploadResult.skipped.length} file(s) skipped:\n${uploadResult.skipped.join('\n')}`,
+          `${t('migration.files_skipped', { count: uploadResult.skipped.length })}\n${uploadResult.skipped.join('\n')}`,
           { duration: 8000 }
         )
       }

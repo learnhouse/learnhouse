@@ -671,4 +671,202 @@ PLAN_EMAIL_TRANSLATIONS: Final[dict[str, dict[str, str]]] = {
         "plan_email.plan_downgraded.body": "আপনার {plan_name} সাবস্ক্রিপশন শেষ হয়েছে। কিছুই মুছে ফেলা হয়নি: একটি কোর্স পাবলিক আছে, আপনার অন্য কোর্সগুলো আপাতত প্রাইভেট, এবং {plan_name}-এর ফিচারগুলো বন্ধ রাখা হয়েছে। আবার আপগ্রেড করলে সবকিছু আগের মতো ফিরে আসবে।",
         "plan_email.plan_downgraded.cta": "আপনার প্ল্যান দেখুন",
     },
+    "sk": {
+        "plan_email.common.footer": "Tento e-mail dostávate, pretože ste administrátorom organizácie {org_name} v LearnHouse.",
+
+        "plan_email.trial_welcome.subject": "Organizácia {org_name} má všetky funkcie plánu {plan_name}, počet dní: {days}",
+        "plan_email.trial_welcome.heading": "Všetko je odomknuté, počet dní: {days}",
+        "plan_email.trial_welcome.body": "Počas nasledujúceho obdobia (počet dní: {days}) beží organizácia {org_name} na pláne {plan_name}: certifikáty, ktoré môžu študenti zdieľať, vzdelávacie cesty, živé relácie, analytika a vlastná doména. Bez platobnej karty. Najrýchlejšie uvidíte rozdiel, keď publikujete jeden kurz a pozvete niekoľko študentov.",
+        "plan_email.trial_welcome.cta": "Prejsť na kurzy",
+
+        "plan_email.trial_tips.subject": "Čo udrží študentov, aby sa vracali",
+        "plan_email.trial_tips.heading": "Tri veci, vďaka ktorým sa študenti vracajú",
+        "plan_email.trial_tips.body": "Akadémie, ktorých študenti kurzy dokončujú, zvyčajne robia hneď na začiatku tri veci: po dokončení kurzu vydajú certifikát, zoskupia kurzy do cesty, aby ľudia vedeli, čo nasleduje, a v analytike sledujú, kde študenti končia. Všetky tri sú súčasťou vašej skúšobnej verzie.",
+        "plan_email.trial_tips.cta": "Otvoriť kurzy",
+
+        "plan_email.trial_ends_3d.subject": "Skúšobná verzia plánu {plan_name} sa blíži ku koncu, počet zostávajúcich dní: {days}",
+        "plan_email.trial_ends_3d.heading": "{plan_name}: počet zostávajúcich dní: {days}",
+        "plan_email.trial_ends_3d.body": "Dňa {end_date} prejde organizácia {org_name} na plán Free, ak si nevyberiete iný plán. Nič sa neodstráni: jeden kurz zostane verejný, ostatné budú súkromné a funkcie plánu {plan_name} sa pozastavia, kým neprejdete na vyšší plán.",
+        "plan_email.trial_ends_3d.cta": "Vybrať plán",
+
+        "plan_email.trial_ends_1d.subject": "Skúšobná verzia plánu {plan_name} sa končí zajtra",
+        "plan_email.trial_ends_1d.heading": "Vaša skúšobná verzia sa končí zajtra",
+        "plan_email.trial_ends_1d.body": "Ak sa vaši študenti spoliehajú na certifikáty, cesty alebo živé relácie, vyberte si plán ešte dnes a nič sa pre nich nezmení. Ak neurobíte nič, organizácia {org_name} prejde na plán Free: váš obsah zostane, jeden kurz zostane verejný a ostatné budú súkromné, kým neprejdete na vyšší plán.",
+        "plan_email.trial_ends_1d.cta": "Ponechať {plan_name}",
+
+        "plan_email.trial_ended.subject": "Organizácia {org_name} je teraz na pláne Free",
+        "plan_email.trial_ended.heading": "Skúšobná verzia plánu {plan_name} sa skončila",
+        "plan_email.trial_ended.body": "Nič sa neodstránilo. Jeden kurz zostáva verejný, ostatné kurzy sú zatiaľ súkromné a funkcie plánu {plan_name} sú pozastavené. Vyberte si plán a všetko sa vráti do pôvodného stavu vrátane viditeľnosti kurzov.",
+        "plan_email.trial_ended.cta": "Vybrať plán",
+
+        "plan_email.plan_downgraded.subject": "Organizácia {org_name} je teraz na pláne Free",
+        "plan_email.plan_downgraded.heading": "Ste na pláne Free",
+        "plan_email.plan_downgraded.body": "Vaše predplatné plánu {plan_name} sa skončilo. Nič sa neodstránilo: jeden kurz zostáva verejný, ostatné kurzy sú zatiaľ súkromné a funkcie plánu {plan_name} sú pozastavené. Prejdite znova na vyšší plán a všetko sa vráti do pôvodného stavu.",
+        "plan_email.plan_downgraded.cta": "Zobraziť plán",
+    },
+    "fa": {
+        "plan_email.common.footer": "این ایمیل را دریافت می‌کنید چون مدیر {org_name} در LearnHouse هستید.",
+
+        "plan_email.trial_welcome.subject": "{org_name} به مدت {days} روز همه امکانات {plan_name} را دارد",
+        "plan_email.trial_welcome.heading": "همه چیز به مدت {days} روز باز است",
+        "plan_email.trial_welcome.body": "در {days} روز آینده، {org_name} با طرح {plan_name} کار می‌کند: گواهینامه‌هایی که یادگیرندگان می‌توانند به اشتراک بگذارند، مسیرهای یادگیری، جلسه‌های زنده، تحلیل‌ها و دامنه اختصاصی خودتان. نیازی به کارت بانکی نیست. سریع‌ترین راه برای دیدن تفاوت این است که یک دوره منتشر کنید و چند یادگیرنده دعوت کنید.",
+        "plan_email.trial_welcome.cta": "رفتن به دوره‌ها",
+
+        "plan_email.trial_tips.subject": "چه چیزی یادگیرندگان را برمی‌گرداند",
+        "plan_email.trial_tips.heading": "سه کاری که یادگیرندگان را برمی‌گرداند",
+        "plan_email.trial_tips.body": "آکادمی‌هایی که یادگیرندگانشان دوره‌ها را تمام می‌کنند، معمولاً از همان ابتدا سه کار انجام می‌دهند: پس از پایان دوره گواهینامه می‌دهند، دوره‌ها را در یک مسیر گروه‌بندی می‌کنند تا افراد بدانند بعد چه بخوانند، و تحلیل‌ها را بررسی می‌کنند تا ببینند یادگیرندگان کجا متوقف می‌شوند. هر سه در دوره آزمایشی شما موجود است.",
+        "plan_email.trial_tips.cta": "باز کردن دوره‌ها",
+
+        "plan_email.trial_ends_3d.subject": "دوره آزمایشی {plan_name} شما تا {days} روز دیگر تمام می‌شود",
+        "plan_email.trial_ends_3d.heading": "{days} روز از طرح {plan_name} باقی مانده است",
+        "plan_email.trial_ends_3d.body": "در تاریخ {end_date}، اگر طرحی انتخاب نکنید، {org_name} به طرح Free منتقل می‌شود. چیزی حذف نمی‌شود: یک دوره عمومی می‌ماند، بقیه خصوصی می‌شوند و امکانات {plan_name} تا زمان ارتقا متوقف می‌ماند.",
+        "plan_email.trial_ends_3d.cta": "انتخاب طرح",
+
+        "plan_email.trial_ends_1d.subject": "دوره آزمایشی {plan_name} شما فردا تمام می‌شود",
+        "plan_email.trial_ends_1d.heading": "دوره آزمایشی شما فردا تمام می‌شود",
+        "plan_email.trial_ends_1d.body": "اگر یادگیرندگان شما به گواهینامه‌ها، مسیرها یا جلسه‌های زنده وابسته‌اند، همین امروز طرحی انتخاب کنید تا برایشان چیزی تغییر نکند. اگر کاری نکنید، {org_name} به طرح Free منتقل می‌شود: محتوای شما می‌ماند، یک دوره عمومی باقی می‌ماند و بقیه تا زمان ارتقا خصوصی منتظر می‌مانند.",
+        "plan_email.trial_ends_1d.cta": "ادامه با {plan_name}",
+
+        "plan_email.trial_ended.subject": "{org_name} اکنون روی طرح Free است",
+        "plan_email.trial_ended.heading": "دوره آزمایشی {plan_name} شما تمام شد",
+        "plan_email.trial_ended.body": "چیزی حذف نشده است. یک دوره عمومی می‌ماند، دوره‌های دیگر فعلاً خصوصی‌اند و امکانات {plan_name} متوقف شده است. طرحی انتخاب کنید تا همه چیز، از جمله نمایان بودن دوره‌ها، به حالت قبل برگردد.",
+        "plan_email.trial_ended.cta": "انتخاب طرح",
+
+        "plan_email.plan_downgraded.subject": "{org_name} اکنون روی طرح Free است",
+        "plan_email.plan_downgraded.heading": "شما روی طرح Free هستید",
+        "plan_email.plan_downgraded.body": "اشتراک {plan_name} شما به پایان رسیده است. چیزی حذف نشده است: یک دوره عمومی می‌ماند، دوره‌های دیگر فعلاً خصوصی‌اند و امکانات {plan_name} متوقف شده است. دوباره ارتقا دهید تا همه چیز به حالت قبل برگردد.",
+        "plan_email.plan_downgraded.cta": "مشاهده طرح شما",
+    },
+    "sv": {
+        "plan_email.common.footer": "Du får det här eftersom du är administratör för {org_name} på LearnHouse.",
+
+        "plan_email.trial_welcome.subject": "{org_name} har alla funktioner i {plan_name}, antal dagar: {days}",
+        "plan_email.trial_welcome.heading": "Allt är upplåst, antal dagar: {days}",
+        "plan_email.trial_welcome.body": "Under provperioden körs {org_name} på {plan_name}: certifikat som deltagarna kan dela, lärvägar, livesessioner, analys och din egen domän. Inget kort behövs. Antal dagar: {days}. Det snabbaste sättet att se skillnaden är att publicera en kurs och bjuda in några deltagare.",
+        "plan_email.trial_welcome.cta": "Gå till dina kurser",
+
+        "plan_email.trial_tips.subject": "Det som får deltagare att komma tillbaka",
+        "plan_email.trial_tips.heading": "Tre saker som får deltagare att komma tillbaka",
+        "plan_email.trial_tips.body": "Akademier vars deltagare slutför sina kurser brukar göra tre saker tidigt: dela ut ett certifikat när en kurs är klar, samla kurser i en lärväg så att man vet vad man ska läsa härnäst och kolla analysen för att se var deltagarna stannar. Alla tre ingår i din provperiod.",
+        "plan_email.trial_tips.cta": "Öppna dina kurser",
+
+        "plan_email.trial_ends_3d.subject": "Din provperiod för {plan_name} tar snart slut, dagar kvar: {days}",
+        "plan_email.trial_ends_3d.heading": "Dagar kvar med {plan_name}: {days}",
+        "plan_email.trial_ends_3d.body": "Den {end_date} flyttas {org_name} till planen Free om du inte väljer en plan. Ingenting tas bort: en kurs förblir offentlig, de andra blir privata och funktionerna i {plan_name} pausas tills du uppgraderar.",
+        "plan_email.trial_ends_3d.cta": "Välj en plan",
+
+        "plan_email.trial_ends_1d.subject": "Din provperiod för {plan_name} tar slut i morgon",
+        "plan_email.trial_ends_1d.heading": "Din provperiod tar slut i morgon",
+        "plan_email.trial_ends_1d.body": "Om dina deltagare är beroende av certifikat, lärvägar eller livesessioner, välj en plan i dag så ändras ingenting för dem. Gör du ingenting flyttas {org_name} till Free: ditt innehåll finns kvar, en kurs förblir offentlig och de andra väntar som privata tills du uppgraderar.",
+        "plan_email.trial_ends_1d.cta": "Behåll {plan_name}",
+
+        "plan_email.trial_ended.subject": "{org_name} har nu planen Free",
+        "plan_email.trial_ended.heading": "Din provperiod för {plan_name} är slut",
+        "plan_email.trial_ended.body": "Ingenting har tagits bort. En kurs förblir offentlig, dina övriga kurser är privata tills vidare och funktionerna i {plan_name} är pausade. Välj en plan så blir allt som förut igen, även kursernas synlighet.",
+        "plan_email.trial_ended.cta": "Välj en plan",
+
+        "plan_email.plan_downgraded.subject": "{org_name} har nu planen Free",
+        "plan_email.plan_downgraded.heading": "Du har planen Free",
+        "plan_email.plan_downgraded.body": "Din prenumeration på {plan_name} har upphört. Ingenting har tagits bort: en kurs förblir offentlig, dina övriga kurser är privata tills vidare och funktionerna i {plan_name} är pausade. Uppgradera igen så blir allt som förut.",
+        "plan_email.plan_downgraded.cta": "Visa din plan",
+    },
+    "da": {
+        "plan_email.common.footer": "Du får denne e-mail, fordi du er administrator for {org_name} på LearnHouse.",
+
+        "plan_email.trial_welcome.subject": "{org_name} har alle funktioner i {plan_name}, antal dage: {days}",
+        "plan_email.trial_welcome.heading": "Alt er låst op, antal dage: {days}",
+        "plan_email.trial_welcome.body": "I prøveperioden kører {org_name} på {plan_name}: certifikater, som deltagerne kan dele, læringsforløb, livesessioner, analyse og dit eget domæne. Intet betalingskort kræves. Antal dage: {days}. Den hurtigste måde at se forskellen på er at udgive ét kursus og invitere et par deltagere.",
+        "plan_email.trial_welcome.cta": "Gå til dine kurser",
+
+        "plan_email.trial_tips.subject": "Det, der får deltagerne til at vende tilbage",
+        "plan_email.trial_tips.heading": "Tre ting, der får deltagerne til at vende tilbage",
+        "plan_email.trial_tips.body": "Akademier, hvor deltagerne gennemfører deres kurser, gør som regel tre ting tidligt: udsteder et certifikat, når et kursus er gennemført, samler kurser i et læringsforløb, så folk ved, hvad de skal tage næste gang, og tjekker analysen for at se, hvor deltagerne stopper. Alle tre er med i din prøveperiode.",
+        "plan_email.trial_tips.cta": "Åbn dine kurser",
+
+        "plan_email.trial_ends_3d.subject": "Din prøveperiode på {plan_name} slutter snart, dage tilbage: {days}",
+        "plan_email.trial_ends_3d.heading": "Dage tilbage med {plan_name}: {days}",
+        "plan_email.trial_ends_3d.body": "Den {end_date} flyttes {org_name} til planen Free, medmindre du vælger en plan. Intet bliver slettet: ét kursus forbliver offentligt, de andre bliver private, og funktionerne i {plan_name} sættes på pause, indtil du opgraderer.",
+        "plan_email.trial_ends_3d.cta": "Vælg en plan",
+
+        "plan_email.trial_ends_1d.subject": "Din prøveperiode på {plan_name} slutter i morgen",
+        "plan_email.trial_ends_1d.heading": "Din prøveperiode slutter i morgen",
+        "plan_email.trial_ends_1d.body": "Hvis dine deltagere er afhængige af certifikater, læringsforløb eller livesessioner, så vælg en plan i dag, og intet ændrer sig for dem. Gør du ingenting, flyttes {org_name} til Free: dit indhold bliver, ét kursus forbliver offentligt, og de andre venter som private, indtil du opgraderer.",
+        "plan_email.trial_ends_1d.cta": "Behold {plan_name}",
+
+        "plan_email.trial_ended.subject": "{org_name} har nu planen Free",
+        "plan_email.trial_ended.heading": "Din prøveperiode på {plan_name} er slut",
+        "plan_email.trial_ended.body": "Intet er blevet slettet. Ét kursus forbliver offentligt, dine øvrige kurser er private indtil videre, og funktionerne i {plan_name} er sat på pause. Vælg en plan, så bliver alt som før, også kursernes synlighed.",
+        "plan_email.trial_ended.cta": "Vælg en plan",
+
+        "plan_email.plan_downgraded.subject": "{org_name} har nu planen Free",
+        "plan_email.plan_downgraded.heading": "Du har planen Free",
+        "plan_email.plan_downgraded.body": "Dit abonnement på {plan_name} er ophørt. Intet er blevet slettet: ét kursus forbliver offentligt, dine øvrige kurser er private indtil videre, og funktionerne i {plan_name} er sat på pause. Opgrader igen, så bliver alt som før.",
+        "plan_email.plan_downgraded.cta": "Se din plan",
+    },
+    "fi": {
+        "plan_email.common.footer": "Saat tämän viestin, koska olet organisaation {org_name} ylläpitäjä LearnHousessa.",
+
+        "plan_email.trial_welcome.subject": "{org_name}: kaikki paketin {plan_name} ominaisuudet käytössä (päiviä: {days})",
+        "plan_email.trial_welcome.heading": "Kaikki on avattu käyttöösi (päiviä: {days})",
+        "plan_email.trial_welcome.body": "Organisaatiolla {org_name} on nyt käytössä paketti {plan_name} (päiviä: {days}): oppijoiden jaettavat todistukset, oppimispolut, livetapaamiset, analytiikka ja oma verkkotunnus. Korttia ei tarvita. Nopeimmin näet eron, kun julkaiset yhden kurssin ja kutsut muutaman oppijan.",
+        "plan_email.trial_welcome.cta": "Siirry kursseihin",
+
+        "plan_email.trial_tips.subject": "Mikä saa oppijat palaamaan",
+        "plan_email.trial_tips.heading": "Kolme asiaa, jotka saavat oppijat palaamaan",
+        "plan_email.trial_tips.body": "Akatemiat, joiden oppijat suorittavat kurssinsa loppuun, tekevät yleensä kolme asiaa varhain: antavat todistuksen, kun kurssi on suoritettu, kokoavat kurssit oppimispoluksi, jotta oppijat tietävät, mitä suorittaa seuraavaksi, ja katsovat analytiikasta, mihin oppijat pysähtyvät. Kaikki kolme kuuluvat kokeilujaksoosi.",
+        "plan_email.trial_tips.cta": "Avaa kurssit",
+
+        "plan_email.trial_ends_3d.subject": "Kokeilujaksoa jäljellä, päiviä: {days} (paketti {plan_name})",
+        "plan_email.trial_ends_3d.heading": "Päiviä jäljellä: {days} (paketti {plan_name})",
+        "plan_email.trial_ends_3d.body": "Päivämääränä {end_date} organisaatio {org_name} siirtyy Free-pakettiin, ellet valitse pakettia. Mitään ei poisteta: yksi kurssi pysyy julkisena, muut muuttuvat yksityisiksi, ja paketin {plan_name} ominaisuudet ovat tauolla, kunnes päivität.",
+        "plan_email.trial_ends_3d.cta": "Valitse paketti",
+
+        "plan_email.trial_ends_1d.subject": "Paketin {plan_name} kokeilujaksosi päättyy huomenna",
+        "plan_email.trial_ends_1d.heading": "Kokeilujaksosi päättyy huomenna",
+        "plan_email.trial_ends_1d.body": "Jos oppijasi tarvitsevat todistuksia, oppimispolkuja tai livetapaamisia, valitse paketti tänään, niin mikään ei muutu heidän kannaltaan. Jos et tee mitään, {org_name} siirtyy Free-pakettiin: sisältösi säilyy, yksi kurssi pysyy julkisena ja muut odottavat yksityisinä, kunnes päivität.",
+        "plan_email.trial_ends_1d.cta": "Pidä {plan_name}",
+
+        "plan_email.trial_ended.subject": "{org_name} on nyt Free-paketissa",
+        "plan_email.trial_ended.heading": "Paketin {plan_name} kokeilujaksosi on päättynyt",
+        "plan_email.trial_ended.body": "Mitään ei poistettu. Yksi kurssi pysyy julkisena, muut kurssisi ovat toistaiseksi yksityisiä, ja paketin {plan_name} ominaisuudet ovat tauolla. Valitse paketti, niin kaikki palaa ennalleen, myös kurssien näkyvyys.",
+        "plan_email.trial_ended.cta": "Valitse paketti",
+
+        "plan_email.plan_downgraded.subject": "{org_name} on nyt Free-paketissa",
+        "plan_email.plan_downgraded.heading": "Käytössäsi on Free-paketti",
+        "plan_email.plan_downgraded.body": "Tilauksesi (paketti {plan_name}) on päättynyt. Mitään ei poistettu: yksi kurssi pysyy julkisena, muut kurssisi ovat toistaiseksi yksityisiä, ja paketin {plan_name} ominaisuudet ovat tauolla. Päivitä uudelleen, niin kaikki palaa ennalleen.",
+        "plan_email.plan_downgraded.cta": "Näytä pakettisi",
+    },
+    "ca": {
+        "plan_email.common.footer": "Reps aquest correu perquè administres {org_name} a LearnHouse.",
+
+        "plan_email.trial_welcome.subject": "{org_name} té totes les funcions del pla {plan_name} durant {days} dies",
+        "plan_email.trial_welcome.heading": "Tot desbloquejat durant {days} dies",
+        "plan_email.trial_welcome.body": "Durant {days} dies, {org_name} funciona amb el pla {plan_name}: certificats que els estudiants poden compartir, itineraris d'aprenentatge, sessions en directe, analítiques i el teu propi domini. No cal targeta. La manera més ràpida de veure què canvia és publicar un curs i convidar uns quants estudiants.",
+        "plan_email.trial_welcome.cta": "Ves als cursos",
+
+        "plan_email.trial_tips.subject": "Què fa que els estudiants tornin",
+        "plan_email.trial_tips.heading": "Tres coses que fan que els estudiants tornin",
+        "plan_email.trial_tips.body": "Les acadèmies on els estudiants acaben els cursos solen fer tres coses des del principi: lliurar un certificat quan s'acaba un curs, agrupar cursos en un itinerari perquè la gent sàpiga què fer després i consultar les analítiques per veure on s'aturen els estudiants. Totes tres formen part de la teva prova.",
+        "plan_email.trial_tips.cta": "Obre els cursos",
+
+        "plan_email.trial_ends_3d.subject": "Dies per al final de la prova del pla {plan_name}: {days}",
+        "plan_email.trial_ends_3d.heading": "Dies restants del pla {plan_name}: {days}",
+        "plan_email.trial_ends_3d.body": "Data: {end_date}. Aquest dia, {org_name} passarà al pla Free si no tries cap pla. No se suprimeix res: un curs continua sent públic, els altres passen a ser privats i les funcions del pla {plan_name} queden en pausa fins que milloris el pla.",
+        "plan_email.trial_ends_3d.cta": "Tria un pla",
+
+        "plan_email.trial_ends_1d.subject": "La prova del pla {plan_name} s'acaba demà",
+        "plan_email.trial_ends_1d.heading": "La prova s'acaba demà",
+        "plan_email.trial_ends_1d.body": "Si els teus estudiants necessiten certificats, itineraris o sessions en directe, tria un pla avui i per a ells no canviarà res. Si no fas res, {org_name} passarà al pla Free: el contingut es manté, un curs continua sent públic i els altres esperen, en privat, fins que milloris el pla.",
+        "plan_email.trial_ends_1d.cta": "Mantén el pla {plan_name}",
+
+        "plan_email.trial_ended.subject": "{org_name} ara té el pla Free",
+        "plan_email.trial_ended.heading": "La prova del pla {plan_name} s'ha acabat",
+        "plan_email.trial_ended.body": "No s'ha suprimit res. Un curs continua sent públic, la resta dels cursos són privats de moment i les funcions del pla {plan_name} estan en pausa. Tria un pla i tot tornarà a ser com abans, inclosa la visibilitat dels cursos.",
+        "plan_email.trial_ended.cta": "Tria un pla",
+
+        "plan_email.plan_downgraded.subject": "{org_name} ara té el pla Free",
+        "plan_email.plan_downgraded.heading": "Ara tens el pla Free",
+        "plan_email.plan_downgraded.body": "La teva subscripció al pla {plan_name} s'ha acabat. No s'ha suprimit res: un curs continua sent públic, la resta dels cursos són privats de moment i les funcions del pla {plan_name} estan en pausa. Torna a millorar el pla i tot tornarà a ser com abans.",
+        "plan_email.plan_downgraded.cta": "Mostra el teu pla",
+    },
 }

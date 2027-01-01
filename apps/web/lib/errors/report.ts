@@ -1,5 +1,6 @@
 'use client'
 import * as Sentry from '@sentry/nextjs'
+import i18n from '@/lib/i18n'
 
 // Thin wrappers around the Sentry SDK so error UIs can (a) capture an exception
 // and get back the event id, and (b) open Sentry's built-in user-feedback
@@ -47,11 +48,11 @@ export function openFeedbackDialog(opts?: { eventId?: string; user?: { name?: st
     Sentry.showReportDialog({
       ...(eventId ? { eventId } : {}),
       ...(opts?.user ? { user: opts.user } : {}),
-      title: 'Tell us what happened',
-      subtitle: 'Your report goes straight to our team so we can fix it.',
+      title: i18n.t('errors.feedback.title'),
+      subtitle: i18n.t('errors.feedback.subtitle'),
       subtitle2: '',
-      labelComments: 'What were you doing when this happened?',
-      labelSubmit: 'Send report',
+      labelComments: i18n.t('errors.feedback.question'),
+      labelSubmit: i18n.t('errors.feedback.send'),
     })
   } catch (e) {
     console.error('Failed to open feedback dialog:', e)

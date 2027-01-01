@@ -173,7 +173,7 @@ export default function LockPopover({
           type="button"
           disabled={disabled}
           title={t(trigger.titleKey, trigger.titleFallback)}
-          aria-label={paid ? `Access for ${paid.resourceName}` : t(trigger.titleKey, trigger.titleFallback)}
+          aria-label={paid ? t('course.lock.access_for', { name: paid.resourceName }) : t(trigger.titleKey, trigger.titleFallback)}
           className={`h-9 w-9 sm:h-8 sm:w-8 flex items-center justify-center rounded-lg transition-colors ${trigger.className} ${isDefault ? openClassName : ''} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <TriggerIcon size={14} />

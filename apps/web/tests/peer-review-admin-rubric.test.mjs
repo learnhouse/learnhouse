@@ -152,9 +152,9 @@ describe("templates", () => {
     });
   }
 
-  test("every template string exists in all 22 locales", () => {
+  test("every template string exists in all 26 locales", () => {
     const files = readdirSync(LOCALES).filter((f) => f.endsWith(".json"));
-    expect(files).toHaveLength(22);
+    expect(files).toHaveLength(26);
     const keys = TEMPLATE_KEYS.flatMap(templateKeys);
     for (const file of files) {
       const dict = locale(file.replace(".json", ""));

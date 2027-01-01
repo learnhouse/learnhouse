@@ -285,7 +285,7 @@ function PlanTabContent({
             </h3>
             <button
               onClick={() => {
-                const newChapter: ChapterPlan = { name: `Chapter ${plan.chapters.length + 1}`, description: 'New chapter', activities: [] }
+                const newChapter: ChapterPlan = { name: t('activities.progress.chapter_n', { n: plan.chapters.length + 1 }), description: t('courses.create.ai.new_chapter'), activities: [] }
                 onUpdatePlan({ ...plan, chapters: [...plan.chapters, newChapter] })
               }}
               className="flex items-center gap-1 text-xs text-purple-400 hover:text-purple-300 transition-colors"
@@ -674,7 +674,7 @@ function PlanChapterCard({ chapter, chapterIndex, plan, onUpdatePlan }: {
 
           <button
             onClick={() => {
-              const newAct: ActivityPlan = { name: `Activity ${chapter.activities.length + 1}`, type: 'TYPE_DYNAMIC', description: 'New activity', suggested_blocks: ['heading', 'paragraph'] }
+              const newAct: ActivityPlan = { name: t('courses.create.ai.activity_number', { number: chapter.activities.length + 1 }), type: 'TYPE_DYNAMIC', description: t('courses.create.ai.new_activity'), suggested_blocks: ['heading', 'paragraph'] }
               const c = [...plan.chapters]; c[chapterIndex] = { ...c[chapterIndex], activities: [...c[chapterIndex].activities, newAct] }
               onUpdatePlan({ ...plan, chapters: c })
             }}

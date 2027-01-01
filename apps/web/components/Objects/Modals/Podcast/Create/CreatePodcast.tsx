@@ -39,9 +39,9 @@ function CreatePodcastModal({ closeModal, orgslug }: any) {
   const validationSchema = Yup.object().shape({
     name: Yup.string()
       .required(t('podcasts.podcast_name_required'))
-      .max(100, 'Must be 100 characters or less'),
+      .max(100, t('validation.too_long', { max: 100 })),
     description: Yup.string()
-      .max(1000, 'Must be 1000 characters or less'),
+      .max(1000, t('validation.too_long', { max: 1000 })),
     tags: Yup.string(),
     visibility: Yup.boolean(),
     thumbnail: Yup.mixed().nullable()

@@ -31,6 +31,10 @@ export const AVAILABLE_LANGUAGES: Language[] = [
   { code: 'bn', translationKey: 'common.bengali', nativeName: 'বাংলা', dir: 'ltr' },
   { code: 'sk', translationKey: 'common.slovak', nativeName: 'Slovenčina', dir: 'ltr' },
   { code: 'fa', translationKey: 'common.persian', nativeName: 'فارسی', dir: 'rtl' },
+  { code: 'sv', translationKey: 'common.swedish', nativeName: 'Svenska', dir: 'ltr' },
+  { code: 'da', translationKey: 'common.danish', nativeName: 'Dansk', dir: 'ltr' },
+  { code: 'fi', translationKey: 'common.finnish', nativeName: 'Suomi', dir: 'ltr' },
+  { code: 'ca', translationKey: 'common.catalan', nativeName: 'Català', dir: 'ltr' },
 ]
 
 export const getLanguageByCode = (code: string): Language | undefined => {

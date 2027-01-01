@@ -512,7 +512,14 @@
       "community": "Nemáte oprávnenie zobraziť túto komunitu.",
       "discussion": "Nemáte oprávnenie zobraziť túto diskusiu.",
       "podcast": "Nemáte oprávnenie zobraziť tento podcast."
-    }
+    },
+    "modified_build": "upravené",
+    "more_actions": "Ďalšie akcie",
+    "resize_panel": "Zmeniť veľkosť panela",
+    "swedish": "Švédčina",
+    "danish": "Dánčina",
+    "finnish": "Fínčina",
+    "catalan": "Katalánčina"
   },
   "banner": {
     "viewing_as_guest": "Prezeráte si {{name}} ako hosť.",
@@ -697,7 +704,8 @@
       "invite_required": "Na pripojenie k tejto organizácii potrebujete pozvánku.",
       "invite_email_mismatch": "Táto pozvánka bola odoslaná na inú e-mailovú adresu. Prihláste sa touto adresou, aby ste ju prijali.",
       "invite_email_mismatch_hint": "Táto pozvánka bola odoslaná na {{email}}. Prihláste sa týmto účtom Google, aby ste ju prijali.",
-      "invite_verify_email": "Najprv overte svoju e-mailovú adresu a potom túto pozvánku otvorte znova."
+      "invite_verify_email": "Najprv overte svoju e-mailovú adresu a potom túto pozvánku otvorte znova.",
+      "invite_set_password": "Heslo k tomuto účtu nastavila organizácia. Zvoľte si vlastné cez „Zabudli ste heslo“ a potom túto pozvánku otvorte znova."
     },
     "sso_errors": {
       "access_denied": "Prístup bol zamietnutý. Možno ste odmietli žiadosť o prihlásenie alebo nemáte oprávnenie na prístup k tejto aplikácii.",
@@ -844,7 +852,10 @@
     "set_new_password": "Nastaviť nové heslo",
     "invited_by_email_cta": "Pozvánka prišla e-mailom? Zaregistrujte sa touto adresou",
     "use_invite_code_instead": "Máte namiesto toho pozývací kód?",
-    "password_reset_done": "Vaše heslo bolo zmenené."
+    "password_reset_done": "Vaše heslo bolo zmenené.",
+    "too_many_requests": "Príliš veľa požiadaviek. Chvíľu počkajte a skúste to znova.",
+    "magic_link_sent": "Ak tento účet existuje, odkaz na prihlásenie je na ceste.",
+    "server_unreachable": "Nepodarilo sa spojiť so serverom. Skúste to znova."
   },
   "validation": {
     "required": "Povinné",
@@ -1311,7 +1322,10 @@
         "chip_marketing": "Marketing",
         "chip_language": "Jazyk",
         "chip_business": "Biznis",
-        "chip_design": "Dizajn"
+        "chip_design": "Dizajn",
+        "new_chapter": "Nová kapitola",
+        "activity_number": "Aktivita {{number}}",
+        "new_activity": "Nová aktivita"
       },
       "generated_image_failed": "Vygenerovaný obrázok sa nepodarilo načítať"
     },
@@ -1387,7 +1401,12 @@
         "own_window": "Táto aktivita sa otvorí vo vlastnom okne.",
         "open": "Otvoriť aktivitu"
       }
-    }
+    },
+    "leave_course_title": "Opustiť tento kurz?",
+    "leave_course_confirm": "Celý váš postup v tomto kurze sa odstráni. Túto akciu nemožno vrátiť späť.",
+    "quit_all_courses_error": "Niektoré kurzy sa nepodarilo opustiť. Tie, ktoré zostali vo vašom zozname, neboli odstránené. Skúste to znova.",
+    "contributor_application_message": "Chcem prispievať do tohto kurzu.",
+    "share_text": "Pozrite si tento kurz: {{name}}"
   },
   "communities": {
     "title": "Komunity",
@@ -1770,7 +1789,8 @@
         "length_description": "Udržte príspevky a odpovede v rozumnej dĺžke.",
         "rate_limits_description": "Spomaľte záplavu príspevkov a automaticky zatvárajte staré vlákna.",
         "remove_word": "Odstrániť {{word}}",
-        "restrictions_description": "Vyberte, čo smú členovia pridávať."
+        "restrictions_description": "Vyberte, čo smú členovia pridávať.",
+        "public_limits_hint": "Pri verejnej komunite zvážte nastavenie minimálneho veku účtu a denných limitov na príspevky."
       },
       "no_description": "Zatiaľ bez popisu",
       "search_placeholder": "Hľadať komunity…",
@@ -1888,7 +1908,13 @@
       "threads_few": "{{count}} vlákien",
       "threads_many": "{{count}} vlákna",
       "newer_discussions": "Novšie diskusie"
-    }
+    },
+    "vote_failed": "Váš hlas sa neuložil. Skúste to znova.",
+    "reaction_failed": "Na túto diskusiu sa nepodarilo reagovať.",
+    "reaction_names_more_one": "{{names}} a {{count}} ďalší",
+    "reaction_names_more_few": "{{names}} a {{count}} ďalší",
+    "reaction_names_more_many": "{{names}} a {{count}} ďalšieho",
+    "reaction_names_more_other": "{{names}} a {{count}} ďalších"
   },
   "boards": {
     "boards": "Tabule",
@@ -2726,7 +2752,7 @@
         "description": "Webová aplikácia od používateľov po dáta, so všeobecnými ikonami cloudu.",
         "users": "Používatelia",
         "cdn": "CDN",
-        "lb": "Load balancer",
+        "lb": "Vyrovnávač záťaže",
         "app": "Aplikačné servery",
         "cache": "Cache",
         "db": "Databáza",
@@ -2927,7 +2953,7 @@
       "browser": "Prehliadač",
       "gateway": "API brána",
       "cache": "Cache",
-      "loadbalancer": "Load balancer",
+      "loadbalancer": "Vyrovnávač záťaže",
       "cloud": "Cloud",
       "firewall": "Firewall",
       "email": "E-mail",
@@ -3876,7 +3902,21 @@
       "custom_unavailable": "Vlastná aktivita (náhľad nie je dostupný)",
       "unavailable": "Náhľad nie je pre tento typ aktivity dostupný",
       "could_not_load": "Aktivitu sa nepodarilo načítať",
-      "none": "Náhľad nie je dostupný"
+      "none": "Náhľad nie je dostupný",
+      "open_page": "Otvoriť stránku",
+      "open_to_see": "Aktivity typu {{type}} tu nemajú náhľad. Zobrazíte ich otvorením stránky.",
+      "tasks_one": "{{count}} úloha",
+      "tasks_few": "{{count}} úlohy",
+      "tasks_many": "{{count}} úlohy",
+      "tasks_other": "{{count}} úloh",
+      "points_one": "{{count}} bod",
+      "points_few": "{{count}} body",
+      "points_many": "{{count}} bodu",
+      "points_other": "{{count}} bodov",
+      "panel": "Náhľad: {{name}}",
+      "reload": "Načítať znova",
+      "live_replay": "Záznam živého stretnutia (otvorte a pozrite si ho)",
+      "live_session": "Živé stretnutie (otvorte a pozrite si rozvrh)"
     },
     "embed_activity": {
       "invalid_url": "Zadajte platnú URL začínajúcu http:// alebo https://",
@@ -4586,7 +4626,8 @@
       "saved": "Miniatúra uložená",
       "removed": "Miniatúra odstránená",
       "failed": "Miniatúru sa nepodarilo uložiť"
-    }
+    },
+    "share_text": "Pozrite si túto aktivitu: {{name}}"
   },
   "embed": {
     "not_supported_title": "Táto aktivita nie je podporovaná",
@@ -4689,7 +4730,10 @@
     "tasks_count_other": "{{count}} úloh",
     "ai_graded_badge": "Hodnotené pomocou AI",
     "ai_graded_hint": "Asistent AI vášho učiteľa ohodnotil túto prácu podľa jeho pokynov.",
-    "not_available": "Toto zadanie nie je dostupné."
+    "not_available": "Toto zadanie nie je dostupné.",
+    "ai_grading_now": "Práve hodnotíme vašu prácu",
+    "ai_grading_now_body": "Skóre a spätná väzba sa tu zobrazia o pár sekúnd. Môžete aj odísť, dáme vám vedieť.",
+    "task_number": "Úloha {{number}}"
   },
   "certificate": {
     "certificate": "Certifikát",
@@ -5584,7 +5628,8 @@
           "not_enabled": "Nezapnuté",
           "not_enabled_hint": "Chráňte svoj účet tým, že pri prihlásení budete vyžadovať aj jednorazový kód z autentifikačnej aplikácie.",
           "enable": "Zapnúť"
-        }
+        },
+        "update_failed": "Heslo sa nepodarilo aktualizovať. Skúste to znova."
       }
     },
     "sign_out": "Odhlásiť sa",
@@ -5664,7 +5709,8 @@
       "sections": "Sekcie profilu",
       "share": "Zdieľať",
       "view_profile": "Zobraziť profil",
-      "your_learning": "Tvoje učenie"
+      "your_learning": "Tvoje učenie",
+      "load_error": "Tento profil sa nepodarilo načítať. Používateľ možno neexistuje alebo nemáte oprávnenie ho zobraziť."
     }
   },
   "roles": {
@@ -5736,7 +5782,16 @@
       "trial_caption_one": "Skúšobná verzia {{plan}} · zostáva {{count}} deň",
       "trial_caption_few": "Skúšobná verzia {{plan}} · zostávajú {{count}} dni",
       "trial_caption_many": "Skúšobná verzia {{plan}} · zostáva {{count}} dňa",
-      "trial_caption_other": "Skúšobná verzia {{plan}} · zostáva {{count}} dní"
+      "trial_caption_other": "Skúšobná verzia {{plan}} · zostáva {{count}} dní",
+      "section_create": "Tvorba",
+      "section_grow": "Rast",
+      "add_to_section": "Pridať do sekcie {{name}}",
+      "favorites": "Obľúbené",
+      "favorites_error": "Obľúbené sa nepodarilo uložiť. Skúste to znova.",
+      "add_favorite": "Pridať {{name}} medzi obľúbené",
+      "remove_favorite": "Odobrať {{name}} z obľúbených",
+      "show_items": "Zobraziť položky: {{name}}",
+      "hide_items": "Skryť položky: {{name}}"
     },
     "home": {
       "cards": {
@@ -6067,7 +6122,7 @@
             "subtitle": "Prispôsobte, ako sa váš kurz zobrazuje pri zdieľaní na sociálnych sieťach (Facebook, LinkedIn, atď.)"
           },
           "twitter": {
-            "title": "Twitter Card",
+            "title": "Karta pre Twitter",
             "subtitle": "Prispôsobte, ako sa váš kurz zobrazuje pri zdieľaní na Twitter/X"
           },
           "robots": {
@@ -6372,7 +6427,8 @@
             "saving": "Ukladajú sa nastavenia moderácie...",
             "save_success": "Nastavenia moderácie uložené",
             "save_error": "Nepodarilo sa uložiť nastavenia moderácie"
-          }
+          },
+          "max_replies_per_day_label": "Max. počet odpovedí na osobu za 24 hodín"
         },
         "access": {
           "title": "Nastavenia prístupu",
@@ -6528,7 +6584,9 @@
           "unpublish_error": "Nepodarilo sa zrušiť publikovanie niektorých aktivít",
           "partial_error": "{{failed}} z {{total}} aktivít sa nepodarilo aktualizovať",
           "publish_tooltip": "Zverejniť vybrané",
-          "unpublish_tooltip": "Zrušiť zverejnenie vybraných"
+          "unpublish_tooltip": "Zrušiť zverejnenie vybraných",
+          "select_all": "Vybrať všetko",
+          "deselect_all": "Zrušiť výber"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Názov kapitoly",
@@ -6578,7 +6636,8 @@
             "file_too_large": "Súbor je príliš veľký na nahratie.",
             "upload_failed_http": "Nahrávanie zlyhalo (HTTP {{status}})",
             "added_to_atlas": "Pridané do chatu Atlas",
-            "create_error": "Aktivitu sa nepodarilo vytvoriť"
+            "create_error": "Aktivitu sa nepodarilo vytvoriť",
+            "delete_error": "Aktivitu sa nepodarilo odstrániť"
           },
           "versioning": {
             "version_history": "História verzií",
@@ -6733,6 +6792,46 @@
           "closes_days": "Dni otvorenia",
           "closes_after": "dní po otvorení",
           "closes_hint": "Pre obsah dostupný obmedzený čas, napríklad záznam alebo bonus z live týždňa."
+        },
+        "summary": {
+          "now": "Otvorí sa hneď",
+          "start": "Otvorí sa v deň začiatku",
+          "delay_enroll_one": "Otvorí sa {{count}} deň po prihlásení",
+          "delay_enroll": "Otvorí sa po prihlásení, počet dní: {{count}}",
+          "delay_start_one": "Otvorí sa {{count}} deň po začiatku",
+          "delay_start": "Otvorí sa po začiatku, počet dní: {{count}}",
+          "date": "Otvorí sa {{date}}",
+          "no_date": "Vyberte dátum",
+          "finish": "Otvorí sa po dokončení kapitoly „{{name}}“",
+          "after_previous": "a po dokončení kapitoly „{{name}}“",
+          "requires_one": "a po dokončení {{count}} ďalšej kapitoly",
+          "requires": "a po dokončení ďalších kapitol: {{count}}",
+          "closes_one": "zavrie sa o {{count}} deň neskôr",
+          "closes": "zavrie sa neskôr, počet dní: {{count}}"
+        },
+        "plan": {
+          "question": "Kedy sa otvárajú kapitoly?",
+          "hint": "Študenti vždy vidia, čo príde ďalej a kedy.",
+          "all_title": "Všetko naraz",
+          "all_description": "Všetky kapitoly sú otvorené od začiatku.",
+          "steady_title": "Jedna každý týždeň",
+          "steady_description": "Alebo každých pár dní. Tempo určujete vy.",
+          "finish_title": "Ako ich dokončujú",
+          "finish_description": "Kapitola sa otvorí po dokončení predchádzajúcej.",
+          "each_title": "Po kapitolách",
+          "each_description": "Každej nastavte dátum alebo oneskorenie.",
+          "every": "Nová kapitola sa otvorí každých",
+          "first": "Prvá sa otvorí",
+          "first_label": "Kedy sa otvorí prvá kapitola",
+          "course": "Kurz sa otvorí",
+          "on_join": "keď sa študent prihlási",
+          "on_date": "všetkým v ten istý deň",
+          "also_wait": "Počkať aj na dokončenie predchádzajúcej kapitoly",
+          "list_join": "Pre niekoho, kto sa prihlási dnes",
+          "list_date": "Pre všetkých v kurze",
+          "after": "Po predchádzajúcej",
+          "more": "Viac možností",
+          "show_more": "Ďalšie: {{count}}"
         }
       },
       "ai_index": {
@@ -6834,7 +6933,10 @@
           "names_section": "Názvy kapitol a aktivít",
           "outline_section": "Kapitoly a aktivity",
           "rename_failed": "Premenovanie zlyhalo: {{names}}",
-          "rename_hint": "Enter ponechá, Esc zruší"
+          "rename_hint": "Enter ponechá, Esc zruší",
+          "empty_chapter": "Zatiaľ tu nič nie je",
+          "add_description": "Pridať popis",
+          "edit_description": "Upraviť popis"
         },
         "access": {
           "group_count_one": "{{count}} skupina",
@@ -7098,7 +7200,7 @@
             "twitter_description": "Popis pre X / Twitter",
             "audience": "Cieľová skupina",
             "prerequisites": "Predpoklady",
-            "slug": "URL slug"
+            "slug": "Slug v URL"
           },
           "search": "Vyhľadávače",
           "description": "Ako sa táto jazyková verzia zobrazuje vo výsledkoch vyhľadávania. Nastavenia robotov, obrázkov a štruktúrovaných údajov sú zdieľané so zdrojom.",
@@ -7454,7 +7556,8 @@
         "watermark_label": "Vodoznak \"Made with LearnHouse\"",
         "watermark_desc": "Zobraziť vodoznak LearnHouse na stránkach organizácie",
         "watermark_free_plan": "Vodoznak je vždy zobrazený na bezplatnom pláne",
-        "watermark_opt_in": "Vo vašom pláne je skryté. Zapnite ho, ak chcete zobraziť odznak na stránkach organizácie."
+        "watermark_opt_in": "Vo vašom pláne je skryté. Zapnite ho, ak chcete zobraziť odznak na stránkach organizácie.",
+        "watermark_community": "Vodoznak sa v komunitnej edícii zobrazuje vždy"
       },
       "images": {
         "title": "Obrázky a náhľady",
@@ -8553,7 +8656,8 @@
           "roles_admin": "Roly (Admin API)",
           "newsletter": "Newsletter",
           "crm": "Integrácie CRM",
-          "agent": "AI agenti (Agent API)"
+          "agent": "AI agenti (Agent API)",
+          "training": "Povinné školenia"
         },
         "resource": "Zdroj",
         "perm_create": "Vytvoriť",
@@ -8901,7 +9005,7 @@
           "active": "Aktívne",
           "free": "Zadarmo",
           "trial": "Skúšobná verzia",
-          "poc": "Proof of concept",
+          "poc": "Overenie konceptu",
           "suspended": "Pozastavené",
           "past_due": "Čaká na platbu",
           "canceling": "Ruší sa na konci obdobia",
@@ -8931,7 +9035,7 @@
         "manage_billing": "Spravovať fakturáciu",
         "keep_plan": "Ponechať {{plan}}",
         "poc": {
-          "title": "Proof of concept",
+          "title": "Overenie konceptu",
           "ended_title": "Váš proof of concept sa skončil",
           "desc_one": "{{plan}} zadarmo na {{count}} deň. Funkcie označené POC sú súčasťou.",
           "desc_few": "{{plan}} zadarmo na {{count}} dni. Funkcie označené POC sú súčasťou.",
@@ -11065,7 +11169,8 @@
               "exact": "Presná zhoda",
               "case_insensitive": "Bez rozlišovania veľkosti (odporúčané)",
               "contains": "Obsahuje odpoveď kdekoľvek",
-              "regex": "Regulárny výraz"
+              "regex": "Regulárny výraz",
+              "manual": "Písomná odpoveď, hodnotí AI alebo učiteľ"
             },
             "explanation_label": "Vysvetlenie (zobrazené pri správnej odpovedi)",
             "explanation_placeholder": "Voliteľné: vysvetlite, prečo je odpoveď správna",
@@ -11074,7 +11179,10 @@
             "accepted_answers_label": "Akceptované odpovede",
             "no_answer": "Žiadna odpoveď odovzdaná",
             "correct": "Správne",
-            "incorrect": "Nie celkom, skúste znova"
+            "incorrect": "Nie celkom, skúste znova",
+            "model_answer_label": "Vzorová odpoveď (čo má dobrá odpoveď obsahovať)",
+            "model_answer_placeholder": "Napíšte, čo obsahuje odpoveď na plný počet bodov. AI hodnotí porovnaním s ňou.",
+            "model_answer": "Vzorová odpoveď"
           },
           "number_answer": {
             "prompt_label": "Otázka",
@@ -11186,7 +11294,12 @@
             "hidden_test": "Skrytý test (spustí sa pri hodnotení vašej práce)",
             "no_test_cases": "Nie sú definované žiadne testovacie prípady",
             "hidden_from_students": "Skryté pred študentmi",
-            "visible_to_students": "Viditeľné pre študentov"
+            "visible_to_students": "Viditeľné pre študentov",
+            "test_number": "Test {{number}}",
+            "hidden_count_one": "{{count}} skrytý test",
+            "hidden_count_few": "{{count}} skryté testy",
+            "hidden_count_many": "{{count}} skrytého testu",
+            "hidden_count_other": "{{count}} skrytých testov"
           }
         },
         "generate_ai": "Generovať úlohy pomocou AI",
@@ -11881,6 +11994,10 @@
         "live_sessions": {
           "keywords": "živé relácie hodiny webinár stretnutie video účasť nahrávky ankety learnhouse meet zoom meet teams",
           "description": "Plánujte živé relácie, sledujte účasť a spravujte nahrávky"
+        },
+        "integrations": {
+          "description": "Pripojte Claude, Stripe, Zoom a ďalšie nástroje",
+          "keywords": "pripojiť, aplikácie, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooky, sso, lti, scorm"
         }
       }
     },
@@ -12001,7 +12118,10 @@
         "disconnect_message": "Aplikácia sa okamžite odhlási. Neskôr sa môže pripojiť znova.",
         "disconnect_title": "Odpojiť {{app}}?",
         "empty_hint": "Aplikácie sa tu zobrazia, keď sa niekto pripojí pomocou adresy URL servera vyššie.",
-        "how_to_description": "Vyberte svoju AI aplikáciu a postupujte podľa krokov. Konfiguračné súbory sú pripravené na skopírovanie."
+        "how_to_description": "Vyberte svoju AI aplikáciu a postupujte podľa krokov. Konfiguračné súbory sú pripravené na skopírovanie.",
+        "disconnect_message_org": "Aplikácia okamžite stratí prístup k tejto organizácii. Neskôr sa môže znova pripojiť.",
+        "disconnect_message_many": "Aplikácia okamžite stratí prístup k tejto organizácii. K vašim ostatným organizáciám zostane pripojená.",
+        "disconnect_everywhere": "Odpojiť od všetkých mojich organizácií"
       },
       "sso": {
         "rules_description": "Kto môže používať SSO a čo sa stane pri prvom prihlásení.",
@@ -12456,7 +12576,9 @@
         "disabled": "Pripojenia AI aplikácií boli vypnuté",
         "disconnected": "{{app}} bola odpojená",
         "enabled": "Pripojenia AI aplikácií boli zapnuté",
-        "error": "Niečo sa pokazilo"
+        "error": "Niečo sa pokazilo",
+        "publish_on": "{{app}} teraz môže publikovať bez pýtania",
+        "publish_off": "{{app}} sa pred publikovaním bude znova pýtať"
       },
       "toggle": "Povoliť pripojenia AI aplikácií",
       "toolsets_hint": "Ak aplikácia obmedzuje počet načítaných nástrojov, pridajte k adrese URL ?toolsets=essentials (alebo authoring, admin) alebo vyberte skupiny, napríklad ?toolsets=courses,content (ďalej: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Nástroje na vyhľadávanie a čítanie sú vždy zahrnuté.",
@@ -12485,7 +12607,71 @@
           "Spustite: claude mcp add --transport http learnhouse {{url}}",
           "V Claude Code spustite /mcp a na prihlásenie vyberte learnhouse."
         ]
-      }
+      },
+      "also_covers": "Pripojené aj k: {{orgs}}",
+      "covers_future": "zahŕňa aj organizácie, do ktorých vstúpite neskôr",
+      "open_app": "Otvoriť {{app}}",
+      "add_to_app": "Pridať do aplikácie {{app}}",
+      "needs_public_url": "{{app}} beží online, takže sa k LearnHouse dostane len cez verejnú adresu https. Táto je súkromná.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "V aplikácii Claude otvorte Connectors, stlačte tlačidlo plus a vyberte „Add custom connector“.",
+            "Vložte {{url}}, stlačte Continue a potom Add.",
+            "Stlačte Connect, prihláste sa do LearnHouse a vyberte, čo môže Claude robiť."
+          ],
+          "note": "V pláne Claude Team alebo Enterprise musí konektor najprv pridať vlastník v časti Organization settings. Ostatní potom stlačia Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "V ChatGPT na webe otvorte Plugins, stlačte tlačidlo plus a vyberte „Add custom MCP server“.",
+            "Pomenujte ho LearnHouse, ako adresu pripojenia vložte {{url}} a vyberte OAuth.",
+            "Vytvorte ho ako plugin, nainštalujte ho a potom sa prihláste do LearnHouse.",
+            "V chate napíšte @ a vyberte LearnHouse."
+          ],
+          "note": "Vlastné servery závisia od vášho plánu ChatGPT. V pracovnom priestore ich možno musí povoliť správca."
+        },
+        "claude_code": {
+          "steps": [
+            "Spustite tento príkaz v termináli.",
+            "V Claude Code napíšte /mcp, vyberte learnhouse a prihláste sa."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Spustite tieto dva príkazy v termináli.",
+            "Na stránke, ktorá sa otvorí, sa prihláste do LearnHouse."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "Stlačte tlačidlo nižšie a potvrďte v Grok Build, alebo toto pridajte do svojho súboru MCP.",
+            "Na stránke, ktorá sa otvorí, sa prihláste do LearnHouse."
+          ]
+        },
+        "other": {
+          "steps": [
+            "V aplikácii pridajte vzdialený server MCP. Často sa nazýva konektor.",
+            "Ako adresu použite {{url}}, cez HTTP.",
+            "Na stránke, ktorá sa otvorí, sa prihláste do LearnHouse."
+          ],
+          "name": "Iná aplikácia",
+          "note": "Aplikácia musí podporovať vzdialené servery MCP s prihlásením cez OAuth."
+        },
+        "vscode": {
+          "steps": [
+            "Stlačte tlačidlo nižšie a potvrďte vo VS Code.",
+            "Spustite server a po výzve sa prihláste do LearnHouse."
+          ],
+          "note": "Alebo spustite „MCP: Add Server“ z palety príkazov, vyberte HTTP a vložte adresu."
+        }
+      },
+      "publish_toggle": "Publikovať bez pýtania",
+      "publishes_unasked": "Publikuje bez pýtania",
+      "publish_title": "Povoliť aplikácii {{app}} publikovať bez pýtania?",
+      "publish_message": "V tejto organizácii bude môcť publikovať, rušiť publikovanie a zverejňovať kurzy, vzdelávacie cesty a podcasty a meniť živé kurzy bez toho, aby sa vás zakaždým spýtala. Stránky a komentáre, ktoré číta, môžu ovplyvniť, čo urobí, preto to zapnite len pre aplikáciu, na ktorú dohliadate.",
+      "publish_still_asks": "Stále sa opýta pred odstránením čohokoľvek, zmenou ľudí, rolí alebo nastavení organizácie, uzavretím známok či pridaním vloženého kódu a externých súborov.",
+      "publish_confirm": "Zapnúť"
     },
     "atlas2": {
       "mention": {
@@ -13538,6 +13724,180 @@
         "assignment": "Úloha",
         "practice": "Precvičovanie"
       }
+    },
+    "shared": "Zdieľané",
+    "integrations": {
+      "agents": {
+        "turn_on": "Zapnúť",
+        "title": "AI agenti",
+        "description": "Pracujte na kurzoch z Claude, ChatGPT a ďalších AI aplikácií. Vyberte si svoju a zistite, ako ju pripojiť.",
+        "address": "Vaša adresa LearnHouse pre AI aplikácie",
+        "address_error": "Adresu sa nepodarilo načítať. Obnovte stránku a skúste to znova.",
+        "can_title": "Čo dokáže agent",
+        "can_read": "Hľadať a čítať vaše kurzy, lekcie a postup",
+        "can_write": "Písať lekcie, zostavovať kurzy a vytvárať kvízy",
+        "can_admin": "Spravovať členov a nastavenia, ak povolíte správcovský prístup",
+        "role_note": "Rozsah prístupu si vyberiete pri prihlásení. Agent nikdy nedostane viac, než dovoľuje vaša rola.",
+        "none": "Zatiaľ nie je pripojená žiadna AI aplikácia.",
+        "connected_one": "{{count}} pripojená aplikácia",
+        "connected_few": "{{count}} pripojené aplikácie",
+        "connected_many": "{{count}} pripojenej aplikácie",
+        "connected_other": "{{count}} pripojených aplikácií",
+        "used": "použité {{when}}",
+        "never_used": "zatiaľ nepoužité"
+      },
+      "title": "Integrácie",
+      "subtitle": "Prepojte LearnHouse s nástrojmi, ktoré už používate.",
+      "search": "Hľadať integrácie",
+      "filter": {
+        "label": "Zobraziť",
+        "all": "Všetky",
+        "connected": "Pripojené"
+      },
+      "states": {
+        "on": "Pripojené",
+        "active_one": "{{count}} aktívna",
+        "active_few": "{{count}} aktívne",
+        "active_many": "{{count}} aktívnej",
+        "active_other": "{{count}} aktívnych",
+        "ready": "Pripravené na použitie",
+        "off": "Nenastavené",
+        "attention": "Vyžaduje pozornosť",
+        "disabled": "Vypnuté",
+        "admin_only": "Len pre správcov",
+        "error": "Nepodarilo sa overiť"
+      },
+      "actions": {
+        "set_up": "Nastaviť",
+        "manage": "Spravovať",
+        "open": "Otvoriť",
+        "see_plans": "Zobraziť plány",
+        "import": "Importovať",
+        "open_courses": "Otvoriť kurzy",
+        "see_all": "Zobraziť všetko"
+      },
+      "empty": {
+        "search_title": "Výrazu „{{query}}“ nič nezodpovedá",
+        "search_description": "Skúste iný názov. Pomocou webhookov alebo API pripojíte väčšinu ďalších nástrojov.",
+        "connected_title": "Zatiaľ nie je nič pripojené",
+        "connected_description": "Nastavené integrácie sa zobrazia tu.",
+        "show_all": "Zobraziť všetko",
+        "agent_title": "AI agenti sú v hornej časti tejto stránky",
+        "agent_description": "Vyberte tam svojho a zistite, ako ho pripojiť.",
+        "agent_action": "Prejsť na AI agentov"
+      },
+      "groups": {
+        "content": {
+          "title": "Kurzy a lekcie",
+          "description": "Preneste si, čo už máte, alebo to zobrazte v lekcii."
+        },
+        "sales": {
+          "title": "Predaj a marketing",
+          "description": "Prijímajte platby a sledujte, kto nakupuje a učí sa."
+        },
+        "live": {
+          "title": "Živé hodiny",
+          "description": "Veďte stretnutia vo videonástroji, ktorý poznáte."
+        },
+        "automation": {
+          "title": "Automatizácia",
+          "description": "Nechajte iné nástroje reagovať na to, čo sa tu deje."
+        },
+        "learning_systems": {
+          "title": "Vzdelávacie systémy",
+          "description": "Fungujte popri inej vzdelávacej platforme."
+        },
+        "sign_in": {
+          "title": "Prihlásenie a ľudia",
+          "description": "Používajte účty, ktoré vaša organizácia už má."
+        },
+        "badges": {
+          "title": "Odznaky a certifikáty",
+          "description": "Dajte študentom doklad o tom, čo sa naučili, ktorý môžu zdieľať na LinkedIn."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "Vložený obsah",
+          "description": "Zobrazujte v lekcii videá, dizajny, dokumenty a aktivity H5P."
+        },
+        "lms_import": {
+          "name": "Import z inej platformy",
+          "description": "Preneste kurzy z Moodle, Canvas, Blackboard, Brightspace alebo Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Nahrajte balíky vytvorené v autorských nástrojoch, ako sú Articulate alebo iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Predávajte kurzy a prijímajte platby na vlastný účet Stripe."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Posielajte študentov a ich postup do kontaktov v HubSpot."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Posielajte študentov a ich postup do Salesforce."
+        },
+        "website_tags": {
+          "name": "Značky webu",
+          "description": "Pridajte na svoj web analytiku, reklamné pixely alebo chatový widget."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Vytvárajte odkazy Meet a pozvánky do kalendára na svoje stretnutia."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Vytvorte stretnutie Zoom pre každé naplánované stretnutie."
+        },
+        "meeting_links": {
+          "name": "Ďalšie videonástroje",
+          "description": "Vložte odkaz z Webex, BigBlueButton alebo iného nástroja."
+        },
+        "webhooks": {
+          "name": "Webhooky",
+          "description": "Dajte vedieť Zapier, Make, n8n alebo vlastnej aplikácii, keď sa niečo stane, napríklad nové prihlásenie do kurzu."
+        },
+        "api": {
+          "name": "API",
+          "description": "Čítajte a meňte údaje v LearnHouse z vlastného kódu."
+        },
+        "atlas_tools": {
+          "name": "Nástroje pre Atlas",
+          "description": "Nechajte Atlas používať ďalšie nástroje, s ktorými pracujete, cez ich servery MCP."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Otvárajte svoje kurzy z Moodle, Canvas alebo iného LMS a posielajte známky späť."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Zdieľajte záznamy o vzdelávaní s úložiskom záznamov (LRS)."
+        },
+        "sso": {
+          "name": "Jednotné prihlásenie",
+          "description": "Umožnite ľuďom prihlásiť sa cez Okta, Microsoft Entra, Google alebo iného poskytovateľa."
+        },
+        "scim": {
+          "name": "Správa používateľských účtov (SCIM)",
+          "description": "Pridávajte a odoberajte členov automaticky z firemného adresára."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Udeľte odznak Credly, keď niekto získa certifikát."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Udeľte osvedčenie Accredible, keď niekto získa certifikát."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Vytvárajte vlastné odznaky bez ďalšieho účtu. Študenti ich môžu zdieľať alebo preniesť na iný web s odznakmi."
+        }
+      }
     }
   },
   "editor": {
@@ -14336,7 +14696,16 @@
         "community_label": "Komunita",
         "menu_label": "Prispôsobiť"
       },
-      "your_groups": "Vaše skupiny používateľov"
+      "your_groups": "Vaše skupiny používateľov",
+      "summary": {
+        "everyone": "Všetci",
+        "no_one": "Nikto",
+        "except": "Všetci okrem: {{rules}}",
+        "and": "a",
+        "or": "alebo",
+        "not": "nie ({{rules}})",
+        "between": "{{field}} od {{from}} do {{to}}"
+      }
     },
     "templates": {
       "delete": "Odstrániť",
@@ -14520,7 +14889,7 @@
           "description": "Rozložiť viac kartičiek vedľa seba"
         },
         "code_playground": {
-          "title": "Code Playground",
+          "title": "Ihrisko na kód",
           "description": "Pridať programátorskú výzvu s testovacími prípadmi"
         },
         "scenarios": {
@@ -14684,13 +15053,14 @@
     },
     "activity_switcher": {
       "scroll_left": "Posunúť doľava",
-      "scroll_right": "Posunúť doprava"
+      "scroll_right": "Posunúť doprava",
+      "confirm_unsaved": "Máte neuložené zmeny. Uložiť ich pred prepnutím aktivity?\n\nOK = Uložiť a prepnúť\nZrušiť = Zostať pri tejto aktivite"
     },
     "file_upload": {
       "no_preview": "Nie je dostupný žiadny súbor na náhľad."
     },
     "ai_toolkit": {
-      "pre_alpha": "PRE-ALPHA",
+      "pre_alpha": "PRE-ALFA",
       "write_about": "Napíšte o...",
       "translate_to": "Preložiť vybraný text do ",
       "thinking": "Premýšľa...",
@@ -14701,7 +15071,9 @@
       "tool_ContinueWriting": "Pokračovať v písaní",
       "tool_MakeLonger": "Predĺžiť",
       "tool_GenerateQuiz": "Vygenerovať kvíz",
-      "tool_Translate": "Preložiť"
+      "tool_Translate": "Preložiť",
+      "continue_hint": "Umiestnite kurzor na koniec vety a pokračujte v písaní",
+      "longer_hint": "Vyberte text, ktorý chcete predĺžiť"
     },
     "unsaved_changes_warning": "Máte neuložené zmeny. Odísť bez uloženia?",
     "comments": {
@@ -14780,7 +15152,7 @@
       "add_block": "Pridať blok nižšie",
       "add_block_hint": "Kliknutím pridáte blok nižšie",
       "add_chapter": "Pridať kapitolu",
-      "alt_text": "Alt text",
+      "alt_text": "Alternatívny text",
       "alt_text_hint": "Čítajú ho nahlas čítače obrazovky. Pri čisto dekoratívnych obrázkoch nechajte prázdne.",
       "alt_text_label": "Opíšte obrázok",
       "alt_text_placeholder": "Stĺpcový graf znázorňujúci…",
@@ -14999,7 +15371,18 @@
         "space": "Medzera"
       },
       "badge": {
-        "presets": "Predvoľby"
+        "presets": "Predvoľby",
+        "preset_names": {
+          "key_concept": "Kľúčový pojem",
+          "example": "Príklad",
+          "deep_dive": "Do hĺbky",
+          "important_note": "Dôležitá poznámka",
+          "remember_this": "Zapamätajte si",
+          "exercise": "Cvičenie",
+          "learning_objective": "Vzdelávací cieľ",
+          "further_reading": "Ďalšie čítanie",
+          "discussion_topic": "Téma na diskusiu"
+        }
       },
       "button": {
         "emoji": "Emoji",
@@ -15330,7 +15713,8 @@
         "time_up": "Čas vypršal",
         "time_up_hint": "Vaše posledné výsledky zostávajú nižšie. Načítajte stránku znova a skúste to ešte raz.",
         "visible": "Viditeľné",
-        "your_code": "Váš kód"
+        "your_code": "Váš kód",
+        "my_test_number": "Môj test {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Prehliadače tento rám blokujú: je poskytovaný cez http:// v zabezpečenej (https://) lekcii. Použite adresu https:// vášho hostiteľa H5P.",
@@ -16989,6 +17373,73 @@
         "guiding_optional": "voliteľné",
         "answer_key": "Kľúč odpovedí"
       }
+    },
+    "starter_templates": {
+      "friend": "priateľu",
+      "welcome": {
+        "name": "Osobné privítanie",
+        "description": "Pozdraví každého študenta menom a ukáže jeho postup",
+        "text": "Vitajte späť, <name/>! Z kurzu <course/> máte hotových <percent/>%.",
+        "name_fallback": "priateľu"
+      },
+      "drip": {
+        "name": "Odomknúť po týždni",
+        "description": "Sprístupní sa 7 dní po prihlásení do kurzu, dovtedy sa zobrazuje poznámka",
+        "label": "Po týždni",
+        "text": "Máte za sebou týždeň: tu je vaša ďalšia výzva.",
+        "hidden_message": "Toto sa odomkne po prvom týždni."
+      },
+      "ab": {
+        "name": "A/B test",
+        "description": "Dve verzie, každú vidí stála polovica študentov",
+        "label_a": "Verzia A",
+        "label_b": "Verzia B",
+        "text_a": "Verzia A: toto vidí polovica študentov.",
+        "text_b": "Verzia B: toto vidí druhá polovica."
+      },
+      "nudge": {
+        "name": "Pokračujte ďalej",
+        "description": "Povzbudí študentov, ktorí ešte nie sú v polovici",
+        "label": "Menej než v polovici",
+        "text": "Počet aktivít, ktoré vám zostávajú: <remaining/>. Pokračujte, <name/>!"
+      },
+      "complete": {
+        "name": "Kurz dokončený",
+        "description": "Zablahoželá študentom, ktorí dokončili kurz",
+        "label": "Dokončené",
+        "text": "Gratulujeme, <name/>, dokončili ste kurz <course/>!"
+      },
+      "certified": {
+        "name": "Certifikát získaný",
+        "description": "Poďakuje študentom, ktorí získali certifikát, a uvedie dátum",
+        "label": "S certifikátom",
+        "text": "Výborne, <name/>, svoj certifikát ste získali <date/>.",
+        "hidden_message": "Dokončite kurz a získajte certifikát."
+      },
+      "assignments": {
+        "name": "Prehľad zadaní",
+        "description": "Pripomenie študentom, koľko zadaní im zostáva",
+        "label": "Zostávajúce zadania",
+        "text": "Odovzdané zadania: <submitted/> z <total/>. Priemerná známka: <grade/>.",
+        "no_grade": "zatiaľ žiadna"
+      },
+      "community": {
+        "name": "Zapojte sa do rozhovoru",
+        "description": "Pozve študentov, ktorí v komunite ešte nič nenapísali",
+        "label": "Zatiaľ žiadne príspevky v komunite",
+        "text": "Otázky sú vítané: začnite diskusiu v komunite, <name/>."
+      },
+      "visitors": {
+        "name": "Výzva na prihlásenie",
+        "description": "Zobrazuje sa len ľuďom, ktorí si prezerajú obsah bez účtu",
+        "label": "Neprihlásení návštevníci",
+        "text": "Prihláste sa, aby sa váš postup uložil a odomkli sa všetky lekcie."
+      },
+      "buddy": {
+        "name": "Predstavenie parťáka",
+        "description": "Pole na vyplnenie: meno parťáka napíšete pri vkladaní",
+        "text": "Váš parťák na tento týždeň je <buddy/>. Pozdravte sa v tímovom kanáli!"
+      }
     }
   },
   "analytics": {
@@ -18098,7 +18549,13 @@
       "upload_failed_status": "Nahrávanie zlyhalo: {{status}}",
       "suggestion_failed_status": "Návrh zlyhal: {{status}}",
       "creation_failed_status": "Vytvorenie zlyhalo: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} súbor preskočený:",
+    "files_skipped_few": "{{count}} súbory preskočené:",
+    "files_skipped_many": "{{count}} súboru preskočeného:",
+    "files_skipped_other": "{{count}} súborov preskočených:",
+    "file_too_large": "{{name}}: prekračuje limit {{max}} GB",
+    "total_too_large": "{{name}}: celkový limit {{max}} GB by bol prekročený"
   },
   "onboarding": {
     "getting_started": "Začíname",
@@ -18440,7 +18897,8 @@
       "toast_add_error": "Nepodarilo sa pridať skupinu používateľov",
       "toast_remove_error": "Nepodarilo sa odstrániť skupinu používateľov",
       "trigger_paid_title": "Prístup: len kupujúci",
-      "trigger_free_preview_title": "Prístup: ukážka zadarmo"
+      "trigger_free_preview_title": "Prístup: ukážka zadarmo",
+      "access_for": "Prístup pre: {{name}}"
     },
     "accessDenied": "Nepodarilo sa pristúpiť k tomuto kurzu",
     "backToCourses": "Späť na kurzy",
@@ -18868,7 +19326,7 @@
         "audit_logs": "Záznamy auditu",
         "sso_oidc": "SSO / OIDC",
         "multi_tenancy": "Multi-tenancy",
-        "white_label": "White-label",
+        "white_label": "Vlastná značka",
         "support_sla": "SLA podpory",
         "self_hosted_option": "Možnosť vlastného hostovania",
         "plays": "Plays",
@@ -18948,162 +19406,196 @@
       "confirm": "Zrušiť plán"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "Aktuálny plán",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "Po skúšobnom období",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "Ročná zmluva",
+      "billed_yearly": "{{amount}} účtované ročne",
+      "billed_monthly": "Účtované mesačne",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "Nie je zahrnuté",
+      "compare_heading": "Porovnať všetky funkcie",
+      "compare_subtitle": "Každý platený plán zahŕňa neobmedzený počet členov a kurzov, 0 % poplatky platformy, Atlas AI a import kurzov.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "Zobraziť všetky funkcie",
+      "show_fewer": "Zobraziť menej funkcií",
+      "generic_error": "Niečo sa pokazilo. Skúste to znova.",
+      "billing_period": "Fakturačné obdobie",
+      "title_switch": "Zmeňte svoj plán",
+      "title_upgrade": "Vyberte si vhodný plán",
+      "subtitle_switch": "Vyšší plán platí od dnes a cena sa pomerne prepočíta. Nižší plán začne po skončení aktuálneho obdobia.",
+      "subtitle_upgrade": "Kurzy, živé hodiny, Atlas AI, platby a analytika na jednom mieste. Zrušiť môžete kedykoľvek.",
+      "on_trial_of": "Bezplatná skúšobná verzia plánu",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "Prejsť na vyšší plán {{plan}}",
+      "downgrade_to": "Prejsť na nižší plán {{plan}}",
+      "when_checkout_title": "Začne hneď po zaplatení",
+      "when_checkout_desc": "Platobné údaje zadáte v Stripe. Nový plán sa aktivuje hneď po prijatí platby.",
+      "when_today_title": "Začne dnes",
+      "when_period_end_title": "Začne {{date}}, po skončení aktuálneho obdobia",
+      "when_period_end_title_unknown": "Začne po skončení aktuálneho obdobia",
+      "new_plan": "Nový plán",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "Prejsť na Free",
+      "confirm_title_upgrade": "Prejsť na vyšší plán {{plan}}",
+      "confirm_title_downgrade": "Prejsť na {{plan}}",
+      "confirm_subtitle": "Skontrolujte, čo sa zmení, a potvrďte.",
+      "you_gain": "Čo získate s plánom {{plan}}",
+      "you_lose": "O čo prídete z plánu {{plan}}",
+      "show_less": "Zobraziť menej",
+      "and_more_one": "A {{count}} ďalšia",
+      "and_more_other": "A {{count}} ďalších",
+      "what_changes_free": "Čo sa zmení v pláne Free",
+      "nothing_deleted": "Nič sa neodstráni. Kedykoľvek môžete znova prejsť na vyšší plán a všetko sa vráti.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "Plán {{plan}}",
+      "change_vs_now": "Zmena oproti dnešku",
+      "percent_off": "Zľava {{pct}} %",
+      "amount_off": "Zľava {{amount}}",
+      "after_change": "Po zmene",
+      "per_year": "ročne",
+      "per_month_long": "mesačne",
+      "before_discount": "pred zľavou",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "Neobmedzený počet členov a správcov",
+        "members_unlimited": "Neobmedzený počet členov",
+        "members_up_to_one": "Až {{formatted}} člen",
+        "members_up_to_other": "Až {{formatted}} členov",
+        "admin_chip_one": "{{formatted}} miesto pre správcu",
+        "admin_chip_other": "{{formatted}} miest pre správcov",
+        "credits_month": "{{formatted}} AI kreditov mesačne",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI a preklad kurzov",
+          "payments": "Platby s 0 % poplatkami platformy",
+          "drip": "Postupné uvoľňovanie obsahu a zľavové kódy",
+          "communities": "Komunity a podcasty",
+          "app": "Aplikácia pre iOS a Android",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "Vlastná doména",
+          "cert_paths": "Certifikáty a vzdelávacie cesty",
+          "plays": "Plays so sériami a odznakmi",
+          "api": "API, MCP a webhooky",
+          "support": "Prioritná podpora"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "Predaj firmám (B2B miesta)",
+          "training": "Povinné školenia a reporty pre manažérov",
+          "live": "Živé stretnutia s nahrávkami",
+          "identity": "SSO, SCIM, LTI a SCORM",
+          "audit": "Záznamy auditu"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
-        }
+          "hubs": "Viaceré centrá a organizácie",
+          "one_app": "Jedna mobilná aplikácia pre všetky centrá",
+          "console": "Jedna konzola pre všetky centrá",
+          "dedicated": "Vyhradené alebo vlastné hosťovanie",
+          "sla": "SLA a account manažér"
+        },
+        "members_up_to_few": "Až {{formatted}} členovia",
+        "members_up_to_many": "Až {{formatted}} člena",
+        "admin_chip_few": "{{formatted}} miesta pre správcov",
+        "admin_chip_many": "{{formatted}} miesta pre správcov"
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "Spoznajte základy bez záväzkov.",
+        "standard": "Predávajte kurzy a budujte komunitu.",
+        "pro": "Prevádzkujte vlastnú akadémiu pod svojou značkou.",
+        "business": "Školte firmy a tímy.",
+        "enterprise": "Riaďte všetky školy z jedného miesta."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "Výučba a predaj",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "Značka a integrácie",
+        "g_teams": "Tímy, reporty a súlad s predpismi",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "Neobmedzený počet členov",
+        "admin_seats": "Miesta pre správcov",
+        "ai_credits": "AI kredity mesačne",
+        "courses": "Neobmedzený počet kurzov",
+        "payments": "Platby s 0 % poplatkami platformy",
+        "discounts": "Zľavové kódy",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "Predaj firmám (B2B miesta)",
+        "drip": "Postupné uvoľňovanie obsahu",
+        "import": "Import z iných LMS",
+        "paths": "Vzdelávacie cesty",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays so sériami a odznakmi",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "Živé stretnutia s nahrávkami",
+        "communities": "Komunity a podcasty",
+        "messaging": "Správy a AI agenti",
+        "mobile_app": "Aplikácia pre študentov na iOS a Android",
+        "atlas": "Atlas AI (chat, tvorca kurzov, editor)",
+        "ai_builder": "AI tvorba kvízov, zadaní a scenárov",
+        "captions": "AI titulky v akomkoľvek jazyku",
+        "translation": "Preklad kurzov a lokalizované SEO",
+        "scheduled_agents": "Naplánovaní agenti Atlas",
+        "domain": "Vlastná doména",
+        "api": "API a MCP",
+        "webhooks": "Webhooky a Zapier",
+        "emails": "Systémové e-maily s vašou značkou",
+        "hubs": "Viaceré centrá a organizácie",
+        "one_app": "Jedna mobilná aplikácia pre všetky vaše centrá",
+        "console": "Jedna konzola na správu všetkých centier",
+        "two_factor": "Dvojfaktorové overenie",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "Pokročilá analytika a exporty",
+        "training": "Povinné školenia a prehľad súladu",
+        "manager_reports": "Reporty pre manažérov a import organizačnej štruktúry",
+        "roles": "Vlastné roly",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "Správa používateľov cez SCIM",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "Záznamy auditu",
+        "history": "História analytiky",
+        "history_years_one": "{{count}} rok",
+        "history_years_other": "{{count}} rokov",
+        "self_hosted": "Možnosť vlastného hosťovania",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
-      }
+        "support_setup": "Prioritná + úvodný hovor",
+        "support_sla": "SLA + account manažér",
+        "history_years_few": "{{count}} roky",
+        "history_years_many": "{{count}} roka"
+      },
+      "and_more_few": "A {{count}} ďalšie",
+      "and_more_many": "A {{count}} ďalšej"
+    },
+    "aws_marketplace": {
+      "link_failed": "Predplatné sa nepodarilo pripojiť. Skúste to o chvíľu znova.",
+      "create_failed": "Organizáciu sa nepodarilo vytvoriť. Skúste iný názov.",
+      "title": "Dokončite nastavenie LearnHouse",
+      "signin_body": "Vaše predplatné AWS je pripravené. Prihláste sa alebo si vytvorte účet LearnHouse a potom vyberte organizáciu, za ktorú sa ním platí.",
+      "sign_in": "Prihlásiť sa",
+      "create_account": "Vytvoriť účet",
+      "done_title": "Všetko je pripravené",
+      "done_body": "{{org}} má plán {{plan}}, účtovaný cez AWS Marketplace.",
+      "your_plan": "platený",
+      "open_org": "Otvoriť {{org}}",
+      "none_title": "Nie je čo nastaviť z AWS",
+      "unavailable": "AWS Marketplace je momentálne nedostupný. Skúste to o chvíľu znova.",
+      "none_body": "Otvorte LearnHouse zo stránky predplatných v AWS Marketplace („Set up your account“) a vrátite sa sem. Odkaz platí 24 hodín.",
+      "help": "Potrebujete pomoc? Napíšte na {{email}}.",
+      "pick_title": "Vyberte organizáciu",
+      "pick_body_plan": "Vaše predplatné AWS (účet končiaci na {{hint}}) platí plán {{plan}}. Vyberte organizáciu, na ktorú sa má vzťahovať.",
+      "pick_body_pending": "AWS vaše predplatné (účet končiaci na {{hint}}) ešte potvrdzuje. Zvyčajne to trvá minútu: chvíľu počkajte a potom vyberte organizáciu.",
+      "use_org": "Použiť túto",
+      "or_create": "Alebo vytvorte novú organizáciu",
+      "create": "Pomenujte svoju organizáciu",
+      "name_placeholder": "Akadémia Acme",
+      "create_button": "Vytvoriť",
+      "err_invalid": "Platnosť odkazu z AWS vypršala. Otvorte LearnHouse znova zo stránky predplatných v AWS Marketplace.",
+      "err_missing": "Táto stránka vyžaduje odkaz z AWS Marketplace."
     }
   },
   "hub_new": {
@@ -21018,7 +21510,10 @@
         "name": "Názov",
         "name_placeholder": "Obnovenia Enterprise",
         "poc_ending": "POC končí do 7 dní",
-        "inactive": "Neaktívne 30+ dní"
+        "inactive": "Neaktívne 30+ dní",
+        "favorites": "Obľúbené",
+        "b2b": "B2B",
+        "personal": "Osobný e-mail"
       },
       "filters": {
         "plan": "Plán",
@@ -21038,7 +21533,12 @@
         "created": "Vytvorené",
         "email_domain": "E-mailová doména",
         "has_payments": "Platby zapnuté",
-        "ai_credits_left": "Zostávajúce kredity AI najviac"
+        "ai_credits_left": "Zostávajúce kredity AI najviac",
+        "email_type": "Typ e-mailu",
+        "active_within": "Aktívne za posledných",
+        "has_owner": "Má vlastníka účtu",
+        "followed_by_me": "Sledované mnou",
+        "has_logo": "Má logo"
       },
       "sort": {
         "created_desc": "Najnovšie",
@@ -21095,9 +21595,24 @@
         "failed_one": "{{count}} organizáciu sa nepodarilo aktualizovať",
         "failed_few": "{{count}} organizácie sa nepodarilo aktualizovať",
         "failed_many": "{{count}} organizácie sa nepodarilo aktualizovať",
-        "failed_other": "{{count}} organizácií sa nepodarilo aktualizovať"
+        "failed_other": "{{count}} organizácií sa nepodarilo aktualizovať",
+        "copy_emails": "Kopírovať e-maily",
+        "no_emails": "Žiadna z vybraných organizácií nemá e-mail",
+        "emails_copied_one": "Skopírovaný {{count}} e-mail",
+        "emails_copied_few": "Skopírované {{count}} e-maily",
+        "emails_copied_many": "Skopírovaného {{count}} e-mailu",
+        "emails_copied_other": "Skopírovaných {{count}} e-mailov"
       },
-      "untitled": "Organizácia bez názvu č. {{id}}"
+      "untitled": "Organizácia bez názvu č. {{id}}",
+      "email_type": {
+        "business": "Firma (B2B)",
+        "personal": "Osobný (Gmail, Yahoo…)",
+        "education": "Škola alebo univerzita",
+        "none": "Bez e-mailu"
+      },
+      "filter_domain": "Zobraziť organizácie s e-mailmi {{domain}}",
+      "per_page": "{{n}} na stránku",
+      "per_page_label": "Organizácií na stránku"
     },
     "org": {
       "sections": "Sekcie organizácie",
@@ -21341,7 +21856,8 @@
         "kind_platform": "Tím platformy",
         "kind_org": "Vnútri organizácie",
         "empty_title": "V tomto rozsahu nič nie je",
-        "empty_desc": "Skúste iný rozsah dátumov alebo zapnite viac druhov."
+        "empty_desc": "Skúste iný rozsah dátumov alebo zapnite viac druhov.",
+        "search": "Hľadať na časovej osi…"
       },
       "email": {
         "cta": "Poslať e-mail správcom",
@@ -21746,7 +22262,11 @@
         "test_org_score": "Skóre spamu, starý vzorec",
         "looks_fake_signup": "Pravdepodobne spamová registrácia (jednorazoví administrátori alebo osobný e-mail + testovací názov)",
         "spam_score": "Skóre spamu (0-100)",
-        "spam_score_level": "Úroveň skóre spamu"
+        "spam_score_level": "Úroveň skóre spamu",
+        "admin_email_work_domain": "Správca používa pracovný e-mail",
+        "paying_customer": "Platiaci zákazník",
+        "on_free_trial": "V skúšobnom období bez karty",
+        "had_plan_change": "Plán sa niekedy menil"
       },
       "actions": {
         "add_tag": "Pridať štítok",
@@ -21763,7 +22283,8 @@
         "follow_org": "Sledovať organizáciu",
         "assign_account_owner": "Priradiť vlastníka účtu",
         "schedule_org_deletion": "Naplánovať odstránenie (chránené)",
-        "create_task": "Vytvoriť úlohu"
+        "create_task": "Vytvoriť úlohu",
+        "purge_lazy_org": "Hneď odstrániť neaktívnu organizáciu a jej používateľov"
       },
       "params": {
         "tag": "Štítok",
@@ -21944,7 +22465,9 @@
         "days_since_admin_last_login": "Počet dní od posledného prihlásenia ktoréhokoľvek administrátora. Ak sa po registrácii žiadny administrátor znova neprihlásil, počíta sa od najnovšieho účtu administrátora alebo od vytvorenia organizácie, podľa toho, čo je neskôr.",
         "spam_score": "Ako pravdepodobné je, že organizácia je spamová, falošná alebo nevyužívaná registrácia; vyššie číslo znamená vyššiu pravdepodobnosť. Signály spamu pridávajú body, skutočné používanie (platený plán, platby, publikovaný kurz, vlastná doména, členovia, nedávna aktivita) ich odoberá. Nízke pod 50, stredné 50-79, vysoké 80+.",
         "spam_score_level": "Nízke: skóre spamu pod 50. Stredné: 50-79. Vysoké: 80 alebo viac."
-      }
+      },
+      "run_in_progress": "Toto spustenie stále beží na pozadí. Po dokončení sa tu zobrazia výsledky.",
+      "results_capped_n": "Pri každom spustení sa uchováva len prvých {{max}} výsledkov."
     },
     "team": {
       "title": "Tím",
@@ -22048,7 +22571,7 @@
       "last_tick": "Posledný cyklus",
       "enabled": "Zapnutý",
       "disabled": "Vypnutý",
-      "mcp": "Platform MCP",
+      "mcp": "MCP platformy",
       "mcp_desc": "Prevažne čitateľný koncový bod MCP pre AI asistentov, overovaný tokenmi Backoffice.",
       "status": "Stav",
       "license": "Licencia",
@@ -22103,7 +22626,7 @@
         "github": "GitHub",
         "sso": "SSO",
         "lti": "LTI",
-        "magic_link": "Magic link",
+        "magic_link": "Magický odkaz",
         "invite": "Pozvánka",
         "none": "Nezaznamenané"
       },
@@ -22182,7 +22705,8 @@
       "share_with_team": "Zdieľať s tímom",
       "save_failed": "Pohľad sa nepodarilo uložiť.",
       "delete_failed": "Pohľad sa nepodarilo odstrániť.",
-      "this_browser": "Tento prehliadač"
+      "this_browser": "Tento prehliadač",
+      "find_filter": "Nájsť filter…"
     },
     "audit": {
       "title": "Aktivita",
@@ -23782,6 +24306,214 @@
       "expires_in_many": "vyprší o {{count}} dňa",
       "expires_in_one": "vyprší o {{count}} deň",
       "expires_in_other": "vyprší o {{count}} dní"
+    },
+    "favorites": {
+      "add_named": "Pridať {{name}} medzi obľúbené",
+      "remove_named": "Odobrať {{name}} z obľúbených",
+      "title": "Obľúbené",
+      "only": "Moje obľúbené",
+      "add": "Pridať medzi obľúbené",
+      "remove": "Odobrať z obľúbených"
+    },
+    "people": {
+      "actions_for": "Akcie pre: {{name}}",
+      "open_profile": "Otvoriť profil",
+      "copy_email": "Kopírovať e-mail",
+      "write_email": "Poslať e-mail",
+      "change_role": "Zmeniť rolu",
+      "remove_from_org": "Odobrať z organizácie",
+      "remove": "Odobrať",
+      "remove_one_title": "Odobrať používateľa {{name}} z organizácie {{org}}?",
+      "remove_many_title_one": "Odobrať {{count}} osobu z organizácie {{org}}?",
+      "remove_many_title_few": "Odobrať {{count}} osoby z organizácie {{org}}?",
+      "remove_many_title_many": "Odobrať {{count}} osoby z organizácie {{org}}?",
+      "remove_many_title_other": "Odobrať {{count}} osôb z organizácie {{org}}?",
+      "remove_desc": "Okamžite stratia prístup k tejto organizácii. Ich účtu ani ďalších organizácií sa to netýka a môžete ich znova pozvať.",
+      "removed_one": "Odobratá {{count}} osoba",
+      "removed_few": "Odobraté {{count}} osoby",
+      "removed_many": "Odobratej {{count}} osoby",
+      "removed_other": "Odobratých {{count}} osôb",
+      "remove_failed": "Nepodarilo sa ich odobrať",
+      "reason": "Dôvod",
+      "reason_placeholder": "Uchová sa v zázname aktivity",
+      "custom_role": "vlastná",
+      "role_title": "Zmeniť rolu používateľa {{name}}",
+      "role_desc": "Platí okamžite. V organizácii vždy zostane aspoň jeden správca.",
+      "role_limited": "Na pridelenie niektorých rolí sú potrebné plné práva na zosobnenie.",
+      "role_saved": "{{name}} má teraz rolu {{role}}",
+      "role_failed": "Rolu sa nepodarilo zmeniť",
+      "invite": "Pozvať ľudí",
+      "invite_title": "Pozvať ľudí do organizácie {{org}}",
+      "invite_desc": "Na každú adresu príde pozvánka e-mailom. Platia limity plánu na počet členov.",
+      "invite_send": "Odoslať pozvánky",
+      "invite_failed": "Pozvánky sa nepodarilo odoslať",
+      "emails": "E-mailové adresy",
+      "emails_hint": "Oddeľte čiarkami alebo novými riadkami",
+      "message": "Správa",
+      "invited_one": "Odoslaná {{count}} pozvánka",
+      "invited_few": "Odoslané {{count}} pozvánky",
+      "invited_many": "Odoslanej {{count}} pozvánky",
+      "invited_other": "Odoslaných {{count}} pozvánok",
+      "not_invited_one": "{{count}} adresa nebola pozvaná.",
+      "not_invited_few": "{{count}} adresy neboli pozvané.",
+      "not_invited_many": "{{count}} adresy nebolo pozvanej.",
+      "not_invited_other": "{{count}} adries nebolo pozvaných.",
+      "invite_status": {
+        "email_failed": "E-mail sa nepodarilo odoslať.",
+        "invalid_email": "Adresa nie je platná.",
+        "already_member": "Už je členom."
+      },
+      "email_verified": "E-mail overený",
+      "signed_in": "Prihlásení",
+      "not_signed_in_for": "Neprihlásení už",
+      "last_login": "Posledné prihlásenie",
+      "sort": {
+        "last_login_desc": "Posledné prihlásenie",
+        "joined_desc": "Najnovší členovia",
+        "joined_asc": "Najstarší členovia",
+        "username_asc": "Používateľské meno A–Z",
+        "role_asc": "Rola"
+      },
+      "never": "Nikdy",
+      "stand_in": "Podpora",
+      "stand_in_hint": "Účet, v mene ktorého v tejto organizácii koná náš tím"
+    },
+    "feature_grants": {
+      "revoke": "Odobrať",
+      "title": "Funkcie nad rámec plánu",
+      "desc": "Odomknite jednotlivé funkcie pre túto organizáciu bez zmeny jej plánu. Udelené funkcie zostávajú aj po zmene plánu, kým ich neodstránite alebo neskončia, a každá zmena sa zaznamenáva.",
+      "readonly": "Funkcie odomknuté pre túto organizáciu nad rámec jej plánu. Na ich zmenu je potrebné oprávnenie na správu plánov.",
+      "saas_only": "Udeľovanie funkcií je dostupné len v LearnHouse Cloud.",
+      "legacy_config": "Táto organizácia stále používa starý formát konfigurácie, preto jej nemožno udeliť funkcie. Najprv presuňte jej konfiguráciu na nový formát.",
+      "filter_outside": "Mimo plánu",
+      "filter_granted": "Udelené ({{count}})",
+      "filter_all": "Všetky",
+      "none_granted": "Nad rámec plánu nie sú udelené žiadne funkcie.",
+      "status_granted": "Udelené",
+      "status_expired": "Udelenie skončilo",
+      "plan_needed": "Plán {{plan}}",
+      "off_by_org": "Vypnuté organizáciou",
+      "off_by_platform": "Vypnuté prepínačom tímu",
+      "until": "Do {{date}}",
+      "ended_on": "Skončilo {{date}}",
+      "no_end": "Bez dátumu ukončenia",
+      "by": "udelil(a) {{name}} dňa {{date}}",
+      "grant": "Udeliť",
+      "regrant": "Udeliť znova",
+      "edit": "Upraviť",
+      "save": "Uložiť",
+      "grant_title": "Udeliť funkciu {{feature}}",
+      "edit_title": "Upraviť udelenie funkcie {{feature}}",
+      "revoke_title": "Odobrať funkciu {{feature}}?",
+      "grant_desc": "{{name}} získa funkciu {{feature}} v pláne {{plan}}. Plán ani jeho cena sa nemenia.",
+      "grant_in_plan": "Plán {{plan}} už obsahuje funkciu {{feature}}. Udelením zostane organizácii {{name}} aj po prípadnom prechode na nižší plán.",
+      "revoke_desc": "{{name}} okamžite stratí funkciu {{feature}}, pretože ju jej plán neobsahuje. Údaje zostanú zachované.",
+      "revoke_in_plan": "{{name}} si funkciu {{feature}} ponechá vďaka svojmu plánu, ale stratí ju, ak neskôr prejde na nižší plán.",
+      "until_label": "Dátum ukončenia (voliteľné)",
+      "until_hint": "Funkcia zostane zapnutá po celý deň ukončenia. Ak pole necháte prázdne, platí, kým ju neodstránite.",
+      "note_label": "Poznámka (voliteľné)",
+      "note_placeholder": "Dôvod, napr. obchod, pilot, partner",
+      "bad_date": "Vyberte dátum ukončenia v budúcnosti.",
+      "granted_toast": "Funkcia {{feature}} udelená",
+      "updated": "Udelenie funkcie {{feature}} aktualizované",
+      "revoked_toast": "Udelenie funkcie {{feature}} odstránené",
+      "failed": "Udelenie sa nepodarilo uložiť ({{status}})",
+      "features": {
+        "analytics": "Analytika",
+        "collaboration": "Spolupráca naživo",
+        "contributions": "Príspevky do kurzov",
+        "communities": "Komunity",
+        "peer_review": "Vzájomné hodnotenie",
+        "drip": "Postupné uvoľňovanie obsahu",
+        "payments": "Platby",
+        "podcasts": "Podcasty",
+        "seo": "Nastavenia SEO",
+        "usergroups": "Skupiny používateľov",
+        "newsletter": "Newslettery",
+        "api": "Prístup cez API",
+        "webhooks": "Webhooky",
+        "affiliates": "Partnerský program",
+        "boards": "Tabule",
+        "certifications": "Certifikáty",
+        "paths": "Vzdelávacie cesty",
+        "custom_domains": "Vlastné domény",
+        "playgrounds": "Ihriská",
+        "roles": "Vlastné roly",
+        "versioning": "História verzií",
+        "analytics_advanced": "Pokročilá analytika",
+        "usergroups_advanced": "Pokročilé skupiny používateľov",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "AI titulky",
+        "live_sessions": "Živé stretnutia",
+        "audit_logs": "Záznamy auditu",
+        "scorm": "SCORM",
+        "sso": "Jednotné prihlásenie (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "Správa účtov cez SCIM",
+        "required_training": "Povinné školenia",
+        "company_seats": "Firemné miesta",
+        "scheduled_agents": "Naplánovaní agenti Atlas",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "Kopírovať",
+      "copied": "Skopírované",
+      "add_credits": "Pridať zakúpené kredity",
+      "find_feature": "Nájsť funkciu…",
+      "enable_all_one": "Zapnúť {{count}} vypnutú",
+      "enable_all_few": "Zapnúť všetky {{count}} vypnuté",
+      "enable_all_many": "Zapnúť všetkých {{count}} vypnutej",
+      "enable_all_other": "Zapnúť všetkých {{count}} vypnutých",
+      "search_notes": "Hľadať v poznámkach…",
+      "all_kinds": "Všetky poznámky",
+      "copy_note": "Kopírovať poznámku",
+      "copy_summary": "Kopírovať súhrn",
+      "summary_copied": "Súhrn skopírovaný",
+      "open_home": "Otvoriť domovskú stránku",
+      "open_sign_in": "Otvoriť stránku prihlásenia",
+      "copy_theme": "Kopírovať tému",
+      "theme_copied": "Téma skopírovaná ako JSON",
+      "jump_to": "Prejsť na sekciu",
+      "download_json": "Stiahnuť",
+      "used_tags": "Už sa používa:",
+      "identifiers": "Identifikátory",
+      "identifiers_desc": "Pre tikety podpory, logy a API.",
+      "org_id": "ID organizácie",
+      "org_uuid": "UUID",
+      "address": "Adresa",
+      "open_course": "Otvoriť kurz",
+      "open_editor": "Otvoriť v editore",
+      "course_saved": "Kurz aktualizovaný",
+      "course_sort": {
+        "created_desc": "Od najnovších",
+        "created_asc": "Od najstarších",
+        "updated_desc": "Nedávno aktualizované",
+        "name_asc": "Názov A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Publikovať",
+          "title": "Publikovať {{name}}?",
+          "desc": "Študenti, ktorí kurz môžu vidieť, ho nájdu v katalógu."
+        },
+        "published_off": {
+          "cta": "Zrušiť publikovanie",
+          "title": "Zrušiť publikovanie {{name}}?",
+          "desc": "Študenti prestanú kurz vidieť. Ich postup zostane zachovaný."
+        },
+        "public_on": {
+          "cta": "Zverejniť",
+          "title": "Zverejniť {{name}}?",
+          "desc": "Po publikovaní môže kurz otvoriť každý, kto má odkaz."
+        },
+        "public_off": {
+          "cta": "Nastaviť ako súkromný",
+          "title": "Nastaviť {{name}} ako súkromný?",
+          "desc": "Kurz môžu otvoriť len prihlásení ľudia s prístupom."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -23798,7 +24530,8 @@
       "log_back_in": "Prihlásiť sa znova",
       "signing_out": "Odhlasuje sa…",
       "report": "Nahlásiť tento problém",
-      "contact_support": "Kontaktovať podporu"
+      "contact_support": "Kontaktovať podporu",
+      "go_back": "Späť"
     },
     "org_not_found": {
       "title": "Zadajte svoju organizáciu",
@@ -23806,6 +24539,16 @@
       "placeholder": "vasa-organizacia",
       "redirecting": "Presmerováva sa...",
       "help": "Nepoznáte názov svojej organizácie? Kontaktujte svojho správcu."
+    },
+    "feedback": {
+      "title": "Povedzte nám, čo sa stalo",
+      "subtitle": "Vaše hlásenie pôjde priamo nášmu tímu, aby sme chybu opravili.",
+      "question": "Čo ste robili, keď sa to stalo?",
+      "send": "Odoslať hlásenie"
+    },
+    "not_found_page": {
+      "title": "Táto stránka neexistuje",
+      "description": "Odkaz môže byť nefunkčný alebo stránka bola presunutá či odstránená. Skontrolujte, či v adrese nie sú preklepy, alebo pokračujte zo známeho miesta."
     }
   },
   "modal": {
@@ -23813,7 +24556,8 @@
     "close_dialog": "Zavrieť dialóg"
   },
   "org": {
-    "inactive": "Táto organizácia už nie je aktívna"
+    "inactive": "Táto organizácia už nie je aktívna",
+    "inactive_description": "Pracovný priestor bol deaktivovaný. Ak si myslíte, že ide o omyl, kontaktujte vlastníka organizácie alebo náš tím podpory."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -25351,6 +26095,74 @@
       "watch_at": "Pozrieť od {{time}}",
       "open_page": "Otvoriť stranu {{page}}",
       "open": "Otvoriť"
+    },
+    "today": "Dnes",
+    "clear_options": {
+      "today": "Dnes",
+      "minutes_30": "30 minút",
+      "hour_1": "1 hodinu",
+      "hours_4": "4 hodiny",
+      "never": "Nevymazávať"
+    },
+    "yesterday": "Včera",
+    "this_message": "táto správa",
+    "send_failed": "Nepodarilo sa odoslať",
+    "edit_failed": "Nepodarilo sa upraviť",
+    "delete_failed": "Nepodarilo sa odstrániť",
+    "reminder_failed": "Pripomienku sa nepodarilo nastaviť",
+    "agent_no_answer": "Agent nedokázal odpovedať.",
+    "close_named": "Zavrieť {{title}}",
+    "someone_shared": "{{who}} zdieľa {{name}}",
+    "unread_label_one": "{{title}}, {{count}} neprečítaná",
+    "unread_label_few": "{{title}}, {{count}} neprečítané",
+    "unread_label_many": "{{title}}, {{count}} neprečítanej",
+    "unread_label_other": "{{title}}, {{count}} neprečítaných",
+    "status_presets": {
+      "studying": "Študujem",
+      "lunch": "Obed",
+      "focusing": "Sústredím sa",
+      "sick": "Choroba",
+      "vacation": "Dovolenka"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Automaticky",
+        "hint": "Online, kým sú Správy otvorené"
+      },
+      "away": {
+        "label": "Preč",
+        "hint": "Zobrazí vás ako neprítomného"
+      },
+      "dnd": {
+        "label": "Nerušiť",
+        "hint": "Bez zvukov a upozornení na ploche"
+      },
+      "invisible": {
+        "label": "Neviditeľný",
+        "hint": "Pre všetkých budete offline"
+      }
+    },
+    "presence": {
+      "away": "Preč",
+      "dnd": "Nerušiť",
+      "online": "Online",
+      "last_seen": "Naposledy videný {{when}}"
+    },
+    "email_modes": {
+      "all": "Všetky správy",
+      "direct": "Priame a zmienky",
+      "off": "Vypnuté"
+    },
+    "blocks": {
+      "quiz": "Kvíz",
+      "flashcards": "Kartičky",
+      "steps": "Kroky",
+      "course": "Kurz",
+      "chart": "Graf",
+      "mindmap": "Myšlienková mapa",
+      "timeline": "Časová os",
+      "exercise": "Cvičenie",
+      "reminder": "Pripomienka nastavená"
     }
   },
   "oauth_approve": {
@@ -25398,7 +26210,13 @@
     "signed_in_as": "Prihlásený ako {{user}}",
     "the_org": "organizácia",
     "title": "{{client}} sa chce pripojiť k LearnHouse",
-    "unverified": "LearnHouse túto aplikáciu neoveril. Pokračujte, len ak ste toto pripojenie spustili sami."
+    "unverified": "LearnHouse túto aplikáciu neoveril. Pokračujte, len ak ste toto pripojenie spustili sami.",
+    "pick_orgs": "Organizácie",
+    "pick_orgs_hint": "Vyberte jednu alebo viac. Aplikácia môže pracovať len vo vybraných.",
+    "all_orgs": "Všetky organizácie",
+    "all_orgs_body": "Každá organizácia, do ktorej patríte, vrátane tých, do ktorých vstúpite neskôr.",
+    "limits_many": "Aplikácia koná vo vašom mene vo vybraných organizáciách a v žiadnej z nich nikdy nemôže robiť viac, než dovoľuje vaša rola. Pred odstránením čohokoľvek sa vás vždy najprv opýta.",
+    "access_admin_only": "Platí len tam, kde ste správcom: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "Nástenky sú zdieľané tabule, kde ľudia plánujú, kreslia a pracujú spolu naživo. Verejné nástenky sa zobrazia tu.",
@@ -25568,7 +26386,32 @@
       "funnel": "{{shown}} videlo · {{answered}} odpovedalo",
       "step": "Krok",
       "tab_overview": "Prehľad",
-      "tab_steps": "Analytika krokov"
+      "tab_steps": "Analytika krokov",
+      "tab_loop": "Slučka",
+      "loop": {
+        "empty_title": "Zatiaľ žiadne kolá v slučke",
+        "empty_desc": "Keď študenti dokončia kolo v slučke, uvidíte, ako ďaleko sa dostanú a ako sa im darí na jednotlivých úrovniach.",
+        "runs": "Kolá",
+        "avg_answered": "Odpovedí na kolo",
+        "ai_accuracy": "Správne AI otázky",
+        "best_run": "Najviac správnych v kole",
+        "best_streak": "Najlepšia séria",
+        "ai_answered": "Zodpovedané AI otázky",
+        "level": "Úroveň",
+        "level_n": "Úroveň {{level}}",
+        "level_accuracy": "Na prvý pokus",
+        "ended_here": "Skončili tu",
+        "level_funnel": "Správne na tejto úrovni: {{correct}} z {{answered}}",
+        "by_type": "Podľa typu otázky",
+        "answered_n_one": "{{count}} odpoveď",
+        "answered_n_few": "{{count}} odpovede",
+        "answered_n_many": "{{count}} odpovede",
+        "answered_n_other": "{{count}} odpovedí",
+        "batches_one": "{{count}} AI sada · približne {{credits}} kreditov",
+        "batches_few": "{{count}} AI sady · približne {{credits}} kreditov",
+        "batches_many": "{{count}} AI sady · približne {{credits}} kreditov",
+        "batches_other": "{{count}} AI sád · približne {{credits}} kreditov"
+      }
     },
     "badge_rules": {
       "days": "dní",
@@ -26238,7 +27081,21 @@
       "summary_timed_many": "Výzva na {{count}} min",
       "summary_timed_other": "Výzva na {{count}} min",
       "title": "Hra",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Režim slučky",
+      "loop_per": "za 3 otázky",
+      "loop_desc": "Po poslednom kroku AI píše nové otázky, kým študent kolo neukončí. Započítavajú sa do skóre.",
+      "loop_focus": "Zameranie",
+      "loop_focus_placeholder": "Čoho sa majú týkať nové otázky? Ak pole necháte prázdne, budú vychádzať z Play.",
+      "loop_start_level": "Počiatočná úroveň",
+      "loop_level_hint": "Zvýši sa po 3 správnych odpovediach za sebou, zníži sa po 2 chybách.",
+      "loop_level_1": "1 · Veľmi ľahké",
+      "loop_level_2": "2 · Ľahké",
+      "loop_level_3": "3 · Stredné",
+      "loop_level_4": "4 · Ťažké",
+      "loop_level_5": "5 · Veľmi ťažké",
+      "loop_max": "Max. počet AI otázok v kole",
+      "summary_loop": "Slučka"
     },
     "generate": {
       "add_steps_one": "Pridať {{count}} krok",
@@ -26689,7 +27546,33 @@
       "word_count_other": "{{count}} / {{min}} slov",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "Vaša odpoveď"
+      "your_answer": "Vaša odpoveď",
+      "loop": {
+        "level": "Úroveň {{level}} z {{max}}",
+        "level_short": "Úr. {{level}}",
+        "level_up": "Nová úroveň! Teraz ste na úrovni {{level}}",
+        "answered": "Správne: {{correct}} z {{answered}} zodpovedaných",
+        "end_run": "Ukončiť kolo",
+        "writing": "Píšu sa nové otázky…",
+        "checking": "Overuje sa…",
+        "check_failed": "Odpoveď sa nepodarilo overiť. Skúste to znova.",
+        "gate_title": "Režim slučky",
+        "gate_desc": "Odtiaľto AI píše nové otázky, kým študent kolo neukončí. Vyskúšajte si jednu sadu a pozrite sa, čo dostanú študenti.",
+        "gate_try": "Vyskúšať otázky zo slučky",
+        "per_batch": "za 3 otázky",
+        "complete_title": "Kolo dokončené",
+        "complete_desc": "Takto dopadlo vaše kolo.",
+        "correct": "Správne",
+        "level_reached": "Dosiahnutá úroveň",
+        "personal_best": "Osobný rekord",
+        "new_best": "Nový osobný rekord!",
+        "no_more": "Momentálne nie sú ďalšie nové otázky.",
+        "needs_sign_in": "Prihláste sa a pokračujte s novými AI otázkami.",
+        "sign_in": "Prihlásiť sa",
+        "cover_endless": "Bez konca",
+        "cover_pace": "Vlastné tempo",
+        "cover_xp": "10 XP za odpoveď"
+      }
     },
     "pools": {
       "add_selected_one": "Pridať {{count}} vybraný krok",
@@ -27009,7 +27892,7 @@
     "slug": {
       "title": "URL stránky",
       "subtitle": "Krátka, čitateľná adresa s vašimi hlavnými kľúčovými slovami. Staré adresy fungujú naďalej: trvalo presmerujú sem.",
-      "label": "URL slug",
+      "label": "Slug v URL",
       "regenerate": "Vygenerovať z názvu",
       "save": "Uložiť URL",
       "saved": "URL aktualizovaná. Predchádzajúca adresa teraz presmerúva sem.",
@@ -27412,7 +28295,7 @@
       "media_indexing": "Indexovanie médií (Opýtať sa AI)",
       "plays_generation": "Generovanie Plays",
       "plays_step": "Krok AI v Plays (študenti)",
-      "plays_copilot": "Plays copilot",
+      "plays_copilot": "Kopilot pre Plays",
       "mcp_tools": "Nástroje AI cez MCP",
       "rag_indexing": "Indexovanie obsahu (Opýtať sa AI)",
       "landing_generation": "Generovanie úvodnej stránky",
@@ -28685,7 +29568,7 @@
     },
     "scim": {
       "tab": "Provisioning",
-      "page_title": "Provisioning (SCIM)",
+      "page_title": "Správa účtov (SCIM)",
       "page_subtitle": "Automaticky vytvárajte, aktualizujte a deaktivujte členov z vášho poskytovateľa identity alebo HR systému",
       "title": "Automatický provisioning",
       "description": "Váš poskytovateľ identity pridáva ľudí po ich priradení, aktualizuje ich profil a manažéra a odoberá prístup, keď odídu.",
@@ -28760,7 +29643,7 @@
           "base_url": "Základná URL konektora SCIM",
           "unique_id": "Jedinečný identifikátor používateľov",
           "auth_mode": "Režim overenia",
-          "tenant_url": "Tenant URL",
+          "tenant_url": "URL tenanta",
           "matching": "Párovací atribút"
         },
         "okta": {
@@ -29100,7 +29983,9 @@
       "subscribe_success": "Ďakujeme za prihlásenie na odber!",
       "view": "Zobraziť",
       "placeholder_newsletter_form": "Prihlásenia sa ukladajú do správ z formulárov. Vyberte newsletter na karte Obsah, aby sa posielali tam.",
-      "sign_in": "Prihlásiť sa"
+      "sign_in": "Prihlásiť sa",
+      "email": "E-mail",
+      "send": "Odoslať"
     },
     "review": {
       "atlas_changed": "Atlas upravil tento koncept ({{count}} zmena)",
@@ -31484,7 +32369,11 @@
     "copied": "Skopírované",
     "delete_question": "Odstrániť túto poznámku?",
     "just_saved": "Práve teraz",
-    "new_label": "Nová"
+    "new_label": "Nová",
+    "count_few": "{{count}} poznámky",
+    "count_many": "{{count}} poznámky",
+    "word_count_few": "{{count}} slová",
+    "word_count_many": "{{count}} slova"
   },
   "activity_session": {
     "locked": {
@@ -32939,7 +33828,15 @@
         "admin_seats_one": "Miesta pre adminov: {{formatted}}",
         "admin_seats_other": "Miesta pre adminov: {{formatted}}",
         "ai_credits_one": "AI kredity: {{formatted}}",
-        "ai_credits_other": "AI kredity: {{formatted}}"
+        "ai_credits_other": "AI kredity: {{formatted}}",
+        "courses_few": "{{formatted}} kurzy",
+        "courses_many": "{{formatted}} kurzu",
+        "members_few": "{{formatted}} členovia",
+        "members_many": "{{formatted}} člena",
+        "admin_seats_few": "{{formatted}} miesta pre správcov",
+        "admin_seats_many": "{{formatted}} miesta pre správcov",
+        "ai_credits_few": "{{formatted}} AI kredity",
+        "ai_credits_many": "{{formatted}} AI kreditu"
       },
       "compare": "Porovnať plány",
       "your_trial": "Vaša skúšobná verzia",
@@ -32983,7 +33880,17 @@
       "sent_toast_other": "Odoslané pozvánky: {{count}}",
       "invite_only_create": "Vaša škola je len na pozvanie. Vytvorte odkaz na pripojenie, aby sa ľudia mohli zaregistrovať.",
       "create_link": "Vytvoriť odkaz na pripojenie",
-      "invite_only_hint": "Tento odkaz obsahuje kód na pripojenie: zaregistrovať sa môže ktokoľvek, kto ho má."
+      "invite_only_hint": "Tento odkaz obsahuje kód na pripojenie: zaregistrovať sa môže ktokoľvek, kto ho má.",
+      "count_few": "{{count}} e-maily",
+      "count_many": "{{count}} e-mailu",
+      "send_few": "Odoslať {{count}} pozvánky",
+      "send_many": "Odoslať {{count}} pozvánky",
+      "csv_found_few": "Našli sa {{count}} adresy",
+      "csv_found_many": "Našlo sa {{count}} adresy",
+      "import_few": "Pozvať {{count}} študentov",
+      "import_many": "Pozvať {{count}} študenta",
+      "sent_toast_few": "Odoslané {{count}} pozvánky",
+      "sent_toast_many": "Odoslanej {{count}} pozvánky"
     },
     "invites": {
       "title": "Pozvánky",
@@ -33023,7 +33930,9 @@
       "danger_zone_hint": "Radšej v paneli?",
       "danger_zone": "Otvoriť nebezpečnú zónu",
       "poc_left_one": "POC · zostáva dní: {{count}}",
-      "poc_left_other": "POC · zostáva dní: {{count}}"
+      "poc_left_other": "POC · zostáva dní: {{count}}",
+      "poc_left_few": "POC · zostávajú {{count}} dni",
+      "poc_left_many": "POC · zostáva {{count}} dňa"
     },
     "funnel": {
       "title": "Lievik onboardingu",
@@ -33045,7 +33954,9 @@
         "checkout_started": "Začali platbu"
       },
       "desc_one": "Účty za posledné dni ({{count}}) a kam sa dostali",
-      "desc_other": "Účty za posledné dni ({{count}}) a kam sa dostali"
+      "desc_other": "Účty za posledné dni ({{count}}) a kam sa dostali",
+      "desc_few": "Účty vytvorené za posledné {{count}} dni a kam sa dostali",
+      "desc_many": "Účty vytvorené za posledného {{count}} dňa a kam sa dostali"
     },
     "first_course": {
       "title": "Vytvorte svoj prvý kurz",
@@ -33988,7 +34899,46 @@
       "no_statements": "Zatiaľ žiadne výroky",
       "no_statements_hint": "Výroky sa tu zobrazia, keď študenti pracujú, balíky hlásia a iné systémy ich posielajú.",
       "voided": "Zneplatnené",
-      "load_more": "Načítať viac"
+      "load_more": "Načítať viac",
+      "retention_days_few": "{{count}} dni",
+      "retention_days_many": "{{count}} dňa",
+      "events_title_few": "Zaznamenané {{count}} udalosti",
+      "events_title_many": "Zaznamenanej {{count}} udalosti",
+      "failed_count_few": "{{count}} zlyhali",
+      "failed_count_many": "{{count}} zlyhalo",
+      "pending_count_few": "{{count}} čakajú",
+      "pending_count_many": "{{count}} čaká",
+      "sent_few": "Odoslané {{count}} výroky",
+      "sent_many": "Odoslaného {{count}} výroku",
+      "retry_queued_few": "{{count}} výroky znova zaradené do frontu",
+      "retry_queued_many": "{{count}} výroku znova zaradeného do frontu"
     }
+  },
+  "rich_text": {
+    "code": "Kód",
+    "link": "Odkaz",
+    "math": "Matematika (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "Emoji",
+    "search": "Hľadať emoji",
+    "none": "Nenašlo sa žiadne emoji",
+    "tone": "Odtieň pleti",
+    "remove": "Odstrániť emoji",
+    "recent": "Nedávne",
+    "people": "Smajlíky a ľudia",
+    "nature": "Príroda",
+    "foods": "Jedlo",
+    "activity": "Aktivity",
+    "places": "Cestovanie",
+    "objects": "Predmety",
+    "symbols": "Symboly",
+    "flags": "Vlajky"
+  },
+  "file_validation": {
+    "none": "Nie je vybraný žiadny súbor",
+    "svg": "Súbory SVG nie sú z bezpečnostných dôvodov povolené",
+    "type": "Neplatný typ súboru: {{type}}. Povolené typy: {{allowed}}",
+    "size": "Súbor je príliš veľký ({{size}} MB). Maximálna veľkosť: {{max}} MB"
   }
 }

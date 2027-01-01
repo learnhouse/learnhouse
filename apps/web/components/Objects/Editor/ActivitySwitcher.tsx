@@ -140,9 +140,7 @@ export default function ActivitySwitcher({
     }
     event.preventDefault()
     if (isDirty) {
-      const proceed = window.confirm(
-        'You have unsaved changes. Save before switching activities?\n\nOK = Save and switch\nCancel = Stay on this activity'
-      )
+      const proceed = window.confirm(t('editor.activity_switcher.confirm_unsaved'))
       if (!proceed) return
       try {
         await onSave?.()

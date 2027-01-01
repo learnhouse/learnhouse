@@ -352,7 +352,7 @@ export default function Thread({
         const without = list.filter((m) => m.id !== id && m.id !== res.message.id)
         return [...without, res.message].sort(messageOrder)
       })
-      if (res.agent_errors.length) setNotice(res.agent_errors.map((e) => (typeof e.detail === 'string' ? e.detail : (e.detail as any)?.message || 'The agent couldn’t answer.')).join(' · '))
+      if (res.agent_errors.length) setNotice(res.agent_errors.map((e) => (typeof e.detail === 'string' ? e.detail : (e.detail as any)?.message || t('messaging.agent_no_answer'))).join(' · '))
     } catch (e: any) {
       setMessages((list) => list.map((m) => (m.id === id ? { ...m, _local: 'failed', _error: e?.message } : m)))
     }
@@ -398,7 +398,7 @@ export default function Thread({
       const updated = await editMessage(m.message_uuid, content, token)
       setMessages((list) => list.map((x) => (x.id === m.id ? updated : x)))
     } catch (e: any) {
-      setNotice(e?.message || 'Could not edit')
+      setNotice(e?.message || t('messaging.edit_failed'))
       qc.invalidateQueries({ queryKey: messagingKeys.messages(uuid) })
     }
   }
@@ -409,7 +409,7 @@ export default function Thread({
     try {
       await deleteMessage(m.message_uuid, token)
     } catch (e: any) {
-      setNotice(e?.message || 'Could not delete')
+      setNotice(e?.message || t('messaging.delete_failed'))
       qc.invalidateQueries({ queryKey: messagingKeys.messages(uuid) })
     }
   }

@@ -76,6 +76,16 @@ class TestSupportedUILanguages:
         # Regression: sk must be selectable as an org UI language.
         assert "sk" in SUPPORTED_UI_LANGUAGES
 
+    def test_ui_languages_match_the_course_languages(self):
+        from src.services.courses.translations.locales import UI_LOCALES
+
+        assert set(SUPPORTED_UI_LANGUAGES) == set(UI_LOCALES)
+
+    def test_every_email_is_translated_in_every_language(self):
+        english = set(EMAIL_TRANSLATIONS["en"])
+        for code in SUPPORTED_LANGUAGES:
+            assert english - set(EMAIL_TRANSLATIONS[code]) == set(), code
+
     def test_ui_only_languages_fall_back_to_english_email(self):
         # A UI language without an email bundle must not break email sending.
         for code in SUPPORTED_UI_LANGUAGES:

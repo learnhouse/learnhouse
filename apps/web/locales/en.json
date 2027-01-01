@@ -513,7 +513,11 @@
       "podcast": "You do not have permission to view this podcast."
     },
     "more_actions": "More actions",
-    "resize_panel": "Resize panel"
+    "resize_panel": "Resize panel",
+    "swedish": "Swedish",
+    "danish": "Danish",
+    "finnish": "Finnish",
+    "catalan": "Catalan"
   },
   "banner": {
     "viewing_as_guest": "You're viewing {{name}} as a guest.",
@@ -846,7 +850,10 @@
     "set_new_password": "Set a new password",
     "invited_by_email_cta": "Invited by email? Sign up with that address",
     "use_invite_code_instead": "Have an invite code instead?",
-    "password_reset_done": "Your password has been changed."
+    "password_reset_done": "Your password has been changed.",
+    "too_many_requests": "Too many requests. Please wait a moment before trying again.",
+    "magic_link_sent": "If that account exists, a login link is on its way.",
+    "server_unreachable": "Could not reach the server. Please try again."
   },
   "validation": {
     "required": "Required",
@@ -1282,7 +1289,10 @@
         "chip_marketing": "Marketing",
         "chip_language": "Language",
         "chip_business": "Business",
-        "chip_design": "Design"
+        "chip_design": "Design",
+        "new_chapter": "New chapter",
+        "activity_number": "Activity {{number}}",
+        "new_activity": "New activity"
       },
       "generated_image_failed": "Failed to load the generated image"
     },
@@ -1354,7 +1364,9 @@
         "own_window": "This activity opens in its own window.",
         "open": "Open activity"
       }
-    }
+    },
+    "contributor_application_message": "I would like to contribute to this course.",
+    "share_text": "Check out this course: {{name}}"
   },
   "communities": {
     "title": "Communities",
@@ -1825,7 +1837,10 @@
       },
       "open_full_page": "Open full page",
       "newer_discussions": "Newer discussions"
-    }
+    },
+    "reaction_failed": "Failed to react to this discussion.",
+    "reaction_names_more_one": "{{names}} and {{count}} more",
+    "reaction_names_more_other": "{{names}} and {{count}} more"
   },
   "boards": {
     "boards": "Boards",
@@ -3745,7 +3760,9 @@
       "points_one": "{{count}} point",
       "points_other": "{{count}} points",
       "panel": "Preview of {{name}}",
-      "reload": "Reload"
+      "reload": "Reload",
+      "live_replay": "Live session replay (open to watch)",
+      "live_session": "Live session (open to see the schedule)"
     },
     "embed_activity": {
       "invalid_url": "Enter a valid http:// or https:// URL",
@@ -4455,7 +4472,8 @@
       "saved": "Thumbnail saved",
       "removed": "Thumbnail removed",
       "failed": "Couldn’t save the thumbnail"
-    }
+    },
+    "share_text": "Check out this activity: {{name}}"
   },
   "embed": {
     "not_supported_title": "This activity is not supported",
@@ -4553,7 +4571,8 @@
     "awaiting_grade_body": "Your work is with your teacher. Your score will show here once it's graded.",
     "tasks_count_one": "{{count}} task",
     "tasks_count_other": "{{count}} tasks",
-    "not_available": "This assignment is not available."
+    "not_available": "This assignment is not available.",
+    "task_number": "Task {{number}}"
   },
   "certificate": {
     "certificate": "Certificate",
@@ -5415,7 +5434,8 @@
           "not_enabled": "Not enabled",
           "not_enabled_hint": "Protect your account by also requiring a one-time code from your authenticator app when you sign in.",
           "enable": "Enable"
-        }
+        },
+        "update_failed": "Failed to update password. Please try again."
       }
     },
     "sign_out": "Sign out",
@@ -5495,7 +5515,8 @@
       "sections": "Profile sections",
       "share": "Share",
       "view_profile": "View profile",
-      "your_learning": "Your learning"
+      "your_learning": "Your learning",
+      "load_error": "Could not load this profile. The user may not exist, or you may not have permission to view it."
     }
   },
   "roles": {
@@ -10848,7 +10869,10 @@
             "hidden_test": "Hidden test (run when your work is graded)",
             "no_test_cases": "No test cases defined",
             "hidden_from_students": "Hidden from students",
-            "visible_to_students": "Visible to students"
+            "visible_to_students": "Visible to students",
+            "test_number": "Test {{number}}",
+            "hidden_count_one": "{{count}} hidden test",
+            "hidden_count_other": "{{count}} hidden tests"
           }
         },
         "generate_ai": "Generate tasks with AI",
@@ -14100,7 +14124,16 @@
         "community_label": "Community",
         "menu_label": "Personalize"
       },
-      "your_groups": "Your user groups"
+      "your_groups": "Your user groups",
+      "summary": {
+        "everyone": "Everyone",
+        "no_one": "No one",
+        "except": "Everyone except: {{rules}}",
+        "and": "and",
+        "or": "or",
+        "not": "not ({{rules}})",
+        "between": "{{field}} between {{from}} and {{to}}"
+      }
     },
     "templates": {
       "delete": "Delete",
@@ -14448,7 +14481,8 @@
     },
     "activity_switcher": {
       "scroll_left": "Scroll left",
-      "scroll_right": "Scroll right"
+      "scroll_right": "Scroll right",
+      "confirm_unsaved": "You have unsaved changes. Save before switching activities?\n\nOK = Save and switch\nCancel = Stay on this activity"
     },
     "file_upload": {
       "no_preview": "No file available for preview."
@@ -14465,7 +14499,9 @@
       "tool_ContinueWriting": "Continue writing",
       "tool_MakeLonger": "Make longer",
       "tool_GenerateQuiz": "Generate quiz",
-      "tool_Translate": "Translate"
+      "tool_Translate": "Translate",
+      "continue_hint": "Place your cursor at the end of a sentence to continue writing",
+      "longer_hint": "Select text to make longer"
     },
     "unsaved_changes_warning": "You have unsaved changes. Leave without saving?",
     "comments": {
@@ -14761,7 +14797,18 @@
         "space": "Space"
       },
       "badge": {
-        "presets": "Presets"
+        "presets": "Presets",
+        "preset_names": {
+          "key_concept": "Key Concept",
+          "example": "Example",
+          "deep_dive": "Deep Dive",
+          "important_note": "Important Note",
+          "remember_this": "Remember This",
+          "exercise": "Exercise",
+          "learning_objective": "Learning Objective",
+          "further_reading": "Further Reading",
+          "discussion_topic": "Discussion Topic"
+        }
       },
       "button": {
         "emoji": "Emoji",
@@ -15059,7 +15106,8 @@
         "time_up": "Time’s up",
         "time_up_hint": "Your last results stay below. Reload the page to try again.",
         "visible": "Visible",
-        "your_code": "Your code"
+        "your_code": "Your code",
+        "my_test_number": "My test {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Browsers block this frame: it is served over http:// on a secure (https://) lesson. Use the https:// address of your H5P host.",
@@ -16664,6 +16712,73 @@
         "guiding_optional": "optional",
         "answer_key": "Answer key"
       }
+    },
+    "starter_templates": {
+      "friend": "friend",
+      "welcome": {
+        "name": "Personal welcome",
+        "description": "Greets each learner by name with their progress",
+        "text": "Welcome back, <name/>! You are <percent/>% through <course/>.",
+        "name_fallback": "there"
+      },
+      "drip": {
+        "name": "Unlock after a week",
+        "description": "Released 7 days after enrolling, with a note until then",
+        "label": "After a week",
+        "text": "One week in: here is your next challenge.",
+        "hidden_message": "This unlocks after your first week."
+      },
+      "ab": {
+        "name": "A/B test",
+        "description": "Two versions, each shown to a stable half of learners",
+        "label_a": "Version A",
+        "label_b": "Version B",
+        "text_a": "Version A: half of learners see this.",
+        "text_b": "Version B: the other half see this."
+      },
+      "nudge": {
+        "name": "Keep going",
+        "description": "Encourages learners who are not halfway yet",
+        "label": "Under halfway",
+        "text": "You have <remaining/> activities left. Keep going, <name/>!"
+      },
+      "complete": {
+        "name": "Course complete",
+        "description": "Congratulates learners who finished the course",
+        "label": "Finished",
+        "text": "Congratulations <name/>, you finished <course/>!"
+      },
+      "certified": {
+        "name": "Certificate earned",
+        "description": "Thanks learners who earned the certificate, with the date",
+        "label": "Certified",
+        "text": "Well done <name/>, you earned your certificate on <date/>.",
+        "hidden_message": "Finish the course to earn your certificate."
+      },
+      "assignments": {
+        "name": "Assignment check-in",
+        "description": "Reminds learners how many assignments are left",
+        "label": "Assignments left",
+        "text": "You submitted <submitted/> of <total/> assignments. Average grade: <grade/>.",
+        "no_grade": "none yet"
+      },
+      "community": {
+        "name": "Join the conversation",
+        "description": "Invites learners who have not posted in the community yet",
+        "label": "No community posts yet",
+        "text": "Questions are welcome: start a discussion in the community, <name/>."
+      },
+      "visitors": {
+        "name": "Sign-in prompt",
+        "description": "Only shown to people browsing without an account",
+        "label": "Signed-out visitors",
+        "text": "Sign in to save your progress and unlock every lesson."
+      },
+      "buddy": {
+        "name": "Buddy introduction",
+        "description": "A fill-in field: you type the buddy name when inserting",
+        "text": "Your buddy this week is <buddy/>. Say hi in the team channel!"
+      }
     }
   },
   "analytics": {
@@ -17731,7 +17846,11 @@
       "upload_failed_status": "Upload failed: {{status}}",
       "suggestion_failed_status": "Suggestion failed: {{status}}",
       "creation_failed_status": "Creation failed: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} file skipped:",
+    "files_skipped_other": "{{count}} files skipped:",
+    "file_too_large": "{{name}}: exceeds {{max}} GB limit",
+    "total_too_large": "{{name}}: would exceed {{max}} GB total limit"
   },
   "onboarding": {
     "getting_started": "Getting Started",
@@ -18071,7 +18190,8 @@
       "toast_add_error": "Could not add user group",
       "toast_remove_error": "Could not remove user group",
       "trigger_paid_title": "Access: buyers only",
-      "trigger_free_preview_title": "Access: free preview"
+      "trigger_free_preview_title": "Access: free preview",
+      "access_for": "Access for {{name}}"
     },
     "accessDenied": "Unable to access this course",
     "backToCourses": "Back to Courses",
@@ -21505,7 +21625,9 @@
         "days_since_admin_last_login": "Days since any admin last signed in. When no admin ever signed in again after signing up, counts from the newest admin account or the org's creation, whichever is later.",
         "spam_score": "How likely the org is a spam, fake or unused signup; higher is more likely. Spam signals add points, real usage (paid plan, payments, published course, custom domain, members, recent activity) takes them off. Low under 50, medium 50-79, high 80+.",
         "spam_score_level": "Low: spam score under 50. Medium: 50-79. High: 80 or more."
-      }
+      },
+      "run_in_progress": "This run is still going in the background. Results show up here when it finishes.",
+      "results_capped_n": "Only the first {{max}} results are kept per run."
     },
     "team": {
       "title": "Team",
@@ -23444,7 +23566,8 @@
       "log_back_in": "Log back in",
       "signing_out": "Signing out…",
       "report": "Report this problem",
-      "contact_support": "Contact support"
+      "contact_support": "Contact support",
+      "go_back": "Go back"
     },
     "org_not_found": {
       "title": "Enter Your Organization",
@@ -23452,6 +23575,16 @@
       "placeholder": "your-organization",
       "redirecting": "Redirecting...",
       "help": "Don't know your organization name? Contact your administrator."
+    },
+    "feedback": {
+      "title": "Tell us what happened",
+      "subtitle": "Your report goes straight to our team so we can fix it.",
+      "question": "What were you doing when this happened?",
+      "send": "Send report"
+    },
+    "not_found_page": {
+      "title": "This page doesn't exist",
+      "description": "The link may be broken, or the page was moved or deleted. Check the address for typos, or pick up from somewhere familiar."
     }
   },
   "modal": {
@@ -23459,7 +23592,8 @@
     "close_dialog": "Close dialog"
   },
   "org": {
-    "inactive": "This organization is no longer active"
+    "inactive": "This organization is no longer active",
+    "inactive_description": "The workspace has been deactivated. If you believe this is a mistake, contact the organization's owner or our support team."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -26401,7 +26535,73 @@
     "will_reply": "{{name}} will reply",
     "writing": "Writing…",
     "you": "You",
-    "you_lower": "you"
+    "you_lower": "you",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "this_message": "this message",
+    "send_failed": "Could not send",
+    "edit_failed": "Could not edit",
+    "delete_failed": "Could not delete",
+    "reminder_failed": "Could not set the reminder",
+    "agent_no_answer": "The agent couldn’t answer.",
+    "close_named": "Close {{title}}",
+    "someone_shared": "{{who}} shared {{name}}",
+    "unread_label_one": "{{title}}, {{count}} unread",
+    "unread_label_other": "{{title}}, {{count}} unread",
+    "status_presets": {
+      "studying": "Studying",
+      "lunch": "Lunch",
+      "focusing": "Focusing",
+      "sick": "Out sick",
+      "vacation": "Vacation"
+    },
+    "clear_options": {
+      "minutes_30": "30 minutes",
+      "hour_1": "1 hour",
+      "hours_4": "4 hours",
+      "today": "Today",
+      "never": "Don't clear"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Automatic",
+        "hint": "Online while Messages is open"
+      },
+      "away": {
+        "label": "Away",
+        "hint": "Shows you as away"
+      },
+      "dnd": {
+        "label": "Do not disturb",
+        "hint": "No sounds or desktop alerts"
+      },
+      "invisible": {
+        "label": "Invisible",
+        "hint": "Appear offline to everyone"
+      }
+    },
+    "email_modes": {
+      "all": "All messages",
+      "direct": "Direct & mentions",
+      "off": "Off"
+    },
+    "presence": {
+      "online": "Online",
+      "away": "Away",
+      "dnd": "Do not disturb",
+      "last_seen": "Last seen {{when}}"
+    },
+    "blocks": {
+      "quiz": "Quiz",
+      "flashcards": "Flashcards",
+      "steps": "Steps",
+      "course": "Course",
+      "chart": "Chart",
+      "mindmap": "Mind map",
+      "timeline": "Timeline",
+      "exercise": "Exercise",
+      "reminder": "Reminder set"
+    }
   },
   "public_plays": {
     "catalog": {
@@ -29935,7 +30135,9 @@
       "subscribe_success": "Thanks for subscribing!",
       "view": "View",
       "placeholder_newsletter_form": "Signups are kept in Form messages. Pick a newsletter in the Content tab to send them there instead.",
-      "sign_in": "Sign in"
+      "sign_in": "Sign in",
+      "email": "Email",
+      "send": "Send"
     },
     "review": {
       "atlas_changed": "Atlas edited this draft ({{count}} change)",
@@ -33127,5 +33329,11 @@
     "objects": "Objects",
     "symbols": "Symbols",
     "flags": "Flags"
+  },
+  "file_validation": {
+    "none": "No file selected",
+    "svg": "SVG files are not allowed for security reasons",
+    "type": "Invalid file type: {{type}}. Allowed types: {{allowed}}",
+    "size": "File too large ({{size}} MB). Maximum size: {{max}} MB"
   }
 }

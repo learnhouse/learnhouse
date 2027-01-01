@@ -35,7 +35,7 @@ function ActivityShareDropdown({
   const [embedCopied, setEmbedCopied] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const shareText = `Check out this activity: ${activityName}`
+  const shareText = t('activities.share_text', { name: activityName })
   const encodedUrl = encodeURIComponent(activityUrl)
   const encodedText = encodeURIComponent(shareText)
 

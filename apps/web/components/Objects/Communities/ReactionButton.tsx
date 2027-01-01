@@ -71,7 +71,7 @@ export function ReactionButton({ discussionUuid, compact = false }: ReactionButt
       const message =
         (error?.detail && typeof error.detail === 'object' && error.detail.message) ||
         error?.message ||
-        'Failed to react to this discussion.'
+        t('communities.reaction_failed')
       toast.error(message)
     } finally {
       setIsLoading(false)
@@ -85,7 +85,7 @@ export function ReactionButton({ discussionUuid, compact = false }: ReactionButt
       return users.map(u => u.first_name || u.username).join(', ')
     }
     const firstThree = users.slice(0, 3).map(u => u.first_name || u.username).join(', ')
-    return `${firstThree} and ${users.length - 3} more`
+    return t('communities.reaction_names_more', { names: firstThree, count: users.length - 3 })
   }
 
   return (

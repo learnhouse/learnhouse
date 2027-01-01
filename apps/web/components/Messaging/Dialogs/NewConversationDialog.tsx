@@ -109,7 +109,7 @@ export default function NewConversationDialog({
       onCreated?.(conv)
       onOpenChange(false)
     } catch (e: any) {
-      setError(e?.message || 'Something went wrong')
+      setError(e?.message || t('common.something_went_wrong'))
     } finally {
       setBusy(false)
     }

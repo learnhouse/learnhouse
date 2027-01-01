@@ -482,14 +482,14 @@ export const ToolbarButtons = React.memo(({ editor }: any) => {
       label: t('editor.blocks.badge'),
       icon: <Tag size={15} weight="fill" />,
       color: 'text-pink-600',
-      onSelect: insertBlock({ type: 'badge', content: [{ type: 'text', text: 'Badge' }] })
+      onSelect: insertBlock({ type: 'badge', content: [{ type: 'text', text: t('editor.blocks.badge') }] })
     },
     {
       key: 'button',
       label: t('editor.blocks.button'),
       icon: <CursorClick size={15} weight="fill" />,
       color: 'text-green-600',
-      onSelect: insertBlock({ type: 'button', content: [{ type: 'text', text: 'Button' }] })
+      onSelect: insertBlock({ type: 'button', content: [{ type: 'text', text: t('editor.blocks.button') }] })
     },
     {
       key: 'user',

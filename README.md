@@ -67,7 +67,7 @@ Describe a course and get a full outline with chapters and lessons to edit. Lear
 
 ### 🎓 Everything around the course
 
-Podcasts, certificates on completion, learning paths, communities, collections, custom landing pages, and an interface available in 22 languages.
+Podcasts, certificates on completion, learning paths, communities, collections, custom landing pages, and an interface available in 26 languages.
 
 <p align="center">
   <img src=".github/images/demo/more.webp" alt="A learning path, its certificate, then the podcasts page" width="880" />
@@ -85,7 +85,7 @@ Podcasts, certificates on completion, learning paths, communities, collections, 
 | 💬 **Communities** | Discussion boards for your learners |
 | 👥 **People** | Invites, user groups, roles and permissions |
 | 🎨 **Your brand** | Your logo and colors, a landing page builder and SEO |
-| 🌍 **Languages** | Interface in 22 languages |
+| 🌍 **Languages** | Interface in 26 languages |
 | 🔌 **Integrations** | REST API, API tokens, webhooks and an MCP server |
 
 ## 🏢 Enterprise

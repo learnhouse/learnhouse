@@ -517,7 +517,11 @@
       "podcast": "ليس لديك إذن لعرض هذا البودكاست."
     },
     "more_actions": "إجراءات أخرى",
-    "resize_panel": "تغيير حجم اللوحة"
+    "resize_panel": "تغيير حجم اللوحة",
+    "swedish": "السويدية",
+    "danish": "الدنماركية",
+    "finnish": "الفنلندية",
+    "catalan": "الكتالونية"
   },
   "banner": {
     "viewing_as_guest": "أنت تتصفح {{name}} كضيف.",
@@ -850,7 +854,10 @@
     "set_new_password": "تعيين كلمة مرور جديدة",
     "invited_by_email_cta": "تلقيت دعوة بالبريد الإلكتروني؟ أنشئ حسابًا بذلك العنوان",
     "use_invite_code_instead": "لديك رمز دعوة بدلًا من ذلك؟",
-    "password_reset_done": "تم تغيير كلمة المرور."
+    "password_reset_done": "تم تغيير كلمة المرور.",
+    "too_many_requests": "طلبات كثيرة جداً. يرجى الانتظار قليلاً قبل المحاولة مرة أخرى.",
+    "magic_link_sent": "إذا كان هذا الحساب موجوداً، فرابط تسجيل الدخول في طريقه إليك.",
+    "server_unreachable": "تعذر الوصول إلى الخادم. يرجى المحاولة مرة أخرى."
   },
   "validation": {
     "required": "مطلوب",
@@ -1352,7 +1359,10 @@
         "chip_marketing": "التسويق",
         "chip_language": "اللغات",
         "chip_business": "الأعمال",
-        "chip_design": "التصميم"
+        "chip_design": "التصميم",
+        "new_chapter": "فصل جديد",
+        "activity_number": "النشاط {{number}}",
+        "new_activity": "نشاط جديد"
       },
       "generated_image_failed": "تعذّر تحميل الصورة المُنشأة"
     },
@@ -1432,7 +1442,9 @@
         "own_window": "يُفتح هذا النشاط في نافذته الخاصة.",
         "open": "فتح النشاط"
       }
-    }
+    },
+    "contributor_application_message": "أود المساهمة في هذه الدورة.",
+    "share_text": "اطّلع على هذه الدورة: {{name}}"
   },
   "communities": {
     "title": "المجتمعات",
@@ -1967,7 +1979,14 @@
       "threads_many": "{{count}} موضوعًا",
       "threads_two": "موضوعَين",
       "newer_discussions": "نقاشات أحدث"
-    }
+    },
+    "reaction_failed": "تعذر التفاعل مع هذا النقاش.",
+    "reaction_names_more_other": "{{names}} و{{count}} شخص آخر",
+    "reaction_names_more_zero": "{{names}}",
+    "reaction_names_more_one": "{{names}} وشخص آخر",
+    "reaction_names_more_two": "{{names}} وشخصان آخران",
+    "reaction_names_more_few": "{{names}} و{{count}} أشخاص آخرين",
+    "reaction_names_more_many": "{{names}} و{{count}} شخصاً آخر"
   },
   "boards": {
     "boards": "اللوحات",
@@ -4043,7 +4062,11 @@
       "points_many": "{{count}} نقطة",
       "points_other": "{{count}} نقطة",
       "panel": "معاينة {{name}}",
-      "reload": "إعادة التحميل"
+      "reload": "إعادة التحميل",
+      "live_replay": "تسجيل جلسة مباشرة (افتحه للمشاهدة)",
+      "live_session": "جلسة مباشرة (افتحها لعرض الموعد)",
+      "tasks_zero": "لا توجد مهام",
+      "points_zero": "لا توجد نقاط"
     },
     "embed_activity": {
       "invalid_url": "أدخل رابطًا صالحًا يبدأ بـ http:// أو https://",
@@ -4753,7 +4776,8 @@
       "saved": "تم حفظ الصورة المصغّرة",
       "removed": "تمت إزالة الصورة المصغّرة",
       "failed": "تعذّر حفظ الصورة المصغّرة"
-    }
+    },
+    "share_text": "اطّلع على هذا النشاط: {{name}}"
   },
   "embed": {
     "not_supported_title": "هذا النشاط غير مدعوم",
@@ -4864,7 +4888,8 @@
     "tasks_count_other": "{{count}} مهمة",
     "ai_graded_badge": "تم التقييم بالذكاء الاصطناعي",
     "ai_graded_hint": "قام مساعد المعلّم الذكي بتقييم هذا العمل وفق تعليماته.",
-    "not_available": "هذا الواجب غير متاح."
+    "not_available": "هذا الواجب غير متاح.",
+    "task_number": "المهمة {{number}}"
   },
   "certificate": {
     "certificate": "الشهادة",
@@ -5791,7 +5816,8 @@
           "not_enabled": "غير مفعّل",
           "not_enabled_hint": "احمِ حسابك باشتراط رمز لمرة واحدة من تطبيق المصادقة عند تسجيل الدخول.",
           "enable": "تفعيل"
-        }
+        },
+        "update_failed": "تعذر تحديث كلمة المرور. يرجى المحاولة مرة أخرى."
       }
     },
     "sign_out": "تسجيل الخروج",
@@ -5871,7 +5897,8 @@
       "sections": "أقسام الملف",
       "share": "مشاركة",
       "view_profile": "عرض الملف",
-      "your_learning": "تعلّمك"
+      "your_learning": "تعلّمك",
+      "load_error": "تعذر تحميل هذا الملف الشخصي. قد لا يكون المستخدم موجوداً، أو قد لا تملك صلاحية عرضه."
     }
   },
   "roles": {
@@ -11684,7 +11711,14 @@
             "hidden_test": "اختبار مخفي (يُشغَّل عند تقييم عملك)",
             "no_test_cases": "لم يتم تحديد حالات اختبار",
             "hidden_from_students": "مخفي عن الطلاب",
-            "visible_to_students": "ظاهر للطلاب"
+            "visible_to_students": "ظاهر للطلاب",
+            "test_number": "الاختبار {{number}}",
+            "hidden_count_other": "{{count}} اختبار مخفي",
+            "hidden_count_zero": "لا اختبارات مخفية",
+            "hidden_count_one": "اختبار مخفي واحد",
+            "hidden_count_two": "اختباران مخفيان",
+            "hidden_count_few": "{{count}} اختبارات مخفية",
+            "hidden_count_many": "{{count}} اختباراً مخفياً"
           }
         },
         "generate_ai": "إنشاء مهام باستخدام AI",
@@ -13467,8 +13501,36 @@
           "monthly_last": "شهريًا في آخر يوم الساعة {{time}}",
           "once": "مرة واحدة، {{when}}",
           "weekdays": "أيام العمل الساعة {{time}}",
-          "weekly": "كل {{days}} الساعة {{time}}"
-        }
+          "weekly": "كل {{days}} الساعة {{time}}",
+          "interval_zero": "كل {{count}} ساعة",
+          "interval_two": "كل ساعتين",
+          "interval_few": "كل {{count}} ساعات",
+          "interval_many": "كل {{count}} ساعة"
+        },
+        "changes_made_zero": "لم يُجرَ أي تغيير",
+        "changes_made_two": "أُجري تغييران",
+        "changes_made_few": "أُجريت {{count}} تغييرات",
+        "changes_made_many": "أُجري {{count}} تغييرًا",
+        "credits_zero": "لا توجد أرصدة",
+        "credits_two": "رصيدان",
+        "credits_few": "{{count}} أرصدة",
+        "credits_many": "{{count}} رصيدًا",
+        "limit_zero": "لقد بلغت {{count}} وكيل.",
+        "limit_two": "لقد بلغت وكيلين.",
+        "limit_few": "لقد بلغت {{count}} وكلاء.",
+        "limit_many": "لقد بلغت {{count}} وكيلًا.",
+        "mini_unseen_zero": "لا توجد عمليات تشغيل مجدولة جديدة",
+        "mini_unseen_two": "عمليتا تشغيل مجدولتان جديدتان",
+        "mini_unseen_few": "{{count}} عمليات تشغيل مجدولة جديدة",
+        "mini_unseen_many": "{{count}} عملية تشغيل مجدولة جديدة",
+        "mini_waiting_zero": "لا توجد تغييرات من الوكلاء المجدولين بانتظارك",
+        "mini_waiting_two": "تغييران من الوكلاء المجدولين بانتظارك",
+        "mini_waiting_few": "{{count}} تغييرات من الوكلاء المجدولين بانتظارك",
+        "mini_waiting_many": "{{count}} تغييرًا من الوكلاء المجدولين بانتظارك",
+        "review_zero": "لا توجد تغييرات بانتظار مراجعتك",
+        "review_two": "راجع تغييرين بانتظارك",
+        "review_few": "راجع {{count}} تغييرات بانتظارك",
+        "review_many": "راجع {{count}} تغييرًا بانتظارك"
       },
       "fence": {
         "quiz_zero": "اختبار · {{count}} سؤال",
@@ -14026,7 +14088,11 @@
         "video": "فيديو",
         "assignment": "واجب",
         "practice": "تدريب"
-      }
+      },
+      "more_chapters_zero": "ولا توجد فصول أخرى",
+      "more_chapters_two": "وفصلان آخران",
+      "more_chapters_few": "و{{count}} فصول أخرى",
+      "more_chapters_many": "و{{count}} فصلًا آخر"
     },
     "integrations": {
       "title": "التكاملات",
@@ -14052,7 +14118,11 @@
         "connected_other": "{{count}} تطبيقات متصلة",
         "used": "استُخدم {{when}}",
         "never_used": "لم يُستخدم بعد",
-        "turn_on": "تشغيل"
+        "turn_on": "تشغيل",
+        "connected_zero": "لا توجد تطبيقات متصلة",
+        "connected_two": "تطبيقان متصلان",
+        "connected_few": "{{count}} تطبيقات متصلة",
+        "connected_many": "{{count}} تطبيقًا متصلًا"
       },
       "states": {
         "on": "متصل",
@@ -14063,7 +14133,11 @@
         "attention": "يحتاج إلى انتباه",
         "disabled": "متوقف",
         "admin_only": "للمسؤولين فقط",
-        "error": "تعذّر التحقق"
+        "error": "تعذّر التحقق",
+        "active_zero": "لا يوجد نشط",
+        "active_two": "اثنان نشطان",
+        "active_few": "{{count}} نشطة",
+        "active_many": "{{count}} نشطًا"
       },
       "actions": {
         "set_up": "إعداد",
@@ -15000,7 +15074,16 @@
         "community_label": "مجتمع",
         "menu_label": "تخصيص"
       },
-      "your_groups": "مجموعات المستخدمين لديك"
+      "your_groups": "مجموعات المستخدمين لديك",
+      "summary": {
+        "everyone": "الجميع",
+        "except": "الجميع باستثناء: {{rules}}",
+        "and": "و",
+        "or": "أو",
+        "not": "ليس ({{rules}})",
+        "between": "{{field}} بين {{from}} و{{to}}",
+        "no_one": "لا أحد"
+      }
     },
     "templates": {
       "delete": "حذف",
@@ -15348,7 +15431,8 @@
     },
     "activity_switcher": {
       "scroll_left": "تمرير لليسار",
-      "scroll_right": "تمرير لليمين"
+      "scroll_right": "تمرير لليمين",
+      "confirm_unsaved": "لديك تغييرات غير محفوظة. هل تريد الحفظ قبل الانتقال إلى نشاط آخر؟\n\nموافق = حفظ وانتقال\nإلغاء = البقاء في هذا النشاط"
     },
     "file_upload": {
       "no_preview": "لا يوجد ملف متاح للمعاينة."
@@ -15365,7 +15449,9 @@
       "tool_ContinueWriting": "متابعة الكتابة",
       "tool_MakeLonger": "جعله أطول",
       "tool_GenerateQuiz": "إنشاء اختبار",
-      "tool_Translate": "ترجمة"
+      "tool_Translate": "ترجمة",
+      "continue_hint": "ضع المؤشر في نهاية جملة لمتابعة الكتابة",
+      "longer_hint": "حدد نصاً لإطالته"
     },
     "unsaved_changes_warning": "لديك تغييرات غير محفوظة. هل تريد المغادرة دون حفظ؟",
     "ai_editor_v2": {
@@ -15426,7 +15512,11 @@
         "image": "صورة مقترحة",
         "no_text": "(بلا نص)",
         "remove_quiz_one": "حذف الاختبار (سؤال واحد)",
-        "remove_quiz_other": "حذف الاختبار ({{count}} أسئلة)"
+        "remove_quiz_other": "حذف الاختبار ({{count}} أسئلة)",
+        "remove_quiz_zero": "إزالة الاختبار القصير (بلا أسئلة)",
+        "remove_quiz_two": "إزالة الاختبار القصير (سؤالان)",
+        "remove_quiz_few": "إزالة الاختبار القصير ({{count}} أسئلة)",
+        "remove_quiz_many": "إزالة الاختبار القصير ({{count}} سؤالًا)"
       },
       "blocks": {
         "paragraph": "فقرة",
@@ -15451,7 +15541,15 @@
         "quiz_one": "اختبار · سؤال واحد",
         "quiz_other": "اختبار · {{count}} أسئلة",
         "cards_one": "بطاقات · بطاقة واحدة",
-        "cards_other": "بطاقات · {{count}} بطاقات"
+        "cards_other": "بطاقات · {{count}} بطاقات",
+        "quiz_zero": "اختبار قصير · بلا أسئلة",
+        "quiz_two": "اختبار قصير · سؤالان",
+        "quiz_few": "اختبار قصير · {{count}} أسئلة",
+        "quiz_many": "اختبار قصير · {{count}} سؤالًا",
+        "cards_zero": "بطاقات تعليمية · لا توجد بطاقات",
+        "cards_two": "بطاقات تعليمية · بطاقتان",
+        "cards_few": "بطاقات تعليمية · {{count}} بطاقات",
+        "cards_many": "بطاقات تعليمية · {{count}} بطاقة"
       },
       "tools": {
         "read_page": "قراءة الصفحة…",
@@ -15582,20 +15680,48 @@
         "done_other": "تم التراجع عن {{count}} تغييرات",
         "partly_one": "عُدّل تغيير واحد منذ ذلك الحين فأُبقي عليه.",
         "partly_other": "عُدّلت {{count}} تغييرات منذ ذلك الحين فأُبقي عليها.",
-        "open_versions": "فتح سجل النسخ"
+        "open_versions": "فتح سجل النسخ",
+        "applied_zero": "لم يُطبَّق أي تغيير",
+        "applied_two": "طُبِّق تغييران",
+        "applied_few": "طُبِّقت {{count}} تغييرات",
+        "applied_many": "طُبِّق {{count}} تغييرًا",
+        "reverted_zero": "لم يُتراجع عن أي تغيير",
+        "reverted_two": "تُرُوجِع عن تغييرين",
+        "reverted_few": "تُرُوجِع عن {{count}} تغييرات",
+        "reverted_many": "تُرُوجِع عن {{count}} تغييرًا",
+        "done_zero": "لم يتم التراجع عن أي تغيير",
+        "done_two": "تم التراجع عن تغييرين",
+        "done_few": "تم التراجع عن {{count}} تغييرات",
+        "done_many": "تم التراجع عن {{count}} تغييرًا",
+        "partly_zero": "لم يُعدَّل أي تغيير منذ ذلك الحين.",
+        "partly_two": "تغييران عُدِّلا منذ ذلك الحين فتم الإبقاء عليهما.",
+        "partly_few": "{{count}} تغييرات عُدِّلت منذ ذلك الحين فتم الإبقاء عليها.",
+        "partly_many": "{{count}} تغييرًا عُدِّل منذ ذلك الحين فتم الإبقاء عليها."
       },
       "time": {
         "now": "الآن",
         "minutes_one": "منذ دقيقة",
         "minutes_other": "منذ {{count}} دقائق",
         "hours_one": "منذ ساعة",
-        "hours_other": "منذ {{count}} ساعات"
+        "hours_other": "منذ {{count}} ساعات",
+        "minutes_zero": "قبل {{count}} دقيقة",
+        "minutes_two": "قبل دقيقتين",
+        "minutes_few": "قبل {{count}} دقائق",
+        "minutes_many": "قبل {{count}} دقيقة",
+        "hours_zero": "قبل {{count}} ساعة",
+        "hours_two": "قبل ساعتين",
+        "hours_few": "قبل {{count}} ساعات",
+        "hours_many": "قبل {{count}} ساعة"
       },
       "ghost": {
         "title": "اقتراحات أثناء الكتابة",
         "body_one": "يقترح الكلمات التالية أثناء كتابتك؛ اضغط Tab للقبول. يستخدم رصيدًا واحدًا لكل اقتراح.",
         "body_other": "يقترح الكلمات التالية أثناء كتابتك؛ اضغط Tab للقبول. يستخدم {{count}} أرصدة لكل اقتراح.",
-        "tab": "Tab"
+        "tab": "Tab",
+        "body_zero": "يقترح الكلمات التالية أثناء الكتابة، اضغط Tab لقبولها. لا يستهلك أي أرصدة لكل اقتراح.",
+        "body_two": "يقترح الكلمات التالية أثناء الكتابة، اضغط Tab لقبولها. يستهلك رصيدين لكل اقتراح.",
+        "body_few": "يقترح الكلمات التالية أثناء الكتابة، اضغط Tab لقبولها. يستهلك {{count}} أرصدة لكل اقتراح.",
+        "body_many": "يقترح الكلمات التالية أثناء الكتابة، اضغط Tab لقبولها. يستهلك {{count}} رصيدًا لكل اقتراح."
       },
       "errors": {
         "generic": "حدث خطأ ما. حاول مرة أخرى.",
@@ -15616,7 +15742,11 @@
         "badge": "المحرر",
         "proposed_one": "اقترح تغييرًا واحدًا على {{page}}",
         "proposed_other": "اقترح {{count}} تغييرات على {{page}}",
-        "open_editor": "فتح في المحرر"
+        "open_editor": "فتح في المحرر",
+        "proposed_zero": "لم يُقترح أي تغيير على {{page}}",
+        "proposed_two": "اقتُرح تغييران على {{page}}",
+        "proposed_few": "اقتُرحت {{count}} تغييرات على {{page}}",
+        "proposed_many": "اقتُرح {{count}} تغييرًا على {{page}}"
       },
       "more": "المزيد",
       "slash_hint": "اكتب / لعرض كل الإجراءات",
@@ -15640,8 +15770,72 @@
         "textColor_one": "لون نص",
         "textColor_other": "{{count}} ألوان نص",
         "other_one": "تنسيقًا",
-        "other_other": "تنسيقًا"
-      }
+        "other_other": "تنسيقًا",
+        "comment_zero": "لا توجد تعليقات",
+        "comment_two": "تعليقان",
+        "comment_few": "{{count}} تعليقات",
+        "comment_many": "{{count}} تعليقًا",
+        "spoiler_zero": "لا توجد نصوص مخفية",
+        "spoiler_two": "نصّان مخفيان",
+        "spoiler_few": "{{count}} نصوص مخفية",
+        "spoiler_many": "{{count}} نصًا مخفيًا",
+        "definition_zero": "لا توجد تعريفات",
+        "definition_two": "تعريفان",
+        "definition_few": "{{count}} تعريفات",
+        "definition_many": "{{count}} تعريفًا",
+        "highlight_zero": "لا توجد تمييزات",
+        "highlight_two": "تمييزان",
+        "highlight_few": "{{count}} تمييزات",
+        "highlight_many": "{{count}} تمييزًا",
+        "textEffect_zero": "لا توجد تأثيرات نصية",
+        "textEffect_two": "تأثيران نصيان",
+        "textEffect_few": "{{count}} تأثيرات نصية",
+        "textEffect_many": "{{count}} تأثيرًا نصيًا",
+        "link_zero": "لا توجد روابط",
+        "link_two": "رابطان",
+        "link_few": "{{count}} روابط",
+        "link_many": "{{count}} رابطًا",
+        "textColor_zero": "لا توجد ألوان نص",
+        "textColor_two": "لونا نص",
+        "textColor_few": "{{count}} ألوان نص",
+        "textColor_many": "{{count}} لون نص",
+        "other_zero": "التنسيق",
+        "other_two": "التنسيق",
+        "other_few": "التنسيق",
+        "other_many": "التنسيق"
+      },
+      "cost_zero": "لا توجد أرصدة",
+      "cost_two": "رصيدان",
+      "cost_few": "{{count}} أرصدة",
+      "cost_many": "{{count}} رصيدًا",
+      "cost_with_items_zero": "{{count}} رصيد، ثم {{per}} لكل صورة تنشئها",
+      "cost_with_items_two": "رصيدان، ثم {{per}} لكل صورة تنشئها",
+      "cost_with_items_few": "{{count}} أرصدة، ثم {{per}} لكل صورة تنشئها",
+      "cost_with_items_many": "{{count}} رصيدًا، ثم {{per}} لكل صورة تنشئها",
+      "accept_all_cost_zero": "إنشاء الصور لا يستهلك أي أرصدة",
+      "accept_all_cost_two": "إنشاء الصور يستهلك رصيدين",
+      "accept_all_cost_few": "إنشاء الصور يستهلك {{count}} أرصدة",
+      "accept_all_cost_many": "إنشاء الصور يستهلك {{count}} رصيدًا",
+      "generate_image_zero": "إنشاء · {{count}} رصيد",
+      "generate_image_two": "إنشاء · رصيدان",
+      "generate_image_few": "إنشاء · {{count}} أرصدة",
+      "generate_image_many": "إنشاء · {{count}} رصيدًا",
+      "changes_count_zero": "لا توجد تغييرات",
+      "changes_count_two": "تغييران",
+      "changes_count_few": "{{count}} تغييرات",
+      "changes_count_many": "{{count}} تغييرًا",
+      "applied_so_far_zero": "لم يُطبَّق أي تغيير",
+      "applied_so_far_two": "طُبِّق تغييران",
+      "applied_so_far_few": "طُبِّقت {{count}} تغييرات",
+      "applied_so_far_many": "طُبِّق {{count}} تغييرًا",
+      "stale_toast_zero": "لم يتعذّر تطبيق أي تغيير: تغيّرت تلك الأجزاء من الصفحة. اطلب مرة أخرى.",
+      "stale_toast_two": "تعذّر تطبيق تغييرين: تغيّرت تلك الأجزاء من الصفحة. اطلب مرة أخرى.",
+      "stale_toast_few": "تعذّر تطبيق {{count}} تغييرات: تغيّرت تلك الأجزاء من الصفحة. اطلب مرة أخرى.",
+      "stale_toast_many": "تعذّر تطبيق {{count}} تغييرًا: تغيّرت تلك الأجزاء من الصفحة. اطلب مرة أخرى.",
+      "send_cost_zero": "إرسال · يستهلك {{count}} رصيد",
+      "send_cost_two": "إرسال · يستهلك رصيدين",
+      "send_cost_few": "إرسال · يستهلك {{count}} أرصدة",
+      "send_cost_many": "إرسال · يستهلك {{count}} رصيدًا"
     },
     "comments": {
       "title": "التعليقات",
@@ -15940,7 +16134,18 @@
         "space": "مسافة"
       },
       "badge": {
-        "presets": "إعدادات مسبقة"
+        "presets": "إعدادات مسبقة",
+        "preset_names": {
+          "key_concept": "مفهوم أساسي",
+          "example": "مثال",
+          "deep_dive": "نظرة معمقة",
+          "important_note": "ملاحظة مهمة",
+          "remember_this": "تذكّر هذا",
+          "exercise": "تمرين",
+          "learning_objective": "هدف تعليمي",
+          "further_reading": "قراءات إضافية",
+          "discussion_topic": "موضوع للنقاش"
+        }
       },
       "button": {
         "emoji": "إيموجي",
@@ -16303,7 +16508,8 @@
         "time_up": "انتهى الوقت",
         "time_up_hint": "تبقى آخر نتائجك أدناه. أعد تحميل الصفحة للمحاولة مجددًا.",
         "visible": "ظاهر",
-        "your_code": "الكود الخاص بك"
+        "your_code": "الكود الخاص بك",
+        "my_test_number": "اختباري {{number}}"
       },
       "h5p": {
         "blocked_mixed": "تحظر المتصفحات هذا الإطار: يُقدَّم عبر http:// داخل درس آمن (https://). استخدم عنوان https:// الخاص بمضيف H5P.",
@@ -17633,6 +17839,73 @@
         "guiding_optional": "اختياري",
         "answer_key": "مفتاح الإجابات"
       }
+    },
+    "starter_templates": {
+      "friend": "صديقنا",
+      "welcome": {
+        "name": "ترحيب شخصي",
+        "description": "يرحب بكل متعلم باسمه مع تقدمه",
+        "text": "مرحباً بعودتك يا <name/>! لقد أكملت <percent/>% من <course/>.",
+        "name_fallback": "صديقنا"
+      },
+      "drip": {
+        "name": "يُفتح بعد أسبوع",
+        "description": "يُتاح بعد 7 أيام من التسجيل، مع ملاحظة إلى ذلك الحين",
+        "label": "بعد أسبوع",
+        "text": "مرّ أسبوع: إليك تحديك التالي.",
+        "hidden_message": "يُفتح هذا بعد أسبوعك الأول."
+      },
+      "ab": {
+        "name": "اختبار A/B",
+        "description": "نسختان، تُعرض كل منهما لنصف ثابت من المتعلمين",
+        "label_a": "النسخة A",
+        "label_b": "النسخة B",
+        "text_a": "النسخة A: يرى هذا نصف المتعلمين.",
+        "text_b": "النسخة B: يرى هذا النصف الآخر."
+      },
+      "nudge": {
+        "name": "واصل التقدم",
+        "description": "يشجع المتعلمين الذين لم يبلغوا المنتصف بعد",
+        "label": "قبل المنتصف",
+        "text": "بقي لك <remaining/> من الأنشطة. واصل يا <name/>!"
+      },
+      "complete": {
+        "name": "اكتملت الدورة",
+        "description": "يهنئ المتعلمين الذين أنهوا الدورة",
+        "label": "مكتمل",
+        "text": "تهانينا يا <name/>، لقد أنهيت <course/>!"
+      },
+      "certified": {
+        "name": "تم الحصول على الشهادة",
+        "description": "يشكر المتعلمين الذين حصلوا على الشهادة، مع التاريخ",
+        "label": "حاصل على الشهادة",
+        "text": "أحسنت يا <name/>، لقد حصلت على شهادتك في <date/>.",
+        "hidden_message": "أكمل الدورة للحصول على شهادتك."
+      },
+      "assignments": {
+        "name": "متابعة الواجبات",
+        "description": "يذكّر المتعلمين بعدد الواجبات المتبقية",
+        "label": "الواجبات المتبقية",
+        "text": "لقد سلّمت <submitted/> من أصل <total/> من الواجبات. متوسط الدرجات: <grade/>.",
+        "no_grade": "لا يوجد بعد"
+      },
+      "community": {
+        "name": "انضم إلى النقاش",
+        "description": "يدعو المتعلمين الذين لم ينشروا في المجتمع بعد",
+        "label": "لا منشورات في المجتمع بعد",
+        "text": "أسئلتك مرحب بها: ابدأ نقاشاً في المجتمع يا <name/>."
+      },
+      "visitors": {
+        "name": "دعوة لتسجيل الدخول",
+        "description": "تظهر فقط لمن يتصفح دون حساب",
+        "label": "زوار غير مسجلين",
+        "text": "سجّل الدخول لحفظ تقدمك وفتح جميع الدروس."
+      },
+      "buddy": {
+        "name": "التعريف بالزميل",
+        "description": "حقل للتعبئة: تكتب اسم الزميل عند الإدراج",
+        "text": "زميلك هذا الأسبوع هو <buddy/>. ألقِ التحية في قناة الفريق!"
+      }
     }
   },
   "analytics": {
@@ -18784,7 +19057,15 @@
       "upload_failed_status": "فشل الرفع: {{status}}",
       "suggestion_failed_status": "فشل الاقتراح: {{status}}",
       "creation_failed_status": "فشل الإنشاء: {{status}}"
-    }
+    },
+    "files_skipped_other": "تم تخطي {{count}} ملف:",
+    "file_too_large": "{{name}}: يتجاوز الحد البالغ {{max}} غيغابايت",
+    "total_too_large": "{{name}}: سيتجاوز الحد الإجمالي البالغ {{max}} غيغابايت",
+    "files_skipped_zero": "لم يتم تخطي أي ملف:",
+    "files_skipped_one": "تم تخطي ملف واحد:",
+    "files_skipped_two": "تم تخطي ملفين:",
+    "files_skipped_few": "تم تخطي {{count}} ملفات:",
+    "files_skipped_many": "تم تخطي {{count}} ملفاً:"
   },
   "onboarding": {
     "getting_started": "البدء",
@@ -19128,7 +19409,8 @@
       "toast_add_error": "تعذّر إضافة المجموعة",
       "toast_remove_error": "تعذّر إزالة المجموعة",
       "trigger_paid_title": "الوصول: للمشترين فقط",
-      "trigger_free_preview_title": "الوصول: معاينة مجانية"
+      "trigger_free_preview_title": "الوصول: معاينة مجانية",
+      "access_for": "الوصول إلى {{name}}"
     },
     "accessDenied": "تعذّر الوصول إلى هذه الدورة",
     "backToCourses": "العودة إلى الدورات",
@@ -19662,162 +19944,178 @@
       "confirm": "إلغاء الخطة"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "الخطة الحالية",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "بعد فترتك التجريبية",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "عقد سنوي",
+      "billed_yearly": "{{amount}} تُدفع سنويًا",
+      "billed_monthly": "الدفع شهريًا",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "غير مشمول",
+      "compare_heading": "مقارنة جميع الميزات",
+      "compare_subtitle": "تشمل كل خطة مدفوعة عددًا غير محدود من الأعضاء والدورات، ورسوم منصة 0%، وAtlas AI واستيراد الدورات.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "عرض جميع الميزات",
+      "show_fewer": "عرض ميزات أقل",
+      "generic_error": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "billing_period": "فترة الفوترة",
+      "title_switch": "تغيير خطتك",
+      "title_upgrade": "اختر الخطة المناسبة",
+      "subtitle_switch": "تبدأ الترقيات اليوم وتُحتسب تناسبيًا. ويبدأ التخفيض عند انتهاء فترتك الحالية.",
+      "subtitle_upgrade": "الدورات والحصص المباشرة وAtlas AI والمدفوعات والتحليلات في مكان واحد. ألغِ في أي وقت.",
+      "on_trial_of": "فترة تجريبية مجانية من",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "الترقية إلى {{plan}}",
+      "downgrade_to": "التخفيض إلى {{plan}}",
+      "when_checkout_title": "تبدأ مباشرة بعد الدفع",
+      "when_checkout_desc": "ستدخل بيانات الدفع على Stripe. تُفعَّل خطتك الجديدة بمجرد نجاح الدفع.",
+      "when_today_title": "تبدأ اليوم",
+      "when_period_end_title": "تبدأ في {{date}}، عند انتهاء فترتك الحالية",
+      "when_period_end_title_unknown": "تبدأ عند انتهاء فترتك الحالية",
+      "new_plan": "الخطة الجديدة",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "الانتقال إلى Free",
+      "confirm_title_upgrade": "الترقية إلى {{plan}}",
+      "confirm_title_downgrade": "التبديل إلى {{plan}}",
+      "confirm_subtitle": "راجع ما سيتغير، ثم أكّد.",
+      "you_gain": "ما تحصل عليه مع {{plan}}",
+      "you_lose": "ما تفقده من {{plan}}",
+      "show_less": "عرض أقل",
+      "and_more_one": "وعنصر واحد آخر",
+      "and_more_other": "و{{count}} عنصر آخر",
+      "what_changes_free": "ما يتغير في Free",
+      "nothing_deleted": "لن يُحذف أي شيء. يمكنك الترقية مجددًا في أي وقت وسيعود كل شيء.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "خطة {{plan}}",
+      "change_vs_now": "التغيير مقارنة باليوم",
+      "percent_off": "خصم {{pct}}%",
+      "amount_off": "خصم {{amount}}",
+      "after_change": "بعد التغيير",
+      "per_year": "سنويًا",
+      "per_month_long": "شهريًا",
+      "before_discount": "قبل الخصم",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "أعضاء ومديرون بلا حدود",
+        "members_unlimited": "أعضاء بلا حدود",
+        "members_up_to_one": "حتى {{formatted}} عضو",
+        "members_up_to_other": "حتى {{formatted}} عضو",
+        "admin_chip_one": "{{formatted}} مقعد مدير",
+        "admin_chip_other": "{{formatted}} مقعد مدير",
+        "credits_month": "{{formatted}} من أرصدة الذكاء الاصطناعي شهريًا",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI وترجمة الدورات",
+          "payments": "مدفوعات برسوم منصة 0%",
+          "drip": "المحتوى المجدول تدريجيًا ورموز الخصم",
+          "communities": "المجتمعات والبودكاست",
+          "app": "تطبيق iOS وAndroid",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "نطاق مخصص",
+          "cert_paths": "الشهادات ومسارات التعلّم",
+          "plays": "Plays مع سلاسل الإنجاز والأوسمة",
+          "api": "API وMCP وwebhooks",
+          "support": "دعم ذو أولوية"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "البيع للشركات (مقاعد B2B)",
+          "training": "التدريب الإلزامي وتقارير المشرفين",
+          "live": "جلسات مباشرة مع تسجيلات",
+          "identity": "SSO وSCIM وLTI وSCORM",
+          "audit": "سجلات التدقيق"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
-        }
+          "hubs": "مراكز ومنظمات متعددة",
+          "one_app": "تطبيق جوال واحد لكل المراكز",
+          "console": "لوحة تحكم واحدة لكل المراكز",
+          "dedicated": "استضافة مخصصة أو ذاتية",
+          "sla": "اتفاقية مستوى الخدمة ومدير حساب"
+        },
+        "members_up_to_zero": "حتى {{formatted}} عضو",
+        "members_up_to_two": "حتى {{formatted}} عضو",
+        "members_up_to_few": "حتى {{formatted}} أعضاء",
+        "members_up_to_many": "حتى {{formatted}} عضوًا",
+        "admin_chip_zero": "{{formatted}} مقعد مدير",
+        "admin_chip_two": "{{formatted}} مقعد مدير",
+        "admin_chip_few": "{{formatted}} مقاعد مديرين",
+        "admin_chip_many": "{{formatted}} مقعد مدير"
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "استكشف الأساسيات دون أي التزام.",
+        "standard": "بِع الدورات ونمِّ مجتمعًا.",
+        "pro": "أدر أكاديميتك الخاصة بعلامتك التجارية.",
+        "business": "درّب الشركات والفرق.",
+        "enterprise": "أدر كل المدارس من مكان واحد."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "التدريس والبيع",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "العلامة التجارية والتكاملات",
+        "g_teams": "الفرق والتقارير والامتثال",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "أعضاء بلا حدود",
+        "admin_seats": "مقاعد المديرين",
+        "ai_credits": "أرصدة الذكاء الاصطناعي شهريًا",
+        "courses": "دورات بلا حدود",
+        "payments": "مدفوعات برسوم منصة 0%",
+        "discounts": "رموز الخصم",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "البيع للشركات (مقاعد B2B)",
+        "drip": "المحتوى المجدول تدريجيًا",
+        "import": "الاستيراد من أنظمة إدارة التعلم الأخرى",
+        "paths": "مسارات التعلّم",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays مع سلاسل الإنجاز والأوسمة",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "جلسات مباشرة مع تسجيلات",
+        "communities": "المجتمعات والبودكاست",
+        "messaging": "المراسلة ووكلاء الذكاء الاصطناعي",
+        "mobile_app": "تطبيق iOS وAndroid للمتعلمين",
+        "atlas": "Atlas AI (الدردشة ومنشئ الدورات والمحرر)",
+        "ai_builder": "منشئ الاختبارات والواجبات والسيناريوهات بالذكاء الاصطناعي",
+        "captions": "ترجمات مصاحبة بالذكاء الاصطناعي بأي لغة",
+        "translation": "ترجمة الدورات وتحسين محركات البحث لكل لغة",
+        "scheduled_agents": "وكلاء Atlas المجدولون",
+        "domain": "نطاق مخصص",
+        "api": "API وMCP",
+        "webhooks": "Webhooks وZapier",
+        "emails": "رسائل بريد النظام بعلامتك التجارية",
+        "hubs": "مراكز ومنظمات متعددة",
+        "one_app": "تطبيق جوال واحد لجميع مراكزك",
+        "console": "لوحة تحكم واحدة لإدارة كل المراكز",
+        "two_factor": "المصادقة الثنائية",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "تحليلات متقدمة وتصدير البيانات",
+        "training": "التدريب الإلزامي ولوحة الامتثال",
+        "manager_reports": "تقارير المشرفين واستيراد الهيكل التنظيمي",
+        "roles": "أدوار مخصصة",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
-        "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
+        "scim": "توفير المستخدمين عبر SCIM",
+        "lti": "LTI 1.3 (Canvas وMoodle وBlackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "سجلات التدقيق",
+        "history": "سجل التحليلات",
+        "history_years_one": "سنة واحدة",
+        "history_years_other": "{{count}} سنة",
+        "self_hosted": "خيار الاستضافة الذاتية",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
-      }
+        "support_setup": "أولوية + مكالمة إعداد",
+        "support_sla": "اتفاقية مستوى الخدمة + مدير حساب",
+        "history_years_zero": "{{count}} سنة",
+        "history_years_two": "سنتان",
+        "history_years_few": "{{count}} سنوات",
+        "history_years_many": "{{count}} سنة"
+      },
+      "and_more_zero": "ولا شيء آخر",
+      "and_more_two": "وعنصران آخران",
+      "and_more_few": "و{{count}} عناصر أخرى",
+      "and_more_many": "و{{count}} عنصرًا آخر"
     },
     "aws_marketplace": {
       "link_failed": "تعذّر ربط الاشتراك. حاول مرة أخرى بعد دقيقة.",
@@ -22913,7 +23211,9 @@
         "days_since_admin_last_login": "عدد الأيام منذ آخر تسجيل دخول لأي مدير. إذا لم يسجّل أي مدير الدخول مجددًا بعد التسجيل، يُحسب من أحدث حساب مدير أو من إنشاء المنظمة، أيهما أحدث.",
         "spam_score": "مدى احتمال أن تكون المنظمة تسجيلًا مزعجًا أو وهميًا أو غير مستخدم؛ الأعلى أكثر احتمالًا. إشارات السبام تضيف نقاطًا، والاستخدام الفعلي (خطة مدفوعة، مدفوعات، دورة منشورة، نطاق مخصص، أعضاء، نشاط حديث) يخصمها. منخفضة تحت 50، متوسطة 50-79، مرتفعة 80+.",
         "spam_score_level": "منخفضة: درجة السبام أقل من 50. متوسطة: 50-79. مرتفعة: 80 أو أكثر."
-      }
+      },
+      "run_in_progress": "لا يزال هذا التشغيل جارياً في الخلفية. تظهر النتائج هنا عند انتهائه.",
+      "results_capped_n": "لا يُحتفظ إلا بأول {{max}} نتيجة لكل تشغيل."
     },
     "team": {
       "title": "الفريق",
@@ -23017,7 +23317,7 @@
       "last_tick": "آخر دورة",
       "enabled": "مفعّل",
       "disabled": "معطّل",
-      "mcp": "Platform MCP",
+      "mcp": "MCP المنصة",
       "mcp_desc": "نقطة نهاية MCP للقراءة غالبًا لمساعدي الذكاء الاصطناعي، تُصادَق برموز Backoffice.",
       "status": "الحالة",
       "license": "الترخيص",
@@ -24434,7 +24734,23 @@
       "credits_count_one": "رصيد واحد",
       "credits_count_other": "{{count}} رصيد",
       "see_all": "تكاليف الذكاء الاصطناعي لكل المؤسسات",
-      "metered_title": "الحد الأدنى لكل وحدة: الطلبات الأثقل تحتسب استخدامها الفعلي"
+      "metered_title": "الحد الأدنى لكل وحدة: الطلبات الأثقل تحتسب استخدامها الفعلي",
+      "below_floor_banner_zero": "لا توجد ميزات دون حد الهامش الأدنى {{floor}}×: {{features}}",
+      "below_floor_banner_two": "ميزتان دون حد الهامش الأدنى {{floor}}×: {{features}}",
+      "below_floor_banner_few": "{{count}} ميزات دون حد الهامش الأدنى {{floor}}×: {{features}}",
+      "below_floor_banner_many": "{{count}} ميزة دون حد الهامش الأدنى {{floor}}×: {{features}}",
+      "over_time_desc_zero": "يوميًا، آخر {{count}} يوم",
+      "over_time_desc_two": "يوميًا، آخر يومين",
+      "over_time_desc_few": "يوميًا، آخر {{count}} أيام",
+      "over_time_desc_many": "يوميًا، آخر {{count}} يومًا",
+      "unmetered_row_zero": "{{count}} استدعاء · {{cost}}",
+      "unmetered_row_two": "استدعاءان · {{cost}}",
+      "unmetered_row_few": "{{count}} استدعاءات · {{cost}}",
+      "unmetered_row_many": "{{count}} استدعاءً · {{cost}}",
+      "credits_count_zero": "لا توجد أرصدة",
+      "credits_count_two": "رصيدان",
+      "credits_count_few": "{{count}} أرصدة",
+      "credits_count_many": "{{count}} رصيدًا"
     },
     "deliverability": {
       "title": "قابلية التسليم",
@@ -25084,7 +25400,8 @@
       "log_back_in": "تسجيل الدخول مجددًا",
       "signing_out": "جارٍ تسجيل الخروج…",
       "report": "الإبلاغ عن هذه المشكلة",
-      "contact_support": "التواصل مع الدعم"
+      "contact_support": "التواصل مع الدعم",
+      "go_back": "رجوع"
     },
     "org_not_found": {
       "title": "أدخل منظمتك",
@@ -25092,6 +25409,16 @@
       "placeholder": "your-organization",
       "redirecting": "جارٍ إعادة التوجيه...",
       "help": "لا تعرف اسم منظمتك؟ تواصل مع مسؤولك."
+    },
+    "feedback": {
+      "title": "أخبرنا بما حدث",
+      "subtitle": "يصل بلاغك مباشرة إلى فريقنا لنتمكن من إصلاح المشكلة.",
+      "question": "ماذا كنت تفعل عندما حدث ذلك؟",
+      "send": "إرسال البلاغ"
+    },
+    "not_found_page": {
+      "title": "هذه الصفحة غير موجودة",
+      "description": "قد يكون الرابط معطلاً، أو ربما نُقلت الصفحة أو حُذفت. تحقق من كتابة العنوان، أو تابع من مكان تعرفه."
     }
   },
   "modal": {
@@ -25099,7 +25426,8 @@
     "close_dialog": "إغلاق مربع الحوار"
   },
   "org": {
-    "inactive": "لم تعد هذه المنظمة نشطة"
+    "inactive": "لم تعد هذه المنظمة نشطة",
+    "inactive_description": "تم إيقاف مساحة العمل هذه. إذا كنت تعتقد أن هذا خطأ، فتواصل مع مالك المؤسسة أو مع فريق الدعم لدينا."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -26709,7 +27037,77 @@
       "watch_at": "شاهد عند {{time}}",
       "open_page": "افتح الصفحة {{page}}",
       "open": "فتح"
-    }
+    },
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "this_message": "هذه الرسالة",
+    "send_failed": "تعذر الإرسال",
+    "edit_failed": "تعذر التعديل",
+    "delete_failed": "تعذر الحذف",
+    "reminder_failed": "تعذر ضبط التذكير",
+    "agent_no_answer": "تعذر على الوكيل الإجابة.",
+    "close_named": "إغلاق {{title}}",
+    "someone_shared": "شارك {{who}} {{name}}",
+    "unread_label_other": "{{title}}، {{count}} رسالة غير مقروءة",
+    "status_presets": {
+      "studying": "أدرس",
+      "lunch": "استراحة غداء",
+      "focusing": "في تركيز",
+      "sick": "إجازة مرضية",
+      "vacation": "في إجازة"
+    },
+    "clear_options": {
+      "minutes_30": "30 دقيقة",
+      "hour_1": "ساعة واحدة",
+      "hours_4": "4 ساعات",
+      "today": "اليوم",
+      "never": "عدم المسح"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "تلقائي",
+        "hint": "متصل ما دامت الرسائل مفتوحة"
+      },
+      "away": {
+        "label": "بعيد",
+        "hint": "يُظهرك بحالة بعيد"
+      },
+      "dnd": {
+        "label": "عدم الإزعاج",
+        "hint": "بلا أصوات أو تنبيهات على سطح المكتب"
+      },
+      "invisible": {
+        "label": "غير مرئي",
+        "hint": "تظهر غير متصل للجميع"
+      }
+    },
+    "email_modes": {
+      "all": "كل الرسائل",
+      "direct": "المباشرة والإشارات",
+      "off": "إيقاف"
+    },
+    "presence": {
+      "online": "متصل",
+      "away": "بعيد",
+      "dnd": "عدم الإزعاج",
+      "last_seen": "آخر ظهور {{when}}"
+    },
+    "blocks": {
+      "quiz": "اختبار",
+      "flashcards": "بطاقات تعليمية",
+      "steps": "خطوات",
+      "course": "دورة",
+      "chart": "مخطط",
+      "mindmap": "خريطة ذهنية",
+      "timeline": "مخطط زمني",
+      "exercise": "تمرين",
+      "reminder": "تم ضبط التذكير"
+    },
+    "unread_label_zero": "{{title}}",
+    "unread_label_one": "{{title}}، رسالة واحدة غير مقروءة",
+    "unread_label_two": "{{title}}، رسالتان غير مقروءتين",
+    "unread_label_few": "{{title}}، {{count}} رسائل غير مقروءة",
+    "unread_label_many": "{{title}}، {{count}} رسالة غير مقروءة"
   },
   "public_boards": {
     "empty_description": "اللوحات هي سبورات مشتركة يخطط فيها الناس ويرسمون ويعملون معًا مباشرةً. تظهر اللوحات العامة هنا.",
@@ -28835,17 +29233,37 @@
       "warning_one": "رصيد الذكاء الاصطناعي منخفض: تبقى {{count}} رصيد.",
       "warning_other": "رصيد الذكاء الاصطناعي منخفض: تبقى {{count}} رصيدًا.",
       "critical_one": "أوشك رصيد الذكاء الاصطناعي على النفاد: تبقى {{count}} رصيد.",
-      "critical_other": "أوشك رصيد الذكاء الاصطناعي على النفاد: تبقى {{count}} رصيدًا."
+      "critical_other": "أوشك رصيد الذكاء الاصطناعي على النفاد: تبقى {{count}} رصيدًا.",
+      "warning_zero": "أرصدة الذكاء الاصطناعي على وشك النفاد: لم يتبقَّ أي رصيد.",
+      "warning_two": "أرصدة الذكاء الاصطناعي على وشك النفاد: تبقّى رصيدان.",
+      "warning_few": "أرصدة الذكاء الاصطناعي على وشك النفاد: تبقّت {{count}} أرصدة.",
+      "warning_many": "أرصدة الذكاء الاصطناعي على وشك النفاد: تبقّى {{count}} رصيدًا.",
+      "critical_zero": "أوشكت أرصدة الذكاء الاصطناعي على النفاد تمامًا: لم يتبقَّ أي رصيد.",
+      "critical_two": "أوشكت أرصدة الذكاء الاصطناعي على النفاد تمامًا: تبقّى رصيدان.",
+      "critical_few": "أوشكت أرصدة الذكاء الاصطناعي على النفاد تمامًا: تبقّت {{count}} أرصدة.",
+      "critical_many": "أوشكت أرصدة الذكاء الاصطناعي على النفاد تمامًا: تبقّى {{count}} رصيدًا."
     },
     "audio": {
       "script_one": "النص: حوالي {{count}} رصيد",
       "script_other": "النص: حوالي {{count}} رصيدًا",
       "per_minute_one": "{{count}} رصيد لكل دقيقة صوت",
-      "per_minute_other": "{{count}} رصيدًا لكل دقيقة صوت"
+      "per_minute_other": "{{count}} رصيدًا لكل دقيقة صوت",
+      "script_zero": "النص: نحو {{count}} رصيد",
+      "script_two": "النص: نحو رصيدين",
+      "script_few": "النص: نحو {{count}} أرصدة",
+      "script_many": "النص: نحو {{count}} رصيدًا",
+      "per_minute_zero": "{{count}} رصيد لكل دقيقة صوت",
+      "per_minute_two": "رصيدان لكل دقيقة صوت",
+      "per_minute_few": "{{count}} أرصدة لكل دقيقة صوت",
+      "per_minute_many": "{{count}} رصيدًا لكل دقيقة صوت"
     },
     "captions": {
       "per_minute_one": "حوالي {{count}} رصيد لكل دقيقة فيديو، بالإضافة إلى كل ترجمة",
-      "per_minute_other": "حوالي {{count}} رصيدًا لكل دقيقة فيديو، بالإضافة إلى كل ترجمة"
+      "per_minute_other": "حوالي {{count}} رصيدًا لكل دقيقة فيديو، بالإضافة إلى كل ترجمة",
+      "per_minute_zero": "نحو {{count}} رصيد لكل دقيقة فيديو، إضافة إلى كل ترجمة",
+      "per_minute_two": "نحو رصيدين لكل دقيقة فيديو، إضافة إلى كل ترجمة",
+      "per_minute_few": "نحو {{count}} أرصدة لكل دقيقة فيديو، إضافة إلى كل ترجمة",
+      "per_minute_many": "نحو {{count}} رصيدًا لكل دقيقة فيديو، إضافة إلى كل ترجمة"
     },
     "usage": {
       "title": "استخدام رصيد الذكاء الاصطناعي",
@@ -28862,7 +29280,19 @@
       "none": "لم يُستخدم أي رصيد للذكاء الاصطناعي في هذه الفترة.",
       "requests_one": "{{count}} طلب",
       "requests_other": "{{count}} طلبًا",
-      "system": "الأتمتة"
+      "system": "الأتمتة",
+      "days_zero": "{{count}} يوم",
+      "days_two": "يومان",
+      "days_few": "{{count}} أيام",
+      "days_many": "{{count}} يومًا",
+      "total_zero": "أرصدة مستخدمة خلال {{days}} يوم، دون أي طلبات ({{count}})",
+      "total_two": "أرصدة مستخدمة خلال {{days}} يوم، عبر طلبين",
+      "total_few": "أرصدة مستخدمة خلال {{days}} يوم، عبر {{count}} طلبات",
+      "total_many": "أرصدة مستخدمة خلال {{days}} يوم، عبر {{count}} طلبًا",
+      "requests_zero": "لا توجد طلبات",
+      "requests_two": "طلبان",
+      "requests_few": "{{count}} طلبات",
+      "requests_many": "{{count}} طلبًا"
     },
     "prices": {
       "title": "تكلفة ميزات الذكاء الاصطناعي",
@@ -28929,7 +29359,27 @@
       "rag_indexing": "فهرسة المحتوى (اسأل الذكاء الاصطناعي)",
       "landing_generation": "إنشاء صفحة الهبوط",
       "landing_copy": "نصوص صفحة الهبوط"
-    }
+    },
+    "used_zero": "لم تُستخدم أي أرصدة",
+    "used_two": "استُخدم رصيدان",
+    "used_few": "استُخدمت {{count}} أرصدة",
+    "used_many": "استُخدم {{count}} رصيدًا",
+    "estimate_zero": "نحو {{count}} رصيد",
+    "estimate_two": "نحو رصيدين",
+    "estimate_few": "نحو {{count}} أرصدة",
+    "estimate_many": "نحو {{count}} رصيدًا",
+    "estimate_total_zero": "نحو {{count}} رصيد إجمالًا",
+    "estimate_total_two": "نحو رصيدين إجمالًا",
+    "estimate_total_few": "نحو {{count}} أرصدة إجمالًا",
+    "estimate_total_many": "نحو {{count}} رصيدًا إجمالًا",
+    "count_zero": "لا توجد أرصدة",
+    "count_two": "رصيدان",
+    "count_few": "{{count}} أرصدة",
+    "count_many": "{{count}} رصيدًا",
+    "magic_cost_zero": "نحو {{count}} رصيد لكل عملية إنشاء",
+    "magic_cost_two": "نحو رصيدين لكل عملية إنشاء",
+    "magic_cost_few": "نحو {{count}} أرصدة لكل عملية إنشاء",
+    "magic_cost_many": "نحو {{count}} رصيدًا لكل عملية إنشاء"
   },
   "affiliates": {
     "menu_item": "برنامج التسويق بالعمولة",
@@ -30324,7 +30774,7 @@
       "connection": {
         "title": "نقطة نهاية SCIM",
         "description": "الصق هذا في إعدادات التجهيز لدى مزوّد الهوية.",
-        "base_url": "Base URL",
+        "base_url": "عنوان URL الأساسي",
         "auth_hint": "المصادقة: رمز Bearer (HTTP header)، باستخدام رمز من الأسفل."
       },
       "tokens": {
@@ -30369,11 +30819,11 @@
         "paste": "القيم المطلوب لصقها",
         "token_hint": "الرمز: أنشئ واحدًا في الاتصال والصقه حيث يطلب المزوّد رمز Bearer أو سرًّا.",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "عنوان URL الأساسي لموصل SCIM",
+          "unique_id": "المعرّف الفريد للمستخدمين",
+          "auth_mode": "وضع المصادقة",
+          "tenant_url": "عنوان URL للمستأجر",
+          "matching": "سمة المطابقة"
         },
         "okta": {
           "name": "Okta",
@@ -30712,7 +31162,9 @@
       "subscribe_success": "شكرًا على اشتراكك!",
       "view": "عرض",
       "placeholder_newsletter_form": "تُحفظ الاشتراكات في رسائل النماذج. اختر نشرة إخبارية في تبويب المحتوى لإرسالها إليها بدلاً من ذلك.",
-      "sign_in": "تسجيل الدخول"
+      "sign_in": "تسجيل الدخول",
+      "email": "البريد الإلكتروني",
+      "send": "إرسال"
     },
     "review": {
       "atlas_changed": "عدّل Atlas هذه المسودة ({{count}} تغيير)",
@@ -33174,7 +33626,15 @@
     "copied": "تم النسخ",
     "delete_question": "حذف هذه الملاحظة؟",
     "just_saved": "الآن",
-    "new_label": "جديدة"
+    "new_label": "جديدة",
+    "count_zero": "لا توجد ملاحظات",
+    "count_two": "ملاحظتان",
+    "count_few": "{{count}} ملاحظات",
+    "count_many": "{{count}} ملاحظة",
+    "word_count_zero": "لا توجد كلمات",
+    "word_count_two": "كلمتان",
+    "word_count_few": "{{count}} كلمات",
+    "word_count_many": "{{count}} كلمة"
   },
   "activity_session": {
     "locked": {
@@ -34707,7 +35167,23 @@
         "admin_seats_one": "مقاعد المشرفين: {{formatted}}",
         "admin_seats_other": "مقاعد المشرفين: {{formatted}}",
         "ai_credits_one": "أرصدة الذكاء الاصطناعي: {{formatted}}",
-        "ai_credits_other": "أرصدة الذكاء الاصطناعي: {{formatted}}"
+        "ai_credits_other": "أرصدة الذكاء الاصطناعي: {{formatted}}",
+        "courses_zero": "{{formatted}} دورة",
+        "courses_two": "{{formatted}} دورة",
+        "courses_few": "{{formatted}} دورات",
+        "courses_many": "{{formatted}} دورة",
+        "members_zero": "{{formatted}} عضو",
+        "members_two": "{{formatted}} عضو",
+        "members_few": "{{formatted}} أعضاء",
+        "members_many": "{{formatted}} عضوًا",
+        "admin_seats_zero": "{{formatted}} مقعد مدير",
+        "admin_seats_two": "{{formatted}} مقعد مدير",
+        "admin_seats_few": "{{formatted}} مقاعد مديرين",
+        "admin_seats_many": "{{formatted}} مقعد مدير",
+        "ai_credits_zero": "{{formatted}} من أرصدة الذكاء الاصطناعي",
+        "ai_credits_two": "{{formatted}} من أرصدة الذكاء الاصطناعي",
+        "ai_credits_few": "{{formatted}} من أرصدة الذكاء الاصطناعي",
+        "ai_credits_many": "{{formatted}} من أرصدة الذكاء الاصطناعي"
       },
       "compare": "قارن الخطط",
       "your_trial": "فترتك التجريبية",
@@ -34751,7 +35227,27 @@
       "sent_toast_other": "الدعوات المرسلة: {{count}}",
       "invite_only_create": "مدرستك بالدعوة فقط. أنشئ رابط انضمام ليتمكّن الناس من التسجيل به.",
       "create_link": "إنشاء رابط انضمام",
-      "invite_only_hint": "يتضمّن هذا الرابط رمز انضمام، لذا يمكن لأي شخص يملكه التسجيل."
+      "invite_only_hint": "يتضمّن هذا الرابط رمز انضمام، لذا يمكن لأي شخص يملكه التسجيل.",
+      "count_zero": "لا توجد رسائل بريد",
+      "count_two": "عنوانا بريد إلكتروني",
+      "count_few": "{{count}} عناوين بريد إلكتروني",
+      "count_many": "{{count}} عنوان بريد إلكتروني",
+      "send_zero": "لا توجد دعوات لإرسالها",
+      "send_two": "إرسال دعوتين",
+      "send_few": "إرسال {{count}} دعوات",
+      "send_many": "إرسال {{count}} دعوة",
+      "csv_found_zero": "لم يُعثر على أي عنوان",
+      "csv_found_two": "عُثر على عنوانين",
+      "csv_found_few": "عُثر على {{count}} عناوين",
+      "csv_found_many": "عُثر على {{count}} عنوانًا",
+      "import_zero": "لا يوجد متعلمون لدعوتهم",
+      "import_two": "دعوة متعلمَين",
+      "import_few": "دعوة {{count}} متعلمين",
+      "import_many": "دعوة {{count}} متعلمًا",
+      "sent_toast_zero": "لم تُرسل أي دعوة",
+      "sent_toast_two": "أُرسلت دعوتان",
+      "sent_toast_few": "أُرسلت {{count}} دعوات",
+      "sent_toast_many": "أُرسلت {{count}} دعوة"
     },
     "invites": {
       "title": "الدعوات",
@@ -34791,7 +35287,11 @@
       "danger_zone_hint": "تفضّل لوحة التحكم؟",
       "danger_zone": "افتح منطقة الخطر",
       "poc_left_one": "POC · الأيام المتبقية: {{count}}",
-      "poc_left_other": "POC · الأيام المتبقية: {{count}}"
+      "poc_left_other": "POC · الأيام المتبقية: {{count}}",
+      "poc_left_zero": "إثبات المفهوم · لم تتبقَّ أيام",
+      "poc_left_two": "إثبات المفهوم · تبقّى يومان",
+      "poc_left_few": "إثبات المفهوم · تبقّت {{count}} أيام",
+      "poc_left_many": "إثبات المفهوم · تبقّى {{count}} يومًا"
     },
     "funnel": {
       "title": "قمع الإعداد",
@@ -34813,7 +35313,11 @@
         "checkout_started": "بدؤوا الدفع"
       },
       "desc_one": "الحسابات المنشأة خلال آخر {{count}} يوم ومدى تقدمها",
-      "desc_other": "الحسابات المنشأة خلال آخر {{count}} يوم ومدى تقدمها"
+      "desc_other": "الحسابات المنشأة خلال آخر {{count}} يوم ومدى تقدمها",
+      "desc_zero": "الحسابات المُنشأة في آخر {{count}} يوم والمرحلة التي بلغتها",
+      "desc_two": "الحسابات المُنشأة في آخر يومين والمرحلة التي بلغتها",
+      "desc_few": "الحسابات المُنشأة في آخر {{count}} أيام والمرحلة التي بلغتها",
+      "desc_many": "الحسابات المُنشأة في آخر {{count}} يومًا والمرحلة التي بلغتها"
     },
     "first_course": {
       "title": "أنشئ دورتك الأولى",
@@ -35786,7 +36290,31 @@
       "no_statements": "لا توجد عبارات بعد",
       "no_statements_hint": "تظهر العبارات هنا أثناء عمل المتعلمين وإبلاغ الحزم وإرسال الأنظمة الأخرى لها.",
       "voided": "ملغاة",
-      "load_more": "تحميل المزيد"
+      "load_more": "تحميل المزيد",
+      "retention_days_zero": "{{count}} يوم",
+      "retention_days_two": "يومان",
+      "retention_days_few": "{{count}} أيام",
+      "retention_days_many": "{{count}} يومًا",
+      "events_title_zero": "لم يُسجَّل أي حدث",
+      "events_title_two": "سُجِّل حدثان",
+      "events_title_few": "سُجِّلت {{count}} أحداث",
+      "events_title_many": "سُجِّل {{count}} حدثًا",
+      "failed_count_zero": "لا يوجد ما فشل",
+      "failed_count_two": "فشل اثنان",
+      "failed_count_few": "فشلت {{count}}",
+      "failed_count_many": "فشل {{count}}",
+      "pending_count_zero": "لا شيء قيد الانتظار",
+      "pending_count_two": "اثنان قيد الانتظار",
+      "pending_count_few": "{{count}} قيد الانتظار",
+      "pending_count_many": "{{count}} قيد الانتظار",
+      "sent_zero": "لم تُرسل أي عبارة",
+      "sent_two": "أُرسلت عبارتان",
+      "sent_few": "أُرسلت {{count}} عبارات",
+      "sent_many": "أُرسلت {{count}} عبارة",
+      "retry_queued_zero": "لم تُعَد أي عبارة إلى قائمة الانتظار",
+      "retry_queued_two": "أُعيدت عبارتان إلى قائمة الانتظار",
+      "retry_queued_few": "أُعيدت {{count}} عبارات إلى قائمة الانتظار",
+      "retry_queued_many": "أُعيدت {{count}} عبارة إلى قائمة الانتظار"
     }
   },
   "rich_text": {
@@ -35809,5 +36337,11 @@
     "objects": "الأشياء",
     "symbols": "الرموز",
     "flags": "الأعلام"
+  },
+  "file_validation": {
+    "none": "لم يتم اختيار أي ملف",
+    "svg": "ملفات SVG غير مسموح بها لأسباب أمنية",
+    "type": "نوع الملف غير صالح: {{type}}. الأنواع المسموح بها: {{allowed}}",
+    "size": "الملف كبير جداً ({{size}} ميغابايت). الحد الأقصى: {{max}} ميغابايت"
   }
 }

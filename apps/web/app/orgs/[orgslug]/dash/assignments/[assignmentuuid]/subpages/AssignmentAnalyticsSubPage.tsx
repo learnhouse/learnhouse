@@ -219,7 +219,7 @@ function AssignmentAnalyticsSubPage({ assignment_uuid }: { assignment_uuid: stri
                 return {
                     uuid: task.assignment_task_uuid,
                     label: `#${idx + 1}`,
-                    title: task.title || `Task ${idx + 1}`,
+                    title: task.title || t('assignments.task_number', { number: idx + 1 }),
                     avg: Math.round(avgGrade * 10) / 10,
                     passRate: Math.round(passRate),
                     attempts: agg.total,

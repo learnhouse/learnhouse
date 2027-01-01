@@ -4,7 +4,7 @@
  *
  * Before this existed, all 12 dayjs call sites extended `relativeTime` locally
  * and none imported a `dayjs/locale/*`, so "2 hours ago" rendered in English
- * in all 22 languages.
+ * in every language.
  */
 
 import dayjs from 'dayjs'
@@ -20,9 +20,12 @@ dayjs.extend(relativeTime)
 const DAYJS_LOCALES: Record<string, () => Promise<unknown>> = {
   ar: () => import('dayjs/locale/ar'),
   bn: () => import('dayjs/locale/bn'),
+  ca: () => import('dayjs/locale/ca'),
+  da: () => import('dayjs/locale/da'),
   de: () => import('dayjs/locale/de'),
   es: () => import('dayjs/locale/es'),
   fa: () => import('dayjs/locale/fa'),
+  fi: () => import('dayjs/locale/fi'),
   fr: () => import('dayjs/locale/fr'),
   hi: () => import('dayjs/locale/hi'),
   id: () => import('dayjs/locale/id'),
@@ -34,6 +37,7 @@ const DAYJS_LOCALES: Record<string, () => Promise<unknown>> = {
   pt: () => import('dayjs/locale/pt'),
   ru: () => import('dayjs/locale/ru'),
   sk: () => import('dayjs/locale/sk'),
+  sv: () => import('dayjs/locale/sv'),
   th: () => import('dayjs/locale/th'),
   tr: () => import('dayjs/locale/tr'),
   uk: () => import('dayjs/locale/uk'),

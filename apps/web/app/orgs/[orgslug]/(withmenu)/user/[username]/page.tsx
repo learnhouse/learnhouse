@@ -3,6 +3,7 @@ import { getUserByUsername } from '@services/users/users'
 import { Metadata } from 'next'
 import { getServerSession } from '@/lib/auth/server'
 import UserProfileClient from './UserProfileClient'
+import ProfileLoadError from './ProfileLoadError'
 import { notFound, redirect } from 'next/navigation'
 import { getSeoContext } from '@/lib/seo/context.server'
 import { buildPageTitle } from '@/lib/seo/utils'
@@ -100,15 +101,7 @@ async function UserPage({ params }: UserPageProps) {
     // Unknown (or not visible) users: the API answers a generic 404.
     if (error?.status === 404) notFound()
     console.error('Error fetching user data:', error)
-    return (
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-2xl nice-shadow p-6">
-          <p className="text-sm text-rose-600">
-            Error loading user profile. The user may not exist or you may not have permission to view this profile.
-          </p>
-        </div>
-      </div>
-    )
+    return <ProfileLoadError />
   }
 
   return <UserProfileClient userData={userData} orgslug={orgslug} />

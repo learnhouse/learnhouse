@@ -33,6 +33,10 @@ const LOCALE_LOADERS: Record<string, () => Promise<{ default: any }>> = {
   bn: () => import('../locales/bn.json'),
   fa: () => import('../locales/fa.json'),
   sk: () => import('../locales/sk.json'),
+  sv: () => import('../locales/sv.json'),
+  da: () => import('../locales/da.json'),
+  fi: () => import('../locales/fi.json'),
+  ca: () => import('../locales/ca.json'),
 };
 
 // The server keeps every English string: it renders the admin areas too, and
