@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { CircleNotch, Globe, Lock, Trash, X } from '@phosphor-icons/react'
@@ -9,6 +9,7 @@ import { useMediaQuery } from 'usehooks-ts'
 import { queryKeys } from '@lib/query/keys'
 import { cn } from '@/lib/utils'
 import { useCourse, useCourseDispatch } from '@components/Contexts/CourseContext'
+import { mapActivities } from '@/lib/courseOutline'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { ConfirmDialog } from '@components/Dashboard/Shared/DashKit/DashKit'
 import { SIDEBAR_COLLAPSED_WIDTH, useSidebarPrefs } from '@components/Dashboard/Menus/sidebarWidth'
@@ -38,21 +39,9 @@ export default function SelectionBar({ selection, courseUuid, orgslug }: { selec
   const count = selection.ids.size
   const words = (key: string, options: Record<string, unknown> = {}) => t(`dashboard.courses.structure.bulk_actions.${key}`, options)
 
-  // The outline as it is when the requests come back, not when they left: a
-  // drag in between must not be undone.
-  const latest = useRef(course)
-  useEffect(() => {
-    latest.current = course
-  }, [course])
-
   // Already saved by the server: shown without touching other unsaved edits.
   const patch = (change: (_activity: any) => any | null) =>
-    dispatch({
-      type: 'patchStructure',
-      payload: {
-        chapters: latest.current.courseStructure.chapters.map((c: any) => ({ ...c, activities: c.activities.map(change).filter(Boolean) })),
-      },
-    })
+    dispatch({ type: 'patchOutline', payload: (chapters: any[]) => mapActivities(chapters, change) })
 
   /** Runs an action on each picked activity; the ones that worked are shown. */
   const run = async (action: (_activity: any) => Promise<{ success?: boolean }>, change: (_activity: any) => any | null, success: string, error: string) => {

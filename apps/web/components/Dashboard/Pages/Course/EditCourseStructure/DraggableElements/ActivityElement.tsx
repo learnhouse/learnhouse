@@ -24,6 +24,7 @@ import { queryKeys } from '@lib/query/keys'
 import { getAssignmentFromActivityUUID } from '@services/courses/assignments'
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useCourse, useCourseDispatch } from '@components/Contexts/CourseContext'
+import { mapActivities } from '@/lib/courseOutline'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import {
@@ -99,6 +100,13 @@ function ActivityElement(props: ActivitiyElementProps) {
     }
   }, [props.activity, course])
 
+  // Saved by the server already: shown without touching other unsaved edits.
+  const patchActivity = (change: (_activity: any) => any | null) =>
+    dispatchCourse({
+      type: 'patchOutline',
+      payload: (chapters: any[]) => mapActivities(chapters, (a) => (a.activity_uuid === activityUUID ? change(a) : a)),
+    })
+
   async function deleteActivityUI() {
     const toast_loading = toast.loading(t('dashboard.courses.structure.activity.toasts.deleting'))
     const deleted = await removeActivity(props.activity, access_token).catch(() => false)
@@ -107,15 +115,7 @@ function ActivityElement(props: ActivitiyElementProps) {
       toast.error(t('dashboard.courses.structure.activity.toasts.delete_error'))
       return
     }
-    const updatedStructure = {
-      ...course.courseStructure,
-      chapters: course.courseStructure.chapters.map((ch: any) => ({
-        ...ch,
-        activities: ch.activities.filter((a: any) => a.activity_uuid !== props.activity.activity_uuid),
-      })),
-    }
-    // Server-confirmed: patch without touching other unsaved edits.
-    dispatchCourse({ type: 'patchStructure', payload: { chapters: updatedStructure.chapters } })
+    patchActivity(() => null)
     queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
     toast.dismiss(toast_loading)
     toast.success(t('dashboard.courses.structure.activity.toasts.delete_success'))
@@ -129,16 +129,7 @@ function ActivityElement(props: ActivitiyElementProps) {
         toast.error(t('dashboard.courses.structure.activity.toasts.update_error'))
         return
       }
-      const updatedStructure = {
-        ...course.courseStructure,
-        chapters: course.courseStructure.chapters.map((ch: any) => ({
-          ...ch,
-          activities: ch.activities.map((a: any) =>
-            a.activity_uuid === activityUUID ? { ...a, lock_type: next } : a
-          ),
-        })),
-      }
-      dispatchCourse({ type: 'patchStructure', payload: { chapters: updatedStructure.chapters } })
+      patchActivity((a) => ({ ...a, lock_type: next }))
       toast.success(t('dashboard.courses.structure.activity.toasts.update_success'))
       await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
       revalidateTags(['courses'], props.orgslug)
@@ -170,18 +161,7 @@ function ActivityElement(props: ActivitiyElementProps) {
         access_token
       )
       if (result.success) {
-        const updatedStructure = {
-          ...course.courseStructure,
-          chapters: course.courseStructure.chapters.map((ch: any) => ({
-            ...ch,
-            activities: ch.activities.map((a: any) =>
-              a.activity_uuid === props.activity.activity_uuid
-                ? { ...a, published: newPublished }
-                : a
-            ),
-          })),
-        }
-        dispatchCourse({ type: 'patchStructure', payload: { chapters: updatedStructure.chapters } })
+        patchActivity((a) => ({ ...a, published: newPublished }))
         toast.success(t('dashboard.courses.structure.activity.toasts.update_success'))
         await queryClient.invalidateQueries({ queryKey: queryKeys.courses.meta(cleanCourseUuid(props.course_uuid)) })
         revalidateTags(['courses'], props.orgslug)

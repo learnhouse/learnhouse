@@ -40,7 +40,7 @@ type Ctx = {
   register: (id: string, label: string, tab: string) => void
   setDraft: (id: string, value: unknown) => void
   clearDraft: (id: string) => void
-  saveDrafts: (onProgress?: (done: number, total: number) => void) => Promise<SectionFailure[]>
+  saveDrafts: (onProgress?: (done: number, total: number) => void, held?: { ids: string[]; message: string }) => Promise<SectionFailure[]>
 }
 
 const CourseEditorSaveContext = createContext<Ctx | null>(null)
@@ -79,7 +79,8 @@ export function CourseEditorSaveProvider({ children }: { children: React.ReactNo
     })
   }, [])
 
-  const saveDrafts = useCallback(async (onProgress?: (done: number, total: number) => void) => {
+  // `held` names sections to leave as they are, with why.
+  const saveDrafts = useCallback(async (onProgress?: (done: number, total: number) => void, held?: { ids: string[]; message: string }) => {
     const entries = Object.entries(stateRef.current.drafts)
     const failures: SectionFailure[] = []
     const label = (id: string) => metaRef.current.get(id)?.label ?? id
@@ -102,6 +103,10 @@ export function CourseEditorSaveProvider({ children }: { children: React.ReactNo
     for (const [id, value] of entries) {
       const meta = metaRef.current.get(id)
       if (!meta) continue
+      if (held?.ids.includes(id)) {
+        failures.push({ id, label: meta.label, message: held.message })
+        continue
+      }
       try {
         await meta.save(value)
         setState((s) => {

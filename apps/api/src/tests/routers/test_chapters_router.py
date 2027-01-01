@@ -162,6 +162,16 @@ class TestChaptersRouter:
         assert response.status_code == 200
         assert response.json()["detail"] == "chapter deleted"
 
+    async def test_delete_chapter_with_what_the_caller_knows(self, client):
+        with patch(
+            "src.routers.courses.chapters.delete_chapter", new_callable=AsyncMock, return_value={"detail": "ok"}
+        ) as delete:
+            for query, known in (("", None), ("?holding=", set()), ("?holding=4", {4}), ("?holding=4,12", {4, 12})):
+                assert (await client.delete(f"/api/v1/chapters/1{query}")).status_code == 200
+                assert delete.await_args.kwargs["holding"] == known
+            for query in ("?holding=a", "?holding=4,", "?holding=4;5"):
+                assert (await client.delete(f"/api/v1/chapters/1{query}")).status_code == 422
+
     async def test_chapter_usergroup_endpoints(self, client):
         with patch(
             "src.routers.courses.chapters.get_chapter_usergroups",

@@ -374,15 +374,12 @@ curl -X PUT "http://localhost:1338/api/v1/chapters/course/course_8e3.../order" \
 
 The path takes the `course_uuid`.
 
-<Callout type="warning">
-**This endpoint is destructive.** It re-specifies the entire course tree. Every chapter you omit from `chapter_order_by_ids` is unlinked from the course, and every activity you omit from a chapter's `activities_order_by_ids` is unlinked from that chapter. The underlying Activity / Chapter rows are not deleted, but they are removed from the course's table of contents and learners will no longer see them.
+<Callout type="info">
+**This endpoint only moves things.** An activity you list under another chapter moves there. Nothing you leave out is removed: a chapter goes after the ones you list, and an activity stays in its chapter, after the ones you list there. IDs that no longer exist are skipped. To take something out of the course, delete it.
 
-Always:
-- Fetch the current tree first via `GET /api/v1/courses/{course_uuid}/meta?with_unpublished_activities=true&slim=true`,
-- Build the reorder payload from that tree (modifying only the order),
-- Then `PUT` it back.
+To get exactly the order you want, build the payload from the current tree: `GET /api/v1/courses/{course_uuid}/meta?with_unpublished_activities=true&slim=true`.
 
-Sending an empty `activities_order_by_ids` for a chapter wipes that chapter's activities from the course.
+**On LearnHouse 2.0.1 and older**, anything you leave out is removed from the course instead. Always send the whole tree there.
 </Callout>
 
 ## Publishing

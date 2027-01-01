@@ -31,21 +31,6 @@ type EditCourseStructureProps = {
   course_uuid?: string
 }
 
-export type OrderPayload =
-  | {
-      chapter_order_by_ids: [
-        {
-          chapter_id: string
-          activities_order_by_ids: [
-            {
-              activity_id: string
-            },
-          ]
-        },
-      ]
-    }
-  | undefined
-
 const NO_CHAPTERS: any[] = []
 
 const EditCourseStructure = (props: EditCourseStructureProps) => {
@@ -76,7 +61,6 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     }
   }, [])
 
-  const [_order, _setOrder] = useState<OrderPayload>()
   const course = useCourse() as any
   const course_structure = course ? course.courseStructure : {}
   const course_uuid = course ? course.courseStructure.course_uuid : ''
@@ -107,6 +91,8 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     setNewChapterModal(false)
   }
 
+  const chapters: any[] = course_structure?.chapters || NO_CHAPTERS
+
   const updateStructure = (result: any) => {
     const { destination, source, type } = result
     if (!destination) return
@@ -116,34 +102,22 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     )
       return
 
-    const newCourseStructure = { ...course_structure }
-    
+    // Copies: these arrays also belong to the cached server answer.
+    const moved = chapters.map((chapter: any) => ({ ...chapter, activities: [...(chapter.activities ?? [])] }))
+
     if (type === 'chapter') {
-      const newChapterOrder = Array.from(newCourseStructure.chapters)
-      const [movedChapter] = newChapterOrder.splice(source.index, 1)
-      newChapterOrder.splice(destination.index, 0, movedChapter)
-      newCourseStructure.chapters = newChapterOrder
+      const [chapter] = moved.splice(source.index, 1)
+      moved.splice(destination.index, 0, chapter)
     }
 
     if (type === 'activity') {
-      const newChapterOrder = Array.from(newCourseStructure.chapters)
-      const sourceChapter = newChapterOrder.find(
-        (chapter: any) => chapter.chapter_uuid === source.droppableId
-      ) as any
-      const destinationChapter = newChapterOrder.find(
-        (chapter: any) => chapter.chapter_uuid === destination.droppableId
-      ) ?? sourceChapter
-
-      const [movedActivity] = sourceChapter.activities.splice(source.index, 1)
-      destinationChapter.activities.splice(destination.index, 0, movedActivity)
-      newCourseStructure.chapters = newChapterOrder
+      const from = moved.find((chapter: any) => chapter.chapter_uuid === source.droppableId)
+      const to = moved.find((chapter: any) => chapter.chapter_uuid === destination.droppableId) ?? from
+      const [activity] = from.activities.splice(source.index, 1)
+      to.activities.splice(destination.index, 0, activity)
     }
 
-    dispatchCourse({
-      type: 'setCourseStructure',
-      payload: newCourseStructure,
-    })
-    dispatchCourse({ type: 'setIsNotSaved' })
+    dispatchCourse({ type: 'moveOutline', payload: moved })
 
     track(AnalyticsEvent.CourseStructureReordered, { reorder_type: type })
   }
@@ -152,7 +126,6 @@ const EditCourseStructure = (props: EditCourseStructureProps) => {
     setwinReady(true)
   }, [props.course_uuid, course_structure, course])
 
-  const chapters: any[] = course_structure?.chapters || NO_CHAPTERS
   const selection = useActivitySelection(chapters)
 
   if (!course) return <PageLoading></PageLoading>
