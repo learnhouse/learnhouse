@@ -11,7 +11,10 @@ export interface RenderLabels {
   view_course: string
   start_learning: string
   lessons: string
+  email: string
+  subscribe: string
   subscribe_success: string
+  send: string
   form_success: string
   form_error: string
   sending: string

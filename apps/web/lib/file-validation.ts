@@ -3,6 +3,8 @@
  * Provides consistent validation across all upload components
  */
 
+import i18n from '@/lib/i18n'
+
 // File type configurations (matches backend)
 export const FILE_TYPES = {
   image: {
@@ -33,12 +35,12 @@ export function validateFile(
   customMaxSize?: number
 ): { valid: boolean; error?: string } {
   if (!file) {
-    return { valid: false, error: 'No file selected' }
+    return { valid: false, error: i18n.t('file_validation.none') }
   }
 
   // Block SVG files explicitly for security
   if (file.name.toLowerCase().endsWith('.svg') || file.type === 'image/svg+xml') {
-    return { valid: false, error: 'SVG files are not allowed for security reasons' }
+    return { valid: false, error: i18n.t('file_validation.svg') }
   }
 
   // Find matching file type
@@ -55,7 +57,7 @@ export function validateFile(
     const allowedMimes = allowedTypes.flatMap(type => FILE_TYPES[type].mimeTypes)
     return { 
       valid: false, 
-      error: `Invalid file type: ${file.type}. Allowed types: ${allowedMimes.join(', ')}` 
+      error: i18n.t('file_validation.type', { type: file.type, allowed: allowedMimes.join(', ') }) 
     }
   }
 
@@ -66,7 +68,7 @@ export function validateFile(
     const maxSizeMB = (maxSize / 1024 / 1024).toFixed(1)
     return { 
       valid: false, 
-      error: `File too large (${sizeMB}MB). Maximum size: ${maxSizeMB}MB` 
+      error: i18n.t('file_validation.size', { size: sizeMB, max: maxSizeMB }) 
     }
   }
 

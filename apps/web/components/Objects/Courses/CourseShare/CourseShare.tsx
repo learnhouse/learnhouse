@@ -39,7 +39,7 @@ function CourseShare({ courseUuid, courseName, courseUrl }: CourseShareProps) {
     }
   }, [courseUrl])
 
-  const shareText = `Check out this course: ${courseName}`
+  const shareText = t('courses.share_text', { name: courseName })
   const encodedUrl = encodeURIComponent(absoluteCourseUrl)
   const encodedText = encodeURIComponent(shareText)
 

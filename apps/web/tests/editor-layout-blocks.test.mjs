@@ -578,8 +578,8 @@ describe("translations", () => {
   const locales = readdirSync(localeDir).filter((f) => f.endsWith(".json"));
   const en = JSON.parse(readFileSync(new URL("en.json", localeDir), "utf8"));
 
-  test("every key the layout blocks use exists in all 22 locales, placeholders intact", () => {
-    expect(locales.length).toBe(22);
+  test("every key the layout blocks use exists in all 26 locales, placeholders intact", () => {
+    expect(locales.length).toBe(26);
     expect(used.size).toBeGreaterThan(100);
     for (const file of locales) {
       const data = JSON.parse(readFileSync(new URL(file, localeDir), "utf8"));

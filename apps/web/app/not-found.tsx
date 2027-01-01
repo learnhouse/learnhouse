@@ -1,6 +1,4 @@
-import ErrorShell, { ErrorActionRows, ErrorButton } from '@components/Objects/StyledElements/Error/ErrorShell'
-import { GoBackButton, RequestedPath } from '@components/Objects/StyledElements/Error/NotFoundExtras'
-import { HomeIcon } from 'lucide-react'
+import { HomeLogo, NotFoundCard } from '@components/Objects/StyledElements/Error/NotFoundExtras'
 
 // Rendered per request, not prerendered. Next 16 answers an unknown Server
 // Action posted to a missing path from the static 404 entry, finds a text/plain
@@ -17,12 +15,7 @@ export default function NotFound() {
       />
 
       <header className="relative z-10 flex items-center px-6 py-5 sm:px-10">
-        <a href="/" aria-label="Home" className="opacity-80 transition-opacity hover:opacity-100">
-          {/* Lazy: this page is part of every route's payload (the not-found
-              boundary), and an eager <img> here made React preload the logo
-              on every page, competing with the app's own scripts. */}
-          <img src="/lrn-text.svg" alt="LearnHouse" width={120} height={18} loading="lazy" className="h-[18px] w-auto" />
-        </a>
+        <HomeLogo />
       </header>
 
       <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-24">
@@ -33,22 +26,7 @@ export default function NotFound() {
           404
         </p>
         <div className="-mt-7 w-full sm:-mt-9">
-          <ErrorShell
-            flush
-            kind="not_found"
-            title="This page doesn't exist"
-            description="The link may be broken, or the page was moved or deleted. Check the address for typos, or pick up from somewhere familiar."
-            actions={
-              <ErrorActionRows
-                main={[
-                  <ErrorButton key="home" href="/" variant="primary" label="Go home" icon={<HomeIcon size={15} />} />,
-                  <GoBackButton key="back" />,
-                ]}
-              />
-            }
-          >
-            <RequestedPath />
-          </ErrorShell>
+          <NotFoundCard />
         </div>
       </main>
     </div>

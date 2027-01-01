@@ -509,7 +509,14 @@
       "community": "คุณไม่มีสิทธิ์ดูชุมชนนี้",
       "discussion": "คุณไม่มีสิทธิ์ดูการสนทนานี้",
       "podcast": "คุณไม่มีสิทธิ์ดูพอดแคสต์นี้"
-    }
+    },
+    "modified_build": "แก้ไขแล้ว",
+    "more_actions": "การดำเนินการเพิ่มเติม",
+    "resize_panel": "ปรับขนาดแผง",
+    "swedish": "สวีเดน",
+    "danish": "เดนมาร์ก",
+    "finnish": "ฟินแลนด์",
+    "catalan": "กาตาลา"
   },
   "banner": {
     "viewing_as_guest": "คุณกำลังดู {{name}} ในฐานะแขก",
@@ -694,7 +701,8 @@
       "invite_required": "คุณต้องได้รับคำเชิญจึงจะเข้าร่วมองค์กรนี้ได้",
       "invite_email_mismatch": "คำเชิญนี้ส่งไปยังอีเมลอื่น โปรดลงชื่อเข้าใช้ด้วยอีเมลนั้นเพื่อตอบรับ",
       "invite_email_mismatch_hint": "คำเชิญนี้ส่งไปยัง {{email}} โปรดลงชื่อเข้าใช้ด้วยบัญชี Google นั้นเพื่อตอบรับ",
-      "invite_verify_email": "โปรดยืนยันอีเมลของคุณก่อน แล้วเปิดคำเชิญนี้อีกครั้ง"
+      "invite_verify_email": "โปรดยืนยันอีเมลของคุณก่อน แล้วเปิดคำเชิญนี้อีกครั้ง",
+      "invite_set_password": "รหัสผ่านของบัญชีนี้ถูกกำหนดโดยองค์กร ตั้งรหัสผ่านของคุณเองด้วย \"ลืมรหัสผ่าน\" แล้วเปิดคำเชิญนี้อีกครั้ง"
     },
     "sso_errors": {
       "access_denied": "การเข้าถึงถูกปฏิเสธ คุณอาจปฏิเสธคำขอเข้าสู่ระบบ หรือไม่มีสิทธิ์เข้าถึงแอปพลิเคชันนี้",
@@ -841,7 +849,10 @@
     "set_new_password": "ตั้งรหัสผ่านใหม่",
     "invited_by_email_cta": "ได้รับคำเชิญทางอีเมล? สมัครด้วยอีเมลนั้น",
     "use_invite_code_instead": "มีรหัสเชิญแทนหรือไม่",
-    "password_reset_done": "เปลี่ยนรหัสผ่านแล้ว"
+    "password_reset_done": "เปลี่ยนรหัสผ่านแล้ว",
+    "too_many_requests": "มีคำขอมากเกินไป โปรดรอสักครู่แล้วลองอีกครั้ง",
+    "magic_link_sent": "หากมีบัญชีนี้อยู่ ลิงก์เข้าสู่ระบบกำลังถูกส่งไป",
+    "server_unreachable": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ โปรดลองอีกครั้ง"
   },
   "validation": {
     "required": "จำเป็น",
@@ -1267,7 +1278,10 @@
         "chip_marketing": "การตลาด",
         "chip_language": "ภาษา",
         "chip_business": "ธุรกิจ",
-        "chip_design": "การออกแบบ"
+        "chip_design": "การออกแบบ",
+        "new_chapter": "บทใหม่",
+        "activity_number": "กิจกรรม {{number}}",
+        "new_activity": "กิจกรรมใหม่"
       },
       "generated_image_failed": "โหลดรูปภาพที่สร้างขึ้นไม่สำเร็จ"
     },
@@ -1348,7 +1362,12 @@
         "own_window": "กิจกรรมนี้เปิดในหน้าต่างของตัวเอง",
         "open": "เปิดกิจกรรม"
       }
-    }
+    },
+    "leave_course_title": "ออกจากคอร์สนี้ใช่ไหม",
+    "leave_course_confirm": "ความคืบหน้าทั้งหมดของคุณในคอร์สนี้จะถูกลบ การดำเนินการนี้ไม่สามารถย้อนกลับได้",
+    "quit_all_courses_error": "ออกจากบางคอร์สไม่สำเร็จ คอร์สที่ยังอยู่ในรายการของคุณไม่ได้ถูกนำออก โปรดลองอีกครั้ง",
+    "contributor_application_message": "ฉันต้องการร่วมสร้างคอร์สนี้",
+    "share_text": "ลองดูคอร์สนี้สิ: {{name}}"
   },
   "communities": {
     "title": "ชุมชน",
@@ -1709,7 +1728,8 @@
         "length_description": "จำกัดความยาวของโพสต์และการตอบกลับให้เหมาะสม",
         "rate_limits_description": "ชะลอการโพสต์ถี่เกินไปและปิดเธรดเก่าโดยอัตโนมัติ",
         "remove_word": "ลบ {{word}}",
-        "restrictions_description": "เลือกว่าสมาชิกโพสต์อะไรได้บ้าง"
+        "restrictions_description": "เลือกว่าสมาชิกโพสต์อะไรได้บ้าง",
+        "public_limits_hint": "สำหรับชุมชนสาธารณะ ควรกำหนดอายุบัญชีขั้นต่ำและขีดจำกัดการโพสต์ต่อวัน"
       },
       "no_description": "ยังไม่มีคำอธิบาย",
       "search_placeholder": "ค้นหาชุมชน…",
@@ -1817,7 +1837,10 @@
       "threads_one": "{{count}} เธรด",
       "threads_other": "{{count}} เธรด",
       "newer_discussions": "การสนทนาที่ใหม่กว่า"
-    }
+    },
+    "vote_failed": "ไม่ได้บันทึกการโหวตของคุณ โปรดลองอีกครั้ง",
+    "reaction_failed": "แสดงความรู้สึกต่อการสนทนานี้ไม่สำเร็จ",
+    "reaction_names_more_other": "{{names}} และอีก {{count}} คน"
   },
   "boards": {
     "boards": "บอร์ด",
@@ -3711,7 +3734,15 @@
       "custom_unavailable": "กิจกรรมแบบกำหนดเอง (ไม่มีตัวอย่าง)",
       "unavailable": "ไม่มีตัวอย่างสำหรับกิจกรรมประเภทนี้",
       "could_not_load": "โหลดกิจกรรมไม่สำเร็จ",
-      "none": "ไม่มีตัวอย่าง"
+      "none": "ไม่มีตัวอย่าง",
+      "open_page": "เปิดหน้า",
+      "open_to_see": "กิจกรรมประเภท {{type}} ไม่มีตัวอย่างที่นี่ เปิดหน้าเพื่อดู",
+      "tasks_other": "{{count}} งาน",
+      "points_other": "{{count}} คะแนน",
+      "panel": "ตัวอย่างของ {{name}}",
+      "reload": "โหลดใหม่",
+      "live_replay": "รีเพลย์เซสชันสด (เปิดเพื่อรับชม)",
+      "live_session": "เซสชันสด (เปิดเพื่อดูกำหนดการ)"
     },
     "embed_activity": {
       "invalid_url": "ป้อน URL ที่ถูกต้องซึ่งขึ้นต้นด้วย http:// หรือ https://",
@@ -4421,7 +4452,8 @@
       "saved": "บันทึกภาพปกแล้ว",
       "removed": "นำภาพปกออกแล้ว",
       "failed": "บันทึกภาพปกไม่สำเร็จ"
-    }
+    },
+    "share_text": "ลองดูกิจกรรมนี้สิ: {{name}}"
   },
   "embed": {
     "not_supported_title": "กิจกรรมนี้ไม่รองรับ",
@@ -4518,7 +4550,10 @@
     "tasks_count_one": "{{count}} งาน",
     "ai_graded_badge": "ตรวจโดย AI",
     "ai_graded_hint": "ผู้ช่วย AI ของครูตรวจงานชิ้นนี้ตามคำแนะนำของครู",
-    "not_available": "งานนี้ไม่พร้อมใช้งาน"
+    "not_available": "งานนี้ไม่พร้อมใช้งาน",
+    "ai_grading_now": "กำลังตรวจงานของคุณ",
+    "ai_grading_now_body": "คะแนนและข้อเสนอแนะจะแสดงที่นี่ในอีกไม่กี่วินาที คุณออกจากหน้านี้ได้ เราจะแจ้งให้ทราบ",
+    "task_number": "งาน {{number}}"
   },
   "certificate": {
     "certificate": "ใบประกาศนียบัตร",
@@ -5380,7 +5415,8 @@
           "not_enabled": "ไม่ได้เปิดใช้งาน",
           "not_enabled_hint": "ปกป้องบัญชีของคุณด้วยการกำหนดให้ใช้รหัสแบบใช้ครั้งเดียวจากแอปยืนยันตัวตนเมื่อเข้าสู่ระบบด้วย",
           "enable": "เปิดใช้งาน"
-        }
+        },
+        "update_failed": "อัปเดตรหัสผ่านไม่สำเร็จ โปรดลองอีกครั้ง"
       }
     },
     "sign_out": "ออกจากระบบ",
@@ -5460,7 +5496,8 @@
       "sections": "ส่วนของโปรไฟล์",
       "share": "แชร์",
       "view_profile": "ดูโปรไฟล์",
-      "your_learning": "การเรียนของคุณ"
+      "your_learning": "การเรียนของคุณ",
+      "load_error": "โหลดโปรไฟล์นี้ไม่ได้ ผู้ใช้นี้อาจไม่มีอยู่ หรือคุณอาจไม่มีสิทธิ์ดู"
     }
   },
   "roles": {
@@ -5529,7 +5566,16 @@
       "section_settings": "การตั้งค่า",
       "resize_sidebar": "ปรับขนาดแถบด้านข้าง",
       "open_account_menu": "เปิดเมนูบัญชี",
-      "trial_caption_other": "ทดลองใช้ {{plan}} · เหลือ {{count}} วัน"
+      "trial_caption_other": "ทดลองใช้ {{plan}} · เหลือ {{count}} วัน",
+      "section_create": "สร้าง",
+      "section_grow": "เติบโต",
+      "add_to_section": "เพิ่มไปยัง {{name}}",
+      "favorites": "รายการโปรด",
+      "favorites_error": "บันทึกรายการโปรดของคุณไม่ได้ ลองอีกครั้ง",
+      "add_favorite": "เพิ่ม {{name}} ในรายการโปรด",
+      "remove_favorite": "นำ {{name}} ออกจากรายการโปรด",
+      "show_items": "แสดงรายการใน {{name}}",
+      "hide_items": "ซ่อนรายการใน {{name}}"
     },
     "home": {
       "cards": {
@@ -5864,13 +5910,13 @@
           "title_label": "ชื่อ SEO",
           "title_placeholder": "ใส่ชื่อที่กำหนดเองสำหรับเครื่องมือค้นหา",
           "title_hint": "เว้นว่างไว้เพื่อใช้ชื่อคอร์ส แนะนำ: 50-60 ตัวอักษร",
-          "description_label": "Meta Description",
+          "description_label": "คำอธิบายเมตา",
           "description_placeholder": "ใส่คำอธิบายที่น่าสนใจสำหรับผลการค้นหา",
           "description_hint": "เว้นว่างไว้เพื่อใช้คำอธิบายของคอร์ส แนะนำ: 150-160 ตัวอักษร",
           "keywords_label": "คำหลัก",
           "keywords_placeholder": "คำหลัก1, คำหลัก2, คำหลัก3",
           "keywords_hint": "รายการคำหลักที่เกี่ยวข้องกับคอร์สของคุณ คั่นด้วยเครื่องหมายจุลภาค",
-          "canonical_url_label": "Canonical URL",
+          "canonical_url_label": "URL มาตรฐาน (canonical)",
           "canonical_url_placeholder": "https://example.com/course/your-course",
           "canonical_url_hint": "ใช้หากคอร์สนี้ถูกทำซ้ำที่อื่น เว้นว่างไว้เพื่อใช้ URL เริ่มต้น",
           "og_title_label": "OG Title",
@@ -6157,7 +6203,8 @@
             "saving": "กำลังบันทึกการตั้งค่าการดูแล...",
             "save_success": "บันทึกการตั้งค่าการดูแลแล้ว",
             "save_error": "บันทึกการตั้งค่าการดูแลล้มเหลว"
-          }
+          },
+          "max_replies_per_day_label": "จำนวนการตอบกลับสูงสุดต่อคนใน 24 ชั่วโมง"
         },
         "access": {
           "title": "ตั้งค่าการเข้าถึง",
@@ -6313,7 +6360,9 @@
           "unpublish_error": "ไม่สามารถยกเลิกการเผยแพร่บางกิจกรรมได้",
           "partial_error": "{{total}} กิจกรรมมี {{failed}} รายการที่อัปเดตล้มเหลว",
           "publish_tooltip": "เผยแพร่ที่เลือก",
-          "unpublish_tooltip": "ยกเลิกการเผยแพร่ที่เลือก"
+          "unpublish_tooltip": "ยกเลิกการเผยแพร่ที่เลือก",
+          "select_all": "เลือกทั้งหมด",
+          "deselect_all": "ยกเลิกการเลือกทั้งหมด"
         },
         "chapter_element": {
           "chapter_name_placeholder": "ชื่อบท",
@@ -6361,7 +6410,8 @@
             "file_too_large": "ไฟล์ใหญ่เกินกว่าจะอัปโหลดได้",
             "upload_failed_http": "อัปโหลดไม่สำเร็จ (HTTP {{status}})",
             "added_to_atlas": "เพิ่มลงในแชต Atlas แล้ว",
-            "create_error": "สร้างกิจกรรมไม่สำเร็จ"
+            "create_error": "สร้างกิจกรรมไม่สำเร็จ",
+            "delete_error": "ลบกิจกรรมไม่ได้"
           },
           "versioning": {
             "version_history": "ประวัติเวอร์ชัน",
@@ -6510,6 +6560,46 @@
           "closes_days": "จำนวนวันที่เปิด",
           "closes_after": "วันหลังจากเปิด",
           "closes_hint": "สำหรับเนื้อหาแบบจำกัดเวลา เช่น วิดีโอย้อนหลังหรือโบนัสสัปดาห์ไลฟ์"
+        },
+        "summary": {
+          "now": "เปิดทันที",
+          "start": "เปิดในวันเริ่มต้น",
+          "delay_enroll_one": "เปิดหลังจากเข้าร่วม {{count}} วัน",
+          "delay_enroll": "เปิดหลังจากเข้าร่วม {{count}} วัน",
+          "delay_start_one": "เปิดหลังวันเริ่มต้น {{count}} วัน",
+          "delay_start": "เปิดหลังวันเริ่มต้น {{count}} วัน",
+          "date": "เปิดวันที่ {{date}}",
+          "no_date": "เลือกวันที่",
+          "finish": "เปิดเมื่อเรียน “{{name}}” จบ",
+          "after_previous": "และเมื่อเรียน “{{name}}” จบแล้ว",
+          "requires_one": "และเมื่อเรียนบทอื่นจบ {{count}} บทแล้ว",
+          "requires": "และเมื่อเรียนบทอื่นจบ {{count}} บทแล้ว",
+          "closes_one": "ปิดหลังจากนั้น {{count}} วัน",
+          "closes": "ปิดหลังจากนั้น {{count}} วัน"
+        },
+        "plan": {
+          "question": "บทต่าง ๆ จะเปิดเมื่อไร",
+          "hint": "ผู้เรียนจะเห็นเสมอว่าบทถัดไปคืออะไรและเปิดเมื่อไร",
+          "all_title": "เปิดพร้อมกันทั้งหมด",
+          "all_description": "ทุกบทเปิดตั้งแต่เริ่มต้น",
+          "steady_title": "สัปดาห์ละหนึ่งบท",
+          "steady_description": "หรือทุก ๆ กี่วันก็ได้ คุณกำหนดจังหวะเอง",
+          "finish_title": "เมื่อผู้เรียนเรียนจบ",
+          "finish_description": "บทจะเปิดเมื่อเรียนบทก่อนหน้าจบแล้ว",
+          "each_title": "ทีละบท",
+          "each_description": "กำหนดวันที่หรือระยะเวลารอของแต่ละบท",
+          "every": "บทใหม่จะเปิดทุก",
+          "first": "บทแรกเปิด",
+          "first_label": "เวลาที่บทแรกเปิด",
+          "course": "คอร์สเปิด",
+          "on_join": "เมื่อผู้เรียนแต่ละคนเข้าร่วม",
+          "on_date": "ในวันเดียวกันสำหรับทุกคน",
+          "also_wait": "รอจนกว่าจะเรียนบทก่อนหน้าจบด้วย",
+          "list_join": "สำหรับคนที่เข้าร่วมวันนี้",
+          "list_date": "สำหรับทุกคนในคอร์ส",
+          "after": "หลังบทก่อนหน้า",
+          "more": "ตัวเลือกเพิ่มเติม",
+          "show_more": "อีก {{count}} รายการ"
         }
       },
       "ai_index": {
@@ -6601,7 +6691,10 @@
           "names_section": "ชื่อบทและกิจกรรม",
           "outline_section": "บทและกิจกรรม",
           "rename_failed": "เปลี่ยนชื่อไม่สำเร็จ: {{names}}",
-          "rename_hint": "กด Enter เพื่อเก็บ กด Esc เพื่อยกเลิก"
+          "rename_hint": "กด Enter เพื่อเก็บ กด Esc เพื่อยกเลิก",
+          "empty_chapter": "ยังไม่มีอะไรที่นี่",
+          "add_description": "เพิ่มคำอธิบาย",
+          "edit_description": "แก้ไขคำอธิบาย"
         },
         "access": {
           "group_count_one": "{{count}} กลุ่ม",
@@ -7199,7 +7292,8 @@
         "watermark_label": "ลายน้ำ \"Made with LearnHouse\"",
         "watermark_desc": "แสดงลายน้ำแบรนด์ LearnHouse บนหน้าองค์กรของคุณ",
         "watermark_free_plan": "ลายน้ำจะแสดงตลอดเวลาบนแผนฟรี",
-        "watermark_opt_in": "ซ่อนอยู่ในแพ็กเกจของคุณ เปิดเพื่อแสดงตราบนหน้าขององค์กร"
+        "watermark_opt_in": "ซ่อนอยู่ในแพ็กเกจของคุณ เปิดเพื่อแสดงตราบนหน้าขององค์กร",
+        "watermark_community": "ลายน้ำจะแสดงเสมอในรุ่น Community"
       },
       "images": {
         "title": "รูปภาพและตัวอย่าง",
@@ -7867,11 +7961,11 @@
         "select_provider": "เลือกผู้ให้บริการ",
         "not_configured": "ยังไม่ได้กำหนดค่า",
         "workos_info": "WorkOS ให้บริการ SSO ระดับองค์กรพร้อมการรองรับผู้ให้บริการระบุตัวตนแบบ SAML และ OIDC",
-        "workos_org_id": "WorkOS Organization ID",
+        "workos_org_id": "รหัสองค์กร WorkOS",
         "workos_org_id_help": "ID นี้ถูกสร้างขึ้นโดยอัตโนมัติเมื่อคุณกำหนดค่า SSO ผ่านพอร์ทัลตั้งค่า",
         "open_setup_portal": "กำหนดค่าผู้ให้บริการระบุตัวตน",
         "oidc_info": "เชื่อมต่อโดยตรงกับผู้ให้บริการระบุตัวตนที่รองรับ OpenID Connect (Azure AD, Okta, Google Workspace, Keycloak)",
-        "oidc_issuer_url": "Issuer URL",
+        "oidc_issuer_url": "URL ของผู้ออก (Issuer)",
         "oidc_issuer_url_help": "URL ของ OIDC issuer ระบบจะค้นพบ endpoints อัตโนมัติจาก /.well-known/openid-configuration",
         "oidc_client_id": "Client ID",
         "oidc_client_secret": "Client Secret",
@@ -8032,7 +8126,7 @@
           "social_open_graph_hint": "ควบคุมลักษณะการแสดงหน้าของคุณเมื่อแชร์บนโซเชียลมีเดีย",
           "default_og_image": "OG Image เริ่มต้น",
           "default_og_image_hint": "รูปภาพเริ่มต้นสำหรับการแชร์บนโซเชียลมีเดีย (แนะนำ 1200x630)",
-          "twitter_handle": "Twitter Handle",
+          "twitter_handle": "ชื่อบัญชี Twitter",
           "twitter_handle_hint": "แสดงบน Twitter Card เป็นบัญชีของไซต์",
           "search_engine_verification": "การยืนยันกับเสิร์ชเอนจิน",
           "search_engine_verification_hint": "ยืนยันความเป็นเจ้าของกับเสิร์ชเอนจิน",
@@ -8284,7 +8378,8 @@
           "roles_admin": "บทบาท (Admin API)",
           "newsletter": "จดหมายข่าว",
           "crm": "การเชื่อมต่อ CRM",
-          "agent": "เอเจนต์ AI (Agent API)"
+          "agent": "เอเจนต์ AI (Agent API)",
+          "training": "การฝึกอบรมภาคบังคับ"
         },
         "resource": "ทรัพยากร",
         "perm_create": "สร้าง",
@@ -10624,7 +10719,8 @@
               "exact": "จับคู่แบบแน่นอน",
               "case_insensitive": "ไม่คำนึงถึงตัวพิมพ์ใหญ่-เล็ก (แนะนำ)",
               "contains": "มีคำตอบที่ใดก็ได้",
-              "regex": "นิพจน์ปกติ"
+              "regex": "นิพจน์ปกติ",
+              "manual": "คำตอบแบบเขียน ตรวจโดย AI หรือผู้สอน"
             },
             "explanation_label": "คำอธิบาย (แสดงเมื่อตอบถูก)",
             "explanation_placeholder": "ตัวเลือก อธิบายว่าทำไมคำตอบจึงถูกต้อง",
@@ -10633,7 +10729,10 @@
             "accepted_answers_label": "คำตอบที่ยอมรับ",
             "no_answer": "ไม่มีคำตอบที่ส่ง",
             "correct": "ถูกต้อง",
-            "incorrect": "ไม่ค่อยใช่ ลองอีกครั้ง"
+            "incorrect": "ไม่ค่อยใช่ ลองอีกครั้ง",
+            "model_answer_label": "คำตอบตัวอย่าง (สิ่งที่คำตอบที่ดีควรครอบคลุม)",
+            "model_answer_placeholder": "เขียนว่าคำตอบที่ได้คะแนนเต็มควรตอบอะไร AI จะใช้เปรียบเทียบเมื่อตรวจ",
+            "model_answer": "คำตอบตัวอย่าง"
           },
           "number_answer": {
             "prompt_label": "คำถาม",
@@ -10745,7 +10844,9 @@
             "hidden_test": "การทดสอบที่ซ่อนไว้ (รันเมื่อมีการให้คะแนนงานของคุณ)",
             "no_test_cases": "ยังไม่ได้กำหนดกรณีทดสอบ",
             "hidden_from_students": "ซ่อนจากนักเรียน",
-            "visible_to_students": "นักเรียนมองเห็น"
+            "visible_to_students": "นักเรียนมองเห็น",
+            "test_number": "การทดสอบ {{number}}",
+            "hidden_count_other": "การทดสอบที่ซ่อนอยู่ {{count}} รายการ"
           }
         },
         "generate_ai": "สร้างงานด้วย AI",
@@ -11430,6 +11531,10 @@
         "live_sessions": {
           "keywords": "เซสชันสด คลาส เว็บินาร์ ประชุม วิดีโอ การเข้าร่วม การบันทึก โพล learnhouse meet zoom meet teams live sessions",
           "description": "กำหนดเวลาเซสชันสด ติดตามการเข้าร่วม และจัดการการบันทึก"
+        },
+        "integrations": {
+          "description": "เชื่อมต่อ Claude, Stripe, Zoom และเครื่องมืออื่น ๆ",
+          "keywords": "เชื่อมต่อ, แอป, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11548,7 +11653,10 @@
         "disconnect_message": "แอปจะถูกออกจากระบบทันที และเชื่อมต่อใหม่ได้ภายหลัง",
         "disconnect_title": "ยกเลิกการเชื่อมต่อ {{app}} หรือไม่",
         "empty_hint": "แอปจะแสดงที่นี่เมื่อมีคนเชื่อมต่อด้วย URL เซิร์ฟเวอร์ด้านบน",
-        "how_to_description": "เลือกแอป AI ของคุณแล้วทำตามขั้นตอน ไฟล์คอนฟิกพร้อมให้คัดลอก"
+        "how_to_description": "เลือกแอป AI ของคุณแล้วทำตามขั้นตอน ไฟล์คอนฟิกพร้อมให้คัดลอก",
+        "disconnect_message_org": "แอปจะเข้าถึงองค์กรนี้ไม่ได้ทันที และเชื่อมต่อใหม่ได้ในภายหลัง",
+        "disconnect_message_many": "แอปจะเข้าถึงองค์กรนี้ไม่ได้ทันที แต่ยังเชื่อมต่อกับองค์กรอื่นของคุณอยู่",
+        "disconnect_everywhere": "ยกเลิกการเชื่อมต่อจากองค์กรทั้งหมดของฉัน"
       },
       "sso": {
         "rules_description": "ใครใช้ SSO ได้บ้าง และจะเกิดอะไรขึ้นเมื่อลงชื่อเข้าใช้ครั้งแรก",
@@ -12003,7 +12111,9 @@
         "disabled": "ปิดการเชื่อมต่อแอป AI แล้ว",
         "disconnected": "ยกเลิกการเชื่อมต่อ {{app}} แล้ว",
         "enabled": "เปิดการเชื่อมต่อแอป AI แล้ว",
-        "error": "เกิดข้อผิดพลาดบางอย่าง"
+        "error": "เกิดข้อผิดพลาดบางอย่าง",
+        "publish_on": "ตอนนี้ {{app}} เผยแพร่ได้โดยไม่ต้องถาม",
+        "publish_off": "{{app}} จะถามก่อนเผยแพร่อีกครั้ง"
       },
       "toggle": "อนุญาตการเชื่อมต่อแอป AI",
       "toolsets_hint": "หากแอปจำกัดจำนวนเครื่องมือที่โหลด ให้เพิ่ม ?toolsets=essentials (หรือ authoring, admin) ต่อท้าย URL หรือเลือกกลุ่ม เช่น ?toolsets=courses,content (ยังมี: teaching, advanced, paths, library, communities, playgrounds, boards, people, org) เครื่องมือค้นหาและอ่านจะรวมอยู่เสมอ",
@@ -12032,7 +12142,71 @@
           "รัน: claude mcp add --transport http learnhouse {{url}}",
           "ใน Claude Code ให้รัน /mcp แล้วเลือก learnhouse เพื่อลงชื่อเข้าใช้"
         ]
-      }
+      },
+      "also_covers": "เชื่อมต่อกับ {{orgs}} ด้วย",
+      "covers_future": "รวมองค์กรที่คุณเข้าร่วมในภายหลัง",
+      "open_app": "เปิด {{app}}",
+      "add_to_app": "เพิ่มใน {{app}}",
+      "needs_public_url": "{{app}} ทำงานออนไลน์ จึงเข้าถึง LearnHouse ได้เฉพาะผ่านที่อยู่ https สาธารณะ ที่อยู่นี้เป็นแบบส่วนตัว",
+      "agents": {
+        "claude": {
+          "steps": [
+            "เปิด Connectors ใน Claude กดปุ่มบวก แล้วเลือก “Add custom connector”",
+            "วาง {{url}} กด Continue แล้วกด Add",
+            "กด Connect เข้าสู่ระบบ LearnHouse แล้วเลือกว่า Claude ทำอะไรได้บ้าง"
+          ],
+          "note": "ในแผน Claude Team หรือ Enterprise เจ้าของต้องเพิ่มตัวเชื่อมต่อใน Organization settings ก่อน จากนั้นคนอื่น ๆ จึงกด Connect"
+        },
+        "chatgpt": {
+          "steps": [
+            "เปิด Plugins ใน ChatGPT บนเว็บ กดปุ่มบวก แล้วเลือก “Add custom MCP server”",
+            "ตั้งชื่อว่า LearnHouse วาง {{url}} เป็นที่อยู่การเชื่อมต่อ แล้วเลือก OAuth",
+            "สร้างเป็นปลั๊กอินและติดตั้ง จากนั้นเข้าสู่ระบบ LearnHouse",
+            "พิมพ์ @ ในแชตแล้วเลือก LearnHouse"
+          ],
+          "note": "การใช้เซิร์ฟเวอร์ที่กำหนดเองขึ้นอยู่กับแผน ChatGPT ของคุณ ในเวิร์กสเปซ ผู้ดูแลอาจต้องอนุญาตก่อน"
+        },
+        "claude_code": {
+          "steps": [
+            "เรียกใช้คำสั่งนี้ในเทอร์มินัล",
+            "ใน Claude Code ให้พิมพ์ /mcp เลือก learnhouse แล้วเข้าสู่ระบบ"
+          ]
+        },
+        "codex": {
+          "steps": [
+            "เรียกใช้คำสั่งสองคำสั่งนี้ในเทอร์มินัล",
+            "เข้าสู่ระบบ LearnHouse ในหน้าที่เปิดขึ้น"
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "กดปุ่มด้านล่างแล้วยืนยันใน Grok Build หรือเพิ่มข้อความนี้ลงในไฟล์ MCP ของคุณ",
+            "เข้าสู่ระบบ LearnHouse ในหน้าที่เปิดขึ้น"
+          ]
+        },
+        "other": {
+          "steps": [
+            "ในแอปของคุณ ให้เพิ่มเซิร์ฟเวอร์ MCP ระยะไกล ซึ่งมักเรียกว่าตัวเชื่อมต่อ (connector)",
+            "ใช้ {{url}} เป็นที่อยู่ ผ่าน HTTP",
+            "เข้าสู่ระบบ LearnHouse ในหน้าที่เปิดขึ้น"
+          ],
+          "name": "แอปอื่น",
+          "note": "แอปต้องรองรับเซิร์ฟเวอร์ MCP ระยะไกลที่เข้าสู่ระบบด้วย OAuth"
+        },
+        "vscode": {
+          "steps": [
+            "กดปุ่มด้านล่างแล้วยืนยันใน VS Code",
+            "เริ่มเซิร์ฟเวอร์ แล้วเข้าสู่ระบบ LearnHouse เมื่อระบบถาม"
+          ],
+          "note": "หรือเรียกใช้ “MCP: Add Server” จาก Command Palette เลือก HTTP แล้ววางที่อยู่"
+        }
+      },
+      "publish_toggle": "เผยแพร่โดยไม่ต้องถามฉัน",
+      "publishes_unasked": "เผยแพร่โดยไม่ถาม",
+      "publish_title": "ให้ {{app}} เผยแพร่โดยไม่ต้องถามใช่ไหม",
+      "publish_message": "ในองค์กรนี้ แอปจะเผยแพร่ ยกเลิกการเผยแพร่ และตั้งคอร์ส เส้นทางการเรียนรู้ และพอดแคสต์เป็นสาธารณะ รวมถึงแก้ไขคอร์สที่เปิดใช้อยู่ได้ โดยไม่ถามคุณทุกครั้ง หน้าและความคิดเห็นที่แอปอ่านอาจส่งผลต่อสิ่งที่แอปทำ จึงควรเปิดใช้เฉพาะกับแอปที่คุณคอยดูแลเท่านั้น",
+      "publish_still_asks": "แอปยังคงถามก่อนลบสิ่งใด เปลี่ยนแปลงบุคคล บทบาท หรือการตั้งค่าองค์กร สรุปเกรดขั้นสุดท้าย หรือเพิ่มโค้ดฝังและไฟล์จากภายนอก",
+      "publish_confirm": "เปิดใช้"
     },
     "atlas2": {
       "mention": {
@@ -13033,6 +13207,174 @@
         "assignment": "งานที่มอบหมาย",
         "practice": "ฝึกฝน"
       }
+    },
+    "shared": "แชร์แล้ว",
+    "integrations": {
+      "agents": {
+        "turn_on": "เปิดใช้",
+        "title": "เอเจนต์ AI",
+        "description": "ทำงานกับคอร์สของคุณจาก Claude, ChatGPT และแอป AI อื่น ๆ เลือกแอปของคุณเพื่อดูวิธีเชื่อมต่อ",
+        "address": "ที่อยู่ LearnHouse ของคุณสำหรับแอป AI",
+        "address_error": "โหลดที่อยู่ไม่ได้ โหลดหน้าใหม่เพื่อลองอีกครั้ง",
+        "can_title": "สิ่งที่เอเจนต์ทำได้",
+        "can_read": "ค้นหาและอ่านคอร์ส บทเรียน และความคืบหน้าของคุณ",
+        "can_write": "เขียนบทเรียน สร้างคอร์ส และสร้างแบบทดสอบ",
+        "can_admin": "จัดการสมาชิกและการตั้งค่า หากคุณอนุญาตสิทธิ์ผู้ดูแลระบบ",
+        "role_note": "คุณเลือกสิทธิ์การเข้าถึงเมื่อเข้าสู่ระบบ เอเจนต์จะไม่ได้สิทธิ์เกินกว่าที่บทบาทของคุณอนุญาต",
+        "none": "ยังไม่มีแอป AI ที่เชื่อมต่อ",
+        "connected_other": "เชื่อมต่อแล้ว {{count}} แอป",
+        "used": "ใช้เมื่อ {{when}}",
+        "never_used": "ยังไม่เคยใช้"
+      },
+      "title": "การผสานรวม",
+      "subtitle": "เชื่อมต่อ LearnHouse กับเครื่องมือที่คุณใช้อยู่แล้ว",
+      "search": "ค้นหาการผสานรวม",
+      "filter": {
+        "label": "แสดง",
+        "all": "ทั้งหมด",
+        "connected": "เชื่อมต่อแล้ว"
+      },
+      "states": {
+        "on": "เชื่อมต่อแล้ว",
+        "active_other": "ใช้งานอยู่ {{count}} รายการ",
+        "ready": "พร้อมใช้งาน",
+        "off": "ยังไม่ได้ตั้งค่า",
+        "attention": "ต้องตรวจสอบ",
+        "disabled": "ปิดอยู่",
+        "admin_only": "เฉพาะผู้ดูแลระบบ",
+        "error": "ตรวจสอบไม่ได้"
+      },
+      "actions": {
+        "set_up": "ตั้งค่า",
+        "manage": "จัดการ",
+        "open": "เปิด",
+        "see_plans": "ดูแผน",
+        "import": "นำเข้า",
+        "open_courses": "เปิดคอร์ส",
+        "see_all": "ดูทั้งหมด"
+      },
+      "empty": {
+        "search_title": "ไม่พบรายการที่ตรงกับ “{{query}}”",
+        "search_description": "ลองใช้ชื่ออื่น คุณเชื่อมต่อเครื่องมืออื่นส่วนใหญ่ได้ด้วยเว็บฮุกหรือ API",
+        "connected_title": "ยังไม่มีการเชื่อมต่อ",
+        "connected_description": "การผสานรวมที่คุณตั้งค่าจะแสดงที่นี่",
+        "show_all": "แสดงทั้งหมด",
+        "agent_title": "เอเจนต์ AI อยู่ด้านบนของหน้านี้",
+        "agent_description": "เลือกแอปของคุณตรงนั้นเพื่อดูวิธีเชื่อมต่อ",
+        "agent_action": "ไปที่เอเจนต์ AI"
+      },
+      "groups": {
+        "content": {
+          "title": "คอร์สและบทเรียน",
+          "description": "นำสิ่งที่คุณมีอยู่แล้วเข้ามา หรือแสดงไว้ในบทเรียน"
+        },
+        "sales": {
+          "title": "การขายและการตลาด",
+          "description": "รับชำระเงิน และติดตามว่าใครซื้อและใครเรียน"
+        },
+        "live": {
+          "title": "คลาสสด",
+          "description": "จัดเซสชันในเครื่องมือวิดีโอที่คุณคุ้นเคย"
+        },
+        "automation": {
+          "title": "ระบบอัตโนมัติ",
+          "description": "ให้เครื่องมืออื่นตอบสนองต่อสิ่งที่เกิดขึ้นที่นี่"
+        },
+        "learning_systems": {
+          "title": "ระบบการเรียนรู้",
+          "description": "ทำงานร่วมกับแพลตฟอร์มการเรียนรู้อื่น"
+        },
+        "sign_in": {
+          "title": "การเข้าสู่ระบบและผู้คน",
+          "description": "ใช้บัญชีที่องค์กรของคุณมีอยู่แล้ว"
+        },
+        "badges": {
+          "title": "ตราสัญลักษณ์และใบรับรอง",
+          "description": "มอบหลักฐานสิ่งที่ผู้เรียนได้เรียนรู้ เพื่อแชร์บน LinkedIn"
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "การฝังเนื้อหา",
+          "description": "แสดงวิดีโอ งานออกแบบ เอกสาร และกิจกรรม H5P ในบทเรียน"
+        },
+        "lms_import": {
+          "name": "นำเข้าจากแพลตฟอร์มอื่น",
+          "description": "ย้ายคอร์สมาจาก Moodle, Canvas, Blackboard, Brightspace หรือ Open edX"
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "อัปโหลดแพ็กเกจที่สร้างด้วยเครื่องมือผลิตเนื้อหา เช่น Articulate หรือ iSpring"
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "ขายคอร์สและรับเงินเข้าบัญชี Stripe ของคุณเอง"
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "ส่งข้อมูลผู้เรียนและความคืบหน้าไปยังรายชื่อติดต่อใน HubSpot"
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "ส่งข้อมูลผู้เรียนและความคืบหน้าไปยัง Salesforce"
+        },
+        "website_tags": {
+          "name": "แท็กเว็บไซต์",
+          "description": "เพิ่มการวิเคราะห์ พิกเซลโฆษณา หรือวิดเจ็ตแชตในเว็บไซต์ของคุณ"
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "สร้างลิงก์ Meet และคำเชิญในปฏิทินสำหรับเซสชันของคุณ"
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "สร้างการประชุม Zoom สำหรับแต่ละเซสชันที่คุณกำหนดเวลา"
+        },
+        "meeting_links": {
+          "name": "เครื่องมือวิดีโออื่น ๆ",
+          "description": "วางลิงก์จาก Webex, BigBlueButton หรือเครื่องมืออื่น"
+        },
+        "webhooks": {
+          "name": "เว็บฮุก",
+          "description": "แจ้ง Zapier, Make, n8n หรือแอปของคุณเองเมื่อมีเหตุการณ์เกิดขึ้น เช่น มีการลงทะเบียนเรียนใหม่"
+        },
+        "api": {
+          "name": "API",
+          "description": "อ่านและเปลี่ยนแปลงข้อมูล LearnHouse ของคุณจากโค้ดของคุณเอง"
+        },
+        "atlas_tools": {
+          "name": "เครื่องมือสำหรับ Atlas",
+          "description": "ให้ Atlas ใช้เครื่องมืออื่นที่คุณใช้งาน ผ่านเซิร์ฟเวอร์ MCP ของเครื่องมือนั้น"
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "เปิดคอร์สของคุณจาก Moodle, Canvas หรือ LMS อื่น และส่งเกรดกลับไป"
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "แชร์บันทึกการเรียนรู้กับคลังบันทึกการเรียนรู้ (LRS)"
+        },
+        "sso": {
+          "name": "Single sign-on",
+          "description": "ให้ผู้คนเข้าสู่ระบบด้วย Okta, Microsoft Entra, Google หรือผู้ให้บริการรายอื่น"
+        },
+        "scim": {
+          "name": "การจัดสรรผู้ใช้ (SCIM)",
+          "description": "เพิ่มและนำสมาชิกออกโดยอัตโนมัติจากไดเรกทอรีของบริษัท"
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "มอบตราสัญลักษณ์ Credly เมื่อมีคนได้รับใบรับรอง"
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "มอบข้อมูลรับรอง Accredible เมื่อมีคนได้รับใบรับรอง"
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "สร้างตราสัญลักษณ์ของคุณเองโดยไม่ต้องใช้บัญชีอื่น ผู้เรียนแชร์หรือนำไปยังเว็บไซต์ตราสัญลักษณ์อื่นได้"
+        }
+      }
     }
   },
   "editor": {
@@ -13825,7 +14167,16 @@
         "community_label": "ชุมชน",
         "menu_label": "ปรับให้เป็นส่วนตัว"
       },
-      "your_groups": "กลุ่มผู้ใช้ของคุณ"
+      "your_groups": "กลุ่มผู้ใช้ของคุณ",
+      "summary": {
+        "everyone": "ทุกคน",
+        "no_one": "ไม่มีใคร",
+        "except": "ทุกคนยกเว้น: {{rules}}",
+        "and": "และ",
+        "or": "หรือ",
+        "not": "ไม่ใช่ ({{rules}})",
+        "between": "{{field}} ระหว่าง {{from}} ถึง {{to}}"
+      }
     },
     "templates": {
       "delete": "ลบ",
@@ -14009,7 +14360,7 @@
           "description": "จัดวางแฟลชการ์ดหลายใบเคียงข้างกัน"
         },
         "code_playground": {
-          "title": "Code Playground",
+          "title": "สนามทดลองโค้ด",
           "description": "เพิ่มโจทย์เขียนโค้ดพร้อมกรณีทดสอบ"
         },
         "scenarios": {
@@ -14173,13 +14524,14 @@
     },
     "activity_switcher": {
       "scroll_left": "เลื่อนไปทางซ้าย",
-      "scroll_right": "เลื่อนไปทางขวา"
+      "scroll_right": "เลื่อนไปทางขวา",
+      "confirm_unsaved": "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก บันทึกก่อนสลับกิจกรรมไหม\n\nตกลง = บันทึกแล้วสลับ\nยกเลิก = อยู่ที่กิจกรรมนี้"
     },
     "file_upload": {
       "no_preview": "ไม่มีไฟล์สำหรับดูตัวอย่าง"
     },
     "ai_toolkit": {
-      "pre_alpha": "PRE-ALPHA",
+      "pre_alpha": "พรีอัลฟา",
       "write_about": "เขียนเกี่ยวกับ...",
       "translate_to": "แปลข้อความที่เลือกเป็น ",
       "thinking": "กำลังคิด...",
@@ -14190,7 +14542,9 @@
       "tool_ContinueWriting": "เขียนต่อ",
       "tool_MakeLonger": "ทำให้ยาวขึ้น",
       "tool_GenerateQuiz": "สร้างแบบทดสอบ",
-      "tool_Translate": "แปล"
+      "tool_Translate": "แปล",
+      "continue_hint": "วางเคอร์เซอร์ที่ท้ายประโยคเพื่อเขียนต่อ",
+      "longer_hint": "เลือกข้อความเพื่อทำให้ยาวขึ้น"
     },
     "unsaved_changes_warning": "คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ออกโดยไม่บันทึกหรือไม่?",
     "comments": {
@@ -14486,7 +14840,18 @@
         "space": "ช่องว่าง"
       },
       "badge": {
-        "presets": "ค่าที่ตั้งไว้ล่วงหน้า"
+        "presets": "ค่าที่ตั้งไว้ล่วงหน้า",
+        "preset_names": {
+          "key_concept": "แนวคิดสำคัญ",
+          "example": "ตัวอย่าง",
+          "deep_dive": "เจาะลึก",
+          "important_note": "หมายเหตุสำคัญ",
+          "remember_this": "จำไว้",
+          "exercise": "แบบฝึกหัด",
+          "learning_objective": "วัตถุประสงค์การเรียนรู้",
+          "further_reading": "อ่านเพิ่มเติม",
+          "discussion_topic": "หัวข้อสนทนา"
+        }
       },
       "button": {
         "emoji": "อีโมจิ",
@@ -14784,7 +15149,8 @@
         "time_up": "หมดเวลา",
         "time_up_hint": "ผลลัพธ์ล่าสุดของคุณยังอยู่ด้านล่าง โหลดหน้าใหม่เพื่อลองอีกครั้ง",
         "visible": "มองเห็นได้",
-        "your_code": "โค้ดของคุณ"
+        "your_code": "โค้ดของคุณ",
+        "my_test_number": "การทดสอบของฉัน {{number}}"
       },
       "h5p": {
         "blocked_mixed": "เบราว์เซอร์บล็อกเฟรมนี้: ให้บริการผ่าน http:// ในบทเรียนที่ปลอดภัย (https://) ใช้ที่อยู่ https:// ของโฮสต์ H5P ของคุณ",
@@ -16389,6 +16755,73 @@
         "guiding_optional": "ไม่บังคับ",
         "answer_key": "เฉลย"
       }
+    },
+    "starter_templates": {
+      "friend": "เพื่อน",
+      "welcome": {
+        "name": "คำต้อนรับส่วนบุคคล",
+        "description": "ทักทายผู้เรียนแต่ละคนด้วยชื่อ พร้อมความคืบหน้าของเขา",
+        "text": "ยินดีต้อนรับกลับมา <name/>! คุณเรียน <course/> ไปแล้ว <percent/>%",
+        "name_fallback": "ทุกคน"
+      },
+      "drip": {
+        "name": "ปลดล็อกหลังหนึ่งสัปดาห์",
+        "description": "เปิดหลังลงทะเบียนเรียน 7 วัน โดยแสดงข้อความแจ้งจนกว่าจะถึงเวลา",
+        "label": "หลังหนึ่งสัปดาห์",
+        "text": "ครบหนึ่งสัปดาห์แล้ว: นี่คือความท้าทายถัดไปของคุณ",
+        "hidden_message": "เนื้อหานี้จะปลดล็อกหลังสัปดาห์แรกของคุณ"
+      },
+      "ab": {
+        "name": "การทดสอบ A/B",
+        "description": "สองเวอร์ชัน แต่ละเวอร์ชันแสดงให้ผู้เรียนครึ่งหนึ่งแบบคงที่",
+        "label_a": "เวอร์ชัน A",
+        "label_b": "เวอร์ชัน B",
+        "text_a": "เวอร์ชัน A: ผู้เรียนครึ่งหนึ่งเห็นข้อความนี้",
+        "text_b": "เวอร์ชัน B: อีกครึ่งหนึ่งเห็นข้อความนี้"
+      },
+      "nudge": {
+        "name": "เรียนต่อไป",
+        "description": "ให้กำลังใจผู้เรียนที่ยังเรียนไม่ถึงครึ่ง",
+        "label": "ยังไม่ถึงครึ่ง",
+        "text": "คุณเหลืออีก <remaining/> กิจกรรม สู้ต่อไป <name/>!"
+      },
+      "complete": {
+        "name": "เรียนจบคอร์ส",
+        "description": "แสดงความยินดีกับผู้เรียนที่เรียนจบคอร์ส",
+        "label": "เรียนจบแล้ว",
+        "text": "ยินดีด้วย <name/> คุณเรียน <course/> จบแล้ว!"
+      },
+      "certified": {
+        "name": "ได้รับใบรับรอง",
+        "description": "ขอบคุณผู้เรียนที่ได้รับใบรับรอง พร้อมระบุวันที่",
+        "label": "ได้รับการรับรอง",
+        "text": "เก่งมาก <name/> คุณได้รับใบรับรองเมื่อ <date/>",
+        "hidden_message": "เรียนคอร์สให้จบเพื่อรับใบรับรอง"
+      },
+      "assignments": {
+        "name": "ติดตามงานที่มอบหมาย",
+        "description": "เตือนผู้เรียนว่าเหลืองานที่มอบหมายกี่ชิ้น",
+        "label": "งานที่เหลือ",
+        "text": "คุณส่งงานแล้ว <submitted/> จาก <total/> ชิ้น เกรดเฉลี่ย: <grade/>",
+        "no_grade": "ยังไม่มี"
+      },
+      "community": {
+        "name": "ร่วมการสนทนา",
+        "description": "เชิญผู้เรียนที่ยังไม่เคยโพสต์ในชุมชน",
+        "label": "ยังไม่มีโพสต์ในชุมชน",
+        "text": "ยินดีรับทุกคำถาม: เริ่มการสนทนาในชุมชนได้เลย <name/>"
+      },
+      "visitors": {
+        "name": "ชวนเข้าสู่ระบบ",
+        "description": "แสดงเฉพาะกับผู้ที่เข้าชมโดยไม่มีบัญชี",
+        "label": "ผู้เข้าชมที่ยังไม่เข้าสู่ระบบ",
+        "text": "เข้าสู่ระบบเพื่อบันทึกความคืบหน้าและปลดล็อกทุกบทเรียน"
+      },
+      "buddy": {
+        "name": "แนะนำบัดดี้",
+        "description": "ช่องสำหรับกรอก: พิมพ์ชื่อบัดดี้ตอนแทรก",
+        "text": "บัดดี้ของคุณสัปดาห์นี้คือ <buddy/> ทักทายกันในช่องของทีมได้เลย!"
+      }
     }
   },
   "analytics": {
@@ -17045,7 +17478,7 @@
         "github": "GitHub",
         "microsoft": "Microsoft",
         "password": "รหัสผ่าน",
-        "magic_link": "Magic link",
+        "magic_link": "ลิงก์วิเศษ (Magic link)",
         "invite": "คำเชิญ",
         "signup": "การสมัคร",
         "link": "ลิงก์เชิญ",
@@ -17456,7 +17889,10 @@
       "upload_failed_status": "อัปโหลดไม่สำเร็จ: {{status}}",
       "suggestion_failed_status": "คำแนะนำไม่สำเร็จ: {{status}}",
       "creation_failed_status": "การสร้างไม่สำเร็จ: {{status}}"
-    }
+    },
+    "files_skipped_other": "ข้ามไฟล์ {{count}} ไฟล์:",
+    "file_too_large": "{{name}}: เกินขีดจำกัด {{max}} GB",
+    "total_too_large": "{{name}}: จะทำให้เกินขีดจำกัดรวม {{max}} GB"
   },
   "onboarding": {
     "getting_started": "เริ่มต้นใช้งาน",
@@ -17796,7 +18232,8 @@
       "toast_add_error": "ไม่สามารถเพิ่มกลุ่มได้",
       "toast_remove_error": "ไม่สามารถลบกลุ่มได้",
       "trigger_paid_title": "การเข้าถึง: เฉพาะผู้ซื้อ",
-      "trigger_free_preview_title": "การเข้าถึง: ดูตัวอย่างฟรี"
+      "trigger_free_preview_title": "การเข้าถึง: ดูตัวอย่างฟรี",
+      "access_for": "สิทธิ์เข้าถึงสำหรับ {{name}}"
     },
     "accessDenied": "ไม่สามารถเข้าถึงหลักสูตรนี้ได้",
     "backToCourses": "กลับไปที่หลักสูตร",
@@ -18202,8 +18639,8 @@
         "api_access": "การเข้าถึง API",
         "audit_logs": "บันทึกการตรวจสอบ",
         "sso_oidc": "SSO / OIDC",
-        "multi_tenancy": "Multi Tenancy",
-        "white_label": "White-label",
+        "multi_tenancy": "หลายผู้เช่า (Multi Tenancy)",
+        "white_label": "ไวต์เลเบล",
         "support_sla": "SLA การสนับสนุน",
         "self_hosted_option": "ตัวเลือกโฮสต์เอง",
         "plays": "Plays",
@@ -18274,162 +18711,188 @@
       "confirm": "ยกเลิกแผน"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "แผนปัจจุบัน",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "หลังช่วงทดลองใช้",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "สัญญารายปี",
+      "billed_yearly": "เรียกเก็บ {{amount}} ต่อปี",
+      "billed_monthly": "เรียกเก็บรายเดือน",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "ไม่รวม",
+      "compare_heading": "เปรียบเทียบฟีเจอร์ทั้งหมด",
+      "compare_subtitle": "ทุกแผนแบบชำระเงินมีสมาชิกและคอร์สไม่จำกัด ค่าธรรมเนียมแพลตฟอร์ม 0% พร้อม Atlas AI และการนำเข้าคอร์ส",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "แสดงฟีเจอร์ทั้งหมด",
+      "show_fewer": "แสดงฟีเจอร์น้อยลง",
+      "generic_error": "เกิดข้อผิดพลาด โปรดลองอีกครั้ง",
+      "billing_period": "รอบการเรียกเก็บเงิน",
+      "title_switch": "เปลี่ยนแผนของคุณ",
+      "title_upgrade": "เลือกแผนที่เหมาะกับคุณ",
+      "subtitle_switch": "การอัปเกรดเริ่มวันนี้และคิดเงินตามสัดส่วน การดาวน์เกรดเริ่มเมื่อรอบปัจจุบันสิ้นสุด",
+      "subtitle_upgrade": "คอร์ส คลาสสด Atlas AI การชำระเงิน และการวิเคราะห์ในที่เดียว ยกเลิกได้ทุกเมื่อ",
+      "on_trial_of": "ทดลองใช้ฟรีแผน",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "อัปเกรดเป็น {{plan}}",
+      "downgrade_to": "ดาวน์เกรดเป็น {{plan}}",
+      "when_checkout_title": "เริ่มทันทีหลังชำระเงิน",
+      "when_checkout_desc": "คุณจะกรอกข้อมูลการชำระเงินบน Stripe แผนใหม่จะใช้งานได้ทันทีที่ชำระเงินสำเร็จ",
+      "when_today_title": "เริ่มวันนี้",
+      "when_period_end_title": "เริ่มวันที่ {{date}} เมื่อรอบปัจจุบันสิ้นสุด",
+      "when_period_end_title_unknown": "เริ่มเมื่อรอบปัจจุบันสิ้นสุด",
+      "new_plan": "แผนใหม่",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
+      "confirm_title_cancel": "ย้ายไปแผน Free",
+      "confirm_title_upgrade": "อัปเกรดเป็น {{plan}}",
+      "confirm_title_downgrade": "เปลี่ยนเป็น {{plan}}",
+      "confirm_subtitle": "ตรวจสอบสิ่งที่จะเปลี่ยน แล้วยืนยัน",
+      "you_gain": "สิ่งที่คุณได้รับกับ {{plan}}",
+      "you_lose": "สิ่งที่คุณจะเสียไปจาก {{plan}}",
+      "show_less": "แสดงน้อยลง",
       "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "and_more_other": "และอีก {{count}} รายการ",
+      "what_changes_free": "สิ่งที่เปลี่ยนในแผน Free",
+      "nothing_deleted": "ไม่มีสิ่งใดถูกลบ อัปเกรดอีกครั้งได้ทุกเมื่อ แล้วทุกอย่างจะกลับมา",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "แผน {{plan}}",
+      "change_vs_now": "ส่วนต่างจากปัจจุบัน",
+      "percent_off": "ลด {{pct}}%",
+      "amount_off": "ลด {{amount}}",
+      "after_change": "หลังการเปลี่ยนแปลง",
+      "per_year": "ต่อปี",
+      "per_month_long": "ต่อเดือน",
+      "before_discount": "ก่อนหักส่วนลด",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
+        "members_admins": "สมาชิกและผู้ดูแลระบบไม่จำกัด",
+        "members_unlimited": "สมาชิกไม่จำกัด",
         "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
+        "members_up_to_other": "สมาชิกสูงสุด {{formatted}} คน",
         "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "admin_chip_other": "ที่นั่งผู้ดูแลระบบ {{formatted}} ที่",
+        "credits_month": "เครดิต AI {{formatted}} ต่อเดือน",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI และการแปลคอร์ส",
+          "payments": "รับชำระเงินโดยมีค่าธรรมเนียมแพลตฟอร์ม 0%",
+          "drip": "ปล่อยเนื้อหาตามกำหนดและโค้ดส่วนลด",
+          "communities": "ชุมชนและพอดแคสต์",
+          "app": "แอป iOS และ Android",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "โดเมนที่กำหนดเอง",
+          "cert_paths": "ใบรับรองและเส้นทางการเรียนรู้",
+          "plays": "Plays พร้อมสตรีกและตราสัญลักษณ์",
+          "api": "API, MCP และเว็บฮุก",
+          "support": "การสนับสนุนแบบเร่งด่วน"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "ขายให้บริษัท (ที่นั่ง B2B)",
+          "training": "การฝึกอบรมภาคบังคับและรายงานสำหรับหัวหน้า",
+          "live": "เซสชันสดพร้อมการบันทึก",
+          "identity": "SSO, SCIM, LTI และ SCORM",
+          "audit": "บันทึกการตรวจสอบ"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "หลายฮับและหลายองค์กร",
+          "one_app": "แอปมือถือแอปเดียวสำหรับทุกฮับ",
+          "console": "คอนโซลเดียวสำหรับทุกฮับ",
+          "dedicated": "ระบบเฉพาะหรือโฮสต์เอง",
+          "sla": "SLA และผู้จัดการบัญชี"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "สำรวจพื้นฐานได้โดยไม่มีข้อผูกมัด",
+        "standard": "ขายคอร์สและสร้างชุมชนให้เติบโต",
+        "pro": "ดำเนินอะคาเดมีในแบรนด์ของคุณเอง",
+        "business": "ฝึกอบรมบริษัทและทีม",
+        "enterprise": "บริหารทุกสถาบันจากที่เดียว"
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "การสอนและการขาย",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "แบรนด์และการผสานรวม",
+        "g_teams": "ทีม การรายงาน และการปฏิบัติตามข้อกำหนด",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "สมาชิกไม่จำกัด",
+        "admin_seats": "ที่นั่งผู้ดูแลระบบ",
+        "ai_credits": "เครดิต AI ต่อเดือน",
+        "courses": "คอร์สไม่จำกัด",
+        "payments": "รับชำระเงินโดยมีค่าธรรมเนียมแพลตฟอร์ม 0%",
+        "discounts": "โค้ดส่วนลด",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "ขายให้บริษัท (ที่นั่ง B2B)",
+        "drip": "ปล่อยเนื้อหาตามกำหนด",
+        "import": "นำเข้าจาก LMS อื่น",
+        "paths": "เส้นทางการเรียนรู้",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Plays พร้อมสตรีกและตราสัญลักษณ์",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "เซสชันสดพร้อมการบันทึก",
+        "communities": "ชุมชนและพอดแคสต์",
+        "messaging": "การส่งข้อความและเอเจนต์ AI",
+        "mobile_app": "แอป iOS และ Android สำหรับผู้เรียน",
+        "atlas": "Atlas AI (แชต เครื่องมือสร้างคอร์ส เครื่องมือแก้ไข)",
+        "ai_builder": "เครื่องมือ AI สร้างแบบทดสอบ งานที่มอบหมาย และสถานการณ์จำลอง",
+        "captions": "คำบรรยาย AI ในทุกภาษา",
+        "translation": "การแปลคอร์สและ SEO ตามภาษา",
+        "scheduled_agents": "เอเจนต์ Atlas ตามกำหนดเวลา",
+        "domain": "โดเมนที่กำหนดเอง",
+        "api": "API และ MCP",
+        "webhooks": "เว็บฮุกและ Zapier",
+        "emails": "อีเมลระบบในแบรนด์ของคุณ",
+        "hubs": "หลายฮับและหลายองค์กร",
+        "one_app": "แอปมือถือแอปเดียวครอบคลุมทุกฮับ",
+        "console": "คอนโซลเดียวสำหรับจัดการทุกฮับ",
+        "two_factor": "การยืนยันตัวตนสองปัจจัย",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "การวิเคราะห์ขั้นสูงและการส่งออก",
+        "training": "การฝึกอบรมภาคบังคับและแดชบอร์ดการปฏิบัติตามข้อกำหนด",
+        "manager_reports": "รายงานสำหรับหัวหน้าและการนำเข้าผังองค์กร",
+        "roles": "บทบาทที่กำหนดเอง",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "การจัดสรรผู้ใช้ด้วย SCIM",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
+        "audit": "บันทึกการตรวจสอบ",
+        "history": "ประวัติการวิเคราะห์",
         "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "history_years_other": "{{count}} ปี",
+        "self_hosted": "ตัวเลือกโฮสต์เอง",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "เร่งด่วน + การโทรช่วยตั้งค่า",
+        "support_sla": "SLA + ผู้จัดการบัญชี"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "เราแนบการสมัครสมาชิกไม่ได้ ลองอีกครั้งในอีกสักครู่",
+      "create_failed": "เราสร้างองค์กรไม่ได้ ลองใช้ชื่ออื่น",
+      "title": "ตั้งค่า LearnHouse ให้เสร็จสิ้น",
+      "signin_body": "การสมัครสมาชิก AWS ของคุณพร้อมแล้ว เข้าสู่ระบบหรือสร้างบัญชี LearnHouse แล้วเลือกองค์กรที่การสมัครสมาชิกนี้ชำระให้",
+      "sign_in": "เข้าสู่ระบบ",
+      "create_account": "สร้างบัญชี",
+      "done_title": "เรียบร้อยแล้ว",
+      "done_body": "{{org}} ใช้แผน {{plan}} โดยเรียกเก็บเงินผ่าน AWS Marketplace",
+      "your_plan": "แบบชำระเงิน",
+      "open_org": "เปิด {{org}}",
+      "none_title": "ไม่มีการสมัครสมาชิก AWS ให้ตั้งค่า",
+      "unavailable": "AWS Marketplace ใช้งานไม่ได้ในขณะนี้ ลองอีกครั้งในอีกสักครู่",
+      "none_body": "เปิด LearnHouse จากหน้าการสมัครสมาชิก AWS Marketplace ของคุณ (\"Set up your account\") แล้วคุณจะกลับมาที่นี่ ลิงก์ใช้ได้ 24 ชั่วโมง",
+      "help": "ต้องการความช่วยเหลือ? เขียนถึง {{email}}",
+      "pick_title": "เลือกองค์กร",
+      "pick_body_plan": "การสมัครสมาชิก AWS ของคุณ (บัญชีลงท้ายด้วย {{hint}}) ชำระค่าแผน {{plan}} เลือกองค์กรที่จะใช้",
+      "pick_body_pending": "AWS ยังยืนยันการสมัครสมาชิกของคุณอยู่ (บัญชีลงท้ายด้วย {{hint}}) โดยปกติใช้เวลาประมาณหนึ่งนาที: รอสักครู่ แล้วเลือกองค์กร",
+      "use_org": "ใช้องค์กรนี้",
+      "or_create": "หรือสร้างองค์กรใหม่",
+      "create": "ตั้งชื่อองค์กรของคุณ",
+      "name_placeholder": "Acme Academy",
+      "create_button": "สร้าง",
+      "err_invalid": "ลิงก์ AWS นั้นหมดอายุแล้ว เปิด LearnHouse อีกครั้งจากหน้าการสมัครสมาชิก AWS Marketplace ของคุณ",
+      "err_missing": "หน้านี้ต้องใช้ลิงก์จาก AWS Marketplace"
     }
   },
   "hub_new": {
@@ -19186,18 +19649,18 @@
       "incomplete": "ไม่สมบูรณ์",
       "tool_details": "รายละเอียด LearnHouse สำหรับ LMS ของคุณ",
       "tool_details_help": "ป้อนข้อมูลเหล่านี้ใน LMS ของคุณเมื่อลงทะเบียน LearnHouse เป็นเครื่องมือภายนอก",
-      "login_url": "Initiate login URL",
-      "launch_url": "Launch / redirect URL",
-      "deep_linking_url": "Deep linking URL",
-      "jwks_url": "Public keyset URL",
+      "login_url": "URL เริ่มการเข้าสู่ระบบ",
+      "launch_url": "URL เปิดใช้งาน / เปลี่ยนเส้นทาง",
+      "deep_linking_url": "URL สำหรับ Deep linking",
+      "jwks_url": "URL ชุดกุญแจสาธารณะ",
       "platform_details": "รายละเอียดจาก LMS ของคุณ",
       "name": "ชื่อ",
-      "issuer": "Issuer (platform ID)",
+      "issuer": "ผู้ออก (รหัสแพลตฟอร์ม)",
       "client_id": "Client ID",
       "deployment_ids": "Deployment IDs (คั่นด้วยจุลภาค)",
-      "auth_login_url": "Authentication request URL",
-      "auth_token_url": "Access token URL",
-      "platform_jwks_url": "Public keyset URL",
+      "auth_login_url": "URL คำขอยืนยันตัวตน",
+      "auth_token_url": "URL โทเคนการเข้าถึง",
+      "platform_jwks_url": "URL ชุดกุญแจสาธารณะ",
       "auth_token_audience": "Token audience (ไม่บังคับ)",
       "enabled": "เปิดใช้งาน",
       "grade_sync_toggle": "ส่งความคืบหน้าไปยังสมุดเกรด",
@@ -20248,7 +20711,10 @@
         "name": "ชื่อ",
         "name_placeholder": "ต่ออายุเอ็นเตอร์ไพรส์",
         "poc_ending": "POC สิ้นสุดใน 7 วัน",
-        "inactive": "ไม่ใช้งาน 30+ วัน"
+        "inactive": "ไม่ใช้งาน 30+ วัน",
+        "favorites": "รายการโปรด",
+        "b2b": "B2B",
+        "personal": "อีเมลส่วนตัว"
       },
       "filters": {
         "plan": "แพ็กเกจ",
@@ -20268,7 +20734,12 @@
         "created": "สร้างเมื่อ",
         "email_domain": "โดเมนอีเมล",
         "has_payments": "เปิดใช้การชำระเงิน",
-        "ai_credits_left": "เครดิต AI เหลือไม่เกิน"
+        "ai_credits_left": "เครดิต AI เหลือไม่เกิน",
+        "email_type": "ประเภทอีเมล",
+        "active_within": "มีการใช้งานภายใน",
+        "has_owner": "มีเจ้าของบัญชี",
+        "followed_by_me": "ที่ฉันติดตาม",
+        "has_logo": "มีโลโก้"
       },
       "sort": {
         "created_desc": "ใหม่สุด",
@@ -20313,9 +20784,21 @@
         "removed_one": "นำแท็ก {{tag}} ออกจาก {{count}} องค์กรแล้ว",
         "removed_other": "นำแท็ก {{tag}} ออกจาก {{count}} องค์กรแล้ว",
         "failed_one": "ไม่สามารถอัปเดต {{count}} องค์กรได้",
-        "failed_other": "ไม่สามารถอัปเดต {{count}} องค์กรได้"
+        "failed_other": "ไม่สามารถอัปเดต {{count}} องค์กรได้",
+        "copy_emails": "คัดลอกอีเมล",
+        "no_emails": "องค์กรที่เลือกไม่มีอีเมลเลย",
+        "emails_copied_other": "คัดลอกอีเมลแล้ว {{count}} รายการ"
       },
-      "untitled": "องค์กรไม่มีชื่อ #{{id}}"
+      "untitled": "องค์กรไม่มีชื่อ #{{id}}",
+      "email_type": {
+        "business": "บริษัท (B2B)",
+        "personal": "ส่วนตัว (Gmail, Yahoo…)",
+        "education": "โรงเรียนหรือมหาวิทยาลัย",
+        "none": "ไม่มีอีเมล"
+      },
+      "filter_domain": "แสดงองค์กรที่ใช้อีเมล {{domain}}",
+      "per_page": "{{n}} ต่อหน้า",
+      "per_page_label": "จำนวนองค์กรต่อหน้า"
     },
     "org": {
       "sections": "ส่วนต่าง ๆ ขององค์กร",
@@ -20551,7 +21034,8 @@
         "kind_platform": "ทีมแพลตฟอร์ม",
         "kind_org": "ภายในองค์กร",
         "empty_title": "ไม่มีอะไรในช่วงนี้",
-        "empty_desc": "ลองช่วงวันที่อื่นหรือเปิดประเภทเพิ่ม"
+        "empty_desc": "ลองช่วงวันที่อื่นหรือเปิดประเภทเพิ่ม",
+        "search": "ค้นหาในไทม์ไลน์…"
       },
       "email": {
         "cta": "ส่งอีเมลถึงผู้ดูแลระบบ",
@@ -20928,7 +21412,11 @@
         "test_org_score": "คะแนนสแปม สูตรเดิม",
         "looks_fake_signup": "น่าจะเป็นการสมัครสแปม (ผู้ดูแลใช้อีเมลแบบใช้ครั้งเดียว หรืออีเมลส่วนตัว + ชื่อแบบทดสอบ)",
         "spam_score": "คะแนนสแปม (0-100)",
-        "spam_score_level": "ระดับคะแนนสแปม"
+        "spam_score_level": "ระดับคะแนนสแปม",
+        "admin_email_work_domain": "ผู้ดูแลระบบใช้อีเมลที่ทำงาน",
+        "paying_customer": "ลูกค้าที่ชำระเงิน",
+        "on_free_trial": "อยู่ในช่วงทดลองใช้แบบไม่ต้องใช้บัตร",
+        "had_plan_change": "เคยเปลี่ยนแผน"
       },
       "actions": {
         "add_tag": "เพิ่มแท็ก",
@@ -20945,7 +21433,8 @@
         "follow_org": "ติดตามองค์กร",
         "assign_account_owner": "มอบหมายเจ้าของบัญชี",
         "schedule_org_deletion": "กำหนดเวลาลบ (มีการป้องกัน)",
-        "create_task": "สร้างงาน"
+        "create_task": "สร้างงาน",
+        "purge_lazy_org": "ลบองค์กรที่ไม่มีการใช้งานและผู้ใช้ทันที"
       },
       "params": {
         "tag": "แท็ก",
@@ -21122,7 +21611,9 @@
         "days_since_admin_last_login": "จำนวนวันนับจากที่ผู้ดูแลคนใดคนหนึ่งเข้าสู่ระบบล่าสุด หากไม่มีผู้ดูแลเข้าสู่ระบบอีกหลังสมัคร จะนับจากบัญชีผู้ดูแลที่ใหม่ที่สุดหรือจากวันที่สร้างองค์กร แล้วแต่อย่างใดจะช้ากว่า",
         "spam_score": "โอกาสที่องค์กรนี้เป็นการสมัครสแปม ปลอม หรือไม่ได้ใช้งาน ยิ่งสูงยิ่งมีโอกาสมาก สัญญาณสแปมเพิ่มคะแนน การใช้งานจริง (แพ็กเกจที่ชำระเงิน การชำระเงิน คอร์สที่เผยแพร่ โดเมนของตนเอง สมาชิก การใช้งานล่าสุด) ลดคะแนน ต่ำคือต่ำกว่า 50 ปานกลาง 50-79 สูง 80+",
         "spam_score_level": "ต่ำ: คะแนนสแปมต่ำกว่า 50 ปานกลาง: 50-79 สูง: 80 ขึ้นไป"
-      }
+      },
+      "run_in_progress": "การทำงานรอบนี้ยังดำเนินอยู่เบื้องหลัง ผลลัพธ์จะแสดงที่นี่เมื่อเสร็จ",
+      "results_capped_n": "เก็บเฉพาะผลลัพธ์ {{max}} รายการแรกของแต่ละรอบ"
     },
     "team": {
       "title": "ทีม",
@@ -21215,7 +21706,7 @@
       "web_version": "เวอร์ชันเว็บ",
       "deployment_mode": "โหมดการติดตั้งใช้งาน",
       "api_url": "URL ของ API",
-      "migrations_head": "Migrations head",
+      "migrations_head": "Migration head",
       "services": "บริการ",
       "services_desc": "การเชื่อมต่อที่ API ตรวจสอบทุกครั้งที่มีคำขอมายังหน้านี้",
       "database": "ฐานข้อมูล",
@@ -21273,7 +21764,7 @@
         "github": "GitHub",
         "sso": "SSO",
         "lti": "LTI",
-        "magic_link": "Magic link",
+        "magic_link": "ลิงก์วิเศษ (Magic link)",
         "invite": "คำเชิญ",
         "none": "ไม่ได้บันทึก"
       },
@@ -21352,7 +21843,8 @@
       "share_with_team": "แชร์กับทีม",
       "save_failed": "บันทึกมุมมองไม่ได้",
       "delete_failed": "ลบมุมมองไม่ได้",
-      "this_browser": "เบราว์เซอร์นี้"
+      "this_browser": "เบราว์เซอร์นี้",
+      "find_filter": "ค้นหาตัวกรอง…"
     },
     "audit": {
       "title": "กิจกรรม",
@@ -22846,6 +23338,199 @@
       },
       "expires_in_one": "หมดอายุใน {{count}} วัน",
       "expires_in_other": "หมดอายุใน {{count}} วัน"
+    },
+    "favorites": {
+      "add_named": "เพิ่ม {{name}} ในรายการโปรด",
+      "remove_named": "นำ {{name}} ออกจากรายการโปรด",
+      "title": "รายการโปรด",
+      "only": "รายการโปรดของฉัน",
+      "add": "เพิ่มในรายการโปรด",
+      "remove": "นำออกจากรายการโปรด"
+    },
+    "people": {
+      "actions_for": "การดำเนินการสำหรับ {{name}}",
+      "open_profile": "เปิดโปรไฟล์",
+      "copy_email": "คัดลอกอีเมล",
+      "write_email": "ส่งอีเมล",
+      "change_role": "เปลี่ยนบทบาท",
+      "remove_from_org": "นำออกจากองค์กร",
+      "remove": "นำออก",
+      "remove_one_title": "นำ {{name}} ออกจาก {{org}} ใช่ไหม",
+      "remove_many_title_other": "นำ {{count}} คนออกจาก {{org}} ใช่ไหม",
+      "remove_desc": "พวกเขาจะเข้าถึงองค์กรนี้ไม่ได้ทันที บัญชีและองค์กรอื่นของพวกเขาจะไม่ได้รับผลกระทบ และเชิญกลับมาได้อีก",
+      "removed_other": "นำออกแล้ว {{count}} คน",
+      "remove_failed": "นำออกไม่ได้",
+      "reason": "เหตุผล",
+      "reason_placeholder": "จะเก็บไว้ในบันทึกกิจกรรม",
+      "custom_role": "กำหนดเอง",
+      "role_title": "เปลี่ยนบทบาทของ {{name}}",
+      "role_desc": "มีผลทันที องค์กรต้องมีผู้ดูแลระบบอย่างน้อยหนึ่งคนเสมอ",
+      "role_limited": "บางบทบาทต้องมีสิทธิ์สวมรอยเต็มรูปแบบจึงจะมอบได้",
+      "role_saved": "ตอนนี้ {{name}} เป็น {{role}}",
+      "role_failed": "เปลี่ยนบทบาทไม่ได้",
+      "invite": "เชิญผู้คน",
+      "invite_title": "เชิญผู้คนเข้าสู่ {{org}}",
+      "invite_desc": "แต่ละที่อยู่จะได้รับคำเชิญทางอีเมล โดยใช้ขีดจำกัดสมาชิกของแผน",
+      "invite_send": "ส่งคำเชิญ",
+      "invite_failed": "ส่งคำเชิญไม่ได้",
+      "emails": "ที่อยู่อีเมล",
+      "emails_hint": "คั่นด้วยเครื่องหมายจุลภาคหรือขึ้นบรรทัดใหม่",
+      "message": "ข้อความ",
+      "invited_other": "ส่งคำเชิญแล้ว {{count}} รายการ",
+      "not_invited_other": "ไม่ได้เชิญ {{count}} ที่อยู่",
+      "invite_status": {
+        "email_failed": "ส่งอีเมลไม่ได้",
+        "invalid_email": "ที่อยู่ไม่ถูกต้อง",
+        "already_member": "เป็นสมาชิกอยู่แล้ว"
+      },
+      "email_verified": "ยืนยันอีเมลแล้ว",
+      "signed_in": "เคยเข้าสู่ระบบ",
+      "not_signed_in_for": "ไม่ได้เข้าสู่ระบบมาแล้ว",
+      "last_login": "เข้าสู่ระบบล่าสุด",
+      "sort": {
+        "last_login_desc": "เข้าสู่ระบบล่าสุด",
+        "joined_desc": "สมาชิกใหม่ล่าสุด",
+        "joined_asc": "สมาชิกเก่าสุด",
+        "username_asc": "ชื่อผู้ใช้ A–Z",
+        "role_asc": "บทบาท"
+      },
+      "never": "ไม่เคย",
+      "stand_in": "ฝ่ายสนับสนุน",
+      "stand_in_hint": "บัญชีที่ทีมงานใช้ดำเนินการแทนในองค์กรนี้"
+    },
+    "feature_grants": {
+      "revoke": "นำออก",
+      "title": "ฟีเจอร์นอกเหนือจากแผน",
+      "desc": "ปลดล็อกฟีเจอร์ทีละรายการให้องค์กรนี้โดยไม่ต้องเปลี่ยนแผน สิทธิ์จะยังอยู่แม้เปลี่ยนแผน จนกว่าคุณจะนำออกหรือสิทธิ์สิ้นสุด และบันทึกทุกการเปลี่ยนแปลง",
+      "readonly": "ฟีเจอร์ที่ปลดล็อกให้องค์กรนี้เพิ่มจากแผน การเปลี่ยนแปลงต้องมีสิทธิ์จัดการแผน",
+      "saas_only": "การให้สิทธิ์ฟีเจอร์มีเฉพาะบน LearnHouse Cloud",
+      "legacy_config": "องค์กรนี้ยังใช้รูปแบบการกำหนดค่าเดิม จึงให้สิทธิ์ฟีเจอร์ไม่ได้ ย้ายการกำหนดค่าก่อน",
+      "filter_outside": "ไม่อยู่ในแผน",
+      "filter_granted": "ได้รับสิทธิ์ ({{count}})",
+      "filter_all": "ทั้งหมด",
+      "none_granted": "ไม่มีฟีเจอร์ที่ให้สิทธิ์เพิ่มจากแผน",
+      "status_granted": "ได้รับสิทธิ์",
+      "status_expired": "สิทธิ์สิ้นสุดแล้ว",
+      "plan_needed": "แผน {{plan}}",
+      "off_by_org": "องค์กรปิดไว้",
+      "off_by_platform": "ปิดด้วยสวิตช์ของทีมงาน",
+      "until": "ถึงวันที่ {{date}}",
+      "ended_on": "สิ้นสุดเมื่อ {{date}}",
+      "no_end": "ไม่มีวันสิ้นสุด",
+      "by": "ให้สิทธิ์โดย {{name}} เมื่อ {{date}}",
+      "grant": "ให้สิทธิ์",
+      "regrant": "ให้สิทธิ์อีกครั้ง",
+      "edit": "แก้ไข",
+      "save": "บันทึก",
+      "grant_title": "ให้สิทธิ์ {{feature}}",
+      "edit_title": "แก้ไขสิทธิ์ {{feature}}",
+      "revoke_title": "นำ {{feature}} ออกใช่ไหม",
+      "grant_desc": "{{name}} จะได้รับ {{feature}} ในแผน {{plan}} โดยแผนและราคาไม่เปลี่ยนแปลง",
+      "grant_in_plan": "แผน {{plan}} มี {{feature}} อยู่แล้ว การให้สิทธิ์จะรักษาฟีเจอร์นี้ไว้ให้ {{name}} หากลดแผนในภายหลัง",
+      "revoke_desc": "{{name}} จะเสีย {{feature}} ทันที เนื่องจากแผนไม่มีฟีเจอร์นี้ ข้อมูลยังคงเก็บไว้",
+      "revoke_in_plan": "{{name}} ยังใช้ {{feature}} ได้ผ่านแผน แต่จะเสียไปหากลดแผนในภายหลัง",
+      "until_label": "วันสิ้นสุด (ไม่บังคับ)",
+      "until_hint": "ฟีเจอร์จะเปิดใช้ตลอดทั้งวันสิ้นสุด เว้นว่างไว้เพื่อคงไว้จนกว่าคุณจะนำออก",
+      "note_label": "หมายเหตุ (ไม่บังคับ)",
+      "note_placeholder": "เหตุผล เช่น ดีล โครงการนำร่อง พาร์ตเนอร์",
+      "bad_date": "เลือกวันสิ้นสุดในอนาคต",
+      "granted_toast": "ให้สิทธิ์ {{feature}} แล้ว",
+      "updated": "อัปเดตสิทธิ์ {{feature}} แล้ว",
+      "revoked_toast": "นำสิทธิ์ {{feature}} ออกแล้ว",
+      "failed": "บันทึกสิทธิ์ไม่ได้ ({{status}})",
+      "features": {
+        "analytics": "การวิเคราะห์",
+        "collaboration": "การทำงานร่วมกันแบบสด",
+        "contributions": "การร่วมสร้างคอร์ส",
+        "communities": "ชุมชน",
+        "peer_review": "การประเมินโดยเพื่อน",
+        "drip": "ปล่อยเนื้อหาตามกำหนด",
+        "payments": "การชำระเงิน",
+        "podcasts": "พอดแคสต์",
+        "seo": "การตั้งค่า SEO",
+        "usergroups": "กลุ่มผู้ใช้",
+        "newsletter": "จดหมายข่าว",
+        "api": "การเข้าถึง API",
+        "webhooks": "เว็บฮุก",
+        "affiliates": "โปรแกรมแอฟฟิลิเอต",
+        "boards": "บอร์ด",
+        "certifications": "ใบรับรอง",
+        "paths": "เส้นทางการเรียนรู้",
+        "custom_domains": "โดเมนที่กำหนดเอง",
+        "playgrounds": "Playgrounds",
+        "roles": "บทบาทที่กำหนดเอง",
+        "versioning": "ประวัติเวอร์ชัน",
+        "analytics_advanced": "การวิเคราะห์ขั้นสูง",
+        "usergroups_advanced": "กลุ่มผู้ใช้ขั้นสูง",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "คำบรรยาย AI",
+        "live_sessions": "เซสชันสด",
+        "audit_logs": "บันทึกการตรวจสอบ",
+        "scorm": "SCORM",
+        "sso": "Single sign-on (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "การจัดสรรผู้ใช้ด้วย SCIM",
+        "required_training": "การฝึกอบรมภาคบังคับ",
+        "company_seats": "ที่นั่งบริษัท",
+        "scheduled_agents": "เอเจนต์ Atlas ตามกำหนดเวลา",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "คัดลอก",
+      "copied": "คัดลอกแล้ว",
+      "add_credits": "เพิ่มเครดิตที่ซื้อ",
+      "find_feature": "ค้นหาฟีเจอร์…",
+      "enable_all_other": "เปิดฟีเจอร์ที่ปิดอยู่ทั้ง {{count}} รายการ",
+      "search_notes": "ค้นหาบันทึก…",
+      "all_kinds": "บันทึกทั้งหมด",
+      "copy_note": "คัดลอกบันทึก",
+      "copy_summary": "คัดลอกสรุป",
+      "summary_copied": "คัดลอกสรุปแล้ว",
+      "open_home": "เปิดหน้าแรก",
+      "open_sign_in": "เปิดหน้าเข้าสู่ระบบ",
+      "copy_theme": "คัดลอกธีม",
+      "theme_copied": "คัดลอกธีมเป็น JSON แล้ว",
+      "jump_to": "ไปยังส่วน",
+      "download_json": "ดาวน์โหลด",
+      "used_tags": "ใช้อยู่แล้ว:",
+      "identifiers": "ตัวระบุ",
+      "identifiers_desc": "สำหรับตั๋วสนับสนุน บันทึกระบบ และ API",
+      "org_id": "รหัสองค์กร",
+      "org_uuid": "UUID",
+      "address": "ที่อยู่",
+      "open_course": "เปิดคอร์ส",
+      "open_editor": "เปิดในเครื่องมือแก้ไข",
+      "course_saved": "อัปเดตคอร์สแล้ว",
+      "course_sort": {
+        "created_desc": "ใหม่สุดก่อน",
+        "created_asc": "เก่าสุดก่อน",
+        "updated_desc": "อัปเดตล่าสุด",
+        "name_asc": "ชื่อ A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "เผยแพร่",
+          "title": "เผยแพร่ {{name}} ใช่ไหม",
+          "desc": "ผู้เรียนที่มองเห็นคอร์สจะพบคอร์สนี้ในแคตตาล็อก"
+        },
+        "published_off": {
+          "cta": "ยกเลิกการเผยแพร่",
+          "title": "ยกเลิกการเผยแพร่ {{name}} ใช่ไหม",
+          "desc": "ผู้เรียนจะไม่เห็นคอร์สนี้อีก ความคืบหน้าของพวกเขายังคงอยู่"
+        },
+        "public_on": {
+          "cta": "ตั้งเป็นสาธารณะ",
+          "title": "ตั้ง {{name}} เป็นสาธารณะใช่ไหม",
+          "desc": "ทุกคนที่มีลิงก์จะเปิดคอร์สได้เมื่อเผยแพร่แล้ว"
+        },
+        "public_off": {
+          "cta": "ตั้งเป็นส่วนตัว",
+          "title": "ตั้ง {{name}} เป็นส่วนตัวใช่ไหม",
+          "desc": "เฉพาะผู้ที่เข้าสู่ระบบและมีสิทธิ์เท่านั้นที่เปิดคอร์สได้"
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22862,7 +23547,8 @@
       "log_back_in": "เข้าสู่ระบบอีกครั้ง",
       "signing_out": "กำลังออกจากระบบ…",
       "report": "รายงานปัญหานี้",
-      "contact_support": "ติดต่อฝ่ายสนับสนุน"
+      "contact_support": "ติดต่อฝ่ายสนับสนุน",
+      "go_back": "ย้อนกลับ"
     },
     "org_not_found": {
       "title": "ป้อนองค์กรของคุณ",
@@ -22870,6 +23556,16 @@
       "placeholder": "องค์กรของคุณ",
       "redirecting": "กำลังเปลี่ยนเส้นทาง...",
       "help": "ไม่ทราบชื่อองค์กรของคุณ? ติดต่อผู้ดูแลระบบของคุณ"
+    },
+    "feedback": {
+      "title": "บอกเราว่าเกิดอะไรขึ้น",
+      "subtitle": "รายงานของคุณจะส่งตรงถึงทีมของเราเพื่อให้เราแก้ไข",
+      "question": "คุณกำลังทำอะไรอยู่ตอนที่เกิดเหตุการณ์นี้",
+      "send": "ส่งรายงาน"
+    },
+    "not_found_page": {
+      "title": "ไม่มีหน้านี้",
+      "description": "ลิงก์อาจเสีย หรือหน้านี้ถูกย้ายหรือลบไปแล้ว ตรวจสอบว่าพิมพ์ที่อยู่ถูกต้อง หรือเริ่มต่อจากหน้าที่คุ้นเคย"
     }
   },
   "modal": {
@@ -22877,7 +23573,8 @@
     "close_dialog": "ปิดกล่องโต้ตอบ"
   },
   "org": {
-    "inactive": "องค์กรนี้ไม่ได้ใช้งานอีกต่อไป"
+    "inactive": "องค์กรนี้ไม่ได้ใช้งานอีกต่อไป",
+    "inactive_description": "เวิร์กสเปซถูกปิดใช้งานแล้ว หากคุณคิดว่าเป็นข้อผิดพลาด โปรดติดต่อเจ้าขององค์กรหรือทีมสนับสนุนของเรา"
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24343,7 +25040,72 @@
     "will_reply": "{{name}} จะตอบกลับ",
     "writing": "กำลังเขียน…",
     "you": "คุณ",
-    "you_lower": "คุณ"
+    "you_lower": "คุณ",
+    "today": "วันนี้",
+    "clear_options": {
+      "today": "วันนี้",
+      "minutes_30": "30 นาที",
+      "hour_1": "1 ชั่วโมง",
+      "hours_4": "4 ชั่วโมง",
+      "never": "ไม่ต้องล้าง"
+    },
+    "yesterday": "เมื่อวาน",
+    "this_message": "ข้อความนี้",
+    "send_failed": "ส่งไม่ได้",
+    "edit_failed": "แก้ไขไม่ได้",
+    "delete_failed": "ลบไม่ได้",
+    "reminder_failed": "ตั้งการเตือนไม่ได้",
+    "agent_no_answer": "เอเจนต์ตอบไม่ได้",
+    "close_named": "ปิด {{title}}",
+    "someone_shared": "{{who}} แชร์ {{name}}",
+    "unread_label_other": "{{title}}, ยังไม่อ่าน {{count}} ข้อความ",
+    "status_presets": {
+      "studying": "กำลังเรียน",
+      "lunch": "พักกลางวัน",
+      "focusing": "กำลังโฟกัส",
+      "sick": "ลาป่วย",
+      "vacation": "ลาพักร้อน"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "อัตโนมัติ",
+        "hint": "ออนไลน์ขณะเปิดข้อความอยู่"
+      },
+      "away": {
+        "label": "ไม่อยู่",
+        "hint": "แสดงว่าคุณไม่อยู่"
+      },
+      "dnd": {
+        "label": "ห้ามรบกวน",
+        "hint": "ไม่มีเสียงหรือการแจ้งเตือนบนเดสก์ท็อป"
+      },
+      "invisible": {
+        "label": "ซ่อนตัว",
+        "hint": "แสดงเป็นออฟไลน์กับทุกคน"
+      }
+    },
+    "presence": {
+      "away": "ไม่อยู่",
+      "dnd": "ห้ามรบกวน",
+      "online": "ออนไลน์",
+      "last_seen": "ใช้งานล่าสุด {{when}}"
+    },
+    "email_modes": {
+      "all": "ข้อความทั้งหมด",
+      "direct": "ข้อความตรงและการกล่าวถึง",
+      "off": "ปิด"
+    },
+    "blocks": {
+      "quiz": "แบบทดสอบ",
+      "flashcards": "บัตรคำ",
+      "steps": "ขั้นตอน",
+      "course": "คอร์ส",
+      "chart": "แผนภูมิ",
+      "mindmap": "แผนผังความคิด",
+      "timeline": "ไทม์ไลน์",
+      "exercise": "แบบฝึกหัด",
+      "reminder": "ตั้งการเตือนแล้ว"
+    }
   },
   "oauth_approve": {
     "action": "สิ่งที่ต้องการทำ",
@@ -24390,7 +25152,13 @@
     "signed_in_as": "ลงชื่อเข้าใช้ในชื่อ {{user}}",
     "the_org": "องค์กร",
     "title": "{{client}} ต้องการเชื่อมต่อกับ LearnHouse",
-    "unverified": "LearnHouse ยังไม่ได้ตรวจสอบแอปนี้ ดำเนินการต่อเฉพาะเมื่อคุณเป็นผู้เริ่มการเชื่อมต่อนี้เอง"
+    "unverified": "LearnHouse ยังไม่ได้ตรวจสอบแอปนี้ ดำเนินการต่อเฉพาะเมื่อคุณเป็นผู้เริ่มการเชื่อมต่อนี้เอง",
+    "pick_orgs": "องค์กร",
+    "pick_orgs_hint": "เลือกอย่างน้อยหนึ่งองค์กร แอปจะทำงานได้เฉพาะในองค์กรที่คุณเลือก",
+    "all_orgs": "องค์กรทั้งหมด",
+    "all_orgs_body": "ทุกองค์กรที่คุณเป็นสมาชิก รวมถึงองค์กรที่คุณเข้าร่วมในภายหลัง",
+    "limits_many": "แอปจะดำเนินการในนามคุณในองค์กรที่คุณเลือก และทำได้ไม่เกินที่บทบาทของคุณอนุญาตในแต่ละองค์กร การลบสิ่งใดจะถามคุณก่อนเสมอ",
+    "access_admin_only": "ใช้เฉพาะในองค์กรที่คุณเป็นผู้ดูแลระบบ: {{orgs}}"
   },
   "public_boards": {
     "empty_description": "บอร์ดคือไวต์บอร์ดที่ใช้ร่วมกัน ซึ่งผู้คนวางแผน ร่างภาพ และทำงานด้วยกันแบบเรียลไทม์ บอร์ดสาธารณะจะแสดงที่นี่",
@@ -24544,7 +25312,26 @@
       "funnel": "{{shown}} เห็น · {{answered}} ตอบ",
       "step": "ขั้นตอน",
       "tab_overview": "ภาพรวม",
-      "tab_steps": "การวิเคราะห์ขั้นตอน"
+      "tab_steps": "การวิเคราะห์ขั้นตอน",
+      "tab_loop": "วนต่อเนื่อง",
+      "loop": {
+        "empty_title": "ยังไม่มีรอบแบบวนต่อเนื่อง",
+        "empty_desc": "เมื่อผู้เรียนจบรอบแบบวนต่อเนื่อง คุณจะเห็นว่าไปได้ไกลแค่ไหนและทำได้อย่างไรในแต่ละระดับ",
+        "runs": "รอบ",
+        "avg_answered": "คำตอบต่อรอบ",
+        "ai_accuracy": "คำถาม AI ที่ตอบถูก",
+        "best_run": "ตอบถูกมากที่สุดในหนึ่งรอบ",
+        "best_streak": "สตรีกดีที่สุด",
+        "ai_answered": "คำถาม AI ที่ตอบแล้ว",
+        "level": "ระดับ",
+        "level_n": "ระดับ {{level}}",
+        "level_accuracy": "ครั้งแรก",
+        "ended_here": "จบที่นี่",
+        "level_funnel": "ตอบถูก {{correct}} จาก {{answered}} ในระดับนี้",
+        "by_type": "ตามประเภทคำถาม",
+        "answered_n_other": "{{count}} คำตอบ",
+        "batches_other": "ชุดคำถาม AI {{count}} ชุด · ประมาณ {{credits}} เครดิต"
+      }
     },
     "badge_rules": {
       "days": "วัน",
@@ -25164,7 +25951,21 @@
       "summary_timed_one": "ความท้าทาย {{count}} นาที",
       "summary_timed_other": "ความท้าทาย {{count}} นาที",
       "title": "เกม",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "โหมดวนต่อเนื่อง",
+      "loop_per": "ต่อ 3 คำถาม",
+      "loop_desc": "หลังขั้นตอนสุดท้าย AI จะเขียนคำถามใหม่ต่อไปจนกว่าผู้เรียนจะจบรอบ คำถามเหล่านี้นับรวมในคะแนน",
+      "loop_focus": "จุดเน้น",
+      "loop_focus_placeholder": "คำถามใหม่ควรครอบคลุมเรื่องอะไร เว้นว่างไว้เพื่อให้ตาม play",
+      "loop_start_level": "ระดับเริ่มต้น",
+      "loop_level_hint": "เพิ่มขึ้นเมื่อตอบถูกติดต่อกัน 3 ข้อ และลดลงเมื่อพลาด 2 ข้อ",
+      "loop_level_1": "1 · ง่ายมาก",
+      "loop_level_2": "2 · ง่าย",
+      "loop_level_3": "3 · ปานกลาง",
+      "loop_level_4": "4 · ยาก",
+      "loop_level_5": "5 · ยากมาก",
+      "loop_max": "จำนวนคำถาม AI สูงสุดต่อรอบ",
+      "summary_loop": "วนต่อเนื่อง"
     },
     "generate": {
       "add_steps_one": "เพิ่ม {{count}} ขั้นตอน",
@@ -25559,7 +26360,33 @@
       "word_count_other": "{{count}} / {{min}} คำ",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "คำตอบของคุณ"
+      "your_answer": "คำตอบของคุณ",
+      "loop": {
+        "level": "ระดับ {{level}} จาก {{max}}",
+        "level_short": "Lv {{level}}",
+        "level_up": "เลเวลอัป! ตอนนี้ระดับ {{level}}",
+        "answered": "ตอบถูก {{correct}} จาก {{answered}} ข้อที่ตอบ",
+        "end_run": "จบรอบ",
+        "writing": "กำลังเขียนคำถามใหม่…",
+        "checking": "กำลังตรวจ…",
+        "check_failed": "ตรวจคำตอบของคุณไม่ได้ ลองอีกครั้ง",
+        "gate_title": "โหมดวนต่อเนื่อง",
+        "gate_desc": "จากจุดนี้ AI จะเขียนคำถามใหม่จนกว่าผู้เรียนจะจบรอบ ลองหนึ่งชุดเพื่อดูว่าผู้เรียนจะได้อะไร",
+        "gate_try": "ลองคำถามโหมดวนต่อเนื่อง",
+        "per_batch": "ต่อ 3 คำถาม",
+        "complete_title": "จบรอบแล้ว",
+        "complete_desc": "นี่คือผลของรอบนี้",
+        "correct": "ถูกต้อง",
+        "level_reached": "ระดับที่ไปถึง",
+        "personal_best": "สถิติส่วนตัวดีที่สุด",
+        "new_best": "สถิติส่วนตัวใหม่!",
+        "no_more": "ตอนนี้ไม่มีคำถามใหม่แล้ว",
+        "needs_sign_in": "เข้าสู่ระบบเพื่อทำคำถามใหม่จาก AI ต่อ",
+        "sign_in": "เข้าสู่ระบบ",
+        "cover_endless": "ไม่มีที่สิ้นสุด",
+        "cover_pace": "ตามจังหวะของคุณ",
+        "cover_xp": "10 XP ต่อคำตอบ"
+      }
     },
     "pools": {
       "add_selected_one": "เพิ่ม {{count}} ขั้นตอนที่เลือก",
@@ -25859,7 +26686,7 @@
     "slug": {
       "title": "URL ของหน้า",
       "subtitle": "ที่อยู่สั้นๆ อ่านง่าย พร้อมคีย์เวิร์ดหลักของคุณ ที่อยู่เดิมยังใช้ได้ เพราะจะเปลี่ยนเส้นทางมาที่นี่อย่างถาวร",
-      "label": "URL slug",
+      "label": "สลัก URL",
       "regenerate": "สร้างจากชื่อ",
       "save": "บันทึก URL",
       "saved": "อัปเดต URL แล้ว ที่อยู่เดิมจะเปลี่ยนเส้นทางมาที่นี่",
@@ -25882,7 +26709,7 @@
       "subtitle": "สิ่งที่คนเห็นบน Google, Bing และเสิร์ชเอนจินอื่นๆ",
       "meta_title": "ชื่อในการค้นหา",
       "meta_title_hint": "เว้นว่างเพื่อใช้ชื่อ แสดงเต็ม 30–60 ตัวอักษร",
-      "meta_description": "Meta description",
+      "meta_description": "คำอธิบายเมตา",
       "meta_description_hint": "เว้นว่างเพื่อใช้คำอธิบาย 70–160 ตัวอักษรได้ผลดีที่สุด",
       "keywords": "คีย์เวิร์ดหลัก",
       "keywords_hint": "คั่นด้วยจุลภาค คำแรกจะถูกตรวจสอบกับชื่อและคำอธิบาย",
@@ -27418,9 +28245,9 @@
         "log": "บันทึกการซิงก์"
       },
       "connection": {
-        "title": "SCIM endpoint",
+        "title": "ปลายทาง SCIM",
         "description": "วางค่านี้ในการตั้งค่า provisioning ของผู้ให้บริการระบุตัวตนของคุณ",
-        "base_url": "Base URL",
+        "base_url": "URL หลัก",
         "auth_hint": "การยืนยันตัวตน: โทเค็น Bearer (HTTP header) โดยใช้โทเค็นจากด้านล่าง"
       },
       "tokens": {
@@ -27465,11 +28292,11 @@
         "paste": "ค่าที่ต้องวาง",
         "token_hint": "โทเค็น: สร้างในแท็บการเชื่อมต่อ แล้ววางในช่องที่ผู้ให้บริการขอโทเค็น Bearer หรือ secret",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "URL หลักของตัวเชื่อมต่อ SCIM",
+          "unique_id": "ตัวระบุที่ไม่ซ้ำของผู้ใช้",
+          "auth_mode": "โหมดการยืนยันตัวตน",
+          "tenant_url": "URL ของ Tenant",
+          "matching": "แอตทริบิวต์สำหรับจับคู่"
         },
         "okta": {
           "name": "Okta",
@@ -27808,7 +28635,9 @@
       "subscribe_success": "ขอบคุณที่สมัครรับข่าวสาร",
       "view": "ดู",
       "placeholder_newsletter_form": "การสมัครจะถูกเก็บไว้ในข้อความจากฟอร์ม เลือกจดหมายข่าวในแท็บเนื้อหาเพื่อส่งไปที่นั่นแทน",
-      "sign_in": "เข้าสู่ระบบ"
+      "sign_in": "เข้าสู่ระบบ",
+      "email": "อีเมล",
+      "send": "ส่ง"
     },
     "review": {
       "atlas_changed": "Atlas แก้ไขฉบับร่างนี้ ({{count}} การเปลี่ยนแปลง)",
@@ -30742,7 +31571,7 @@
       "edit": "แก้ไขแอปของคุณ",
       "title": "แอป {{provider}} ของคุณ",
       "description": "การติดตั้งนี้ไม่มีแอป {{provider}} ที่ใช้ร่วมกัน สร้างแอปใน {{provider}} แล้ววางข้อมูลรับรองของแอปที่นี่",
-      "redirect": "Redirect URL",
+      "redirect": "URL สำหรับเปลี่ยนเส้นทาง",
       "redirect_hint": "เพิ่มลงในแอปของคุณ",
       "client_id": "Client ID",
       "client_secret": "Client secret",
@@ -32507,5 +33336,32 @@
       "voided": "ยกเลิกแล้ว",
       "load_more": "โหลดเพิ่ม"
     }
+  },
+  "rich_text": {
+    "code": "โค้ด",
+    "link": "ลิงก์",
+    "math": "สมการคณิตศาสตร์ (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "อีโมจิ",
+    "search": "ค้นหาอีโมจิ",
+    "none": "ไม่พบอีโมจิ",
+    "tone": "สีผิว",
+    "remove": "ลบอีโมจิ",
+    "recent": "ใช้ล่าสุด",
+    "people": "หน้ายิ้มและผู้คน",
+    "nature": "ธรรมชาติ",
+    "foods": "อาหาร",
+    "activity": "กิจกรรม",
+    "places": "การเดินทาง",
+    "objects": "สิ่งของ",
+    "symbols": "สัญลักษณ์",
+    "flags": "ธง"
+  },
+  "file_validation": {
+    "none": "ไม่ได้เลือกไฟล์",
+    "svg": "ไม่อนุญาตไฟล์ SVG ด้วยเหตุผลด้านความปลอดภัย",
+    "type": "ประเภทไฟล์ไม่ถูกต้อง: {{type}} ประเภทที่อนุญาต: {{allowed}}",
+    "size": "ไฟล์ใหญ่เกินไป ({{size}} MB) ขนาดสูงสุด: {{max}} MB"
   }
 }

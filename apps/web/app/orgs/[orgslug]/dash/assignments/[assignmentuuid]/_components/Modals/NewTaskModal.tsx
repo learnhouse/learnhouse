@@ -102,7 +102,7 @@ function NewTaskModal({ closeModal, assignment_uuid }: any) {
 
   async function createTask(type: string) {
     const task_object = {
-      title: "Untitled Task",
+      title: t('dashboard.assignments.editor.untitled_task'),
       description: "",
       hint: "",
       reference_file: "",

@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import '../styles/globals.css'
+import i18n from '@/lib/i18n'
 import { classifyError } from '@lib/errors/classify'
 import { detectClientLanguage, directionForLanguage, type Direction } from '@lib/direction'
 import ErrorShell, { ErrorActionRows, ErrorButton, ErrorDetails } from '@components/Objects/StyledElements/Error/ErrorShell'
@@ -10,10 +11,11 @@ import { useEffect, useState } from 'react'
 import { getPlatformHomeUri } from '@services/config/config'
 
 // Last-resort boundary: catches errors thrown in the root layout itself, so it
-// renders OUTSIDE every provider (no router, no AuthContext, no i18n). Kept
-// self-contained: it classifies the error for a meaningful message and offers
-// reload / home / sign out / report, all via plain DOM + the Sentry SDK. The
-// look comes from ErrorShell, which needs no providers.
+// renders OUTSIDE every provider (no router, no AuthContext). Text comes from
+// the i18n singleton, which needs none. Kept self-contained: it classifies the
+// error for a meaningful message and offers reload / home / sign out / report,
+// all via plain DOM + the Sentry SDK. The look comes from ErrorShell, which
+// needs no providers.
 
 export default function GlobalError({
   error,
@@ -58,11 +60,11 @@ export default function GlobalError({
       const id = eventId || Sentry.lastEventId()
       Sentry.showReportDialog({
         ...(id ? { eventId: id } : {}),
-        title: 'Tell us what happened',
-        subtitle: 'Your report goes straight to our team so we can fix it.',
+        title: i18n.t('errors.feedback.title'),
+        subtitle: i18n.t('errors.feedback.subtitle'),
         subtitle2: '',
-        labelComments: 'What were you doing when this happened?',
-        labelSubmit: 'Send report',
+        labelComments: i18n.t('errors.feedback.question'),
+        labelSubmit: i18n.t('errors.feedback.send'),
       })
     } catch (e) {
       console.error('Failed to open feedback dialog:', e)
@@ -82,7 +84,7 @@ export default function GlobalError({
   const reportable = Sentry.isInitialized()
 
   return (
-    <html lang="en" dir={dir} suppressHydrationWarning>
+    <html lang={i18n.language || 'en'} dir={dir} suppressHydrationWarning>
       <body className="min-h-screen bg-[#f8f8f8] flex items-center justify-center">
         <ErrorShell
           kind={category.kind}
@@ -91,16 +93,16 @@ export default function GlobalError({
           actions={
             <ErrorActionRows
               main={[
-                <ErrorButton key="retry" onClick={() => reset()} variant="primary" label="Try again"
+                <ErrorButton key="retry" onClick={() => reset()} variant="primary" label={i18n.t('auth.magic.try_again')}
                   icon={<RefreshCcw size={15} />} />,
                 // On an org host /home is that org's own page, which may be what failed.
-                <ErrorButton key="home" onClick={() => window.location.assign(getPlatformHomeUri())} label="Go home" icon={<Home size={15} />} />,
+                <ErrorButton key="home" onClick={() => window.location.assign(getPlatformHomeUri())} label={i18n.t('certificate.page.go_home')} icon={<Home size={15} />} />,
               ]}
               quiet={[
                 <ErrorButton key="signout" onClick={doSignOut} disabled={signingOut} variant="subtle"
-                  label={signingOut ? 'Signing out…' : 'Sign out'} icon={<LogOut size={14} />} />,
+                  label={i18n.t(signingOut ? 'errors.actions.signing_out' : 'common.sign_out')} icon={<LogOut size={14} />} />,
                 reportable && (
-                  <ErrorButton key="report" onClick={report} variant="subtle" label="Report this problem"
+                  <ErrorButton key="report" onClick={report} variant="subtle" label={i18n.t('errors.actions.report')}
                     icon={<MessageSquareWarning size={14} />} />
                 ),
               ]}

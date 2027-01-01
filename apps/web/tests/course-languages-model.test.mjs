@@ -28,8 +28,8 @@ const opts = (query, exclude = []) => ({
 });
 
 describe("course languages model", () => {
-  test("22 UI locales", () => {
-    expect(UI_LOCALES.length).toBe(22);
+  test("26 UI locales", () => {
+    expect(UI_LOCALES.length).toBe(26);
     expect(UI_LOCALES[0]).toBe("ar");
   });
 
@@ -69,7 +69,7 @@ describe("course languages model", () => {
     expect(all.map((o) => o.code)).toEqual([...UI_LOCALES]);
     const noFr = languageOptions(opts("", ["fr", "en"]));
     expect(noFr.find((o) => o.code === "fr")).toBeUndefined();
-    expect(noFr.length).toBe(20);
+    expect(noFr.length).toBe(24);
     const german = languageOptions(opts("germ"));
     expect(german[0].code).toBe("de");
     const swedish = languageOptions(opts("swed"));

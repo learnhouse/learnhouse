@@ -62,7 +62,7 @@ export default function BroadcastDialog({
         onOpenChange(false)
       }, 900)
     } catch (e: any) {
-      setError(e?.message || 'Could not send')
+      setError(e?.message || t('messaging.send_failed'))
     } finally {
       setBusy(false)
     }

@@ -21,7 +21,7 @@ import { useCourse } from '@components/Contexts/CourseContext'
 import { useEditorProvider } from '@components/Contexts/Editor/EditorContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import Modal from '@components/Objects/StyledElements/Modal/Modal'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import AIImageButton from '@components/Objects/AI/AIImageButton'
 import {
   BlockChrome,
@@ -170,24 +170,28 @@ function ImageBlockComponent(props: NodeViewProps) {
 
   const unsplashCredit = unsplashUrl && unsplashPhotographerName ? (
     <p className="mt-2 text-[11px] text-neutral-500">
-      Photo by{' '}
-      <a
-        href={withUtm(unsplashPhotographerUrl) || withUtm(unsplashPhotoUrl)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline hover:text-neutral-700"
-      >
-        {unsplashPhotographerName}
-      </a>
-      {' '}on{' '}
-      <a
-        href={`https://unsplash.com/${UNSPLASH_UTM}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="underline hover:text-neutral-700"
-      >
-        Unsplash
-      </a>
+      <Trans
+        i18nKey="auth.photo_credit"
+        values={{ name: unsplashPhotographerName }}
+        components={{
+          photographer: (
+            <a
+              href={withUtm(unsplashPhotographerUrl) || withUtm(unsplashPhotoUrl)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-neutral-700"
+            />
+          ),
+          unsplash: (
+            <a
+              href={`https://unsplash.com/${UNSPLASH_UTM}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-neutral-700"
+            />
+          ),
+        }}
+      />
     </p>
   ) : null
 

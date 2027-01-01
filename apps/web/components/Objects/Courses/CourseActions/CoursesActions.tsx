@@ -226,7 +226,7 @@ function CoursesActions({ courseuuid, orgslug, course, trailData, outlineSlot }:
 
     try {
       const data = {
-        message: "I would like to contribute to this course."
+        message: t('courses.contributor_application_message')
       }
 
       const res = await applyForContributor('course_' + courseuuid, data, session.data?.tokens?.access_token)

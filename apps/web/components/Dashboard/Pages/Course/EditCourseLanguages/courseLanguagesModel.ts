@@ -1,10 +1,10 @@
 // Pure helpers behind the course editor's Languages tab and translation mode.
 // No React, no Next, no fetch: unit tested in tests/course-languages-model.test.mjs.
 
-/** The 22 languages the LearnHouse UI ships in; offered first when adding a language. */
+/** The languages the LearnHouse UI ships in; offered first when adding a language. */
 export const UI_LOCALES = [
-  'ar', 'bn', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja',
-  'ko', 'nl', 'pl', 'pt', 'ru', 'sk', 'th', 'tr', 'uk', 'vi', 'zh',
+  'ar', 'bn', 'ca', 'da', 'de', 'en', 'es', 'fa', 'fi', 'fr', 'hi', 'id', 'it',
+  'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'sk', 'sv', 'th', 'tr', 'uk', 'vi', 'zh',
 ] as const
 
 /**
@@ -12,10 +12,10 @@ export const UI_LOCALES = [
  * script variants). Any other well-formed code typed by hand is offered too.
  */
 export const OTHER_LOCALES = [
-  'af', 'am', 'az', 'be', 'bg', 'bs', 'ca', 'cs', 'cy', 'da', 'el', 'eo', 'et', 'eu', 'fi', 'fil', 'ga', 'gl',
+  'af', 'am', 'az', 'be', 'bg', 'bs', 'cs', 'cy', 'el', 'eo', 'et', 'eu', 'fil', 'ga', 'gl',
   'gu', 'ha', 'he', 'hr', 'hu', 'hy', 'ig', 'is', 'jv', 'ka', 'kk', 'km', 'kn', 'ku', 'ky', 'la', 'lb', 'lo',
   'lt', 'lv', 'mg', 'mi', 'mk', 'ml', 'mn', 'mr', 'ms', 'mt', 'my', 'ne', 'no', 'nb', 'pa', 'ps', 'ro', 'rw',
-  'si', 'sl', 'so', 'sq', 'sr', 'sv', 'sw', 'ta', 'te', 'tg', 'tk', 'tl', 'ur', 'uz', 'xh', 'yo', 'zu',
+  'si', 'sl', 'so', 'sq', 'sr', 'sw', 'ta', 'te', 'tg', 'tk', 'tl', 'ur', 'uz', 'xh', 'yo', 'zu',
   'pt-BR', 'pt-PT', 'es-419', 'es-MX', 'en-GB', 'en-US', 'fr-CA', 'zh-Hans', 'zh-Hant', 'zh-TW', 'de-CH',
 ] as const
 

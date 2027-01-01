@@ -227,7 +227,7 @@ export function TestsPanel({ isAuthor, tests, results, commitTests, studentTests
             type="button"
             className={buttonClass('secondary', 'sm')}
             disabled={room <= 0}
-            onClick={() => commitTests([...tests, { id: uuidv4(), label: `Test ${tests.length + 1}`, stdin: '', expectedStdout: '' }])}
+            onClick={() => commitTests([...tests, { id: uuidv4(), label: t('dashboard.assignments.editor.task_editor.code_object.test_number', { number: tests.length + 1 }), stdin: '', expectedStdout: '' }])}
           >
             <Plus size={12} /> {t('editor.blocks.code_playground.add_test_case', 'Add test')}
           </button>
@@ -340,7 +340,7 @@ export function TestsPanel({ isAuthor, tests, results, commitTests, studentTests
             type="button"
             className={buttonClass('ghost', 'sm')}
             disabled={room <= 0}
-            onClick={() => setStudentTests((prev) => [...prev, { id: uuidv4(), label: `My test ${prev.length + 1}`, stdin: '', expectedStdout: '' }])}
+            onClick={() => setStudentTests((prev) => [...prev, { id: uuidv4(), label: t('editor.blocks_v2.code.my_test_number', { number: prev.length + 1 }), stdin: '', expectedStdout: '' }])}
           >
             <Plus size={12} /> {t('editor.blocks.code_playground.add', 'Add')}
           </button>

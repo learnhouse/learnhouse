@@ -39,47 +39,47 @@ const BadgesExtension: React.FC = (props: any) => {
     {
       emoji: '📝',
       color: 'sky',
-      content: 'Key Concept'
+      content: t('editor.blocks_v2.badge.preset_names.key_concept')
     },
     {
       emoji: '💡',
       color: 'yellow',
-      content: 'Example'
+      content: t('editor.blocks_v2.badge.preset_names.example')
     },
     {
       emoji: '🔍',
       color: 'teal',
-      content: 'Deep Dive'
+      content: t('editor.blocks_v2.badge.preset_names.deep_dive')
     },
     {
       emoji: '⚠️',
       color: 'red',
-      content: 'Important Note'
+      content: t('editor.blocks_v2.badge.preset_names.important_note')
     },
     {
       emoji: '🧠',
       color: 'purple',
-      content: 'Remember This'
+      content: t('editor.blocks_v2.badge.preset_names.remember_this')
     },
     {
       emoji: '🏋️',
       color: 'green',
-      content: 'Exercise'
+      content: t('editor.blocks_v2.badge.preset_names.exercise')
     },
     {
       emoji: '🎯',
       color: 'amber',
-      content: 'Learning Objective'
+      content: t('editor.blocks_v2.badge.preset_names.learning_objective')
     },
     {
       emoji: '📚',
       color: 'indigo',
-      content: 'Further Reading'
+      content: t('editor.blocks_v2.badge.preset_names.further_reading')
     },
     {
       emoji: '💬',
       color: 'neutral',
-      content: 'Discussion Topic'
+      content: t('editor.blocks_v2.badge.preset_names.discussion_topic')
     }
   ]
 

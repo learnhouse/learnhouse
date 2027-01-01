@@ -11,29 +11,36 @@ import { useMessaging } from '@components/Messaging/MessagingProvider'
 import { EmojiPickerPopover } from '@components/ui/emoji-picker'
 import { Availability, EmailMode, MyStatus, getMe, updateMe } from '@services/messaging/messaging'
 import { PRESENCE_DOT } from '@components/Messaging/utils'
+import { formatNumber } from '@/lib/format'
 
 const PRESETS = [
-  { emoji: '📚', text: 'Studying' },
-  { emoji: '🍔', text: 'Lunch' },
-  { emoji: '🎧', text: 'Focusing' },
-  { emoji: '🤒', text: 'Out sick' },
-  { emoji: '🌴', text: 'Vacation' },
-]
-
-const CLEAR_AFTER = [
-  { key: '30m', label: '30 minutes', at: () => dayjs().add(30, 'minute') },
-  { key: '1h', label: '1 hour', at: () => dayjs().add(1, 'hour') },
-  { key: '4h', label: '4 hours', at: () => dayjs().add(4, 'hour') },
-  { key: 'today', label: 'Today', at: () => dayjs().endOf('day') },
-  { key: 'never', label: "Don't clear", at: () => null },
+  { emoji: '📚', key: 'studying' },
+  { emoji: '🍔', key: 'lunch' },
+  { emoji: '🎧', key: 'focusing' },
+  { emoji: '🤒', key: 'sick' },
+  { emoji: '🌴', key: 'vacation' },
 ] as const
 
-export const AVAILABILITY: { key: Availability; label: string; hint: string; dot: string }[] = [
-  { key: 'auto', label: 'Automatic', hint: 'Online while Messages is open', dot: PRESENCE_DOT.online },
-  { key: 'away', label: 'Away', hint: 'Shows you as away', dot: PRESENCE_DOT.away },
-  { key: 'dnd', label: 'Do not disturb', hint: 'No sounds or desktop alerts', dot: PRESENCE_DOT.dnd },
-  { key: 'invisible', label: 'Invisible', hint: 'Appear offline to everyone', dot: 'bg-gray-300' },
+const CLEAR_AFTER = [
+  { key: '30m', labelKey: 'messaging.clear_options.minutes_30', at: () => dayjs().add(30, 'minute') },
+  { key: '1h', labelKey: 'messaging.clear_options.hour_1', at: () => dayjs().add(1, 'hour') },
+  { key: '4h', labelKey: 'messaging.clear_options.hours_4', at: () => dayjs().add(4, 'hour') },
+  { key: 'today', labelKey: 'messaging.clear_options.today', at: () => dayjs().endOf('day') },
+  { key: 'never', labelKey: 'messaging.clear_options.never', at: () => null },
+] as const
+
+/** Labels and hints live under messaging.availability_options.<key>. */
+export const AVAILABILITY: { key: Availability; dot: string }[] = [
+  { key: 'auto', dot: PRESENCE_DOT.online },
+  { key: 'away', dot: PRESENCE_DOT.away },
+  { key: 'dnd', dot: PRESENCE_DOT.dnd },
+  { key: 'invisible', dot: 'bg-gray-300' },
 ]
+
+/** "15m", "4h", in the reader's language. */
+function shortDuration(value: number, unit: 'minute' | 'hour' | 'day', lng?: string): string {
+  return formatNumber(value, lng, { style: 'unit', unit, unitDisplay: 'narrow' })
+}
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -91,7 +98,7 @@ function Segmented<T extends string | number>({
 }
 
 export default function SettingsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { orgId, token, me, setMe } = useMessaging()
   const [local, setLocal] = useState<MyStatus | null>(me)
   const [emoji, setEmoji] = useState('')
@@ -197,9 +204,9 @@ export default function SettingsDialog({ open, onOpenChange }: { open: boolean; 
               />
             </div>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {PRESETS.map((p) => (
+              {PRESETS.map((p) => ({ ...p, text: t(`messaging.status_presets.${p.key}`) })).map((p) => (
                 <button
-                  key={p.text}
+                  key={p.key}
                   type="button"
                   onClick={() => {
                     setEmoji(p.emoji)
@@ -220,7 +227,7 @@ export default function SettingsDialog({ open, onOpenChange }: { open: boolean; 
                   value={clearAfter}
                   onChange={setClearAfter}
                   ariaLabel={t('messaging.clear_after', { defaultValue: 'Clear after' })}
-                  options={CLEAR_AFTER.map((c) => ({ value: c.key, label: c.label }))}
+                  options={CLEAR_AFTER.map((c) => ({ value: c.key, label: t(c.labelKey) }))}
                 />
               </div>
               <div className="flex items-center gap-1.5">
@@ -259,9 +266,9 @@ export default function SettingsDialog({ open, onOpenChange }: { open: boolean; 
                 >
                   <p className="flex items-center gap-2 text-sm font-medium text-neutral-900">
                     <span className={`h-2 w-2 rounded-full ${a.dot}`} />
-                    {a.label}
+                    {t(`messaging.availability_options.${a.key}.label`)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-neutral-500">{a.hint}</p>
+                  <p className="mt-0.5 text-[11px] text-neutral-500">{t(`messaging.availability_options.${a.key}.hint`)}</p>
                 </button>
               ))}
             </div>
@@ -278,9 +285,9 @@ export default function SettingsDialog({ open, onOpenChange }: { open: boolean; 
               value={local.email_mode}
               onChange={(v) => save({ email_mode: v })}
               options={[
-                { value: 'all', label: 'All messages' },
-                { value: 'direct', label: 'Direct & mentions' },
-                { value: 'off', label: 'Off' },
+                { value: 'all', label: t('messaging.email_modes.all') },
+                { value: 'direct', label: t('messaging.email_modes.direct') },
+                { value: 'off', label: t('messaging.email_modes.off') },
               ]}
             />
             <div className={local.email_mode === 'off' ? 'opacity-40 pointer-events-none' : ''}>
@@ -289,10 +296,10 @@ export default function SettingsDialog({ open, onOpenChange }: { open: boolean; 
                   value={local.email_delay_minutes}
                   onChange={(v) => save({ email_delay_minutes: v as any })}
                   options={[
-                    { value: 15, label: '15m' },
-                    { value: 60, label: '1h' },
-                    { value: 240, label: '4h' },
-                    { value: 1440, label: '1d' },
+                    { value: 15, label: shortDuration(15, 'minute', i18n.language) },
+                    { value: 60, label: shortDuration(1, 'hour', i18n.language) },
+                    { value: 240, label: shortDuration(4, 'hour', i18n.language) },
+                    { value: 1440, label: shortDuration(1, 'day', i18n.language) },
                   ]}
                 />
               </Row>

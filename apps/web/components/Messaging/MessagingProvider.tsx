@@ -13,6 +13,7 @@ import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-quer
 import { useOrg } from '@components/Contexts/OrgContext'
 import { useLHSession } from '@components/Contexts/LHSessionContext'
 import { getUriWithOrg } from '@services/config/config'
+import i18n from '@/lib/i18n'
 import { TooltipProvider } from '@components/ui/tooltip'
 import {
   AgentSource,
@@ -267,7 +268,9 @@ export function MessagingProvider({ children, orgslug }: { children: React.React
         const title = conv ? conversationTitle(conv, userId) : who
         const body =
           message.kind === 'course_share'
-            ? `${who} shared ${message.attachment?.course?.name ?? 'a course'}`
+            ? message.attachment?.course?.name
+              ? i18n.t('messaging.someone_shared', { who, name: message.attachment.course.name })
+              : `${who}: ${i18n.t('messaging.shared_course')}`
             : `${conv?.kind === 'dm' ? '' : who + ': '}${message.content.slice(0, 140)}`
         try {
           const n = new Notification(title, { body, tag: conversationUuid })

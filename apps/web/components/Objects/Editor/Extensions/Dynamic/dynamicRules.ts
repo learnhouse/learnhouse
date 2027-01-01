@@ -3,6 +3,8 @@
 // this file mirrors its tables so the editor only offers what the server
 // understands. Anything the server doesn't know hides the block.
 
+import i18n from '@/lib/i18n'
+
 export type FieldType = 'set' | 'string' | 'locale' | 'number' | 'bool' | 'date'
 
 export type RuleValue = string | number | string[] | number[] | null | undefined
@@ -392,29 +394,39 @@ function describeValue(field: string, value: RuleValue, lookups: DescribeLookups
 function describeItem(item: Condition | RuleGroup, lookups: DescribeLookups): string {
   if (isGroup(item)) {
     const inner = describeGroup(item, lookups)
-    return item.negate ? `not (${inner})` : `(${inner})`
+    return item.negate ? i18n.t('editor.dynamic.summary.not', { defaultValue: 'not ({{rules}})', rules: inner }) : `(${inner})`
   }
   const def = fieldDef(item.field)
-  const label = def?.label ?? item.field
-  const op = OP_LABELS[item.op] ?? item.op
+  const label = i18n.t(`editor.dynamic.fields.${item.field.replace('.', '_')}`, { defaultValue: def?.label ?? item.field })
+  const op = i18n.t(`editor.dynamic.ops.${item.op}`, { defaultValue: OP_LABELS[item.op] ?? item.op })
   if (def?.type === 'bool') return `${label}: ${op}`
   if (item.op === 'between' && Array.isArray(item.value)) {
-    return `${label} between ${describeValue(item.field, item.value[0] as any, lookups)} and ${describeValue(item.field, item.value[1] as any, lookups)}`
+    return i18n.t('editor.dynamic.summary.between', {
+      defaultValue: '{{field}} between {{from}} and {{to}}',
+      field: label,
+      from: describeValue(item.field, item.value[0] as any, lookups),
+      to: describeValue(item.field, item.value[1] as any, lookups),
+    })
   }
   return `${label} ${op} ${describeValue(item.field, item.value, lookups)}`
 }
 
 function describeGroup(group: RuleGroup, lookups: DescribeLookups): string {
-  const joiner = group.match === 'any' ? ' or ' : ' and '
-  return group.conditions.map((c) => describeItem(c, lookups)).join(joiner)
+  const joiner =
+    group.match === 'any'
+      ? i18n.t('editor.dynamic.summary.or', { defaultValue: 'or' })
+      : i18n.t('editor.dynamic.summary.and', { defaultValue: 'and' })
+  return group.conditions.map((c) => describeItem(c, lookups)).join(` ${joiner} `)
 }
 
 export function describeRules(rules: RuleGroup | null | undefined, lookups: DescribeLookups = {}): string {
   if (!rules || !isGroup(rules) || rules.conditions.length === 0) {
-    return rules?.negate ? 'No one' : 'Everyone'
+    return rules?.negate
+      ? i18n.t('editor.dynamic.summary.no_one', { defaultValue: 'No one' })
+      : i18n.t('editor.dynamic.summary.everyone', { defaultValue: 'Everyone' })
   }
   const body = describeGroup(rules, lookups)
-  return rules.negate ? `Everyone except: ${body}` : body
+  return rules.negate ? i18n.t('editor.dynamic.summary.except', { defaultValue: 'Everyone except: {{rules}}', rules: body }) : body
 }
 
 // ---------------------------------------------------------------------------

@@ -19,7 +19,7 @@ import {
   getEditorTemplates,
 } from '@services/courses/dynamicContent'
 import { fieldLabel, fillTemplateFields, mediaNodeTypes, templateFields } from './templateContent'
-import { STARTER_TEMPLATES, isStarter } from './starterTemplates'
+import { isStarter, starterTemplates } from './starterTemplates'
 
 export type TemplatesModalMode = 'insert' | 'save'
 
@@ -57,7 +57,7 @@ function InsertTemplate({ editor, activity, onClose, onSaveNew }: TemplatesModal
   const org = useOrg() as any
   const queryClient = useQueryClient()
   const { data: saved = [], isLoading } = useTemplates()
-  const templates = useMemo(() => [...STARTER_TEMPLATES, ...saved], [saved])
+  const templates = useMemo(() => [...starterTemplates(t), ...saved], [saved, t])
   const [query, setQuery] = useState('')
   const [kind, setKind] = useState<EditorTemplateKind | 'all' | 'starter'>('all')
   const [selectedUuid, setSelectedUuid] = useState<string | null>(null)

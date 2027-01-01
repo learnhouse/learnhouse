@@ -510,7 +510,14 @@
       "community": "এই কমিউনিটি দেখার অনুমতি আপনার নেই।",
       "discussion": "এই আলোচনা দেখার অনুমতি আপনার নেই।",
       "podcast": "এই পডকাস্ট দেখার অনুমতি আপনার নেই।"
-    }
+    },
+    "modified_build": "পরিবর্তিত",
+    "more_actions": "আরও অ্যাকশন",
+    "resize_panel": "প্যানেলের আকার বদলান",
+    "swedish": "সুইডিশ",
+    "danish": "ড্যানিশ",
+    "finnish": "ফিনিশ",
+    "catalan": "কাতালান"
   },
   "banner": {
     "viewing_as_guest": "আপনি {{name}} অতিথি হিসেবে দেখছেন।",
@@ -695,7 +702,8 @@
       "invite_required": "এই প্রতিষ্ঠানে যোগ দিতে আপনার একটি আমন্ত্রণ প্রয়োজন।",
       "invite_email_mismatch": "এই আমন্ত্রণটি অন্য একটি ইমেল ঠিকানায় পাঠানো হয়েছিল। এটি গ্রহণ করতে সেই ঠিকানা দিয়ে সাইন ইন করুন।",
       "invite_email_mismatch_hint": "এই আমন্ত্রণটি {{email}}-এ পাঠানো হয়েছিল। এটি গ্রহণ করতে সেই Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।",
-      "invite_verify_email": "প্রথমে আপনার ইমেল ঠিকানা যাচাই করুন, তারপর এই আমন্ত্রণটি আবার খুলুন।"
+      "invite_verify_email": "প্রথমে আপনার ইমেল ঠিকানা যাচাই করুন, তারপর এই আমন্ত্রণটি আবার খুলুন।",
+      "invite_set_password": "এই অ্যাকাউন্টের পাসওয়ার্ড কোনো প্রতিষ্ঠান বেছে দিয়েছিল। \"পাসওয়ার্ড ভুলে গেছেন\" ব্যবহার করে নিজের পাসওয়ার্ড বেছে নিন, তারপর এই আমন্ত্রণটি আবার খুলুন।"
     },
     "sso_errors": {
       "access_denied": "অ্যাক্সেস প্রত্যাখ্যাত হয়েছে। আপনি হয়তো লগইন অনুরোধ প্রত্যাখ্যান করেছেন অথবা এই অ্যাপ্লিকেশন অ্যাক্সেস করার অনুমতি আপনার নেই।",
@@ -842,7 +850,10 @@
     "set_new_password": "নতুন পাসওয়ার্ড সেট করুন",
     "invited_by_email_cta": "ইমেলে আমন্ত্রণ পেয়েছেন? সেই ঠিকানা দিয়ে সাইন আপ করুন",
     "use_invite_code_instead": "এর বদলে আমন্ত্রণ কোড আছে?",
-    "password_reset_done": "আপনার পাসওয়ার্ড পরিবর্তন করা হয়েছে।"
+    "password_reset_done": "আপনার পাসওয়ার্ড পরিবর্তন করা হয়েছে।",
+    "too_many_requests": "অনেক বেশি অনুরোধ হয়েছে। আবার চেষ্টা করার আগে একটু অপেক্ষা করুন।",
+    "magic_link_sent": "এই অ্যাকাউন্টটি থাকলে একটি লগইন লিঙ্ক পাঠানো হচ্ছে।",
+    "server_unreachable": "সার্ভারে পৌঁছানো যায়নি। আবার চেষ্টা করুন।"
   },
   "validation": {
     "required": "প্রয়োজন",
@@ -1277,7 +1288,10 @@
         "chip_marketing": "মার্কেটিং",
         "chip_language": "ভাষা",
         "chip_business": "ব্যবসা",
-        "chip_design": "ডিজাইন"
+        "chip_design": "ডিজাইন",
+        "new_chapter": "নতুন অধ্যায়",
+        "activity_number": "কার্যকলাপ {{number}}",
+        "new_activity": "নতুন কার্যকলাপ"
       },
       "generated_image_failed": "তৈরি করা ছবিটি লোড করা যায়নি"
     },
@@ -1349,7 +1363,12 @@
         "own_window": "এই অ্যাক্টিভিটি নিজের উইন্ডোতে খোলে।",
         "open": "অ্যাক্টিভিটি খুলুন"
       }
-    }
+    },
+    "leave_course_title": "এই কোর্স ছেড়ে দেবেন?",
+    "leave_course_confirm": "এই কোর্সে আপনার সব অগ্রগতি মুছে যাবে। এই ক্রিয়া পূর্বাবস্থায় ফেরানো যাবে না।",
+    "quit_all_courses_error": "কিছু কোর্স ছাড়া যায়নি। আপনার তালিকায় যেগুলো এখনও আছে সেগুলো সরানো হয়নি। আবার চেষ্টা করুন।",
+    "contributor_application_message": "আমি এই কোর্সে অবদান রাখতে চাই।",
+    "share_text": "এই কোর্সটি দেখুন: {{name}}"
   },
   "communities": {
     "title": "কমিউনিটি",
@@ -1710,7 +1729,8 @@
         "length_description": "পোস্ট ও উত্তর যুক্তিসঙ্গত আকারের মধ্যে রাখুন।",
         "rate_limits_description": "অতিরিক্ত পোস্টের গতি কমান এবং পুরোনো থ্রেড স্বয়ংক্রিয়ভাবে বন্ধ করুন।",
         "remove_word": "{{word}} সরান",
-        "restrictions_description": "সদস্যরা কী পোস্ট করতে পারবেন তা বেছে নিন।"
+        "restrictions_description": "সদস্যরা কী পোস্ট করতে পারবেন তা বেছে নিন।",
+        "public_limits_hint": "সর্বজনীন কমিউনিটির জন্য অ্যাকাউন্টের ন্যূনতম বয়স ও দৈনিক পোস্টের সীমা ঠিক করার কথা ভাবুন।"
       },
       "no_description": "এখনও কোনো বিবরণ নেই",
       "search_placeholder": "কমিউনিটি খুঁজুন…",
@@ -1818,7 +1838,11 @@
       "threads_one": "{{count}}টি থ্রেড",
       "threads_other": "{{count}}টি থ্রেড",
       "newer_discussions": "নতুন আলোচনা"
-    }
+    },
+    "vote_failed": "আপনার ভোট সংরক্ষণ করা হয়নি। আবার চেষ্টা করুন।",
+    "reaction_failed": "এই আলোচনায় প্রতিক্রিয়া জানানো যায়নি।",
+    "reaction_names_more_one": "{{names}} এবং আরও {{count}} জন",
+    "reaction_names_more_other": "{{names}} এবং আরও {{count}} জন"
   },
   "boards": {
     "boards": "বোর্ডসমূহ",
@@ -3732,7 +3756,17 @@
       "custom_unavailable": "কাস্টম অ্যাক্টিভিটি (প্রিভিউ উপলব্ধ নেই)",
       "unavailable": "এই অ্যাক্টিভিটির ধরনের জন্য প্রিভিউ উপলব্ধ নেই",
       "could_not_load": "অ্যাক্টিভিটি লোড করা যায়নি",
-      "none": "কোনো প্রিভিউ উপলব্ধ নেই"
+      "none": "কোনো প্রিভিউ উপলব্ধ নেই",
+      "open_page": "পেজ খুলুন",
+      "open_to_see": "{{type}} কার্যকলাপের প্রিভিউ এখানে নেই। দেখতে পেজটি খুলুন।",
+      "tasks_one": "{{count}}টি কাজ",
+      "tasks_other": "{{count}}টি কাজ",
+      "points_one": "{{count}} পয়েন্ট",
+      "points_other": "{{count}} পয়েন্ট",
+      "panel": "{{name}}-এর প্রিভিউ",
+      "reload": "রিলোড করুন",
+      "live_replay": "লাইভ সেশনের রিপ্লে (দেখতে খুলুন)",
+      "live_session": "লাইভ সেশন (সময়সূচি দেখতে খুলুন)"
     },
     "embed_activity": {
       "invalid_url": "একটি বৈধ http:// বা https:// URL লিখুন",
@@ -4442,7 +4476,8 @@
       "saved": "থাম্বনেইল সংরক্ষিত হয়েছে",
       "removed": "থাম্বনেইল সরানো হয়েছে",
       "failed": "থাম্বনেইল সংরক্ষণ করা যায়নি"
-    }
+    },
+    "share_text": "এই কার্যকলাপটি দেখুন: {{name}}"
   },
   "embed": {
     "not_supported_title": "এই কার্যক্রম সমর্থিত নয়",
@@ -4539,7 +4574,10 @@
     "tasks_count_other": "{{count}}টি কাজ",
     "ai_graded_badge": "AI দিয়ে গ্রেড করা হয়েছে",
     "ai_graded_hint": "আপনার শিক্ষকের AI সহকারী তাঁর নির্দেশনা অনুযায়ী এই কাজটি গ্রেড করেছে।",
-    "not_available": "এই অ্যাসাইনমেন্টটি উপলব্ধ নয়।"
+    "not_available": "এই অ্যাসাইনমেন্টটি উপলব্ধ নয়।",
+    "ai_grading_now": "এখন আপনার কাজ গ্রেড করা হচ্ছে",
+    "ai_grading_now_body": "কয়েক সেকেন্ডের মধ্যে আপনার স্কোর ও ফিডব্যাক এখানে দেখা যাবে। আপনি চলেও যেতে পারেন: আমরা আপনাকে জানিয়ে দেব।",
+    "task_number": "কাজ {{number}}"
   },
   "certificate": {
     "certificate": "শংসাপত্র",
@@ -5402,7 +5440,8 @@
           "not_enabled": "চালু নয়",
           "not_enabled_hint": "সাইন ইনের সময় আপনার অথেন্টিকেটর অ্যাপ থেকে একটি এককালীন কোডও আবশ্যক করে আপনার অ্যাকাউন্ট সুরক্ষিত করুন।",
           "enable": "চালু করুন"
-        }
+        },
+        "update_failed": "পাসওয়ার্ড আপডেট করা যায়নি। আবার চেষ্টা করুন।"
       }
     },
     "sign_out": "সাইন আউট",
@@ -5482,7 +5521,8 @@
       "sections": "প্রোফাইলের বিভাগ",
       "share": "শেয়ার করুন",
       "view_profile": "প্রোফাইল দেখুন",
-      "your_learning": "আপনার শেখা"
+      "your_learning": "আপনার শেখা",
+      "load_error": "এই প্রোফাইলটি লোড করা যায়নি। ব্যবহারকারীটি হয়তো নেই, অথবা আপনার এটি দেখার অনুমতি নেই।"
     }
   },
   "roles": {
@@ -5552,7 +5592,16 @@
       "resize_sidebar": "সাইডবারের আকার বদলান",
       "open_account_menu": "অ্যাকাউন্ট মেনু খুলুন",
       "trial_caption_one": "{{plan}} ট্রায়াল · আর {{count}} দিন বাকি",
-      "trial_caption_other": "{{plan}} ট্রায়াল · আর {{count}} দিন বাকি"
+      "trial_caption_other": "{{plan}} ট্রায়াল · আর {{count}} দিন বাকি",
+      "section_create": "তৈরি",
+      "section_grow": "বৃদ্ধি",
+      "add_to_section": "{{name}}-এ যোগ করুন",
+      "favorites": "প্রিয়",
+      "favorites_error": "আপনার প্রিয় তালিকা সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+      "add_favorite": "{{name}} প্রিয়তে যোগ করুন",
+      "remove_favorite": "{{name}} প্রিয় থেকে সরান",
+      "show_items": "{{name}}-এর আইটেম দেখান",
+      "hide_items": "{{name}}-এর আইটেম লুকান"
     },
     "home": {
       "cards": {
@@ -6180,7 +6229,8 @@
             "saving": "মডারেশন সেটিংস সংরক্ষণ হচ্ছে...",
             "save_success": "মডারেশন সেটিংস সংরক্ষিত হয়েছে",
             "save_error": "মডারেশন সেটিংস সংরক্ষণ করতে ব্যর্থ"
-          }
+          },
+          "max_replies_per_day_label": "২৪ ঘণ্টায় প্রতি ব্যক্তির সর্বোচ্চ রিপ্লাই"
         },
         "access": {
           "title": "অ্যাক্সেস সেটিংস",
@@ -6336,7 +6386,9 @@
           "unpublish_error": "কিছু কার্যক্রম অপ্রকাশিত করতে ব্যর্থ",
           "partial_error": "{{total}}টির মধ্যে {{failed}}টি কার্যক্রম আপডেট করতে ব্যর্থ",
           "publish_tooltip": "নির্বাচিতগুলো প্রকাশ করুন",
-          "unpublish_tooltip": "নির্বাচিতগুলো অপ্রকাশিত করুন"
+          "unpublish_tooltip": "নির্বাচিতগুলো অপ্রকাশিত করুন",
+          "select_all": "সব নির্বাচন করুন",
+          "deselect_all": "সব নির্বাচন বাতিল করুন"
         },
         "chapter_element": {
           "chapter_name_placeholder": "অধ্যায়ের নাম",
@@ -6384,7 +6436,8 @@
             "file_too_large": "ফাইলটি আপলোড করার জন্য অনেক বড়।",
             "upload_failed_http": "আপলোড ব্যর্থ হয়েছে (HTTP {{status}})",
             "added_to_atlas": "Atlas চ্যাটে যোগ করা হয়েছে",
-            "create_error": "অ্যাক্টিভিটি তৈরি করা যায়নি"
+            "create_error": "অ্যাক্টিভিটি তৈরি করা যায়নি",
+            "delete_error": "কার্যকলাপটি মুছে ফেলা যায়নি"
           },
           "versioning": {
             "version_history": "সংস্করণ ইতিহাস",
@@ -6533,6 +6586,46 @@
           "closes_days": "খোলা থাকার দিন",
           "closes_after": "দিন, খোলার পরে",
           "closes_hint": "সীমিত সময়ের কন্টেন্টের জন্য, যেমন রিপ্লে বা লাইভ-সপ্তাহের বোনাস।"
+        },
+        "summary": {
+          "now": "সঙ্গে সঙ্গে খোলে",
+          "start": "শুরুর তারিখে খোলে",
+          "delay_enroll_one": "যোগ দেওয়ার {{count}} দিন পরে খোলে",
+          "delay_enroll": "যোগ দেওয়ার {{count}} দিন পরে খোলে",
+          "delay_start_one": "শুরুর তারিখের {{count}} দিন পরে খোলে",
+          "delay_start": "শুরুর তারিখের {{count}} দিন পরে খোলে",
+          "date": "{{date}} তারিখে খোলে",
+          "no_date": "একটি তারিখ বেছে নিন",
+          "finish": "তারা “{{name}}” শেষ করলে খোলে",
+          "after_previous": "এবং “{{name}}” শেষ হওয়ার পর",
+          "requires_one": "এবং আরও {{count}}টি অধ্যায় শেষ হওয়ার পর",
+          "requires": "এবং আরও {{count}}টি অধ্যায় শেষ হওয়ার পর",
+          "closes_one": "{{count}} দিন পরে বন্ধ হয়",
+          "closes": "{{count}} দিন পরে বন্ধ হয়"
+        },
+        "plan": {
+          "question": "অধ্যায়গুলো কখন খুলবে?",
+          "hint": "শিক্ষার্থীরা সবসময় দেখতে পায় এরপর কী আসছে এবং কখন।",
+          "all_title": "সব একসাথে",
+          "all_description": "শুরু থেকেই প্রতিটি অধ্যায় খোলা।",
+          "steady_title": "প্রতি সপ্তাহে একটি",
+          "steady_description": "অথবা কয়েক দিন পরপর। গতি আপনি ঠিক করবেন।",
+          "finish_title": "তারা শেষ করার সাথে সাথে",
+          "finish_description": "আগের অধ্যায় শেষ হলে পরেরটি খোলে।",
+          "each_title": "অধ্যায় ধরে ধরে",
+          "each_description": "প্রতিটির জন্য একটি তারিখ বা বিলম্ব ঠিক করুন।",
+          "every": "নতুন অধ্যায় খোলে প্রতি",
+          "first": "প্রথমটি খোলে",
+          "first_label": "প্রথম অধ্যায় কখন খুলবে",
+          "course": "কোর্সটি খোলে",
+          "on_join": "প্রত্যেক শিক্ষার্থী যোগ দিলে",
+          "on_date": "সবার জন্য একই দিনে",
+          "also_wait": "আগের অধ্যায় শেষ হওয়া পর্যন্তও অপেক্ষা করুন",
+          "list_join": "যিনি আজ যোগ দেন তাঁর জন্য",
+          "list_date": "কোর্সের সবার জন্য",
+          "after": "আগেরটির পরে",
+          "more": "আরও অপশন",
+          "show_more": "আরও {{count}}টি"
         }
       },
       "ai_index": {
@@ -6624,7 +6717,10 @@
           "names_section": "অধ্যায় ও অ্যাক্টিভিটির নাম",
           "outline_section": "অধ্যায় ও অ্যাক্টিভিটি",
           "rename_failed": "নাম পরিবর্তন করা যায়নি: {{names}}",
-          "rename_hint": "রাখতে Enter, বাতিল করতে Esc"
+          "rename_hint": "রাখতে Enter, বাতিল করতে Esc",
+          "empty_chapter": "এখানে এখনও কিছু নেই",
+          "add_description": "বিবরণ যোগ করুন",
+          "edit_description": "বিবরণ সম্পাদনা করুন"
         },
         "access": {
           "group_count_one": "{{count}}টি গ্রুপ",
@@ -7222,7 +7318,8 @@
         "watermark_label": "\"Made with LearnHouse\" ওয়াটারমার্ক",
         "watermark_desc": "আপনার সংস্থা পেজে LearnHouse ব্র্যান্ডিং ওয়াটারমার্ক দেখান",
         "watermark_free_plan": "ফ্রি প্ল্যানে ওয়াটারমার্ক সর্বদা প্রদর্শিত হয়",
-        "watermark_opt_in": "আপনার প্ল্যানে লুকানো থাকে। আপনার প্রতিষ্ঠানের পেজে ব্যাজটি দেখাতে এটি চালু করুন।"
+        "watermark_opt_in": "আপনার প্ল্যানে লুকানো থাকে। আপনার প্রতিষ্ঠানের পেজে ব্যাজটি দেখাতে এটি চালু করুন।",
+        "watermark_community": "কমিউনিটি সংস্করণে ওয়াটারমার্ক সবসময় দেখানো হয়"
       },
       "images": {
         "title": "ছবি এবং প্রিভিউ",
@@ -7387,7 +7484,7 @@
           "certificate_of_completion": "সম্পূর্ণ করার সার্টিফিকেট",
           "links_placeholder": "আপনার যোগ করা লিঙ্কগুলো এখানে দেখা যাবে"
         },
-        "font_sample": "The quick brown fox jumps over the lazy dog",
+        "font_sample": "বাদামী শিয়ালটি ঝটপট অলস কুকুরের ওপর দিয়ে লাফ দেয়",
         "theming": {
           "accent": {
             "neutral": "নিরপেক্ষ",
@@ -8307,7 +8404,8 @@
           "roles_admin": "রোল (Admin API)",
           "newsletter": "নিউজলেটার",
           "crm": "CRM ইন্টিগ্রেশন",
-          "agent": "এআই এজেন্ট (Agent API)"
+          "agent": "এআই এজেন্ট (Agent API)",
+          "training": "আবশ্যিক প্রশিক্ষণ"
         },
         "resource": "রিসোর্স",
         "perm_create": "তৈরি",
@@ -10655,7 +10753,8 @@
               "exact": "সঠিক মিল",
               "case_insensitive": "কেস-অসংবেদনশীল (প্রস্তাবিত)",
               "contains": "উত্তর যে কোন জায়গায় আছে",
-              "regex": "রেগুলার এক্সপ্রেশন"
+              "regex": "রেগুলার এক্সপ্রেশন",
+              "manual": "লিখিত উত্তর, AI বা শিক্ষক গ্রেড করবেন"
             },
             "explanation_label": "ব্যাখ্যা (সঠিক উত্তরে দেখানো হয়)",
             "explanation_placeholder": "ঐচ্ছিক: কেন উত্তরটি সঠিক তা ব্যাখ্যা করুন",
@@ -10664,7 +10763,10 @@
             "accepted_answers_label": "গৃহীত উত্তরসমূহ",
             "no_answer": "কোন উত্তর জমা হয়নি",
             "correct": "সঠিক",
-            "incorrect": "ঠিক না, আবার চেষ্টা করুন"
+            "incorrect": "ঠিক না, আবার চেষ্টা করুন",
+            "model_answer_label": "আদর্শ উত্তর (ভালো উত্তরে যা থাকা উচিত)",
+            "model_answer_placeholder": "পূর্ণ নম্বরের উত্তরে কী থাকে তা লিখুন। AI গ্রেডিং এর সাথে তুলনা করে।",
+            "model_answer": "আদর্শ উত্তর"
           },
           "number_answer": {
             "prompt_label": "প্রশ্নের বিষয়",
@@ -10776,7 +10878,10 @@
             "hidden_test": "লুকানো টেস্ট (আপনার কাজ গ্রেড করার সময় চালানো হবে)",
             "no_test_cases": "কোনো টেস্ট কেস নির্ধারণ করা হয়নি",
             "hidden_from_students": "শিক্ষার্থীদের কাছে লুকানো",
-            "visible_to_students": "শিক্ষার্থীদের কাছে দৃশ্যমান"
+            "visible_to_students": "শিক্ষার্থীদের কাছে দৃশ্যমান",
+            "test_number": "টেস্ট {{number}}",
+            "hidden_count_one": "{{count}}টি লুকানো টেস্ট",
+            "hidden_count_other": "{{count}}টি লুকানো টেস্ট"
           }
         },
         "generate_ai": "AI দিয়ে কাজ তৈরি করুন",
@@ -11461,6 +11566,10 @@
         "live_sessions": {
           "keywords": "লাইভ সেশন ক্লাস ওয়েবিনার মিটিং ভিডিও উপস্থিতি রেকর্ডিং পোল লার্নহাউস মিট জুম মিট টিমস live sessions classes webinar meeting video attendance recordings polls learnhouse meet zoom meet teams",
           "description": "লাইভ সেশন শিডিউল করুন, উপস্থিতি ট্র্যাক করুন এবং রেকর্ডিং পরিচালনা করুন"
+        },
+        "integrations": {
+          "description": "Claude, Stripe, Zoom ও অন্যান্য টুল সংযুক্ত করুন",
+          "keywords": "connect, apps, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm, সংযোগ, অ্যাপ, ইন্টিগ্রেশন"
         }
       }
     },
@@ -11579,7 +11688,10 @@
         "disconnect_message": "অ্যাপটি সঙ্গে সঙ্গে সাইন আউট হয়ে যাবে। পরে আবার সংযুক্ত হতে পারবে।",
         "disconnect_title": "{{app}} সংযোগ বিচ্ছিন্ন করবেন?",
         "empty_hint": "উপরের সার্ভার URL দিয়ে কেউ অ্যাপ সংযুক্ত করলেই সেটি এখানে দেখা যাবে।",
-        "how_to_description": "আপনার এআই অ্যাপ বেছে নিয়ে ধাপগুলো অনুসরণ করুন। কনফিগ ফাইল কপি করার জন্য তৈরি আছে।"
+        "how_to_description": "আপনার এআই অ্যাপ বেছে নিয়ে ধাপগুলো অনুসরণ করুন। কনফিগ ফাইল কপি করার জন্য তৈরি আছে।",
+        "disconnect_message_org": "অ্যাপটি সঙ্গে সঙ্গে এই প্রতিষ্ঠানে অ্যাক্সেস হারাবে। পরে এটি আবার সংযুক্ত হতে পারবে।",
+        "disconnect_message_many": "অ্যাপটি সঙ্গে সঙ্গে এই প্রতিষ্ঠানে অ্যাক্সেস হারাবে। আপনার অন্য প্রতিষ্ঠানগুলোর সাথে এটি সংযুক্ত থাকবে।",
+        "disconnect_everywhere": "আমার সব প্রতিষ্ঠান থেকে সংযোগ বিচ্ছিন্ন করুন"
       },
       "sso": {
         "rules_description": "কারা SSO ব্যবহার করতে পারবে এবং প্রথমবার সাইন ইনে কী ঘটবে।",
@@ -12034,7 +12146,9 @@
         "disabled": "এআই অ্যাপ সংযোগ বন্ধ করা হয়েছে",
         "disconnected": "{{app}}-এর সংযোগ বিচ্ছিন্ন হয়েছে",
         "enabled": "এআই অ্যাপ সংযোগ চালু করা হয়েছে",
-        "error": "কিছু একটা ভুল হয়েছে"
+        "error": "কিছু একটা ভুল হয়েছে",
+        "publish_on": "{{app}} এখন জিজ্ঞেস না করেই প্রকাশ করতে পারবে",
+        "publish_off": "{{app}} আবার প্রকাশের আগে জিজ্ঞেস করবে"
       },
       "toggle": "এআই অ্যাপ সংযোগের অনুমতি দিন",
       "toolsets_hint": "কোনো অ্যাপ কতগুলো টুল লোড করবে তা সীমিত থাকলে URL-এ ?toolsets=essentials (বা authoring, admin) যোগ করুন, অথবা ?toolsets=courses,content-এর মতো গ্রুপ বেছে নিন (আরও আছে: teaching, advanced, paths, library, communities, playgrounds, boards, people, org)। সার্চ ও পড়ার টুল সবসময় থাকে।",
@@ -12063,7 +12177,71 @@
           "চালান: claude mcp add --transport http learnhouse {{url}}",
           "Claude Code-এর ভেতরে /mcp চালান এবং সাইন ইন করতে learnhouse বেছে নিন।"
         ]
-      }
+      },
+      "also_covers": "{{orgs}}-এর সাথেও সংযুক্ত",
+      "covers_future": "আপনি পরে যেসব প্রতিষ্ঠানে যোগ দেবেন সেগুলোও অন্তর্ভুক্ত",
+      "open_app": "{{app}} খুলুন",
+      "add_to_app": "{{app}}-এ যোগ করুন",
+      "needs_public_url": "{{app}} অনলাইনে চলে, তাই এটি কেবল সর্বজনীন https ঠিকানায় থাকা LearnHouse-এ পৌঁছাতে পারে। এই ঠিকানাটি প্রাইভেট।",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Claude-এ Connectors খুলুন, প্লাস বোতাম চাপুন এবং “Add custom connector” বেছে নিন।",
+            "{{url}} পেস্ট করে Continue চাপুন, তারপর Add।",
+            "Connect চাপুন, LearnHouse-এ সাইন ইন করুন এবং Claude কী করতে পারবে তা বেছে নিন।"
+          ],
+          "note": "Claude Team বা Enterprise প্ল্যানে একজন মালিক আগে Organization settings-এ কানেক্টরটি যোগ করেন। তারপর বাকি সবাই Connect চাপেন।"
+        },
+        "chatgpt": {
+          "steps": [
+            "ওয়েবে ChatGPT-তে Plugins খুলুন, প্লাস বোতাম চাপুন এবং “Add custom MCP server” বেছে নিন।",
+            "এর নাম দিন LearnHouse, সংযোগের ঠিকানা হিসেবে {{url}} পেস্ট করুন এবং OAuth বেছে নিন।",
+            "এটি প্লাগইন হিসেবে তৈরি করে ইনস্টল করুন, তারপর LearnHouse-এ সাইন ইন করুন।",
+            "চ্যাটে @ টাইপ করে LearnHouse বেছে নিন।"
+          ],
+          "note": "কাস্টম সার্ভার আপনার ChatGPT প্ল্যানের ওপর নির্ভর করে। ওয়ার্কস্পেসে অ্যাডমিনকে অনুমতি দিতে হতে পারে।"
+        },
+        "claude_code": {
+          "steps": [
+            "আপনার টার্মিনালে এই কমান্ডটি চালান।",
+            "Claude Code-এ /mcp টাইপ করুন, learnhouse বেছে নিয়ে সাইন ইন করুন।"
+          ]
+        },
+        "codex": {
+          "steps": [
+            "আপনার টার্মিনালে এই দুটি কমান্ড চালান।",
+            "যে পেজটি খুলবে সেখানে LearnHouse-এ সাইন ইন করুন।"
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "নিচের বোতামটি চাপুন এবং Grok Build-এ নিশ্চিত করুন, অথবা আপনার MCP ফাইলে এটি যোগ করুন।",
+            "যে পেজটি খুলবে সেখানে LearnHouse-এ সাইন ইন করুন।"
+          ]
+        },
+        "other": {
+          "steps": [
+            "আপনার অ্যাপে একটি রিমোট MCP সার্ভার যোগ করুন। একে প্রায়ই কানেক্টর বলা হয়।",
+            "HTTP-এর মাধ্যমে ঠিকানা হিসেবে {{url}} ব্যবহার করুন।",
+            "যে পেজটি খুলবে সেখানে LearnHouse-এ সাইন ইন করুন।"
+          ],
+          "name": "অন্য কোনো অ্যাপ",
+          "note": "অ্যাপটিকে OAuth সাইন ইনসহ রিমোট MCP সার্ভার সমর্থন করতে হবে।"
+        },
+        "vscode": {
+          "steps": [
+            "নিচের বোতামটি চাপুন এবং VS Code-এ নিশ্চিত করুন।",
+            "সার্ভার চালু করুন এবং চাওয়া হলে LearnHouse-এ সাইন ইন করুন।"
+          ],
+          "note": "অথবা Command Palette থেকে “MCP: Add Server” চালান, HTTP বেছে নিন এবং ঠিকানাটি পেস্ট করুন।"
+        }
+      },
+      "publish_toggle": "আমাকে না জিজ্ঞেস করেই প্রকাশ করুন",
+      "publishes_unasked": "জিজ্ঞেস না করেই প্রকাশ করে",
+      "publish_title": "{{app}}-কে জিজ্ঞেস না করেই প্রকাশ করতে দেবেন?",
+      "publish_message": "এই প্রতিষ্ঠানে এটি প্রতিবার আপনাকে জিজ্ঞেস না করেই কোর্স, লার্নিং পাথ ও পডকাস্ট প্রকাশ, অপ্রকাশ ও সর্বজনীন করতে এবং লাইভ কোর্স বদলাতে পারবে। এটি যেসব পেজ ও মন্তব্য পড়ে সেগুলো এর কাজে প্রভাব ফেলতে পারে, তাই শুধু যে অ্যাপের ওপর আপনি নজর রাখেন তার জন্য এটি চালু করুন।",
+      "publish_still_asks": "কিছু মুছতে, সদস্য, রোল বা প্রতিষ্ঠানের সেটিংস বদলাতে, চূড়ান্ত গ্রেড দিতে, বা এমবেড করা কোড ও বাইরের ফাইল যোগ করতে এটি তবুও আগে জিজ্ঞেস করবে।",
+      "publish_confirm": "চালু করুন"
     },
     "atlas2": {
       "mention": {
@@ -13068,6 +13246,176 @@
         "assignment": "অ্যাসাইনমেন্ট",
         "practice": "অনুশীলন"
       }
+    },
+    "shared": "শেয়ার করা",
+    "integrations": {
+      "agents": {
+        "turn_on": "চালু করুন",
+        "title": "AI এজেন্ট",
+        "description": "Claude, ChatGPT ও অন্যান্য AI অ্যাপ থেকে আপনার কোর্সে কাজ করুন। কীভাবে সংযুক্ত করবেন দেখতে আপনারটি বেছে নিন।",
+        "address": "AI অ্যাপের জন্য আপনার LearnHouse ঠিকানা",
+        "address_error": "ঠিকানাটি লোড করা যায়নি। আবার চেষ্টা করতে পেজটি রিলোড করুন।",
+        "can_title": "একটি এজেন্ট কী করতে পারে",
+        "can_read": "আপনার কোর্স, পাঠ ও অগ্রগতি খুঁজে পড়তে পারে",
+        "can_write": "পাঠ লিখতে, কোর্স বানাতে ও কুইজ তৈরি করতে পারে",
+        "can_admin": "আপনি অ্যাডমিন অ্যাক্সেস দিলে সদস্য ও সেটিংস পরিচালনা করতে পারে",
+        "role_note": "সাইন ইন করার সময় আপনি অ্যাক্সেস বেছে নেন। কোনো এজেন্ট আপনার নিজের রোল যা অনুমতি দেয় তার বেশি কখনও পায় না।",
+        "none": "এখনও কোনো AI অ্যাপ সংযুক্ত নেই।",
+        "connected_one": "{{count}}টি অ্যাপ সংযুক্ত",
+        "connected_other": "{{count}}টি অ্যাপ সংযুক্ত",
+        "used": "{{when}} ব্যবহৃত",
+        "never_used": "এখনও ব্যবহৃত হয়নি"
+      },
+      "title": "ইন্টিগ্রেশন",
+      "subtitle": "আপনি আগে থেকে যেসব টুল ব্যবহার করেন সেগুলোর সাথে LearnHouse সংযুক্ত করুন।",
+      "search": "ইন্টিগ্রেশন খুঁজুন",
+      "filter": {
+        "label": "দেখান",
+        "all": "সব",
+        "connected": "সংযুক্ত"
+      },
+      "states": {
+        "on": "সংযুক্ত",
+        "active_one": "{{count}}টি সক্রিয়",
+        "active_other": "{{count}}টি সক্রিয়",
+        "ready": "ব্যবহারের জন্য প্রস্তুত",
+        "off": "সেটআপ করা হয়নি",
+        "attention": "মনোযোগ প্রয়োজন",
+        "disabled": "বন্ধ করা",
+        "admin_only": "শুধু অ্যাডমিন",
+        "error": "যাচাই করা যায়নি"
+      },
+      "actions": {
+        "set_up": "সেটআপ করুন",
+        "manage": "পরিচালনা করুন",
+        "open": "খুলুন",
+        "see_plans": "প্ল্যান দেখুন",
+        "import": "ইমপোর্ট করুন",
+        "open_courses": "কোর্স খুলুন",
+        "see_all": "সব দেখুন"
+      },
+      "empty": {
+        "search_title": "“{{query}}”-এর সাথে কিছু মেলেনি",
+        "search_description": "অন্য নাম দিয়ে চেষ্টা করুন। ওয়েবহুক বা API দিয়ে আপনি বেশিরভাগ অন্যান্য টুল সংযুক্ত করতে পারেন।",
+        "connected_title": "এখনও কিছু সংযুক্ত নেই",
+        "connected_description": "আপনার সেটআপ করা ইন্টিগ্রেশন এখানে দেখা যাবে।",
+        "show_all": "সব দেখান",
+        "agent_title": "AI এজেন্ট এই পেজের ওপরে আছে",
+        "agent_description": "কীভাবে সংযুক্ত করবেন দেখতে সেখানে আপনারটি বেছে নিন।",
+        "agent_action": "AI এজেন্টে যান"
+      },
+      "groups": {
+        "content": {
+          "title": "কোর্স ও পাঠ",
+          "description": "আপনার আগে থেকে থাকা কনটেন্ট আনুন, অথবা পাঠের ভেতরে দেখান।"
+        },
+        "sales": {
+          "title": "বিক্রয় ও মার্কেটিং",
+          "description": "পেমেন্ট পান, এবং কে কিনছে ও শিখছে তার হিসাব রাখুন।"
+        },
+        "live": {
+          "title": "লাইভ ক্লাস",
+          "description": "আপনার পরিচিত ভিডিও টুলে সেশন চালান।"
+        },
+        "automation": {
+          "title": "অটোমেশন",
+          "description": "এখানে যা ঘটে তাতে অন্য টুলকে সাড়া দিতে দিন।"
+        },
+        "learning_systems": {
+          "title": "লার্নিং সিস্টেম",
+          "description": "অন্য কোনো লার্নিং প্ল্যাটফর্মের পাশাপাশি কাজ করুন।"
+        },
+        "sign_in": {
+          "title": "সাইন ইন ও ব্যবহারকারী",
+          "description": "আপনার প্রতিষ্ঠানে আগে থেকে থাকা অ্যাকাউন্ট ব্যবহার করুন।"
+        },
+        "badges": {
+          "title": "ব্যাজ ও সার্টিফিকেট",
+          "description": "শিক্ষার্থীরা যা শিখেছে তার প্রমাণ দিন, যা তারা LinkedIn-এ শেয়ার করতে পারে।"
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "এমবেড",
+          "description": "পাঠের ভেতরে ভিডিও, ডিজাইন, ডকুমেন্ট ও H5P কার্যকলাপ দেখান।"
+        },
+        "lms_import": {
+          "name": "অন্য প্ল্যাটফর্ম থেকে ইমপোর্ট",
+          "description": "Moodle, Canvas, Blackboard, Brightspace বা Open edX থেকে কোর্স নিয়ে আসুন।"
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Articulate বা iSpring-এর মতো অথরিং টুলে বানানো প্যাকেজ আপলোড করুন।"
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "কোর্স বিক্রি করুন এবং আপনার নিজের Stripe অ্যাকাউন্টে পেমেন্ট পান।"
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "শিক্ষার্থী ও তাদের অগ্রগতি আপনার HubSpot কন্টাক্টে পাঠান।"
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "শিক্ষার্থী ও তাদের অগ্রগতি Salesforce-এ পাঠান।"
+        },
+        "website_tags": {
+          "name": "ওয়েবসাইট ট্যাগ",
+          "description": "আপনার সাইটে অ্যানালিটিক্স, বিজ্ঞাপন পিক্সেল বা চ্যাট উইজেট যোগ করুন।"
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "আপনার সেশনের জন্য Meet লিঙ্ক ও ক্যালেন্ডার ইনভাইট তৈরি করুন।"
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "আপনার নির্ধারিত প্রতিটি সেশনের জন্য একটি Zoom মিটিং তৈরি করুন।"
+        },
+        "meeting_links": {
+          "name": "অন্যান্য ভিডিও টুল",
+          "description": "Webex, BigBlueButton বা অন্য কোনো টুলের লিঙ্ক পেস্ট করুন।"
+        },
+        "webhooks": {
+          "name": "ওয়েবহুক",
+          "description": "নতুন এনরোলমেন্টের মতো কিছু ঘটলে Zapier, Make, n8n বা আপনার নিজের অ্যাপকে জানান।"
+        },
+        "api": {
+          "name": "API",
+          "description": "আপনার নিজের কোড থেকে LearnHouse ডেটা পড়ুন ও বদলান।"
+        },
+        "atlas_tools": {
+          "name": "Atlas-এর টুল",
+          "description": "আপনি যেসব অন্য টুলে কাজ করেন, সেগুলোর MCP সার্ভারের মাধ্যমে Atlas-কে ব্যবহার করতে দিন।"
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Moodle, Canvas বা অন্য কোনো LMS থেকে আপনার কোর্স খুলুন, এবং গ্রেড ফেরত পাঠান।"
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "লার্নিং রেকর্ড স্টোরের সাথে শেখার রেকর্ড শেয়ার করুন।"
+        },
+        "sso": {
+          "name": "সিঙ্গেল সাইন-অন",
+          "description": "Okta, Microsoft Entra, Google বা অন্য কোনো প্রোভাইডার দিয়ে সাইন ইন করতে দিন।"
+        },
+        "scim": {
+          "name": "ব্যবহারকারী প্রভিশনিং (SCIM)",
+          "description": "আপনার কোম্পানি ডিরেক্টরি থেকে স্বয়ংক্রিয়ভাবে সদস্য যোগ ও অপসারণ করুন।"
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "কেউ সার্টিফিকেট অর্জন করলে একটি Credly ব্যাজ দিন।"
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "কেউ সার্টিফিকেট অর্জন করলে একটি Accredible ক্রেডেনশিয়াল দিন।"
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "অন্য কোনো অ্যাকাউন্ট ছাড়াই নিজের ব্যাজ বানান। শিক্ষার্থীরা সেগুলো শেয়ার করতে বা অন্য ব্যাজ সাইটে নিয়ে যেতে পারে।"
+        }
+      }
     }
   },
   "editor": {
@@ -13860,7 +14208,16 @@
         "community_label": "কমিউনিটি",
         "menu_label": "ব্যক্তিগতকরণ করুন"
       },
-      "your_groups": "আপনার ইউজার গ্রুপ"
+      "your_groups": "আপনার ইউজার গ্রুপ",
+      "summary": {
+        "everyone": "সবাই",
+        "no_one": "কেউ না",
+        "except": "সবাই, তবে বাদে: {{rules}}",
+        "and": "এবং",
+        "or": "অথবা",
+        "not": "নয় ({{rules}})",
+        "between": "{{field}} {{from}} থেকে {{to}}-এর মধ্যে"
+      }
     },
     "templates": {
       "delete": "মুছুন",
@@ -14208,7 +14565,8 @@
     },
     "activity_switcher": {
       "scroll_left": "বামে স্ক্রল করুন",
-      "scroll_right": "ডানে স্ক্রল করুন"
+      "scroll_right": "ডানে স্ক্রল করুন",
+      "confirm_unsaved": "আপনার অসংরক্ষিত পরিবর্তন আছে। কার্যকলাপ বদলানোর আগে সংরক্ষণ করবেন?\n\nOK = সংরক্ষণ করে বদলান\nCancel = এই কার্যকলাপে থাকুন"
     },
     "file_upload": {
       "no_preview": "প্রিভিউর জন্য কোনো ফাইল উপলব্ধ নেই।"
@@ -14225,7 +14583,9 @@
       "tool_ContinueWriting": "লেখা চালিয়ে যান",
       "tool_MakeLonger": "আরও দীর্ঘ করুন",
       "tool_GenerateQuiz": "কুইজ তৈরি করুন",
-      "tool_Translate": "অনুবাদ করুন"
+      "tool_Translate": "অনুবাদ করুন",
+      "continue_hint": "লেখা চালিয়ে যেতে কার্সর একটি বাক্যের শেষে রাখুন",
+      "longer_hint": "দীর্ঘ করতে টেক্সট নির্বাচন করুন"
     },
     "unsaved_changes_warning": "আপনার অসংরক্ষিত পরিবর্তন আছে। সংরক্ষণ না করেই চলে যাবেন?",
     "comments": {
@@ -14521,7 +14881,18 @@
         "space": "ফাঁকা জায়গা"
       },
       "badge": {
-        "presets": "প্রিসেট"
+        "presets": "প্রিসেট",
+        "preset_names": {
+          "key_concept": "মূল ধারণা",
+          "example": "উদাহরণ",
+          "deep_dive": "গভীরে যান",
+          "important_note": "গুরুত্বপূর্ণ নোট",
+          "remember_this": "এটি মনে রাখুন",
+          "exercise": "অনুশীলন",
+          "learning_objective": "শেখার লক্ষ্য",
+          "further_reading": "আরও পড়ুন",
+          "discussion_topic": "আলোচনার বিষয়"
+        }
       },
       "button": {
         "emoji": "ইমোজি",
@@ -14820,7 +15191,8 @@
         "time_up": "সময় শেষ",
         "time_up_hint": "আপনার শেষ ফলাফল নিচে থাকে। আবার চেষ্টা করতে পৃষ্ঠা রিলোড করুন।",
         "visible": "দৃশ্যমান",
-        "your_code": "আপনার কোড"
+        "your_code": "আপনার কোড",
+        "my_test_number": "আমার টেস্ট {{number}}"
       },
       "h5p": {
         "blocked_mixed": "ব্রাউজার এই ফ্রেম ব্লক করে: এটি একটি নিরাপদ (https://) পাঠে http:// দিয়ে পরিবেশিত। আপনার H5P হোস্টের https:// ঠিকানা ব্যবহার করুন।",
@@ -16425,6 +16797,73 @@
         "guiding_optional": "ঐচ্ছিক",
         "answer_key": "উত্তরমালা"
       }
+    },
+    "starter_templates": {
+      "friend": "বন্ধু",
+      "welcome": {
+        "name": "ব্যক্তিগত স্বাগতম",
+        "description": "প্রত্যেক শিক্ষার্থীকে নাম ধরে, তার অগ্রগতিসহ শুভেচ্ছা জানায়",
+        "text": "আবার স্বাগতম, <name/>! আপনি <course/>-এর <percent/>% শেষ করেছেন।",
+        "name_fallback": "বন্ধু"
+      },
+      "drip": {
+        "name": "এক সপ্তাহ পরে আনলক",
+        "description": "নথিভুক্তির ৭ দিন পরে প্রকাশ পায়, তার আগে একটি নোট দেখায়",
+        "label": "এক সপ্তাহ পরে",
+        "text": "এক সপ্তাহ পার হলো: এবার আপনার পরের চ্যালেঞ্জ।",
+        "hidden_message": "আপনার প্রথম সপ্তাহের পরে এটি আনলক হবে।"
+      },
+      "ab": {
+        "name": "A/B পরীক্ষা",
+        "description": "দুটি সংস্করণ, প্রতিটি শিক্ষার্থীদের স্থির অর্ধেককে দেখানো হয়",
+        "label_a": "সংস্করণ A",
+        "label_b": "সংস্করণ B",
+        "text_a": "সংস্করণ A: অর্ধেক শিক্ষার্থী এটি দেখে।",
+        "text_b": "সংস্করণ B: বাকি অর্ধেক এটি দেখে।"
+      },
+      "nudge": {
+        "name": "চালিয়ে যান",
+        "description": "যে শিক্ষার্থীরা এখনও অর্ধেকে পৌঁছায়নি তাদের উৎসাহ দেয়",
+        "label": "অর্ধেকের কম",
+        "text": "আপনার আর <remaining/>টি কার্যকলাপ বাকি। চালিয়ে যান, <name/>!"
+      },
+      "complete": {
+        "name": "কোর্স সম্পন্ন",
+        "description": "কোর্স শেষ করা শিক্ষার্থীদের অভিনন্দন জানায়",
+        "label": "শেষ হয়েছে",
+        "text": "অভিনন্দন <name/>, আপনি <course/> শেষ করেছেন!"
+      },
+      "certified": {
+        "name": "সার্টিফিকেট অর্জিত",
+        "description": "সার্টিফিকেট অর্জনকারী শিক্ষার্থীদের তারিখসহ ধন্যবাদ জানায়",
+        "label": "সার্টিফায়েড",
+        "text": "দারুণ <name/>, আপনি <date/> তারিখে আপনার সার্টিফিকেট অর্জন করেছেন।",
+        "hidden_message": "সার্টিফিকেট পেতে কোর্সটি শেষ করুন।"
+      },
+      "assignments": {
+        "name": "অ্যাসাইনমেন্টের খোঁজ",
+        "description": "শিক্ষার্থীদের মনে করিয়ে দেয় কতগুলো অ্যাসাইনমেন্ট বাকি",
+        "label": "বাকি অ্যাসাইনমেন্ট",
+        "text": "আপনি <total/>টির মধ্যে <submitted/>টি অ্যাসাইনমেন্ট জমা দিয়েছেন। গড় গ্রেড: <grade/>।",
+        "no_grade": "এখনও নেই"
+      },
+      "community": {
+        "name": "আলোচনায় যোগ দিন",
+        "description": "যে শিক্ষার্থীরা এখনও কমিউনিটিতে পোস্ট করেনি তাদের আমন্ত্রণ জানায়",
+        "label": "কমিউনিটিতে এখনও কোনো পোস্ট নেই",
+        "text": "প্রশ্ন করতে স্বাগত: কমিউনিটিতে একটি আলোচনা শুরু করুন, <name/>।"
+      },
+      "visitors": {
+        "name": "সাইন ইনের অনুরোধ",
+        "description": "শুধু অ্যাকাউন্ট ছাড়া যারা ঘুরে দেখছেন তাদের দেখানো হয়",
+        "label": "সাইন ইন না করা দর্শক",
+        "text": "আপনার অগ্রগতি সংরক্ষণ করতে ও প্রতিটি পাঠ আনলক করতে সাইন ইন করুন।"
+      },
+      "buddy": {
+        "name": "Buddy পরিচিতি",
+        "description": "একটি পূরণযোগ্য ঘর: বসানোর সময় আপনি Buddy-র নাম লেখেন",
+        "text": "এই সপ্তাহে আপনার Buddy হলো <buddy/>। টিম চ্যানেলে হাই বলুন!"
+      }
     }
   },
   "analytics": {
@@ -17492,7 +17931,11 @@
       "upload_failed_status": "আপলোড ব্যর্থ হয়েছে: {{status}}",
       "suggestion_failed_status": "পরামর্শ ব্যর্থ হয়েছে: {{status}}",
       "creation_failed_status": "তৈরি করা ব্যর্থ হয়েছে: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}}টি ফাইল বাদ দেওয়া হয়েছে:",
+    "files_skipped_other": "{{count}}টি ফাইল বাদ দেওয়া হয়েছে:",
+    "file_too_large": "{{name}}: {{max}} GB সীমা ছাড়িয়েছে",
+    "total_too_large": "{{name}}: মোট {{max}} GB সীমা ছাড়িয়ে যাবে"
   },
   "onboarding": {
     "getting_started": "শুরু করুন",
@@ -17832,7 +18275,8 @@
       "toast_add_error": "গ্রুপ যোগ করা যায়নি",
       "toast_remove_error": "গ্রুপ সরানো যায়নি",
       "trigger_paid_title": "প্রবেশাধিকার: শুধু ক্রেতা",
-      "trigger_free_preview_title": "প্রবেশাধিকার: ফ্রি প্রিভিউ"
+      "trigger_free_preview_title": "প্রবেশাধিকার: ফ্রি প্রিভিউ",
+      "access_for": "{{name}}-এর জন্য অ্যাক্সেস"
     },
     "accessDenied": "এই কোর্সটি অ্যাক্সেস করতে অক্ষম",
     "backToCourses": "কোর্সে ফিরে যান",
@@ -18314,162 +18758,188 @@
       "confirm": "প্ল্যান বাতিল করুন"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "বর্তমান প্ল্যান",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "ট্রায়ালের পরে",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "বার্ষিক চুক্তি",
+      "billed_yearly": "বছরে {{amount}} বিল করা হয়",
+      "billed_monthly": "মাসিক বিল করা হয়",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "অন্তর্ভুক্ত নয়",
+      "compare_heading": "সব ফিচার তুলনা করুন",
+      "compare_subtitle": "প্রতিটি পেইড প্ল্যানে আছে সীমাহীন সদস্য ও কোর্স, ০% প্ল্যাটফর্ম ফি, Atlas AI এবং কোর্স ইমপোর্ট।",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "সব ফিচার দেখান",
+      "show_fewer": "কম ফিচার দেখান",
+      "generic_error": "কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।",
+      "billing_period": "বিলিং পর্যায়",
+      "title_switch": "আপনার প্ল্যান বদলান",
+      "title_upgrade": "আপনার উপযোগী প্ল্যান বেছে নিন",
+      "subtitle_switch": "আপগ্রেড আজ থেকেই শুরু হয় এবং আনুপাতিক হারে বিল হয়। ডাউনগ্রেড আপনার বর্তমান মেয়াদ শেষে শুরু হয়।",
+      "subtitle_upgrade": "কোর্স, লাইভ ক্লাস, Atlas AI, পেমেন্ট ও অ্যানালিটিক্স এক জায়গায়। যেকোনো সময় বাতিল করুন।",
+      "on_trial_of": "ফ্রি ট্রায়াল:",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "{{plan}}-এ আপগ্রেড করুন",
+      "downgrade_to": "{{plan}}-এ ডাউনগ্রেড করুন",
+      "when_checkout_title": "চেকআউটের পরেই শুরু হয়",
+      "when_checkout_desc": "আপনি Stripe-এ আপনার পেমেন্টের তথ্য দেবেন। পেমেন্ট সফল হওয়ামাত্র আপনার নতুন প্ল্যান সক্রিয় হবে।",
+      "when_today_title": "আজ থেকে শুরু",
+      "when_period_end_title": "আপনার বর্তমান মেয়াদ শেষ হলে {{date}} তারিখে শুরু হবে",
+      "when_period_end_title_unknown": "আপনার বর্তমান মেয়াদ শেষ হলে শুরু হবে",
+      "new_plan": "নতুন প্ল্যান",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "Free-তে যান",
+      "confirm_title_upgrade": "{{plan}}-এ আপগ্রেড করুন",
+      "confirm_title_downgrade": "{{plan}}-এ যান",
+      "confirm_subtitle": "কী কী বদলাবে দেখে নিন, তারপর নিশ্চিত করুন।",
+      "you_gain": "{{plan}}-এ আপনি যা পাবেন",
+      "you_lose": "{{plan}} থেকে আপনি যা হারাবেন",
+      "show_less": "কম দেখান",
+      "and_more_one": "এবং আরও {{count}}টি",
+      "and_more_other": "এবং আরও {{count}}টি",
+      "what_changes_free": "Free-তে যা বদলাবে",
+      "nothing_deleted": "কিছুই মুছে যায় না। যেকোনো সময় আবার আপগ্রেড করলে সবকিছু ফিরে আসবে।",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "{{plan}} প্ল্যান",
+      "change_vs_now": "আজকের তুলনায় পরিবর্তন",
+      "percent_off": "{{pct}}% ছাড়",
+      "amount_off": "{{amount}} ছাড়",
+      "after_change": "পরিবর্তনের পরে",
+      "per_year": "প্রতি বছর",
+      "per_month_long": "প্রতি মাসে",
+      "before_discount": "ডিসকাউন্টের আগে",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "সীমাহীন সদস্য ও অ্যাডমিন",
+        "members_unlimited": "সীমাহীন সদস্য",
+        "members_up_to_one": "সর্বোচ্চ {{formatted}} জন সদস্য",
+        "members_up_to_other": "সর্বোচ্চ {{formatted}} জন সদস্য",
+        "admin_chip_one": "{{formatted}}টি অ্যাডমিন সিট",
+        "admin_chip_other": "{{formatted}}টি অ্যাডমিন সিট",
+        "credits_month": "মাসে {{formatted}} AI ক্রেডিট",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI ও কোর্স অনুবাদ",
+          "payments": "০% প্ল্যাটফর্ম ফিতে পেমেন্ট",
+          "drip": "ড্রিপ কনটেন্ট ও ডিসকাউন্ট কোড",
+          "communities": "কমিউনিটি ও পডকাস্ট",
+          "app": "iOS ও Android অ্যাপ",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "কাস্টম ডোমেইন",
+          "cert_paths": "সার্টিফিকেট ও লার্নিং পাথ",
+          "plays": "স্ট্রিক ও ব্যাজসহ Plays",
+          "api": "API, MCP ও ওয়েবহুক",
+          "support": "অগ্রাধিকার সাপোর্ট"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "কোম্পানির কাছে বিক্রি (B2B সিট)",
+          "training": "আবশ্যিক প্রশিক্ষণ ও ম্যানেজার রিপোর্ট",
+          "live": "রেকর্ডিংসহ লাইভ সেশন",
+          "identity": "SSO, SCIM, LTI ও SCORM",
+          "audit": "অডিট লগ"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "একাধিক হাব ও প্রতিষ্ঠান",
+          "one_app": "সব হাবের জন্য একটি মোবাইল অ্যাপ",
+          "console": "প্রতিটি হাবের জন্য একটি কনসোল",
+          "dedicated": "ডেডিকেটেড বা সেলফ-হোস্টেড",
+          "sla": "SLA ও অ্যাকাউন্ট ম্যানেজার"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "কোনো বাধ্যবাধকতা ছাড়াই মূল বিষয়গুলো ঘুরে দেখুন।",
+        "standard": "কোর্স বিক্রি করুন ও একটি কমিউনিটি গড়ুন।",
+        "pro": "নিজের ব্র্যান্ডের একাডেমি চালান।",
+        "business": "কোম্পানি ও টিমকে প্রশিক্ষণ দিন।",
+        "enterprise": "এক জায়গা থেকে প্রতিটি স্কুল চালান।"
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "শেখান ও বিক্রি করুন",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "ব্র্যান্ড ও ইন্টিগ্রেশন",
+        "g_teams": "টিম, রিপোর্টিং ও কমপ্লায়েন্স",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "সীমাহীন সদস্য",
+        "admin_seats": "অ্যাডমিন সিট",
+        "ai_credits": "প্রতি মাসে AI ক্রেডিট",
+        "courses": "সীমাহীন কোর্স",
+        "payments": "০% প্ল্যাটফর্ম ফিতে পেমেন্ট",
+        "discounts": "ডিসকাউন্ট কোড",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "কোম্পানির কাছে বিক্রি (B2B সিট)",
+        "drip": "ড্রিপ কনটেন্ট",
+        "import": "অন্যান্য LMS থেকে ইমপোর্ট",
+        "paths": "লার্নিং পাথ",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "স্ট্রিক ও ব্যাজসহ Plays",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "রেকর্ডিংসহ লাইভ সেশন",
+        "communities": "কমিউনিটি ও পডকাস্ট",
+        "messaging": "বার্তা ও AI এজেন্ট",
+        "mobile_app": "শিক্ষার্থীদের জন্য iOS ও Android অ্যাপ",
+        "atlas": "Atlas AI (চ্যাট, কোর্স বিল্ডার, এডিটর)",
+        "ai_builder": "AI কুইজ, অ্যাসাইনমেন্ট ও সিনারিও বিল্ডার",
+        "captions": "যেকোনো ভাষায় AI ক্যাপশন",
+        "translation": "কোর্স অনুবাদ ও স্থানীয়কৃত SEO",
+        "scheduled_agents": "নির্ধারিত Atlas এজেন্ট",
+        "domain": "কাস্টম ডোমেইন",
+        "api": "API ও MCP",
+        "webhooks": "ওয়েবহুক ও Zapier",
+        "emails": "ব্র্যান্ডেড সিস্টেম ইমেইল",
+        "hubs": "একাধিক হাব ও প্রতিষ্ঠান",
+        "one_app": "আপনার সব হাবের জন্য একটি মোবাইল অ্যাপ",
+        "console": "প্রতিটি হাব পরিচালনার জন্য একটি কনসোল",
+        "two_factor": "টু-ফ্যাক্টর অথেনটিকেশন",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "উন্নত অ্যানালিটিক্স ও এক্সপোর্ট",
+        "training": "আবশ্যিক প্রশিক্ষণ ও কমপ্লায়েন্স ড্যাশবোর্ড",
+        "manager_reports": "ম্যানেজার রিপোর্ট ও অর্গ চার্ট ইমপোর্ট",
+        "roles": "কাস্টম রোল",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "SCIM ব্যবহারকারী প্রভিশনিং",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "অডিট লগ",
+        "history": "অ্যানালিটিক্স ইতিহাস",
+        "history_years_one": "{{count}} বছর",
+        "history_years_other": "{{count}} বছর",
+        "self_hosted": "সেলফ-হোস্টেড অপশন",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "অগ্রাধিকার + সেটআপ কল",
+        "support_sla": "SLA + অ্যাকাউন্ট ম্যানেজার"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "আমরা সাবস্ক্রিপশনটি যুক্ত করতে পারিনি। এক মিনিট পরে আবার চেষ্টা করুন।",
+      "create_failed": "আমরা প্রতিষ্ঠানটি তৈরি করতে পারিনি। অন্য নাম দিয়ে চেষ্টা করুন।",
+      "title": "LearnHouse সেটআপ শেষ করুন",
+      "signin_body": "আপনার AWS সাবস্ক্রিপশন প্রস্তুত। সাইন ইন করুন বা একটি LearnHouse অ্যাকাউন্ট তৈরি করুন, তারপর যে প্রতিষ্ঠানের জন্য এটি পেমেন্ট করবে সেটি বেছে নিন।",
+      "sign_in": "সাইন ইন করুন",
+      "create_account": "অ্যাকাউন্ট তৈরি করুন",
+      "done_title": "সব প্রস্তুত",
+      "done_body": "{{org}} এখন {{plan}} প্ল্যানে আছে, যার বিল AWS Marketplace-এর মাধ্যমে হয়।",
+      "your_plan": "পেইড",
+      "open_org": "{{org}} খুলুন",
+      "none_title": "সেটআপ করার মতো কোনো AWS সাবস্ক্রিপশন নেই",
+      "unavailable": "AWS Marketplace এই মুহূর্তে পাওয়া যাচ্ছে না। এক মিনিট পরে আবার চেষ্টা করুন।",
+      "none_body": "আপনার AWS Marketplace সাবস্ক্রিপশন পেজ থেকে LearnHouse খুলুন (\"Set up your account\"), তাহলে আপনি আবার এখানে ফিরে আসবেন। লিঙ্কটি ২৪ ঘণ্টা কাজ করে।",
+      "help": "সাহায্য দরকার? {{email}}-এ লিখুন।",
+      "pick_title": "প্রতিষ্ঠান বেছে নিন",
+      "pick_body_plan": "আপনার AWS সাবস্ক্রিপশন (অ্যাকাউন্টের শেষ অংশ {{hint}}) {{plan}} প্ল্যানের জন্য পেমেন্ট করে। এটি যে প্রতিষ্ঠানে প্রযোজ্য সেটি বেছে নিন।",
+      "pick_body_pending": "AWS এখনও আপনার সাবস্ক্রিপশন নিশ্চিত করছে (অ্যাকাউন্টের শেষ অংশ {{hint}})। সাধারণত এতে এক মিনিট লাগে: একটু অপেক্ষা করুন, তারপর প্রতিষ্ঠানটি বেছে নিন।",
+      "use_org": "এটি ব্যবহার করুন",
+      "or_create": "অথবা নতুন প্রতিষ্ঠান তৈরি করুন",
+      "create": "আপনার প্রতিষ্ঠানের নাম দিন",
+      "name_placeholder": "Acme Academy",
+      "create_button": "তৈরি করুন",
+      "err_invalid": "AWS লিঙ্কটির মেয়াদ শেষ হয়ে গেছে। আপনার AWS Marketplace সাবস্ক্রিপশন পেজ থেকে আবার LearnHouse খুলুন।",
+      "err_missing": "এই পেজের জন্য AWS Marketplace থেকে একটি লিঙ্ক দরকার।"
     }
   },
   "hub_new": {
@@ -20290,7 +20760,10 @@
         "name": "নাম",
         "name_placeholder": "এন্টারপ্রাইজ নবায়ন",
         "poc_ending": "POC ৭ দিনে শেষ হবে",
-        "inactive": "৩০+ দিন নিষ্ক্রিয়"
+        "inactive": "৩০+ দিন নিষ্ক্রিয়",
+        "favorites": "প্রিয়",
+        "b2b": "B2B",
+        "personal": "ব্যক্তিগত ইমেইল"
       },
       "filters": {
         "plan": "প্ল্যান",
@@ -20310,7 +20783,12 @@
         "created": "তৈরি হয়েছে",
         "email_domain": "ইমেইল ডোমেইন",
         "has_payments": "পেমেন্ট চালু",
-        "ai_credits_left": "সর্বোচ্চ এতগুলো AI ক্রেডিট বাকি"
+        "ai_credits_left": "সর্বোচ্চ এতগুলো AI ক্রেডিট বাকি",
+        "email_type": "ইমেইলের ধরন",
+        "active_within": "এই সময়ের মধ্যে সক্রিয়",
+        "has_owner": "অ্যাকাউন্ট মালিক আছে",
+        "followed_by_me": "আমি অনুসরণ করি",
+        "has_logo": "লোগো আছে"
       },
       "sort": {
         "created_desc": "সবচেয়ে নতুন",
@@ -20355,9 +20833,22 @@
         "removed_one": "{{count}}টি সংস্থা থেকে {{tag}} সরানো হয়েছে",
         "removed_other": "{{count}}টি সংস্থা থেকে {{tag}} সরানো হয়েছে",
         "failed_one": "{{count}}টি সংস্থা আপডেট করা যায়নি",
-        "failed_other": "{{count}}টি সংস্থা আপডেট করা যায়নি"
+        "failed_other": "{{count}}টি সংস্থা আপডেট করা যায়নি",
+        "copy_emails": "ইমেইল কপি করুন",
+        "no_emails": "নির্বাচিত কোনো প্রতিষ্ঠানের ইমেইল নেই",
+        "emails_copied_one": "{{count}}টি ইমেইল কপি হয়েছে",
+        "emails_copied_other": "{{count}}টি ইমেইল কপি হয়েছে"
       },
-      "untitled": "শিরোনামহীন সংস্থা #{{id}}"
+      "untitled": "শিরোনামহীন সংস্থা #{{id}}",
+      "email_type": {
+        "business": "কোম্পানি (B2B)",
+        "personal": "ব্যক্তিগত (Gmail, Yahoo…)",
+        "education": "স্কুল বা বিশ্ববিদ্যালয়",
+        "none": "ইমেইল নেই"
+      },
+      "filter_domain": "{{domain}} ইমেইল আছে এমন প্রতিষ্ঠান দেখান",
+      "per_page": "প্রতি পেজে {{n}}টি",
+      "per_page_label": "প্রতি পেজে প্রতিষ্ঠান"
     },
     "org": {
       "sections": "সংস্থার বিভাগসমূহ",
@@ -20593,7 +21084,8 @@
         "kind_platform": "প্ল্যাটফর্ম টিম",
         "kind_org": "সংস্থার ভেতরে",
         "empty_title": "এই সীমায় কিছু নেই",
-        "empty_desc": "অন্য একটি তারিখের সীমা চেষ্টা করুন বা আরও ধরন চালু করুন।"
+        "empty_desc": "অন্য একটি তারিখের সীমা চেষ্টা করুন বা আরও ধরন চালু করুন।",
+        "search": "টাইমলাইনে খুঁজুন…"
       },
       "email": {
         "cta": "অ্যাডমিনদের ইমেইল করুন",
@@ -20970,7 +21462,11 @@
         "test_org_score": "স্প্যাম স্কোর, পুরনো সূত্র",
         "looks_fake_signup": "সম্ভবত স্প্যাম সাইনআপ (ডিসপোজেবল অ্যাডমিন, বা ব্যক্তিগত ইমেইল + টেস্ট নাম)",
         "spam_score": "স্প্যাম স্কোর (0-100)",
-        "spam_score_level": "স্প্যাম স্কোরের স্তর"
+        "spam_score_level": "স্প্যাম স্কোরের স্তর",
+        "admin_email_work_domain": "একজন অ্যাডমিন কাজের ইমেইল ব্যবহার করেন",
+        "paying_customer": "পেইড গ্রাহক",
+        "on_free_trial": "কার্ড ছাড়া ট্রায়ালে",
+        "had_plan_change": "প্ল্যান কখনও বদলানো হয়েছে"
       },
       "actions": {
         "add_tag": "ট্যাগ যোগ করুন",
@@ -20987,7 +21483,8 @@
         "follow_org": "সংস্থা অনুসরণ করুন",
         "assign_account_owner": "একজন অ্যাকাউন্ট মালিক নিয়োগ করুন",
         "schedule_org_deletion": "মোছা নির্ধারণ করুন (সুরক্ষিত)",
-        "create_task": "একটি কাজ তৈরি করুন"
+        "create_task": "একটি কাজ তৈরি করুন",
+        "purge_lazy_org": "অলস প্রতিষ্ঠান ও তার ব্যবহারকারীদের এখনই মুছুন"
       },
       "params": {
         "tag": "ট্যাগ",
@@ -21164,7 +21661,9 @@
         "days_since_admin_last_login": "যেকোনো অ্যাডমিনের শেষ সাইন ইনের পর কত দিন। সাইনআপের পর কোনো অ্যাডমিন আর সাইন ইন না করলে, সবচেয়ে নতুন অ্যাডমিন অ্যাকাউন্ট বা সংস্থা তৈরির সময় থেকে গোনা হয়, যেটি পরে।",
         "spam_score": "সংস্থাটি স্প্যাম, ভুয়া বা অব্যবহৃত সাইনআপ হওয়ার সম্ভাবনা কতটা; যত বেশি, তত সম্ভাবনা। স্প্যামের সংকেত পয়েন্ট যোগ করে, আসল ব্যবহার (পেইড প্ল্যান, পেমেন্ট, প্রকাশিত কোর্স, কাস্টম ডোমেইন, সদস্য, সাম্প্রতিক কার্যকলাপ) পয়েন্ট কমায়। 50-এর নিচে কম, 50-79 মাঝারি, 80+ উচ্চ।",
         "spam_score_level": "কম: স্প্যাম স্কোর 50-এর নিচে। মাঝারি: 50-79। উচ্চ: 80 বা তার বেশি।"
-      }
+      },
+      "run_in_progress": "এই রানটি এখনও ব্যাকগ্রাউন্ডে চলছে। শেষ হলে ফলাফল এখানে দেখা যাবে।",
+      "results_capped_n": "প্রতি রানে শুধু প্রথম {{max}}টি ফলাফল রাখা হয়।"
     },
     "team": {
       "title": "টিম",
@@ -21394,7 +21893,8 @@
       "share_with_team": "টিমের সাথে শেয়ার করুন",
       "save_failed": "ভিউ সংরক্ষণ করা যায়নি।",
       "delete_failed": "ভিউ মোছা যায়নি।",
-      "this_browser": "এই ব্রাউজার"
+      "this_browser": "এই ব্রাউজার",
+      "find_filter": "ফিল্টার খুঁজুন…"
     },
     "audit": {
       "title": "কার্যকলাপ",
@@ -22888,6 +23388,204 @@
       },
       "expires_in_one": "{{count}} দিনে মেয়াদ শেষ",
       "expires_in_other": "{{count}} দিনে মেয়াদ শেষ"
+    },
+    "favorites": {
+      "add_named": "{{name}} প্রিয়তে যোগ করুন",
+      "remove_named": "{{name}} প্রিয় থেকে সরান",
+      "title": "প্রিয়",
+      "only": "আমার প্রিয়",
+      "add": "প্রিয়তে যোগ করুন",
+      "remove": "প্রিয় থেকে সরান"
+    },
+    "people": {
+      "actions_for": "{{name}}-এর জন্য অ্যাকশন",
+      "open_profile": "প্রোফাইল খুলুন",
+      "copy_email": "ইমেইল কপি করুন",
+      "write_email": "ইমেইল পাঠান",
+      "change_role": "রোল বদলান",
+      "remove_from_org": "প্রতিষ্ঠান থেকে সরান",
+      "remove": "সরান",
+      "remove_one_title": "{{org}} থেকে {{name}}-কে সরাবেন?",
+      "remove_many_title_one": "{{org}} থেকে {{count}} জনকে সরাবেন?",
+      "remove_many_title_other": "{{org}} থেকে {{count}} জনকে সরাবেন?",
+      "remove_desc": "তাঁরা সঙ্গে সঙ্গে এই প্রতিষ্ঠানে অ্যাক্সেস হারাবেন। তাঁদের অ্যাকাউন্ট ও অন্যান্য প্রতিষ্ঠানে কোনো পরিবর্তন হবে না, এবং তাঁদের আবার আমন্ত্রণ জানানো যাবে।",
+      "removed_one": "{{count}} জনকে সরানো হয়েছে",
+      "removed_other": "{{count}} জনকে সরানো হয়েছে",
+      "remove_failed": "তাঁদের সরানো যায়নি",
+      "reason": "কারণ",
+      "reason_placeholder": "অ্যাক্টিভিটি লগে রাখা হয়",
+      "custom_role": "কাস্টম",
+      "role_title": "{{name}}-এর রোল বদলান",
+      "role_desc": "সঙ্গে সঙ্গে কার্যকর হয়। প্রতিটি প্রতিষ্ঠানে সবসময় অন্তত একজন অ্যাডমিন থাকে।",
+      "role_limited": "কিছু রোল দিতে পূর্ণ ইমপার্সোনেশন অধিকার দরকার।",
+      "role_saved": "{{name}} এখন {{role}}",
+      "role_failed": "রোল বদলানো যায়নি",
+      "invite": "লোকজনকে আমন্ত্রণ জানান",
+      "invite_title": "{{org}}-এ আমন্ত্রণ জানান",
+      "invite_desc": "প্রতিটি ঠিকানায় ইমেইলে একটি আমন্ত্রণ যাবে। প্ল্যানের সদস্যসীমা প্রযোজ্য।",
+      "invite_send": "আমন্ত্রণ পাঠান",
+      "invite_failed": "আমন্ত্রণ পাঠানো যায়নি",
+      "emails": "ইমেইল ঠিকানা",
+      "emails_hint": "কমা বা নতুন লাইন দিয়ে আলাদা করুন",
+      "message": "বার্তা",
+      "invited_one": "{{count}}টি আমন্ত্রণ পাঠানো হয়েছে",
+      "invited_other": "{{count}}টি আমন্ত্রণ পাঠানো হয়েছে",
+      "not_invited_one": "{{count}}টি ঠিকানায় আমন্ত্রণ যায়নি।",
+      "not_invited_other": "{{count}}টি ঠিকানায় আমন্ত্রণ যায়নি।",
+      "invite_status": {
+        "email_failed": "ইমেইলটি পাঠানো যায়নি।",
+        "invalid_email": "ঠিকানাটি বৈধ নয়।",
+        "already_member": "আগে থেকেই সদস্য।"
+      },
+      "email_verified": "ইমেইল যাচাই করা",
+      "signed_in": "সাইন ইন করা",
+      "not_signed_in_for": "যতদিন সাইন ইন করেননি",
+      "last_login": "সর্বশেষ সাইন ইন",
+      "sort": {
+        "last_login_desc": "সর্বশেষ সাইন ইন",
+        "joined_desc": "নতুনতম সদস্য",
+        "joined_asc": "পুরোনোতম সদস্য",
+        "username_asc": "ব্যবহারকারীর নাম A–Z",
+        "role_asc": "রোল"
+      },
+      "never": "কখনও না",
+      "stand_in": "সাপোর্ট",
+      "stand_in_hint": "এই প্রতিষ্ঠানে স্টাফ যে অ্যাকাউন্ট হিসেবে কাজ করে"
+    },
+    "feature_grants": {
+      "revoke": "সরান",
+      "title": "প্ল্যানের বাইরের ফিচার",
+      "desc": "প্ল্যান না বদলেই এই প্রতিষ্ঠানের জন্য আলাদা আলাদা ফিচার আনলক করুন। আপনি সরানো বা মেয়াদ শেষ না হওয়া পর্যন্ত গ্রান্ট প্ল্যান বদলালেও থাকে, এবং প্রতিটি পরিবর্তন লগ করা হয়।",
+      "readonly": "এই প্রতিষ্ঠানের প্ল্যানের অতিরিক্ত আনলক করা ফিচার। এগুলো বদলাতে প্ল্যান অনুমতি দরকার।",
+      "saas_only": "ফিচার গ্রান্ট শুধু LearnHouse Cloud-এ পাওয়া যায়।",
+      "legacy_config": "এই প্রতিষ্ঠান এখনও পুরোনো কনফিগারেশন ফরম্যাট ব্যবহার করে, তাই ফিচার গ্রান্ট করা যাচ্ছে না। আগে এর কনফিগারেশন মাইগ্রেট করুন।",
+      "filter_outside": "প্ল্যানে নেই",
+      "filter_granted": "গ্রান্ট করা ({{count}})",
+      "filter_all": "সব",
+      "none_granted": "প্ল্যানের বাইরে কোনো ফিচার গ্রান্ট করা হয়নি।",
+      "status_granted": "গ্রান্ট করা",
+      "status_expired": "গ্রান্ট শেষ",
+      "plan_needed": "{{plan}} প্ল্যান",
+      "off_by_org": "প্রতিষ্ঠান বন্ধ করেছে",
+      "off_by_platform": "স্টাফ সুইচে বন্ধ",
+      "until": "{{date}} পর্যন্ত",
+      "ended_on": "{{date}} তারিখে শেষ হয়েছে",
+      "no_end": "কোনো শেষ তারিখ নেই",
+      "by": "{{date}} তারিখে {{name}} গ্রান্ট করেছেন",
+      "grant": "গ্রান্ট করুন",
+      "regrant": "আবার গ্রান্ট করুন",
+      "edit": "সম্পাদনা",
+      "save": "সংরক্ষণ করুন",
+      "grant_title": "{{feature}} গ্রান্ট করুন",
+      "edit_title": "{{feature}} গ্রান্ট সম্পাদনা করুন",
+      "revoke_title": "{{feature}} সরাবেন?",
+      "grant_desc": "{{name}} তার {{plan}} প্ল্যানে {{feature}} পাবে। প্ল্যান ও এর দাম বদলাবে না।",
+      "grant_in_plan": "{{plan}} প্ল্যানে আগে থেকেই {{feature}} আছে। পরে প্ল্যান নিচে নামলে গ্রান্ট এটি {{name}}-এর জন্য রেখে দেবে।",
+      "revoke_desc": "{{name}} সঙ্গে সঙ্গে {{feature}} হারাবে, কারণ তার প্ল্যানে এটি নেই। এর ডেটা রাখা হবে।",
+      "revoke_in_plan": "{{name}} তার প্ল্যানের মাধ্যমে {{feature}} রাখবে, তবে পরে প্ল্যান নিচে নামলে এটি হারাবে।",
+      "until_label": "শেষ তারিখ (ঐচ্ছিক)",
+      "until_hint": "শেষ তারিখের পুরো দিন ফিচারটি চালু থাকে। আপনি না সরানো পর্যন্ত রাখতে খালি রাখুন।",
+      "note_label": "নোট (ঐচ্ছিক)",
+      "note_placeholder": "কেন, যেমন ডিল, পাইলট, পার্টনার",
+      "bad_date": "ভবিষ্যতের একটি শেষ তারিখ বেছে নিন।",
+      "granted_toast": "{{feature}} গ্রান্ট করা হয়েছে",
+      "updated": "{{feature}} গ্রান্ট আপডেট হয়েছে",
+      "revoked_toast": "{{feature}} গ্রান্ট সরানো হয়েছে",
+      "failed": "গ্রান্ট সংরক্ষণ করা যায়নি ({{status}})",
+      "features": {
+        "analytics": "অ্যানালিটিক্স",
+        "collaboration": "লাইভ কোলাবোরেশন",
+        "contributions": "কোর্সে অবদান",
+        "communities": "কমিউনিটি",
+        "peer_review": "পিয়ার রিভিউ",
+        "drip": "ড্রিপ কনটেন্ট",
+        "payments": "পেমেন্ট",
+        "podcasts": "পডকাস্ট",
+        "seo": "SEO সেটিংস",
+        "usergroups": "ইউজার গ্রুপ",
+        "newsletter": "নিউজলেটার",
+        "api": "API অ্যাক্সেস",
+        "webhooks": "ওয়েবহুক",
+        "affiliates": "অ্যাফিলিয়েট প্রোগ্রাম",
+        "boards": "বোর্ড",
+        "certifications": "সার্টিফিকেট",
+        "paths": "লার্নিং পাথ",
+        "custom_domains": "কাস্টম ডোমেইন",
+        "playgrounds": "প্লেগ্রাউন্ড",
+        "roles": "কাস্টম রোল",
+        "versioning": "সংস্করণ ইতিহাস",
+        "analytics_advanced": "উন্নত অ্যানালিটিক্স",
+        "usergroups_advanced": "উন্নত ইউজার গ্রুপ",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "AI ক্যাপশন",
+        "live_sessions": "লাইভ সেশন",
+        "audit_logs": "অডিট লগ",
+        "scorm": "SCORM",
+        "sso": "সিঙ্গেল সাইন-অন (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIM প্রভিশনিং",
+        "required_training": "আবশ্যিক প্রশিক্ষণ",
+        "company_seats": "কোম্পানি সিট",
+        "scheduled_agents": "নির্ধারিত Atlas এজেন্ট",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "কপি করুন",
+      "copied": "কপি হয়েছে",
+      "add_credits": "কেনা ক্রেডিট যোগ করুন",
+      "find_feature": "ফিচার খুঁজুন…",
+      "enable_all_one": "নিষ্ক্রিয় {{count}}টি চালু করুন",
+      "enable_all_other": "নিষ্ক্রিয় {{count}}টি সব চালু করুন",
+      "search_notes": "নোট খুঁজুন…",
+      "all_kinds": "সব নোট",
+      "copy_note": "নোট কপি করুন",
+      "copy_summary": "সারাংশ কপি করুন",
+      "summary_copied": "সারাংশ কপি হয়েছে",
+      "open_home": "হোম পেজ খুলুন",
+      "open_sign_in": "সাইন ইন পেজ খুলুন",
+      "copy_theme": "থিম কপি করুন",
+      "theme_copied": "থিম JSON হিসেবে কপি হয়েছে",
+      "jump_to": "কোনো সেকশনে যান",
+      "download_json": "ডাউনলোড",
+      "used_tags": "আগে থেকেই ব্যবহৃত:",
+      "identifiers": "আইডেন্টিফায়ার",
+      "identifiers_desc": "সাপোর্ট টিকিট, লগ ও API-এর জন্য।",
+      "org_id": "প্রতিষ্ঠানের ID",
+      "org_uuid": "UUID",
+      "address": "ঠিকানা",
+      "open_course": "কোর্স খুলুন",
+      "open_editor": "এডিটরে খুলুন",
+      "course_saved": "কোর্স আপডেট হয়েছে",
+      "course_sort": {
+        "created_desc": "নতুনতম আগে",
+        "created_asc": "পুরোনোতম আগে",
+        "updated_desc": "সম্প্রতি আপডেট হওয়া",
+        "name_asc": "নাম A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "প্রকাশ করুন",
+          "title": "{{name}} প্রকাশ করবেন?",
+          "desc": "যে শিক্ষার্থীরা কোর্সটি দেখতে পারে তারা এটি ক্যাটালগে পাবে।"
+        },
+        "published_off": {
+          "cta": "অপ্রকাশ করুন",
+          "title": "{{name}} অপ্রকাশ করবেন?",
+          "desc": "শিক্ষার্থীরা আর কোর্সটি দেখবে না। তাদের অগ্রগতি রাখা হবে।"
+        },
+        "public_on": {
+          "cta": "সর্বজনীন করুন",
+          "title": "{{name}} সর্বজনীন করবেন?",
+          "desc": "কোর্সটি প্রকাশিত হলে লিঙ্ক আছে এমন যে কেউ এটি খুলতে পারবে।"
+        },
+        "public_off": {
+          "cta": "প্রাইভেট করুন",
+          "title": "{{name}} প্রাইভেট করবেন?",
+          "desc": "শুধু অ্যাক্সেস থাকা সাইন ইন করা ব্যক্তিরাই কোর্সটি খুলতে পারবে।"
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22904,7 +23602,8 @@
       "log_back_in": "আবার লগ ইন করুন",
       "signing_out": "সাইন আউট হচ্ছে…",
       "report": "এই সমস্যাটি জানান",
-      "contact_support": "সাপোর্টে যোগাযোগ করুন"
+      "contact_support": "সাপোর্টে যোগাযোগ করুন",
+      "go_back": "ফিরে যান"
     },
     "org_not_found": {
       "title": "আপনার সংস্থা লিখুন",
@@ -22912,6 +23611,16 @@
       "placeholder": "আপনার-সংস্থা",
       "redirecting": "রিডাইরেক্ট করা হচ্ছে...",
       "help": "আপনার সংস্থার নাম জানেন না? আপনার অ্যাডমিনিস্ট্রেটরের সাথে যোগাযোগ করুন।"
+    },
+    "feedback": {
+      "title": "কী হয়েছে আমাদের জানান",
+      "subtitle": "আপনার রিপোর্ট সরাসরি আমাদের টিমের কাছে যায়, যাতে আমরা এটি ঠিক করতে পারি।",
+      "question": "এটি ঘটার সময় আপনি কী করছিলেন?",
+      "send": "রিপোর্ট পাঠান"
+    },
+    "not_found_page": {
+      "title": "এই পেজটির অস্তিত্ব নেই",
+      "description": "লিঙ্কটি হয়তো ভাঙা, অথবা পেজটি সরানো বা মুছে ফেলা হয়েছে। ঠিকানায় বানান ভুল আছে কিনা দেখুন, অথবা পরিচিত কোনো জায়গা থেকে শুরু করুন।"
     }
   },
   "modal": {
@@ -22919,7 +23628,8 @@
     "close_dialog": "ডায়ালগ বন্ধ করুন"
   },
   "org": {
-    "inactive": "এই সংস্থা আর সক্রিয় নেই"
+    "inactive": "এই সংস্থা আর সক্রিয় নেই",
+    "inactive_description": "ওয়ার্কস্পেসটি নিষ্ক্রিয় করা হয়েছে। এটি ভুল বলে মনে হলে প্রতিষ্ঠানের মালিক বা আমাদের সাপোর্ট টিমের সাথে যোগাযোগ করুন।"
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24385,7 +25095,73 @@
     "will_reply": "{{name}} উত্তর দেবেন",
     "writing": "লিখছে…",
     "you": "আপনি",
-    "you_lower": "আপনি"
+    "you_lower": "আপনি",
+    "today": "আজ",
+    "clear_options": {
+      "today": "আজ",
+      "minutes_30": "৩০ মিনিট",
+      "hour_1": "১ ঘণ্টা",
+      "hours_4": "৪ ঘণ্টা",
+      "never": "মুছবেন না"
+    },
+    "yesterday": "গতকাল",
+    "this_message": "এই বার্তা",
+    "send_failed": "পাঠানো যায়নি",
+    "edit_failed": "সম্পাদনা করা যায়নি",
+    "delete_failed": "মুছে ফেলা যায়নি",
+    "reminder_failed": "রিমাইন্ডার সেট করা যায়নি",
+    "agent_no_answer": "এজেন্ট উত্তর দিতে পারেনি।",
+    "close_named": "{{title}} বন্ধ করুন",
+    "someone_shared": "{{who}} {{name}} শেয়ার করেছেন",
+    "unread_label_one": "{{title}}, {{count}}টি অপঠিত",
+    "unread_label_other": "{{title}}, {{count}}টি অপঠিত",
+    "status_presets": {
+      "studying": "পড়াশোনা করছি",
+      "lunch": "দুপুরের খাবার",
+      "focusing": "মনোযোগ দিচ্ছি",
+      "sick": "অসুস্থ, ছুটিতে",
+      "vacation": "ছুটিতে"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "স্বয়ংক্রিয়",
+        "hint": "Messages খোলা থাকলে অনলাইন"
+      },
+      "away": {
+        "label": "দূরে",
+        "hint": "আপনাকে দূরে দেখায়"
+      },
+      "dnd": {
+        "label": "বিরক্ত করবেন না",
+        "hint": "কোনো শব্দ বা ডেস্কটপ অ্যালার্ট নেই"
+      },
+      "invisible": {
+        "label": "অদৃশ্য",
+        "hint": "সবার কাছে অফলাইন দেখায়"
+      }
+    },
+    "presence": {
+      "away": "দূরে",
+      "dnd": "বিরক্ত করবেন না",
+      "online": "অনলাইন",
+      "last_seen": "সর্বশেষ দেখা গেছে {{when}}"
+    },
+    "email_modes": {
+      "all": "সব বার্তা",
+      "direct": "সরাসরি ও মেনশন",
+      "off": "বন্ধ"
+    },
+    "blocks": {
+      "quiz": "কুইজ",
+      "flashcards": "ফ্ল্যাশকার্ড",
+      "steps": "ধাপ",
+      "course": "কোর্স",
+      "chart": "চার্ট",
+      "mindmap": "মাইন্ড ম্যাপ",
+      "timeline": "টাইমলাইন",
+      "exercise": "অনুশীলন",
+      "reminder": "রিমাইন্ডার সেট হয়েছে"
+    }
   },
   "oauth_approve": {
     "action": "এটি কী করতে চায়",
@@ -24432,7 +25208,13 @@
     "signed_in_as": "{{user}} হিসেবে সাইন ইন করা",
     "the_org": "সংস্থাটি",
     "title": "{{client}} LearnHouse-এর সঙ্গে সংযুক্ত হতে চায়",
-    "unverified": "LearnHouse এই অ্যাপ যাচাই করেনি। সংযোগটি আপনি নিজে শুরু করে থাকলেই এগিয়ে যান।"
+    "unverified": "LearnHouse এই অ্যাপ যাচাই করেনি। সংযোগটি আপনি নিজে শুরু করে থাকলেই এগিয়ে যান।",
+    "pick_orgs": "প্রতিষ্ঠান",
+    "pick_orgs_hint": "এক বা একাধিক বেছে নিন। অ্যাপটি শুধু আপনার বেছে নেওয়াগুলোতে কাজ করতে পারবে।",
+    "all_orgs": "সব প্রতিষ্ঠান",
+    "all_orgs_body": "আপনি যেসব প্রতিষ্ঠানের সদস্য তার সবগুলো, পরে যেগুলোতে যোগ দেবেন সেগুলোসহ।",
+    "limits_many": "আপনার বেছে নেওয়া প্রতিষ্ঠানগুলোতে অ্যাপটি আপনার হয়ে কাজ করে এবং কোনোটিতেই আপনার রোল যা অনুমতি দেয় তার বেশি করতে পারে না। কিছু মুছতে হলে সবসময় আগে আপনাকে জিজ্ঞেস করে।",
+    "access_admin_only": "শুধু যেখানে আপনি অ্যাডমিন সেখানে প্রযোজ্য: {{orgs}}।"
   },
   "public_boards": {
     "empty_description": "বোর্ড হলো শেয়ার করা হোয়াইটবোর্ড, যেখানে মানুষ একসঙ্গে লাইভ পরিকল্পনা করে, স্কেচ আঁকে ও কাজ করে। পাবলিক বোর্ড এখানে দেখা যায়।",
@@ -24586,7 +25368,28 @@
       "funnel": "{{shown}} জন দেখেছে · {{answered}} জন উত্তর দিয়েছে",
       "step": "ধাপ",
       "tab_overview": "সারসংক্ষেপ",
-      "tab_steps": "ধাপের অ্যানালিটিক্স"
+      "tab_steps": "ধাপের অ্যানালিটিক্স",
+      "tab_loop": "লুপ",
+      "loop": {
+        "empty_title": "এখনও কোনো লুপ রান নেই",
+        "empty_desc": "শিক্ষার্থীরা একটি লুপ রান শেষ করলে আপনি দেখতে পাবেন তারা কতদূর যায় এবং প্রতিটি লেভেলে কেমন করে।",
+        "runs": "রান",
+        "avg_answered": "প্রতি রানে উত্তর",
+        "ai_accuracy": "সঠিক AI প্রশ্ন",
+        "best_run": "এক রানে সর্বোচ্চ সঠিক",
+        "best_streak": "সেরা স্ট্রিক",
+        "ai_answered": "উত্তর দেওয়া AI প্রশ্ন",
+        "level": "লেভেল",
+        "level_n": "লেভেল {{level}}",
+        "level_accuracy": "প্রথম চেষ্টা",
+        "ended_here": "শেষ হয়েছে",
+        "level_funnel": "এই লেভেলে {{answered}}টির মধ্যে {{correct}}টি সঠিক",
+        "by_type": "প্রশ্নের ধরন অনুযায়ী",
+        "answered_n_one": "{{count}}টি উত্তর",
+        "answered_n_other": "{{count}}টি উত্তর",
+        "batches_one": "{{count}}টি AI ব্যাচ · প্রায় {{credits}} ক্রেডিট",
+        "batches_other": "{{count}}টি AI ব্যাচ · প্রায় {{credits}} ক্রেডিট"
+      }
     },
     "badge_rules": {
       "days": "দিন",
@@ -25206,7 +26009,21 @@
       "summary_timed_one": "{{count}} মিনিটের চ্যালেঞ্জ",
       "summary_timed_other": "{{count}} মিনিটের চ্যালেঞ্জ",
       "title": "গেম",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "লুপ মোড",
+      "loop_per": "প্রতি ৩টি প্রশ্নে",
+      "loop_desc": "শেষ ধাপের পরে, শিক্ষার্থী রান শেষ না করা পর্যন্ত AI নতুন প্রশ্ন লিখতে থাকে। সেগুলো স্কোরে গণনা হয়।",
+      "loop_focus": "মূল বিষয়",
+      "loop_focus_placeholder": "নতুন প্রশ্নে কী থাকবে? Play অনুসরণ করতে খালি রাখুন।",
+      "loop_start_level": "শুরুর লেভেল",
+      "loop_level_hint": "পরপর ৩টি সঠিক উত্তরে বাড়ে, ২টি ভুলে কমে।",
+      "loop_level_1": "১ · খুব সহজ",
+      "loop_level_2": "২ · সহজ",
+      "loop_level_3": "৩ · মাঝারি",
+      "loop_level_4": "৪ · কঠিন",
+      "loop_level_5": "৫ · খুব কঠিন",
+      "loop_max": "প্রতি রানে সর্বোচ্চ AI প্রশ্ন",
+      "summary_loop": "লুপ"
     },
     "generate": {
       "add_steps_one": "{{count}}টি ধাপ যোগ করুন",
@@ -25601,7 +26418,33 @@
       "word_count_other": "{{count}} / {{min}}টি শব্দ",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "আপনার উত্তর"
+      "your_answer": "আপনার উত্তর",
+      "loop": {
+        "level": "লেভেল {{level}}, মোট {{max}}",
+        "level_short": "Lv {{level}}",
+        "level_up": "লেভেল আপ! এখন লেভেল {{level}}",
+        "answered": "{{answered}}টি উত্তরের মধ্যে {{correct}}টি সঠিক",
+        "end_run": "রান শেষ করুন",
+        "writing": "নতুন প্রশ্ন লেখা হচ্ছে…",
+        "checking": "যাচাই করা হচ্ছে…",
+        "check_failed": "আপনার উত্তর যাচাই করা যায়নি। আবার চেষ্টা করুন।",
+        "gate_title": "লুপ মোড",
+        "gate_desc": "এখান থেকে শিক্ষার্থী রান শেষ না করা পর্যন্ত AI নতুন প্রশ্ন লিখতে থাকে। শিক্ষার্থীরা কী পায় দেখতে এক ব্যাচ চেষ্টা করুন।",
+        "gate_try": "লুপ প্রশ্ন চেষ্টা করুন",
+        "per_batch": "প্রতি ৩টি প্রশ্নে",
+        "complete_title": "রান সম্পন্ন",
+        "complete_desc": "আপনার রান কেমন হলো দেখুন।",
+        "correct": "সঠিক",
+        "level_reached": "পৌঁছানো লেভেল",
+        "personal_best": "ব্যক্তিগত সেরা",
+        "new_best": "নতুন ব্যক্তিগত সেরা!",
+        "no_more": "এই মুহূর্তে আর নতুন প্রশ্ন নেই।",
+        "needs_sign_in": "নতুন AI প্রশ্নে চালিয়ে যেতে সাইন ইন করুন।",
+        "sign_in": "সাইন ইন",
+        "cover_endless": "অন্তহীন",
+        "cover_pace": "আপনার গতিতে",
+        "cover_xp": "প্রতি উত্তরে ১০ XP"
+      }
     },
     "pools": {
       "add_selected_one": "নির্বাচিত {{count}}টি ধাপ যোগ করুন",
@@ -27462,7 +28305,7 @@
       "connection": {
         "title": "SCIM এন্ডপয়েন্ট",
         "description": "এটি আপনার আইডেন্টিটি প্রোভাইডারের প্রভিশনিং সেটিংসে পেস্ট করুন।",
-        "base_url": "Base URL",
+        "base_url": "বেস URL",
         "auth_hint": "অথেনটিকেশন: Bearer টোকেন (HTTP header), নিচের টোকেন দিয়ে।"
       },
       "tokens": {
@@ -27507,11 +28350,11 @@
         "paste": "যে মানগুলো পেস্ট করবেন",
         "token_hint": "টোকেন: সংযোগ ট্যাবে একটি তৈরি করুন এবং প্রোভাইডার যেখানে Bearer টোকেন বা সিক্রেট চায় সেখানে পেস্ট করুন।",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "SCIM কানেক্টর বেস URL",
+          "unique_id": "ব্যবহারকারীদের অনন্য আইডেন্টিফায়ার",
+          "auth_mode": "অথেনটিকেশন মোড",
+          "tenant_url": "টেন্যান্ট URL",
+          "matching": "ম্যাচিং অ্যাট্রিবিউট"
         },
         "okta": {
           "name": "Okta",
@@ -27850,7 +28693,9 @@
       "subscribe_success": "সাবস্ক্রাইব করার জন্য ধন্যবাদ!",
       "view": "দেখুন",
       "placeholder_newsletter_form": "সাইনআপগুলো ফর্ম বার্তায় রাখা হয়। এর বদলে সেখানে পাঠাতে কনটেন্ট ট্যাবে একটি নিউজলেটার বেছে নিন।",
-      "sign_in": "সাইন ইন করুন"
+      "sign_in": "সাইন ইন করুন",
+      "email": "ইমেইল",
+      "send": "পাঠান"
     },
     "review": {
       "atlas_changed": "Atlas এই খসড়াটি সম্পাদনা করেছে ({{count}}টি পরিবর্তন)",
@@ -32552,5 +33397,32 @@
       "voided": "বাতিল করা",
       "load_more": "আরও লোড করুন"
     }
+  },
+  "rich_text": {
+    "code": "কোড",
+    "link": "লিঙ্ক",
+    "math": "গণিত (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "ইমোজি",
+    "search": "ইমোজি খুঁজুন",
+    "none": "কোনো ইমোজি পাওয়া যায়নি",
+    "tone": "ত্বকের রং",
+    "remove": "ইমোজি সরান",
+    "recent": "সাম্প্রতিক",
+    "people": "স্মাইলি ও মানুষ",
+    "nature": "প্রকৃতি",
+    "foods": "খাবার",
+    "activity": "কার্যকলাপ",
+    "places": "ভ্রমণ",
+    "objects": "বস্তু",
+    "symbols": "প্রতীক",
+    "flags": "পতাকা"
+  },
+  "file_validation": {
+    "none": "কোনো ফাইল নির্বাচন করা হয়নি",
+    "svg": "নিরাপত্তার কারণে SVG ফাইল অনুমোদিত নয়",
+    "type": "ভুল ফাইলের ধরন: {{type}}। অনুমোদিত ধরন: {{allowed}}",
+    "size": "ফাইলটি অনেক বড় ({{size}} MB)। সর্বোচ্চ আকার: {{max}} MB"
   }
 }

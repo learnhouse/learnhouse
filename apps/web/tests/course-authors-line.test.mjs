@@ -120,7 +120,7 @@ describe('locales', () => {
   const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
 
   test('every locale has the authors line keys, with the plural forms it uses', () => {
-    expect(files.length).toBe(22)
+    expect(files.length).toBe(26)
     for (const f of files) {
       const c = JSON.parse(readFileSync(join(dir, f), 'utf8')).courses
       const forms = Object.keys(c).filter((k) => k.startsWith('course_count_')).map((k) => k.slice('course_count_'.length))

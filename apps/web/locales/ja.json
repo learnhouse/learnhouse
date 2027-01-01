@@ -509,7 +509,14 @@
       "community": "このコミュニティを表示する権限がありません。",
       "discussion": "このディスカッションを表示する権限がありません。",
       "podcast": "このポッドキャストを表示する権限がありません。"
-    }
+    },
+    "modified_build": "改変版",
+    "more_actions": "その他の操作",
+    "resize_panel": "パネルのサイズを変更",
+    "swedish": "スウェーデン語",
+    "danish": "デンマーク語",
+    "finnish": "フィンランド語",
+    "catalan": "カタルーニャ語"
   },
   "banner": {
     "viewing_as_guest": "{{name}}をゲストとして閲覧しています。",
@@ -694,7 +701,8 @@
       "invite_required": "この組織に参加するには招待が必要です。",
       "invite_email_mismatch": "この招待は別のメールアドレスに送信されました。承諾するには、そのアドレスでサインインしてください。",
       "invite_email_mismatch_hint": "この招待は {{email}} に送信されました。承諾するには、その Google アカウントでサインインしてください。",
-      "invite_verify_email": "先にメールアドレスを確認してから、この招待をもう一度開いてください。"
+      "invite_verify_email": "先にメールアドレスを確認してから、この招待をもう一度開いてください。",
+      "invite_set_password": "このアカウントのパスワードは組織が設定したものです。「パスワードをお忘れですか」からご自身のパスワードを設定してから、この招待をもう一度開いてください。"
     },
     "sso_errors": {
       "access_denied": "アクセスが拒否されました。ログイン要求を拒否したか、このアプリケーションへのアクセス権がない可能性があります。",
@@ -841,7 +849,10 @@
     "set_new_password": "新しいパスワードを設定",
     "invited_by_email_cta": "メールで招待されましたか？そのアドレスで登録",
     "use_invite_code_instead": "招待コードをお持ちですか？",
-    "password_reset_done": "パスワードを変更しました。"
+    "password_reset_done": "パスワードを変更しました。",
+    "too_many_requests": "リクエストが多すぎます。しばらく待ってからもう一度お試しください。",
+    "magic_link_sent": "該当するアカウントがある場合は、ログインリンクをお送りします。",
+    "server_unreachable": "サーバーに接続できませんでした。もう一度お試しください。"
   },
   "validation": {
     "required": "必須項目です",
@@ -1267,7 +1278,10 @@
         "chip_marketing": "マーケティング",
         "chip_language": "語学",
         "chip_business": "ビジネス",
-        "chip_design": "デザイン"
+        "chip_design": "デザイン",
+        "new_chapter": "新しいチャプター",
+        "activity_number": "アクティビティ {{number}}",
+        "new_activity": "新しいアクティビティ"
       },
       "generated_image_failed": "生成された画像を読み込めませんでした"
     },
@@ -1348,7 +1362,12 @@
         "own_window": "このアクティビティは別ウィンドウで開きます。",
         "open": "アクティビティを開く"
       }
-    }
+    },
+    "leave_course_title": "このコースから退出しますか？",
+    "leave_course_confirm": "このコースでの進捗はすべて削除されます。この操作は取り消せません。",
+    "quit_all_courses_error": "一部のコースから退出できませんでした。一覧に残っているコースは削除されていません。もう一度お試しください。",
+    "contributor_application_message": "このコースの作成に参加したいです。",
+    "share_text": "このコースをチェックしてみてください: {{name}}"
   },
   "communities": {
     "title": "コミュニティ",
@@ -1709,7 +1728,8 @@
         "length_description": "投稿と返信の長さを適切な範囲に収めます。",
         "rate_limits_description": "連投を抑え、古いスレッドを自動的にクローズします。",
         "remove_word": "{{word}} を削除",
-        "restrictions_description": "メンバーが投稿できる内容を選びます。"
+        "restrictions_description": "メンバーが投稿できる内容を選びます。",
+        "public_limits_hint": "公開コミュニティでは、アカウント作成からの最低経過日数と1日の投稿数の上限を設定することをおすすめします。"
       },
       "no_description": "まだ説明がありません",
       "search_placeholder": "コミュニティを検索…",
@@ -1817,7 +1837,10 @@
       "threads_one": "スレッド {{count}} 件",
       "threads_other": "スレッド {{count}} 件",
       "newer_discussions": "新しいディスカッション"
-    }
+    },
+    "vote_failed": "投票が保存されませんでした。もう一度お試しください。",
+    "reaction_failed": "このディスカッションにリアクションできませんでした。",
+    "reaction_names_more_other": "{{names}} 他{{count}}人"
   },
   "boards": {
     "boards": "ボード",
@@ -3714,7 +3737,15 @@
       "custom_unavailable": "カスタムアクティビティ（プレビューは利用できません）",
       "unavailable": "この種類のアクティビティはプレビューできません",
       "could_not_load": "アクティビティを読み込めませんでした",
-      "none": "プレビューはありません"
+      "none": "プレビューはありません",
+      "open_page": "ページを開く",
+      "open_to_see": "{{type}}のアクティビティはここではプレビューできません。ページを開いて確認してください。",
+      "tasks_other": "{{count}}件のタスク",
+      "points_other": "{{count}}ポイント",
+      "panel": "{{name}}のプレビュー",
+      "reload": "再読み込み",
+      "live_replay": "ライブセッションの再生（開いて視聴）",
+      "live_session": "ライブセッション（開いて日程を確認）"
     },
     "embed_activity": {
       "invalid_url": "有効なhttp://またはhttps://のURLを入力してください",
@@ -3792,7 +3823,7 @@
       "provide_markdown_url": "MarkdownファイルのURLを入力してください",
       "source": "ソース",
       "video_file": "動画ファイル",
-      "youtube_url": "YouTube URL",
+      "youtube_url": "YouTubeのURL",
       "video_settings": "動画設定",
       "start_time": "開始時間",
       "end_time_optional": "終了時間（任意）",
@@ -4424,7 +4455,8 @@
       "saved": "サムネイルを保存しました",
       "removed": "サムネイルを削除しました",
       "failed": "サムネイルを保存できませんでした"
-    }
+    },
+    "share_text": "このアクティビティをチェックしてみてください: {{name}}"
   },
   "embed": {
     "not_supported_title": "このアクティビティはサポートされていません",
@@ -4521,7 +4553,10 @@
     "tasks_count_one": "課題 {{count}} 件",
     "ai_graded_badge": "AI採点済み",
     "ai_graded_hint": "先生のAIアシスタントが、先生の指示に基づいてこの課題を採点しました。",
-    "not_available": "この課題は利用できません。"
+    "not_available": "この課題は利用できません。",
+    "ai_grading_now": "提出内容を採点中です",
+    "ai_grading_now_body": "数秒でスコアとフィードバックがここに表示されます。ページを離れても大丈夫です。完了したらお知らせします。",
+    "task_number": "タスク {{number}}"
   },
   "certificate": {
     "certificate": "修了証",
@@ -5383,7 +5418,8 @@
           "not_enabled": "無効",
           "not_enabled_hint": "ログイン時に認証アプリのワンタイムコードも必須にして、アカウントを保護しましょう。",
           "enable": "有効にする"
-        }
+        },
+        "update_failed": "パスワードを更新できませんでした。もう一度お試しください。"
       }
     },
     "sign_out": "ログアウト",
@@ -5463,7 +5499,8 @@
       "sections": "プロフィールのセクション",
       "share": "共有",
       "view_profile": "プロフィールを見る",
-      "your_learning": "あなたの学習"
+      "your_learning": "あなたの学習",
+      "load_error": "このプロフィールを読み込めませんでした。ユーザーが存在しないか、表示する権限がない可能性があります。"
     }
   },
   "roles": {
@@ -5518,7 +5555,7 @@
       "open_language_menu": "言語メニューを開く",
       "open_help_menu": "ヘルプメニューを開く",
       "other": "その他",
-      "enterprise_edition": "Enterprise Edition",
+      "enterprise_edition": "エンタープライズ版",
       "close_menu": "メニューを閉じる",
       "open_menu": "メニューを開く",
       "more_features": "その他",
@@ -5532,7 +5569,16 @@
       "section_settings": "設定",
       "resize_sidebar": "サイドバーのサイズを変更",
       "open_account_menu": "アカウントメニューを開く",
-      "trial_caption_other": "{{plan}}トライアル · 残り{{count}}日"
+      "trial_caption_other": "{{plan}}トライアル · 残り{{count}}日",
+      "section_create": "作成",
+      "section_grow": "成長",
+      "add_to_section": "{{name}}に追加",
+      "favorites": "お気に入り",
+      "favorites_error": "お気に入りを保存できませんでした。もう一度お試しください。",
+      "add_favorite": "{{name}}をお気に入りに追加",
+      "remove_favorite": "{{name}}をお気に入りから削除",
+      "show_items": "{{name}}の項目を表示",
+      "hide_items": "{{name}}の項目を非表示"
     },
     "home": {
       "cards": {
@@ -6160,7 +6206,8 @@
             "saving": "モデレーション設定を保存中...",
             "save_success": "モデレーション設定が保存されました",
             "save_error": "モデレーション設定の保存に失敗しました"
-          }
+          },
+          "max_replies_per_day_label": "1人が24時間に投稿できる返信の上限"
         },
         "access": {
           "title": "アクセス設定",
@@ -6316,7 +6363,9 @@
           "unpublish_error": "一部のアクティビティの非公開に失敗しました",
           "partial_error": "{{total}}件中{{failed}}件のアクティビティの更新に失敗しました",
           "publish_tooltip": "選択した項目を公開",
-          "unpublish_tooltip": "選択した項目を非公開にする"
+          "unpublish_tooltip": "選択した項目を非公開にする",
+          "select_all": "すべて選択",
+          "deselect_all": "選択をすべて解除"
         },
         "chapter_element": {
           "chapter_name_placeholder": "章の名前",
@@ -6364,7 +6413,8 @@
             "file_too_large": "ファイルが大きすぎてアップロードできません。",
             "upload_failed_http": "アップロードに失敗しました（HTTP {{status}}）",
             "added_to_atlas": "Atlas のチャットに追加しました",
-            "create_error": "アクティビティを作成できませんでした"
+            "create_error": "アクティビティを作成できませんでした",
+            "delete_error": "アクティビティを削除できませんでした"
           },
           "versioning": {
             "version_history": "バージョン履歴",
@@ -6513,6 +6563,46 @@
           "closes_days": "公開日数",
           "closes_after": "日後（公開から）",
           "closes_hint": "録画配信やライブ週間の特典など、期間限定のコンテンツ向けです。"
+        },
+        "summary": {
+          "now": "すぐに公開",
+          "start": "開始日に公開",
+          "delay_enroll_one": "参加の{{count}}日後に公開",
+          "delay_enroll": "参加の{{count}}日後に公開",
+          "delay_start_one": "開始日の{{count}}日後に公開",
+          "delay_start": "開始日の{{count}}日後に公開",
+          "date": "{{date}}に公開",
+          "no_date": "日付を選択",
+          "finish": "「{{name}}」を完了すると公開",
+          "after_previous": "かつ「{{name}}」の完了後",
+          "requires_one": "かつ他の{{count}}チャプターの完了後",
+          "requires": "かつ他の{{count}}チャプターの完了後",
+          "closes_one": "{{count}}日後に終了",
+          "closes": "{{count}}日後に終了"
+        },
+        "plan": {
+          "question": "チャプターはいつ公開しますか？",
+          "hint": "学習者には、次に何がいつ公開されるかが常に表示されます。",
+          "all_title": "一度にすべて",
+          "all_description": "すべてのチャプターを最初から公開します。",
+          "steady_title": "毎週1つずつ",
+          "steady_description": "数日おきにもできます。ペースは自由に決められます。",
+          "finish_title": "完了した順に",
+          "finish_description": "前のチャプターを完了すると次が公開されます。",
+          "each_title": "チャプターごとに指定",
+          "each_description": "チャプターごとに日付や待機日数を設定します。",
+          "every": "新しいチャプターを公開する間隔",
+          "first": "最初のチャプターの公開",
+          "first_label": "最初のチャプターを公開するタイミング",
+          "course": "コースの公開",
+          "on_join": "各学習者の参加時",
+          "on_date": "全員同じ日",
+          "also_wait": "前のチャプターの完了も条件にする",
+          "list_join": "今日参加する人の場合",
+          "list_date": "コースの受講者全員の場合",
+          "after": "前のチャプターの後",
+          "more": "その他のオプション",
+          "show_more": "他{{count}}件"
         }
       },
       "ai_index": {
@@ -6604,7 +6694,10 @@
           "names_section": "チャプター名とアクティビティ名",
           "outline_section": "チャプターとアクティビティ",
           "rename_failed": "名前を変更できませんでした：{{names}}",
-          "rename_hint": "Enter で確定、Esc でキャンセル"
+          "rename_hint": "Enter で確定、Esc でキャンセル",
+          "empty_chapter": "まだ何もありません",
+          "add_description": "説明を追加",
+          "edit_description": "説明を編集"
         },
         "access": {
           "group_count_one": "{{count}} グループ",
@@ -7202,7 +7295,8 @@
         "watermark_label": "\"Made with LearnHouse\"透かし",
         "watermark_desc": "組織ページにLearnHouseブランドの透かしを表示",
         "watermark_free_plan": "無料プランでは透かしが常に表示されます",
-        "watermark_opt_in": "ご利用のプランでは非表示です。オンにすると組織のページにバッジが表示されます。"
+        "watermark_opt_in": "ご利用のプランでは非表示です。オンにすると組織のページにバッジが表示されます。",
+        "watermark_community": "コミュニティ版ではウォーターマークが常に表示されます"
       },
       "images": {
         "title": "画像とプレビュー",
@@ -8287,7 +8381,8 @@
           "roles_admin": "ロール（管理API）",
           "newsletter": "ニュースレター",
           "crm": "CRM 連携",
-          "agent": "AI エージェント（Agent API）"
+          "agent": "AI エージェント（Agent API）",
+          "training": "必須研修"
         },
         "resource": "リソース",
         "perm_create": "作成",
@@ -8634,7 +8729,7 @@
           "past_due": "お支払い待ち",
           "canceling": "期間終了時に解約",
           "community": "Community Edition",
-          "licensed": "Enterprise Edition"
+          "licensed": "エンタープライズ版"
         },
         "line": {
           "renews": "{{date}} に更新",
@@ -8713,7 +8808,7 @@
             "addon": "アドオン",
             "locked": "{{plan}} が必要",
             "locked_none": "利用不可",
-            "edition": "Enterprise Edition",
+            "edition": "エンタープライズ版",
             "trial": "トライアル"
           },
           "on": "オン",
@@ -10627,7 +10722,8 @@
               "exact": "完全一致",
               "case_insensitive": "大文字小文字を区別しない（推奨）",
               "contains": "回答が含まれる",
-              "regex": "正規表現"
+              "regex": "正規表現",
+              "manual": "記述式の回答（AIまたは講師が採点）"
             },
             "explanation_label": "説明（正解時に表示）",
             "explanation_placeholder": "任意：正解の理由を説明",
@@ -10636,7 +10732,10 @@
             "accepted_answers_label": "承認済みの回答",
             "no_answer": "回答なし",
             "correct": "正解",
-            "incorrect": "惜しい。もう一度試してください"
+            "incorrect": "惜しい。もう一度試してください",
+            "model_answer_label": "模範解答（よい回答に含むべき内容）",
+            "model_answer_placeholder": "満点の回答に含まれる内容を書いてください。AI採点ではこれと比較します。",
+            "model_answer": "模範解答"
           },
           "number_answer": {
             "prompt_label": "問題の文",
@@ -10748,7 +10847,9 @@
             "hidden_test": "非公開テスト（提出物の採点時に実行されます）",
             "no_test_cases": "テストケースが定義されていません",
             "hidden_from_students": "受講者には非表示",
-            "visible_to_students": "受講者に表示"
+            "visible_to_students": "受講者に表示",
+            "test_number": "テスト {{number}}",
+            "hidden_count_other": "非公開テスト{{count}}件"
           }
         },
         "generate_ai": "AIで課題を生成",
@@ -11433,6 +11534,10 @@
         "live_sessions": {
           "keywords": "ライブセッション 授業 ウェビナー 会議 ビデオ 出席 録画 投票 learnhouse meet zoom meet teams",
           "description": "ライブセッションのスケジュール、出席の確認、録画の管理"
+        },
+        "integrations": {
+          "description": "Claude、Stripe、Zoomなどのツールを接続します",
+          "keywords": "接続, 連携, アプリ, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11551,7 +11656,10 @@
         "disconnect_message": "アプリは即座にサインアウトされます。あとで再接続できます。",
         "disconnect_title": "{{app}} を切断しますか？",
         "empty_hint": "上のサーバー URL で誰かがアプリを接続すると、ここに表示されます。",
-        "how_to_description": "AI アプリを選んで手順に従ってください。設定ファイルはコピーしてそのまま使えます。"
+        "how_to_description": "AI アプリを選んで手順に従ってください。設定ファイルはコピーしてそのまま使えます。",
+        "disconnect_message_org": "このアプリはすぐにこの組織へアクセスできなくなります。後で再接続できます。",
+        "disconnect_message_many": "このアプリはすぐにこの組織へアクセスできなくなります。他の組織との接続は維持されます。",
+        "disconnect_everywhere": "すべての組織から接続を解除"
       },
       "sso": {
         "rules_description": "SSO を使えるユーザーと、初回サインイン時の動作を設定します。",
@@ -12006,7 +12114,9 @@
         "disabled": "AI アプリの接続をオフにしました",
         "disconnected": "{{app}} を切断しました",
         "enabled": "AI アプリの接続をオンにしました",
-        "error": "問題が発生しました"
+        "error": "問題が発生しました",
+        "publish_on": "{{app}}は確認なしで公開できるようになりました",
+        "publish_off": "{{app}}は公開前に再び確認するようになりました"
       },
       "toggle": "AI アプリの接続を許可",
       "toolsets_hint": "アプリが読み込むツール数に上限がある場合は、URL に ?toolsets=essentials（または authoring、admin）を追加するか、?toolsets=courses,content のようにグループを指定してください（teaching、advanced、paths、library、communities、playgrounds、boards、people、org も使えます）。検索と読み取りのツールは常に含まれます。",
@@ -12035,7 +12145,71 @@
           "実行：claude mcp add --transport http learnhouse {{url}}",
           "Claude Code内で /mcp を実行し、learnhouse を選んでサインインします。"
         ]
-      }
+      },
+      "also_covers": "{{orgs}}にも接続されています",
+      "covers_future": "今後参加する組織も含まれます",
+      "open_app": "{{app}}を開く",
+      "add_to_app": "{{app}}に追加",
+      "needs_public_url": "{{app}}はオンラインで動作するため、公開されたhttpsアドレスのLearnHouseにしか接続できません。このアドレスは非公開です。",
+      "agents": {
+        "claude": {
+          "steps": [
+            "ClaudeでConnectorsを開き、プラスボタンを押して「Add custom connector」を選びます。",
+            "{{url}}を貼り付けて「Continue」を押し、次に「Add」を押します。",
+            "「Connect」を押してLearnHouseにサインインし、Claudeに許可する操作を選びます。"
+          ],
+          "note": "ClaudeのTeamまたはEnterpriseプランでは、まずオーナーがOrganization settingsでコネクタを追加します。その後、他のメンバーは「Connect」を押します。"
+        },
+        "chatgpt": {
+          "steps": [
+            "Web版ChatGPTでPluginsを開き、プラスボタンを押して「Add custom MCP server」を選びます。",
+            "名前をLearnHouseにし、接続アドレスに{{url}}を貼り付けて、OAuthを選びます。",
+            "プラグインとして作成してインストールしてから、LearnHouseにサインインします。",
+            "チャットで@を入力し、LearnHouseを選びます。"
+          ],
+          "note": "カスタムサーバーを使えるかはChatGPTのプランによります。ワークスペースでは、管理者の許可が必要な場合があります。"
+        },
+        "claude_code": {
+          "steps": [
+            "ターミナルでこのコマンドを実行します。",
+            "Claude Codeで/mcpと入力し、learnhouseを選んでサインインします。"
+          ]
+        },
+        "codex": {
+          "steps": [
+            "ターミナルでこの2つのコマンドを実行します。",
+            "開いたページでLearnHouseにサインインします。"
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "下のボタンを押してGrok Buildで確認するか、MCPファイルに次を追加します。",
+            "開いたページでLearnHouseにサインインします。"
+          ]
+        },
+        "other": {
+          "steps": [
+            "お使いのアプリでリモートMCPサーバーを追加します。「コネクタ」と呼ばれることもあります。",
+            "アドレスに{{url}}を指定し、HTTPで接続します。",
+            "開いたページでLearnHouseにサインインします。"
+          ],
+          "name": "その他のアプリ",
+          "note": "アプリがOAuthサインイン対応のリモートMCPサーバーをサポートしている必要があります。"
+        },
+        "vscode": {
+          "steps": [
+            "下のボタンを押し、VS Codeで確認します。",
+            "サーバーを起動し、求められたらLearnHouseにサインインします。"
+          ],
+          "note": "またはコマンドパレットから「MCP: Add Server」を実行し、HTTPを選んでアドレスを貼り付けます。"
+        }
+      },
+      "publish_toggle": "確認なしで公開する",
+      "publishes_unasked": "確認なしで公開",
+      "publish_title": "{{app}}に確認なしでの公開を許可しますか？",
+      "publish_message": "この組織では、コース、学習パス、ポッドキャストの公開、非公開化、一般公開、公開中のコースの変更を、毎回の確認なしで実行できるようになります。読み込んだページやコメントがアプリの動作に影響することがあるため、動作を見守れるアプリに限ってオンにしてください。",
+      "publish_still_asks": "削除、メンバー、ロール、組織設定の変更、成績の確定、埋め込みコードや外部ファイルの追加の前には、引き続き確認します。",
+      "publish_confirm": "オンにする"
     },
     "atlas2": {
       "mention": {
@@ -13036,6 +13210,174 @@
         "assignment": "課題",
         "practice": "練習"
       }
+    },
+    "shared": "共有",
+    "integrations": {
+      "agents": {
+        "turn_on": "オンにする",
+        "title": "AIエージェント",
+        "description": "ClaudeやChatGPTなどのAIアプリからコースを編集できます。お使いのアプリを選ぶと接続方法が表示されます。",
+        "address": "AIアプリ用のLearnHouseアドレス",
+        "address_error": "アドレスを読み込めませんでした。ページを再読み込みして、もう一度お試しください。",
+        "can_title": "エージェントでできること",
+        "can_read": "コース、レッスン、進捗の検索と閲覧",
+        "can_write": "レッスンの執筆、コースの構築、クイズの作成",
+        "can_admin": "管理者アクセスを許可した場合、メンバーと設定の管理",
+        "role_note": "アクセス権限はサインイン時に選びます。エージェントがあなたのロールの権限を超えることはありません。",
+        "none": "接続されているAIアプリはまだありません。",
+        "connected_other": "{{count}}件のアプリが接続済み",
+        "used": "最終使用: {{when}}",
+        "never_used": "未使用"
+      },
+      "title": "連携サービス",
+      "subtitle": "LearnHouseを普段お使いのツールに接続します。",
+      "search": "連携サービスを検索",
+      "filter": {
+        "label": "表示",
+        "all": "すべて",
+        "connected": "接続済み"
+      },
+      "states": {
+        "on": "接続済み",
+        "active_other": "{{count}}件が有効",
+        "ready": "利用可能",
+        "off": "未設定",
+        "attention": "要対応",
+        "disabled": "オフ",
+        "admin_only": "管理者のみ",
+        "error": "確認できませんでした"
+      },
+      "actions": {
+        "set_up": "設定",
+        "manage": "管理",
+        "open": "開く",
+        "see_plans": "プランを見る",
+        "import": "インポート",
+        "open_courses": "コースを開く",
+        "see_all": "すべて見る"
+      },
+      "empty": {
+        "search_title": "「{{query}}」に一致する項目はありません",
+        "search_description": "別の名前をお試しください。WebhookやAPIを使えば、ほとんどのツールと接続できます。",
+        "connected_title": "まだ何も接続されていません",
+        "connected_description": "設定した連携サービスがここに表示されます。",
+        "show_all": "すべて表示",
+        "agent_title": "AIエージェントはこのページの上部にあります",
+        "agent_description": "そこでお使いのアプリを選ぶと、接続方法が表示されます。",
+        "agent_action": "AIエージェントへ移動"
+      },
+      "groups": {
+        "content": {
+          "title": "コースとレッスン",
+          "description": "手持ちのコンテンツを取り込んだり、レッスン内に表示したりできます。"
+        },
+        "sales": {
+          "title": "販売とマーケティング",
+          "description": "支払いを受け取り、購入者と学習者を把握できます。"
+        },
+        "live": {
+          "title": "ライブ授業",
+          "description": "使い慣れたビデオツールでセッションを開催できます。"
+        },
+        "automation": {
+          "title": "自動化",
+          "description": "ここで起きた出来事に、他のツールを反応させます。"
+        },
+        "learning_systems": {
+          "title": "学習システム",
+          "description": "他の学習プラットフォームと併用できます。"
+        },
+        "sign_in": {
+          "title": "サインインとユーザー",
+          "description": "組織ですでに使っているアカウントを利用できます。"
+        },
+        "badges": {
+          "title": "バッジと修了証",
+          "description": "学習者が学んだ内容の証明を、LinkedInで共有できるように発行します。"
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "埋め込み",
+          "description": "動画、デザイン、ドキュメント、H5Pアクティビティをレッスン内に表示します。"
+        },
+        "lms_import": {
+          "name": "他のプラットフォームからインポート",
+          "description": "Moodle、Canvas、Blackboard、Brightspace、Open edXからコースを移行します。"
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "ArticulateやiSpringなどのオーサリングツールで作成したパッケージをアップロードします。"
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "コースを販売し、ご自身のStripeアカウントで支払いを受け取ります。"
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "学習者とその進捗をHubSpotのコンタクトに送信します。"
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "学習者とその進捗をSalesforceに送信します。"
+        },
+        "website_tags": {
+          "name": "Webサイトタグ",
+          "description": "サイトにアクセス解析、広告ピクセル、チャットウィジェットを追加します。"
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "セッション用のMeetリンクとカレンダー招待を作成します。"
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "予定したセッションごとにZoomミーティングを作成します。"
+        },
+        "meeting_links": {
+          "name": "その他のビデオツール",
+          "description": "WebexやBigBlueButtonなどのツールのリンクを貼り付けます。"
+        },
+        "webhooks": {
+          "name": "Webhook",
+          "description": "新規受講登録などの出来事を、Zapier、Make、n8n、または自作アプリに通知します。"
+        },
+        "api": {
+          "name": "API",
+          "description": "独自のコードからLearnHouseのデータを読み取り、変更します。"
+        },
+        "atlas_tools": {
+          "name": "Atlas用ツール",
+          "description": "普段お使いの他のツールを、そのMCPサーバー経由でAtlasが使えるようにします。"
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Moodle、Canvas、その他のLMSからコースを開き、成績を送り返します。"
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "学習記録をラーニングレコードストアと共有します。"
+        },
+        "sso": {
+          "name": "シングルサインオン",
+          "description": "Okta、Microsoft Entra、Google、その他のプロバイダーでサインインできるようにします。"
+        },
+        "scim": {
+          "name": "ユーザープロビジョニング（SCIM）",
+          "description": "社内ディレクトリをもとに、メンバーを自動で追加・削除します。"
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "修了証の取得時にCredlyバッジを授与します。"
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "修了証の取得時にAccredibleの認定証を授与します。"
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "他のアカウントなしで独自のバッジを作成できます。学習者はバッジを共有したり、他のバッジサイトに移したりできます。"
+        }
+      }
     }
   },
   "editor": {
@@ -13828,7 +14170,16 @@
         "community_label": "コミュニティ",
         "menu_label": "パーソナライズ"
       },
-      "your_groups": "あなたのユーザーグループ"
+      "your_groups": "あなたのユーザーグループ",
+      "summary": {
+        "everyone": "全員",
+        "no_one": "なし",
+        "except": "次を除く全員: {{rules}}",
+        "and": "かつ",
+        "or": "または",
+        "not": "以外（{{rules}}）",
+        "between": "{{field}}が{{from}}から{{to}}の間"
+      }
     },
     "templates": {
       "delete": "削除",
@@ -14176,7 +14527,8 @@
     },
     "activity_switcher": {
       "scroll_left": "左へスクロール",
-      "scroll_right": "右へスクロール"
+      "scroll_right": "右へスクロール",
+      "confirm_unsaved": "保存していない変更があります。アクティビティを切り替える前に保存しますか？\n\nOK = 保存して切り替える\nキャンセル = このアクティビティに留まる"
     },
     "file_upload": {
       "no_preview": "プレビューできるファイルがありません。"
@@ -14193,7 +14545,9 @@
       "tool_ContinueWriting": "続きを書く",
       "tool_MakeLonger": "長くする",
       "tool_GenerateQuiz": "クイズを生成",
-      "tool_Translate": "翻訳"
+      "tool_Translate": "翻訳",
+      "continue_hint": "文の末尾にカーソルを置くと、続きを書けます",
+      "longer_hint": "長くしたいテキストを選択してください"
     },
     "unsaved_changes_warning": "保存されていない変更があります。保存せずに移動しますか？",
     "comments": {
@@ -14489,7 +14843,18 @@
         "space": "余白"
       },
       "badge": {
-        "presets": "プリセット"
+        "presets": "プリセット",
+        "preset_names": {
+          "key_concept": "重要な概念",
+          "example": "例",
+          "deep_dive": "詳しく解説",
+          "important_note": "重要な注意",
+          "remember_this": "覚えておこう",
+          "exercise": "演習",
+          "learning_objective": "学習目標",
+          "further_reading": "参考資料",
+          "discussion_topic": "ディスカッションのテーマ"
+        }
       },
       "button": {
         "emoji": "絵文字",
@@ -14787,7 +15152,8 @@
         "time_up": "時間切れ",
         "time_up_hint": "最後の結果は下に残ります。ページを再読み込みしてもう一度お試しください。",
         "visible": "表示",
-        "your_code": "あなたのコード"
+        "your_code": "あなたのコード",
+        "my_test_number": "自分のテスト {{number}}"
       },
       "h5p": {
         "blocked_mixed": "ブラウザーがこのフレームをブロックします。安全な（https://）レッスン上で http:// で提供されているためです。H5Pホストの https:// アドレスを使用してください。",
@@ -16392,6 +16758,73 @@
         "guiding_optional": "任意",
         "answer_key": "解答"
       }
+    },
+    "starter_templates": {
+      "friend": "みなさん",
+      "welcome": {
+        "name": "個別の歓迎メッセージ",
+        "description": "学習者を名前で呼び、進捗とともに迎えます",
+        "text": "おかえりなさい、<name/>さん！<course/>の進捗は<percent/>%です。",
+        "name_fallback": "みなさん"
+      },
+      "drip": {
+        "name": "1週間後に公開",
+        "description": "受講登録の7日後に公開し、それまではお知らせを表示します",
+        "label": "1週間後",
+        "text": "1週間が経ちました。次のチャレンジはこちらです。",
+        "hidden_message": "このコンテンツは最初の1週間が過ぎると公開されます。"
+      },
+      "ab": {
+        "name": "A/Bテスト",
+        "description": "2つのバージョンを、学習者の固定された半数ずつに表示します",
+        "label_a": "バージョンA",
+        "label_b": "バージョンB",
+        "text_a": "バージョンA: 学習者の半数に表示されます。",
+        "text_b": "バージョンB: 残りの半数に表示されます。"
+      },
+      "nudge": {
+        "name": "この調子で",
+        "description": "まだ半分に達していない学習者を励まします",
+        "label": "半分未満",
+        "text": "残りのアクティビティは<remaining/>件です。この調子で、<name/>さん！"
+      },
+      "complete": {
+        "name": "コース修了",
+        "description": "コースを修了した学習者を祝います",
+        "label": "修了",
+        "text": "おめでとうございます、<name/>さん。<course/>を修了しました！"
+      },
+      "certified": {
+        "name": "修了証を取得",
+        "description": "修了証を取得した学習者に、日付を添えて感謝を伝えます",
+        "label": "認定済み",
+        "text": "お見事です、<name/>さん。<date/>に修了証を取得しました。",
+        "hidden_message": "コースを修了すると修了証を取得できます。"
+      },
+      "assignments": {
+        "name": "課題の状況確認",
+        "description": "残りの課題数を学習者に知らせます",
+        "label": "残りの課題",
+        "text": "<total/>件中<submitted/>件の課題を提出しました。平均評価: <grade/>。",
+        "no_grade": "まだありません"
+      },
+      "community": {
+        "name": "会話に参加",
+        "description": "コミュニティにまだ投稿していない学習者を招きます",
+        "label": "コミュニティへの投稿なし",
+        "text": "質問は大歓迎です。コミュニティでディスカッションを始めましょう、<name/>さん。"
+      },
+      "visitors": {
+        "name": "サインインの案内",
+        "description": "アカウントなしで閲覧している人にのみ表示します",
+        "label": "未サインインの訪問者",
+        "text": "サインインすると進捗が保存され、すべてのレッスンを利用できます。"
+      },
+      "buddy": {
+        "name": "バディの紹介",
+        "description": "入力欄: 挿入時にバディの名前を入力します",
+        "text": "今週のあなたのバディは<buddy/>さんです。チームのチャンネルで挨拶しましょう！"
+      }
     }
   },
   "analytics": {
@@ -17459,7 +17892,10 @@
       "upload_failed_status": "アップロードに失敗しました：{{status}}",
       "suggestion_failed_status": "提案に失敗しました：{{status}}",
       "creation_failed_status": "作成に失敗しました：{{status}}"
-    }
+    },
+    "files_skipped_other": "{{count}}件のファイルをスキップしました:",
+    "file_too_large": "{{name}}: 上限の{{max}} GBを超えています",
+    "total_too_large": "{{name}}: 合計の上限{{max}} GBを超えてしまいます"
   },
   "onboarding": {
     "getting_started": "はじめに",
@@ -17799,7 +18235,8 @@
       "toast_add_error": "グループを追加できませんでした",
       "toast_remove_error": "グループを削除できませんでした",
       "trigger_paid_title": "アクセス:購入者のみ",
-      "trigger_free_preview_title": "アクセス:無料プレビュー"
+      "trigger_free_preview_title": "アクセス:無料プレビュー",
+      "access_for": "{{name}}のアクセス権"
     },
     "accessDenied": "このコースにアクセスできません",
     "backToCourses": "コース一覧に戻る",
@@ -18277,162 +18714,188 @@
       "confirm": "プランを解約"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "現在のプラン",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "トライアル終了後",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "年間契約",
+      "billed_yearly": "年額{{amount}}を請求",
+      "billed_monthly": "毎月請求",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "含まれません",
+      "compare_heading": "すべての機能を比較",
+      "compare_subtitle": "すべての有料プランには、メンバーとコース数無制限、プラットフォーム手数料0%、Atlas AI、コースのインポートが含まれます。",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "すべての機能を表示",
+      "show_fewer": "表示する機能を減らす",
+      "generic_error": "問題が発生しました。もう一度お試しください。",
+      "billing_period": "請求期間",
+      "title_switch": "プランを変更",
+      "title_upgrade": "最適なプランを選びましょう",
+      "subtitle_switch": "アップグレードは今日から適用され、日割りで計算されます。ダウングレードは現在の期間の終了後に適用されます。",
+      "subtitle_upgrade": "コース、ライブ授業、Atlas AI、決済、分析をひとつにまとめて。いつでも解約できます。",
+      "on_trial_of": "無料トライアル中:",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "{{plan}}にアップグレード",
+      "downgrade_to": "{{plan}}にダウングレード",
+      "when_checkout_title": "お支払い手続き後すぐに開始",
+      "when_checkout_desc": "Stripeでお支払い情報を入力します。支払いが完了すると、新しいプランがすぐに有効になります。",
+      "when_today_title": "今日から開始",
+      "when_period_end_title": "現在の期間が終了する{{date}}に開始",
+      "when_period_end_title_unknown": "現在の期間の終了時に開始",
+      "new_plan": "新しいプラン",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
+      "confirm_title_cancel": "Freeに移行",
+      "confirm_title_upgrade": "{{plan}}にアップグレード",
+      "confirm_title_downgrade": "{{plan}}に切り替え",
+      "confirm_subtitle": "変更内容を確認してから確定してください。",
+      "you_gain": "{{plan}}で利用できる機能",
+      "you_lose": "{{plan}}から失われる機能",
+      "show_less": "表示を減らす",
       "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "and_more_other": "他{{count}}件",
+      "what_changes_free": "Freeで変わること",
+      "nothing_deleted": "何も削除されません。いつでも再びアップグレードすれば、すべて元に戻ります。",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "{{plan}}プラン",
+      "change_vs_now": "現在との差額",
+      "percent_off": "{{pct}}%オフ",
+      "amount_off": "{{amount}}オフ",
+      "after_change": "変更後",
+      "per_year": "/年",
+      "per_month_long": "/月",
+      "before_discount": "割引前",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
+        "members_admins": "メンバーと管理者は無制限",
+        "members_unlimited": "メンバー無制限",
         "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
+        "members_up_to_other": "メンバー{{formatted}}人まで",
         "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "admin_chip_other": "管理者シート{{formatted}}席",
+        "credits_month": "毎月{{formatted}} AIクレジット",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AIとコース翻訳",
+          "payments": "プラットフォーム手数料0%の決済",
+          "drip": "ドリップ配信と割引コード",
+          "communities": "コミュニティとポッドキャスト",
+          "app": "iOS・Androidアプリ",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "独自ドメイン",
+          "cert_paths": "修了証と学習パス",
+          "plays": "連続記録とバッジ付きのPlay",
+          "api": "API、MCP、Webhook",
+          "support": "優先サポート"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "企業向け販売（B2Bシート）",
+          "training": "必須研修とマネージャー向けレポート",
+          "live": "録画付きライブセッション",
+          "identity": "SSO、SCIM、LTI、SCORM",
+          "audit": "監査ログ"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "複数のハブと組織",
+          "one_app": "全ハブ共通のモバイルアプリ1つ",
+          "console": "全ハブを管理する1つのコンソール",
+          "dedicated": "専用環境またはセルフホスト",
+          "sla": "SLAと担当アカウントマネージャー"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "まずは気軽に基本機能をお試し。",
+        "standard": "コースを販売し、コミュニティを育てる。",
+        "pro": "独自ブランドのアカデミーを運営。",
+        "business": "企業やチームを研修。",
+        "enterprise": "すべてのスクールを一か所で運営。"
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "指導と販売",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "ブランディングと連携",
+        "g_teams": "チーム、レポート、コンプライアンス",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "メンバー無制限",
+        "admin_seats": "管理者シート",
+        "ai_credits": "月間AIクレジット",
+        "courses": "コース数無制限",
+        "payments": "プラットフォーム手数料0%の決済",
+        "discounts": "割引コード",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "企業向け販売（B2Bシート）",
+        "drip": "ドリップ配信",
+        "import": "他のLMSからのインポート",
+        "paths": "学習パス",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "連続記録とバッジ付きのPlay",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "録画付きライブセッション",
+        "communities": "コミュニティとポッドキャスト",
+        "messaging": "メッセージとAIエージェント",
+        "mobile_app": "学習者向けiOS・Androidアプリ",
+        "atlas": "Atlas AI（チャット、コースビルダー、エディター）",
+        "ai_builder": "AIクイズ・課題・シナリオビルダー",
+        "captions": "あらゆる言語のAI字幕",
+        "translation": "コース翻訳とローカライズSEO",
+        "scheduled_agents": "Atlasエージェントのスケジュール実行",
+        "domain": "独自ドメイン",
+        "api": "APIとMCP",
+        "webhooks": "WebhookとZapier",
+        "emails": "ブランド仕様のシステムメール",
+        "hubs": "複数のハブと組織",
+        "one_app": "全ハブ共通のモバイルアプリ1つ",
+        "console": "全ハブを管理する1つのコンソール",
+        "two_factor": "2要素認証",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "高度な分析とエクスポート",
+        "training": "必須研修とコンプライアンスのダッシュボード",
+        "manager_reports": "マネージャー向けレポートと組織図のインポート",
+        "roles": "カスタムロール",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
-        "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
+        "scim": "SCIMユーザープロビジョニング",
+        "lti": "LTI 1.3（Canvas、Moodle、Blackboardなど）",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
+        "audit": "監査ログ",
+        "history": "分析の履歴",
         "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "history_years_other": "{{count}}年",
+        "self_hosted": "セルフホストのオプション",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "優先サポートと導入ミーティング",
+        "support_sla": "SLAと担当アカウントマネージャー"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "サブスクリプションを紐付けできませんでした。1分ほどしてからもう一度お試しください。",
+      "create_failed": "組織を作成できませんでした。別の名前をお試しください。",
+      "title": "LearnHouseの設定を完了",
+      "signin_body": "AWSサブスクリプションの準備ができました。サインインするかLearnHouseアカウントを作成してから、支払い対象の組織を選んでください。",
+      "sign_in": "サインイン",
+      "create_account": "アカウントを作成",
+      "done_title": "設定が完了しました",
+      "done_body": "{{org}}は{{plan}}プランをご利用中で、AWS Marketplace経由で請求されます。",
+      "your_plan": "有料",
+      "open_org": "{{org}}を開く",
+      "none_title": "設定するAWSサブスクリプションがありません",
+      "unavailable": "現在AWS Marketplaceを利用できません。1分ほどしてからもう一度お試しください。",
+      "none_body": "AWS MarketplaceのサブスクリプションページからLearnHouseを開くと（「Set up your account」）、ここに戻ります。リンクは24時間有効です。",
+      "help": "お困りですか？{{email}}までご連絡ください。",
+      "pick_title": "組織を選択",
+      "pick_body_plan": "AWSサブスクリプション（末尾が{{hint}}のアカウント）は{{plan}}プランの支払いに使われます。適用する組織を選んでください。",
+      "pick_body_pending": "AWSがサブスクリプションを確認中です（末尾が{{hint}}のアカウント）。通常は1分ほどで完了します。少し待ってから組織を選んでください。",
+      "use_org": "この組織を使う",
+      "or_create": "または新しい組織を作成",
+      "create": "組織名を入力",
+      "name_placeholder": "Acme Academy",
+      "create_button": "作成",
+      "err_invalid": "このAWSリンクは有効期限が切れています。AWS Marketplaceのサブスクリプションページから、もう一度LearnHouseを開いてください。",
+      "err_missing": "このページを利用するには、AWS Marketplaceからのリンクが必要です。"
     }
   },
   "hub_new": {
@@ -20251,7 +20714,10 @@
         "name": "名前",
         "name_placeholder": "Enterprise更新",
         "poc_ending": "7日以内にPOC終了",
-        "inactive": "30日以上非アクティブ"
+        "inactive": "30日以上非アクティブ",
+        "favorites": "お気に入り",
+        "b2b": "B2B",
+        "personal": "個人用メール"
       },
       "filters": {
         "plan": "プラン",
@@ -20271,7 +20737,12 @@
         "created": "作成日",
         "email_domain": "メールドメイン",
         "has_payments": "決済が有効",
-        "ai_credits_left": "AIクレジット残高の上限"
+        "ai_credits_left": "AIクレジット残高の上限",
+        "email_type": "メールの種類",
+        "active_within": "アクティブ期間",
+        "has_owner": "アカウントオーナーあり",
+        "followed_by_me": "自分がフォロー中",
+        "has_logo": "ロゴあり"
       },
       "sort": {
         "created_desc": "新しい順",
@@ -20316,9 +20787,21 @@
         "removed_one": "{{count}}件の組織から{{tag}}を削除しました",
         "removed_other": "{{count}}件の組織から{{tag}}を削除しました",
         "failed_one": "{{count}}件の組織を更新できませんでした",
-        "failed_other": "{{count}}件の組織を更新できませんでした"
+        "failed_other": "{{count}}件の組織を更新できませんでした",
+        "copy_emails": "メールアドレスをコピー",
+        "no_emails": "選択した組織にはメールアドレスがありません",
+        "emails_copied_other": "{{count}}件のメールアドレスをコピーしました"
       },
-      "untitled": "無題の組織 #{{id}}"
+      "untitled": "無題の組織 #{{id}}",
+      "email_type": {
+        "business": "企業（B2B）",
+        "personal": "個人（Gmail、Yahooなど）",
+        "education": "学校・大学",
+        "none": "メールなし"
+      },
+      "filter_domain": "{{domain}}のメールを持つ組織を表示",
+      "per_page": "1ページに{{n}}件",
+      "per_page_label": "1ページあたりの組織数"
     },
     "org": {
       "sections": "組織のセクション",
@@ -20588,7 +21071,8 @@
         "kind_platform": "プラットフォームチーム",
         "kind_org": "組織内",
         "empty_title": "この範囲には何もありません",
-        "empty_desc": "別の日付範囲を試すか、表示する種類を増やしてください。"
+        "empty_desc": "別の日付範囲を試すか、表示する種類を増やしてください。",
+        "search": "タイムラインを検索…"
       },
       "email": {
         "cta": "管理者にメール",
@@ -20931,7 +21415,11 @@
         "test_org_score": "スパムスコア（旧計算式）",
         "looks_fake_signup": "スパムサインアップの可能性が高い（使い捨ての管理者、または個人用メール＋テスト風の名前）",
         "spam_score": "スパムスコア（0-100）",
-        "spam_score_level": "スパムスコアのレベル"
+        "spam_score_level": "スパムスコアのレベル",
+        "admin_email_work_domain": "管理者が勤務先のメールを使用",
+        "paying_customer": "有料顧客",
+        "on_free_trial": "カード不要トライアル中",
+        "had_plan_change": "プラン変更の履歴あり"
       },
       "actions": {
         "add_tag": "タグを追加",
@@ -20948,7 +21436,8 @@
         "follow_org": "組織をフォロー",
         "assign_account_owner": "アカウントオーナーを割り当て",
         "schedule_org_deletion": "削除を予約（ガード付き）",
-        "create_task": "タスクを作成"
+        "create_task": "タスクを作成",
+        "purge_lazy_org": "放置された組織とそのユーザーを今すぐ削除"
       },
       "params": {
         "tag": "タグ",
@@ -20989,7 +21478,7 @@
         "lost": "失注",
         "won": "成約",
         "personal": "Personal",
-        "personal-family": "Personal family",
+        "personal-family": "個人の家族",
         "round_robin": "ラウンドロビン",
         "least_loaded": "負荷が最小の人",
         "important": "重要なもののみ",
@@ -21125,7 +21614,9 @@
         "days_since_admin_last_login": "いずれかの管理者が最後にサインインしてからの日数です。サインアップ後に再度サインインした管理者がいない場合は、最新の管理者アカウントまたは組織の作成日のうち、遅い方から数えます。",
         "spam_score": "組織がスパム、偽、または未使用のサインアップである可能性です。高いほど可能性が高くなります。スパムシグナルで加点され、実際の利用（有料プラン、支払い、公開済みコース、カスタムドメイン、メンバー、最近のアクティビティ）で減点されます。50未満が低、50-79が中、80+が高です。",
         "spam_score_level": "低：スパムスコア50未満。中：50-79。高：80以上。"
-      }
+      },
+      "run_in_progress": "この実行はバックグラウンドで継続中です。完了すると結果がここに表示されます。",
+      "results_capped_n": "実行ごとに保持されるのは最初の{{max}}件の結果のみです。"
     },
     "team": {
       "title": "チーム",
@@ -21355,7 +21846,8 @@
       "share_with_team": "チームと共有",
       "save_failed": "ビューを保存できませんでした。",
       "delete_failed": "ビューを削除できませんでした。",
-      "this_browser": "このブラウザー"
+      "this_browser": "このブラウザー",
+      "find_filter": "フィルターを検索…"
     },
     "audit": {
       "title": "アクティビティ",
@@ -22849,6 +23341,199 @@
       },
       "expires_in_one": "あと{{count}}日で期限切れ",
       "expires_in_other": "あと{{count}}日で期限切れ"
+    },
+    "favorites": {
+      "add_named": "{{name}}をお気に入りに追加",
+      "remove_named": "{{name}}をお気に入りから削除",
+      "title": "お気に入り",
+      "only": "自分のお気に入り",
+      "add": "お気に入りに追加",
+      "remove": "お気に入りから削除"
+    },
+    "people": {
+      "actions_for": "{{name}}の操作",
+      "open_profile": "プロフィールを開く",
+      "copy_email": "メールアドレスをコピー",
+      "write_email": "メールを送信",
+      "change_role": "ロールを変更",
+      "remove_from_org": "組織から削除",
+      "remove": "削除",
+      "remove_one_title": "{{name}}を{{org}}から削除しますか？",
+      "remove_many_title_other": "{{count}}人を{{org}}から削除しますか？",
+      "remove_desc": "対象者はすぐにこの組織にアクセスできなくなります。アカウントや他の組織には影響せず、再度招待できます。",
+      "removed_other": "{{count}}人を削除しました",
+      "remove_failed": "削除できませんでした",
+      "reason": "理由",
+      "reason_placeholder": "アクティビティログに記録されます",
+      "custom_role": "カスタム",
+      "role_title": "{{name}}のロールを変更",
+      "role_desc": "すぐに適用されます。組織には常に1人以上の管理者が残ります。",
+      "role_limited": "一部のロールを付与するには、完全ななりすまし権限が必要です。",
+      "role_saved": "{{name}}のロールは{{role}}になりました",
+      "role_failed": "ロールを変更できませんでした",
+      "invite": "ユーザーを招待",
+      "invite_title": "{{org}}にユーザーを招待",
+      "invite_desc": "各アドレスに招待メールが届きます。プランのメンバー数上限が適用されます。",
+      "invite_send": "招待を送信",
+      "invite_failed": "招待を送信できませんでした",
+      "emails": "メールアドレス",
+      "emails_hint": "カンマか改行で区切ってください",
+      "message": "メッセージ",
+      "invited_other": "{{count}}件の招待を送信しました",
+      "not_invited_other": "{{count}}件のアドレスは招待されませんでした。",
+      "invite_status": {
+        "email_failed": "メールを送信できませんでした。",
+        "invalid_email": "アドレスが無効です。",
+        "already_member": "すでにメンバーです。"
+      },
+      "email_verified": "メール確認済み",
+      "signed_in": "サインイン済み",
+      "not_signed_in_for": "未サインイン期間",
+      "last_login": "最終サインイン",
+      "sort": {
+        "last_login_desc": "最終サインイン",
+        "joined_desc": "新しいメンバー順",
+        "joined_asc": "古いメンバー順",
+        "username_asc": "ユーザー名 A〜Z",
+        "role_asc": "ロール"
+      },
+      "never": "なし",
+      "stand_in": "サポート",
+      "stand_in_hint": "この組織でスタッフが代理操作に使うアカウント"
+    },
+    "feature_grants": {
+      "revoke": "削除",
+      "title": "プラン外の機能",
+      "desc": "プランを変えずに、この組織で個別の機能を利用できるようにします。付与は削除するか終了するまでプラン変更後も継続し、すべての変更が記録されます。",
+      "readonly": "この組織でプランに加えて利用できる機能です。変更するにはプランの権限が必要です。",
+      "saas_only": "機能の付与はLearnHouse Cloudでのみ利用できます。",
+      "legacy_config": "この組織は旧形式の構成を使用しているため、機能を付与できません。先に構成を移行してください。",
+      "filter_outside": "プラン外",
+      "filter_granted": "付与済み（{{count}}）",
+      "filter_all": "すべて",
+      "none_granted": "プラン外で付与された機能はありません。",
+      "status_granted": "付与済み",
+      "status_expired": "付与終了",
+      "plan_needed": "{{plan}}プラン",
+      "off_by_org": "組織がオフにしています",
+      "off_by_platform": "スタッフの切り替えでオフ",
+      "until": "{{date}}まで",
+      "ended_on": "{{date}}に終了",
+      "no_end": "終了日なし",
+      "by": "{{date}}に{{name}}が付与",
+      "grant": "付与",
+      "regrant": "再付与",
+      "edit": "編集",
+      "save": "保存",
+      "grant_title": "{{feature}}を付与",
+      "edit_title": "{{feature}}の付与を編集",
+      "revoke_title": "{{feature}}を削除しますか？",
+      "grant_desc": "{{name}}は{{plan}}プランで{{feature}}を利用できるようになります。プランと料金は変わりません。",
+      "grant_in_plan": "{{plan}}プランにはすでに{{feature}}が含まれています。付与すると、後でプランが下がっても{{name}}はこの機能を維持できます。",
+      "revoke_desc": "プランに含まれないため、{{name}}はすぐに{{feature}}を利用できなくなります。データは保持されます。",
+      "revoke_in_plan": "{{name}}はプランにより{{feature}}を引き続き利用できますが、後でプランが下がると利用できなくなります。",
+      "until_label": "終了日（任意）",
+      "until_hint": "機能は終了日の終わりまで有効です。空欄にすると、削除するまで維持されます。",
+      "note_label": "メモ（任意）",
+      "note_placeholder": "理由（例: 商談、試験導入、パートナー）",
+      "bad_date": "未来の終了日を選んでください。",
+      "granted_toast": "{{feature}}を付与しました",
+      "updated": "{{feature}}の付与を更新しました",
+      "revoked_toast": "{{feature}}の付与を削除しました",
+      "failed": "付与を保存できませんでした（{{status}}）",
+      "features": {
+        "analytics": "分析",
+        "collaboration": "ライブ共同編集",
+        "contributions": "コースへの貢献",
+        "communities": "コミュニティ",
+        "peer_review": "ピアレビュー",
+        "drip": "ドリップ配信",
+        "payments": "決済",
+        "podcasts": "ポッドキャスト",
+        "seo": "SEO設定",
+        "usergroups": "ユーザーグループ",
+        "newsletter": "ニュースレター",
+        "api": "APIアクセス",
+        "webhooks": "Webhook",
+        "affiliates": "アフィリエイトプログラム",
+        "boards": "ボード",
+        "certifications": "修了証",
+        "paths": "学習パス",
+        "custom_domains": "独自ドメイン",
+        "playgrounds": "プレイグラウンド",
+        "roles": "カスタムロール",
+        "versioning": "バージョン履歴",
+        "analytics_advanced": "高度な分析",
+        "usergroups_advanced": "高度なユーザーグループ",
+        "crm": "CRM（HubSpot）",
+        "ai_captions": "AI字幕",
+        "live_sessions": "ライブセッション",
+        "audit_logs": "監査ログ",
+        "scorm": "SCORM",
+        "sso": "シングルサインオン（SSO）",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIMプロビジョニング",
+        "required_training": "必須研修",
+        "company_seats": "企業向けシート",
+        "scheduled_agents": "Atlasエージェントのスケジュール実行",
+        "crm_salesforce": "CRM（Salesforce）"
+      }
+    },
+    "org_tools": {
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "add_credits": "購入クレジットを追加",
+      "find_feature": "機能を検索…",
+      "enable_all_other": "無効な{{count}}件をすべてオンにする",
+      "search_notes": "メモを検索…",
+      "all_kinds": "すべてのメモ",
+      "copy_note": "メモをコピー",
+      "copy_summary": "概要をコピー",
+      "summary_copied": "概要をコピーしました",
+      "open_home": "ホームページを開く",
+      "open_sign_in": "サインインページを開く",
+      "copy_theme": "テーマをコピー",
+      "theme_copied": "テーマをJSONとしてコピーしました",
+      "jump_to": "セクションへ移動",
+      "download_json": "ダウンロード",
+      "used_tags": "使用中:",
+      "identifiers": "識別子",
+      "identifiers_desc": "サポートチケット、ログ、APIで使用します。",
+      "org_id": "組織ID",
+      "org_uuid": "UUID",
+      "address": "アドレス",
+      "open_course": "コースを開く",
+      "open_editor": "エディターで開く",
+      "course_saved": "コースを更新しました",
+      "course_sort": {
+        "created_desc": "新しい順",
+        "created_asc": "古い順",
+        "updated_desc": "最近更新した順",
+        "name_asc": "名前 A〜Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "公開する",
+          "title": "{{name}}を公開しますか？",
+          "desc": "コースを閲覧できる学習者は、カタログで見つけられるようになります。"
+        },
+        "published_off": {
+          "cta": "非公開にする",
+          "title": "{{name}}の公開を取り消しますか？",
+          "desc": "学習者にはコースが表示されなくなります。進捗は保持されます。"
+        },
+        "public_on": {
+          "cta": "一般公開する",
+          "title": "{{name}}を一般公開しますか？",
+          "desc": "コースを公開すると、リンクを知っている人は誰でも開けます。"
+        },
+        "public_off": {
+          "cta": "限定公開にする",
+          "title": "{{name}}を限定公開にしますか？",
+          "desc": "アクセス権のあるサインイン済みのユーザーのみがコースを開けます。"
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22865,7 +23550,8 @@
       "log_back_in": "再ログイン",
       "signing_out": "ログアウト中…",
       "report": "この問題を報告",
-      "contact_support": "サポートに問い合わせる"
+      "contact_support": "サポートに問い合わせる",
+      "go_back": "戻る"
     },
     "org_not_found": {
       "title": "組織を入力してください",
@@ -22873,6 +23559,16 @@
       "placeholder": "your-organization",
       "redirecting": "リダイレクトしています...",
       "help": "組織名がわかりませんか？管理者にお問い合わせください。"
+    },
+    "feedback": {
+      "title": "何が起きたか教えてください",
+      "subtitle": "報告は直接チームに届き、修正に役立てます。",
+      "question": "発生したとき、何をしていましたか？",
+      "send": "報告を送信"
+    },
+    "not_found_page": {
+      "title": "このページは存在しません",
+      "description": "リンクが壊れているか、ページが移動または削除された可能性があります。アドレスに入力ミスがないか確認するか、よく使うページから再開してください。"
     }
   },
   "modal": {
@@ -22880,7 +23576,8 @@
     "close_dialog": "ダイアログを閉じる"
   },
   "org": {
-    "inactive": "この組織は現在利用できません"
+    "inactive": "この組織は現在利用できません",
+    "inactive_description": "このワークスペースは無効化されています。誤りだと思われる場合は、組織のオーナーかサポートチームにお問い合わせください。"
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24346,7 +25043,72 @@
     "will_reply": "{{name}} が返信します",
     "writing": "入力中…",
     "you": "あなた",
-    "you_lower": "あなた"
+    "you_lower": "あなた",
+    "today": "今日",
+    "clear_options": {
+      "today": "今日",
+      "minutes_30": "30分",
+      "hour_1": "1時間",
+      "hours_4": "4時間",
+      "never": "解除しない"
+    },
+    "yesterday": "昨日",
+    "this_message": "このメッセージ",
+    "send_failed": "送信できませんでした",
+    "edit_failed": "編集できませんでした",
+    "delete_failed": "削除できませんでした",
+    "reminder_failed": "リマインダーを設定できませんでした",
+    "agent_no_answer": "エージェントは回答できませんでした。",
+    "close_named": "{{title}}を閉じる",
+    "someone_shared": "{{who}}が{{name}}を共有しました",
+    "unread_label_other": "{{title}}、未読{{count}}件",
+    "status_presets": {
+      "studying": "勉強中",
+      "lunch": "ランチ中",
+      "focusing": "集中中",
+      "sick": "病欠",
+      "vacation": "休暇中"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "自動",
+        "hint": "メッセージを開いている間はオンライン"
+      },
+      "away": {
+        "label": "離席中",
+        "hint": "離席中と表示されます"
+      },
+      "dnd": {
+        "label": "取り込み中",
+        "hint": "通知音やデスクトップ通知なし"
+      },
+      "invisible": {
+        "label": "非表示",
+        "hint": "全員にオフラインと表示されます"
+      }
+    },
+    "presence": {
+      "away": "離席中",
+      "dnd": "取り込み中",
+      "online": "オンライン",
+      "last_seen": "最終アクセス: {{when}}"
+    },
+    "email_modes": {
+      "all": "すべてのメッセージ",
+      "direct": "ダイレクトとメンション",
+      "off": "オフ"
+    },
+    "blocks": {
+      "quiz": "クイズ",
+      "flashcards": "フラッシュカード",
+      "steps": "ステップ",
+      "course": "コース",
+      "chart": "グラフ",
+      "mindmap": "マインドマップ",
+      "timeline": "タイムライン",
+      "exercise": "演習",
+      "reminder": "リマインダーを設定しました"
+    }
   },
   "oauth_approve": {
     "action": "やりたいこと",
@@ -24393,7 +25155,13 @@
     "signed_in_as": "{{user}} としてサインイン中",
     "the_org": "組織",
     "title": "{{client}} が LearnHouse への接続を求めています",
-    "unverified": "LearnHouse はこのアプリを確認していません。ご自身でこの接続を開始した場合にのみ続行してください。"
+    "unverified": "LearnHouse はこのアプリを確認していません。ご自身でこの接続を開始した場合にのみ続行してください。",
+    "pick_orgs": "組織",
+    "pick_orgs_hint": "1つ以上選んでください。アプリは選んだ組織でのみ動作します。",
+    "all_orgs": "すべての組織",
+    "all_orgs_body": "今後参加するものも含め、あなたが所属するすべての組織です。",
+    "limits_many": "アプリは選んだ組織であなたとして操作し、各組織でのあなたのロールの権限を超えることはありません。何かを削除する前には必ず確認します。",
+    "access_admin_only": "あなたが管理者の組織にのみ適用されます: {{orgs}}。"
   },
   "public_boards": {
     "empty_description": "ボードは、みんなで計画したりスケッチしたりリアルタイムで共同作業できる共有ホワイトボードです。公開ボードはここに表示されます。",
@@ -24547,7 +25315,26 @@
       "funnel": "{{shown}}人が表示 · {{answered}}人が回答",
       "step": "ステップ",
       "tab_overview": "概要",
-      "tab_steps": "ステップ分析"
+      "tab_steps": "ステップ分析",
+      "tab_loop": "Loop",
+      "loop": {
+        "empty_title": "Loopのランはまだありません",
+        "empty_desc": "学習者がLoopのランを終えると、どこまで進んだか、各レベルでの成績がわかります。",
+        "runs": "ラン数",
+        "avg_answered": "ランあたりの回答数",
+        "ai_accuracy": "AI問題の正解数",
+        "best_run": "1ランの最多正解数",
+        "best_streak": "最長連続正解",
+        "ai_answered": "回答されたAI問題",
+        "level": "レベル",
+        "level_n": "レベル{{level}}",
+        "level_accuracy": "1回目の正答",
+        "ended_here": "終了",
+        "level_funnel": "このレベルでは{{answered}}問中{{correct}}問正解",
+        "by_type": "問題タイプ別",
+        "answered_n_other": "{{count}}件の回答",
+        "batches_other": "{{count}}件のAIバッチ · 約{{credits}}クレジット"
+      }
     },
     "badge_rules": {
       "days": "日",
@@ -25167,7 +25954,21 @@
       "summary_timed_one": "{{count}}分チャレンジ",
       "summary_timed_other": "{{count}}分チャレンジ",
       "title": "ゲーム",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Loopモード",
+      "loop_per": "3問あたり",
+      "loop_desc": "最後のステップの後、学習者がランを終了するまでAIが新しい問題を作り続けます。これらはスコアに反映されます。",
+      "loop_focus": "テーマ",
+      "loop_focus_placeholder": "新しい問題では何を扱いますか？空欄にするとPlayの内容に沿います。",
+      "loop_start_level": "開始レベル",
+      "loop_level_hint": "3問連続で正解すると上がり、2回間違えると下がります。",
+      "loop_level_1": "1 · とても易しい",
+      "loop_level_2": "2 · 易しい",
+      "loop_level_3": "3 · 普通",
+      "loop_level_4": "4 · 難しい",
+      "loop_level_5": "5 · とても難しい",
+      "loop_max": "1ランあたりのAI問題の上限",
+      "summary_loop": "Loop"
     },
     "generate": {
       "add_steps_one": "{{count}}ステップを追加",
@@ -25562,7 +26363,33 @@
       "word_count_other": "{{count}} / {{min}}語",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "あなたの答え"
+      "your_answer": "あなたの答え",
+      "loop": {
+        "level": "レベル{{level}}/{{max}}",
+        "level_short": "Lv {{level}}",
+        "level_up": "レベルアップ！レベル{{level}}になりました",
+        "answered": "{{answered}}問中{{correct}}問正解",
+        "end_run": "ランを終了",
+        "writing": "新しい問題を作成中…",
+        "checking": "確認中…",
+        "check_failed": "回答を確認できませんでした。もう一度お試しください。",
+        "gate_title": "Loopモード",
+        "gate_desc": "ここからは、学習者がランを終了するまでAIが新しい問題を作り続けます。一度試して、学習者にどう表示されるか確認しましょう。",
+        "gate_try": "Loopの問題を試す",
+        "per_batch": "3問あたり",
+        "complete_title": "ラン完了",
+        "complete_desc": "今回のランの結果です。",
+        "correct": "正解",
+        "level_reached": "到達レベル",
+        "personal_best": "自己ベスト",
+        "new_best": "自己ベスト更新！",
+        "no_more": "今は新しい問題がありません。",
+        "needs_sign_in": "新しいAI問題を続けるには、サインインしてください。",
+        "sign_in": "サインイン",
+        "cover_endless": "エンドレス",
+        "cover_pace": "自分のペース",
+        "cover_xp": "1回答で10 XP"
+      }
     },
     "pools": {
       "add_selected_one": "選択した{{count}}個のステップを追加",
@@ -27468,11 +28295,11 @@
         "paste": "貼り付ける値",
         "token_hint": "トークン: 接続タブで発行し、プロバイダーがBearerトークンまたはシークレットを求める箇所に貼り付けてください。",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "SCIMコネクタのベースURL",
+          "unique_id": "ユーザーの一意の識別子",
+          "auth_mode": "認証モード",
+          "tenant_url": "テナントURL",
+          "matching": "照合属性"
         },
         "okta": {
           "name": "Okta",
@@ -27811,7 +28638,9 @@
       "subscribe_success": "ご購読ありがとうございます。",
       "view": "表示",
       "placeholder_newsletter_form": "登録はフォームメッセージに保存されます。代わりにニュースレターに送るには、コンテンツタブでニュースレターを選択してください。",
-      "sign_in": "サインイン"
+      "sign_in": "サインイン",
+      "email": "メールアドレス",
+      "send": "送信"
     },
     "review": {
       "atlas_changed": "Atlasがこの下書きを編集しました（{{count}}件の変更）",
@@ -32510,5 +33339,32 @@
       "voided": "無効化済み",
       "load_more": "さらに読み込む"
     }
+  },
+  "rich_text": {
+    "code": "コード",
+    "link": "リンク",
+    "math": "数式（LaTeX）"
+  },
+  "emoji_picker": {
+    "title": "絵文字",
+    "search": "絵文字を検索",
+    "none": "絵文字が見つかりません",
+    "tone": "肌の色",
+    "remove": "絵文字を削除",
+    "recent": "最近使用",
+    "people": "顔と人物",
+    "nature": "自然",
+    "foods": "食べ物",
+    "activity": "アクティビティ",
+    "places": "旅行",
+    "objects": "物",
+    "symbols": "記号",
+    "flags": "旗"
+  },
+  "file_validation": {
+    "none": "ファイルが選択されていません",
+    "svg": "セキュリティ上の理由により、SVGファイルは使用できません",
+    "type": "無効なファイル形式です: {{type}}。使用できる形式: {{allowed}}",
+    "size": "ファイルが大きすぎます（{{size}} MB）。上限: {{max}} MB"
   }
 }

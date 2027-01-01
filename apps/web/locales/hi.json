@@ -510,7 +510,14 @@
       "community": "आपको यह समुदाय देखने की अनुमति नहीं है।",
       "discussion": "आपको यह चर्चा देखने की अनुमति नहीं है।",
       "podcast": "आपको यह पॉडकास्ट देखने की अनुमति नहीं है।"
-    }
+    },
+    "modified_build": "संशोधित",
+    "more_actions": "और कार्रवाइयाँ",
+    "resize_panel": "पैनल का आकार बदलें",
+    "swedish": "स्वीडिश",
+    "danish": "डेनिश",
+    "finnish": "फ़िनिश",
+    "catalan": "कैटलन"
   },
   "banner": {
     "viewing_as_guest": "आप {{name}} को अतिथि के रूप में देख रहे हैं।",
@@ -695,7 +702,8 @@
       "invite_required": "इस संगठन से जुड़ने के लिए आपको आमंत्रण चाहिए।",
       "invite_email_mismatch": "यह आमंत्रण किसी दूसरे ईमेल पते पर भेजा गया था। इसे स्वीकार करने के लिए उसी पते से साइन इन करें।",
       "invite_email_mismatch_hint": "यह आमंत्रण {{email}} पर भेजा गया था। इसे स्वीकार करने के लिए उसी Google खाते से साइन इन करें।",
-      "invite_verify_email": "पहले अपना ईमेल पता सत्यापित करें, फिर यह आमंत्रण दोबारा खोलें।"
+      "invite_verify_email": "पहले अपना ईमेल पता सत्यापित करें, फिर यह आमंत्रण दोबारा खोलें।",
+      "invite_set_password": "इस खाते का पासवर्ड किसी संगठन ने चुना था। \"पासवर्ड भूल गए\" से अपना पासवर्ड चुनें, फिर यह आमंत्रण दोबारा खोलें।"
     },
     "sso_errors": {
       "access_denied": "एक्सेस अस्वीकार कर दिया गया। हो सकता है आपने लॉगिन अनुरोध अस्वीकार कर दिया हो या आपके पास इस एप्लिकेशन को एक्सेस करने की अनुमति न हो।",
@@ -842,7 +850,10 @@
     "set_new_password": "नया पासवर्ड सेट करें",
     "invited_by_email_cta": "ईमेल से आमंत्रण मिला? उसी पते से साइन अप करें",
     "use_invite_code_instead": "इसके बजाय आमंत्रण कोड है?",
-    "password_reset_done": "आपका पासवर्ड बदल दिया गया है।"
+    "password_reset_done": "आपका पासवर्ड बदल दिया गया है।",
+    "too_many_requests": "बहुत ज़्यादा अनुरोध। कृपया फिर से कोशिश करने से पहले थोड़ा रुकें।",
+    "magic_link_sent": "अगर यह खाता मौजूद है, तो लॉगिन लिंक भेजा जा रहा है।",
+    "server_unreachable": "सर्वर से संपर्क नहीं हो सका। कृपया फिर से कोशिश करें।"
   },
   "validation": {
     "required": "आवश्यक",
@@ -1277,7 +1288,10 @@
         "chip_marketing": "मार्केटिंग",
         "chip_language": "भाषा",
         "chip_business": "बिज़नेस",
-        "chip_design": "डिज़ाइन"
+        "chip_design": "डिज़ाइन",
+        "new_chapter": "नया अध्याय",
+        "activity_number": "गतिविधि {{number}}",
+        "new_activity": "नई गतिविधि"
       },
       "generated_image_failed": "तैयार की गई छवि लोड नहीं हो सकी"
     },
@@ -1349,7 +1363,12 @@
         "own_window": "यह गतिविधि अपनी अलग विंडो में खुलती है।",
         "open": "गतिविधि खोलें"
       }
-    }
+    },
+    "leave_course_title": "यह कोर्स छोड़ें?",
+    "leave_course_confirm": "इस कोर्स में आपकी सारी प्रगति हटा दी जाएगी। यह कार्रवाई पूर्ववत नहीं की जा सकती।",
+    "quit_all_courses_error": "कुछ कोर्स छोड़े नहीं जा सके। जो अभी भी आपकी सूची में हैं, वे हटाए नहीं गए। कृपया फिर से कोशिश करें।",
+    "contributor_application_message": "मैं इस कोर्स में योगदान देना चाहता/चाहती हूँ।",
+    "share_text": "यह कोर्स देखें: {{name}}"
   },
   "communities": {
     "title": "समुदाय",
@@ -1710,7 +1729,8 @@
         "length_description": "पोस्ट और जवाब उचित लंबाई में रखें।",
         "rate_limits_description": "अचानक आई बाढ़ को धीमा करें और पुराने थ्रेड अपने-आप बंद करें।",
         "remove_word": "{{word}} हटाएँ",
-        "restrictions_description": "चुनें कि सदस्य क्या पोस्ट कर सकते हैं।"
+        "restrictions_description": "चुनें कि सदस्य क्या पोस्ट कर सकते हैं।",
+        "public_limits_hint": "सार्वजनिक समुदाय के लिए, खाते की न्यूनतम आयु और रोज़ाना पोस्ट की सीमा तय करने पर विचार करें।"
       },
       "no_description": "अभी कोई विवरण नहीं",
       "search_placeholder": "कम्युनिटी खोजें…",
@@ -1818,7 +1838,11 @@
       "threads_one": "{{count}} थ्रेड",
       "threads_other": "{{count}} थ्रेड",
       "newer_discussions": "नई चर्चाएँ"
-    }
+    },
+    "vote_failed": "आपका वोट सहेजा नहीं गया। कृपया फिर से कोशिश करें।",
+    "reaction_failed": "इस चर्चा पर प्रतिक्रिया नहीं दी जा सकी।",
+    "reaction_names_more_one": "{{names}} और {{count}} और",
+    "reaction_names_more_other": "{{names}} और {{count}} और"
   },
   "boards": {
     "boards": "बोर्ड",
@@ -3732,7 +3756,17 @@
       "custom_unavailable": "कस्टम गतिविधि (प्रीव्यू उपलब्ध नहीं)",
       "unavailable": "इस गतिविधि प्रकार के लिए प्रीव्यू उपलब्ध नहीं है",
       "could_not_load": "गतिविधि लोड नहीं हो सकी",
-      "none": "कोई प्रीव्यू उपलब्ध नहीं है"
+      "none": "कोई प्रीव्यू उपलब्ध नहीं है",
+      "open_page": "पेज खोलें",
+      "open_to_see": "{{type}} गतिविधियों का यहाँ पूर्वावलोकन नहीं है। इसे देखने के लिए पेज खोलें।",
+      "tasks_one": "{{count}} कार्य",
+      "tasks_other": "{{count}} कार्य",
+      "points_one": "{{count}} अंक",
+      "points_other": "{{count}} अंक",
+      "panel": "{{name}} का पूर्वावलोकन",
+      "reload": "फिर से लोड करें",
+      "live_replay": "लाइव सत्र का रीप्ले (देखने के लिए खोलें)",
+      "live_session": "लाइव सत्र (समय-सारणी देखने के लिए खोलें)"
     },
     "embed_activity": {
       "invalid_url": "मान्य http:// या https:// URL दर्ज करें",
@@ -4442,7 +4476,8 @@
       "saved": "थंबनेल सेव हो गया",
       "removed": "थंबनेल हटा दिया गया",
       "failed": "थंबनेल सेव नहीं हो सका"
-    }
+    },
+    "share_text": "यह गतिविधि देखें: {{name}}"
   },
   "embed": {
     "not_supported_title": "यह गतिविधि समर्थित नहीं है",
@@ -4539,7 +4574,10 @@
     "tasks_count_other": "{{count}} कार्य",
     "ai_graded_badge": "AI से ग्रेड किया गया",
     "ai_graded_hint": "आपके शिक्षक के AI सहायक ने उनके निर्देशों के आधार पर इस काम को ग्रेड किया है।",
-    "not_available": "यह असाइनमेंट उपलब्ध नहीं है।"
+    "not_available": "यह असाइनमेंट उपलब्ध नहीं है।",
+    "ai_grading_now": "आपका काम अभी जाँचा जा रहा है",
+    "ai_grading_now_body": "आपका स्कोर और फ़ीडबैक कुछ ही सेकंड में यहाँ दिखेगा। आप चाहें तो जा भी सकते हैं: हम आपको बता देंगे।",
+    "task_number": "कार्य {{number}}"
   },
   "certificate": {
     "certificate": "प्रमाणपत्र",
@@ -5402,7 +5440,8 @@
           "not_enabled": "चालू नहीं है",
           "not_enabled_hint": "साइन इन करते समय अपने ऑथेंटिकेटर ऐप का एकमुश्त कोड भी ज़रूरी करके अपने खाते को सुरक्षित रखें।",
           "enable": "चालू करें"
-        }
+        },
+        "update_failed": "पासवर्ड अपडेट नहीं हो सका। कृपया फिर से कोशिश करें।"
       }
     },
     "sign_out": "साइन आउट",
@@ -5482,7 +5521,8 @@
       "sections": "प्रोफ़ाइल सेक्शन",
       "share": "साझा करें",
       "view_profile": "प्रोफ़ाइल देखें",
-      "your_learning": "आपकी पढ़ाई"
+      "your_learning": "आपकी पढ़ाई",
+      "load_error": "यह प्रोफ़ाइल लोड नहीं हो सकी। हो सकता है उपयोगकर्ता मौजूद न हो, या आपको इसे देखने की अनुमति न हो।"
     }
   },
   "roles": {
@@ -5552,7 +5592,16 @@
       "resize_sidebar": "साइडबार का आकार बदलें",
       "open_account_menu": "खाता मेनू खोलें",
       "trial_caption_one": "{{plan}} ट्रायल · {{count}} दिन बाकी",
-      "trial_caption_other": "{{plan}} ट्रायल · {{count}} दिन बाकी"
+      "trial_caption_other": "{{plan}} ट्रायल · {{count}} दिन बाकी",
+      "section_create": "बनाएँ",
+      "section_grow": "बढ़ाएँ",
+      "add_to_section": "{{name}} में जोड़ें",
+      "favorites": "पसंदीदा",
+      "favorites_error": "आपके पसंदीदा सहेजे नहीं जा सके। फिर से कोशिश करें।",
+      "add_favorite": "{{name}} को पसंदीदा में जोड़ें",
+      "remove_favorite": "{{name}} को पसंदीदा से हटाएँ",
+      "show_items": "{{name}} के आइटम दिखाएँ",
+      "hide_items": "{{name}} के आइटम छिपाएँ"
     },
     "home": {
       "cards": {
@@ -5875,7 +5924,7 @@
             "subtitle": "कस्टमाइज़ करें कि सोशल मीडिया (Facebook, LinkedIn, आदि) पर साझा करते समय आपका कोर्स कैसा दिखाई देता है"
           },
           "twitter": {
-            "title": "Twitter Card",
+            "title": "Twitter कार्ड",
             "subtitle": "कस्टमाइज़ करें कि Twitter/X पर साझा करते समय आपका कोर्स कैसा दिखाई देता है"
           },
           "robots": {
@@ -6180,7 +6229,8 @@
             "saving": "मॉडरेशन सेटिंग्स सहेजी जा रही हैं...",
             "save_success": "मॉडरेशन सेटिंग्स सहेजी गईं",
             "save_error": "मॉडरेशन सेटिंग्स सहेजने में विफल"
-          }
+          },
+          "max_replies_per_day_label": "24 घंटों में प्रति व्यक्ति अधिकतम जवाब"
         },
         "access": {
           "title": "पहुंच सेटिंग्स",
@@ -6336,7 +6386,9 @@
           "unpublish_error": "कुछ गतिविधियाँ अप्रकाशित करने में विफल",
           "partial_error": "{{total}} में से {{failed}} गतिविधियाँ अपडेट करने में विफल",
           "publish_tooltip": "चुने हुए प्रकाशित करें",
-          "unpublish_tooltip": "चुने हुए अप्रकाशित करें"
+          "unpublish_tooltip": "चुने हुए अप्रकाशित करें",
+          "select_all": "सभी चुनें",
+          "deselect_all": "सभी का चयन हटाएँ"
         },
         "chapter_element": {
           "chapter_name_placeholder": "अध्याय का नाम",
@@ -6384,7 +6436,8 @@
             "file_too_large": "फ़ाइल अपलोड करने के लिए बहुत बड़ी है।",
             "upload_failed_http": "अपलोड विफल रहा (HTTP {{status}})",
             "added_to_atlas": "Atlas चैट में जोड़ा गया",
-            "create_error": "गतिविधि नहीं बनाई जा सकी"
+            "create_error": "गतिविधि नहीं बनाई जा सकी",
+            "delete_error": "गतिविधि हटाई नहीं जा सकी"
           },
           "versioning": {
             "version_history": "संस्करण इतिहास",
@@ -6533,6 +6586,46 @@
           "closes_days": "खुले रहने के दिन",
           "closes_after": "दिन, खुलने के बाद",
           "closes_hint": "सीमित समय वाली सामग्री के लिए, जैसे रीप्ले या लाइव-वीक बोनस।"
+        },
+        "summary": {
+          "now": "तुरंत खुलता है",
+          "start": "शुरू होने की तारीख पर खुलता है",
+          "delay_enroll_one": "उनके जुड़ने के {{count}} दिन बाद खुलता है",
+          "delay_enroll": "उनके जुड़ने के {{count}} दिन बाद खुलता है",
+          "delay_start_one": "शुरू होने की तारीख के {{count}} दिन बाद खुलता है",
+          "delay_start": "शुरू होने की तारीख के {{count}} दिन बाद खुलता है",
+          "date": "{{date}} को खुलता है",
+          "no_date": "तारीख चुनें",
+          "finish": "“{{name}}” पूरा करने पर खुलता है",
+          "after_previous": "और “{{name}}” पूरा होने के बाद",
+          "requires_one": "और {{count}} अन्य अध्याय पूरा होने के बाद",
+          "requires": "और {{count}} अन्य अध्याय पूरे होने के बाद",
+          "closes_one": "{{count}} दिन बाद बंद होता है",
+          "closes": "{{count}} दिन बाद बंद होता है"
+        },
+        "plan": {
+          "question": "अध्याय कब खुलें?",
+          "hint": "शिक्षार्थी हमेशा देख सकते हैं कि आगे क्या और कब आने वाला है।",
+          "all_title": "सब एक साथ",
+          "all_description": "हर अध्याय शुरू से खुला रहता है।",
+          "steady_title": "हर हफ़्ते एक",
+          "steady_description": "या कुछ दिनों के अंतर पर। रफ़्तार आप तय करें।",
+          "finish_title": "जैसे-जैसे वे पूरा करें",
+          "finish_description": "पिछला अध्याय पूरा होने पर अगला खुलता है।",
+          "each_title": "अध्याय दर अध्याय",
+          "each_description": "हर एक के लिए तारीख या देरी तय करें।",
+          "every": "नया अध्याय हर इतने समय पर खुलता है",
+          "first": "पहला अध्याय खुलता है",
+          "first_label": "पहला अध्याय कब खुले",
+          "course": "कोर्स खुलता है",
+          "on_join": "जब हर शिक्षार्थी जुड़े",
+          "on_date": "सभी के लिए एक ही दिन",
+          "also_wait": "साथ ही पिछला अध्याय पूरा होने का इंतज़ार करें",
+          "list_join": "आज जुड़ने वाले व्यक्ति के लिए",
+          "list_date": "कोर्स में सभी के लिए",
+          "after": "पिछले वाले के बाद",
+          "more": "और विकल्प",
+          "show_more": "{{count}} और"
         }
       },
       "ai_index": {
@@ -6624,7 +6717,10 @@
           "names_section": "अध्याय और गतिविधि के नाम",
           "outline_section": "अध्याय और गतिविधियाँ",
           "rename_failed": "नाम नहीं बदला जा सका: {{names}}",
-          "rename_hint": "रखने के लिए Enter, रद्द करने के लिए Esc"
+          "rename_hint": "रखने के लिए Enter, रद्द करने के लिए Esc",
+          "empty_chapter": "यहाँ अभी कुछ नहीं है",
+          "add_description": "विवरण जोड़ें",
+          "edit_description": "विवरण संपादित करें"
         },
         "access": {
           "group_count_one": "{{count}} समूह",
@@ -7222,7 +7318,8 @@
         "watermark_label": "\"Made with LearnHouse\" वॉटरमार्क",
         "watermark_desc": "अपने संगठन के पेजों पर LearnHouse ब्रांडिंग वॉटरमार्क दिखाएं",
         "watermark_free_plan": "फ्री प्लान पर वॉटरमार्क हमेशा दिखाया जाता है",
-        "watermark_opt_in": "आपके प्लान में छिपा रहता है। अपने संगठन के पेजों पर बैज दिखाने के लिए इसे चालू करें।"
+        "watermark_opt_in": "आपके प्लान में छिपा रहता है। अपने संगठन के पेजों पर बैज दिखाने के लिए इसे चालू करें।",
+        "watermark_community": "कम्युनिटी एडिशन पर वॉटरमार्क हमेशा दिखता है"
       },
       "images": {
         "title": "छवियां और पूर्वावलोकन",
@@ -8307,7 +8404,8 @@
           "roles_admin": "भूमिकाएं (एडमिन API)",
           "newsletter": "न्यूज़लेटर",
           "crm": "CRM इंटीग्रेशन",
-          "agent": "एआई एजेंट (Agent API)"
+          "agent": "एआई एजेंट (Agent API)",
+          "training": "अनिवार्य प्रशिक्षण"
         },
         "resource": "संसाधन",
         "perm_create": "बनाएं",
@@ -10655,7 +10753,8 @@
               "exact": "सटीक मिलान",
               "case_insensitive": "केस संवेदनहीन (अनुशंसित)",
               "contains": "उत्तर कहीं भी शामिल है",
-              "regex": "रेगुलर एक्सप्रेशन"
+              "regex": "रेगुलर एक्सप्रेशन",
+              "manual": "लिखित उत्तर, AI या शिक्षक द्वारा जाँचा गया"
             },
             "explanation_label": "स्पष्टीकरण (सही उत्तर पर दिखाया गया)",
             "explanation_placeholder": "वैकल्पिक: समझाएं क्यों उत्तर सही है",
@@ -10664,7 +10763,10 @@
             "accepted_answers_label": "स्वीकृत उत्तर",
             "no_answer": "कोई उत्तर नहीं भेजा गया",
             "correct": "सही",
-            "incorrect": "बिल्कुल नहीं, फिर कोशिश करें"
+            "incorrect": "बिल्कुल नहीं, फिर कोशिश करें",
+            "model_answer_label": "आदर्श उत्तर (अच्छे उत्तर में क्या-क्या हो)",
+            "model_answer_placeholder": "पूरे अंक वाला उत्तर क्या कहता है, वह लिखें। AI ग्रेडिंग उससे तुलना करती है।",
+            "model_answer": "आदर्श उत्तर"
           },
           "number_answer": {
             "prompt_label": "प्रश्न",
@@ -10776,7 +10878,10 @@
             "hidden_test": "छिपा टेस्ट (आपके काम को ग्रेड करते समय चलता है)",
             "no_test_cases": "कोई टेस्ट केस परिभाषित नहीं है",
             "hidden_from_students": "छात्रों से छिपा",
-            "visible_to_students": "छात्रों को दिखता है"
+            "visible_to_students": "छात्रों को दिखता है",
+            "test_number": "टेस्ट {{number}}",
+            "hidden_count_one": "{{count}} छिपा टेस्ट",
+            "hidden_count_other": "{{count}} छिपे टेस्ट"
           }
         },
         "generate_ai": "AI से कार्य जनरेट करें",
@@ -11461,6 +11566,10 @@
         "live_sessions": {
           "keywords": "लाइव सत्र क्लास वेबिनार मीटिंग वीडियो उपस्थिति रिकॉर्डिंग पोल लर्नहाउस मीट ज़ूम मीट टीम्स live sessions classes webinar meeting video attendance recordings polls learnhouse meet zoom meet teams",
           "description": "लाइव सत्र शेड्यूल करें, उपस्थिति ट्रैक करें और रिकॉर्डिंग प्रबंधित करें"
+        },
+        "integrations": {
+          "description": "Claude, Stripe, Zoom और अन्य टूल कनेक्ट करें",
+          "keywords": "connect, apps, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11579,7 +11688,10 @@
         "disconnect_message": "ऐप तुरंत साइन-आउट हो जाता है। वह बाद में फिर से कनेक्ट हो सकता है।",
         "disconnect_title": "{{app}} डिस्कनेक्ट करें?",
         "empty_hint": "ऐप्स यहाँ तब दिखेंगे जब कोई ऊपर दिए सर्वर URL से कोई ऐप जोड़ेगा।",
-        "how_to_description": "अपना AI ऐप चुनें और चरणों का पालन करें। कॉन्फ़िग फ़ाइलें कॉपी करने के लिए तैयार हैं।"
+        "how_to_description": "अपना AI ऐप चुनें और चरणों का पालन करें। कॉन्फ़िग फ़ाइलें कॉपी करने के लिए तैयार हैं।",
+        "disconnect_message_org": "ऐप की इस संगठन तक पहुँच तुरंत खत्म हो जाती है। यह बाद में फिर कनेक्ट हो सकता है।",
+        "disconnect_message_many": "ऐप की इस संगठन तक पहुँच तुरंत खत्म हो जाती है। यह आपके बाकी संगठनों से कनेक्टेड रहता है।",
+        "disconnect_everywhere": "मेरे सभी संगठनों से डिस्कनेक्ट करें"
       },
       "sso": {
         "rules_description": "कौन SSO इस्तेमाल कर सकता है और उनके पहले साइन-इन पर क्या होता है।",
@@ -12034,7 +12146,9 @@
         "disabled": "AI ऐप कनेक्शन बंद किए गए",
         "disconnected": "{{app}} डिस्कनेक्ट हो गया",
         "enabled": "AI ऐप कनेक्शन चालू किए गए",
-        "error": "कुछ गलत हो गया"
+        "error": "कुछ गलत हो गया",
+        "publish_on": "{{app}} अब बिना पूछे प्रकाशित कर सकता है",
+        "publish_off": "{{app}} फिर से प्रकाशित करने से पहले पूछेगा"
       },
       "toggle": "AI ऐप कनेक्शन की अनुमति दें",
       "toolsets_hint": "अगर कोई ऐप लोड होने वाले टूल की संख्या सीमित करता है, तो URL में ?toolsets=essentials (या authoring, admin) जोड़ें, या ?toolsets=courses,content जैसे समूह चुनें (और: teaching, advanced, paths, library, communities, playgrounds, boards, people, org)। खोज और पढ़ने वाले टूल हमेशा शामिल रहते हैं।",
@@ -12063,7 +12177,71 @@
           "चलाएँ: claude mcp add --transport http learnhouse {{url}}",
           "Claude Code के अंदर /mcp चलाएँ और साइन इन करने के लिए learnhouse चुनें।"
         ]
-      }
+      },
+      "also_covers": "{{orgs}} से भी कनेक्टेड",
+      "covers_future": "इसमें वे संगठन भी शामिल हैं जिनसे आप बाद में जुड़ेंगे",
+      "open_app": "{{app}} खोलें",
+      "add_to_app": "{{app}} में जोड़ें",
+      "needs_public_url": "{{app}} ऑनलाइन चलता है, इसलिए वह LearnHouse तक केवल सार्वजनिक https पते पर ही पहुँच सकता है। यह पता निजी है।",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Claude में Connectors खोलें, प्लस बटन दबाएँ और “Add custom connector” चुनें।",
+            "{{url}} पेस्ट करें और Continue, फिर Add दबाएँ।",
+            "Connect दबाएँ, LearnHouse में साइन इन करें और चुनें कि Claude क्या कर सकता है।"
+          ],
+          "note": "Claude के Team या Enterprise प्लान पर, पहले कोई ओनर Organization settings में कनेक्टर जोड़ता है। उसके बाद बाकी सब Connect दबाते हैं।"
+        },
+        "chatgpt": {
+          "steps": [
+            "वेब पर ChatGPT में Plugins खोलें, प्लस बटन दबाएँ और “Add custom MCP server” चुनें।",
+            "इसका नाम LearnHouse रखें, कनेक्शन पते के रूप में {{url}} पेस्ट करें और OAuth चुनें।",
+            "इसे प्लगइन के रूप में बनाएँ और इंस्टॉल करें, फिर LearnHouse में साइन इन करें।",
+            "किसी चैट में @ टाइप करें और LearnHouse चुनें।"
+          ],
+          "note": "कस्टम सर्वर आपके ChatGPT प्लान पर निर्भर करते हैं। वर्कस्पेस में, हो सकता है एडमिन को इन्हें अनुमति देनी पड़े।"
+        },
+        "claude_code": {
+          "steps": [
+            "अपने टर्मिनल में यह कमांड चलाएँ।",
+            "Claude Code में /mcp टाइप करें, learnhouse चुनें और साइन इन करें।"
+          ]
+        },
+        "codex": {
+          "steps": [
+            "अपने टर्मिनल में ये दो कमांड चलाएँ।",
+            "खुलने वाले पेज में LearnHouse में साइन इन करें।"
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "नीचे का बटन दबाएँ और Grok Build में पुष्टि करें, या इसे अपनी MCP फ़ाइल में जोड़ें।",
+            "खुलने वाले पेज में LearnHouse में साइन इन करें।"
+          ]
+        },
+        "other": {
+          "steps": [
+            "अपने ऐप में एक रिमोट MCP सर्वर जोड़ें। इसे अक्सर कनेक्टर कहा जाता है।",
+            "पते के रूप में {{url}} इस्तेमाल करें, HTTP पर।",
+            "खुलने वाले पेज में LearnHouse में साइन इन करें।"
+          ],
+          "name": "कोई और ऐप",
+          "note": "ऐप को OAuth साइन-इन वाले रिमोट MCP सर्वर सपोर्ट करने चाहिए।"
+        },
+        "vscode": {
+          "steps": [
+            "नीचे का बटन दबाएँ और VS Code में पुष्टि करें।",
+            "सर्वर शुरू करें और पूछे जाने पर LearnHouse में साइन इन करें।"
+          ],
+          "note": "या Command Palette से “MCP: Add Server” चलाएँ, HTTP चुनें और पता पेस्ट करें।"
+        }
+      },
+      "publish_toggle": "मुझसे पूछे बिना प्रकाशित करें",
+      "publishes_unasked": "बिना पूछे प्रकाशित करता है",
+      "publish_title": "{{app}} को बिना पूछे प्रकाशित करने दें?",
+      "publish_message": "इस संगठन में, यह हर बार आपसे पूछे बिना प्रकाशित कर सकता है, प्रकाशन हटा सकता है, कोर्स, लर्निंग पाथ और पॉडकास्ट को सार्वजनिक कर सकता है और लाइव कोर्स बदल सकता है। यह जो पेज और टिप्पणियाँ पढ़ता है, वे इसके काम को प्रभावित कर सकती हैं, इसलिए इसे केवल उसी ऐप के लिए चालू करें जिस पर आप नज़र रखते हैं।",
+      "publish_still_asks": "कुछ भी हटाने, लोग, भूमिकाएँ या संगठन की सेटिंग बदलने, ग्रेड अंतिम करने, या एम्बेड कोड और बाहरी फ़ाइलें जोड़ने से पहले यह फिर भी पूछता है।",
+      "publish_confirm": "चालू करें"
     },
     "atlas2": {
       "mention": {
@@ -13068,6 +13246,176 @@
         "assignment": "असाइनमेंट",
         "practice": "अभ्यास"
       }
+    },
+    "shared": "साझा किया गया",
+    "integrations": {
+      "agents": {
+        "turn_on": "चालू करें",
+        "title": "AI एजेंट",
+        "description": "Claude, ChatGPT और अन्य AI ऐप से अपने कोर्स पर काम करें। कनेक्ट करने का तरीका देखने के लिए अपना ऐप चुनें।",
+        "address": "AI ऐप के लिए आपका LearnHouse पता",
+        "address_error": "पता लोड नहीं हो सका। फिर से कोशिश करने के लिए पेज दोबारा लोड करें।",
+        "can_title": "एजेंट क्या कर सकता है",
+        "can_read": "आपके कोर्स, पाठ और प्रगति ढूँढना और पढ़ना",
+        "can_write": "पाठ लिखना, कोर्स बनाना और क्विज़ तैयार करना",
+        "can_admin": "सदस्य और सेटिंग्स मैनेज करना, अगर आप एडमिन पहुँच की अनुमति दें",
+        "role_note": "साइन इन करते समय पहुँच आप चुनते हैं। एजेंट को आपकी अपनी भूमिका से ज़्यादा पहुँच कभी नहीं मिलती।",
+        "none": "अभी कोई AI ऐप कनेक्ट नहीं है।",
+        "connected_one": "{{count}} कनेक्टेड ऐप",
+        "connected_other": "{{count}} कनेक्टेड ऐप",
+        "used": "{{when}} इस्तेमाल हुआ",
+        "never_used": "अभी तक इस्तेमाल नहीं हुआ"
+      },
+      "title": "इंटीग्रेशन",
+      "subtitle": "LearnHouse को उन टूल से जोड़ें जिन्हें आप पहले से इस्तेमाल करते हैं।",
+      "search": "इंटीग्रेशन खोजें",
+      "filter": {
+        "label": "दिखाएँ",
+        "all": "सभी",
+        "connected": "कनेक्टेड"
+      },
+      "states": {
+        "on": "कनेक्टेड",
+        "active_one": "{{count}} सक्रिय",
+        "active_other": "{{count}} सक्रिय",
+        "ready": "इस्तेमाल के लिए तैयार",
+        "off": "सेट अप नहीं है",
+        "attention": "ध्यान देने की ज़रूरत है",
+        "disabled": "बंद है",
+        "admin_only": "केवल एडमिन",
+        "error": "जाँच नहीं हो सकी"
+      },
+      "actions": {
+        "set_up": "सेट अप करें",
+        "manage": "मैनेज करें",
+        "open": "खोलें",
+        "see_plans": "प्लान देखें",
+        "import": "इम्पोर्ट करें",
+        "open_courses": "कोर्स खोलें",
+        "see_all": "सभी देखें"
+      },
+      "empty": {
+        "search_title": "“{{query}}” से कुछ मेल नहीं खाता",
+        "search_description": "कोई दूसरा नाम आज़माएँ। वेबहुक या API से आप ज़्यादातर अन्य टूल कनेक्ट कर सकते हैं।",
+        "connected_title": "अभी कुछ कनेक्ट नहीं है",
+        "connected_description": "आपके सेट अप किए इंटीग्रेशन यहाँ दिखेंगे।",
+        "show_all": "सभी दिखाएँ",
+        "agent_title": "AI एजेंट इस पेज के सबसे ऊपर हैं",
+        "agent_description": "कनेक्ट करने का तरीका देखने के लिए वहाँ अपना एजेंट चुनें।",
+        "agent_action": "AI एजेंट पर जाएँ"
+      },
+      "groups": {
+        "content": {
+          "title": "कोर्स और पाठ",
+          "description": "जो आपके पास पहले से है उसे यहाँ लाएँ, या पाठ के अंदर दिखाएँ।"
+        },
+        "sales": {
+          "title": "बिक्री और मार्केटिंग",
+          "description": "भुगतान पाएँ, और नज़र रखें कि कौन खरीदता और सीखता है।"
+        },
+        "live": {
+          "title": "लाइव कक्षाएँ",
+          "description": "अपने जाने-पहचाने वीडियो टूल में सत्र चलाएँ।"
+        },
+        "automation": {
+          "title": "ऑटोमेशन",
+          "description": "यहाँ होने वाली घटनाओं पर अन्य टूल को प्रतिक्रिया देने दें।"
+        },
+        "learning_systems": {
+          "title": "लर्निंग सिस्टम",
+          "description": "किसी अन्य लर्निंग प्लेटफ़ॉर्म के साथ काम करें।"
+        },
+        "sign_in": {
+          "title": "साइन-इन और लोग",
+          "description": "आपके संगठन के पहले से मौजूद खाते इस्तेमाल करें।"
+        },
+        "badges": {
+          "title": "बैज और प्रमाणपत्र",
+          "description": "शिक्षार्थियों को उनकी सीख का प्रमाण दें, जिसे वे LinkedIn पर साझा कर सकें।"
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "एम्बेड",
+          "description": "पाठ के अंदर वीडियो, डिज़ाइन, दस्तावेज़ और H5P गतिविधियाँ दिखाएँ।"
+        },
+        "lms_import": {
+          "name": "किसी अन्य प्लेटफ़ॉर्म से इम्पोर्ट करें",
+          "description": "Moodle, Canvas, Blackboard, Brightspace या Open edX से कोर्स लाएँ।"
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Articulate या iSpring जैसे ऑथरिंग टूल से बने पैकेज अपलोड करें।"
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "कोर्स बेचें और भुगतान अपने Stripe खाते में पाएँ।"
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "शिक्षार्थियों और उनकी प्रगति को अपने HubSpot कॉन्टैक्ट में भेजें।"
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "शिक्षार्थियों और उनकी प्रगति को Salesforce में भेजें।"
+        },
+        "website_tags": {
+          "name": "वेबसाइट टैग",
+          "description": "अपनी साइट पर एनालिटिक्स, विज्ञापन पिक्सेल या चैट विजेट जोड़ें।"
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "अपने सत्रों के लिए Meet लिंक और कैलेंडर इनवाइट बनाएँ।"
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "आपके तय किए हर सत्र के लिए एक Zoom मीटिंग बनाएँ।"
+        },
+        "meeting_links": {
+          "name": "अन्य वीडियो टूल",
+          "description": "Webex, BigBlueButton या किसी भी अन्य टूल का लिंक पेस्ट करें।"
+        },
+        "webhooks": {
+          "name": "वेबहुक",
+          "description": "जब कुछ हो, जैसे नया नामांकन, तो Zapier, Make, n8n या अपने ऐप को बताएँ।"
+        },
+        "api": {
+          "name": "API",
+          "description": "अपने कोड से अपना LearnHouse डेटा पढ़ें और बदलें।"
+        },
+        "atlas_tools": {
+          "name": "Atlas के लिए टूल",
+          "description": "Atlas को आपके दूसरे टूल उनके MCP सर्वर के ज़रिए इस्तेमाल करने दें।"
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "अपने कोर्स Moodle, Canvas या किसी अन्य LMS से खोलें, और ग्रेड वापस भेजें।"
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "लर्निंग रिकॉर्ड स्टोर के साथ सीखने के रिकॉर्ड साझा करें।"
+        },
+        "sso": {
+          "name": "सिंगल साइन-ऑन",
+          "description": "लोगों को Okta, Microsoft Entra, Google या किसी अन्य प्रोवाइडर से साइन इन करने दें।"
+        },
+        "scim": {
+          "name": "यूज़र प्रोविज़निंग (SCIM)",
+          "description": "अपनी कंपनी की डायरेक्टरी से सदस्य अपने आप जोड़ें और हटाएँ।"
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "किसी को प्रमाणपत्र मिलने पर Credly बैज दें।"
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "किसी को प्रमाणपत्र मिलने पर Accredible क्रेडेंशियल दें।"
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "बिना किसी और खाते के अपने बैज बनाएँ। शिक्षार्थी उन्हें साझा कर सकते हैं या किसी अन्य बैज साइट पर ले जा सकते हैं।"
+        }
+      }
     }
   },
   "editor": {
@@ -13860,7 +14208,16 @@
         "community_label": "कम्युनिटी",
         "menu_label": "वैयक्तिकृत करें"
       },
-      "your_groups": "आपके उपयोगकर्ता समूह"
+      "your_groups": "आपके उपयोगकर्ता समूह",
+      "summary": {
+        "everyone": "सभी",
+        "no_one": "कोई नहीं",
+        "except": "इन्हें छोड़कर सभी: {{rules}}",
+        "and": "और",
+        "or": "या",
+        "not": "नहीं ({{rules}})",
+        "between": "{{field}} {{from}} और {{to}} के बीच"
+      }
     },
     "templates": {
       "delete": "हटाएं",
@@ -14208,7 +14565,8 @@
     },
     "activity_switcher": {
       "scroll_left": "बाईं ओर स्क्रोल करें",
-      "scroll_right": "दाईं ओर स्क्रोल करें"
+      "scroll_right": "दाईं ओर स्क्रोल करें",
+      "confirm_unsaved": "आपके बदलाव सहेजे नहीं गए हैं। गतिविधि बदलने से पहले सहेजें?\n\nOK = सहेजें और बदलें\nरद्द करें = इसी गतिविधि पर रहें"
     },
     "file_upload": {
       "no_preview": "प्रीव्यू के लिए कोई फ़ाइल उपलब्ध नहीं है।"
@@ -14225,7 +14583,9 @@
       "tool_ContinueWriting": "लिखना जारी रखें",
       "tool_MakeLonger": "लंबा करें",
       "tool_GenerateQuiz": "क्विज़ बनाएं",
-      "tool_Translate": "अनुवाद करें"
+      "tool_Translate": "अनुवाद करें",
+      "continue_hint": "लिखना जारी रखने के लिए कर्सर किसी वाक्य के अंत में रखें",
+      "longer_hint": "लंबा करने के लिए टेक्स्ट चुनें"
     },
     "unsaved_changes_warning": "आपके बदलाव सहेजे नहीं गए हैं। बिना सहेजे छोड़ दें?",
     "comments": {
@@ -14521,7 +14881,18 @@
         "space": "खाली जगह"
       },
       "badge": {
-        "presets": "प्रीसेट"
+        "presets": "प्रीसेट",
+        "preset_names": {
+          "key_concept": "मुख्य अवधारणा",
+          "example": "उदाहरण",
+          "deep_dive": "गहराई से जानें",
+          "important_note": "महत्वपूर्ण नोट",
+          "remember_this": "इसे याद रखें",
+          "exercise": "अभ्यास",
+          "learning_objective": "सीखने का उद्देश्य",
+          "further_reading": "आगे पढ़ें",
+          "discussion_topic": "चर्चा का विषय"
+        }
       },
       "button": {
         "emoji": "इमोजी",
@@ -14820,7 +15191,8 @@
         "time_up": "समय खत्म",
         "time_up_hint": "आपके पिछले परिणाम नीचे रहते हैं। फिर कोशिश करने के लिए पृष्ठ रीलोड करें।",
         "visible": "दिखता है",
-        "your_code": "आपका कोड"
+        "your_code": "आपका कोड",
+        "my_test_number": "मेरा टेस्ट {{number}}"
       },
       "h5p": {
         "blocked_mixed": "ब्राउज़र इस फ़्रेम को ब्लॉक करते हैं: यह एक सुरक्षित (https://) पाठ पर http:// से परोसा गया है। अपने H5P होस्ट का https:// पता इस्तेमाल करें।",
@@ -16425,6 +16797,73 @@
         "guiding_optional": "वैकल्पिक",
         "answer_key": "उत्तर कुंजी"
       }
+    },
+    "starter_templates": {
+      "friend": "दोस्त",
+      "welcome": {
+        "name": "व्यक्तिगत स्वागत",
+        "description": "हर शिक्षार्थी का नाम लेकर और उनकी प्रगति के साथ अभिवादन करता है",
+        "text": "वापसी पर स्वागत है, <name/>! आप <course/> का <percent/>% पूरा कर चुके हैं।",
+        "name_fallback": "दोस्त"
+      },
+      "drip": {
+        "name": "एक हफ़्ते बाद अनलॉक करें",
+        "description": "नामांकन के 7 दिन बाद खुलता है, तब तक एक नोट दिखता है",
+        "label": "एक हफ़्ते बाद",
+        "text": "एक हफ़्ता पूरा: यह रही आपकी अगली चुनौती।",
+        "hidden_message": "यह आपके पहले हफ़्ते के बाद अनलॉक होगा।"
+      },
+      "ab": {
+        "name": "A/B टेस्ट",
+        "description": "दो वर्ज़न, हर एक शिक्षार्थियों के एक स्थिर आधे हिस्से को दिखता है",
+        "label_a": "वर्ज़न A",
+        "label_b": "वर्ज़न B",
+        "text_a": "वर्ज़न A: आधे शिक्षार्थियों को यह दिखता है।",
+        "text_b": "वर्ज़न B: बाकी आधे को यह दिखता है।"
+      },
+      "nudge": {
+        "name": "जारी रखें",
+        "description": "उन शिक्षार्थियों का हौसला बढ़ाता है जो अभी आधे तक नहीं पहुँचे हैं",
+        "label": "आधे से कम",
+        "text": "आपकी <remaining/> गतिविधियाँ बाकी हैं। लगे रहें, <name/>!"
+      },
+      "complete": {
+        "name": "कोर्स पूरा",
+        "description": "कोर्स पूरा करने वाले शिक्षार्थियों को बधाई देता है",
+        "label": "पूरा हुआ",
+        "text": "बधाई हो <name/>, आपने <course/> पूरा कर लिया!"
+      },
+      "certified": {
+        "name": "प्रमाणपत्र मिला",
+        "description": "प्रमाणपत्र पाने वाले शिक्षार्थियों को तारीख के साथ धन्यवाद देता है",
+        "label": "प्रमाणित",
+        "text": "बहुत बढ़िया <name/>, आपने <date/> को अपना प्रमाणपत्र हासिल किया।",
+        "hidden_message": "अपना प्रमाणपत्र पाने के लिए कोर्स पूरा करें।"
+      },
+      "assignments": {
+        "name": "असाइनमेंट की जानकारी",
+        "description": "शिक्षार्थियों को याद दिलाता है कि कितने असाइनमेंट बाकी हैं",
+        "label": "बाकी असाइनमेंट",
+        "text": "आपने <total/> में से <submitted/> असाइनमेंट जमा किए हैं। औसत ग्रेड: <grade/>।",
+        "no_grade": "अभी कोई नहीं"
+      },
+      "community": {
+        "name": "बातचीत में शामिल हों",
+        "description": "उन शिक्षार्थियों को आमंत्रित करता है जिन्होंने अभी तक समुदाय में पोस्ट नहीं किया है",
+        "label": "अभी तक कोई समुदाय पोस्ट नहीं",
+        "text": "सवालों का स्वागत है: समुदाय में चर्चा शुरू करें, <name/>।"
+      },
+      "visitors": {
+        "name": "साइन-इन का संकेत",
+        "description": "केवल उन लोगों को दिखता है जो बिना खाते के ब्राउज़ कर रहे हैं",
+        "label": "साइन आउट किए हुए विज़िटर",
+        "text": "अपनी प्रगति सहेजने और हर पाठ अनलॉक करने के लिए साइन इन करें।"
+      },
+      "buddy": {
+        "name": "साथी का परिचय",
+        "description": "एक भरने वाला फ़ील्ड: डालते समय आप साथी का नाम टाइप करते हैं",
+        "text": "इस हफ़्ते आपके साथी <buddy/> हैं। टीम चैनल में उन्हें हैलो कहें!"
+      }
     }
   },
   "analytics": {
@@ -17492,7 +17931,11 @@
       "upload_failed_status": "अपलोड विफल रहा: {{status}}",
       "suggestion_failed_status": "सुझाव विफल रहा: {{status}}",
       "creation_failed_status": "निर्माण विफल रहा: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} फ़ाइल छोड़ी गई:",
+    "files_skipped_other": "{{count}} फ़ाइलें छोड़ी गईं:",
+    "file_too_large": "{{name}}: {{max}} GB की सीमा से बड़ी है",
+    "total_too_large": "{{name}}: कुल {{max}} GB की सीमा पार हो जाएगी"
   },
   "onboarding": {
     "getting_started": "शुरू करें",
@@ -17832,7 +18275,8 @@
       "toast_add_error": "समूह जोड़ा नहीं जा सका",
       "toast_remove_error": "समूह हटाया नहीं जा सका",
       "trigger_paid_title": "पहुँच: केवल खरीदार",
-      "trigger_free_preview_title": "पहुँच: मुफ़्त प्रीव्यू"
+      "trigger_free_preview_title": "पहुँच: मुफ़्त प्रीव्यू",
+      "access_for": "{{name}} की पहुँच"
     },
     "accessDenied": "इस पाठ्यक्रम तक पहुंचने में असमर्थ",
     "backToCourses": "पाठ्यक्रमों पर वापस जाएं",
@@ -18314,162 +18758,188 @@
       "confirm": "प्लान रद्द करें"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "मौजूदा प्लान",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "आपके ट्रायल के बाद",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "वार्षिक अनुबंध",
+      "billed_yearly": "{{amount}} का सालाना बिल",
+      "billed_monthly": "मासिक बिल",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "शामिल नहीं",
+      "compare_heading": "सभी सुविधाओं की तुलना करें",
+      "compare_subtitle": "हर पेड प्लान में असीमित सदस्य और कोर्स, 0% प्लेटफ़ॉर्म शुल्क, Atlas AI और कोर्स इम्पोर्ट शामिल हैं।",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "सभी सुविधाएँ दिखाएँ",
+      "show_fewer": "कम सुविधाएँ दिखाएँ",
+      "generic_error": "कुछ गलत हो गया। कृपया फिर से कोशिश करें।",
+      "billing_period": "बिलिंग अवधि",
+      "title_switch": "अपना प्लान बदलें",
+      "title_upgrade": "अपने लिए सही प्लान चुनें",
+      "subtitle_switch": "अपग्रेड आज से लागू होते हैं और आनुपातिक रूप से बिल किए जाते हैं। डाउनग्रेड आपकी मौजूदा अवधि खत्म होने पर लागू होते हैं।",
+      "subtitle_upgrade": "कोर्स, लाइव कक्षाएँ, Atlas AI, भुगतान और एनालिटिक्स एक ही जगह। कभी भी रद्द करें।",
+      "on_trial_of": "इसका मुफ़्त ट्रायल:",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "{{plan}} में अपग्रेड करें",
+      "downgrade_to": "{{plan}} में डाउनग्रेड करें",
+      "when_checkout_title": "चेकआउट के तुरंत बाद शुरू",
+      "when_checkout_desc": "आप Stripe पर अपने भुगतान की जानकारी दर्ज करेंगे। भुगतान होते ही आपका नया प्लान सक्रिय हो जाएगा।",
+      "when_today_title": "आज से शुरू",
+      "when_period_end_title": "{{date}} से शुरू, जब आपकी मौजूदा अवधि खत्म होगी",
+      "when_period_end_title_unknown": "आपकी मौजूदा अवधि खत्म होने पर शुरू",
+      "new_plan": "नया प्लान",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "Free पर जाएँ",
+      "confirm_title_upgrade": "{{plan}} में अपग्रेड करें",
+      "confirm_title_downgrade": "{{plan}} पर स्विच करें",
+      "confirm_subtitle": "देखें क्या बदलेगा, फिर पुष्टि करें।",
+      "you_gain": "{{plan}} के साथ आपको क्या मिलता है",
+      "you_lose": "{{plan}} से आप क्या खोएँगे",
+      "show_less": "कम दिखाएँ",
+      "and_more_one": "और {{count}} अन्य",
+      "and_more_other": "और {{count}} अन्य",
+      "what_changes_free": "Free पर क्या बदलता है",
+      "nothing_deleted": "कुछ भी हटाया नहीं जाता। कभी भी दोबारा अपग्रेड करें और सब कुछ वापस आ जाएगा।",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "{{plan}} प्लान",
+      "change_vs_now": "आज से बदलाव",
+      "percent_off": "{{pct}}% की छूट",
+      "amount_off": "{{amount}} की छूट",
+      "after_change": "बदलाव के बाद",
+      "per_year": "प्रति वर्ष",
+      "per_month_long": "प्रति माह",
+      "before_discount": "छूट से पहले",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "असीमित सदस्य और एडमिन",
+        "members_unlimited": "असीमित सदस्य",
+        "members_up_to_one": "अधिकतम {{formatted}} सदस्य",
+        "members_up_to_other": "अधिकतम {{formatted}} सदस्य",
+        "admin_chip_one": "{{formatted}} एडमिन सीट",
+        "admin_chip_other": "{{formatted}} एडमिन सीटें",
+        "credits_month": "हर महीने {{formatted}} AI क्रेडिट",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI और कोर्स अनुवाद",
+          "payments": "0% प्लेटफ़ॉर्म शुल्क के साथ भुगतान",
+          "drip": "ड्रिप कंटेंट और छूट कोड",
+          "communities": "समुदाय और पॉडकास्ट",
+          "app": "iOS और Android ऐप",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "कस्टम डोमेन",
+          "cert_paths": "प्रमाणपत्र और लर्निंग पाथ",
+          "plays": "स्ट्रीक और बैज के साथ Plays",
+          "api": "API, MCP और वेबहुक",
+          "support": "प्राथमिकता सपोर्ट"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "कंपनियों को बेचें (B2B सीटें)",
+          "training": "अनिवार्य प्रशिक्षण और मैनेजर रिपोर्ट",
+          "live": "रिकॉर्डिंग के साथ लाइव सत्र",
+          "identity": "SSO, SCIM, LTI और SCORM",
+          "audit": "ऑडिट लॉग"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "कई हब और संगठन",
+          "one_app": "सभी हब के लिए एक मोबाइल ऐप",
+          "console": "हर हब के लिए एक कंसोल",
+          "dedicated": "समर्पित या सेल्फ़-होस्टेड",
+          "sla": "SLA और अकाउंट मैनेजर"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "बिना किसी प्रतिबद्धता के बुनियादी चीज़ें आज़माएँ।",
+        "standard": "कोर्स बेचें और समुदाय बढ़ाएँ।",
+        "pro": "अपने ब्रांड वाली अकादमी चलाएँ।",
+        "business": "कंपनियों और टीमों को प्रशिक्षण दें।",
+        "enterprise": "हर स्कूल एक ही जगह से चलाएँ।"
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "पढ़ाएँ और बेचें",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "ब्रांड और इंटीग्रेशन",
+        "g_teams": "टीम, रिपोर्टिंग और अनुपालन",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "असीमित सदस्य",
+        "admin_seats": "एडमिन सीटें",
+        "ai_credits": "हर महीने AI क्रेडिट",
+        "courses": "असीमित कोर्स",
+        "payments": "0% प्लेटफ़ॉर्म शुल्क के साथ भुगतान",
+        "discounts": "छूट कोड",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "कंपनियों को बेचें (B2B सीटें)",
+        "drip": "ड्रिप कंटेंट",
+        "import": "अन्य LMS से इम्पोर्ट",
+        "paths": "लर्निंग पाथ",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "स्ट्रीक और बैज के साथ Plays",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "रिकॉर्डिंग के साथ लाइव सत्र",
+        "communities": "समुदाय और पॉडकास्ट",
+        "messaging": "मैसेजिंग और AI एजेंट",
+        "mobile_app": "शिक्षार्थियों के लिए iOS और Android ऐप",
+        "atlas": "Atlas AI (चैट, कोर्स बिल्डर, एडिटर)",
+        "ai_builder": "AI क्विज़, असाइनमेंट और सिनेरियो बिल्डर",
+        "captions": "किसी भी भाषा में AI कैप्शन",
+        "translation": "कोर्स अनुवाद और स्थानीयकृत SEO",
+        "scheduled_agents": "निर्धारित Atlas एजेंट",
+        "domain": "कस्टम डोमेन",
+        "api": "API और MCP",
+        "webhooks": "वेबहुक और Zapier",
+        "emails": "ब्रांडेड सिस्टम ईमेल",
+        "hubs": "कई हब और संगठन",
+        "one_app": "आपके सभी हब के लिए एक मोबाइल ऐप",
+        "console": "हर हब मैनेज करने के लिए एक कंसोल",
+        "two_factor": "टू-फ़ैक्टर ऑथेंटिकेशन",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "उन्नत एनालिटिक्स और एक्सपोर्ट",
+        "training": "अनिवार्य प्रशिक्षण और अनुपालन डैशबोर्ड",
+        "manager_reports": "मैनेजर रिपोर्ट और ऑर्ग चार्ट इम्पोर्ट",
+        "roles": "कस्टम भूमिकाएँ",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "SCIM यूज़र प्रोविज़निंग",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "ऑडिट लॉग",
+        "history": "एनालिटिक्स इतिहास",
+        "history_years_one": "{{count}} साल",
+        "history_years_other": "{{count}} साल",
+        "self_hosted": "सेल्फ़-होस्टेड विकल्प",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "प्राथमिकता + सेटअप कॉल",
+        "support_sla": "SLA + अकाउंट मैनेजर"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "हम सब्सक्रिप्शन जोड़ नहीं सके। एक मिनट में फिर से कोशिश करें।",
+      "create_failed": "हम संगठन नहीं बना सके। कोई दूसरा नाम आज़माएँ।",
+      "title": "LearnHouse का सेटअप पूरा करें",
+      "signin_body": "आपका AWS सब्सक्रिप्शन तैयार है। साइन इन करें या LearnHouse खाता बनाएँ, फिर वह संगठन चुनें जिसके लिए यह भुगतान करता है।",
+      "sign_in": "साइन इन करें",
+      "create_account": "खाता बनाएँ",
+      "done_title": "सब कुछ तैयार है",
+      "done_body": "{{org}} {{plan}} प्लान पर है, जिसका बिल AWS Marketplace से आता है।",
+      "your_plan": "पेड",
+      "open_org": "{{org}} खोलें",
+      "none_title": "सेट अप करने के लिए कोई AWS सब्सक्रिप्शन नहीं",
+      "unavailable": "AWS Marketplace अभी उपलब्ध नहीं है। एक मिनट में फिर से कोशिश करें।",
+      "none_body": "अपने AWS Marketplace सब्सक्रिप्शन पेज से LearnHouse खोलें (\"Set up your account\") और आप वापस यहीं पहुँचेंगे। लिंक 24 घंटे तक काम करता है।",
+      "help": "मदद चाहिए? {{email}} पर लिखें।",
+      "pick_title": "संगठन चुनें",
+      "pick_body_plan": "आपका AWS सब्सक्रिप्शन ({{hint}} पर खत्म होने वाला खाता) {{plan}} प्लान के लिए भुगतान करता है। वह संगठन चुनें जिस पर यह लागू होगा।",
+      "pick_body_pending": "AWS अभी भी आपके सब्सक्रिप्शन ({{hint}} पर खत्म होने वाला खाता) की पुष्टि कर रहा है। इसमें आम तौर पर एक मिनट लगता है: थोड़ा रुकें, फिर संगठन चुनें।",
+      "use_org": "इसे इस्तेमाल करें",
+      "or_create": "या नया संगठन बनाएँ",
+      "create": "अपने संगठन का नाम रखें",
+      "name_placeholder": "Acme Academy",
+      "create_button": "बनाएँ",
+      "err_invalid": "उस AWS लिंक की समय-सीमा खत्म हो गई है। अपने AWS Marketplace सब्सक्रिप्शन पेज से LearnHouse दोबारा खोलें।",
+      "err_missing": "इस पेज के लिए AWS Marketplace का लिंक ज़रूरी है।"
     }
   },
   "hub_new": {
@@ -20290,7 +20760,10 @@
         "name": "नाम",
         "name_placeholder": "एंटरप्राइज़ रिन्यूअल",
         "poc_ending": "POC 7 दिन में खत्म होगा",
-        "inactive": "30+ दिन से निष्क्रिय"
+        "inactive": "30+ दिन से निष्क्रिय",
+        "favorites": "पसंदीदा",
+        "b2b": "B2B",
+        "personal": "निजी ईमेल"
       },
       "filters": {
         "plan": "प्लान",
@@ -20310,7 +20783,12 @@
         "created": "बनाया गया",
         "email_domain": "ईमेल डोमेन",
         "has_payments": "भुगतान चालू हैं",
-        "ai_credits_left": "अधिकतम इतने AI क्रेडिट बचे"
+        "ai_credits_left": "अधिकतम इतने AI क्रेडिट बचे",
+        "email_type": "ईमेल का प्रकार",
+        "active_within": "इस अवधि में सक्रिय",
+        "has_owner": "अकाउंट ओनर है",
+        "followed_by_me": "जिन्हें मैं फ़ॉलो करता/करती हूँ",
+        "has_logo": "लोगो है"
       },
       "sort": {
         "created_desc": "सबसे नए",
@@ -20355,9 +20833,22 @@
         "removed_one": "{{count}} संगठन से {{tag}} हटाया गया",
         "removed_other": "{{count}} संगठनों से {{tag}} हटाया गया",
         "failed_one": "{{count}} संगठन अपडेट नहीं हो सका",
-        "failed_other": "{{count}} संगठन अपडेट नहीं हो सके"
+        "failed_other": "{{count}} संगठन अपडेट नहीं हो सके",
+        "copy_emails": "ईमेल कॉपी करें",
+        "no_emails": "चुने हुए किसी भी संगठन का कोई ईमेल नहीं है",
+        "emails_copied_one": "{{count}} ईमेल कॉपी किया गया",
+        "emails_copied_other": "{{count}} ईमेल कॉपी किए गए"
       },
-      "untitled": "बिना नाम का संगठन #{{id}}"
+      "untitled": "बिना नाम का संगठन #{{id}}",
+      "email_type": {
+        "business": "कंपनी (B2B)",
+        "personal": "निजी (Gmail, Yahoo…)",
+        "education": "स्कूल या विश्वविद्यालय",
+        "none": "कोई ईमेल नहीं"
+      },
+      "filter_domain": "{{domain}} ईमेल वाले संगठन दिखाएँ",
+      "per_page": "प्रति पेज {{n}}",
+      "per_page_label": "प्रति पेज संगठन"
     },
     "org": {
       "sections": "संगठन के सेक्शन",
@@ -20593,7 +21084,8 @@
         "kind_platform": "प्लेटफ़ॉर्म टीम",
         "kind_org": "संगठन के भीतर",
         "empty_title": "इस दायरे में कुछ नहीं",
-        "empty_desc": "कोई और तारीख सीमा आज़माएं या और प्रकार चालू करें।"
+        "empty_desc": "कोई और तारीख सीमा आज़माएं या और प्रकार चालू करें।",
+        "search": "टाइमलाइन खोजें…"
       },
       "email": {
         "cta": "एडमिन को ईमेल करें",
@@ -20970,7 +21462,11 @@
         "test_org_score": "स्पैम स्कोर, पुराना फ़ॉर्मूला",
         "looks_fake_signup": "संभावित स्पैम साइनअप (डिस्पोज़ेबल एडमिन, या व्यक्तिगत ईमेल + टेस्ट नाम)",
         "spam_score": "स्पैम स्कोर (0-100)",
-        "spam_score_level": "स्पैम स्कोर का स्तर"
+        "spam_score_level": "स्पैम स्कोर का स्तर",
+        "admin_email_work_domain": "कोई एडमिन काम वाला ईमेल इस्तेमाल करता है",
+        "paying_customer": "भुगतान करने वाला ग्राहक",
+        "on_free_trial": "बिना कार्ड वाले ट्रायल पर",
+        "had_plan_change": "प्लान कभी बदला गया था"
       },
       "actions": {
         "add_tag": "टैग जोड़ें",
@@ -20987,7 +21483,8 @@
         "follow_org": "संगठन को फ़ॉलो करें",
         "assign_account_owner": "खाते का मालिक असाइन करें",
         "schedule_org_deletion": "हटाना शेड्यूल करें (सुरक्षित)",
-        "create_task": "कार्य बनाएं"
+        "create_task": "कार्य बनाएं",
+        "purge_lazy_org": "निष्क्रिय संगठन और उसके उपयोगकर्ता अभी हटाएँ"
       },
       "params": {
         "tag": "टैग",
@@ -21164,7 +21661,9 @@
         "days_since_admin_last_login": "किसी भी एडमिन के आख़िरी साइन इन के बाद के दिन। अगर साइनअप के बाद कोई एडमिन दोबारा साइन इन नहीं हुआ, तो गिनती सबसे नए एडमिन खाते या संगठन बनने से होती है, जो भी बाद का हो।",
         "spam_score": "संगठन के स्पैम, फ़र्ज़ी या बिना इस्तेमाल वाला साइनअप होने की कितनी संभावना है; जितना ज़्यादा, उतनी संभावना। स्पैम के संकेत अंक जोड़ते हैं, असली इस्तेमाल (सशुल्क प्लान, भुगतान, प्रकाशित कोर्स, कस्टम डोमेन, सदस्य, हाल की गतिविधि) अंक घटाता है। 50 से कम पर कम, 50-79 मध्यम, 80+ उच्च।",
         "spam_score_level": "कम: स्पैम स्कोर 50 से कम। मध्यम: 50-79। उच्च: 80 या ज़्यादा।"
-      }
+      },
+      "run_in_progress": "यह रन अभी भी बैकग्राउंड में चल रहा है। पूरा होने पर नतीजे यहाँ दिखेंगे।",
+      "results_capped_n": "हर रन के केवल पहले {{max}} नतीजे रखे जाते हैं।"
     },
     "team": {
       "title": "टीम",
@@ -21394,7 +21893,8 @@
       "share_with_team": "टीम के साथ साझा करें",
       "save_failed": "व्यू सहेजा नहीं जा सका।",
       "delete_failed": "व्यू हटाया नहीं जा सका।",
-      "this_browser": "यह ब्राउज़र"
+      "this_browser": "यह ब्राउज़र",
+      "find_filter": "फ़िल्टर खोजें…"
     },
     "audit": {
       "title": "गतिविधि",
@@ -22888,6 +23388,204 @@
       },
       "expires_in_one": "{{count}} दिन में समाप्त",
       "expires_in_other": "{{count}} दिन में समाप्त"
+    },
+    "favorites": {
+      "add_named": "{{name}} को पसंदीदा में जोड़ें",
+      "remove_named": "{{name}} को पसंदीदा से हटाएँ",
+      "title": "पसंदीदा",
+      "only": "मेरे पसंदीदा",
+      "add": "पसंदीदा में जोड़ें",
+      "remove": "पसंदीदा से हटाएँ"
+    },
+    "people": {
+      "actions_for": "{{name}} के लिए कार्रवाइयाँ",
+      "open_profile": "प्रोफ़ाइल खोलें",
+      "copy_email": "ईमेल कॉपी करें",
+      "write_email": "ईमेल भेजें",
+      "change_role": "भूमिका बदलें",
+      "remove_from_org": "संगठन से हटाएँ",
+      "remove": "हटाएँ",
+      "remove_one_title": "{{name}} को {{org}} से हटाएँ?",
+      "remove_many_title_one": "{{count}} व्यक्ति को {{org}} से हटाएँ?",
+      "remove_many_title_other": "{{count}} लोगों को {{org}} से हटाएँ?",
+      "remove_desc": "इस संगठन तक उनकी पहुँच तुरंत खत्म हो जाती है। उनके खाते और अन्य संगठनों पर कोई असर नहीं पड़ता, और उन्हें फिर से आमंत्रित किया जा सकता है।",
+      "removed_one": "{{count}} व्यक्ति हटाया गया",
+      "removed_other": "{{count}} लोग हटाए गए",
+      "remove_failed": "उन्हें हटाया नहीं जा सका",
+      "reason": "कारण",
+      "reason_placeholder": "गतिविधि लॉग में रखा जाता है",
+      "custom_role": "कस्टम",
+      "role_title": "{{name}} की भूमिका बदलें",
+      "role_desc": "तुरंत लागू होता है। हर संगठन में हमेशा कम से कम एक एडमिन रहता है।",
+      "role_limited": "कुछ भूमिकाएँ देने के लिए पूर्ण इम्पर्सनेशन अधिकार चाहिए।",
+      "role_saved": "{{name}} की भूमिका अब {{role}} है",
+      "role_failed": "भूमिका बदली नहीं जा सकी",
+      "invite": "लोगों को आमंत्रित करें",
+      "invite_title": "लोगों को {{org}} में आमंत्रित करें",
+      "invite_desc": "हर पते को ईमेल से आमंत्रण मिलता है। प्लान की सदस्य सीमाएँ लागू होती हैं।",
+      "invite_send": "आमंत्रण भेजें",
+      "invite_failed": "आमंत्रण भेजे नहीं जा सके",
+      "emails": "ईमेल पते",
+      "emails_hint": "कॉमा या नई पंक्तियों से अलग करें",
+      "message": "संदेश",
+      "invited_one": "{{count}} आमंत्रण भेजा गया",
+      "invited_other": "{{count}} आमंत्रण भेजे गए",
+      "not_invited_one": "{{count}} पते को आमंत्रित नहीं किया गया।",
+      "not_invited_other": "{{count}} पतों को आमंत्रित नहीं किया गया।",
+      "invite_status": {
+        "email_failed": "ईमेल भेजा नहीं जा सका।",
+        "invalid_email": "पता मान्य नहीं है।",
+        "already_member": "पहले से सदस्य है।"
+      },
+      "email_verified": "ईमेल सत्यापित",
+      "signed_in": "साइन इन किया",
+      "not_signed_in_for": "इतने समय से साइन इन नहीं",
+      "last_login": "पिछला साइन-इन",
+      "sort": {
+        "last_login_desc": "पिछला साइन-इन",
+        "joined_desc": "सबसे नए सदस्य",
+        "joined_asc": "सबसे पुराने सदस्य",
+        "username_asc": "यूज़रनेम A–Z",
+        "role_asc": "भूमिका"
+      },
+      "never": "कभी नहीं",
+      "stand_in": "सपोर्ट",
+      "stand_in_hint": "वह खाता जिसके रूप में स्टाफ़ इस संगठन में काम करता है"
+    },
+    "feature_grants": {
+      "revoke": "हटाएँ",
+      "title": "प्लान से बाहर की सुविधाएँ",
+      "desc": "इस संगठन का प्लान बदले बिना इसके लिए अलग-अलग सुविधाएँ अनलॉक करें। ग्रांट प्लान बदलने पर भी बने रहते हैं, जब तक आप उन्हें न हटाएँ या वे खत्म न हों, और हर बदलाव लॉग होता है।",
+      "readonly": "इस संगठन के लिए उसके प्लान के अलावा अनलॉक की गई सुविधाएँ। इन्हें बदलने के लिए प्लान की अनुमति चाहिए।",
+      "saas_only": "सुविधा ग्रांट केवल LearnHouse Cloud पर उपलब्ध हैं।",
+      "legacy_config": "यह संगठन अभी भी पुराना कॉन्फ़िगरेशन फ़ॉर्मेट इस्तेमाल करता है, इसलिए सुविधाएँ ग्रांट नहीं की जा सकतीं। पहले इसका कॉन्फ़िगरेशन माइग्रेट करें।",
+      "filter_outside": "प्लान में नहीं",
+      "filter_granted": "ग्रांट की गई ({{count}})",
+      "filter_all": "सभी",
+      "none_granted": "प्लान से बाहर कोई सुविधा ग्रांट नहीं की गई है।",
+      "status_granted": "ग्रांट की गई",
+      "status_expired": "ग्रांट खत्म",
+      "plan_needed": "{{plan}} प्लान",
+      "off_by_org": "संगठन ने बंद किया",
+      "off_by_platform": "स्टाफ़ स्विच से बंद",
+      "until": "{{date}} तक",
+      "ended_on": "{{date}} को खत्म",
+      "no_end": "कोई समाप्ति तारीख नहीं",
+      "by": "{{name}} ने {{date}} को ग्रांट किया",
+      "grant": "ग्रांट करें",
+      "regrant": "फिर से ग्रांट करें",
+      "edit": "संपादित करें",
+      "save": "सहेजें",
+      "grant_title": "{{feature}} ग्रांट करें",
+      "edit_title": "{{feature}} ग्रांट संपादित करें",
+      "revoke_title": "{{feature}} हटाएँ?",
+      "grant_desc": "{{name}} को उसके {{plan}} प्लान पर {{feature}} मिलता है। प्लान और उसकी कीमत नहीं बदलती।",
+      "grant_in_plan": "{{plan}} प्लान में {{feature}} पहले से शामिल है। ग्रांट से बाद में प्लान घटने पर भी यह {{name}} के पास बना रहता है।",
+      "revoke_desc": "{{name}} से {{feature}} तुरंत हट जाता है, क्योंकि इसके प्लान में यह शामिल नहीं है। इसका डेटा सुरक्षित रहता है।",
+      "revoke_in_plan": "{{name}} के पास {{feature}} प्लान के ज़रिए बना रहता है, लेकिन बाद में प्लान घटने पर हट जाएगा।",
+      "until_label": "समाप्ति तारीख (वैकल्पिक)",
+      "until_hint": "सुविधा पूरी समाप्ति तारीख तक चालू रहती है। हटाने तक चालू रखने के लिए खाली छोड़ें।",
+      "note_label": "नोट (वैकल्पिक)",
+      "note_placeholder": "क्यों, जैसे डील, पायलट, पार्टनर",
+      "bad_date": "भविष्य की कोई समाप्ति तारीख चुनें।",
+      "granted_toast": "{{feature}} ग्रांट किया गया",
+      "updated": "{{feature}} ग्रांट अपडेट हुआ",
+      "revoked_toast": "{{feature}} ग्रांट हटाया गया",
+      "failed": "ग्रांट सहेजा नहीं जा सका ({{status}})",
+      "features": {
+        "analytics": "एनालिटिक्स",
+        "collaboration": "लाइव सहयोग",
+        "contributions": "कोर्स में योगदान",
+        "communities": "समुदाय",
+        "peer_review": "सहपाठी समीक्षा",
+        "drip": "ड्रिप कंटेंट",
+        "payments": "भुगतान",
+        "podcasts": "पॉडकास्ट",
+        "seo": "SEO सेटिंग्स",
+        "usergroups": "उपयोगकर्ता समूह",
+        "newsletter": "न्यूज़लेटर",
+        "api": "API एक्सेस",
+        "webhooks": "वेबहुक",
+        "affiliates": "एफ़िलिएट प्रोग्राम",
+        "boards": "बोर्ड",
+        "certifications": "प्रमाणपत्र",
+        "paths": "लर्निंग पाथ",
+        "custom_domains": "कस्टम डोमेन",
+        "playgrounds": "प्लेग्राउंड",
+        "roles": "कस्टम भूमिकाएँ",
+        "versioning": "वर्ज़न इतिहास",
+        "analytics_advanced": "उन्नत एनालिटिक्स",
+        "usergroups_advanced": "उन्नत उपयोगकर्ता समूह",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "AI कैप्शन",
+        "live_sessions": "लाइव सत्र",
+        "audit_logs": "ऑडिट लॉग",
+        "scorm": "SCORM",
+        "sso": "सिंगल साइन-ऑन (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIM प्रोविज़निंग",
+        "required_training": "अनिवार्य प्रशिक्षण",
+        "company_seats": "कंपनी सीटें",
+        "scheduled_agents": "निर्धारित Atlas एजेंट",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "add_credits": "खरीदे गए क्रेडिट जोड़ें",
+      "find_feature": "सुविधा खोजें…",
+      "enable_all_one": "{{count}} बंद वाली चालू करें",
+      "enable_all_other": "सभी {{count}} बंद वाली चालू करें",
+      "search_notes": "नोट खोजें…",
+      "all_kinds": "सभी नोट",
+      "copy_note": "नोट कॉपी करें",
+      "copy_summary": "सारांश कॉपी करें",
+      "summary_copied": "सारांश कॉपी हो गया",
+      "open_home": "होम पेज खोलें",
+      "open_sign_in": "साइन-इन पेज खोलें",
+      "copy_theme": "थीम कॉपी करें",
+      "theme_copied": "थीम JSON के रूप में कॉपी हुई",
+      "jump_to": "किसी सेक्शन पर जाएँ",
+      "download_json": "डाउनलोड करें",
+      "used_tags": "पहले से इस्तेमाल में:",
+      "identifiers": "पहचानकर्ता",
+      "identifiers_desc": "सपोर्ट टिकट, लॉग और API के लिए।",
+      "org_id": "संगठन ID",
+      "org_uuid": "UUID",
+      "address": "पता",
+      "open_course": "कोर्स खोलें",
+      "open_editor": "एडिटर में खोलें",
+      "course_saved": "कोर्स अपडेट हुआ",
+      "course_sort": {
+        "created_desc": "सबसे नए पहले",
+        "created_asc": "सबसे पुराने पहले",
+        "updated_desc": "हाल ही में अपडेट किए गए",
+        "name_asc": "नाम A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "प्रकाशित करें",
+          "title": "{{name}} प्रकाशित करें?",
+          "desc": "जो शिक्षार्थी कोर्स देख सकते हैं, उन्हें यह कैटलॉग में मिलेगा।"
+        },
+        "published_off": {
+          "cta": "प्रकाशन हटाएँ",
+          "title": "{{name}} का प्रकाशन हटाएँ?",
+          "desc": "शिक्षार्थियों को कोर्स दिखना बंद हो जाएगा। उनकी प्रगति सुरक्षित रहेगी।"
+        },
+        "public_on": {
+          "cta": "सार्वजनिक करें",
+          "title": "{{name}} को सार्वजनिक करें?",
+          "desc": "प्रकाशित होने के बाद लिंक वाला कोई भी व्यक्ति कोर्स खोल सकता है।"
+        },
+        "public_off": {
+          "cta": "निजी करें",
+          "title": "{{name}} को निजी करें?",
+          "desc": "केवल साइन इन किए हुए और पहुँच वाले लोग ही कोर्स खोल सकते हैं।"
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22904,7 +23602,8 @@
       "log_back_in": "दोबारा लॉग इन करें",
       "signing_out": "साइन आउट हो रहा है…",
       "report": "इस समस्या की रिपोर्ट करें",
-      "contact_support": "सपोर्ट से संपर्क करें"
+      "contact_support": "सपोर्ट से संपर्क करें",
+      "go_back": "वापस जाएँ"
     },
     "org_not_found": {
       "title": "अपना संगठन दर्ज करें",
@@ -22912,6 +23611,16 @@
       "placeholder": "your-organization",
       "redirecting": "रीडायरेक्ट हो रहा है...",
       "help": "अपने संगठन का नाम नहीं पता? अपने एडमिनिस्ट्रेटर से संपर्क करें।"
+    },
+    "feedback": {
+      "title": "हमें बताएँ क्या हुआ",
+      "subtitle": "आपकी रिपोर्ट सीधे हमारी टीम तक पहुँचती है ताकि हम इसे ठीक कर सकें।",
+      "question": "जब यह हुआ तब आप क्या कर रहे थे?",
+      "send": "रिपोर्ट भेजें"
+    },
+    "not_found_page": {
+      "title": "यह पेज मौजूद नहीं है",
+      "description": "हो सकता है लिंक टूटा हो, या पेज कहीं और ले जाया गया या हटा दिया गया हो। पते में टाइपिंग की गलती जाँचें, या किसी जानी-पहचानी जगह से आगे बढ़ें।"
     }
   },
   "modal": {
@@ -22919,7 +23628,8 @@
     "close_dialog": "डायलॉग बंद करें"
   },
   "org": {
-    "inactive": "यह संगठन अब सक्रिय नहीं है"
+    "inactive": "यह संगठन अब सक्रिय नहीं है",
+    "inactive_description": "वर्कस्पेस निष्क्रिय कर दिया गया है। अगर आपको लगता है कि यह गलती है, तो संगठन के ओनर या हमारी सपोर्ट टीम से संपर्क करें।"
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24385,7 +25095,73 @@
     "will_reply": "{{name}} जवाब देगा",
     "writing": "लिख रहा है…",
     "you": "आप",
-    "you_lower": "आप"
+    "you_lower": "आप",
+    "today": "आज",
+    "clear_options": {
+      "today": "आज",
+      "minutes_30": "30 मिनट",
+      "hour_1": "1 घंटा",
+      "hours_4": "4 घंटे",
+      "never": "साफ़ न करें"
+    },
+    "yesterday": "कल",
+    "this_message": "यह संदेश",
+    "send_failed": "भेजा नहीं जा सका",
+    "edit_failed": "संपादित नहीं किया जा सका",
+    "delete_failed": "हटाया नहीं जा सका",
+    "reminder_failed": "रिमाइंडर सेट नहीं हो सका",
+    "agent_no_answer": "एजेंट जवाब नहीं दे सका।",
+    "close_named": "{{title}} बंद करें",
+    "someone_shared": "{{who}} ने {{name}} साझा किया",
+    "unread_label_one": "{{title}}, {{count}} अपठित",
+    "unread_label_other": "{{title}}, {{count}} अपठित",
+    "status_presets": {
+      "studying": "पढ़ाई कर रहे हैं",
+      "lunch": "लंच",
+      "focusing": "ध्यान लगाकर काम",
+      "sick": "बीमारी की छुट्टी",
+      "vacation": "छुट्टी पर"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "अपने-आप",
+        "hint": "Messages खुला रहने तक ऑनलाइन"
+      },
+      "away": {
+        "label": "दूर",
+        "hint": "आपको दूर दिखाता है"
+      },
+      "dnd": {
+        "label": "परेशान न करें",
+        "hint": "कोई आवाज़ या डेस्कटॉप अलर्ट नहीं"
+      },
+      "invisible": {
+        "label": "अदृश्य",
+        "hint": "सभी को ऑफ़लाइन दिखें"
+      }
+    },
+    "presence": {
+      "away": "दूर",
+      "dnd": "परेशान न करें",
+      "online": "ऑनलाइन",
+      "last_seen": "पिछली बार {{when}} देखा गया"
+    },
+    "email_modes": {
+      "all": "सभी संदेश",
+      "direct": "सीधे संदेश और उल्लेख",
+      "off": "बंद"
+    },
+    "blocks": {
+      "quiz": "क्विज़",
+      "flashcards": "फ़्लैशकार्ड",
+      "steps": "चरण",
+      "course": "कोर्स",
+      "chart": "चार्ट",
+      "mindmap": "माइंड मैप",
+      "timeline": "टाइमलाइन",
+      "exercise": "अभ्यास",
+      "reminder": "रिमाइंडर सेट हुआ"
+    }
   },
   "oauth_approve": {
     "action": "यह क्या करना चाहता है",
@@ -24432,7 +25208,13 @@
     "signed_in_as": "{{user}} के रूप में साइन इन",
     "the_org": "संगठन",
     "title": "{{client}} LearnHouse से कनेक्ट होना चाहता है",
-    "unverified": "LearnHouse ने इस ऐप को सत्यापित नहीं किया है। केवल तभी आगे बढ़ें जब यह कनेक्शन आपने खुद शुरू किया हो।"
+    "unverified": "LearnHouse ने इस ऐप को सत्यापित नहीं किया है। केवल तभी आगे बढ़ें जब यह कनेक्शन आपने खुद शुरू किया हो।",
+    "pick_orgs": "संगठन",
+    "pick_orgs_hint": "एक या अधिक चुनें। ऐप केवल आपके चुने संगठनों में काम कर सकता है।",
+    "all_orgs": "सभी संगठन",
+    "all_orgs_body": "हर वह संगठन जिसके आप सदस्य हैं, बाद में जुड़ने वाले भी।",
+    "limits_many": "ऐप आपके चुने संगठनों में आपकी ओर से काम करता है और हर एक में आपकी भूमिका की अनुमति से ज़्यादा कभी नहीं कर सकता। कुछ भी हटाने से पहले हमेशा आपसे पूछा जाता है।",
+    "access_admin_only": "केवल वहीं लागू जहाँ आप एडमिन हैं: {{orgs}}।"
   },
   "public_boards": {
     "empty_description": "बोर्ड साझा व्हाइटबोर्ड हैं जहाँ लोग लाइव योजना बनाते, स्केच करते और साथ काम करते हैं। सार्वजनिक बोर्ड यहाँ दिखते हैं।",
@@ -24586,7 +25368,28 @@
       "funnel": "{{shown}} ने देखा · {{answered}} ने जवाब दिया",
       "step": "चरण",
       "tab_overview": "अवलोकन",
-      "tab_steps": "चरण विश्लेषण"
+      "tab_steps": "चरण विश्लेषण",
+      "tab_loop": "लूप",
+      "loop": {
+        "empty_title": "अभी कोई लूप रन नहीं",
+        "empty_desc": "जब शिक्षार्थी कोई लूप रन पूरा करेंगे, तो आप देखेंगे कि वे कितनी दूर जाते हैं और हर लेवल पर कैसा करते हैं।",
+        "runs": "रन",
+        "avg_answered": "प्रति रन जवाब",
+        "ai_accuracy": "सही AI सवाल",
+        "best_run": "एक रन में सबसे ज़्यादा सही",
+        "best_streak": "सर्वश्रेष्ठ स्ट्रीक",
+        "ai_answered": "जवाब दिए गए AI सवाल",
+        "level": "लेवल",
+        "level_n": "लेवल {{level}}",
+        "level_accuracy": "पहली कोशिश",
+        "ended_here": "खत्म हुए",
+        "level_funnel": "इस लेवल पर {{answered}} में से {{correct}} सही",
+        "by_type": "सवाल के प्रकार के अनुसार",
+        "answered_n_one": "{{count}} जवाब",
+        "answered_n_other": "{{count}} जवाब",
+        "batches_one": "{{count}} AI बैच · लगभग {{credits}} क्रेडिट",
+        "batches_other": "{{count}} AI बैच · लगभग {{credits}} क्रेडिट"
+      }
     },
     "badge_rules": {
       "days": "दिन",
@@ -25206,7 +26009,21 @@
       "summary_timed_one": "{{count}} मिनट की चुनौती",
       "summary_timed_other": "{{count}} मिनट की चुनौती",
       "title": "गेम",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "लूप मोड",
+      "loop_per": "प्रति 3 सवाल",
+      "loop_desc": "आखिरी चरण के बाद, AI नए सवाल लिखता रहता है जब तक शिक्षार्थी रन खत्म न करे। वे स्कोर में गिने जाते हैं।",
+      "loop_focus": "फ़ोकस",
+      "loop_focus_placeholder": "नए सवाल किस पर हों? Play के अनुसार रखने के लिए खाली छोड़ें।",
+      "loop_start_level": "शुरुआती लेवल",
+      "loop_level_hint": "लगातार 3 सही जवाबों के बाद बढ़ता है, 2 गलतियों के बाद घटता है।",
+      "loop_level_1": "1 · बहुत आसान",
+      "loop_level_2": "2 · आसान",
+      "loop_level_3": "3 · मध्यम",
+      "loop_level_4": "4 · कठिन",
+      "loop_level_5": "5 · बहुत कठिन",
+      "loop_max": "प्रति रन अधिकतम AI सवाल",
+      "summary_loop": "लूप"
     },
     "generate": {
       "add_steps_one": "{{count}} चरण जोड़ें",
@@ -25601,7 +26418,33 @@
       "word_count_other": "{{count}} / {{min}} शब्द",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "आपका उत्तर"
+      "your_answer": "आपका उत्तर",
+      "loop": {
+        "level": "लेवल {{level}} / {{max}}",
+        "level_short": "लेवल {{level}}",
+        "level_up": "लेवल बढ़ा! अब लेवल {{level}}",
+        "answered": "{{answered}} में से {{correct}} सही",
+        "end_run": "रन खत्म करें",
+        "writing": "नए सवाल लिखे जा रहे हैं…",
+        "checking": "जाँच हो रही है…",
+        "check_failed": "आपका जवाब जाँचा नहीं जा सका। फिर से कोशिश करें।",
+        "gate_title": "लूप मोड",
+        "gate_desc": "यहाँ से AI नए सवाल लिखता रहता है जब तक शिक्षार्थी रन खत्म न करे। एक बैच आज़माकर देखें कि शिक्षार्थियों को क्या मिलता है।",
+        "gate_try": "लूप सवाल आज़माएँ",
+        "per_batch": "प्रति 3 सवाल",
+        "complete_title": "रन पूरा",
+        "complete_desc": "आपका रन ऐसा रहा।",
+        "correct": "सही",
+        "level_reached": "पहुँचा गया लेवल",
+        "personal_best": "व्यक्तिगत सर्वश्रेष्ठ",
+        "new_best": "नया व्यक्तिगत सर्वश्रेष्ठ!",
+        "no_more": "अभी कोई और नया सवाल नहीं है।",
+        "needs_sign_in": "नए AI सवालों के साथ जारी रखने के लिए साइन इन करें।",
+        "sign_in": "साइन इन करें",
+        "cover_endless": "अंतहीन",
+        "cover_pace": "आपकी रफ़्तार",
+        "cover_xp": "हर जवाब पर 10 XP"
+      }
     },
     "pools": {
       "add_selected_one": "{{count}} चुना हुआ चरण जोड़ें",
@@ -27462,7 +28305,7 @@
       "connection": {
         "title": "SCIM एंडपॉइंट",
         "description": "इसे अपने आइडेंटिटी प्रोवाइडर की प्रोविज़निंग सेटिंग में पेस्ट करें।",
-        "base_url": "Base URL",
+        "base_url": "बेस URL",
         "auth_hint": "प्रमाणीकरण: Bearer टोकन (HTTP header), नीचे से लिए गए टोकन के साथ।"
       },
       "tokens": {
@@ -27507,11 +28350,11 @@
         "paste": "पेस्ट करने के मान",
         "token_hint": "टोकन: कनेक्शन में एक बनाएं और जहां प्रोवाइडर Bearer टोकन या सीक्रेट मांगे वहां पेस्ट करें।",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "SCIM कनेक्टर बेस URL",
+          "unique_id": "उपयोगकर्ताओं के लिए यूनीक आइडेंटिफ़ायर",
+          "auth_mode": "ऑथेंटिकेशन मोड",
+          "tenant_url": "टेनेंट URL",
+          "matching": "मिलान एट्रिब्यूट"
         },
         "okta": {
           "name": "Okta",
@@ -27850,7 +28693,9 @@
       "subscribe_success": "सब्सक्राइब करने के लिए धन्यवाद!",
       "view": "देखें",
       "placeholder_newsletter_form": "साइनअप फ़ॉर्म संदेशों में रखे जाते हैं। उन्हें वहाँ भेजने के लिए सामग्री टैब में एक न्यूज़लेटर चुनें।",
-      "sign_in": "साइन इन करें"
+      "sign_in": "साइन इन करें",
+      "email": "ईमेल",
+      "send": "भेजें"
     },
     "review": {
       "atlas_changed": "Atlas ने इस ड्राफ़्ट को संपादित किया ({{count}} बदलाव)",
@@ -32552,5 +33397,32 @@
       "voided": "रद्द किया गया",
       "load_more": "और लोड करें"
     }
+  },
+  "rich_text": {
+    "code": "कोड",
+    "link": "लिंक",
+    "math": "गणित (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "इमोजी",
+    "search": "इमोजी खोजें",
+    "none": "कोई इमोजी नहीं मिला",
+    "tone": "त्वचा का रंग",
+    "remove": "इमोजी हटाएँ",
+    "recent": "हाल के",
+    "people": "स्माइली और लोग",
+    "nature": "प्रकृति",
+    "foods": "भोजन",
+    "activity": "गतिविधियाँ",
+    "places": "यात्रा",
+    "objects": "वस्तुएँ",
+    "symbols": "प्रतीक",
+    "flags": "झंडे"
+  },
+  "file_validation": {
+    "none": "कोई फ़ाइल नहीं चुनी गई",
+    "svg": "सुरक्षा कारणों से SVG फ़ाइलों की अनुमति नहीं है",
+    "type": "अमान्य फ़ाइल प्रकार: {{type}}। अनुमत प्रकार: {{allowed}}",
+    "size": "फ़ाइल बहुत बड़ी है ({{size}} MB)। अधिकतम आकार: {{max}} MB"
   }
 }

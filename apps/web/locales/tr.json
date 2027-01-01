@@ -510,7 +510,14 @@
       "community": "Bu topluluğu görüntüleme izniniz yok.",
       "discussion": "Bu tartışmayı görüntüleme izniniz yok.",
       "podcast": "Bu podcast'i görüntüleme izniniz yok."
-    }
+    },
+    "modified_build": "değiştirilmiş",
+    "more_actions": "Diğer işlemler",
+    "resize_panel": "Paneli yeniden boyutlandır",
+    "swedish": "İsveççe",
+    "danish": "Danca",
+    "finnish": "Fince",
+    "catalan": "Katalanca"
   },
   "banner": {
     "viewing_as_guest": "{{name}} sitesini misafir olarak görüntülüyorsunuz.",
@@ -695,7 +702,8 @@
       "invite_required": "Bu kuruluşa katılmak için bir davete ihtiyacınız var.",
       "invite_email_mismatch": "Bu davet farklı bir e-posta adresine gönderildi. Kabul etmek için o adresle giriş yapın.",
       "invite_email_mismatch_hint": "Bu davet {{email}} adresine gönderildi. Kabul etmek için o Google hesabıyla giriş yapın.",
-      "invite_verify_email": "Önce e-posta adresinizi doğrulayın, ardından bu daveti yeniden açın."
+      "invite_verify_email": "Önce e-posta adresinizi doğrulayın, ardından bu daveti yeniden açın.",
+      "invite_set_password": "Bu hesabın şifresi bir organizasyon tarafından belirlendi. \"Şifremi unuttum\" ile kendi şifrenizi belirleyin, ardından bu daveti yeniden açın."
     },
     "sso_errors": {
       "access_denied": "Erişim reddedildi. Giriş isteğini reddetmiş olabilirsiniz veya bu uygulamaya erişim izniniz yok.",
@@ -842,7 +850,10 @@
     "set_new_password": "Yeni şifre belirle",
     "invited_by_email_cta": "E-postayla mı davet edildiniz? O adresle kaydolun",
     "use_invite_code_instead": "Bunun yerine davet kodunuz mu var?",
-    "password_reset_done": "Şifreniz değiştirildi."
+    "password_reset_done": "Şifreniz değiştirildi.",
+    "too_many_requests": "Çok fazla istek. Lütfen biraz bekleyip tekrar deneyin.",
+    "magic_link_sent": "Böyle bir hesap varsa giriş bağlantısı yolda.",
+    "server_unreachable": "Sunucuya ulaşılamadı. Lütfen tekrar deneyin."
   },
   "validation": {
     "required": "Gerekli",
@@ -1277,7 +1288,10 @@
         "chip_marketing": "Pazarlama",
         "chip_language": "Dil",
         "chip_business": "İş",
-        "chip_design": "Tasarım"
+        "chip_design": "Tasarım",
+        "new_chapter": "Yeni bölüm",
+        "activity_number": "Etkinlik {{number}}",
+        "new_activity": "Yeni etkinlik"
       },
       "generated_image_failed": "Oluşturulan görsel yüklenemedi"
     },
@@ -1349,7 +1363,12 @@
         "own_window": "Bu etkinlik kendi penceresinde açılır.",
         "open": "Etkinliği aç"
       }
-    }
+    },
+    "leave_course_title": "Bu kurstan ayrılmak istiyor musunuz?",
+    "leave_course_confirm": "Bu kurstaki tüm ilerlemeniz silinecek. Bu işlem geri alınamaz.",
+    "quit_all_courses_error": "Bazı kurslardan ayrılınamadı. Listenizde kalanlar kaldırılmadı. Lütfen tekrar deneyin.",
+    "contributor_application_message": "Bu kursa katkıda bulunmak istiyorum.",
+    "share_text": "Şu kursa bir göz atın: {{name}}"
   },
   "communities": {
     "title": "Topluluklar",
@@ -1710,7 +1729,8 @@
         "length_description": "Gönderileri ve yanıtları makul bir uzunlukta tutun.",
         "rate_limits_description": "Gönderi seline yavaşlık getirin ve eski konuları otomatik kapatın.",
         "remove_word": "{{word}} öğesini kaldır",
-        "restrictions_description": "Üyelerin neleri paylaşabileceğini seçin."
+        "restrictions_description": "Üyelerin neleri paylaşabileceğini seçin.",
+        "public_limits_hint": "Herkese açık bir topluluk için minimum hesap yaşı ve günlük gönderi sınırı belirlemeyi düşünün."
       },
       "no_description": "Henüz açıklama yok",
       "search_placeholder": "Toplulukları ara…",
@@ -1818,7 +1838,11 @@
       "threads_one": "{{count}} konu",
       "threads_other": "{{count}} konu",
       "newer_discussions": "Daha yeni tartışmalar"
-    }
+    },
+    "vote_failed": "Oyunuz kaydedilmedi. Lütfen tekrar deneyin.",
+    "reaction_failed": "Bu tartışmaya tepki verilemedi.",
+    "reaction_names_more_one": "{{names}} ve {{count}} kişi daha",
+    "reaction_names_more_other": "{{names}} ve {{count}} kişi daha"
   },
   "boards": {
     "boards": "Panolar",
@@ -3732,7 +3756,17 @@
       "custom_unavailable": "Özel aktivite (önizleme kullanılamıyor)",
       "unavailable": "Bu aktivite türü için önizleme kullanılamıyor",
       "could_not_load": "Aktivite yüklenemedi",
-      "none": "Önizleme yok"
+      "none": "Önizleme yok",
+      "open_page": "Sayfayı aç",
+      "open_to_see": "{{type}} etkinliklerinin burada önizlemesi yok. Görmek için sayfayı açın.",
+      "tasks_one": "{{count}} görev",
+      "tasks_other": "{{count}} görev",
+      "points_one": "{{count}} puan",
+      "points_other": "{{count}} puan",
+      "panel": "{{name}} önizlemesi",
+      "reload": "Yeniden yükle",
+      "live_replay": "Canlı oturum tekrarı (izlemek için açın)",
+      "live_session": "Canlı oturum (programı görmek için açın)"
     },
     "embed_activity": {
       "invalid_url": "Geçerli bir http:// veya https:// URL'si girin",
@@ -4442,7 +4476,8 @@
       "saved": "Küçük resim kaydedildi",
       "removed": "Küçük resim kaldırıldı",
       "failed": "Küçük resim kaydedilemedi"
-    }
+    },
+    "share_text": "Şu etkinliğe bir göz atın: {{name}}"
   },
   "embed": {
     "not_supported_title": "Bu etkinlik desteklenmiyor",
@@ -4539,7 +4574,10 @@
     "tasks_count_other": "{{count}} görev",
     "ai_graded_badge": "Yapay zekâ ile notlandırıldı",
     "ai_graded_hint": "Öğretmeninizin yapay zekâ asistanı bu çalışmayı onun yönergelerine göre notlandırdı.",
-    "not_available": "Bu ödev kullanılamıyor."
+    "not_available": "Bu ödev kullanılamıyor.",
+    "ai_grading_now": "Çalışmanız şimdi notlandırılıyor",
+    "ai_grading_now_body": "Puanınız ve geri bildiriminiz birkaç saniye içinde burada görünür. Ayrılabilirsiniz de: size haber vereceğiz.",
+    "task_number": "Görev {{number}}"
   },
   "certificate": {
     "certificate": "Sertifika",
@@ -5402,7 +5440,8 @@
           "not_enabled": "Etkin değil",
           "not_enabled_hint": "Oturum açarken kimlik doğrulayıcı uygulamanızdan tek kullanımlık bir kod da isteyerek hesabınızı koruyun.",
           "enable": "Etkinleştir"
-        }
+        },
+        "update_failed": "Şifre güncellenemedi. Lütfen tekrar deneyin."
       }
     },
     "sign_out": "Çıkış Yap",
@@ -5482,7 +5521,8 @@
       "sections": "Profil bölümleri",
       "share": "Paylaş",
       "view_profile": "Profili gör",
-      "your_learning": "Öğrenmelerin"
+      "your_learning": "Öğrenmelerin",
+      "load_error": "Bu profil yüklenemedi. Kullanıcı mevcut olmayabilir veya görüntüleme izniniz olmayabilir."
     }
   },
   "roles": {
@@ -5552,7 +5592,16 @@
       "resize_sidebar": "Kenar çubuğunu yeniden boyutlandır",
       "open_account_menu": "Hesap menüsünü aç",
       "trial_caption_one": "{{plan}} denemesi · {{count}} gün kaldı",
-      "trial_caption_other": "{{plan}} denemesi · {{count}} gün kaldı"
+      "trial_caption_other": "{{plan}} denemesi · {{count}} gün kaldı",
+      "section_create": "Oluştur",
+      "section_grow": "Büyüt",
+      "add_to_section": "{{name}} bölümüne ekle",
+      "favorites": "Favoriler",
+      "favorites_error": "Favorileriniz kaydedilemedi. Tekrar deneyin.",
+      "add_favorite": "{{name}} öğesini favorilere ekle",
+      "remove_favorite": "{{name}} öğesini favorilerden kaldır",
+      "show_items": "{{name}} öğelerini göster",
+      "hide_items": "{{name}} öğelerini gizle"
     },
     "home": {
       "cards": {
@@ -6180,7 +6229,8 @@
             "saving": "Moderasyon ayarları kaydediliyor...",
             "save_success": "Moderasyon ayarları kaydedildi",
             "save_error": "Moderasyon ayarları kaydedilemedi"
-          }
+          },
+          "max_replies_per_day_label": "Kişi başına 24 saatte en fazla yanıt"
         },
         "access": {
           "title": "Erişim Ayarları",
@@ -6336,7 +6386,9 @@
           "unpublish_error": "Bazı aktiviteler yayından kaldırılamadı",
           "partial_error": "{{total}} aktiviteden {{failed}} tanesi güncellenemedi",
           "publish_tooltip": "Seçilenleri yayınla",
-          "unpublish_tooltip": "Seçilenleri yayından kaldır"
+          "unpublish_tooltip": "Seçilenleri yayından kaldır",
+          "select_all": "Tümünü seç",
+          "deselect_all": "Tüm seçimi kaldır"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Bölüm Adı",
@@ -6384,7 +6436,8 @@
             "file_too_large": "Dosya yüklenemeyecek kadar büyük.",
             "upload_failed_http": "Yükleme başarısız oldu (HTTP {{status}})",
             "added_to_atlas": "Atlas sohbetine eklendi",
-            "create_error": "Etkinlik oluşturulamadı"
+            "create_error": "Etkinlik oluşturulamadı",
+            "delete_error": "Etkinlik silinemedi"
           },
           "versioning": {
             "version_history": "Sürüm Geçmişi",
@@ -6533,6 +6586,46 @@
           "closes_days": "Açık kalma süresi",
           "closes_after": "gün sonra (açıldıktan itibaren)",
           "closes_hint": "Tekrar yayın veya canlı hafta bonusu gibi sınırlı süreli içerikler için."
+        },
+        "summary": {
+          "now": "Hemen açılır",
+          "start": "Başlangıç tarihinde açılır",
+          "delay_enroll_one": "Katıldıktan {{count}} gün sonra açılır",
+          "delay_enroll": "Katıldıktan {{count}} gün sonra açılır",
+          "delay_start_one": "Başlangıç tarihinden {{count}} gün sonra açılır",
+          "delay_start": "Başlangıç tarihinden {{count}} gün sonra açılır",
+          "date": "{{date}} tarihinde açılır",
+          "no_date": "Bir tarih seçin",
+          "finish": "“{{name}}” bitirildiğinde açılır",
+          "after_previous": "ve “{{name}}” bitirilince",
+          "requires_one": "ve {{count}} diğer bölüm bitirilince",
+          "requires": "ve {{count}} diğer bölüm bitirilince",
+          "closes_one": "{{count}} gün sonra kapanır",
+          "closes": "{{count}} gün sonra kapanır"
+        },
+        "plan": {
+          "question": "Bölümler ne zaman açılsın?",
+          "hint": "Öğrenciler sırada ne olduğunu ve ne zaman geleceğini her zaman görür.",
+          "all_title": "Hepsi birden",
+          "all_description": "Tüm bölümler en baştan açıktır.",
+          "steady_title": "Her hafta bir tane",
+          "steady_description": "Ya da birkaç günde bir. Tempoyu siz belirlersiniz.",
+          "finish_title": "Bitirdikçe",
+          "finish_description": "Bir bölüm, önceki tamamlanınca açılır.",
+          "each_title": "Bölüm bölüm",
+          "each_description": "Her biri için bir tarih veya gecikme belirleyin.",
+          "every": "Yeni bir bölüm şu aralıkla açılır:",
+          "first": "İlki şu zaman açılır:",
+          "first_label": "İlk bölümün açılacağı zaman",
+          "course": "Kursun açılışı:",
+          "on_join": "her öğrenci katıldığında",
+          "on_date": "herkes için aynı gün",
+          "also_wait": "Ayrıca önceki bölümü bitirmelerini de bekle",
+          "list_join": "Bugün katılan biri için",
+          "list_date": "Kurstaki herkes için",
+          "after": "Öncekinden sonra",
+          "more": "Diğer seçenekler",
+          "show_more": "{{count}} tane daha"
         }
       },
       "ai_index": {
@@ -6624,7 +6717,10 @@
           "names_section": "Bölüm ve etkinlik adları",
           "outline_section": "Bölümler ve etkinlikler",
           "rename_failed": "Yeniden adlandırılamadı: {{names}}",
-          "rename_hint": "Tutmak için Enter, iptal için Esc"
+          "rename_hint": "Tutmak için Enter, iptal için Esc",
+          "empty_chapter": "Henüz burada bir şey yok",
+          "add_description": "Açıklama ekle",
+          "edit_description": "Açıklamayı düzenle"
         },
         "access": {
           "group_count_one": "{{count}} grup",
@@ -7222,7 +7318,8 @@
         "watermark_label": "\"Made with LearnHouse\" filigranı",
         "watermark_desc": "Organizasyon sayfalarınızda LearnHouse marka filigranını gösterin",
         "watermark_free_plan": "Filigran ücretsiz planda her zaman gösterilir",
-        "watermark_opt_in": "Planınızda gizlidir. Rozeti kuruluşunuzun sayfalarında göstermek için açın."
+        "watermark_opt_in": "Planınızda gizlidir. Rozeti kuruluşunuzun sayfalarında göstermek için açın.",
+        "watermark_community": "Filigran, topluluk sürümünde her zaman gösterilir"
       },
       "images": {
         "title": "Resimler ve Önizlemeler",
@@ -8307,7 +8404,8 @@
           "roles_admin": "Roller (Yönetici API'si)",
           "newsletter": "Bülten",
           "crm": "CRM entegrasyonları",
-          "agent": "Yapay zekâ ajanları (Agent API)"
+          "agent": "Yapay zekâ ajanları (Agent API)",
+          "training": "Zorunlu eğitim"
         },
         "resource": "Kaynak",
         "perm_create": "Oluştur",
@@ -10655,7 +10753,8 @@
               "exact": "Tam eşleşme",
               "case_insensitive": "Büyük-küçük harfe duyarsız (önerilir)",
               "contains": "Cevabı herhangi bir yerde içerir",
-              "regex": "Düzenli ifade"
+              "regex": "Düzenli ifade",
+              "manual": "Yazılı yanıt, yapay zeka veya öğretmen notlandırır"
             },
             "explanation_label": "Açıklama (doğru cevapta gösterilir)",
             "explanation_placeholder": "İsteğe bağlı: cevabın neden doğru olduğunu açıklayın",
@@ -10664,7 +10763,10 @@
             "accepted_answers_label": "Kabul edilen cevaplar",
             "no_answer": "Cevap gönderilmedi",
             "correct": "Doğru",
-            "incorrect": "Pek değil, tekrar deneyin"
+            "incorrect": "Pek değil, tekrar deneyin",
+            "model_answer_label": "Örnek yanıt (iyi bir yanıtın kapsadıkları)",
+            "model_answer_placeholder": "Tam puan alan bir yanıtın neler söylediğini yazın. Yapay zeka notlandırması bununla karşılaştırır.",
+            "model_answer": "Örnek yanıt"
           },
           "number_answer": {
             "prompt_label": "Soru metni",
@@ -10776,7 +10878,10 @@
             "hidden_test": "Gizli test (çalışmanız notlandırılırken çalıştırılır)",
             "no_test_cases": "Tanımlı test senaryosu yok",
             "hidden_from_students": "Öğrencilerden gizli",
-            "visible_to_students": "Öğrencilere görünür"
+            "visible_to_students": "Öğrencilere görünür",
+            "test_number": "Test {{number}}",
+            "hidden_count_one": "{{count}} gizli test",
+            "hidden_count_other": "{{count}} gizli test"
           }
         },
         "generate_ai": "AI ile görev oluştur",
@@ -11461,6 +11566,10 @@
         "live_sessions": {
           "keywords": "canlı oturumlar canlı ders webinar toplantı video katılım kayıtlar anketler learnhouse meet zoom meet teams live sessions attendance recordings polls",
           "description": "Canlı oturumları planlayın, katılımı takip edin ve kayıtları yönetin"
+        },
+        "integrations": {
+          "description": "Claude, Stripe, Zoom ve diğer araçları bağlayın",
+          "keywords": "bağla, uygulamalar, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11579,7 +11688,10 @@
         "disconnect_message": "Uygulamanın oturumu hemen kapatılır. Daha sonra tekrar bağlanabilir.",
         "disconnect_title": "{{app}} bağlantısı kesilsin mi?",
         "empty_hint": "Biri yukarıdaki sunucu URL'siyle bağlandığında uygulamalar burada görünür.",
-        "how_to_description": "Yapay zeka uygulamanızı seçin ve adımları izleyin. Yapılandırma dosyaları kopyalanmaya hazır."
+        "how_to_description": "Yapay zeka uygulamanızı seçin ve adımları izleyin. Yapılandırma dosyaları kopyalanmaya hazır.",
+        "disconnect_message_org": "Uygulama bu organizasyona erişimini hemen kaybeder. Daha sonra yeniden bağlanabilir.",
+        "disconnect_message_many": "Uygulama bu organizasyona erişimini hemen kaybeder. Diğer organizasyonlarınıza bağlı kalır.",
+        "disconnect_everywhere": "Tüm organizasyonlarımdan bağlantıyı kes"
       },
       "sso": {
         "rules_description": "SSO'yu kimlerin kullanabileceği ve ilk oturum açmada ne olacağı.",
@@ -12034,7 +12146,9 @@
         "disabled": "Yapay zeka uygulaması bağlantıları kapatıldı",
         "disconnected": "{{app}} bağlantısı kesildi",
         "enabled": "Yapay zeka uygulaması bağlantıları açıldı",
-        "error": "Bir şeyler ters gitti"
+        "error": "Bir şeyler ters gitti",
+        "publish_on": "{{app}} artık sormadan yayınlayabilir",
+        "publish_off": "{{app}} yayınlamadan önce yeniden soracak"
       },
       "toggle": "Yapay zeka uygulaması bağlantılarına izin ver",
       "toolsets_hint": "Bir uygulama yüklediği araç sayısını sınırlıyorsa URL'ye ?toolsets=essentials (veya authoring, admin) ekleyin ya da ?toolsets=courses,content gibi gruplar seçin (ayrıca: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Arama ve okuma araçları her zaman dahildir.",
@@ -12063,7 +12177,71 @@
           "Şunu çalıştırın: claude mcp add --transport http learnhouse {{url}}",
           "Claude Code içinde /mcp komutunu çalıştırın ve oturum açmak için learnhouse'u seçin."
         ]
-      }
+      },
+      "also_covers": "Şunlara da bağlı: {{orgs}}",
+      "covers_future": "sonradan katılacağınız organizasyonlar dahil",
+      "open_app": "{{app}} uygulamasını aç",
+      "add_to_app": "{{app}} uygulamasına ekle",
+      "needs_public_url": "{{app}} çevrimiçi çalışır, bu yüzden LearnHouse'a yalnızca herkese açık bir https adresinden ulaşabilir. Bu adres özel.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Claude'da Connectors bölümünü açın, artı düğmesine basın ve “Add custom connector” seçeneğini seçin.",
+            "{{url}} adresini yapıştırın, Continue'ya, ardından Add'e basın.",
+            "Connect'e basın, LearnHouse'a giriş yapın ve Claude'un neler yapabileceğini seçin."
+          ],
+          "note": "Claude Team veya Enterprise planında bağlayıcıyı önce bir sahip, Organization settings bölümünden ekler. Ardından diğer herkes Connect'e basar."
+        },
+        "chatgpt": {
+          "steps": [
+            "Web'de ChatGPT'de Plugins bölümünü açın, artı düğmesine basın ve “Add custom MCP server” seçeneğini seçin.",
+            "Adını LearnHouse koyun, bağlantı adresi olarak {{url}} yapıştırın ve OAuth'u seçin.",
+            "Eklenti olarak oluşturup yükleyin, ardından LearnHouse'a giriş yapın.",
+            "Bir sohbette @ yazın ve LearnHouse'u seçin."
+          ],
+          "note": "Özel sunucular ChatGPT planınıza bağlıdır. Bir çalışma alanında yöneticinin bunlara izin vermesi gerekebilir."
+        },
+        "claude_code": {
+          "steps": [
+            "Bu komutu terminalinizde çalıştırın.",
+            "Claude Code'da /mcp yazın, learnhouse'u seçin ve giriş yapın."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Bu iki komutu terminalinizde çalıştırın.",
+            "Açılan sayfada LearnHouse'a giriş yapın."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "Aşağıdaki düğmeye basıp Grok Build'de onaylayın veya bunu MCP dosyanıza ekleyin.",
+            "Açılan sayfada LearnHouse'a giriş yapın."
+          ]
+        },
+        "other": {
+          "steps": [
+            "Uygulamanızda uzak bir MCP sunucusu ekleyin. Buna genellikle bağlayıcı denir.",
+            "Adres olarak {{url}} değerini HTTP üzerinden kullanın.",
+            "Açılan sayfada LearnHouse'a giriş yapın."
+          ],
+          "name": "Başka bir uygulama",
+          "note": "Uygulamanın OAuth ile girişi olan uzak MCP sunucularını desteklemesi gerekir."
+        },
+        "vscode": {
+          "steps": [
+            "Aşağıdaki düğmeye basın ve VS Code'da onaylayın.",
+            "Sunucuyu başlatın ve istendiğinde LearnHouse'a giriş yapın."
+          ],
+          "note": "Ya da Command Palette'ten “MCP: Add Server” komutunu çalıştırın, HTTP'yi seçin ve adresi yapıştırın."
+        }
+      },
+      "publish_toggle": "Bana sormadan yayınla",
+      "publishes_unasked": "Sormadan yayınlar",
+      "publish_title": "{{app}} sormadan yayınlayabilsin mi?",
+      "publish_message": "Bu organizasyonda, her seferinde size sormadan kursları, öğrenme yollarını ve podcast'leri yayınlayabilir, yayından kaldırabilir, herkese açık yapabilir ve yayındaki kursları değiştirebilir. Okuduğu sayfalar ve yorumlar ne yaptığını etkileyebilir, bu yüzden bunu yalnızca gözünüzün üzerinde olduğu bir uygulama için açın.",
+      "publish_still_asks": "Herhangi bir şeyi silmeden, kişileri, rolleri veya organizasyon ayarlarını değiştirmeden, notları kesinleştirmeden ya da gömülü kod ve dış dosya eklemeden önce yine sorar.",
+      "publish_confirm": "Aç"
     },
     "atlas2": {
       "mention": {
@@ -13049,8 +13227,8 @@
         "audit_log": "denetim günlüğü",
         "analytics": "analitik",
         "customers": "müşteri listesi",
-        "scim": "SCIM provisioning",
-        "scim_token": "SCIM token",
+        "scim": "SCIM sağlama",
+        "scim_token": "SCIM token'ı",
         "training_rule": "zorunlu eğitim",
         "invitation": "davet"
       }
@@ -13067,6 +13245,176 @@
         "video": "Video",
         "assignment": "Ödev",
         "practice": "Alıştırma"
+      }
+    },
+    "shared": "Paylaşılan",
+    "integrations": {
+      "agents": {
+        "turn_on": "Aç",
+        "title": "Yapay zeka ajanları",
+        "description": "Claude, ChatGPT ve diğer yapay zeka uygulamalarından kurslarınız üzerinde çalışın. Nasıl bağlayacağınızı görmek için sizinkini seçin.",
+        "address": "Yapay zeka uygulamaları için LearnHouse adresiniz",
+        "address_error": "Adres yüklenemedi. Tekrar denemek için sayfayı yeniden yükleyin.",
+        "can_title": "Bir ajan neler yapabilir",
+        "can_read": "Kurslarınızı, derslerinizi ve ilerlemeyi bulur ve okur",
+        "can_write": "Ders yazar, kurs oluşturur ve sınav hazırlar",
+        "can_admin": "Yönetici erişimine izin verirseniz üyeleri ve ayarları yönetir",
+        "role_note": "Erişimi giriş yaparken siz seçersiniz. Bir ajan hiçbir zaman kendi rolünüzün izin verdiğinden fazlasını alamaz.",
+        "none": "Henüz bağlı bir yapay zeka uygulaması yok.",
+        "connected_one": "{{count}} bağlı uygulama",
+        "connected_other": "{{count}} bağlı uygulama",
+        "used": "{{when}} kullanıldı",
+        "never_used": "henüz kullanılmadı"
+      },
+      "title": "Entegrasyonlar",
+      "subtitle": "LearnHouse'u zaten kullandığınız araçlara bağlayın.",
+      "search": "Entegrasyon ara",
+      "filter": {
+        "label": "Göster",
+        "all": "Tümü",
+        "connected": "Bağlı"
+      },
+      "states": {
+        "on": "Bağlı",
+        "active_one": "{{count}} etkin",
+        "active_other": "{{count}} etkin",
+        "ready": "Kullanıma hazır",
+        "off": "Kurulmadı",
+        "attention": "İlgilenilmesi gerekiyor",
+        "disabled": "Kapalı",
+        "admin_only": "Yalnızca yöneticiler",
+        "error": "Kontrol edilemedi"
+      },
+      "actions": {
+        "set_up": "Kur",
+        "manage": "Yönet",
+        "open": "Aç",
+        "see_plans": "Planları gör",
+        "import": "İçe aktar",
+        "open_courses": "Kursları aç",
+        "see_all": "Tümünü gör"
+      },
+      "empty": {
+        "search_title": "“{{query}}” ile eşleşen bir şey yok",
+        "search_description": "Başka bir ad deneyin. Webhook'lar veya API ile diğer araçların çoğunu bağlayabilirsiniz.",
+        "connected_title": "Henüz bağlı bir şey yok",
+        "connected_description": "Kurduğunuz entegrasyonlar burada görünür.",
+        "show_all": "Tümünü göster",
+        "agent_title": "Yapay zeka ajanları bu sayfanın en üstünde",
+        "agent_description": "Nasıl bağlayacağınızı görmek için oradan sizinkini seçin.",
+        "agent_action": "Yapay zeka ajanlarına git"
+      },
+      "groups": {
+        "content": {
+          "title": "Kurslar ve dersler",
+          "description": "Elinizdekileri içeri aktarın veya bir dersin içinde gösterin."
+        },
+        "sales": {
+          "title": "Satış ve pazarlama",
+          "description": "Ödeme alın ve kimin satın aldığını, kimin öğrendiğini takip edin."
+        },
+        "live": {
+          "title": "Canlı dersler",
+          "description": "Oturumları bildiğiniz video aracında yapın."
+        },
+        "automation": {
+          "title": "Otomasyon",
+          "description": "Burada olanlara diğer araçların tepki vermesini sağlayın."
+        },
+        "learning_systems": {
+          "title": "Öğrenme sistemleri",
+          "description": "Başka bir öğrenme platformuyla birlikte çalışın."
+        },
+        "sign_in": {
+          "title": "Giriş ve kişiler",
+          "description": "Organizasyonunuzun zaten sahip olduğu hesapları kullanın."
+        },
+        "badges": {
+          "title": "Rozetler ve sertifikalar",
+          "description": "Öğrencilere öğrendiklerinin LinkedIn'de paylaşabilecekleri bir kanıtını verin."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "Gömmeler",
+          "description": "Bir dersin içinde videolar, tasarımlar, belgeler ve H5P etkinlikleri gösterin."
+        },
+        "lms_import": {
+          "name": "Başka bir platformdan içe aktarma",
+          "description": "Moodle, Canvas, Blackboard, Brightspace veya Open edX'ten kurslarınızı taşıyın."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Articulate veya iSpring gibi içerik geliştirme araçlarıyla hazırlanan paketleri yükleyin."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Kurs satın ve ödemeyi kendi Stripe hesabınıza alın."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Öğrencileri ve ilerlemelerini HubSpot kişilerinize gönderin."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Öğrencileri ve ilerlemelerini Salesforce'a gönderin."
+        },
+        "website_tags": {
+          "name": "Web sitesi etiketleri",
+          "description": "Sitenize analitik, reklam pikselleri veya sohbet aracı ekleyin."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Oturumlarınız için Meet bağlantıları ve takvim davetleri oluşturun."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Planladığınız her oturum için bir Zoom toplantısı oluşturun."
+        },
+        "meeting_links": {
+          "name": "Diğer video araçları",
+          "description": "Webex, BigBlueButton veya başka bir araçtan bağlantı yapıştırın."
+        },
+        "webhooks": {
+          "name": "Webhook'lar",
+          "description": "Yeni bir kayıt gibi bir şey olduğunda Zapier, Make, n8n veya kendi uygulamanıza haber verin."
+        },
+        "api": {
+          "name": "API",
+          "description": "LearnHouse verilerinizi kendi kodunuzdan okuyun ve değiştirin."
+        },
+        "atlas_tools": {
+          "name": "Atlas için araçlar",
+          "description": "Atlas'ın, çalıştığınız diğer araçları MCP sunucuları üzerinden kullanmasını sağlayın."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Kurslarınızı Moodle, Canvas veya başka bir LMS'ten açın ve notları geri gönderin."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Öğrenme kayıtlarını bir öğrenme kayıt deposuyla paylaşın."
+        },
+        "sso": {
+          "name": "Tek oturum açma",
+          "description": "Kullanıcılar Okta, Microsoft Entra, Google veya başka bir sağlayıcıyla giriş yapsın."
+        },
+        "scim": {
+          "name": "Kullanıcı sağlama (SCIM)",
+          "description": "Üyeleri şirket dizininizden otomatik olarak ekleyin ve kaldırın."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Biri sertifika kazandığında Credly rozeti verin."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Biri sertifika kazandığında Accredible belgesi verin."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Başka bir hesaba gerek kalmadan kendi rozetlerinizi oluşturun. Öğrenciler bunları paylaşabilir veya başka bir rozet sitesine taşıyabilir."
+        }
       }
     }
   },
@@ -13860,7 +14208,16 @@
         "community_label": "Topluluk",
         "menu_label": "Kişiselleştir"
       },
-      "your_groups": "Kullanıcı gruplarınız"
+      "your_groups": "Kullanıcı gruplarınız",
+      "summary": {
+        "everyone": "Herkes",
+        "no_one": "Hiç kimse",
+        "except": "Şunlar dışında herkes: {{rules}}",
+        "and": "ve",
+        "or": "veya",
+        "not": "değil ({{rules}})",
+        "between": "{{field}}, {{from}} ile {{to}} arasında"
+      }
     },
     "templates": {
       "delete": "Sil",
@@ -14208,7 +14565,8 @@
     },
     "activity_switcher": {
       "scroll_left": "Sola kaydır",
-      "scroll_right": "Sağa kaydır"
+      "scroll_right": "Sağa kaydır",
+      "confirm_unsaved": "Kaydedilmemiş değişiklikleriniz var. Etkinlik değiştirmeden önce kaydedilsin mi?\n\nTamam = Kaydet ve geç\nİptal = Bu etkinlikte kal"
     },
     "file_upload": {
       "no_preview": "Önizleme için kullanılabilir dosya yok."
@@ -14225,7 +14583,9 @@
       "tool_ContinueWriting": "Yazmaya devam et",
       "tool_MakeLonger": "Daha uzun yap",
       "tool_GenerateQuiz": "Sınav oluştur",
-      "tool_Translate": "Çevir"
+      "tool_Translate": "Çevir",
+      "continue_hint": "Yazmaya devam etmek için imleci bir cümlenin sonuna getirin",
+      "longer_hint": "Uzatmak için metin seçin"
     },
     "unsaved_changes_warning": "Kaydedilmemiş değişiklikleriniz var. Kaydetmeden ayrılınsın mı?",
     "comments": {
@@ -14521,7 +14881,18 @@
         "space": "Boşluk"
       },
       "badge": {
-        "presets": "Hazır ayarlar"
+        "presets": "Hazır ayarlar",
+        "preset_names": {
+          "key_concept": "Temel kavram",
+          "example": "Örnek",
+          "deep_dive": "Derinlemesine",
+          "important_note": "Önemli not",
+          "remember_this": "Bunu unutma",
+          "exercise": "Alıştırma",
+          "learning_objective": "Öğrenme hedefi",
+          "further_reading": "İleri okuma",
+          "discussion_topic": "Tartışma konusu"
+        }
       },
       "button": {
         "emoji": "Emoji",
@@ -14820,7 +15191,8 @@
         "time_up": "Süre doldu",
         "time_up_hint": "Son sonuçlarınız aşağıda kalır. Tekrar denemek için sayfayı yenileyin.",
         "visible": "Görünür",
-        "your_code": "Kodunuz"
+        "your_code": "Kodunuz",
+        "my_test_number": "Testim {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Tarayıcılar bu çerçeveyi engelliyor: güvenli (https://) bir derste http:// üzerinden sunuluyor. H5P sunucunuzun https:// adresini kullanın.",
@@ -16425,6 +16797,73 @@
         "guiding_optional": "isteğe bağlı",
         "answer_key": "Cevap anahtarı"
       }
+    },
+    "starter_templates": {
+      "friend": "arkadaşım",
+      "welcome": {
+        "name": "Kişisel karşılama",
+        "description": "Her öğrenciyi adıyla ve ilerlemesiyle karşılar",
+        "text": "Tekrar hoş geldiniz, <name/>! <course/> kursunun %<percent/> kadarını tamamladınız.",
+        "name_fallback": "değerli öğrenci"
+      },
+      "drip": {
+        "name": "Bir hafta sonra aç",
+        "description": "Kayıttan 7 gün sonra yayınlanır, o zamana kadar bir not gösterilir",
+        "label": "Bir hafta sonra",
+        "text": "Bir hafta geride kaldı: işte sıradaki meydan okumanız.",
+        "hidden_message": "Bu içerik ilk haftanızdan sonra açılır."
+      },
+      "ab": {
+        "name": "A/B testi",
+        "description": "İki sürüm, her biri öğrencilerin sabit bir yarısına gösterilir",
+        "label_a": "A sürümü",
+        "label_b": "B sürümü",
+        "text_a": "A sürümü: öğrencilerin yarısı bunu görür.",
+        "text_b": "B sürümü: diğer yarısı bunu görür."
+      },
+      "nudge": {
+        "name": "Devam edin",
+        "description": "Henüz yarıya gelmemiş öğrencileri teşvik eder",
+        "label": "Yarının altında",
+        "text": "<remaining/> etkinliğiniz kaldı. Devam edin, <name/>!"
+      },
+      "complete": {
+        "name": "Kurs tamamlandı",
+        "description": "Kursu bitiren öğrencileri tebrik eder",
+        "label": "Tamamlandı",
+        "text": "Tebrikler <name/>, <course/> kursunu bitirdiniz!"
+      },
+      "certified": {
+        "name": "Sertifika kazanıldı",
+        "description": "Sertifika kazanan öğrencilere tarihle birlikte teşekkür eder",
+        "label": "Sertifikalı",
+        "text": "Tebrikler <name/>, sertifikanızı <date/> tarihinde kazandınız.",
+        "hidden_message": "Sertifikanızı kazanmak için kursu bitirin."
+      },
+      "assignments": {
+        "name": "Ödev durumu",
+        "description": "Öğrencilere kaç ödevleri kaldığını hatırlatır",
+        "label": "Kalan ödevler",
+        "text": "<total/> ödevden <submitted/> tanesini gönderdiniz. Ortalama not: <grade/>.",
+        "no_grade": "henüz yok"
+      },
+      "community": {
+        "name": "Sohbete katılın",
+        "description": "Toplulukta henüz gönderi paylaşmamış öğrencileri davet eder",
+        "label": "Henüz topluluk gönderisi yok",
+        "text": "Sorularınızı bekliyoruz: toplulukta bir tartışma başlatın, <name/>."
+      },
+      "visitors": {
+        "name": "Giriş yapma çağrısı",
+        "description": "Yalnızca hesap olmadan göz atanlara gösterilir",
+        "label": "Giriş yapmamış ziyaretçiler",
+        "text": "İlerlemenizi kaydetmek ve tüm derslerin kilidini açmak için giriş yapın."
+      },
+      "buddy": {
+        "name": "Yol arkadaşı tanıtımı",
+        "description": "Doldurulacak alan: eklerken yol arkadaşının adını yazarsınız",
+        "text": "Bu haftaki yol arkadaşınız <buddy/>. Ekip kanalında selam verin!"
+      }
     }
   },
   "analytics": {
@@ -17492,7 +17931,11 @@
       "upload_failed_status": "Yükleme başarısız oldu: {{status}}",
       "suggestion_failed_status": "Öneri başarısız oldu: {{status}}",
       "creation_failed_status": "Oluşturma başarısız oldu: {{status}}"
-    }
+    },
+    "files_skipped_one": "{{count}} dosya atlandı:",
+    "files_skipped_other": "{{count}} dosya atlandı:",
+    "file_too_large": "{{name}}: {{max}} GB sınırını aşıyor",
+    "total_too_large": "{{name}}: {{max}} GB toplam sınırını aşar"
   },
   "onboarding": {
     "getting_started": "Başlangıç",
@@ -17832,7 +18275,8 @@
       "toast_add_error": "Grup eklenemedi",
       "toast_remove_error": "Grup kaldırılamadı",
       "trigger_paid_title": "Erişim: yalnızca satın alanlar",
-      "trigger_free_preview_title": "Erişim: ücretsiz önizleme"
+      "trigger_free_preview_title": "Erişim: ücretsiz önizleme",
+      "access_for": "{{name}} için erişim"
     },
     "accessDenied": "Bu kursa erişilemiyor",
     "backToCourses": "Kurslara Dön",
@@ -18314,162 +18758,188 @@
       "confirm": "Planı iptal et"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "Mevcut plan",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "Deneme sürenizden sonra",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "Yıllık sözleşme",
+      "billed_yearly": "Yıllık {{amount}} faturalandırılır",
+      "billed_monthly": "Aylık faturalandırılır",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "Dahil değil",
+      "compare_heading": "Tüm özellikleri karşılaştır",
+      "compare_subtitle": "Her ücretli plan sınırsız üye ve kurs, %0 platform ücreti, Atlas AI ve kurs içe aktarma içerir.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "Tüm özellikleri göster",
+      "show_fewer": "Daha az özellik göster",
+      "generic_error": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+      "billing_period": "Faturalandırma dönemi",
+      "title_switch": "Planınızı değiştirin",
+      "title_upgrade": "Size uyan planı seçin",
+      "subtitle_switch": "Yükseltmeler bugün başlar ve orantılı ücretlendirilir. Düşürmeler mevcut döneminiz bitince başlar.",
+      "subtitle_upgrade": "Kurslar, canlı dersler, Atlas AI, ödemeler ve analitik tek bir yerde. İstediğiniz zaman iptal edin.",
+      "on_trial_of": "Ücretsiz deneme planı:",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "{{plan}} planına yükselt",
+      "downgrade_to": "{{plan}} planına düşür",
+      "when_checkout_title": "Ödemeden hemen sonra başlar",
+      "when_checkout_desc": "Ödeme bilgilerinizi Stripe'ta gireceksiniz. Ödeme gerçekleşir gerçekleşmez yeni planınız etkin olur.",
+      "when_today_title": "Bugün başlar",
+      "when_period_end_title": "Mevcut döneminiz bittiğinde, {{date}} tarihinde başlar",
+      "when_period_end_title_unknown": "Mevcut döneminiz bittiğinde başlar",
+      "new_plan": "Yeni plan",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
-      "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "confirm_title_cancel": "Free planına geç",
+      "confirm_title_upgrade": "{{plan}} planına yükselt",
+      "confirm_title_downgrade": "{{plan}} planına geç",
+      "confirm_subtitle": "Nelerin değiştiğini kontrol edip onaylayın.",
+      "you_gain": "{{plan}} planıyla kazandıklarınız",
+      "you_lose": "{{plan}} planından kaybedecekleriniz",
+      "show_less": "Daha az göster",
+      "and_more_one": "Ve {{count}} tane daha",
+      "and_more_other": "Ve {{count}} tane daha",
+      "what_changes_free": "Free planında neler değişir",
+      "nothing_deleted": "Hiçbir şey silinmez. İstediğiniz zaman yeniden yükseltin, her şey geri gelsin.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "{{plan}} planı",
+      "change_vs_now": "Bugüne göre fark",
+      "percent_off": "%{{pct}} indirim",
+      "amount_off": "{{amount}} indirim",
+      "after_change": "Değişiklikten sonra",
+      "per_year": "yıllık",
+      "per_month_long": "aylık",
+      "before_discount": "indirimden önce",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
-        "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
-        "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "members_admins": "Sınırsız üye ve yönetici",
+        "members_unlimited": "Sınırsız üye",
+        "members_up_to_one": "{{formatted}} üyeye kadar",
+        "members_up_to_other": "{{formatted}} üyeye kadar",
+        "admin_chip_one": "{{formatted}} yönetici koltuğu",
+        "admin_chip_other": "{{formatted}} yönetici koltuğu",
+        "credits_month": "Ayda {{formatted}} yapay zeka kredisi",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI ve kurs çevirisi",
+          "payments": "%0 platform ücretiyle ödemeler",
+          "drip": "Aşamalı içerik ve indirim kodları",
+          "communities": "Topluluklar ve podcast'ler",
+          "app": "iOS ve Android uygulaması",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "Özel alan adı",
+          "cert_paths": "Sertifikalar ve öğrenme yolları",
+          "plays": "Seri ve rozetlerle Plays",
+          "api": "API, MCP ve webhook'lar",
+          "support": "Öncelikli destek"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "Şirketlere satış (B2B koltukları)",
+          "training": "Zorunlu eğitim ve yönetici raporları",
+          "live": "Kayıtlı canlı oturumlar",
+          "identity": "SSO, SCIM, LTI ve SCORM",
+          "audit": "Denetim kayıtları"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "Birden fazla merkez ve organizasyon",
+          "one_app": "Tüm merkezler için tek mobil uygulama",
+          "console": "Her merkez için tek konsol",
+          "dedicated": "Özel sunucu veya kendi sunucunuz",
+          "sla": "SLA ve hesap yöneticisi"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "Taahhüt olmadan temelleri keşfedin.",
+        "standard": "Kurs satın ve bir topluluk büyütün.",
+        "pro": "Kendi markanızla akademinizi yönetin.",
+        "business": "Şirketleri ve ekipleri eğitin.",
+        "enterprise": "Her okulu tek bir yerden yönetin."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "Öğretim ve satış",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "Marka ve entegrasyonlar",
+        "g_teams": "Ekipler, raporlama ve uyumluluk",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "Sınırsız üye",
+        "admin_seats": "Yönetici koltukları",
+        "ai_credits": "Aylık yapay zeka kredisi",
+        "courses": "Sınırsız kurs",
+        "payments": "%0 platform ücretiyle ödemeler",
+        "discounts": "İndirim kodları",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "Şirketlere satış (B2B koltukları)",
+        "drip": "Aşamalı içerik",
+        "import": "Diğer LMS'lerden içe aktarma",
+        "paths": "Öğrenme yolları",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Seri ve rozetlerle Plays",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "Kayıtlı canlı oturumlar",
+        "communities": "Topluluklar ve podcast'ler",
+        "messaging": "Mesajlaşma ve yapay zeka ajanları",
+        "mobile_app": "Öğrenciler için iOS ve Android uygulaması",
+        "atlas": "Atlas AI (sohbet, kurs oluşturucu, editör)",
+        "ai_builder": "Yapay zeka ile sınav, ödev ve senaryo oluşturucu",
+        "captions": "Her dilde yapay zeka altyazıları",
+        "translation": "Kurs çevirisi ve yerelleştirilmiş SEO",
+        "scheduled_agents": "Zamanlanmış Atlas ajanları",
+        "domain": "Özel alan adı",
+        "api": "API ve MCP",
+        "webhooks": "Webhook'lar ve Zapier",
+        "emails": "Markanıza özel sistem e-postaları",
+        "hubs": "Birden fazla merkez ve organizasyon",
+        "one_app": "Tüm merkezlerinizde tek mobil uygulama",
+        "console": "Her merkezi yönetmek için tek konsol",
+        "two_factor": "İki adımlı doğrulama",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "Gelişmiş analitik ve dışa aktarma",
+        "training": "Zorunlu eğitim ve uyumluluk paneli",
+        "manager_reports": "Yönetici raporları ve organizasyon şeması içe aktarma",
+        "roles": "Özel roller",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "SCIM kullanıcı sağlama",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
-        "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "audit": "Denetim kayıtları",
+        "history": "Analitik geçmişi",
+        "history_years_one": "{{count}} yıl",
+        "history_years_other": "{{count}} yıl",
+        "self_hosted": "Kendi sunucunuzda barındırma seçeneği",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "Öncelikli destek + kurulum görüşmesi",
+        "support_sla": "SLA + hesap yöneticisi"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "Aboneliği bağlayamadık. Bir dakika sonra tekrar deneyin.",
+      "create_failed": "Organizasyonu oluşturamadık. Başka bir ad deneyin.",
+      "title": "LearnHouse kurulumunu tamamlayın",
+      "signin_body": "AWS aboneliğiniz hazır. Giriş yapın veya bir LearnHouse hesabı oluşturun, ardından ödemesini karşılayacağı organizasyonu seçin.",
+      "sign_in": "Giriş yap",
+      "create_account": "Hesap oluştur",
+      "done_title": "Her şey hazır",
+      "done_body": "{{org}} artık {{plan}} planında ve AWS Marketplace üzerinden faturalandırılıyor.",
+      "your_plan": "ücretli",
+      "open_org": "{{org}} organizasyonunu aç",
+      "none_title": "Kurulacak bir AWS aboneliği yok",
+      "unavailable": "AWS Marketplace şu anda kullanılamıyor. Bir dakika sonra tekrar deneyin.",
+      "none_body": "AWS Marketplace abonelikler sayfanızdan LearnHouse'u açın (\"Set up your account\"), buraya geri döneceksiniz. Bağlantı 24 saat geçerlidir.",
+      "help": "Yardıma mı ihtiyacınız var? {{email}} adresine yazın.",
+      "pick_title": "Organizasyonu seçin",
+      "pick_body_plan": "AWS aboneliğiniz (hesap sonu {{hint}}) {{plan}} planının ödemesini karşılıyor. Uygulanacağı organizasyonu seçin.",
+      "pick_body_pending": "AWS aboneliğinizi (hesap sonu {{hint}}) hâlâ onaylıyor. Bu genellikle bir dakika sürer: biraz bekleyip organizasyonu seçin.",
+      "use_org": "Bunu kullan",
+      "or_create": "Ya da yeni bir organizasyon oluşturun",
+      "create": "Organizasyonunuza ad verin",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Oluştur",
+      "err_invalid": "Bu AWS bağlantısının süresi dolmuş. AWS Marketplace abonelikler sayfanızdan LearnHouse'u yeniden açın.",
+      "err_missing": "Bu sayfa için AWS Marketplace'ten gelen bir bağlantı gerekiyor."
     }
   },
   "hub_new": {
@@ -20290,7 +20760,10 @@
         "name": "Ad",
         "name_placeholder": "Enterprise yenilemeleri",
         "poc_ending": "POC 7 gün içinde bitiyor",
-        "inactive": "30+ gündür aktif değil"
+        "inactive": "30+ gündür aktif değil",
+        "favorites": "Favoriler",
+        "b2b": "B2B",
+        "personal": "Kişisel e-posta"
       },
       "filters": {
         "plan": "Plan",
@@ -20310,7 +20783,12 @@
         "created": "Oluşturulma",
         "email_domain": "E-posta alan adı",
         "has_payments": "Ödemeler etkin",
-        "ai_credits_left": "En fazla kalan yapay zekâ kredisi"
+        "ai_credits_left": "En fazla kalan yapay zekâ kredisi",
+        "email_type": "E-posta türü",
+        "active_within": "Son etkinlik süresi",
+        "has_owner": "Hesap sorumlusu var",
+        "followed_by_me": "Takip ettiklerim",
+        "has_logo": "Logosu var"
       },
       "sort": {
         "created_desc": "En yeni",
@@ -20355,9 +20833,22 @@
         "removed_one": "{{tag}} {{count}} organizasyondan kaldırıldı",
         "removed_other": "{{tag}} {{count}} organizasyondan kaldırıldı",
         "failed_one": "{{count}} organizasyon güncellenemedi",
-        "failed_other": "{{count}} organizasyon güncellenemedi"
+        "failed_other": "{{count}} organizasyon güncellenemedi",
+        "copy_emails": "E-postaları kopyala",
+        "no_emails": "Seçili organizasyonların hiçbirinin e-postası yok",
+        "emails_copied_one": "{{count}} e-posta kopyalandı",
+        "emails_copied_other": "{{count}} e-posta kopyalandı"
       },
-      "untitled": "Adsız organizasyon #{{id}}"
+      "untitled": "Adsız organizasyon #{{id}}",
+      "email_type": {
+        "business": "Şirket (B2B)",
+        "personal": "Kişisel (Gmail, Yahoo…)",
+        "education": "Okul veya üniversite",
+        "none": "E-posta yok"
+      },
+      "filter_domain": "{{domain}} e-postalı organizasyonları göster",
+      "per_page": "Sayfa başına {{n}}",
+      "per_page_label": "Sayfa başına organizasyon"
     },
     "org": {
       "sections": "Organizasyon bölümleri",
@@ -20593,7 +21084,8 @@
         "kind_platform": "Platform ekibi",
         "kind_org": "Organizasyonun içinde",
         "empty_title": "Bu aralıkta hiçbir şey yok",
-        "empty_desc": "Başka bir tarih aralığı deneyin ya da daha fazla türü açın."
+        "empty_desc": "Başka bir tarih aralığı deneyin ya da daha fazla türü açın.",
+        "search": "Zaman çizelgesinde ara…"
       },
       "email": {
         "cta": "Yöneticilere e-posta gönder",
@@ -20970,7 +21462,11 @@
         "test_org_score": "Spam puanı, eski formül",
         "looks_fake_signup": "Muhtemelen spam kayıt (tek kullanımlık yöneticiler veya kişisel e-posta + test adı)",
         "spam_score": "Spam puanı (0-100)",
-        "spam_score_level": "Spam puanı seviyesi"
+        "spam_score_level": "Spam puanı seviyesi",
+        "admin_email_work_domain": "Bir yönetici iş e-postası kullanıyor",
+        "paying_customer": "Ödeme yapan müşteri",
+        "on_free_trial": "Kartsız denemede",
+        "had_plan_change": "Planı daha önce değiştirilmiş"
       },
       "actions": {
         "add_tag": "Etiket ekle",
@@ -20987,7 +21483,8 @@
         "follow_org": "Organizasyonu takip et",
         "assign_account_owner": "Bir hesap sahibi ata",
         "schedule_org_deletion": "Silmeyi zamanla (korumalı)",
-        "create_task": "Bir görev oluştur"
+        "create_task": "Bir görev oluştur",
+        "purge_lazy_org": "Atıl organizasyonu ve kullanıcılarını şimdi sil"
       },
       "params": {
         "tag": "Etiket",
@@ -21164,7 +21661,9 @@
         "days_since_admin_last_login": "Herhangi bir yöneticinin son girişinden bu yana geçen gün. Kayıttan sonra hiçbir yönetici tekrar giriş yapmadıysa, en yeni yönetici hesabından veya organizasyonun oluşturulmasından, hangisi daha sonraysa, itibaren sayılır.",
         "spam_score": "Organizasyonun spam, sahte veya kullanılmayan bir kayıt olma olasılığı; yüksek olması daha olası demektir. Spam sinyalleri puan ekler, gerçek kullanım (ücretli plan, ödemeler, yayımlanmış kurs, özel alan adı, üyeler, son etkinlik) puan düşürür. Düşük 50'nin altı, orta 50-79, yüksek 80+.",
         "spam_score_level": "Düşük: spam puanı 50'nin altında. Orta: 50-79. Yüksek: 80 veya üzeri."
-      }
+      },
+      "run_in_progress": "Bu çalıştırma arka planda hâlâ sürüyor. Bittiğinde sonuçlar burada görünür.",
+      "results_capped_n": "Çalıştırma başına yalnızca ilk {{max}} sonuç saklanır."
     },
     "team": {
       "title": "Ekip",
@@ -21394,7 +21893,8 @@
       "share_with_team": "Ekiple paylaş",
       "save_failed": "Görünüm kaydedilemedi.",
       "delete_failed": "Görünüm silinemedi.",
-      "this_browser": "Bu tarayıcı"
+      "this_browser": "Bu tarayıcı",
+      "find_filter": "Filtre bul…"
     },
     "audit": {
       "title": "Etkinlik",
@@ -22888,6 +23388,204 @@
       },
       "expires_in_one": "{{count}} gün içinde sona eriyor",
       "expires_in_other": "{{count}} gün içinde sona eriyor"
+    },
+    "favorites": {
+      "add_named": "{{name}} öğesini favorilere ekle",
+      "remove_named": "{{name}} öğesini favorilerden kaldır",
+      "title": "Favoriler",
+      "only": "Favorilerim",
+      "add": "Favorilere ekle",
+      "remove": "Favorilerden kaldır"
+    },
+    "people": {
+      "actions_for": "{{name}} için işlemler",
+      "open_profile": "Profili aç",
+      "copy_email": "E-postayı kopyala",
+      "write_email": "E-posta gönder",
+      "change_role": "Rolü değiştir",
+      "remove_from_org": "Organizasyondan çıkar",
+      "remove": "Çıkar",
+      "remove_one_title": "{{name}}, {{org}} organizasyonundan çıkarılsın mı?",
+      "remove_many_title_one": "{{count}} kişi {{org}} organizasyonundan çıkarılsın mı?",
+      "remove_many_title_other": "{{count}} kişi {{org}} organizasyonundan çıkarılsın mı?",
+      "remove_desc": "Bu organizasyona erişimlerini hemen kaybederler. Hesaplarına ve diğer organizasyonlarına dokunulmaz, yeniden davet edilebilirler.",
+      "removed_one": "{{count}} kişi çıkarıldı",
+      "removed_other": "{{count}} kişi çıkarıldı",
+      "remove_failed": "Çıkarılamadı",
+      "reason": "Neden",
+      "reason_placeholder": "Etkinlik günlüğünde saklanır",
+      "custom_role": "özel",
+      "role_title": "{{name}} adlı kişinin rolünü değiştir",
+      "role_desc": "Hemen uygulanır. Bir organizasyonda her zaman en az bir yönetici kalır.",
+      "role_limited": "Bazı rolleri vermek için tam kimliğe bürünme yetkisi gerekir.",
+      "role_saved": "{{name}} artık {{role}}",
+      "role_failed": "Rol değiştirilemedi",
+      "invite": "Kişi davet et",
+      "invite_title": "{{org}} organizasyonuna kişi davet et",
+      "invite_desc": "Her adrese e-postayla bir davet gider. Planın üye sınırları geçerlidir.",
+      "invite_send": "Davetleri gönder",
+      "invite_failed": "Davetler gönderilemedi",
+      "emails": "E-posta adresleri",
+      "emails_hint": "Virgülle veya yeni satırla ayırın",
+      "message": "Mesaj",
+      "invited_one": "{{count}} davet gönderildi",
+      "invited_other": "{{count}} davet gönderildi",
+      "not_invited_one": "{{count}} adres davet edilmedi.",
+      "not_invited_other": "{{count}} adres davet edilmedi.",
+      "invite_status": {
+        "email_failed": "E-posta gönderilemedi.",
+        "invalid_email": "Adres geçerli değil.",
+        "already_member": "Zaten üye."
+      },
+      "email_verified": "E-posta doğrulandı",
+      "signed_in": "Giriş yaptı",
+      "not_signed_in_for": "Giriş yapmadığı süre",
+      "last_login": "Son giriş",
+      "sort": {
+        "last_login_desc": "Son giriş",
+        "joined_desc": "En yeni üyeler",
+        "joined_asc": "En eski üyeler",
+        "username_asc": "Kullanıcı adı A–Z",
+        "role_asc": "Rol"
+      },
+      "never": "Hiç",
+      "stand_in": "Destek",
+      "stand_in_hint": "Ekibin bu organizasyonda kullandığı hesap"
+    },
+    "feature_grants": {
+      "revoke": "Çıkar",
+      "title": "Plan dışı özellikler",
+      "desc": "Planını değiştirmeden bu organizasyon için tek tek özellik açın. Tanımlanan özellikler, siz kaldırana veya süreleri bitene kadar plan değişikliklerinde de korunur ve her değişiklik kaydedilir.",
+      "readonly": "Bu organizasyon için planının üzerine açılan özellikler. Bunları değiştirmek için plan izni gerekir.",
+      "saas_only": "Özellik tanımlama yalnızca LearnHouse Cloud'da kullanılabilir.",
+      "legacy_config": "Bu organizasyon hâlâ eski yapılandırma biçimini kullanıyor, bu yüzden özellik tanımlanamıyor. Önce yapılandırmasını taşıyın.",
+      "filter_outside": "Planda yok",
+      "filter_granted": "Tanımlanan ({{count}})",
+      "filter_all": "Tümü",
+      "none_granted": "Plan dışı tanımlanmış özellik yok.",
+      "status_granted": "Tanımlandı",
+      "status_expired": "Tanım süresi bitti",
+      "plan_needed": "{{plan}} planı",
+      "off_by_org": "Organizasyon tarafından kapatıldı",
+      "off_by_platform": "Ekip anahtarıyla kapatıldı",
+      "until": "{{date}} tarihine kadar",
+      "ended_on": "{{date}} tarihinde bitti",
+      "no_end": "Bitiş tarihi yok",
+      "by": "{{date}} tarihinde {{name}} tarafından tanımlandı",
+      "grant": "Tanımla",
+      "regrant": "Yeniden tanımla",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "grant_title": "{{feature}} özelliğini tanımla",
+      "edit_title": "{{feature}} tanımını düzenle",
+      "revoke_title": "{{feature}} kaldırılsın mı?",
+      "grant_desc": "{{name}}, {{plan}} planında {{feature}} özelliğini kullanabilecek. Plan ve fiyatı değişmez.",
+      "grant_in_plan": "{{plan}} planı {{feature}} özelliğini zaten içeriyor. Tanım, plan ileride düşürülürse özelliği {{name}} için korur.",
+      "revoke_desc": "Planı içermediği için {{name}}, {{feature}} özelliğini hemen kaybeder. Verileri korunur.",
+      "revoke_in_plan": "{{name}}, {{feature}} özelliğini planı sayesinde korur, ancak plan ileride düşürülürse kaybeder.",
+      "until_label": "Bitiş tarihi (isteğe bağlı)",
+      "until_hint": "Özellik bitiş gününün sonuna kadar açık kalır. Siz kaldırana kadar sürmesi için boş bırakın.",
+      "note_label": "Not (isteğe bağlı)",
+      "note_placeholder": "Neden, ör. anlaşma, pilot, iş ortağı",
+      "bad_date": "Gelecekte bir bitiş tarihi seçin.",
+      "granted_toast": "{{feature}} tanımlandı",
+      "updated": "{{feature}} tanımı güncellendi",
+      "revoked_toast": "{{feature}} tanımı kaldırıldı",
+      "failed": "Tanım kaydedilemedi ({{status}})",
+      "features": {
+        "analytics": "Analitik",
+        "collaboration": "Canlı işbirliği",
+        "contributions": "Kurs katkıları",
+        "communities": "Topluluklar",
+        "peer_review": "Akran değerlendirmesi",
+        "drip": "Aşamalı içerik",
+        "payments": "Ödemeler",
+        "podcasts": "Podcast'ler",
+        "seo": "SEO ayarları",
+        "usergroups": "Kullanıcı grupları",
+        "newsletter": "Bültenler",
+        "api": "API erişimi",
+        "webhooks": "Webhook'lar",
+        "affiliates": "Satış ortaklığı programı",
+        "boards": "Panolar",
+        "certifications": "Sertifikalar",
+        "paths": "Öğrenme yolları",
+        "custom_domains": "Özel alan adları",
+        "playgrounds": "Playgrounds",
+        "roles": "Özel roller",
+        "versioning": "Sürüm geçmişi",
+        "analytics_advanced": "Gelişmiş analitik",
+        "usergroups_advanced": "Gelişmiş kullanıcı grupları",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "Yapay zeka altyazıları",
+        "live_sessions": "Canlı oturumlar",
+        "audit_logs": "Denetim kayıtları",
+        "scorm": "SCORM",
+        "sso": "Tek oturum açma (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "SCIM sağlama",
+        "required_training": "Zorunlu eğitim",
+        "company_seats": "Şirket koltukları",
+        "scheduled_agents": "Zamanlanmış Atlas ajanları",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "Kopyala",
+      "copied": "Kopyalandı",
+      "add_credits": "Satın alınan kredi ekle",
+      "find_feature": "Özellik bul…",
+      "enable_all_one": "Kapalı olan {{count}} özelliği aç",
+      "enable_all_other": "Kapalı olan {{count}} özelliğin tümünü aç",
+      "search_notes": "Notlarda ara…",
+      "all_kinds": "Tüm notlar",
+      "copy_note": "Notu kopyala",
+      "copy_summary": "Özeti kopyala",
+      "summary_copied": "Özet kopyalandı",
+      "open_home": "Ana sayfayı aç",
+      "open_sign_in": "Giriş sayfasını aç",
+      "copy_theme": "Temayı kopyala",
+      "theme_copied": "Tema JSON olarak kopyalandı",
+      "jump_to": "Bir bölüme git",
+      "download_json": "İndir",
+      "used_tags": "Zaten kullanımda:",
+      "identifiers": "Kimlik bilgileri",
+      "identifiers_desc": "Destek talepleri, günlükler ve API için.",
+      "org_id": "Organizasyon kimliği",
+      "org_uuid": "UUID",
+      "address": "Adres",
+      "open_course": "Kursu aç",
+      "open_editor": "Editörde aç",
+      "course_saved": "Kurs güncellendi",
+      "course_sort": {
+        "created_desc": "En yeni önce",
+        "created_asc": "En eski önce",
+        "updated_desc": "Son güncellenen",
+        "name_asc": "Ad A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Yayınla",
+          "title": "{{name}} yayınlansın mı?",
+          "desc": "Kursu görebilen öğrenciler onu katalogda bulur."
+        },
+        "published_off": {
+          "cta": "Yayından kaldır",
+          "title": "{{name}} yayından kaldırılsın mı?",
+          "desc": "Öğrenciler kursu artık göremez. İlerlemeleri korunur."
+        },
+        "public_on": {
+          "cta": "Herkese açık yap",
+          "title": "{{name}} herkese açık yapılsın mı?",
+          "desc": "Kurs yayınlandıktan sonra bağlantıya sahip herkes açabilir."
+        },
+        "public_off": {
+          "cta": "Özel yap",
+          "title": "{{name}} özel yapılsın mı?",
+          "desc": "Kursu yalnızca erişimi olan ve giriş yapmış kişiler açabilir."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22904,7 +23602,8 @@
       "log_back_in": "Tekrar oturum aç",
       "signing_out": "Oturum kapatılıyor…",
       "report": "Bu sorunu bildir",
-      "contact_support": "Destekle iletişime geç"
+      "contact_support": "Destekle iletişime geç",
+      "go_back": "Geri dön"
     },
     "org_not_found": {
       "title": "Organizasyonunuza Girin",
@@ -22912,6 +23611,16 @@
       "placeholder": "organizasyonunuz",
       "redirecting": "Yönlendiriliyor...",
       "help": "Organizasyonunuzun adını bilmiyor musunuz? Yöneticinizle iletişime geçin."
+    },
+    "feedback": {
+      "title": "Ne olduğunu bize anlatın",
+      "subtitle": "Raporunuz, sorunu düzeltebilmemiz için doğrudan ekibimize gider.",
+      "question": "Bu olduğunda ne yapıyordunuz?",
+      "send": "Rapor gönder"
+    },
+    "not_found_page": {
+      "title": "Bu sayfa mevcut değil",
+      "description": "Bağlantı bozuk olabilir veya sayfa taşınmış ya da silinmiş olabilir. Adreste yazım hatası olup olmadığını kontrol edin veya tanıdık bir yerden devam edin."
     }
   },
   "modal": {
@@ -22919,7 +23628,8 @@
     "close_dialog": "İletişim kutusunu kapat"
   },
   "org": {
-    "inactive": "Bu organizasyon artık aktif değil"
+    "inactive": "Bu organizasyon artık aktif değil",
+    "inactive_description": "Çalışma alanı devre dışı bırakıldı. Bunun bir hata olduğunu düşünüyorsanız organizasyonun sahibiyle veya destek ekibimizle iletişime geçin."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24385,7 +25095,73 @@
     "will_reply": "{{name}} yanıtlayacak",
     "writing": "Yazıyor…",
     "you": "Siz",
-    "you_lower": "siz"
+    "you_lower": "siz",
+    "today": "Bugün",
+    "clear_options": {
+      "today": "Bugün",
+      "minutes_30": "30 dakika",
+      "hour_1": "1 saat",
+      "hours_4": "4 saat",
+      "never": "Temizleme"
+    },
+    "yesterday": "Dün",
+    "this_message": "bu mesaj",
+    "send_failed": "Gönderilemedi",
+    "edit_failed": "Düzenlenemedi",
+    "delete_failed": "Silinemedi",
+    "reminder_failed": "Hatırlatıcı ayarlanamadı",
+    "agent_no_answer": "Ajan yanıt veremedi.",
+    "close_named": "{{title}} öğesini kapat",
+    "someone_shared": "{{who}}, {{name}} paylaştı",
+    "unread_label_one": "{{title}}, {{count}} okunmamış",
+    "unread_label_other": "{{title}}, {{count}} okunmamış",
+    "status_presets": {
+      "studying": "Ders çalışıyor",
+      "lunch": "Öğle arasında",
+      "focusing": "Odaklanıyor",
+      "sick": "Hasta izninde",
+      "vacation": "Tatilde"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Otomatik",
+        "hint": "Mesajlar açıkken çevrimiçi"
+      },
+      "away": {
+        "label": "Uzakta",
+        "hint": "Uzakta olarak gösterir"
+      },
+      "dnd": {
+        "label": "Rahatsız etmeyin",
+        "hint": "Ses ve masaüstü uyarısı yok"
+      },
+      "invisible": {
+        "label": "Görünmez",
+        "hint": "Herkese çevrimdışı görünün"
+      }
+    },
+    "presence": {
+      "away": "Uzakta",
+      "dnd": "Rahatsız etmeyin",
+      "online": "Çevrimiçi",
+      "last_seen": "Son görülme: {{when}}"
+    },
+    "email_modes": {
+      "all": "Tüm mesajlar",
+      "direct": "Doğrudan mesajlar ve bahsetmeler",
+      "off": "Kapalı"
+    },
+    "blocks": {
+      "quiz": "Sınav",
+      "flashcards": "Bilgi kartları",
+      "steps": "Adımlar",
+      "course": "Kurs",
+      "chart": "Grafik",
+      "mindmap": "Zihin haritası",
+      "timeline": "Zaman çizelgesi",
+      "exercise": "Alıştırma",
+      "reminder": "Hatırlatıcı ayarlandı"
+    }
   },
   "oauth_approve": {
     "action": "Ne yapmak istiyor",
@@ -24432,7 +25208,13 @@
     "signed_in_as": "{{user}} olarak oturum açıldı",
     "the_org": "kuruluş",
     "title": "{{client}}, LearnHouse'a bağlanmak istiyor",
-    "unverified": "LearnHouse bu uygulamayı doğrulamadı. Yalnızca bu bağlantıyı kendiniz başlattıysanız devam edin."
+    "unverified": "LearnHouse bu uygulamayı doğrulamadı. Yalnızca bu bağlantıyı kendiniz başlattıysanız devam edin.",
+    "pick_orgs": "Organizasyonlar",
+    "pick_orgs_hint": "Bir veya daha fazlasını seçin. Uygulama yalnızca seçtiklerinizde çalışabilir.",
+    "all_orgs": "Tüm organizasyonlar",
+    "all_orgs_body": "Sonradan katılacaklarınız dahil, üyesi olduğunuz her organizasyon.",
+    "limits_many": "Uygulama, seçtiğiniz organizasyonlarda sizin adınıza işlem yapar ve her birinde rolünüzün izin verdiğinden fazlasını asla yapamaz. Herhangi bir şeyi silmeden önce her zaman size sorar.",
+    "access_admin_only": "Yalnızca yönetici olduğunuz yerlerde geçerlidir: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "Panolar, insanların canlı olarak birlikte planlama, çizim ve çalışma yaptığı paylaşılan beyaz tahtalardır. Herkese açık panolar burada görünür.",
@@ -24586,7 +25368,28 @@
       "funnel": "{{shown}} gördü · {{answered}} yanıtladı",
       "step": "Adım",
       "tab_overview": "Genel bakış",
-      "tab_steps": "Adım analizi"
+      "tab_steps": "Adım analizi",
+      "tab_loop": "Döngü",
+      "loop": {
+        "empty_title": "Henüz döngü turu yok",
+        "empty_desc": "Öğrenciler bir döngü turunu bitirdiğinde, ne kadar ilerlediklerini ve her seviyede nasıl gittiklerini göreceksiniz.",
+        "runs": "Turlar",
+        "avg_answered": "Tur başına yanıt",
+        "ai_accuracy": "Doğru yapay zeka soruları",
+        "best_run": "Bir turda en çok doğru",
+        "best_streak": "En iyi seri",
+        "ai_answered": "Yanıtlanan yapay zeka soruları",
+        "level": "Seviye",
+        "level_n": "Seviye {{level}}",
+        "level_accuracy": "İlk deneme",
+        "ended_here": "Bitirildi",
+        "level_funnel": "Bu seviyede {{answered}} yanıttan {{correct}} doğru",
+        "by_type": "Soru türüne göre",
+        "answered_n_one": "{{count}} yanıt",
+        "answered_n_other": "{{count}} yanıt",
+        "batches_one": "{{count}} yapay zeka grubu · yaklaşık {{credits}} kredi",
+        "batches_other": "{{count}} yapay zeka grubu · yaklaşık {{credits}} kredi"
+      }
     },
     "badge_rules": {
       "days": "gün",
@@ -25206,7 +26009,21 @@
       "summary_timed_one": "{{count}} dk meydan okuma",
       "summary_timed_other": "{{count}} dk meydan okuma",
       "title": "Oyun",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Döngü modu",
+      "loop_per": "3 soru başına",
+      "loop_desc": "Son adımdan sonra yapay zeka, öğrenci turu bitirene kadar yeni sorular yazmaya devam eder. Bunlar puana dahil edilir.",
+      "loop_focus": "Odak",
+      "loop_focus_placeholder": "Yeni sorular neleri kapsasın? Play'i izlemesi için boş bırakın.",
+      "loop_start_level": "Başlangıç seviyesi",
+      "loop_level_hint": "Art arda 3 doğru yanıttan sonra yükselir, 2 yanlıştan sonra düşer.",
+      "loop_level_1": "1 · Çok kolay",
+      "loop_level_2": "2 · Kolay",
+      "loop_level_3": "3 · Orta",
+      "loop_level_4": "4 · Zor",
+      "loop_level_5": "5 · Çok zor",
+      "loop_max": "Tur başına en fazla yapay zeka sorusu",
+      "summary_loop": "Döngü"
     },
     "generate": {
       "add_steps_one": "{{count}} adım ekle",
@@ -25601,7 +26418,33 @@
       "word_count_other": "{{count}} / {{min}} kelime",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "Yanıtınız"
+      "your_answer": "Yanıtınız",
+      "loop": {
+        "level": "Seviye {{level}} / {{max}}",
+        "level_short": "Sv {{level}}",
+        "level_up": "Seviye atladınız! Artık seviye {{level}}",
+        "answered": "Yanıtlanan {{answered}} sorudan {{correct}} doğru",
+        "end_run": "Turu bitir",
+        "writing": "Yeni sorular yazılıyor…",
+        "checking": "Kontrol ediliyor…",
+        "check_failed": "Yanıtınız kontrol edilemedi. Tekrar deneyin.",
+        "gate_title": "Döngü modu",
+        "gate_desc": "Buradan itibaren yapay zeka, öğrenci turu bitirene kadar yeni sorular yazar. Öğrencilerin ne göreceğini görmek için bir grup deneyin.",
+        "gate_try": "Döngü sorularını dene",
+        "per_batch": "3 soru başına",
+        "complete_title": "Tur tamamlandı",
+        "complete_desc": "Turunuz böyle geçti.",
+        "correct": "Doğru",
+        "level_reached": "Ulaşılan seviye",
+        "personal_best": "Kişisel rekor",
+        "new_best": "Yeni kişisel rekor!",
+        "no_more": "Şu anda başka yeni soru yok.",
+        "needs_sign_in": "Yeni yapay zeka sorularıyla devam etmek için giriş yapın.",
+        "sign_in": "Giriş yap",
+        "cover_endless": "Sonsuz",
+        "cover_pace": "Kendi temponuz",
+        "cover_xp": "Yanıt başına 10 XP"
+      }
     },
     "pools": {
       "add_selected_one": "{{count}} seçili adımı ekle",
@@ -27435,7 +28278,7 @@
     },
     "scim": {
       "tab": "Provisioning",
-      "page_title": "Provisioning (SCIM)",
+      "page_title": "Sağlama (SCIM)",
       "page_subtitle": "Üyeleri kimlik sağlayıcınızdan veya İK sisteminizden otomatik olarak oluşturun, güncelleyin ve devre dışı bırakın",
       "title": "Otomatik provisioning",
       "description": "Kimlik sağlayıcınız kişileri atandıklarında ekler, profil ve amirlerini günceller, ayrıldıklarında erişimi kaldırır.",
@@ -27493,7 +28336,7 @@
         "title": "Bağlantıyı test edin",
         "description": "Çalıştığını kontrol etmek için kimlik sağlayıcınıza verdiğiniz tokenı yapıştırın.",
         "run": "Test et",
-        "token_label": "SCIM token",
+        "token_label": "SCIM token'ı",
         "checks": {
           "token": "Token bu organizasyon için geçerli",
           "token_failed": "Token yanlış, iptal edilmiş veya başka bir organizasyona ait",
@@ -27507,10 +28350,10 @@
         "paste": "Yapıştırılacak değerler",
         "token_hint": "Token: Bağlantı sekmesinde bir tane oluşturun ve sağlayıcının Bearer token veya secret istediği yere yapıştırın.",
         "fields": {
-          "base_url": "SCIM connector base URL",
+          "base_url": "SCIM bağlayıcısı temel URL'si",
           "unique_id": "Kullanıcılar için benzersiz tanımlayıcı",
           "auth_mode": "Kimlik doğrulama modu",
-          "tenant_url": "Tenant URL",
+          "tenant_url": "Kiracı URL'si",
           "matching": "Eşleştirme niteliği"
         },
         "okta": {
@@ -27850,7 +28693,9 @@
       "subscribe_success": "Abone olduğunuz için teşekkürler!",
       "view": "Görüntüle",
       "placeholder_newsletter_form": "Kayıtlar Form mesajlarında saklanır. Bunun yerine oraya göndermek için İçerik sekmesinden bir bülten seçin.",
-      "sign_in": "Giriş yap"
+      "sign_in": "Giriş yap",
+      "email": "E-posta",
+      "send": "Gönder"
     },
     "review": {
       "atlas_changed": "Atlas bu taslağı düzenledi ({{count}} değişiklik)",
@@ -32552,5 +33397,32 @@
       "voided": "Geçersiz kılındı",
       "load_more": "Daha fazla yükle"
     }
+  },
+  "rich_text": {
+    "code": "Kod",
+    "link": "Bağlantı",
+    "math": "Matematik (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "Emojiler",
+    "search": "Emoji ara",
+    "none": "Emoji bulunamadı",
+    "tone": "Ten rengi",
+    "remove": "Emojiyi kaldır",
+    "recent": "Son kullanılanlar",
+    "people": "İfadeler ve insanlar",
+    "nature": "Doğa",
+    "foods": "Yiyecek",
+    "activity": "Etkinlikler",
+    "places": "Seyahat",
+    "objects": "Nesneler",
+    "symbols": "Semboller",
+    "flags": "Bayraklar"
+  },
+  "file_validation": {
+    "none": "Dosya seçilmedi",
+    "svg": "Güvenlik nedeniyle SVG dosyalarına izin verilmiyor",
+    "type": "Geçersiz dosya türü: {{type}}. İzin verilen türler: {{allowed}}",
+    "size": "Dosya çok büyük ({{size}} MB). En büyük boyut: {{max}} MB"
   }
 }

@@ -1,7 +1,7 @@
 """Lifecycle nudge email copy, one module per locale.
 
-Split by locale rather than kept in a single dict: thirty nudges across twenty
-languages is a few thousand strings, and a reviewer looking at a translation
+Split by locale rather than kept in a single dict: thirty nudges in every
+language is a few thousand strings, and a reviewer looking at a translation
 change should see one language's diff, not a wall of unrelated scripts.
 
 The English module is the source text: every other locale translates from it,
@@ -24,9 +24,13 @@ from typing import Final
 from src.services.email.nudge_translations import (
     ar,
     bn,
+    ca,
+    da,
     de,
     en,
     es,
+    fa,
+    fi,
     fr,
     hi,
     id as id_locale,
@@ -37,6 +41,8 @@ from src.services.email.nudge_translations import (
     pl,
     pt,
     ru,
+    sk,
+    sv,
     th,
     tr,
     uk,
@@ -65,6 +71,12 @@ _LOCALE_MODULES = {
     "nl": nl,
     "th": th,
     "bn": bn,
+    "sk": sk,
+    "fa": fa,
+    "sv": sv,
+    "da": da,
+    "fi": fi,
+    "ca": ca,
 }
 
 NUDGE_TRANSLATIONS: Final[dict[str, dict[str, str]]] = {

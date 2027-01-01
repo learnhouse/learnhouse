@@ -18,6 +18,7 @@ import toast from 'react-hot-toast'
 import { BarLoader } from 'react-spinners'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '@/lib/query/keys'
+import { getErrorMessage } from '@services/utils/ts/errorMessage'
 import { useUpgradeModal } from '@components/Dashboard/Shared/PlanRestricted/UpgradeModalContext'
 
 interface Props {
@@ -69,7 +70,7 @@ function RolesUpdate(props: Props) {
         toast.dismiss(toastId)
         props.setRolesModal(false)
       } else {
-        setError('Error ' + res.status + ': ' + res.data.detail)
+        setError(getErrorMessage(res.data?.detail, t('roles.update_modal.update_failed')))
         toast.error(t('roles.update_modal.update_failed'), {id:toastId})
       }
     }

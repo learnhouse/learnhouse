@@ -150,7 +150,7 @@ export function RemindMeMenu({ message, children }: { message: ChatMessage; chil
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const snippet = (message.content || message.attachment?.course?.name || 'this message').replace(/\s+/g, ' ').slice(0, 120)
+  const snippet = (message.content || message.attachment?.course?.name || t('messaging.this_message')).replace(/\s+/g, ' ').slice(0, 120)
 
   const pick = async (when: Date) => {
     if (!token || !orgId) return
@@ -164,7 +164,7 @@ export function RemindMeMenu({ message, children }: { message: ChatMessage; chil
         setDone(null)
       }, 1200)
     } catch (e: any) {
-      setError(e?.message || 'Could not set the reminder')
+      setError(e?.message || t('messaging.reminder_failed'))
     }
   }
 

@@ -81,7 +81,7 @@ export function OrgProvider({
     <FullPageError>
       <ErrorUI
         message={inactiveMessage ?? t('org.inactive')}
-        submessage="The workspace has been deactivated. If you believe this is a mistake, contact the organization's owner or our support team."
+        submessage={t('org.inactive_description')}
         resolutions={['home', 'signout', 'contact_support']}
       />
     </FullPageError>

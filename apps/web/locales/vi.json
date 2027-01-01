@@ -509,7 +509,14 @@
       "community": "Bạn không có quyền xem cộng đồng này.",
       "discussion": "Bạn không có quyền xem cuộc thảo luận này.",
       "podcast": "Bạn không có quyền xem podcast này."
-    }
+    },
+    "modified_build": "đã chỉnh sửa",
+    "more_actions": "Thêm thao tác",
+    "resize_panel": "Đổi kích thước bảng",
+    "swedish": "Tiếng Thụy Điển",
+    "danish": "Tiếng Đan Mạch",
+    "finnish": "Tiếng Phần Lan",
+    "catalan": "Tiếng Catalan"
   },
   "banner": {
     "viewing_as_guest": "Bạn đang xem {{name}} với tư cách khách.",
@@ -694,7 +701,8 @@
       "invite_required": "Bạn cần lời mời để tham gia tổ chức này.",
       "invite_email_mismatch": "Lời mời này đã được gửi đến một địa chỉ email khác. Hãy đăng nhập bằng địa chỉ đó để chấp nhận.",
       "invite_email_mismatch_hint": "Lời mời này đã được gửi đến {{email}}. Hãy đăng nhập bằng tài khoản Google đó để chấp nhận.",
-      "invite_verify_email": "Hãy xác minh địa chỉ email trước, rồi mở lại lời mời này."
+      "invite_verify_email": "Hãy xác minh địa chỉ email trước, rồi mở lại lời mời này.",
+      "invite_set_password": "Mật khẩu của tài khoản này do một tổ chức đặt. Hãy tự chọn mật khẩu bằng \"Quên mật khẩu\", rồi mở lại lời mời này."
     },
     "sso_errors": {
       "access_denied": "Quyền truy cập bị từ chối. Có thể bạn đã từ chối yêu cầu đăng nhập hoặc không có quyền truy cập ứng dụng này.",
@@ -841,7 +849,10 @@
     "set_new_password": "Đặt mật khẩu mới",
     "invited_by_email_cta": "Được mời qua email? Đăng ký bằng địa chỉ đó",
     "use_invite_code_instead": "Bạn có mã mời?",
-    "password_reset_done": "Mật khẩu của bạn đã được thay đổi."
+    "password_reset_done": "Mật khẩu của bạn đã được thay đổi.",
+    "too_many_requests": "Quá nhiều yêu cầu. Vui lòng đợi một lát rồi thử lại.",
+    "magic_link_sent": "Nếu tài khoản đó tồn tại, liên kết đăng nhập đang được gửi đến.",
+    "server_unreachable": "Không thể kết nối đến máy chủ. Vui lòng thử lại."
   },
   "validation": {
     "required": "Bắt buộc",
@@ -1267,7 +1278,10 @@
         "chip_marketing": "Marketing",
         "chip_language": "Ngôn ngữ",
         "chip_business": "Kinh doanh",
-        "chip_design": "Thiết kế"
+        "chip_design": "Thiết kế",
+        "new_chapter": "Chương mới",
+        "activity_number": "Hoạt động {{number}}",
+        "new_activity": "Hoạt động mới"
       },
       "generated_image_failed": "Không thể tải hình ảnh đã tạo"
     },
@@ -1348,7 +1362,12 @@
         "own_window": "Hoạt động này mở trong cửa sổ riêng.",
         "open": "Mở hoạt động"
       }
-    }
+    },
+    "leave_course_title": "Rời khóa học này?",
+    "leave_course_confirm": "Toàn bộ tiến độ của bạn trong khóa học này sẽ bị xóa. Không thể hoàn tác.",
+    "quit_all_courses_error": "Không thể rời một số khóa học. Những khóa còn trong danh sách của bạn chưa bị gỡ. Vui lòng thử lại.",
+    "contributor_application_message": "Tôi muốn đóng góp cho khóa học này.",
+    "share_text": "Xem thử khóa học này: {{name}}"
   },
   "communities": {
     "title": "Cộng đồng",
@@ -1709,7 +1728,8 @@
         "length_description": "Giữ bài đăng và phản hồi ở độ dài hợp lý.",
         "rate_limits_description": "Làm chậm việc đăng dồn dập và tự động đóng các chủ đề cũ.",
         "remove_word": "Xóa {{word}}",
-        "restrictions_description": "Chọn nội dung thành viên được phép đăng."
+        "restrictions_description": "Chọn nội dung thành viên được phép đăng.",
+        "public_limits_hint": "Với cộng đồng công khai, hãy cân nhắc đặt tuổi tài khoản tối thiểu và giới hạn số bài đăng mỗi ngày."
       },
       "no_description": "Chưa có mô tả",
       "search_placeholder": "Tìm cộng đồng…",
@@ -1817,7 +1837,10 @@
       "threads_one": "{{count}} chủ đề",
       "threads_other": "{{count}} chủ đề",
       "newer_discussions": "Thảo luận mới hơn"
-    }
+    },
+    "vote_failed": "Phiếu của bạn chưa được lưu. Vui lòng thử lại.",
+    "reaction_failed": "Không thể bày tỏ cảm xúc với thảo luận này.",
+    "reaction_names_more_other": "{{names}} và {{count}} người khác"
   },
   "boards": {
     "boards": "Bảng",
@@ -3711,7 +3734,15 @@
       "custom_unavailable": "Hoạt động tùy chỉnh (không có bản xem trước)",
       "unavailable": "Không có bản xem trước cho loại hoạt động này",
       "could_not_load": "Không thể tải hoạt động",
-      "none": "Không có bản xem trước"
+      "none": "Không có bản xem trước",
+      "open_page": "Mở trang",
+      "open_to_see": "Hoạt động {{type}} không có bản xem trước tại đây. Mở trang để xem.",
+      "tasks_other": "{{count}} nhiệm vụ",
+      "points_other": "{{count}} điểm",
+      "panel": "Bản xem trước của {{name}}",
+      "reload": "Tải lại",
+      "live_replay": "Xem lại buổi học trực tiếp (mở để xem)",
+      "live_session": "Buổi học trực tiếp (mở để xem lịch)"
     },
     "embed_activity": {
       "invalid_url": "Nhập URL http:// hoặc https:// hợp lệ",
@@ -4421,7 +4452,8 @@
       "saved": "Đã lưu ảnh thu nhỏ",
       "removed": "Đã gỡ ảnh thu nhỏ",
       "failed": "Không thể lưu ảnh thu nhỏ"
-    }
+    },
+    "share_text": "Xem thử hoạt động này: {{name}}"
   },
   "embed": {
     "not_supported_title": "Hoạt động này không được hỗ trợ",
@@ -4518,7 +4550,10 @@
     "tasks_count_one": "{{count}} nhiệm vụ",
     "ai_graded_badge": "Đã chấm bằng AI",
     "ai_graded_hint": "Trợ lý AI của giáo viên đã chấm bài này theo hướng dẫn của họ.",
-    "not_available": "Bài tập này không khả dụng."
+    "not_available": "Bài tập này không khả dụng.",
+    "ai_grading_now": "Đang chấm bài của bạn",
+    "ai_grading_now_body": "Điểm và phản hồi của bạn sẽ hiện ở đây sau vài giây. Bạn cũng có thể rời đi: chúng tôi sẽ báo cho bạn.",
+    "task_number": "Nhiệm vụ {{number}}"
   },
   "certificate": {
     "certificate": "Chứng chỉ",
@@ -5380,7 +5415,8 @@
           "not_enabled": "Chưa bật",
           "not_enabled_hint": "Bảo vệ tài khoản của bạn bằng cách yêu cầu thêm mã dùng một lần từ ứng dụng xác thực khi bạn đăng nhập.",
           "enable": "Bật"
-        }
+        },
+        "update_failed": "Không thể cập nhật mật khẩu. Vui lòng thử lại."
       }
     },
     "sign_out": "Đăng xuất",
@@ -5460,7 +5496,8 @@
       "sections": "Các mục hồ sơ",
       "share": "Chia sẻ",
       "view_profile": "Xem hồ sơ",
-      "your_learning": "Việc học của bạn"
+      "your_learning": "Việc học của bạn",
+      "load_error": "Không thể tải hồ sơ này. Người dùng có thể không tồn tại, hoặc bạn không có quyền xem."
     }
   },
   "roles": {
@@ -5529,7 +5566,16 @@
       "section_settings": "Cài đặt",
       "resize_sidebar": "Đổi kích thước thanh bên",
       "open_account_menu": "Mở menu tài khoản",
-      "trial_caption_other": "Dùng thử {{plan}} · còn {{count}} ngày"
+      "trial_caption_other": "Dùng thử {{plan}} · còn {{count}} ngày",
+      "section_create": "Tạo",
+      "section_grow": "Phát triển",
+      "add_to_section": "Thêm vào {{name}}",
+      "favorites": "Mục yêu thích",
+      "favorites_error": "Không thể lưu mục yêu thích của bạn. Hãy thử lại.",
+      "add_favorite": "Thêm {{name}} vào mục yêu thích",
+      "remove_favorite": "Xóa {{name}} khỏi mục yêu thích",
+      "show_items": "Hiện các mục của {{name}}",
+      "hide_items": "Ẩn các mục của {{name}}"
     },
     "home": {
       "cards": {
@@ -6157,7 +6203,8 @@
             "saving": "Đang lưu cài đặt kiểm duyệt...",
             "save_success": "Đã lưu cài đặt kiểm duyệt",
             "save_error": "Lưu cài đặt kiểm duyệt thất bại"
-          }
+          },
+          "max_replies_per_day_label": "Số phản hồi tối đa mỗi người trong 24 giờ"
         },
         "access": {
           "title": "Cài đặt truy cập",
@@ -6313,7 +6360,9 @@
           "unpublish_error": "Không thể hủy công bố một số hoạt động",
           "partial_error": "{{failed}} trong {{total}} hoạt động không thể cập nhật",
           "publish_tooltip": "Xuất bản mục đã chọn",
-          "unpublish_tooltip": "Hủy xuất bản mục đã chọn"
+          "unpublish_tooltip": "Hủy xuất bản mục đã chọn",
+          "select_all": "Chọn tất cả",
+          "deselect_all": "Bỏ chọn tất cả"
         },
         "chapter_element": {
           "chapter_name_placeholder": "Tên chương",
@@ -6361,7 +6410,8 @@
             "file_too_large": "Tệp quá lớn để tải lên.",
             "upload_failed_http": "Tải lên thất bại (HTTP {{status}})",
             "added_to_atlas": "Đã thêm vào cuộc trò chuyện Atlas",
-            "create_error": "Không thể tạo hoạt động"
+            "create_error": "Không thể tạo hoạt động",
+            "delete_error": "Không thể xóa hoạt động"
           },
           "versioning": {
             "version_history": "Lịch sử phiên bản",
@@ -6510,6 +6560,46 @@
           "closes_days": "Số ngày mở",
           "closes_after": "ngày sau khi mở",
           "closes_hint": "Dành cho nội dung có thời hạn như bản phát lại hoặc phần thưởng tuần học trực tiếp."
+        },
+        "summary": {
+          "now": "Mở ngay",
+          "start": "Mở vào ngày bắt đầu",
+          "delay_enroll_one": "Mở sau khi tham gia {{count}} ngày",
+          "delay_enroll": "Mở sau khi tham gia {{count}} ngày",
+          "delay_start_one": "Mở sau ngày bắt đầu {{count}} ngày",
+          "delay_start": "Mở sau ngày bắt đầu {{count}} ngày",
+          "date": "Mở vào {{date}}",
+          "no_date": "Chọn ngày",
+          "finish": "Mở khi họ hoàn thành “{{name}}”",
+          "after_previous": "và sau khi “{{name}}” được hoàn thành",
+          "requires_one": "và sau khi {{count}} chương khác được hoàn thành",
+          "requires": "và sau khi {{count}} chương khác được hoàn thành",
+          "closes_one": "đóng sau đó {{count}} ngày",
+          "closes": "đóng sau đó {{count}} ngày"
+        },
+        "plan": {
+          "question": "Khi nào các chương mở?",
+          "hint": "Học viên luôn thấy nội dung sắp tới là gì và khi nào.",
+          "all_title": "Tất cả cùng lúc",
+          "all_description": "Mọi chương đều mở ngay từ đầu.",
+          "steady_title": "Mỗi tuần một chương",
+          "steady_description": "Hoặc vài ngày một chương. Bạn đặt nhịp độ.",
+          "finish_title": "Theo tiến độ hoàn thành",
+          "finish_description": "Một chương mở khi chương trước đã hoàn thành.",
+          "each_title": "Theo từng chương",
+          "each_description": "Đặt ngày hoặc độ trễ cho từng chương.",
+          "every": "Một chương mới mở sau mỗi",
+          "first": "Chương đầu tiên mở",
+          "first_label": "Khi nào chương đầu tiên mở",
+          "course": "Khóa học mở",
+          "on_join": "khi mỗi học viên tham gia",
+          "on_date": "cùng một ngày cho tất cả",
+          "also_wait": "Đợi thêm đến khi họ hoàn thành chương trước",
+          "list_join": "Với người tham gia hôm nay",
+          "list_date": "Với mọi người trong khóa học",
+          "after": "Sau chương trước",
+          "more": "Thêm tùy chọn",
+          "show_more": "Thêm {{count}}"
         }
       },
       "ai_index": {
@@ -6601,7 +6691,10 @@
           "names_section": "Tên chương và hoạt động",
           "outline_section": "Chương và hoạt động",
           "rename_failed": "Không thể đổi tên: {{names}}",
-          "rename_hint": "Nhấn Enter để giữ, Esc để hủy"
+          "rename_hint": "Nhấn Enter để giữ, Esc để hủy",
+          "empty_chapter": "Chưa có gì ở đây",
+          "add_description": "Thêm mô tả",
+          "edit_description": "Chỉnh sửa mô tả"
         },
         "access": {
           "group_count_one": "{{count}} nhóm",
@@ -7199,7 +7292,8 @@
         "watermark_label": "Watermark \"Made with LearnHouse\"",
         "watermark_desc": "Hiển thị watermark thương hiệu LearnHouse trên các trang tổ chức của bạn",
         "watermark_free_plan": "Watermark luôn được hiển thị trên gói miễn phí",
-        "watermark_opt_in": "Bị ẩn trong gói của bạn. Bật để hiển thị huy hiệu trên các trang của tổ chức."
+        "watermark_opt_in": "Bị ẩn trong gói của bạn. Bật để hiển thị huy hiệu trên các trang của tổ chức.",
+        "watermark_community": "Hình mờ luôn hiển thị trên phiên bản cộng đồng"
       },
       "images": {
         "title": "Hình ảnh & Xem trước",
@@ -8284,7 +8378,8 @@
           "roles_admin": "Vai trò (API quản trị)",
           "newsletter": "Bản tin",
           "crm": "Tích hợp CRM",
-          "agent": "Tác tử AI (Agent API)"
+          "agent": "Tác tử AI (Agent API)",
+          "training": "Đào tạo bắt buộc"
         },
         "resource": "Tài nguyên",
         "perm_create": "Tạo",
@@ -10624,7 +10719,8 @@
               "exact": "Khớp chính xác",
               "case_insensitive": "Không phân biệt hoa thường (khuyến nghị)",
               "contains": "Chứa câu trả lời ở bất kỳ đâu",
-              "regex": "Biểu thức chính quy"
+              "regex": "Biểu thức chính quy",
+              "manual": "Câu trả lời tự luận, do AI hoặc giáo viên chấm"
             },
             "explanation_label": "Giải thích (hiện khi trả lời đúng)",
             "explanation_placeholder": "Tùy chọn: giải thích tại sao câu trả lời đúng",
@@ -10633,7 +10729,10 @@
             "accepted_answers_label": "Câu trả lời được chấp nhận",
             "no_answer": "Không có câu trả lời được gửi",
             "correct": "Đúng",
-            "incorrect": "Chưa đúng, thử lại"
+            "incorrect": "Chưa đúng, thử lại",
+            "model_answer_label": "Đáp án mẫu (một câu trả lời tốt cần nêu gì)",
+            "model_answer_placeholder": "Viết nội dung của một câu trả lời đạt điểm tối đa. AI chấm bài bằng cách đối chiếu với nội dung này.",
+            "model_answer": "Đáp án mẫu"
           },
           "number_answer": {
             "prompt_label": "Nội dung câu hỏi",
@@ -10745,7 +10844,9 @@
             "hidden_test": "Kiểm thử ẩn (chạy khi bài của bạn được chấm điểm)",
             "no_test_cases": "Chưa định nghĩa ca kiểm thử nào",
             "hidden_from_students": "Ẩn với học viên",
-            "visible_to_students": "Hiển thị với học viên"
+            "visible_to_students": "Hiển thị với học viên",
+            "test_number": "Ca kiểm thử {{number}}",
+            "hidden_count_other": "{{count}} ca kiểm thử ẩn"
           }
         },
         "generate_ai": "Tạo bài tập bằng AI",
@@ -11430,6 +11531,10 @@
         "live_sessions": {
           "keywords": "buổi học trực tiếp lớp học webinar cuộc họp video điểm danh bản ghi bình chọn learnhouse meet zoom meet teams",
           "description": "Lên lịch buổi học trực tiếp, theo dõi điểm danh và quản lý bản ghi"
+        },
+        "integrations": {
+          "description": "Kết nối Claude, Stripe, Zoom và các công cụ khác",
+          "keywords": "kết nối, ứng dụng, claude, chatgpt, mcp, zapier, stripe, hubspot, salesforce, zoom, google meet, webhooks, sso, lti, scorm"
         }
       }
     },
@@ -11548,7 +11653,10 @@
         "disconnect_message": "Ứng dụng sẽ bị đăng xuất ngay. Nó có thể kết nối lại sau.",
         "disconnect_title": "Ngắt kết nối {{app}}?",
         "empty_hint": "Ứng dụng sẽ hiện ở đây khi có người kết nối bằng URL máy chủ ở trên.",
-        "how_to_description": "Chọn ứng dụng AI của bạn và làm theo các bước. Tệp cấu hình đã sẵn sàng để sao chép."
+        "how_to_description": "Chọn ứng dụng AI của bạn và làm theo các bước. Tệp cấu hình đã sẵn sàng để sao chép.",
+        "disconnect_message_org": "Ứng dụng mất quyền truy cập vào tổ chức này ngay lập tức. Ứng dụng có thể kết nối lại sau.",
+        "disconnect_message_many": "Ứng dụng mất quyền truy cập vào tổ chức này ngay lập tức. Ứng dụng vẫn kết nối với các tổ chức khác của bạn.",
+        "disconnect_everywhere": "Ngắt kết nối khỏi tất cả tổ chức của tôi"
       },
       "sso": {
         "rules_description": "Ai được dùng SSO và điều gì xảy ra ở lần đăng nhập đầu tiên.",
@@ -12003,7 +12111,9 @@
         "disabled": "Đã tắt kết nối ứng dụng AI",
         "disconnected": "Đã ngắt kết nối {{app}}",
         "enabled": "Đã bật kết nối ứng dụng AI",
-        "error": "Đã xảy ra lỗi"
+        "error": "Đã xảy ra lỗi",
+        "publish_on": "{{app}} giờ có thể xuất bản mà không cần hỏi",
+        "publish_off": "{{app}} sẽ lại hỏi trước khi xuất bản"
       },
       "toggle": "Cho phép kết nối ứng dụng AI",
       "toolsets_hint": "Nếu một ứng dụng giới hạn số công cụ được tải, hãy thêm ?toolsets=essentials (hoặc authoring, admin) vào URL, hoặc chọn các nhóm như ?toolsets=courses,content (còn có: teaching, advanced, paths, library, communities, playgrounds, boards, people, org). Công cụ tìm kiếm và đọc luôn được bao gồm.",
@@ -12032,7 +12142,71 @@
           "Chạy: claude mcp add --transport http learnhouse {{url}}",
           "Trong Claude Code, chạy /mcp và chọn learnhouse để đăng nhập."
         ]
-      }
+      },
+      "also_covers": "Cũng được kết nối với {{orgs}}",
+      "covers_future": "bao gồm các tổ chức bạn tham gia sau này",
+      "open_app": "Mở {{app}}",
+      "add_to_app": "Thêm vào {{app}}",
+      "needs_public_url": "{{app}} chạy trực tuyến nên chỉ truy cập được LearnHouse tại một địa chỉ https công khai. Địa chỉ này là riêng tư.",
+      "agents": {
+        "claude": {
+          "steps": [
+            "Mở Connectors trong Claude, nhấn nút dấu cộng và chọn “Add custom connector”.",
+            "Dán {{url}} rồi nhấn Continue, sau đó nhấn Add.",
+            "Nhấn Connect, đăng nhập vào LearnHouse và chọn những gì Claude được phép làm."
+          ],
+          "note": "Với gói Claude Team hoặc Enterprise, chủ sở hữu cần thêm trình kết nối trong Organization settings trước. Sau đó những người khác chỉ cần nhấn Connect."
+        },
+        "chatgpt": {
+          "steps": [
+            "Mở Plugins trong ChatGPT trên web, nhấn nút dấu cộng và chọn “Add custom MCP server”.",
+            "Đặt tên là LearnHouse, dán {{url}} làm địa chỉ kết nối và chọn OAuth.",
+            "Tạo nó dưới dạng plugin và cài đặt, rồi đăng nhập vào LearnHouse.",
+            "Gõ @ trong một cuộc trò chuyện và chọn LearnHouse."
+          ],
+          "note": "Máy chủ tùy chỉnh phụ thuộc vào gói ChatGPT của bạn. Trong một workspace, quản trị viên có thể cần cho phép chúng."
+        },
+        "claude_code": {
+          "steps": [
+            "Chạy lệnh này trong terminal của bạn.",
+            "Trong Claude Code, gõ /mcp, chọn learnhouse và đăng nhập."
+          ]
+        },
+        "codex": {
+          "steps": [
+            "Chạy hai lệnh này trong terminal của bạn.",
+            "Đăng nhập vào LearnHouse trên trang vừa mở."
+          ]
+        },
+        "cursor": {
+          "steps": [
+            "Nhấn nút bên dưới và xác nhận trong Grok Build, hoặc thêm nội dung này vào tệp MCP của bạn.",
+            "Đăng nhập vào LearnHouse trên trang vừa mở."
+          ]
+        },
+        "other": {
+          "steps": [
+            "Trong ứng dụng của bạn, thêm một máy chủ MCP từ xa. Nó thường được gọi là trình kết nối.",
+            "Dùng {{url}} làm địa chỉ, qua HTTP.",
+            "Đăng nhập vào LearnHouse trên trang vừa mở."
+          ],
+          "name": "Ứng dụng khác",
+          "note": "Ứng dụng phải hỗ trợ máy chủ MCP từ xa với đăng nhập OAuth."
+        },
+        "vscode": {
+          "steps": [
+            "Nhấn nút bên dưới và xác nhận trong VS Code.",
+            "Khởi động máy chủ và đăng nhập vào LearnHouse khi được yêu cầu."
+          ],
+          "note": "Hoặc chạy “MCP: Add Server” từ Command Palette, chọn HTTP và dán địa chỉ."
+        }
+      },
+      "publish_toggle": "Xuất bản mà không cần hỏi tôi",
+      "publishes_unasked": "Xuất bản mà không hỏi",
+      "publish_title": "Cho phép {{app}} xuất bản mà không cần hỏi?",
+      "publish_message": "Trong tổ chức này, ứng dụng có thể xuất bản, hủy xuất bản, đặt khóa học, lộ trình học và podcast ở chế độ công khai, và thay đổi các khóa học đang hoạt động mà không hỏi bạn từng lần. Các trang và bình luận mà ứng dụng đọc có thể ảnh hưởng đến việc nó làm, nên chỉ bật tính năng này cho ứng dụng bạn vẫn theo dõi.",
+      "publish_still_asks": "Ứng dụng vẫn hỏi trước khi xóa bất cứ thứ gì, thay đổi người dùng, vai trò hoặc cài đặt tổ chức, chốt điểm, hay thêm mã nhúng và tệp bên ngoài.",
+      "publish_confirm": "Bật"
     },
     "atlas2": {
       "mention": {
@@ -13033,6 +13207,174 @@
         "assignment": "Bài tập",
         "practice": "Luyện tập"
       }
+    },
+    "shared": "Được chia sẻ",
+    "integrations": {
+      "agents": {
+        "turn_on": "Bật",
+        "title": "Tác tử AI",
+        "description": "Làm việc với các khóa học của bạn từ Claude, ChatGPT và các ứng dụng AI khác. Chọn ứng dụng của bạn để xem cách kết nối.",
+        "address": "Địa chỉ LearnHouse của bạn cho ứng dụng AI",
+        "address_error": "Không thể tải địa chỉ. Tải lại trang để thử lại.",
+        "can_title": "Tác tử có thể làm gì",
+        "can_read": "Tìm và đọc khóa học, bài học và tiến độ của bạn",
+        "can_write": "Viết bài học, xây dựng khóa học và tạo bài kiểm tra",
+        "can_admin": "Quản lý thành viên và cài đặt, nếu bạn cho phép quyền quản trị",
+        "role_note": "Bạn chọn quyền truy cập khi đăng nhập. Tác tử không bao giờ có nhiều quyền hơn vai trò của bạn cho phép.",
+        "none": "Chưa có ứng dụng AI nào được kết nối.",
+        "connected_other": "{{count}} ứng dụng đã kết nối",
+        "used": "dùng {{when}}",
+        "never_used": "chưa dùng"
+      },
+      "title": "Tích hợp",
+      "subtitle": "Kết nối LearnHouse với các công cụ bạn đang dùng.",
+      "search": "Tìm kiếm tích hợp",
+      "filter": {
+        "label": "Hiển thị",
+        "all": "Tất cả",
+        "connected": "Đã kết nối"
+      },
+      "states": {
+        "on": "Đã kết nối",
+        "active_other": "{{count}} đang hoạt động",
+        "ready": "Sẵn sàng sử dụng",
+        "off": "Chưa thiết lập",
+        "attention": "Cần chú ý",
+        "disabled": "Đã tắt",
+        "admin_only": "Chỉ quản trị viên",
+        "error": "Không thể kiểm tra"
+      },
+      "actions": {
+        "set_up": "Thiết lập",
+        "manage": "Quản lý",
+        "open": "Mở",
+        "see_plans": "Xem các gói",
+        "import": "Nhập",
+        "open_courses": "Mở khóa học",
+        "see_all": "Xem tất cả"
+      },
+      "empty": {
+        "search_title": "Không có kết quả cho “{{query}}”",
+        "search_description": "Thử tên khác. Với webhooks hoặc API, bạn có thể kết nối hầu hết các công cụ khác.",
+        "connected_title": "Chưa có gì được kết nối",
+        "connected_description": "Các tích hợp bạn thiết lập sẽ hiện ở đây.",
+        "show_all": "Hiện tất cả",
+        "agent_title": "Tác tử AI nằm ở đầu trang này",
+        "agent_description": "Chọn ứng dụng của bạn ở đó để xem cách kết nối.",
+        "agent_action": "Đến Tác tử AI"
+      },
+      "groups": {
+        "content": {
+          "title": "Khóa học và bài học",
+          "description": "Đưa nội dung bạn đã có vào, hoặc hiển thị nó trong bài học."
+        },
+        "sales": {
+          "title": "Bán hàng và tiếp thị",
+          "description": "Nhận thanh toán và theo dõi ai mua, ai học."
+        },
+        "live": {
+          "title": "Lớp học trực tiếp",
+          "description": "Tổ chức buổi học bằng công cụ video bạn quen dùng."
+        },
+        "automation": {
+          "title": "Tự động hóa",
+          "description": "Để các công cụ khác phản ứng với những gì diễn ra ở đây."
+        },
+        "learning_systems": {
+          "title": "Hệ thống học tập",
+          "description": "Hoạt động cùng một nền tảng học tập khác."
+        },
+        "sign_in": {
+          "title": "Đăng nhập và người dùng",
+          "description": "Dùng các tài khoản mà tổ chức của bạn đã có."
+        },
+        "badges": {
+          "title": "Huy hiệu và chứng chỉ",
+          "description": "Cấp cho học viên bằng chứng về những gì đã học, để chia sẻ trên LinkedIn."
+        }
+      },
+      "items": {
+        "embeds": {
+          "name": "Nội dung nhúng",
+          "description": "Hiển thị video, bản thiết kế, tài liệu và hoạt động H5P bên trong bài học."
+        },
+        "lms_import": {
+          "name": "Nhập từ nền tảng khác",
+          "description": "Chuyển khóa học từ Moodle, Canvas, Blackboard, Brightspace hoặc Open edX."
+        },
+        "scorm": {
+          "name": "SCORM",
+          "description": "Tải lên các gói được tạo bằng công cụ soạn bài như Articulate hoặc iSpring."
+        },
+        "stripe": {
+          "name": "Stripe",
+          "description": "Bán khóa học và nhận tiền vào tài khoản Stripe của riêng bạn."
+        },
+        "hubspot": {
+          "name": "HubSpot",
+          "description": "Gửi học viên và tiến độ của họ đến danh bạ HubSpot của bạn."
+        },
+        "salesforce": {
+          "name": "Salesforce",
+          "description": "Gửi học viên và tiến độ của họ đến Salesforce."
+        },
+        "website_tags": {
+          "name": "Thẻ trang web",
+          "description": "Thêm công cụ phân tích, pixel quảng cáo hoặc khung trò chuyện vào trang của bạn."
+        },
+        "google_meet": {
+          "name": "Google Meet",
+          "description": "Tạo liên kết Meet và lời mời lịch cho các buổi học của bạn."
+        },
+        "zoom": {
+          "name": "Zoom",
+          "description": "Tạo một cuộc họp Zoom cho mỗi buổi học bạn lên lịch."
+        },
+        "meeting_links": {
+          "name": "Công cụ video khác",
+          "description": "Dán liên kết từ Webex, BigBlueButton hoặc bất kỳ công cụ nào khác."
+        },
+        "webhooks": {
+          "name": "Webhooks",
+          "description": "Báo cho Zapier, Make, n8n hoặc ứng dụng của bạn khi có sự kiện, chẳng hạn một lượt ghi danh mới."
+        },
+        "api": {
+          "name": "API",
+          "description": "Đọc và thay đổi dữ liệu LearnHouse của bạn từ mã của riêng bạn."
+        },
+        "atlas_tools": {
+          "name": "Công cụ cho Atlas",
+          "description": "Cho Atlas dùng các công cụ khác bạn đang làm việc, thông qua máy chủ MCP của chúng."
+        },
+        "lti": {
+          "name": "LTI 1.3",
+          "description": "Mở khóa học của bạn từ Moodle, Canvas hoặc LMS khác, và gửi điểm trở lại."
+        },
+        "xapi": {
+          "name": "xAPI",
+          "description": "Chia sẻ hồ sơ học tập với một kho hồ sơ học tập."
+        },
+        "sso": {
+          "name": "Đăng nhập một lần",
+          "description": "Cho mọi người đăng nhập bằng Okta, Microsoft Entra, Google hoặc nhà cung cấp khác."
+        },
+        "scim": {
+          "name": "Cấp phát người dùng (SCIM)",
+          "description": "Tự động thêm và xóa thành viên từ danh bạ công ty của bạn."
+        },
+        "credly": {
+          "name": "Credly",
+          "description": "Cấp huy hiệu Credly khi ai đó đạt chứng chỉ."
+        },
+        "accredible": {
+          "name": "Accredible",
+          "description": "Cấp chứng nhận Accredible khi ai đó đạt chứng chỉ."
+        },
+        "openbadges": {
+          "name": "Open Badges",
+          "description": "Tự tạo huy hiệu mà không cần tài khoản khác. Học viên có thể chia sẻ hoặc chuyển sang trang huy hiệu khác."
+        }
+      }
     }
   },
   "editor": {
@@ -13077,7 +13419,7 @@
         "math_equation": "Công thức toán",
         "web_preview": "Xem trước web",
         "user": "Người dùng",
-        "magic_block": "Magic Block",
+        "magic_block": "Khối Magic",
         "scenarios": "Kịch bản",
         "callout_info": "Hộp thông tin",
         "callout_warning": "Hộp cảnh báo",
@@ -13825,7 +14167,16 @@
         "community_label": "Cộng đồng",
         "menu_label": "Cá nhân hóa"
       },
-      "your_groups": "Nhóm người dùng của bạn"
+      "your_groups": "Nhóm người dùng của bạn",
+      "summary": {
+        "everyone": "Mọi người",
+        "no_one": "Không ai",
+        "except": "Mọi người trừ: {{rules}}",
+        "and": "và",
+        "or": "hoặc",
+        "not": "không ({{rules}})",
+        "between": "{{field}} từ {{from}} đến {{to}}"
+      }
     },
     "templates": {
       "delete": "Xóa",
@@ -13981,7 +14332,7 @@
           "description": "Chèn tệp hoặc tài nguyên từ Thư viện của bạn"
         },
         "magic_block": {
-          "title": "Magic Block",
+          "title": "Khối Magic",
           "description": "Tạo nội dung tương tác bằng AI"
         },
         "quiz": {
@@ -14009,7 +14360,7 @@
           "description": "Sắp xếp nhiều thẻ ghi nhớ cạnh nhau"
         },
         "code_playground": {
-          "title": "Code Playground",
+          "title": "Sân chơi mã",
           "description": "Thêm thử thách lập trình kèm ca kiểm thử"
         },
         "scenarios": {
@@ -14173,7 +14524,8 @@
     },
     "activity_switcher": {
       "scroll_left": "Cuộn sang trái",
-      "scroll_right": "Cuộn sang phải"
+      "scroll_right": "Cuộn sang phải",
+      "confirm_unsaved": "Bạn có thay đổi chưa lưu. Lưu trước khi chuyển hoạt động?\n\nOK = Lưu và chuyển\nHủy = Ở lại hoạt động này"
     },
     "file_upload": {
       "no_preview": "Không có tệp nào để xem trước."
@@ -14190,7 +14542,9 @@
       "tool_ContinueWriting": "Viết tiếp",
       "tool_MakeLonger": "Viết dài hơn",
       "tool_GenerateQuiz": "Tạo bài kiểm tra",
-      "tool_Translate": "Dịch"
+      "tool_Translate": "Dịch",
+      "continue_hint": "Đặt con trỏ ở cuối câu để viết tiếp",
+      "longer_hint": "Chọn văn bản để viết dài hơn"
     },
     "unsaved_changes_warning": "Bạn có thay đổi chưa lưu. Rời đi mà không lưu?",
     "comments": {
@@ -14486,7 +14840,18 @@
         "space": "Khoảng trống"
       },
       "badge": {
-        "presets": "Cài sẵn"
+        "presets": "Cài sẵn",
+        "preset_names": {
+          "key_concept": "Khái niệm chính",
+          "example": "Ví dụ",
+          "deep_dive": "Đào sâu",
+          "important_note": "Lưu ý quan trọng",
+          "remember_this": "Hãy ghi nhớ",
+          "exercise": "Bài luyện tập",
+          "learning_objective": "Mục tiêu học tập",
+          "further_reading": "Đọc thêm",
+          "discussion_topic": "Chủ đề thảo luận"
+        }
       },
       "button": {
         "emoji": "Emoji",
@@ -14784,7 +15149,8 @@
         "time_up": "Hết giờ",
         "time_up_hint": "Kết quả gần nhất của bạn vẫn ở bên dưới. Hãy tải lại trang để thử lại.",
         "visible": "Hiển thị",
-        "your_code": "Mã của bạn"
+        "your_code": "Mã của bạn",
+        "my_test_number": "Ca kiểm thử của tôi {{number}}"
       },
       "h5p": {
         "blocked_mixed": "Trình duyệt chặn khung này: nó được phục vụ qua http:// trên một bài học bảo mật (https://). Hãy dùng địa chỉ https:// của máy chủ H5P của bạn.",
@@ -16389,6 +16755,73 @@
         "guiding_optional": "không bắt buộc",
         "answer_key": "Đáp án"
       }
+    },
+    "starter_templates": {
+      "friend": "bạn",
+      "welcome": {
+        "name": "Lời chào riêng",
+        "description": "Chào từng học viên theo tên kèm tiến độ của họ",
+        "text": "Chào mừng trở lại, <name/>! Bạn đã hoàn thành <percent/>% của <course/>.",
+        "name_fallback": "bạn"
+      },
+      "drip": {
+        "name": "Mở khóa sau một tuần",
+        "description": "Phát hành 7 ngày sau khi ghi danh, kèm ghi chú cho đến lúc đó",
+        "label": "Sau một tuần",
+        "text": "Đã một tuần: đây là thử thách tiếp theo của bạn.",
+        "hidden_message": "Nội dung này mở khóa sau tuần đầu tiên của bạn."
+      },
+      "ab": {
+        "name": "Thử nghiệm A/B",
+        "description": "Hai phiên bản, mỗi phiên bản hiển thị cố định cho một nửa số học viên",
+        "label_a": "Phiên bản A",
+        "label_b": "Phiên bản B",
+        "text_a": "Phiên bản A: một nửa số học viên thấy nội dung này.",
+        "text_b": "Phiên bản B: nửa còn lại thấy nội dung này."
+      },
+      "nudge": {
+        "name": "Tiếp tục nhé",
+        "description": "Động viên học viên chưa đi được nửa chặng đường",
+        "label": "Chưa đến một nửa",
+        "text": "Bạn còn <remaining/> hoạt động. Cố lên, <name/>!"
+      },
+      "complete": {
+        "name": "Hoàn thành khóa học",
+        "description": "Chúc mừng học viên đã hoàn thành khóa học",
+        "label": "Đã hoàn thành",
+        "text": "Chúc mừng <name/>, bạn đã hoàn thành <course/>!"
+      },
+      "certified": {
+        "name": "Đã đạt chứng chỉ",
+        "description": "Cảm ơn học viên đã đạt chứng chỉ, kèm ngày cấp",
+        "label": "Đã có chứng chỉ",
+        "text": "Làm tốt lắm <name/>, bạn đã đạt chứng chỉ vào <date/>.",
+        "hidden_message": "Hoàn thành khóa học để nhận chứng chỉ."
+      },
+      "assignments": {
+        "name": "Kiểm tra bài tập",
+        "description": "Nhắc học viên còn bao nhiêu bài tập",
+        "label": "Bài tập còn lại",
+        "text": "Bạn đã nộp <submitted/> trên <total/> bài tập. Điểm trung bình: <grade/>.",
+        "no_grade": "chưa có"
+      },
+      "community": {
+        "name": "Tham gia trò chuyện",
+        "description": "Mời những học viên chưa đăng gì trong cộng đồng",
+        "label": "Chưa có bài đăng trong cộng đồng",
+        "text": "Mọi câu hỏi đều được chào đón: hãy bắt đầu một thảo luận trong cộng đồng, <name/>."
+      },
+      "visitors": {
+        "name": "Lời nhắc đăng nhập",
+        "description": "Chỉ hiển thị cho người xem chưa có tài khoản",
+        "label": "Khách chưa đăng nhập",
+        "text": "Đăng nhập để lưu tiến độ và mở khóa mọi bài học."
+      },
+      "buddy": {
+        "name": "Giới thiệu bạn đồng hành",
+        "description": "Một trường để điền: bạn nhập tên bạn đồng hành khi chèn",
+        "text": "Bạn đồng hành của bạn tuần này là <buddy/>. Hãy chào hỏi trong kênh của nhóm!"
+      }
     }
   },
   "analytics": {
@@ -17456,7 +17889,10 @@
       "upload_failed_status": "Tải lên thất bại: {{status}}",
       "suggestion_failed_status": "Gợi ý thất bại: {{status}}",
       "creation_failed_status": "Tạo thất bại: {{status}}"
-    }
+    },
+    "files_skipped_other": "Đã bỏ qua {{count}} tệp:",
+    "file_too_large": "{{name}}: vượt quá giới hạn {{max}} GB",
+    "total_too_large": "{{name}}: sẽ vượt quá giới hạn tổng {{max}} GB"
   },
   "onboarding": {
     "getting_started": "Bắt đầu",
@@ -17796,7 +18232,8 @@
       "toast_add_error": "Không thể thêm nhóm",
       "toast_remove_error": "Không thể xóa nhóm",
       "trigger_paid_title": "Truy cập: chỉ người mua",
-      "trigger_free_preview_title": "Truy cập: xem trước miễn phí"
+      "trigger_free_preview_title": "Truy cập: xem trước miễn phí",
+      "access_for": "Quyền truy cập cho {{name}}"
     },
     "accessDenied": "Không thể truy cập khóa học này",
     "backToCourses": "Quay lại danh sách khóa học",
@@ -18203,7 +18640,7 @@
         "audit_logs": "Nhật ký kiểm toán",
         "sso_oidc": "SSO / OIDC",
         "multi_tenancy": "Đa người thuê",
-        "white_label": "White-label",
+        "white_label": "Nhãn trắng",
         "support_sla": "SLA hỗ trợ",
         "self_hosted_option": "Tùy chọn tự lưu trữ",
         "plays": "Plays",
@@ -18274,162 +18711,188 @@
       "confirm": "Hủy gói"
     },
     "flow": {
-      "current_plan": "Current plan",
+      "current_plan": "Gói hiện tại",
       "current_short": "Current",
-      "after_trial": "After your trial",
+      "after_trial": "Sau thời gian dùng thử",
       "custom_price": "Custom",
-      "annual_contract": "Annual contract",
-      "billed_yearly": "{{amount}} billed yearly",
-      "billed_monthly": "Billed monthly",
+      "annual_contract": "Hợp đồng theo năm",
+      "billed_yearly": "{{amount}} thanh toán hằng năm",
+      "billed_monthly": "Thanh toán hằng tháng",
       "included": "Included",
-      "not_included": "Not included",
-      "compare_heading": "Compare all features",
-      "compare_subtitle": "Every paid plan includes unlimited members and courses, 0% platform fees, Atlas AI and course import.",
+      "not_included": "Không bao gồm",
+      "compare_heading": "So sánh tất cả tính năng",
+      "compare_subtitle": "Mọi gói trả phí đều có thành viên và khóa học không giới hạn, phí nền tảng 0%, Atlas AI và nhập khóa học.",
       "feature": "Feature",
-      "show_all": "Show all features",
-      "show_fewer": "Show fewer features",
-      "generic_error": "Something went wrong. Please try again.",
-      "billing_period": "Billing period",
-      "title_switch": "Change your plan",
-      "title_upgrade": "Pick the plan that fits",
-      "subtitle_switch": "Upgrades start today and are prorated. Downgrades start when your current period ends.",
-      "subtitle_upgrade": "Courses, live classes, Atlas AI, payments and analytics in one place. Cancel anytime.",
-      "on_trial_of": "Free trial of",
+      "show_all": "Hiện tất cả tính năng",
+      "show_fewer": "Hiện ít tính năng hơn",
+      "generic_error": "Đã xảy ra lỗi. Vui lòng thử lại.",
+      "billing_period": "Chu kỳ thanh toán",
+      "title_switch": "Đổi gói của bạn",
+      "title_upgrade": "Chọn gói phù hợp",
+      "subtitle_switch": "Nâng cấp bắt đầu ngay hôm nay và được tính theo tỷ lệ. Hạ cấp bắt đầu khi kỳ hiện tại kết thúc.",
+      "subtitle_upgrade": "Khóa học, lớp học trực tiếp, Atlas AI, thanh toán và phân tích tại một nơi. Hủy bất cứ lúc nào.",
+      "on_trial_of": "Dùng thử miễn phí",
       "you_are_on": "You're on",
-      "upgrade_to": "Upgrade to {{plan}}",
-      "downgrade_to": "Downgrade to {{plan}}",
-      "when_checkout_title": "Starts right after checkout",
-      "when_checkout_desc": "You will enter your payment details on Stripe. Your new plan is active as soon as payment goes through.",
-      "when_today_title": "Starts today",
-      "when_period_end_title": "Starts on {{date}}, when your current period ends",
-      "when_period_end_title_unknown": "Starts when your current period ends",
-      "new_plan": "New plan",
+      "upgrade_to": "Nâng cấp lên {{plan}}",
+      "downgrade_to": "Hạ xuống {{plan}}",
+      "when_checkout_title": "Bắt đầu ngay sau khi thanh toán",
+      "when_checkout_desc": "Bạn sẽ nhập thông tin thanh toán trên Stripe. Gói mới có hiệu lực ngay khi thanh toán thành công.",
+      "when_today_title": "Bắt đầu hôm nay",
+      "when_period_end_title": "Bắt đầu vào {{date}}, khi kỳ hiện tại kết thúc",
+      "when_period_end_title_unknown": "Bắt đầu khi kỳ hiện tại kết thúc",
+      "new_plan": "Gói mới",
       "no_charge": "No charge",
-      "confirm_title_cancel": "Move to Free",
-      "confirm_title_upgrade": "Upgrade to {{plan}}",
-      "confirm_title_downgrade": "Switch to {{plan}}",
-      "confirm_subtitle": "Check what changes, then confirm.",
-      "you_gain": "What you get with {{plan}}",
-      "you_lose": "What you lose from {{plan}}",
-      "show_less": "Show less",
+      "confirm_title_cancel": "Chuyển sang Free",
+      "confirm_title_upgrade": "Nâng cấp lên {{plan}}",
+      "confirm_title_downgrade": "Chuyển sang {{plan}}",
+      "confirm_subtitle": "Kiểm tra những thay đổi rồi xác nhận.",
+      "you_gain": "Những gì bạn có với {{plan}}",
+      "you_lose": "Những gì bạn mất từ {{plan}}",
+      "show_less": "Thu gọn",
       "and_more_one": "And {{count}} more",
-      "and_more_other": "And {{count}} more",
-      "what_changes_free": "What changes on Free",
-      "nothing_deleted": "Nothing is deleted. Upgrade again any time and everything comes back.",
+      "and_more_other": "Và {{count}} mục khác",
+      "what_changes_free": "Những thay đổi trên Free",
+      "nothing_deleted": "Không có gì bị xóa. Nâng cấp lại bất cứ lúc nào và mọi thứ sẽ trở lại.",
       "summary": "Summary",
-      "plan_line": "{{plan}} plan",
-      "change_vs_now": "Change from today",
-      "percent_off": "{{pct}}% off",
-      "amount_off": "{{amount}} off",
-      "after_change": "After the change",
-      "per_year": "per year",
-      "per_month_long": "per month",
-      "before_discount": "before discount",
+      "plan_line": "Gói {{plan}}",
+      "change_vs_now": "Thay đổi so với hiện nay",
+      "percent_off": "Giảm {{pct}}%",
+      "amount_off": "Giảm {{amount}}",
+      "after_change": "Sau khi thay đổi",
+      "per_year": "mỗi năm",
+      "per_month_long": "mỗi tháng",
+      "before_discount": "trước giảm giá",
       "cards": {
-        "members_admins": "Unlimited members & admins",
-        "members_unlimited": "Unlimited members",
+        "members_admins": "Thành viên và quản trị viên không giới hạn",
+        "members_unlimited": "Thành viên không giới hạn",
         "members_up_to_one": "Up to {{formatted}} member",
-        "members_up_to_other": "Up to {{formatted}} members",
+        "members_up_to_other": "Tối đa {{formatted}} thành viên",
         "admin_chip_one": "{{formatted}} admin seat",
-        "admin_chip_other": "{{formatted}} admin seats",
-        "credits_month": "{{formatted}} AI credits a month",
+        "admin_chip_other": "{{formatted}} suất quản trị viên",
+        "credits_month": "{{formatted}} tín dụng AI mỗi tháng",
         "standard": {
-          "atlas": "Atlas AI & course translation",
-          "payments": "Payments with 0% platform fees",
-          "drip": "Drip content & discount codes",
-          "communities": "Communities & podcasts",
-          "app": "iOS & Android app",
+          "atlas": "Atlas AI và dịch khóa học",
+          "payments": "Thanh toán với phí nền tảng 0%",
+          "drip": "Nội dung nhỏ giọt và mã giảm giá",
+          "communities": "Cộng đồng và podcast",
+          "app": "Ứng dụng iOS và Android",
           "analytics": "Analytics"
         },
         "pro": {
-          "domain": "Custom domain",
-          "cert_paths": "Certificates & learning paths",
-          "plays": "Plays with streaks & badges",
-          "api": "API, MCP & webhooks",
-          "support": "Priority support"
+          "domain": "Tên miền tùy chỉnh",
+          "cert_paths": "Chứng chỉ và lộ trình học",
+          "plays": "Play với chuỗi ngày và huy hiệu",
+          "api": "API, MCP và webhooks",
+          "support": "Hỗ trợ ưu tiên"
         },
         "business": {
-          "seats": "Sell to companies (B2B seats)",
-          "training": "Required training & manager reports",
-          "live": "Live sessions with recordings",
-          "identity": "SSO, SCIM, LTI & SCORM",
-          "audit": "Audit logs"
+          "seats": "Bán cho doanh nghiệp (suất B2B)",
+          "training": "Đào tạo bắt buộc và báo cáo cho người quản lý",
+          "live": "Buổi học trực tiếp có ghi hình",
+          "identity": "SSO, SCIM, LTI và SCORM",
+          "audit": "Nhật ký kiểm tra"
         },
         "enterprise": {
-          "hubs": "Multiple hubs & organizations",
-          "one_app": "One mobile app for all hubs",
-          "console": "One console for every hub",
-          "dedicated": "Dedicated or self-hosted",
-          "sla": "SLA & account manager"
+          "hubs": "Nhiều trung tâm và tổ chức",
+          "one_app": "Một ứng dụng di động cho mọi trung tâm",
+          "console": "Một bảng quản trị cho mọi trung tâm",
+          "dedicated": "Hạ tầng riêng hoặc tự lưu trữ",
+          "sla": "SLA và người quản lý tài khoản"
         }
       },
       "taglines": {
-        "free": "Explore the basics, no commitment.",
-        "standard": "Sell courses and grow a community.",
-        "pro": "Run your own branded academy.",
-        "business": "Train companies and teams.",
-        "enterprise": "Run every school from one place."
+        "free": "Khám phá những điều cơ bản, không ràng buộc.",
+        "standard": "Bán khóa học và phát triển cộng đồng.",
+        "pro": "Vận hành học viện mang thương hiệu của bạn.",
+        "business": "Đào tạo doanh nghiệp và đội ngũ.",
+        "enterprise": "Vận hành mọi trường học từ một nơi."
       },
       "rows": {
         "g_limits": "Limits",
-        "g_teach": "Teach & sell",
+        "g_teach": "Giảng dạy và bán hàng",
         "g_community": "Community & AI",
-        "g_brand": "Brand & integrations",
-        "g_teams": "Teams, reporting & compliance",
+        "g_brand": "Thương hiệu và tích hợp",
+        "g_teams": "Đội ngũ, báo cáo và tuân thủ",
         "g_support": "Support",
-        "members": "Unlimited members",
-        "admin_seats": "Admin seats",
-        "ai_credits": "AI credits per month",
-        "courses": "Unlimited courses",
-        "payments": "Payments with 0% platform fees",
-        "discounts": "Discount codes",
+        "members": "Thành viên không giới hạn",
+        "admin_seats": "Suất quản trị viên",
+        "ai_credits": "Tín dụng AI mỗi tháng",
+        "courses": "Khóa học không giới hạn",
+        "payments": "Thanh toán với phí nền tảng 0%",
+        "discounts": "Mã giảm giá",
         "affiliates": "Affiliates",
-        "seats": "Sell to companies (B2B seats)",
-        "drip": "Drip content",
-        "import": "Import from other LMSs",
-        "paths": "Learning Paths",
+        "seats": "Bán cho doanh nghiệp (suất B2B)",
+        "drip": "Nội dung nhỏ giọt",
+        "import": "Nhập từ các LMS khác",
+        "paths": "Lộ trình học",
         "certificates": "Certifications",
-        "plays": "Plays with streaks & badges",
+        "plays": "Play với chuỗi ngày và huy hiệu",
         "boards": "Boards",
-        "live": "Live sessions with recordings",
-        "communities": "Communities & podcasts",
-        "messaging": "Messaging & AI agents",
-        "mobile_app": "iOS & Android app for learners",
-        "atlas": "Atlas AI (chat, course builder, editor)",
-        "ai_builder": "AI quiz, assignment & scenario builder",
-        "captions": "AI captions in any language",
-        "translation": "Course translation & localized SEO",
-        "scheduled_agents": "Scheduled Atlas agents",
-        "domain": "Custom domain",
-        "api": "API & MCP",
-        "webhooks": "Webhooks & Zapier",
-        "emails": "Branded system emails",
-        "hubs": "Multiple hubs & organizations",
-        "one_app": "One mobile app across all your hubs",
-        "console": "One console to manage every hub",
-        "two_factor": "Two-factor authentication",
+        "live": "Buổi học trực tiếp có ghi hình",
+        "communities": "Cộng đồng và podcast",
+        "messaging": "Nhắn tin và tác tử AI",
+        "mobile_app": "Ứng dụng iOS và Android cho học viên",
+        "atlas": "Atlas AI (trò chuyện, tạo khóa học, trình chỉnh sửa)",
+        "ai_builder": "Trình tạo bài kiểm tra, bài tập và tình huống bằng AI",
+        "captions": "Phụ đề AI bằng mọi ngôn ngữ",
+        "translation": "Dịch khóa học và SEO bản địa hóa",
+        "scheduled_agents": "Tác tử Atlas theo lịch",
+        "domain": "Tên miền tùy chỉnh",
+        "api": "API và MCP",
+        "webhooks": "Webhooks và Zapier",
+        "emails": "Email hệ thống mang thương hiệu",
+        "hubs": "Nhiều trung tâm và tổ chức",
+        "one_app": "Một ứng dụng di động cho tất cả trung tâm của bạn",
+        "console": "Một bảng quản trị để quản lý mọi trung tâm",
+        "two_factor": "Xác thực hai yếu tố",
         "analytics": "Analytics",
-        "advanced_analytics": "Advanced analytics & exports",
-        "training": "Required training & compliance dashboard",
-        "manager_reports": "Manager reports & org chart import",
-        "roles": "Custom roles",
+        "advanced_analytics": "Phân tích nâng cao và xuất dữ liệu",
+        "training": "Bảng điều khiển đào tạo bắt buộc và tuân thủ",
+        "manager_reports": "Báo cáo cho người quản lý và nhập sơ đồ tổ chức",
+        "roles": "Vai trò tùy chỉnh",
         "sso": "SSO / OIDC",
-        "scim": "SCIM user provisioning",
+        "scim": "Cấp phát người dùng SCIM",
         "lti": "LTI 1.3 (Canvas, Moodle, Blackboard…)",
         "scorm": "SCORM",
-        "audit": "Audit logs",
-        "history": "Analytics history",
+        "audit": "Nhật ký kiểm tra",
+        "history": "Lịch sử phân tích",
         "history_years_one": "{{count}} year",
-        "history_years_other": "{{count}} years",
-        "self_hosted": "Self-hosted option",
+        "history_years_other": "{{count}} năm",
+        "self_hosted": "Tùy chọn tự lưu trữ",
         "support": "Support",
         "unlimited": "Unlimited",
         "custom": "Custom",
         "support_email": "Email",
         "support_priority": "Priority",
-        "support_setup": "Priority + setup call",
-        "support_sla": "SLA + account manager"
+        "support_setup": "Ưu tiên + cuộc gọi thiết lập",
+        "support_sla": "SLA + người quản lý tài khoản"
       }
+    },
+    "aws_marketplace": {
+      "link_failed": "Chúng tôi không thể gắn gói đăng ký. Hãy thử lại sau một phút.",
+      "create_failed": "Chúng tôi không thể tạo tổ chức. Hãy thử tên khác.",
+      "title": "Hoàn tất thiết lập LearnHouse",
+      "signin_body": "Gói đăng ký AWS của bạn đã sẵn sàng. Đăng nhập hoặc tạo tài khoản LearnHouse, rồi chọn tổ chức được gói này chi trả.",
+      "sign_in": "Đăng nhập",
+      "create_account": "Tạo tài khoản",
+      "done_title": "Mọi thứ đã sẵn sàng",
+      "done_body": "{{org}} đang dùng gói {{plan}}, được tính phí qua AWS Marketplace.",
+      "your_plan": "trả phí",
+      "open_org": "Mở {{org}}",
+      "none_title": "Không có gói đăng ký AWS nào cần thiết lập",
+      "unavailable": "AWS Marketplace hiện không khả dụng. Hãy thử lại sau một phút.",
+      "none_body": "Mở LearnHouse từ trang đăng ký AWS Marketplace của bạn (\"Set up your account\") và bạn sẽ quay lại đây. Liên kết có hiệu lực trong 24 giờ.",
+      "help": "Cần trợ giúp? Gửi thư tới {{email}}.",
+      "pick_title": "Chọn tổ chức",
+      "pick_body_plan": "Gói đăng ký AWS của bạn (tài khoản kết thúc bằng {{hint}}) chi trả cho gói {{plan}}. Chọn tổ chức được áp dụng.",
+      "pick_body_pending": "AWS vẫn đang xác nhận gói đăng ký của bạn (tài khoản kết thúc bằng {{hint}}). Việc này thường mất một phút: đợi một lát rồi chọn tổ chức.",
+      "use_org": "Dùng tổ chức này",
+      "or_create": "Hoặc tạo tổ chức mới",
+      "create": "Đặt tên tổ chức của bạn",
+      "name_placeholder": "Acme Academy",
+      "create_button": "Tạo",
+      "err_invalid": "Liên kết AWS đó đã hết hạn. Mở lại LearnHouse từ trang đăng ký AWS Marketplace của bạn.",
+      "err_missing": "Trang này cần một liên kết từ AWS Marketplace."
     }
   },
   "hub_new": {
@@ -20248,7 +20711,10 @@
         "name": "Tên",
         "name_placeholder": "Gia hạn Enterprise",
         "poc_ending": "POC kết thúc trong 7 ngày",
-        "inactive": "Không hoạt động 30+ ngày"
+        "inactive": "Không hoạt động 30+ ngày",
+        "favorites": "Mục yêu thích",
+        "b2b": "B2B",
+        "personal": "Email cá nhân"
       },
       "filters": {
         "plan": "Gói",
@@ -20268,7 +20734,12 @@
         "created": "Ngày tạo",
         "email_domain": "Tên miền email",
         "has_payments": "Đã bật thanh toán",
-        "ai_credits_left": "Tín dụng AI còn lại tối đa"
+        "ai_credits_left": "Tín dụng AI còn lại tối đa",
+        "email_type": "Loại email",
+        "active_within": "Hoạt động trong vòng",
+        "has_owner": "Có người phụ trách tài khoản",
+        "followed_by_me": "Tôi đang theo dõi",
+        "has_logo": "Có logo"
       },
       "sort": {
         "created_desc": "Mới nhất",
@@ -20313,9 +20784,21 @@
         "removed_one": "Đã xóa thẻ {{tag}} khỏi {{count}} tổ chức",
         "removed_other": "Đã xóa thẻ {{tag}} khỏi {{count}} tổ chức",
         "failed_one": "Không thể cập nhật {{count}} tổ chức",
-        "failed_other": "Không thể cập nhật {{count}} tổ chức"
+        "failed_other": "Không thể cập nhật {{count}} tổ chức",
+        "copy_emails": "Sao chép email",
+        "no_emails": "Không tổ chức nào được chọn có email",
+        "emails_copied_other": "Đã sao chép {{count}} email"
       },
-      "untitled": "Tổ chức chưa đặt tên #{{id}}"
+      "untitled": "Tổ chức chưa đặt tên #{{id}}",
+      "email_type": {
+        "business": "Công ty (B2B)",
+        "personal": "Cá nhân (Gmail, Yahoo…)",
+        "education": "Trường học hoặc đại học",
+        "none": "Không có email"
+      },
+      "filter_domain": "Hiện các tổ chức có email {{domain}}",
+      "per_page": "{{n}} mỗi trang",
+      "per_page_label": "Số tổ chức mỗi trang"
     },
     "org": {
       "sections": "Các mục của tổ chức",
@@ -20551,7 +21034,8 @@
         "kind_platform": "Nhóm nền tảng",
         "kind_org": "Bên trong tổ chức",
         "empty_title": "Không có gì trong khoảng này",
-        "empty_desc": "Hãy thử khoảng ngày khác hoặc bật thêm các loại."
+        "empty_desc": "Hãy thử khoảng ngày khác hoặc bật thêm các loại.",
+        "search": "Tìm trong dòng thời gian…"
       },
       "email": {
         "cta": "Gửi email cho quản trị viên",
@@ -20928,7 +21412,11 @@
         "test_org_score": "Điểm spam, công thức cũ",
         "looks_fake_signup": "Có khả năng là đăng ký spam (quản trị viên dùng email dùng một lần, hoặc email cá nhân + tên thử nghiệm)",
         "spam_score": "Điểm spam (0-100)",
-        "spam_score_level": "Mức điểm spam"
+        "spam_score_level": "Mức điểm spam",
+        "admin_email_work_domain": "Một quản trị viên dùng email công việc",
+        "paying_customer": "Khách hàng trả phí",
+        "on_free_trial": "Đang dùng thử không cần thẻ",
+        "had_plan_change": "Gói đã từng được thay đổi"
       },
       "actions": {
         "add_tag": "Thêm thẻ",
@@ -20945,7 +21433,8 @@
         "follow_org": "Theo dõi tổ chức",
         "assign_account_owner": "Chỉ định chủ sở hữu tài khoản",
         "schedule_org_deletion": "Lên lịch xóa (có bảo vệ)",
-        "create_task": "Tạo nhiệm vụ"
+        "create_task": "Tạo nhiệm vụ",
+        "purge_lazy_org": "Xóa ngay tổ chức không hoạt động và người dùng của nó"
       },
       "params": {
         "tag": "Thẻ",
@@ -21122,7 +21611,9 @@
         "days_since_admin_last_login": "Số ngày kể từ lần đăng nhập gần nhất của bất kỳ quản trị viên nào. Nếu chưa quản trị viên nào đăng nhập lại sau khi đăng ký, sẽ tính từ tài khoản quản trị viên mới nhất hoặc từ lúc tạo tổ chức, tùy mốc nào muộn hơn.",
         "spam_score": "Khả năng tổ chức là đăng ký spam, giả hoặc không sử dụng; càng cao càng có khả năng. Tín hiệu spam cộng điểm, mức sử dụng thực (gói trả phí, thanh toán, khóa học đã xuất bản, tên miền riêng, thành viên, hoạt động gần đây) trừ điểm. Thấp dưới 50, trung bình 50-79, cao 80+.",
         "spam_score_level": "Thấp: điểm spam dưới 50. Trung bình: 50-79. Cao: từ 80 trở lên."
-      }
+      },
+      "run_in_progress": "Lượt chạy này vẫn đang chạy trong nền. Kết quả sẽ hiện ở đây khi hoàn tất.",
+      "results_capped_n": "Chỉ giữ {{max}} kết quả đầu tiên cho mỗi lượt chạy."
     },
     "team": {
       "title": "Nhóm",
@@ -21215,7 +21706,7 @@
       "web_version": "Phiên bản web",
       "deployment_mode": "Chế độ triển khai",
       "api_url": "URL API",
-      "migrations_head": "Migrations head",
+      "migrations_head": "Migration head",
       "services": "Dịch vụ",
       "services_desc": "Các kết nối mà API kiểm tra mỗi khi có yêu cầu đến trang này.",
       "database": "Cơ sở dữ liệu",
@@ -21273,7 +21764,7 @@
         "github": "GitHub",
         "sso": "SSO",
         "lti": "LTI",
-        "magic_link": "Magic link",
+        "magic_link": "Liên kết ma thuật",
         "invite": "Lời mời",
         "none": "Không được ghi nhận"
       },
@@ -21352,7 +21843,8 @@
       "share_with_team": "Chia sẻ với nhóm",
       "save_failed": "Không thể lưu chế độ xem.",
       "delete_failed": "Không thể xóa chế độ xem.",
-      "this_browser": "Trình duyệt này"
+      "this_browser": "Trình duyệt này",
+      "find_filter": "Tìm bộ lọc…"
     },
     "audit": {
       "title": "Hoạt động",
@@ -21423,7 +21915,7 @@
         "request": "Yêu cầu",
         "endpoint": "Endpoint",
         "request_id": "ID yêu cầu",
-        "user_agent": "User agent",
+        "user_agent": "Tác tử người dùng",
         "details": "Chi tiết",
         "target": "Đối tượng"
       },
@@ -22846,6 +23338,199 @@
       },
       "expires_in_one": "hết hạn sau {{count}} ngày",
       "expires_in_other": "hết hạn sau {{count}} ngày"
+    },
+    "favorites": {
+      "add_named": "Thêm {{name}} vào mục yêu thích",
+      "remove_named": "Xóa {{name}} khỏi mục yêu thích",
+      "title": "Mục yêu thích",
+      "only": "Mục yêu thích của tôi",
+      "add": "Thêm vào mục yêu thích",
+      "remove": "Xóa khỏi mục yêu thích"
+    },
+    "people": {
+      "actions_for": "Thao tác cho {{name}}",
+      "open_profile": "Mở hồ sơ",
+      "copy_email": "Sao chép email",
+      "write_email": "Gửi email",
+      "change_role": "Đổi vai trò",
+      "remove_from_org": "Xóa khỏi tổ chức",
+      "remove": "Xóa",
+      "remove_one_title": "Xóa {{name}} khỏi {{org}}?",
+      "remove_many_title_other": "Xóa {{count}} người khỏi {{org}}?",
+      "remove_desc": "Họ mất quyền truy cập vào tổ chức này ngay lập tức. Tài khoản và các tổ chức khác của họ không bị ảnh hưởng, và họ có thể được mời lại.",
+      "removed_other": "Đã xóa {{count}} người",
+      "remove_failed": "Không thể xóa họ",
+      "reason": "Lý do",
+      "reason_placeholder": "Được lưu trong nhật ký hoạt động",
+      "custom_role": "tùy chỉnh",
+      "role_title": "Đổi vai trò của {{name}}",
+      "role_desc": "Áp dụng ngay. Một tổ chức luôn giữ ít nhất một quản trị viên.",
+      "role_limited": "Một số vai trò cần toàn quyền mạo danh để gán.",
+      "role_saved": "{{name}} hiện là {{role}}",
+      "role_failed": "Không thể đổi vai trò",
+      "invite": "Mời người",
+      "invite_title": "Mời người vào {{org}}",
+      "invite_desc": "Mỗi địa chỉ nhận một lời mời qua email. Giới hạn thành viên của gói được áp dụng.",
+      "invite_send": "Gửi lời mời",
+      "invite_failed": "Không thể gửi lời mời",
+      "emails": "Địa chỉ email",
+      "emails_hint": "Phân tách bằng dấu phẩy hoặc xuống dòng",
+      "message": "Tin nhắn",
+      "invited_other": "Đã gửi {{count}} lời mời",
+      "not_invited_other": "{{count}} địa chỉ không được mời.",
+      "invite_status": {
+        "email_failed": "Không thể gửi email.",
+        "invalid_email": "Địa chỉ không hợp lệ.",
+        "already_member": "Đã là thành viên."
+      },
+      "email_verified": "Email đã xác minh",
+      "signed_in": "Đã đăng nhập",
+      "not_signed_in_for": "Không đăng nhập trong",
+      "last_login": "Lần đăng nhập gần nhất",
+      "sort": {
+        "last_login_desc": "Lần đăng nhập gần nhất",
+        "joined_desc": "Thành viên mới nhất",
+        "joined_asc": "Thành viên lâu nhất",
+        "username_asc": "Tên người dùng A–Z",
+        "role_asc": "Vai trò"
+      },
+      "never": "Chưa bao giờ",
+      "stand_in": "Hỗ trợ",
+      "stand_in_hint": "Tài khoản mà nhân viên dùng để hành động trong tổ chức này"
+    },
+    "feature_grants": {
+      "revoke": "Xóa",
+      "title": "Tính năng ngoài gói",
+      "desc": "Mở khóa từng tính năng cho tổ chức này mà không đổi gói. Tính năng được cấp vẫn giữ nguyên qua các lần đổi gói cho đến khi bạn gỡ hoặc hết hạn, và mọi thay đổi đều được ghi lại.",
+      "readonly": "Các tính năng được mở khóa cho tổ chức này ngoài gói hiện có. Cần quyền quản lý gói để thay đổi.",
+      "saas_only": "Cấp thêm tính năng chỉ khả dụng trên LearnHouse Cloud.",
+      "legacy_config": "Tổ chức này vẫn dùng định dạng cấu hình cũ nên không thể cấp tính năng. Hãy di chuyển cấu hình trước.",
+      "filter_outside": "Không có trong gói",
+      "filter_granted": "Đã cấp ({{count}})",
+      "filter_all": "Tất cả",
+      "none_granted": "Chưa cấp tính năng nào ngoài gói.",
+      "status_granted": "Đã cấp",
+      "status_expired": "Đã hết hạn cấp",
+      "plan_needed": "Gói {{plan}}",
+      "off_by_org": "Tổ chức đã tắt",
+      "off_by_platform": "Đã tắt bằng công tắc của nhân viên",
+      "until": "Đến {{date}}",
+      "ended_on": "Đã kết thúc vào {{date}}",
+      "no_end": "Không có ngày kết thúc",
+      "by": "do {{name}} cấp ngày {{date}}",
+      "grant": "Cấp",
+      "regrant": "Cấp lại",
+      "edit": "Chỉnh sửa",
+      "save": "Lưu",
+      "grant_title": "Cấp {{feature}}",
+      "edit_title": "Chỉnh sửa quyền cấp {{feature}}",
+      "revoke_title": "Gỡ {{feature}}?",
+      "grant_desc": "{{name}} nhận {{feature}} trên gói {{plan}}. Gói và giá không thay đổi.",
+      "grant_in_plan": "Gói {{plan}} đã bao gồm {{feature}}. Việc cấp sẽ giữ tính năng này cho {{name}} nếu sau này gói bị hạ.",
+      "revoke_desc": "{{name}} mất {{feature}} ngay lập tức vì gói không bao gồm tính năng này. Dữ liệu được giữ lại.",
+      "revoke_in_plan": "{{name}} vẫn giữ {{feature}} nhờ gói hiện tại, nhưng sẽ mất nếu sau này gói bị hạ.",
+      "until_label": "Ngày kết thúc (không bắt buộc)",
+      "until_hint": "Tính năng được bật đến hết ngày kết thúc. Để trống để giữ cho đến khi bạn gỡ.",
+      "note_label": "Ghi chú (không bắt buộc)",
+      "note_placeholder": "Lý do, ví dụ: thỏa thuận, thí điểm, đối tác",
+      "bad_date": "Chọn ngày kết thúc trong tương lai.",
+      "granted_toast": "Đã cấp {{feature}}",
+      "updated": "Đã cập nhật quyền cấp {{feature}}",
+      "revoked_toast": "Đã gỡ quyền cấp {{feature}}",
+      "failed": "Không thể lưu quyền cấp ({{status}})",
+      "features": {
+        "analytics": "Phân tích",
+        "collaboration": "Cộng tác trực tiếp",
+        "contributions": "Đóng góp cho khóa học",
+        "communities": "Cộng đồng",
+        "peer_review": "Đánh giá chéo",
+        "drip": "Nội dung nhỏ giọt",
+        "payments": "Thanh toán",
+        "podcasts": "Podcast",
+        "seo": "Cài đặt SEO",
+        "usergroups": "Nhóm người dùng",
+        "newsletter": "Bản tin",
+        "api": "Quyền truy cập API",
+        "webhooks": "Webhooks",
+        "affiliates": "Chương trình đối tác",
+        "boards": "Bảng",
+        "certifications": "Chứng chỉ",
+        "paths": "Lộ trình học",
+        "custom_domains": "Tên miền tùy chỉnh",
+        "playgrounds": "Sân chơi",
+        "roles": "Vai trò tùy chỉnh",
+        "versioning": "Lịch sử phiên bản",
+        "analytics_advanced": "Phân tích nâng cao",
+        "usergroups_advanced": "Nhóm người dùng nâng cao",
+        "crm": "CRM (HubSpot)",
+        "ai_captions": "Phụ đề AI",
+        "live_sessions": "Buổi học trực tiếp",
+        "audit_logs": "Nhật ký kiểm tra",
+        "scorm": "SCORM",
+        "sso": "Đăng nhập một lần (SSO)",
+        "lti": "LTI",
+        "xapi": "xAPI",
+        "scim": "Cấp phát SCIM",
+        "required_training": "Đào tạo bắt buộc",
+        "company_seats": "Suất công ty",
+        "scheduled_agents": "Tác tử Atlas theo lịch",
+        "crm_salesforce": "CRM (Salesforce)"
+      }
+    },
+    "org_tools": {
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "add_credits": "Thêm tín dụng đã mua",
+      "find_feature": "Tìm tính năng…",
+      "enable_all_other": "Bật tất cả {{count}} mục đang tắt",
+      "search_notes": "Tìm ghi chú…",
+      "all_kinds": "Tất cả ghi chú",
+      "copy_note": "Sao chép ghi chú",
+      "copy_summary": "Sao chép bản tóm tắt",
+      "summary_copied": "Đã sao chép bản tóm tắt",
+      "open_home": "Mở trang chủ",
+      "open_sign_in": "Mở trang đăng nhập",
+      "copy_theme": "Sao chép giao diện",
+      "theme_copied": "Đã sao chép giao diện dưới dạng JSON",
+      "jump_to": "Chuyển đến một mục",
+      "download_json": "Tải xuống",
+      "used_tags": "Đã được dùng:",
+      "identifiers": "Mã định danh",
+      "identifiers_desc": "Dùng cho phiếu hỗ trợ, nhật ký và API.",
+      "org_id": "ID tổ chức",
+      "org_uuid": "UUID",
+      "address": "Địa chỉ",
+      "open_course": "Mở khóa học",
+      "open_editor": "Mở trong trình chỉnh sửa",
+      "course_saved": "Đã cập nhật khóa học",
+      "course_sort": {
+        "created_desc": "Mới nhất trước",
+        "created_asc": "Cũ nhất trước",
+        "updated_desc": "Cập nhật gần đây",
+        "name_asc": "Tên A–Z"
+      },
+      "course_change": {
+        "published_on": {
+          "cta": "Xuất bản",
+          "title": "Xuất bản {{name}}?",
+          "desc": "Học viên được phép xem khóa học sẽ thấy nó trong danh mục."
+        },
+        "published_off": {
+          "cta": "Hủy xuất bản",
+          "title": "Hủy xuất bản {{name}}?",
+          "desc": "Học viên sẽ không còn thấy khóa học. Tiến độ của họ được giữ lại."
+        },
+        "public_on": {
+          "cta": "Đặt thành công khai",
+          "title": "Đặt {{name}} thành công khai?",
+          "desc": "Bất kỳ ai có liên kết đều có thể mở khóa học khi nó đã được xuất bản."
+        },
+        "public_off": {
+          "cta": "Đặt thành riêng tư",
+          "title": "Đặt {{name}} thành riêng tư?",
+          "desc": "Chỉ người đã đăng nhập và có quyền truy cập mới mở được khóa học."
+        }
+      }
     }
   },
   "background_tasks": {
@@ -22862,7 +23547,8 @@
       "log_back_in": "Đăng nhập lại",
       "signing_out": "Đang đăng xuất…",
       "report": "Báo cáo vấn đề này",
-      "contact_support": "Liên hệ bộ phận hỗ trợ"
+      "contact_support": "Liên hệ bộ phận hỗ trợ",
+      "go_back": "Quay lại"
     },
     "org_not_found": {
       "title": "Nhập tổ chức của bạn",
@@ -22870,6 +23556,16 @@
       "placeholder": "to-chuc-cua-ban",
       "redirecting": "Đang chuyển hướng...",
       "help": "Không biết tên tổ chức của bạn? Hãy liên hệ quản trị viên của bạn."
+    },
+    "feedback": {
+      "title": "Cho chúng tôi biết điều gì đã xảy ra",
+      "subtitle": "Báo cáo của bạn được gửi thẳng đến đội ngũ của chúng tôi để khắc phục.",
+      "question": "Bạn đang làm gì khi sự cố này xảy ra?",
+      "send": "Gửi báo cáo"
+    },
+    "not_found_page": {
+      "title": "Trang này không tồn tại",
+      "description": "Liên kết có thể bị hỏng, hoặc trang đã bị di chuyển hay xóa. Kiểm tra lỗi chính tả trong địa chỉ, hoặc bắt đầu lại từ một nơi quen thuộc."
     }
   },
   "modal": {
@@ -22877,7 +23573,8 @@
     "close_dialog": "Đóng hộp thoại"
   },
   "org": {
-    "inactive": "Tổ chức này không còn hoạt động"
+    "inactive": "Tổ chức này không còn hoạt động",
+    "inactive_description": "Không gian làm việc đã bị vô hiệu hóa. Nếu bạn cho rằng đây là nhầm lẫn, hãy liên hệ chủ sở hữu tổ chức hoặc đội hỗ trợ của chúng tôi."
   },
   "error_catalog": {
     "version_mismatch": {
@@ -24343,7 +25040,72 @@
     "will_reply": "{{name}} sẽ trả lời",
     "writing": "Đang viết…",
     "you": "Bạn",
-    "you_lower": "bạn"
+    "you_lower": "bạn",
+    "today": "Hôm nay",
+    "clear_options": {
+      "today": "Hôm nay",
+      "minutes_30": "30 phút",
+      "hour_1": "1 giờ",
+      "hours_4": "4 giờ",
+      "never": "Không xóa"
+    },
+    "yesterday": "Hôm qua",
+    "this_message": "tin nhắn này",
+    "send_failed": "Không thể gửi",
+    "edit_failed": "Không thể chỉnh sửa",
+    "delete_failed": "Không thể xóa",
+    "reminder_failed": "Không thể đặt lời nhắc",
+    "agent_no_answer": "Tác tử không thể trả lời.",
+    "close_named": "Đóng {{title}}",
+    "someone_shared": "{{who}} đã chia sẻ {{name}}",
+    "unread_label_other": "{{title}}, {{count}} chưa đọc",
+    "status_presets": {
+      "studying": "Đang học",
+      "lunch": "Ăn trưa",
+      "focusing": "Đang tập trung",
+      "sick": "Nghỉ ốm",
+      "vacation": "Nghỉ phép"
+    },
+    "availability_options": {
+      "auto": {
+        "label": "Tự động",
+        "hint": "Trực tuyến khi Tin nhắn đang mở"
+      },
+      "away": {
+        "label": "Vắng mặt",
+        "hint": "Hiển thị bạn là vắng mặt"
+      },
+      "dnd": {
+        "label": "Không làm phiền",
+        "hint": "Không âm thanh hay thông báo trên máy tính"
+      },
+      "invisible": {
+        "label": "Ẩn",
+        "hint": "Hiển thị ngoại tuyến với mọi người"
+      }
+    },
+    "presence": {
+      "away": "Vắng mặt",
+      "dnd": "Không làm phiền",
+      "online": "Trực tuyến",
+      "last_seen": "Hoạt động lần cuối {{when}}"
+    },
+    "email_modes": {
+      "all": "Tất cả tin nhắn",
+      "direct": "Tin trực tiếp và lượt nhắc đến",
+      "off": "Tắt"
+    },
+    "blocks": {
+      "quiz": "Trắc nghiệm",
+      "flashcards": "Thẻ ghi nhớ",
+      "steps": "Các bước",
+      "course": "Khóa học",
+      "chart": "Biểu đồ",
+      "mindmap": "Sơ đồ tư duy",
+      "timeline": "Dòng thời gian",
+      "exercise": "Bài luyện tập",
+      "reminder": "Đã đặt lời nhắc"
+    }
   },
   "oauth_approve": {
     "action": "Nội dung muốn thực hiện",
@@ -24390,7 +25152,13 @@
     "signed_in_as": "Đã đăng nhập với tên {{user}}",
     "the_org": "tổ chức",
     "title": "{{client}} muốn kết nối với LearnHouse",
-    "unverified": "LearnHouse chưa xác minh ứng dụng này. Chỉ tiếp tục nếu chính bạn đã bắt đầu kết nối này."
+    "unverified": "LearnHouse chưa xác minh ứng dụng này. Chỉ tiếp tục nếu chính bạn đã bắt đầu kết nối này.",
+    "pick_orgs": "Tổ chức",
+    "pick_orgs_hint": "Chọn một hoặc nhiều. Ứng dụng chỉ có thể hoạt động trong những tổ chức bạn chọn.",
+    "all_orgs": "Tất cả tổ chức",
+    "all_orgs_body": "Mọi tổ chức bạn tham gia, kể cả những tổ chức bạn tham gia sau này.",
+    "limits_many": "Ứng dụng hành động thay bạn trong các tổ chức bạn đã chọn và không bao giờ làm được nhiều hơn vai trò của bạn cho phép ở mỗi tổ chức. Việc xóa bất cứ thứ gì luôn phải hỏi bạn trước.",
+    "access_admin_only": "Chỉ áp dụng ở nơi bạn là quản trị viên: {{orgs}}."
   },
   "public_boards": {
     "empty_description": "Bảng là bảng trắng dùng chung, nơi mọi người cùng lên kế hoạch, phác thảo và làm việc trực tiếp. Các bảng công khai sẽ hiện ở đây.",
@@ -24544,7 +25312,26 @@
       "funnel": "{{shown}} đã xem · {{answered}} đã trả lời",
       "step": "Bước",
       "tab_overview": "Tổng quan",
-      "tab_steps": "Phân tích theo bước"
+      "tab_steps": "Phân tích theo bước",
+      "tab_loop": "Loop",
+      "loop": {
+        "empty_title": "Chưa có lượt Loop nào",
+        "empty_desc": "Khi học viên hoàn thành một lượt Loop, bạn sẽ thấy họ đi được bao xa và làm thế nào ở mỗi cấp.",
+        "runs": "Lượt",
+        "avg_answered": "Câu trả lời mỗi lượt",
+        "ai_accuracy": "Câu hỏi AI trả lời đúng",
+        "best_run": "Số câu đúng nhiều nhất trong một lượt",
+        "best_streak": "Chuỗi dài nhất",
+        "ai_answered": "Câu hỏi AI đã trả lời",
+        "level": "Cấp",
+        "level_n": "Cấp {{level}}",
+        "level_accuracy": "Lần thử đầu",
+        "ended_here": "Đã kết thúc",
+        "level_funnel": "Đúng {{correct}} trên {{answered}} ở cấp này",
+        "by_type": "Theo loại câu hỏi",
+        "answered_n_other": "{{count}} câu trả lời",
+        "batches_other": "{{count}} đợt AI · khoảng {{credits}} tín dụng"
+      }
     },
     "badge_rules": {
       "days": "ngày",
@@ -25164,7 +25951,21 @@
       "summary_timed_one": "Thử thách {{count}} phút",
       "summary_timed_other": "Thử thách {{count}} phút",
       "title": "Trò chơi",
-      "xp": "XP"
+      "xp": "XP",
+      "loop": "Chế độ Loop",
+      "loop_per": "mỗi 3 câu hỏi",
+      "loop_desc": "Sau bước cuối, AI tiếp tục viết câu hỏi mới cho đến khi học viên kết thúc lượt. Chúng được tính vào điểm.",
+      "loop_focus": "Trọng tâm",
+      "loop_focus_placeholder": "Câu hỏi mới nên bao quát nội dung gì? Để trống để bám theo play.",
+      "loop_start_level": "Cấp bắt đầu",
+      "loop_level_hint": "Tăng sau 3 câu đúng liên tiếp, giảm sau 2 lần sai.",
+      "loop_level_1": "1 · Rất dễ",
+      "loop_level_2": "2 · Dễ",
+      "loop_level_3": "3 · Trung bình",
+      "loop_level_4": "4 · Khó",
+      "loop_level_5": "5 · Rất khó",
+      "loop_max": "Số câu hỏi AI tối đa mỗi lượt",
+      "summary_loop": "Loop"
     },
     "generate": {
       "add_steps_one": "Thêm {{count}} bước",
@@ -25559,7 +26360,33 @@
       "word_count_other": "{{count}} / {{min}} từ",
       "xp_available": "{{xp}} XP",
       "xp_earned": "XP",
-      "your_answer": "Câu trả lời của bạn"
+      "your_answer": "Câu trả lời của bạn",
+      "loop": {
+        "level": "Cấp {{level}} trên {{max}}",
+        "level_short": "Cấp {{level}}",
+        "level_up": "Lên cấp! Giờ bạn ở cấp {{level}}",
+        "answered": "Đúng {{correct}} trong số {{answered}} câu đã trả lời",
+        "end_run": "Kết thúc lượt",
+        "writing": "Đang viết câu hỏi mới…",
+        "checking": "Đang kiểm tra…",
+        "check_failed": "Không thể kiểm tra câu trả lời của bạn. Hãy thử lại.",
+        "gate_title": "Chế độ Loop",
+        "gate_desc": "Từ đây AI sẽ viết câu hỏi mới cho đến khi học viên kết thúc lượt. Hãy thử một đợt để xem học viên nhận được gì.",
+        "gate_try": "Thử câu hỏi Loop",
+        "per_batch": "mỗi 3 câu hỏi",
+        "complete_title": "Đã hoàn thành lượt",
+        "complete_desc": "Đây là kết quả lượt của bạn.",
+        "correct": "Đúng",
+        "level_reached": "Cấp đạt được",
+        "personal_best": "Kỷ lục cá nhân",
+        "new_best": "Kỷ lục cá nhân mới!",
+        "no_more": "Hiện không còn câu hỏi mới.",
+        "needs_sign_in": "Đăng nhập để tiếp tục với các câu hỏi AI mới.",
+        "sign_in": "Đăng nhập",
+        "cover_endless": "Vô tận",
+        "cover_pace": "Theo nhịp của bạn",
+        "cover_xp": "10 XP mỗi câu trả lời"
+      }
     },
     "pools": {
       "add_selected_one": "Thêm {{count}} bước đã chọn",
@@ -25882,7 +26709,7 @@
       "subtitle": "Những gì mọi người thấy trên Google, Bing và các công cụ tìm kiếm khác.",
       "meta_title": "Tiêu đề tìm kiếm",
       "meta_title_hint": "Để trống để dùng tên. 30–60 ký tự hiển thị đầy đủ.",
-      "meta_description": "Meta description",
+      "meta_description": "Mô tả meta",
       "meta_description_hint": "Để trống để dùng mô tả. 70–160 ký tự là tốt nhất.",
       "keywords": "Từ khóa trọng tâm",
       "keywords_hint": "Phân tách bằng dấu phẩy. Từ khóa đầu tiên được kiểm tra với tiêu đề và mô tả.",
@@ -27420,7 +28247,7 @@
       "connection": {
         "title": "Điểm cuối SCIM",
         "description": "Dán nội dung này vào phần cài đặt cấp phát của nhà cung cấp danh tính.",
-        "base_url": "Base URL",
+        "base_url": "URL cơ sở",
         "auth_hint": "Xác thực: token Bearer (HTTP header), dùng token ở bên dưới."
       },
       "tokens": {
@@ -27465,11 +28292,11 @@
         "paste": "Giá trị cần dán",
         "token_hint": "Token: tạo trong tab Kết nối và dán vào nơi nhà cung cấp yêu cầu token Bearer hoặc secret.",
         "fields": {
-          "base_url": "SCIM connector base URL",
-          "unique_id": "Unique identifier for users",
-          "auth_mode": "Authentication mode",
-          "tenant_url": "Tenant URL",
-          "matching": "Matching attribute"
+          "base_url": "URL cơ sở của trình kết nối SCIM",
+          "unique_id": "Mã định danh duy nhất cho người dùng",
+          "auth_mode": "Chế độ xác thực",
+          "tenant_url": "URL đối tượng thuê",
+          "matching": "Thuộc tính đối chiếu"
         },
         "okta": {
           "name": "Okta",
@@ -27808,7 +28635,9 @@
       "subscribe_success": "Cảm ơn bạn đã đăng ký!",
       "view": "Xem",
       "placeholder_newsletter_form": "Lượt đăng ký được lưu trong Tin nhắn biểu mẫu. Chọn một bản tin trong tab Nội dung để gửi đến đó.",
-      "sign_in": "Đăng nhập"
+      "sign_in": "Đăng nhập",
+      "email": "Email",
+      "send": "Gửi"
     },
     "review": {
       "atlas_changed": "Atlas đã chỉnh sửa bản nháp này ({{count}} thay đổi)",
@@ -29213,7 +30042,7 @@
           "spf": "SPF",
           "dkim": "DKIM",
           "dmarc": "DMARC",
-          "return_path": "Return path"
+          "return_path": "Đường dẫn trả về"
         },
         "record": {
           "ok": "Đã tìm thấy",
@@ -32507,5 +33336,32 @@
       "voided": "Đã vô hiệu",
       "load_more": "Tải thêm"
     }
+  },
+  "rich_text": {
+    "code": "Mã",
+    "link": "Liên kết",
+    "math": "Toán (LaTeX)"
+  },
+  "emoji_picker": {
+    "title": "Biểu tượng cảm xúc",
+    "search": "Tìm biểu tượng cảm xúc",
+    "none": "Không tìm thấy biểu tượng cảm xúc",
+    "tone": "Tông màu da",
+    "remove": "Gỡ biểu tượng cảm xúc",
+    "recent": "Gần đây",
+    "people": "Mặt cười và người",
+    "nature": "Thiên nhiên",
+    "foods": "Đồ ăn",
+    "activity": "Hoạt động",
+    "places": "Du lịch",
+    "objects": "Đồ vật",
+    "symbols": "Ký hiệu",
+    "flags": "Cờ"
+  },
+  "file_validation": {
+    "none": "Chưa chọn tệp nào",
+    "svg": "Không cho phép tệp SVG vì lý do bảo mật",
+    "type": "Loại tệp không hợp lệ: {{type}}. Loại được phép: {{allowed}}",
+    "size": "Tệp quá lớn ({{size}} MB). Kích thước tối đa: {{max}} MB"
   }
 }

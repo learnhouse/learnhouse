@@ -817,7 +817,7 @@ export function SessionProvider({
             rateLimited: true,
             detail:
               errorData?.message ||
-              'Too many requests. Please wait a moment before trying again.',
+              i18n.t('auth.too_many_requests'),
             retryAfter: errorData?.retry_after,
           }
         }
@@ -827,11 +827,11 @@ export function SessionProvider({
           detail:
             typeof data.detail === 'string'
               ? data.detail
-              : 'If that account exists, a login link is on its way.',
+              : i18n.t('auth.magic_link_sent'),
         }
       } catch (error) {
         console.error('Magic link request error:', error)
-        return { ok: false, detail: 'Could not reach the server. Please try again.' }
+        return { ok: false, detail: i18n.t('auth.server_unreachable') }
       }
     },
     []

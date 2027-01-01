@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { Window } from "happy-dom";
 
 const domWindow = new Window({ url: "http://localhost/" });
@@ -249,7 +250,9 @@ describe("round three", () => {
   });
 
   test("starter templates are valid editor documents", async () => {
-    const { STARTER_TEMPLATES, isStarter } = await import("../components/Objects/Editor/Templates/starterTemplates.ts");
+    const { starterTemplates, isStarter } = await import("../components/Objects/Editor/Templates/starterTemplates.ts");
+    const strings = JSON.parse(readFileSync(new URL("../locales/en.json", import.meta.url), "utf8"));
+    const templates = starterTemplates((key) => key.split(".").reduce((o, k) => o[k], strings));
     const { templateFields } = await import("../components/Objects/Editor/Templates/templateContent.ts");
     const { default: ConditionalBlock } = await import(
       "../components/Objects/Editor/Extensions/Dynamic/ConditionalBlock.ts"
@@ -264,7 +267,7 @@ describe("round three", () => {
       parseHTML: () => [{ tag: "dynamic-variable" }],
       renderHTML: () => ["dynamic-variable"],
     });
-    for (const tpl of STARTER_TEMPLATES) {
+    for (const tpl of templates) {
       expect(isStarter(tpl)).toBe(true);
       const editor = new Editor({ extensions: [StarterKit, Plain, VariableStub], content: tpl.content });
       // The editor fills in the transient openRules attribute; nothing else changes.
@@ -272,7 +275,7 @@ describe("round three", () => {
       expect(json).toEqual(tpl.content);
       editor.destroy();
     }
-    expect(templateFields(STARTER_TEMPLATES.find((t) => t.template_uuid === "starter:buddy").content)).toEqual(["buddy_name"]);
+    expect(templateFields(templates.find((t) => t.template_uuid === "starter:buddy").content)).toEqual(["buddy_name"]);
   });
 
   test("insertABTest adds both versions with opposite rules", async () => {

@@ -1,6 +1,6 @@
 /**
  * Every locale, RTL, and hostile environments:
- *  - all 22 UI locales render the learner pages without raw i18n keys;
+ *  - all 26 UI locales render the learner pages without raw i18n keys;
  *  - RTL locales set dir=rtl and don't scroll sideways;
  *  - a slow network, going offline mid-activity, and blocked storage
  *    (Safari private mode, sandboxed embeds) don't crash the page.
@@ -10,7 +10,7 @@ import { findRawI18nKeys, horizontalOverflow } from '../../../core/guard'
 import { ADMIN_EMAIL, ADMIN_PASSWORD } from '../../../core/instance'
 import * as api from '../api'
 
-const LOCALES = ['ar', 'bn', 'de', 'en', 'es', 'fa', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'sk', 'th', 'tr', 'uk', 'vi', 'zh']
+const LOCALES = ['ar', 'bn', 'ca', 'da', 'de', 'en', 'es', 'fa', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'sk', 'sv', 'th', 'tr', 'uk', 'vi', 'zh']
 const RTL = new Set(['ar', 'fa'])
 
 let seeded: { course: any; pages: any[] }

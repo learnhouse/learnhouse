@@ -183,7 +183,7 @@ function HomeClient() {
                         <span>{t('common.language')}</span>
                       </DropdownMenuSubTrigger>
                       <DropdownMenuPortal>
-                        <DropdownMenuSubContent>
+                        <DropdownMenuSubContent className="max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto">
                           {AVAILABLE_LANGUAGES.map((language) => (
                             <DropdownMenuItem
                               key={language.code}
