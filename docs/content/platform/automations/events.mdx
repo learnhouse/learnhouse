@@ -123,7 +123,7 @@ Triggered when a previously issued certificate is revoked (e.g. a gating assignm
 }
 ```
 
-`reason` is `regraded_below_threshold`, `assignment_rejected` or `assignment_retried`. When the certificate is revoked through the Admin API, `data` is shorter:
+`reason` is `regraded_below_threshold`, `assignment_rejected`, `assignment_retried`, or `revoked` when the certificate is revoked through the Admin API. In that last case `data` also has these fields at the top level, for apps built on the earlier format:
 
 ```json
 { "user_id": "integer", "user_certification_uuid": "string", "course_uuid": "string" }
