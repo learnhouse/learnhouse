@@ -1,0 +1,147 @@
+---
+title: Digital Badges
+description: "Issue digital badges for online courses and learning paths. Host Open Badges in your LMS, use the Credly integration or connect Accredible."
+seoTitle: "Digital Badges LMS: Open Badges, Credly and Accredible – LearnHouse"
+---
+
+import { Callout, Steps } from '@/components/mdx'
+
+# Digital Badges
+
+A [certificate](/platform/certifications) gives learners a PDF and a page where anyone can check what they earned. A digital badge gives them a picture of that achievement too. They can share it through a badge service or keep it in a badge wallet alongside badges from other schools.
+
+You choose which badge goes with each course or learning path certificate.
+
+<Callout>
+On LearnHouse Cloud, digital badges are included from the **Pro** plan, just like certificates. If you host LearnHouse yourself, you need an [Enterprise license](/enterprise).
+<PlanCta plan="Pro" />
+</Callout>
+
+## Choose where your badges live
+
+| Service | When to choose it |
+| --- | --- |
+| **Credly** | You already have a Credly account and want to give learners badges from your active badge templates. |
+| **Accredible** | You already use Accredible and want to issue credentials from one of your groups. |
+| **LearnHouse badges** | You want to make and host your own badges without another account. You supply the picture, name and description. |
+
+LearnHouse badges follow the Open Badges 2.0 standard. The picture contains a link to a record of what the learner earned, who issued it and when. A badge wallet can read that link when the learner uploads the picture.
+
+You can use more than one service. Each course or path can give one badge from each connected service.
+
+## Set up a badge service
+
+As an admin or maintainer, open **Settings** → **Badges** in the dashboard, then **Badge services**.
+
+You can also get there from **Integrations** → **Badges and certificates**. The entry called **Open Badges** there is **LearnHouse badges** in settings.
+
+### Connect Credly or Accredible
+
+Click **Connect** beside the service you use.
+
+| Service | What to enter |
+| --- | --- |
+| **Credly** | Your **Organization ID** and **Authorization token**. The setup instructions point Credly admins to **Developers** → **Authorization tokens**. |
+| **Accredible** | Your **API key**. The setup instructions point to **Settings** → **API integrations** in Accredible. |
+
+Under **Account type**, choose **Standard** for a regular account or **Sandbox (for testing)** for a test account. Accredible also offers **Europe**.
+
+Click **Connect**. LearnHouse checks the account details before saving the connection. You can check them again with **Test**.
+
+Credly tokens stop working after 180 days. Use **Replace** to enter a new one before then.
+
+### Host your own badges
+
+Beside **LearnHouse badges**, click **Turn on**. Enter a **Public contact email** and click **Turn on** again. Anyone who checks a badge can see this address, so use one you are happy to publish.
+
+### Decide when learners get a badge
+
+**Give badges automatically** is on by default. This setting applies to the whole service, not just one course.
+
+- Leave it on to give learners their badge when they earn the certificate.
+- Turn it off to let learners decide. They click **Get badge** on their certificate page.
+
+For Credly or Accredible, you can also enter your **LinkedIn page number** and click **Save**. It is the number in the address of your company's LinkedIn admin page. LearnHouse uses it to identify your organization when learners add the badge to their profile.
+
+## Choose a badge for a certificate
+
+<Steps>
+
+### Open the certificate
+
+For a course, open **Certification** → **Certificate** in the course editor. For a [learning path](/platform/paths#the-path-certificate), open **Certificate**.
+
+If the certificate is off, [set it up first](/platform/certifications#setting-up-a-course-certificate). The **Digital badge** section appears below the certificate designer.
+
+### Choose or create the badge
+
+For Credly or Accredible, click **Choose badge**. Search for the badge and click it to select it. If the list is empty, make the badge in that service first.
+
+For LearnHouse badges, click **Create badge**:
+
+1. Click **Add picture**. Use a PNG, JPG or WebP up to 4 MB. A square picture works best.
+2. Enter the **Name**. LearnHouse starts with the certificate's name.
+3. Under **What it shows**, describe what someone with the badge knows or can do. This is optional.
+4. Click **Save**.
+
+### Check the setting
+
+Beside the badge, you will see **Given automatically** or **Given when the learner asks**. To change this for the service, open **Badge settings**.
+
+</Steps>
+
+Use **Change** to choose a different badge from a service, or **Edit** to update one you made in LearnHouse. Learners who already have a LearnHouse badge keep its original name and picture.
+
+**Remove** stops this certificate giving the badge to new graduates. Learners who already have it keep it.
+
+## Give badges to earlier graduates
+
+If people already hold the certificate but have no badge record for this service, the **Digital badge** section shows how many. They can request the badge themselves from their certificate page.
+
+To give it to all of them, click **Give them the badge** and confirm. LearnHouse uses the date each learner earned the certificate.
+
+<Callout>
+This sends the badges even if **Give badges automatically** is off. For Credly or Accredible, the learners' details go to the service, which may email them. You cannot undo the batch from here.
+</Callout>
+
+## What learners see
+
+Learners can open their certificate under **Achievements** on their [Progress page](/platform/courses/trails). At the end of a course, **Verify** opens the same page.
+
+The badge appears beside the certificate. If the service needs the learner to accept it, the page offers **Accept on Credly** or **Accept on Accredible** when a link is available. Otherwise, it tells the learner to look for an email from the service.
+
+Visitors see only public badges.
+
+| Badge | What the learner can do |
+| --- | --- |
+| Credly or Accredible | Once the badge is public and has a link, use **View badge**, **Copy link**, **Share on LinkedIn** or **Add to LinkedIn profile**. |
+| LearnHouse | Use **Download badge** to get the PNG for a badge wallet. **Share on LinkedIn** shares the certificate page. To add it to a profile, use the certificate's **Add to LinkedIn** button. |
+
+## What information goes to the badge service
+
+When LearnHouse asks Credly or Accredible to issue a badge, it sends the learner's name, email address, LearnHouse user ID, the date they earned the certificate and the ID of the selected template or group. Accredible also receives the certificate ID.
+
+Credly needs both a first and a last name. For Accredible, LearnHouse uses the learner's username if neither name is on their account.
+
+For a badge hosted in LearnHouse, neither service receives those details. The public badge record uses a code made from the learner's email address instead of showing the address itself. The certificate it links to still shows the learner's name.
+
+## If a badge does not arrive
+
+Open **Settings** → **Badges** → **Badges given**. Each row shows the learner, badge, service, date and status. If something went wrong, the reason appears under the badge.
+
+| What you see | What to do |
+| --- | --- |
+| **Waiting** or **Sending** | LearnHouse is preparing the badge. If the service has a temporary problem, it keeps trying for almost two days. |
+| **Name missing** | Ask the learner to click **Add your name** on the certificate page, fill in both names, then return and click **Try again**. |
+| **Failed** | Read the error, correct the problem and click **Try again**. The learner can also retry from the certificate page. |
+| **Needs attention** on the service | Open **Badge services**. If the service refused the key, click **Add a new key**. |
+
+## Revoking and restoring certificates
+
+When a certificate is revoked, its LearnHouse badge stops verifying. For Credly and Accredible, LearnHouse asks the service to revoke the badge too. If another certificate still gives the learner that same badge at the service, LearnHouse leaves it there.
+
+For a path, open **Learners** and click **Reinstate** to restore the certificate. LearnHouse restores its badges or asks the service to issue them again.
+
+For a course, a learner who meets the [completion requirements](/platform/certifications#when-a-course-certificate-is-awarded) again earns a new certificate. The badge settings apply to that certificate too.
+
+To stop giving a badge without withdrawing anyone's certificate, use **Remove** in the certificate editor instead.
