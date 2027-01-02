@@ -6,8 +6,8 @@
       "name": "learnhouse-docs",
       "dependencies": {
         "@astrojs/react": "^7.1.11",
-        "@fontsource-variable/wix-madefor-text": "^5.3.1",
-        "@fontsource/noto-sans": "^5.3.1",
+        "@fontsource-variable/wix-madefor-text": "^6.0.2",
+        "@fontsource/noto-sans": "^6.0.1",
         "@icons-pack/react-simple-icons": "^13.15.1",
         "@mdx-js/rollup": "^3.1.1",
         "@phosphor-icons/react": "^2.1.10",
@@ -210,9 +210,9 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@fontsource-variable/wix-madefor-text": ["@fontsource-variable/wix-madefor-text@5.3.1", "", {}, "sha512-GgXMDw4uKW/W9idjCM0DsQSmC/B1EXlIwiF63LqGuRXz5I/3Y2/ZrwTPiRTNSUx3VjdfELDq6TVnCJ+BzrEAeA=="],
+    "@fontsource-variable/wix-madefor-text": ["@fontsource-variable/wix-madefor-text@6.0.3", "", {}, "sha512-MIOuHPH4zfw+oZJcmfA2rkcn3c3nglmPSoM5x+K515JyZxXP1dsCMc5FTi3FOXixb33+9yoZRc0xBHgdQbSfHw=="],
 
-    "@fontsource/noto-sans": ["@fontsource/noto-sans@5.3.1", "", {}, "sha512-jCGTbYXOPiAZJXQdxQU9DXhjBxLyfd4htSC8rcy0S7KQg0jsHQ7XfCasA4Uoth4ehDe4r+dhSpFb+Jy7ZRoohA=="],
+    "@fontsource/noto-sans": ["@fontsource/noto-sans@6.0.2", "", {}, "sha512-KI36rnerUgBetTvRNg0XCvOo7j9JtxUDbm6SWOGbl1EniEdB5ENkDI/FUnbpD6OtqjCCWbPKnn8VJaj56a2hLg=="],
 
     "@fumari/image-size": ["@fumari/image-size@0.1.1", "", {}, "sha512-iaiV2wyzJ4mW358NX4CX3yGit+WjKYzpaQ+rldK9BjL/5jFpeV6ruWnZVq7MEyMn3Gd0DLi8g/79NZAAQaGscw=="],
 
