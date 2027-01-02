@@ -1,0 +1,127 @@
+---
+description: "Use Atlas, the AI assistant in the LearnHouse dashboard, to build courses, find learners who need help and run your academy from a chat, and decide which changes wait for your approval."
+seoTitle: "Atlas: An AI Assistant and AI Agents for Your LMS – LearnHouse"
+---
+
+import { Callout } from '@/components/mdx'
+
+# Atlas
+
+**Atlas** is the AI assistant in your dashboard. Ask it a question about your academy and it looks up the answer. Ask it for something to be done and it does the work: it writes a course, adds a quiz, makes a group or schedules a live session.
+
+Atlas works as you. It can only see and change what your own [role](/platform/users/roles-and-permissions) lets you see and change.
+
+On LearnHouse Cloud, Atlas is part of every plan and uses [AI credits](/platform/ai#ai-credits). [Agents](#agents), which work on their own, need the Business plan or higher. On a self-hosted instance, Atlas is part of [Enterprise](/enterprise).
+
+## Opening Atlas
+
+- **Full page**: open **Atlas** in the dashboard.
+- **Side panel**: press `⌘J` (`Ctrl+J` on Windows) to open Atlas beside the page you're on. It knows which page that is, so you can write “this course” or “this lesson”.
+- **Ask Atlas**: the button on dashboard pages suggests questions about that page.
+
+Type `@` to mention a course, a person, a community or a page, so that Atlas knows exactly which one you mean.
+
+## What you can ask
+
+| To | Try |
+| --- | --- |
+| Build a course | “Create a 5-lesson course on data literacy, with a quiz at the end of each lesson.” |
+| Improve one | “Run an SEO audit of my public courses and fix the worst pages.” |
+| Understand your academy | “Which courses have the biggest drop-off?” |
+| Find who needs help | “Find learners at risk this week.” |
+| Manage people | “Put this month’s new members in a group called Cohort.” |
+| Keep up with the community | “Which questions have no answer yet?” |
+
+Ask for what you want in your own words, and say who it's for. For a whole course, Atlas makes a plan and then writes every lesson. In **Auto** it goes straight on, and in **Ask first** it waits for one approval. To look at the plan first, ask for only the plan. Answers can contain tables, charts and previews of a lesson.
+
+### Files and the web
+
+Click the paperclip under the message box to **Upload from computer** or to add files **From the Library**. Atlas reads PDF, Word, Excel, PowerPoint, CSV, text and web page files, pictures, audio and video. It also opens zip archives and reads the documents inside. On a self-hosted instance, audio and video need a Google model. A message can hold up to 10 files, 15 MB each and 20 MB in all. Save old `.doc`, `.xls` and `.ppt` files in the newer format first.
+
+Atlas can also search the web, read pages and find videos and photos. An admin can turn that off.
+
+### Effort
+
+The menu that says **Standard**, under the message box, sets how far Atlas goes: **Quick** makes the smallest change that does the job, **Standard** is the usual choice, and **Thorough** does more research and checks its own work. More effort uses more AI credits.
+
+## Approving changes
+
+Reading never changes anything. For everything else, the menu that says **Ask first** or **Auto**, under the message box, decides:
+
+| Mode | What happens |
+| --- | --- |
+| **Ask first** | Every change waits for you. Click **Approve**, or **Edit** to say what should be different. |
+| **Auto** | Atlas makes changes right away, also in courses your learners are taking. |
+
+**Auto** works for admins and maintainers, and their chats start in it unless the organization [changes that](#settings-for-your-organization). Once someone picks a mode, their browser keeps it for new chats. For everyone else, every change waits for approval, whatever the menu says.
+
+In **Auto**, Atlas can write and rewrite lessons, rework a whole course however long it is, and publish a course without asking. Among other things, it still asks before it:
+
+- deletes something that can't be put back, or a lesson learners have already completed,
+- gives or takes away access, or unenrolls someone,
+- sends an email or an invitation, or posts in a community,
+- changes an address or the settings of your organization,
+- publishes a page of your website, or makes grades final,
+- changes more than 10 people or items at once.
+
+Changes that can be taken back have an **Undo** button, for 24 hours.
+
+A change that waits in a chat expires after 15 minutes, and sending a new message sets it aside. Ask again if you still want it.
+
+<Callout>
+AI can be wrong. Choose **Ask first** when you work on a live course, and read what Atlas writes before learners see it, above all facts, figures and links.
+</Callout>
+
+## Your chats
+
+Your chats are private to you. In the menu you can search them, keep **Favorites**, and sort them into folders. A folder can have its own instructions, such as “Write for beginners”, and a linked course.
+
+- **Edit message** sends an earlier message again, and **Go back to this answer** continues from there. The earlier version of the chat is kept. Changes Atlas has already made to your courses stay, so undo those separately.
+- **Pin this answer** keeps an answer at hand.
+- **Create from chat** turns what you talked about into a course, a board or a Play, when those features are on.
+- **Share** gives other members a read-only copy. Choose **Specific people** or **Everyone**, which includes learners. Attached files are never in it, and you choose whether to **Include tables and charts**. The text of the chat, yours and Atlas's, is copied as it is, so check it for names and grades first.
+
+Ask Atlas to remember something, such as “always use metric units”. Once you approve it, Atlas follows that in your next chats. Ask it to forget, and it does.
+
+## Agents
+
+An agent is a task Atlas does on its own, without you being there. Open **Agents** in Atlas and start from a ready-made one, such as a weekly summary, learners who are falling behind, or answers to community questions. You can also describe it in a chat: “Every Monday at 9, send me last week's enrollments.”
+
+<img src="/img/pages/ai/atlas-agents.webp" alt="The Agents page in Atlas with ready-made agents, such as At-risk learners, Answer community questions and Weekly academy summary. Each one shows when it runs and whether it asks first." width={1059} height={814} style={{ borderRadius: 10 }} />
+
+| Setting | What it does |
+| --- | --- |
+| **When it runs** | **On a schedule**, once every hour at most, or **When something happens**: a learner submits an assignment, completes or joins a course, a new member joins, a discussion is posted or a course is published. |
+| **What it may do** | **Read only**, **Can create** or **Can edit**. For the last two, choose **Where it may change things**, such as courses or the community. |
+| **When it wants to change something** | **Ask first** leaves each change for you to approve, for a week. **Autonomous** makes most changes on its own, and works for admins and maintainers only. Emails, posts, access and changes to many items still wait for you. |
+| **Sources** | A web page, a feed, a web search or an MCP server the agent checks. With a page, a feed or a search, it can skip the run when nothing is new. |
+| **Credits per run** and **Credits per month** | A run stops when it reaches its limit, and keeps what it has done. |
+| **When a run finishes** | See it in Atlas, get a summary by email, or have each run added to your chats. |
+
+Some ready-made agents start as **Autonomous**, so check that setting before you save one.
+
+An agent can never delete anything, and it always acts with your own permissions. It can only react to something you have rights to: when a learner submits an assignment, for example, you need to be able to edit that course. Only agents of admins and maintainers can start when a new member joins.
+
+Use **Run now** to try an agent, and read what it did under **Run history**. Agents aren't private: admins and maintainers can see everyone's agents, their instructions and what each run found.
+
+An organization can have up to 20 agents, and a member up to 10.
+
+## Settings for your organization
+
+Admins find **How Atlas works** in the **AI** tab of the [Organization Settings](/platform/organizations/settings). It applies to every chat, course and agent:
+
+- **Tone**, **Content language** and **Pictures in courses** set how new content is written and illustrated.
+- **Web research** turns searching the web on or off.
+- **New chats start with** sets **Ask before changes** or **Make changes directly**. It only applies to people who haven't picked a mode themselves. Admins and maintainers can switch in any chat, and everyone else always approves changes.
+- **Agents** limits what agents can do alone, their credits per run and how many a member can have.
+- **Connections** adds other apps through MCP servers. Atlas only uses the tools you tick.
+- **Instructions** are followed everywhere, such as “Our learners are nurses. Use metric units.” Don't put passwords in them.
+
+To turn Atlas or agents off, use their switches in the same tab. See [Turning AI on](/platform/ai#turning-ai-on).
+
+## Good to know
+
+- The **AI Editor** is for working on one page, block by block. See [AI for Teachers](/platform/ai/for-teachers#ai-editor).
+- Learners don't use Atlas. They have **Ask AI** and **Copilot**. See [AI for Students](/platform/ai/for-students).
+- To use LearnHouse from Claude, ChatGPT or another AI app, see [Connect AI Apps](/platform/ai/connect-ai-apps).
+- To build Atlas into your own product, see the [Agent API](/developers/agent-api).
