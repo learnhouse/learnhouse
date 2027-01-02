@@ -1,6 +1,6 @@
 version = 1
 revision = 5
-requires-python = ">=3.14.11, <3.14.12"
+requires-python = "==3.14.11"
 
 [[package]]
 name = "aiosqlite"
