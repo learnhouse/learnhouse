@@ -19,6 +19,6 @@
     "minimatch@10": "^11.0.25",
     "minimatch@11": "^11.0.25",
     "inline-style-parser": "^0.2.11",
-    "katex": "^0.19.1"
+    "katex": "^0.19.5"
   }
 }
