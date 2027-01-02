@@ -108,7 +108,7 @@
     "github-markdown-css": "^5.9.0",
     "highlight.js": "^11.13.0",
     "i18next": "^27.2.16",
-    "katex": "^0.19.1",
+    "katex": "^0.19.5",
     "lowlight": "^3.3.0",
     "lucide-react": "^1.96.0",
     "pdfjs-dist": "^6.5.438",
