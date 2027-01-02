@@ -2,7 +2,7 @@
 description = "Learnhouse Backend"
 name = "learnhouse-api"
 version = "2.0.1"
-requires-python = ">=3.14.11,<3.14.12"
+requires-python = "==3.14.11"
 authors = [
     {name = "Badr B. (swve)"}
 ]
